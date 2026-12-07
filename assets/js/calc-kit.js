@@ -14,7 +14,7 @@ const ASSETS=SRC?new URL('../',SRC).href:'../../assets/';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /** Format a number with fixed decimals and thousands separators; '-' if not finite. */
-const f=(x,d=2)=>{if(!Number.isFinite(x))return'-';if(Math.abs(x)<0.5*Math.pow(10,-d))x=0;return x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})};
+const f=(x,d=2)=>{if(!Number.isFinite(x))return'-';d=Math.max(0,Math.min(20,Math.round(+d)||0));if(Math.abs(x)<0.5*Math.pow(10,-d))x=0;return x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})};
 /** Same as f, but safe inside KaTeX (commas wrapped as {,}). */
 const tf=(x,d=2)=>f(x,d).replace(/,/g,'{,}').replace(/^-/,'-');
 /** Format to n significant figures (no exponent for ordinary engineering magnitudes). */

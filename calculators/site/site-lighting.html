@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Site Lighting Levels | Alaimo Engineering Calculators</title>
+<meta name="description" content="Average footcandles by the lumen method and a point-by-point illuminance grid from the inverse-square cosine law for a pole layout, with average-to-minimum and maximum-to-minimum uniformity checked against ordinance targets.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Site &amp; Land Development</a><span class="sep">/</span><span>Site lighting levels</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Site &amp; Land Development</div>
+  <h1>Site lighting levels</h1>
+  <p>Average horizontal illuminance of a rectangular lot by the lumen method, and a point-by-point grid from the inverse-square cosine law for a regular pole layout with a rotationally symmetric distribution. Average, minimum and uniformity are checked against ordinance targets.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="\bar E=\frac{N\,\Phi\,CU\,LLF}{A},\qquad E_P=\sum_i\frac{I_i(\theta_i)\cos^3\theta_i}{h^2}" data-inline></span><small>E in footcandles (lm/ft&sup2;), &Phi; in lumens, A in ft&sup2;, I in candela, h in ft</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Area <span>Rectangular calculation area at grade</span></h2><div id="inArea"></div></div>
+  <div class="sec"><h2>Poles <span>Regular layout, one point per pole</span></h2><div id="inPole"></div></div>
+  <div class="sec"><h2>Luminaire <span>Output, losses and distribution</span></h2><div id="inLum"></div></div>
+  <div class="sec"><h2>Targets <span>Typical ordinance values; replace with the local ordinance</span></h2><div id="inTgt"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="sec" viewBox="0 0 800 520" role="img" aria-label="Plan of the lot with an illuminance heat map and pole locations"></svg>
+   <div class="qbox"><div class="k" id="rk">Average illuminance, point-by-point</div><div class="q"><span id="rv">-</span><small id="ru">fc</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>Grid statistics against mounting height, an illuminance profile across the lot, and the intensity distribution used.</p>
+ <div class="charts">
+  <div class="card"><h3>Mounting height</h3><p class="sub">Average and minimum illuminance (left axis) and average-to-minimum ratio (right axis) against mounting height, same layout and lumens. Dots mark your design.</p><div class="cfig"><canvas id="cH"></canvas></div></div>
+  <div class="card"><h3>Illuminance profile</h3><p class="sub">Illuminance along the length of the lot, on a pole row and midway between rows (or along the edge for one row). The dashed line is the minimum target.</p><div class="cfig"><canvas id="cP"></canvas></div></div>
+  <div class="card"><h3>Intensity distribution</h3><p class="sub">Candela per 1,000 lumens against angle from nadir for the distribution used, with the Lambertian (cos&theta;) reference.</p><div class="cfig"><canvas id="cI"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. 4 x 3 poles, 25 ft, 8,000 lm" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Layout</b>The L &times; W area is split into n<sub>x</sub> &times; n<sub>y</sub> equal bays with one pole at the centre of each, so pole spacing is L/n<sub>x</sub> by W/n<sub>y</sub>. Each pole carries k identical luminaires at height h above the calculation plane (grade).</div>
+  <div><b>2. Lumen method</b>Average illuminance is total delivered flux on the area divided by area: N&Phi;&middot;CU&middot;LLF/A, with CU from the manufacturer's utilization data (input).</div>
+  <div><b>3. Distribution</b>Intensity is rotationally symmetric and zero above 90&deg; (full cutoff). Either I = I<sub>0</sub>cos<sup>m</sup>&theta; (m = 1 is Lambertian), or a relative table at 10&deg; steps, linearly interpolated. Both are scaled so the luminaire emits exactly its rated lumens; the table's flux is integrated by the midpoint rule with 900 steps of 0.1&deg;.</div>
+  <div><b>4. Point-by-point</b>Calculation points sit at the centres of a grid of cells no larger than the chosen spacing (at most 120 per side). At each point the horizontal illuminance from every luminaire, I(&theta;)cos<sup>3</sup>&theta;/h<sup>2</sup>, is summed. Average, minimum and maximum are taken over the points; the model CU is &Sigma;E&middot;&Delta;A divided by N&Phi;&middot;LLF.</div>
+  <div><b>5. Checks</b>Average &ge; target; minimum &ge; target; average/minimum and maximum/minimum &le; their limits. The lumen-method average is compared with the grid average; a difference above 20% means the CU input and the assumed distribution disagree.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Each luminaire is a point source; the distance to any calculation point is several times the luminaire size. (2) The intensity distribution is rotationally symmetric about the vertical and is the same for every luminaire. (3) Only direct light is counted; reflection from pavement and nearby surfaces is neglected, and nothing obstructs the light. (4) The calculation plane is horizontal at grade, and h is measured from it. (5) LLF combines lumen depreciation, dirt and equipment factors as one multiplier on the rated lumens.</p>
+
+ <div class="thm"><b>1. Inverse-square cosine law.</b> Intensity is flux per solid angle, I = d&Phi;/d&omega; (candela = lumen/steradian). A small horizontal element dA at slant distance d, whose normal makes angle &theta; with the ray, subtends d&omega; = dA cos&theta;/d<sup>2</sup>. Illuminance is flux per area:
+  <div class="eq" data-tex="E=\frac{d\Phi}{dA}=\frac{I\,d\omega}{dA}=\frac{I\cos\theta}{d^2},\qquad d=\frac{h}{\cos\theta}\ \Longrightarrow\ E=\frac{I(\theta)\cos^3\theta}{h^2}"></div>
+  With I in cd (lm/sr) and h in ft, E is in lm/ft&sup2; = footcandles. Illuminance is additive, so the totals from several luminaires are summed.</div>
+
+ <div class="thm"><b>2. Footcandle to lux.</b> 1 fc = 1 lm/ft&sup2;. Since 1 ft = 0.3048 m,
+  <div class="eq" data-tex="1\ \frac{\text{lm}}{\text{ft}^2}=\frac{1\ \text{lm}}{(0.3048\ \text{m})^2}=\frac{1}{0.09290}\ \frac{\text{lm}}{\text{m}^2}=10.764\ \text{lx}"></div></div>
+
+ <div class="thm"><b>3. Theorem: a cos<sup>m</sup>&theta; luminaire emits &Phi; = 2&pi;I<sub>0</sub>/(m+1), and the fraction inside a cone of half-angle &theta; is 1 &minus; cos<sup>m+1</sup>&theta;.</b> Flux is intensity integrated over solid angle, d&omega; = 2&pi; sin&theta; d&theta; for a symmetric distribution. Substituting u = cos&theta;, du = &minus;sin&theta; d&theta;:
+  <div class="eq" data-tex="\Phi(\theta)=\int_0^{\theta}I_0\cos^m\theta'\,2\pi\sin\theta'\,d\theta'=2\pi I_0\int_{\cos\theta}^{1}u^m\,du=\frac{2\pi I_0}{m+1}\left(1-\cos^{m+1}\theta\right)"></div>
+  At &theta; = 90&deg; the bracket is 1, so &Phi; = 2&pi;I<sub>0</sub>/(m+1) and I<sub>0</sub> = (m+1)&Phi;/2&pi;. For a Lambertian source (m = 1), I<sub>0</sub> = &Phi;/&pi;, and half the flux falls inside &theta; = 45&deg;, that is within a radius equal to the mounting height. &#8718;</div>
+
+ <div class="thm"><b>4. Lumen method and CU.</b> By conservation, the flux reaching the area equals the area integral of illuminance: &int;E dA = N&Phi;&middot;LLF&middot;CU, where CU is the fraction of emitted flux that lands on the area. Dividing by A gives the average. For a single cos<sup>m</sup> luminaire over a circle of radius r centred below it, theorem 3 gives CU = 1 &minus; (h/&radic;(h<sup>2</sup>+r<sup>2</sup>))<sup>m+1</sup>, which shows why CU grows with the area-to-height ratio. The grid sum &Sigma;E&Delta;A estimates the same integral, so the model CU should agree with the CU used in the lumen method when the distribution is right.</div>
+
+ <div class="thm"><b>5. Single-pole falloff.</b> For a Lambertian luminaire at horizontal distance r, cos&theta; = h/&radic;(h<sup>2</sup>+r<sup>2</sup>), so
+  <div class="eq" data-tex="E(r)=\frac{I_0\cos^4\theta}{h^2}=E_0\left(1+\frac{r^2}{h^2}\right)^{-2}"></div>
+  At r = h the contribution is one quarter of the nadir value, at r = 2h one twenty-fifth. Uniformity therefore depends mainly on spacing divided by mounting height, while lumens scale every value equally and leave the ratios unchanged.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>The point-by-point model is an approximation. Real area luminaires (IES Types II to V, with or without house-side shields) are not rotationally symmetric; use the manufacturer's IES photometric file in lighting software for the final design and the photometric plan.</li>
+  <li>Only horizontal illuminance at grade is computed. Vertical illuminance (faces, signs), glare, BUG ratings and light trespass at the property line are not evaluated.</li>
+  <li>Calculation points are cell centres; a coarse grid can miss the true minimum between poles or at the edges. Use the spacing the ordinance or IES practice requires (10 ft is common).</li>
+  <li>Targets differ by municipality and use (parking, walkways, entrances). The defaults are typical placeholders, not code values.</li>
+  <li>CU and LLF are inputs. LLF should come from the manufacturer's lumen maintenance data (e.g. L70 or L90 at the design life) and the owner's cleaning schedule.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>DiLaura, D. L., Houser, K. W., Mistrick, R. G., and Steffy, G. R. (2011). The Lighting Handbook, 10th ed. Illuminating Engineering Society, New York. (Photometric quantities, inverse-square cosine law, lumen method.)</li>
+  <li>Illuminating Engineering Society. ANSI/IES RP-8, Recommended Practice for Design and Maintenance of Roadway and Parking Facility Lighting (current edition).</li>
+  <li>Illuminating Engineering Society. ANSI/IES LM-63, Standard File Format for the Electronic Transfer of Photometric Data and Related Information (current edition).</li>
+  <li>Rea, M. S., ed. (2000). The IESNA Lighting Handbook, 9th ed. Illuminating Engineering Society of North America.</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,sig,svg,pal}=AK;
+const LX=10.7639,ANG=[0,10,20,30,40,50,60,70,80,90],TK=ANG.map(a=>'t'+a);
+const RAMP=['#14213d','#1f4e79','#2a7f8e','#4fae8a','#a9d36a','#f6e04b'];
+
+/* ---------- pure calculation ---------- */
+const deg=Math.PI/180;
+function tabInterp(T,thDeg){if(thDeg>=90)return T[9];if(thDeg<=0)return T[0];const i=Math.floor(thDeg/10),t=(thDeg-10*i)/10;return T[i]*(1-t)+T[i+1]*t}
+// returns I per lumen emitted (cd/lm) as a function of theta (rad), plus the raw flux of the table
+function distFn(S){
+ if(S.dist==='tab'){const T=TK.map(k=>Math.max(0,+S[k]||0));let ph=0;const N=900;for(let k=0;k<N;k++){const th=(k+0.5)*90/N;ph+=tabInterp(T,th)*2*Math.PI*Math.sin(th*deg)*(90/N)*deg}
+  return{I:th=>th>=Math.PI/2?0:tabInterp(T,th/deg)/ph,flux:ph,ok:ph>0,T}}
+ const m=Math.max(0,S.m);return{I:th=>th>=Math.PI/2?0:(m+1)/(2*Math.PI)*Math.pow(Math.cos(th),m),flux:1,ok:true,m}}
+function poles(S){const nx=Math.max(1,Math.round(S.nx)),ny=Math.max(1,Math.round(S.ny)),P=[];for(let i=0;i<nx;i++)for(let j=0;j<ny;j++)P.push([(i+0.5)*S.L/nx,(j+0.5)*S.W/ny]);return{P,nx,ny,sx:S.L/nx,sy:S.W/ny}}
+function Eat(x,y,pl,h,F,D){let e=0;for(const p of pl){const d=Math.hypot(x-p[0],y-p[1]),th=Math.atan2(d,h),c=Math.cos(th);e+=F*D.I(th)*c*c*c/(h*h)}return e}
+function gridStats(S,h,D,pl,F){const gx=Math.min(120,Math.max(1,Math.ceil(S.L/S.gs))),gy=Math.min(120,Math.max(1,Math.ceil(S.W/S.gs))),dx=S.L/gx,dy=S.W/gy;
+ const E=new Float64Array(gx*gy);let sum=0,mn=Infinity,mx=-Infinity,imn=0,imx=0;
+ for(let a=0;a<gx;a++)for(let b=0;b<gy;b++){const e=Eat((a+0.5)*dx,(b+0.5)*dy,pl,h,F,D),k=a*gy+b;E[k]=e;sum+=e;if(e<mn){mn=e;imn=k}if(e>mx){mx=e;imx=k}}
+ const n=gx*gy,avg=sum/n;const at=k=>({x:(Math.floor(k/gy)+0.5)*dx,y:(k%gy+0.5)*dy});
+ return{E,gx,gy,dx,dy,avg,min:mn,max:mx,pmin:at(imn),pmax:at(imx),am:mn>0?avg/mn:Infinity,mm:mn>0?mx/mn:Infinity}}
+function calc(S){
+ const ok=S.L>0&&S.W>0&&S.h>0&&S.lm>0&&S.llf>0&&S.gs>0&&S.hp>=1;
+ const D=distFn(S),pp=poles(S),N=pp.P.length*Math.max(1,Math.round(S.hp)),A=S.L*S.W,F=Math.max(1,Math.round(S.hp))*S.lm*S.llf;
+ const r={ok:ok&&D.ok,D,pp,N,A,F};
+ r.Elm=ok?N*S.lm*S.cu*S.llf/A:NaN;
+ if(!r.ok)return r;
+ Object.assign(r,gridStats(S,S.h,D,pp.P,F));
+ r.cuModel=r.avg*A/(N*S.lm*S.llf);
+ r.I0=F*D.I(0);r.diff=r.Elm/r.avg-1;
+ r.pass={avg:r.avg>=S.tAvg-1e-12,min:r.min>=S.tMin-1e-12,am:r.am<=S.tAM+1e-12,mm:r.mm<=S.tMM+1e-12};
+ r.allOk=r.pass.avg&&r.pass.min&&r.pass.am&&r.pass.mm;
+ return r}
+
+/* ---------- figure ---------- */
+function hex2rgb(h){const n=parseInt(h.slice(1),16);return[n>>16&255,n>>8&255,n&255]}
+function ramp(t){t=Math.min(1,Math.max(0,t));const k=t*(RAMP.length-1),i=Math.min(RAMP.length-2,Math.floor(k)),u=k-i,a=hex2rgb(RAMP[i]),b=hex2rgb(RAMP[i+1]);return`rgb(${a.map((v,j)=>Math.round(v+(b[j]-v)*u)).join(',')})`}
+const fr=(x,d)=>x>999?'> 999':f(x,d);
+const U=S=>S.unit==='lx'?{k:LX,u:'lx',d:1}:{k:1,u:'fc',d:2};
+function draw(S,r){const P=pal(),s=$('#sec');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const u=U(S);
+ const lab=(x,y,t,o={})=>{const fs=o.fs||13,w=t.length*fs*0.52+10,anc=o.anchor||'start',x0=anc==='end'?x-w+5:anc==='middle'?x-w/2:x-5;svg('rect',{x:x0,y:y-fs+1,width:w,height:fs+7,rx:4,fill:P.card,opacity:.9},s);svg('text',{x,y:y+2,'text-anchor':anc,'font-size':fs,fill:o.fill||P.ink,'font-weight':o.bold?600:400,text:t},s)};
+ if(!r.ok||!(S.L>0&&S.W>0)){svg('text',{x:560,y:260,'text-anchor':'middle','font-size':16,fill:P.mute,text:'Enter positive dimensions, height and lumens'},s);AK.legend($('#legend'),[]);return}
+ // two candidate regions: right of the result card, or below it
+ const RA={x0:370,x1:770,y0:30,y1:430},RB={x0:60,x1:770,y0:200,y1:430};
+ const sc=R=>Math.min((R.x1-R.x0)/S.L,(R.y1-R.y0)/S.W),R=sc(RA)>=sc(RB)?RA:RB,k=sc(R);
+ const w=S.L*k,h=S.W*k,ox=R.x1-w,oy=R.y0+((R.y1-R.y0)-h)/2;
+ const X=x=>ox+x*k,Y=y=>oy+h-y*k;
+ // cells
+ const Emax=r.max>0?r.max:1;
+ for(let a=0;a<r.gx;a++)for(let b=0;b<r.gy;b++){const e=r.E[a*r.gy+b];svg('rect',{x:X(a*r.dx),y:Y((b+1)*r.dy),width:r.dx*k+0.6,height:r.dy*k+0.6,fill:ramp(Math.sqrt(e/Emax))},s)}
+ // cells below the minimum target
+ const cw=r.dx*k,ch=r.dy*k;
+ for(let a=0;a<r.gx;a++)for(let b=0;b<r.gy;b++){const e=r.E[a*r.gy+b];if(e<S.tMin)svg('rect',{x:X(a*r.dx)+1,y:Y((b+1)*r.dy)+1,width:Math.max(cw-2,1),height:Math.max(ch-2,1),fill:'none',stroke:'#e4572e','stroke-width':Math.min(2,cw/6)},s)}
+ // outline
+ svg('rect',{x:ox,y:oy,width:w,height:h,fill:'none',stroke:P.ink,'stroke-width':2},s);
+ // poles
+ r.pp.P.forEach(p=>{svg('circle',{cx:X(p[0]),cy:Y(p[1]),r:7,fill:'#fff',stroke:P.navy,'stroke-width':2.5},s);svg('circle',{cx:X(p[0]),cy:Y(p[1]),r:2.5,fill:P.navy},s)});
+ // min / max labels
+ const mxp=r.pmax,mnp=r.pmin;
+ svg('circle',{cx:X(mnp.x),cy:Y(mnp.y),r:5,fill:'none',stroke:'#e4572e','stroke-width':2.5},s);
+ const thin=h<70,lx=X(mnp.x)>ox+w/2?'end':'start',ly=thin?oy-12:Y(mnp.y)<oy+20?Y(mnp.y)+22:Y(mnp.y)-10;
+ lab(X(mnp.x)+(lx==='end'?-8:8),ly,`min ${f(r.min*u.k,u.d)} ${u.u}`,{anchor:lx,bold:true,fill:P.bad});
+ const lx2=X(mxp.x)>ox+w/2?'end':'start';lab(X(mxp.x)+(lx2==='end'?-12:12),thin?oy-12-(Math.abs(X(mxp.x)-X(mnp.x))<120?24:0):Y(mxp.y)+18,`max ${f(r.max*u.k,u.d)}`,{anchor:lx2});
+ // dimensions
+ const defs=svg('defs',{},s),m=svg('marker',{id:'ar',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:P.ink},m);
+ const dy=oy+h+18;svg('line',{x1:ox,y1:dy,x2:ox+w,y2:dy,stroke:P.ink,'stroke-width':1.4,'marker-start':'url(#ar)','marker-end':'url(#ar)'},s);
+ {const t=`L = ${f(S.L,0)} ft  ·  pole spacing ${f(r.pp.sx,1)} × ${f(r.pp.sy,1)} ft`,hw=t.length*3.5+8;lab(Math.min(790-hw,Math.max(hw,ox+w/2)),dy+20,t,{anchor:'middle',bold:true})}
+ const dx=ox-16;svg('line',{x1:dx,y1:oy,x2:dx,y2:oy+h,stroke:P.ink,'stroke-width':1.4,'marker-start':'url(#ar)','marker-end':'url(#ar)'},s);
+ const tw=svg('text',{x:dx-8,y:oy+h/2,'text-anchor':'middle','font-size':13,fill:P.ink,'font-weight':600,transform:`rotate(-90 ${dx-8} ${oy+h/2})`,text:`W = ${f(S.W,0)} ft`},s);
+ // colour bar
+ const bx0=420,bx1=770,by=488,nb=60;
+ for(let i=0;i<nb;i++){const t=i/nb;svg('rect',{x:bx0+(bx1-bx0)*t,y:by,width:(bx1-bx0)/nb+0.6,height:12,fill:ramp(t)},s)}
+ svg('rect',{x:bx0,y:by,width:bx1-bx0,height:12,fill:'none',stroke:P.line},s);
+ [0,0.05,0.25,0.5,1].forEach(q=>{const x=bx0+(bx1-bx0)*Math.sqrt(q);svg('line',{x1:x,y1:by+12,x2:x,y2:by+16,stroke:P.ink},s);svg('text',{x,y:by+28,'text-anchor':q===1?'end':q===0?'start':'middle','font-size':11,fill:P.mute,text:f(q*Emax*u.k,u.d)},s)});
+ svg('text',{x:bx0-8,y:by+11,'text-anchor':'end','font-size':12,fill:P.ink,text:`Illuminance (${u.u})`},s);
+ svg('text',{x:20,y:470,'font-size':13,fill:P.mute,text:`${r.pp.nx} × ${r.pp.ny} poles, h = ${f(S.h,1)} ft, ${f(S.hp,0)} × ${f(S.lm,0)} lm`},s);
+ svg('text',{x:20,y:488,'font-size':13,fill:P.mute,text:`Grid ${r.gx} × ${r.gy} points at ${f(r.dx,1)} × ${f(r.dy,1)} ft`},s);
+ svg('text',{x:20,y:506,'font-size':12,fill:P.mute,text:'Approximate: symmetric distribution, direct light only'},s);
+ AK.legend($('#legend'),[[P.navyT,'Pole'],['#e4572e',`Point below the minimum target (${f(S.tMin*u.k,u.d)} ${u.u})`],[RAMP[4],'Illuminance (colour scale is square-root)']]);
+}
+
+/* ---------- live proof ---------- */
+function live(S,r){const u=U(S),st=[];
+ st.push({t:'Lumen method',tex:`\\bar E=\\frac{N\\,\\Phi\\,CU\\,LLF}{A}=\\frac{${r.N}\\times${tf(S.lm,0)}\\times${tf(S.cu,2)}\\times${tf(S.llf,2)}}{${tf(S.L,0)}\\times${tf(S.W,0)}}=${tf(r.Elm,3)}\\ \\text{fc}`,x:`N = ${r.pp.P.length} poles × ${f(S.hp,0)} luminaire(s) = ${r.N}.`});
+ if(!r.ok){st.push({t:'Point-by-point not computed',x:'Height, lumens, LLF, grid spacing and the distribution must be positive.'});AK.steps($('#live'),st);return}
+ const Fl=Math.round(S.hp)*S.lm*S.llf;
+ if(S.dist==='cos')st.push({t:'Peak intensity per pole',tex:`I_0=\\frac{(m+1)\\,\\Phi_{pole}}{2\\pi}=\\frac{(${tf(S.m,2)}+1)\\times${tf(Fl,0)}}{2\\pi}=${tf(r.I0,0)}\\ \\text{cd}`,x:`Φ<sub>pole</sub> = k·Φ·LLF = ${f(S.hp,0)} × ${f(S.lm,0)} × ${f(S.llf,2)} lm. Theorem 3.`});
+ else st.push({t:'Normalise the intensity table',tex:`\\Phi_{tab}=\\int_0^{\\pi/2}I_{tab}(\\theta)\\,2\\pi\\sin\\theta\\,d\\theta=${tf(r.D.flux,1)},\\qquad I(\\theta)=\\frac{\\Phi_{pole}}{\\Phi_{tab}}I_{tab}(\\theta),\\ \\ I(0)=${tf(r.I0,0)}\\ \\text{cd}`,x:`Table units cancel; the luminaire emits Φ<sub>pole</sub> = ${f(Fl,0)} lm.`});
+ // contributions at the minimum point
+ const pm=r.pmin,c=r.pp.P.map(p=>{const d=Math.hypot(pm.x-p[0],pm.y-p[1]),th=Math.atan2(d,S.h),I=Fl*r.D.I(th);return{p,d,th,I,E:I*Math.cos(th)**3/(S.h*S.h)}}).sort((a,b)=>b.E-a.E);
+ const c0=c[0];
+ st.push({t:'Nearest pole to the minimum point',tex:`d=${tf(c0.d,2)}\\ \\text{ft},\\ \\theta=\\tan^{-1}\\frac{d}{h}=\\tan^{-1}\\frac{${tf(c0.d,2)}}{${tf(S.h,1)}}=${tf(c0.th/deg,2)}^\\circ,\\ I(\\theta)=${tf(c0.I,1)}\\ \\text{cd}`,x:`Minimum point at x = ${f(pm.x,1)} ft, y = ${f(pm.y,1)} ft; pole at (${f(c0.p[0],1)}, ${f(c0.p[1],1)}).`});
+ st.push({t:'Its contribution',tex:`E=\\frac{I\\cos^3\\theta}{h^2}=\\frac{${tf(c0.I,1)}\\times\\cos^3(${tf(c0.th/deg,2)}^\\circ)}{${tf(S.h,1)}^2}=${tf(c0.E,4)}\\ \\text{fc}`});
+ const top=c.slice(0,4);
+ st.push({t:'Sum over all luminaires',tex:`E_{min}=${top.map(q=>tf(q.E,4)).join('+')}${c.length>4?`+\\dots(${c.length-4}\\ \\text{more})`:''}=${tf(r.min,3)}\\ \\text{fc}${u.u==='lx'?`=${tf(r.min*LX,2)}\\ \\text{lx}`:''}`});
+ st.push({t:'Grid statistics',tex:`\\bar E=\\frac{1}{n}\\sum E_j=${tf(r.avg,3)},\\quad E_{max}=${tf(r.max,3)},\\quad E_{min}=${tf(r.min,3)}\\ \\text{fc}`,x:`n = ${r.gx} × ${r.gy} = ${r.gx*r.gy} points.`});
+ st.push({t:'Uniformity',tex:`\\frac{\\bar E}{E_{min}}=${tf(r.am,2)}\\ ${r.pass.am?'\\le':'>'}\\ ${tf(S.tAM,1)},\\qquad \\frac{E_{max}}{E_{min}}=${tf(r.mm,2)}\\ ${r.pass.mm?'\\le':'>'}\\ ${tf(S.tMM,1)}`});
+ st.push({t:'Model coefficient of utilization',tex:`CU_{model}=\\frac{\\bar E\\,A}{N\\,\\Phi\\,LLF}=\\frac{${tf(r.avg,3)}\\times${tf(r.A,0)}}{${r.N}\\times${tf(S.lm,0)}\\times${tf(S.llf,2)}}=${tf(r.cuModel,3)}`,x:`Input CU = ${f(S.cu,2)}; lumen-method average differs from the grid average by ${f(r.diff*100,0)}%.`});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgH(P){const S=APP.S,r=APP.R,u=U(S),hs=[];for(let h=10;h<=50;h+=2)hs.push(h);
+ const D=r.D,pl=r.pp.P,F=r.F,Sg=Object.assign({},S,{gs:Math.max(S.gs,Math.max(S.L,S.W)/40)});
+ const st=hs.map(h=>gridStats(Sg,h,D,pl,F));
+ const o=AK.chartBase(P,'Mounting height h (ft)',`Illuminance (${u.u})`);o.scales.y.min=0;
+ o.scales.y2={position:'right',min:0,ticks:{color:P.mute},grid:{drawOnChartArea:false},border:{color:P.line},title:{display:true,text:'Average / minimum',color:P.mute}};
+ const ds=[{label:'Average',data:hs.map((h,i)=>({x:h,y:st[i].avg*u.k})),borderColor:P.series[0],borderWidth:2.5,pointRadius:0},
+  {label:'Minimum',data:hs.map((h,i)=>({x:h,y:st[i].min*u.k})),borderColor:P.series[2],borderWidth:2.5,pointRadius:0},
+  {label:'Avg/min',data:hs.map((h,i)=>({x:h,y:Math.min(st[i].am,30)})),borderColor:P.gold,borderDash:[6,4],borderWidth:2,pointRadius:0,yAxisID:'y2'},
+  {label:'Avg/min limit',data:[{x:10,y:S.tAM},{x:50,y:S.tAM}],borderColor:P.bad,borderDash:[3,4],borderWidth:1.5,pointRadius:0,yAxisID:'y2'},
+  {label:'Design',type:'scatter',data:[{x:S.h,y:r.avg*u.k},{x:S.h,y:r.min*u.k}],backgroundColor:P.ink,pointRadius:6}];
+ return{type:'line',data:{datasets:ds},options:o}}
+function cfgP(P){const S=APP.S,r=APP.R,u=U(S),pp=r.pp,y1=pp.sy/2,y2=pp.ny>1?pp.sy:0,xs=[];for(let k=0;k<=160;k++)xs.push(S.L*k/160);
+ const ds=[{label:`On pole row (y = ${f(y1,0)} ft)`,data:xs.map(x=>({x,y:Eat(x,y1,pp.P,S.h,r.F,r.D)*u.k})),borderColor:P.series[0],borderWidth:2.5,pointRadius:0},
+  {label:pp.ny>1?`Between rows (y = ${f(y2,0)} ft)`:'Along the edge (y = 0)',data:xs.map(x=>({x,y:Eat(x,y2,pp.P,S.h,r.F,r.D)*u.k})),borderColor:P.series[2],borderWidth:2.5,pointRadius:0},
+  {label:'Minimum target',data:[{x:0,y:S.tMin*u.k},{x:S.L,y:S.tMin*u.k}],borderColor:P.bad,borderDash:[6,5],borderWidth:2,pointRadius:0}];
+ const o=AK.chartBase(P,'Distance along the lot x (ft)',`Illuminance (${u.u})`);o.scales.y.min=0;o.scales.x.max=S.L;return{type:'line',data:{datasets:ds},options:o}}
+function cfgI(P){const S=APP.S,r=APP.R,ths=[];for(let a=0;a<=90;a+=1)ths.push(a);
+ const ds=[{label:S.dist==='tab'?'Your table':`cos^${f(S.m,2)} θ`,data:ths.map(a=>({x:a,y:1000*r.D.I(a*deg)})),borderColor:P.series[0],borderWidth:2.5,pointRadius:0},
+  {label:'Lambertian',data:ths.map(a=>({x:a,y:1000/Math.PI*Math.cos(a*deg)})),borderColor:P.mute,borderDash:[6,4],borderWidth:1.8,pointRadius:0}];
+ const o=AK.chartBase(P,'Angle from nadir θ (deg)','Intensity (cd per 1,000 lm)');o.scales.x.min=0;o.scales.x.max=90;o.scales.y.min=0;return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- app ---------- */
+const tabFields=ANG.map(a=>({k:'t'+a,label:`${a}&deg;`,type:'number',min:0,max:100000,step:1}));
+const APP=AK.app({key:'site.site-lighting',
+ defaults:{proj:'Sample municipal library parking lot',by:'',L:240,W:150,gs:10,nx:4,ny:3,hp:1,h:25,lm:8000,llf:0.85,cu:0.75,dist:'cos',m:1,
+  t0:160,t10:170,t20:195,t30:240,t40:300,t50:360,t60:330,t70:150,t80:25,t90:0,unit:'fc',tAvg:1.0,tMin:0.2,tAM:4,tMM:20},
+ forms:{
+  '#inArea':[{grid:2,fields:[{k:'L',label:'Length L',unit:'ft',type:'number',min:1,max:5000,step:1},{k:'W',label:'Width W',unit:'ft',type:'number',min:1,max:5000,step:1}]},
+   {k:'gs',label:'Calculation grid spacing',unit:'ft',type:'number',min:1,max:100,step:1,hint:'10 ft is common for parking areas; confirm the ordinance requirement.'},
+   {k:'unit',label:'Display units',type:'seg',options:[['fc','Footcandles'],['lx','Lux']]}],
+  '#inPole':[{grid:2,fields:[{k:'nx',label:'Poles along L',type:'number',min:1,max:30,step:1},{k:'ny',label:'Rows across W',type:'number',min:1,max:30,step:1}]},
+   {k:'h',label:'Mounting height h',unit:'ft',type:'range',min:5,max:80,smin:10,smax:50,step:0.5,hint:'Height of the luminaire above the calculation plane (grade). Many ordinances cap pole height; check the zoning code.'},
+   {k:'hp',label:'Luminaires per pole',type:'number',min:1,max:4,step:1}],
+  '#inLum':[{k:'lm',label:'Delivered lumens per luminaire',unit:'lm',type:'range',min:100,max:100000,smin:1000,smax:40000,step:100,hint:'Absolute luminaire lumens from the manufacturer data sheet.'},
+   {grid:2,fields:[{k:'llf',label:'Light loss factor LLF',type:'number',min:0.3,max:1,step:0.01},{k:'cu',label:'CU (lumen method)',type:'number',min:0.05,max:1,step:0.01}]},
+   {html:'<p class="note">LLF and CU are typical values. Use the lumen maintenance and utilization data for the specified luminaire.</p>'},
+   {k:'dist',label:'Intensity distribution',type:'seg',options:[['cos','I₀ cosᵐθ'],['tab','User table']]},
+   {k:'m',label:'Exponent m',type:'number',min:0,max:20,step:0.1,show:S=>S.dist==='cos',hint:'m = 1 is Lambertian; smaller m spreads light wider, larger m concentrates it below the pole.'},
+   {html:'<p class="note">Relative intensity at each angle from nadir (any consistent unit, e.g. cd/klm). It is scaled to the luminaire lumens. The default is a sample wide distribution.</p>',show:S=>S.dist==='tab'},
+   {grid:2,show:S=>S.dist==='tab',fields:tabFields}],
+  '#inTgt':[{grid:2,fields:[{k:'tAvg',label:'Minimum average',unit:'fc',type:'number',min:0,max:100,step:0.05},{k:'tMin',label:'Minimum point',unit:'fc',type:'number',min:0,max:100,step:0.05},
+    {k:'tAM',label:'Max avg : min',type:'number',min:1,max:100,step:0.5},{k:'tMM',label:'Max max : min',type:'number',min:1,max:200,step:0.5}]},
+   {html:'<p class="note">Targets are entered in footcandles (1 fc = 10.764 lx). Defaults are typical, not code values; use the municipal lighting ordinance.</p>'}]},
+ calc,
+ render(S,r){const u=U(S);
+  $('#rv').textContent=r.ok?f(r.avg*u.k,u.d):'-';$('#ru').textContent=u.u;
+  $('#rs').textContent=r.ok?`Min ${f(r.min*u.k,u.d)} ${u.u}, avg:min ${fr(r.am,1)}:1, max:min ${fr(r.mm,1)}:1`:'Enter positive dimensions, height and lumens';
+  const W=[];let bad=false;
+  if(r.ok){
+   if(!r.pass.avg){bad=true;W.push({t:`Average ${f(r.avg*u.k,u.d)} ${u.u} is below the ${f(S.tAvg*u.k,u.d)} ${u.u} target. Raise lumens to about ${f(Math.ceil(S.lm*S.tAvg/r.avg/100)*100,0)} lm per luminaire or add poles.`,cls:'bad'})}
+   if(!r.pass.min){bad=true;W.push({t:`Minimum ${f(r.min*u.k,u.d)} ${u.u} at x = ${f(r.pmin.x,0)} ft, y = ${f(r.pmin.y,0)} ft is below the ${f(S.tMin*u.k,u.d)} ${u.u} target. Add a pole near that point, reduce spacing, or raise lumens.`,cls:'bad'})}
+   if(!r.pass.am){bad=true;W.push({t:`Average:minimum ${fr(r.am,1)}:1 exceeds ${f(S.tAM,1)}:1. Reduce pole spacing (now ${f(r.pp.sx,0)} × ${f(r.pp.sy,0)} ft) or raise the mounting height; more lumens will not change the ratio.`,cls:'bad'})}
+   if(!r.pass.mm){bad=true;W.push({t:`Maximum:minimum ${fr(r.mm,1)}:1 exceeds ${f(S.tMM,1)}:1. Use a wider distribution or a higher mounting height to lower the peak below each pole.`,cls:'bad'})}
+   if(Math.abs(r.diff)>0.2)W.push(`Lumen-method average ${f(r.Elm*u.k,u.d)} ${u.u} differs from the grid average by ${f(r.diff*100,0)}%. The input CU ${f(S.cu,2)} does not match the modelled CU ${f(r.cuModel,2)}; confirm CU with the manufacturer.`);
+   if(r.gx>=120||r.gy>=120)W.push('Grid capped at 120 points per side; the spacing used is larger than entered.');
+   if(S.dist==='cos'&&S.m>3)W.push(`Exponent m = ${f(S.m,1)} gives a narrow beam; area luminaires usually spread light wider than Lambertian.`);
+   if(!bad&&!W.length)W.push({t:'Layout meets the average, minimum and uniformity targets entered.',cls:'ok'});
+  }else{bad=true;W.push({t:'Inputs incomplete: height, lumens, LLF, grid spacing and the distribution must be positive.',cls:'bad'})}
+  AK.warns($('#warns'),W);const st=$('#rst');st.hidden=!r.ok;st.className='status '+(bad?'bad':'ok');st.textContent=bad?'Does not meet targets':'Meets targets';
+  AK.kpis($('#kpis'),[r.ok&&{l:'Minimum',v:f(r.min*u.k,u.d),u:u.u,cls:r.pass.min?'':'bad'},r.ok&&{l:'Maximum',v:f(r.max*u.k,u.d),u:u.u},r.ok&&{l:'Avg : min',v:fr(r.am,2),cls:r.pass.am?'':'bad'},r.ok&&{l:'Max : min',v:fr(r.mm,2),cls:r.pass.mm?'':'bad'},
+   {l:'Lumen-method average',v:f(r.Elm*u.k,u.d),u:u.u},r.ok&&{l:'Model CU',v:f(r.cuModel,3)},{l:'Luminaires',v:String(r.N)},r.ok&&{l:'Spacing / height',v:`${f(r.pp.sx/S.h,1)} × ${f(r.pp.sy/S.h,1)}`},r.ok&&{l:'Peak intensity',v:f(r.I0,0),u:'cd'},{l:'Area',v:f(r.A,0),u:'ft²'}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);if(r.ok){AK.chart('cH',cfgH);AK.chart('cP',cfgP);AK.chart('cI',cfgI)}},
+ scenarios:{cols:[['Poles',S=>`${S.nx} × ${S.ny} × ${S.hp}`],['h (ft)',S=>f(S.h,1)],['Lumens',S=>f(S.lm,0)],['Dist.',S=>S.dist==='cos'?`cos^${S.m}`:'table'],['Avg (fc)',(S,r)=>f(r.avg,2)],['Min (fc)',(S,r)=>f(r.min,2)],['Avg:min',(S,r)=>f(r.am,1)],['Max:min',(S,r)=>f(r.mm,1)],['Result',(S,r)=>r.ok?(r.allOk?'Meets':'Fails'):'-']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#sec'),1200);const u=U(S);
+  const ch=r.ok?await AK.chartPNG(cfgH,640,280):null,cp=r.ok?await AK.chartPNG(cfgP,640,280):null,ci=r.ok?await AK.chartPNG(cfgI,640,280):null;
+  const L=[];if(r.ok){const Fl=Math.round(S.hp)*S.lm*S.llf;
+   L.push(`1. Lumen method: E = N Phi CU LLF / A = ${r.N} x ${f(S.lm,0)} x ${f(S.cu,2)} x ${f(S.llf,2)} / ${f(r.A,0)} = ${f(r.Elm,3)} fc`);
+   L.push(S.dist==='cos'?`2. I0 = (m+1) Phi_pole / (2 pi) = (${f(S.m,2)}+1) x ${f(Fl,0)} / (2 pi) = ${f(r.I0,1)} cd; I(theta) = I0 cos^m(theta)`:`2. Table flux = ${f(r.D.flux,2)} (table units); I(theta) = Phi_pole/flux x I_tab(theta); I(0) = ${f(r.I0,1)} cd`);
+   L.push(`3. E at each point = sum over luminaires of I(theta) cos^3(theta) / h^2, theta = atan(d/h), h = ${f(S.h,2)} ft`);
+   L.push(`4. Grid ${r.gx} x ${r.gy} at ${f(r.dx,2)} x ${f(r.dy,2)} ft: avg ${f(r.avg,3)}, min ${f(r.min,3)} at (${f(r.pmin.x,1)}, ${f(r.pmin.y,1)}), max ${f(r.max,3)} fc`);
+   L.push(`5. Avg/min = ${f(r.am,3)} (limit ${f(S.tAM,1)}); max/min = ${f(r.mm,3)} (limit ${f(S.tMM,1)})`);
+   L.push(`6. Model CU = avg A / (N Phi LLF) = ${f(r.cuModel,3)} vs input CU ${f(S.cu,2)}`)}
+  return{title:'Site Lighting Levels',short:'Site lighting | lumen method and point-by-point',filename:`Site lighting ${S.proj||''}`,
+   headline:{label:'Average illuminance, point-by-point',value:r.ok?`${f(r.avg*u.k,u.d)} ${u.u}  (min ${f(r.min*u.k,u.d)})`:'-',side:[r.ok?`Avg:min ${f(r.am,2)}:1`:'',r.ok?`Max:min ${f(r.mm,2)}:1`:'',r.ok?(r.allOk?'Meets targets':'Does not meet targets'):'']},
+   sections:[{h:'Inputs',kv:[['Area',`${f(S.L,0)} x ${f(S.W,0)} ft (${f(r.A,0)} ft2)`],['Poles',`${r.pp.nx} x ${r.pp.ny}, ${f(S.hp,0)} luminaire(s) each, spacing ${f(r.pp.sx,1)} x ${f(r.pp.sy,1)} ft`],['Mounting height',`${f(S.h,1)} ft`],['Luminaire',`${f(S.lm,0)} lm, LLF ${f(S.llf,2)}, CU ${f(S.cu,2)}`],
+     ['Distribution',S.dist==='cos'?`I0 cos^m(theta), m = ${f(S.m,2)}`:`User table (rel.): ${ANG.map(a=>f(S['t'+a],0)).join(', ')} at 0-90 deg`],['Grid spacing',`${f(S.gs,1)} ft`],['Targets',`avg >= ${f(S.tAvg,2)} fc, min >= ${f(S.tMin,2)} fc, avg:min <= ${f(S.tAM,1)}, max:min <= ${f(S.tMM,1)}`]]},
+    {h:'Results',table:{head:[['Quantity','Value','Target','Check']],body:[['Average (grid)',`${f(r.avg*u.k,u.d)} ${u.u}`,`>= ${f(S.tAvg*u.k,u.d)}`,r.ok?(r.pass.avg?'OK':'NOT OK'):'-'],['Minimum',`${f(r.min*u.k,u.d)} ${u.u}`,`>= ${f(S.tMin*u.k,u.d)}`,r.ok?(r.pass.min?'OK':'NOT OK'):'-'],['Maximum',`${f(r.max*u.k,u.d)} ${u.u}`,'-','-'],
+     ['Average : minimum',f(r.am,2),`<= ${f(S.tAM,1)}`,r.ok?(r.pass.am?'OK':'NOT OK'):'-'],['Maximum : minimum',f(r.mm,2),`<= ${f(S.tMM,1)}`,r.ok?(r.pass.mm?'OK':'NOT OK'):'-'],['Lumen-method average',`${f(r.Elm*u.k,u.d)} ${u.u}`,'-','-'],['Model CU',f(r.cuModel,3),`input ${f(S.cu,2)}`,'-']]},right:[1,2]},
+    fig&&{h:'Illuminance plan',image:fig,caption:'Point-by-point horizontal illuminance at grade (approximation: symmetric distribution, direct light only). Outlined cells are below the minimum target.',maxH:250},
+    {h:'Computation',lines:L},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    ch&&{h:'Mounting height sensitivity',image:{url:ch,w:640,h:280},maxH:210},cp&&{h:'Illuminance profile',image:{url:cp,w:640,h:280},maxH:210},ci&&{h:'Intensity distribution',image:{url:ci,w:640,h:280},maxH:210}],
+   footer:'Preliminary lighting calculation. Point-by-point values are an approximation; confirm with the manufacturer photometric file and the municipal lighting ordinance.'}}
+});
+}
+</script>
+</body>
+</html>

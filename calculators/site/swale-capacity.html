@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grass Swale Capacity | Alaimo Engineering Calculators</title>
+<meta name="description" content="Two-stage design of trapezoidal and parabolic grass swales: stability at low retardance against permissible velocity or shear, and capacity at high retardance against channel depth and freeboard, using the NRCS n-VR retardance curves.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Site &amp; Land Development</a><span class="sep">/</span><span>Grass swale capacity</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Site &amp; Land Development</div>
+  <h1>Grass swale capacity</h1>
+  <p>Two-stage design of a trapezoidal or parabolic vegetated swale: stability at low retardance against a permissible velocity or shear, and capacity at high retardance against channel depth and freeboard. Manning's n follows the NRCS retardance n&ndash;VR curves or a user value.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="Q=\frac{1.486}{n(VR)}\,A\,R^{2/3}S^{1/2},\quad n=e^{\,C_I\left[a_2(\ln VR)^2-a_1\ln VR+a_0\right]-c}" data-inline></span><small>Q in cfs, A in ft&sup2;, R in ft, S in ft/ft, VR in ft&sup2;/s</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Section <span>Shape and built dimensions</span></h2><div id="inSec"></div></div>
+  <div class="sec"><h2>Flow <span>Design discharge and longitudinal slope</span></h2><div id="inFlow"></div></div>
+  <div class="sec"><h2>Roughness <span>Retardance for each design stage</span></h2><div id="inN"></div></div>
+  <div class="sec"><h2>Design criteria <span>Stability and capacity checks</span></h2><div id="inCrit"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="sec" viewBox="0 0 800 520" role="img" aria-label="Swale cross-section with stability and capacity flow depths"></svg>
+   <div class="qbox"><div class="k" id="rk">Capacity depth</div><div class="q"><span id="rv">-</span><small id="ru">ft</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>Stability velocity and capacity depth against discharge for this section, and the n&ndash;VR curves with both design points.</p>
+ <div class="charts">
+  <div class="card"><h3>Stability: velocity against discharge</h3><p class="sub">Mean velocity with the stability roughness (solid) and the capacity roughness (dashed). The red line is the permissible velocity; the dot is the design flow.</p><div class="cfig"><canvas id="cV"></canvas></div></div>
+  <div class="card"><h3>Capacity: depth against discharge</h3><p class="sub">Flow depth with the capacity roughness (solid) and stability roughness (dashed). Horizontal lines are the channel depth and the depth less freeboard.</p><div class="cfig"><canvas id="cY"></canvas></div></div>
+  <div class="card"><h3>Retardance curves</h3><p class="sub">Manning n against VR from the fitted NRCS curves A to E (log scales). Dots are the stability and capacity operating points.</p><div class="cfig"><canvas id="cN"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. 4 ft bottom, 4:1, 1.5%" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Geometry</b>Trapezoid: bottom width b and side slope z (H:V). Parabola: y = kx&sup2; with k fixed by the built top width T<sub>c</sub> at channel depth d<sub>c</sub>. A, P, T and R are closed-form functions of depth; the parabolic perimeter uses the exact arc length.</div>
+  <div><b>2. Roughness</b>With retardance, n is a function of VR = (Q/A)R, so n depends on the unknown depth. The fitted NRCS curve is evaluated for VR up to the vertex of the fit, VR* = exp(a<sub>1</sub>/2a<sub>2</sub>) (about 36 ft&sup2;/s); above it n is held at its minimum; below VR = 0.1 ft&sup2;/s it is held at n(0.1) and flagged. A user n is constant.</div>
+  <div><b>3. Depth solver</b>F(y) = Q&middot;n(QR/A) &minus; 1.486AR<sup>2/3</sup>S<sup>1/2</sup>. F &gt; 0 at small depth. y<sub>hi</sub> is doubled from 1 ft until F(y<sub>hi</sub>) &le; 0, then 400 log-spaced points on [10<sup>-4</sup>, y<sub>hi</sub>] locate the first sign change, which bisection refines to |&Delta;y| &lt; 10<sup>-10</sup> ft. A later sign change is reported as a second root.</div>
+  <div><b>4. Stage 1, stability</b>Depth with the low-retardance n (short, dormant or mowed cover). Checks V &le; V<sub>p</sub>, or &tau;<sub>d</sub> = &gamma;yS &le; &tau;<sub>p</sub>. The stability-limit discharge is found by bisection on Q (to 10<sup>-6</sup> relative) where the check is just met.</div>
+  <div><b>5. Stage 2, capacity</b>Depth with the high-retardance n (tall, unmowed cover). Checks y + freeboard &le; d<sub>c</sub>. The capacity discharge at depth d<sub>c</sub> &minus; freeboard is found by bisection on Q.</div>
+  <div><b>6. Other checks</b>Froude number (grass swales should be subcritical; 0.86 to 1.13 is unstable), VR below 0.1 ft&sup2;/s where the fit rises steeply, a second root of F(y), slope above 5% where the permissible velocity table does not apply, and the stage order (stability class lower than capacity class).</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Steady, uniform flow in a prismatic channel, so the energy slope equals the bed slope S. (2) Fully rough turbulent flow; the vegetation acts as boundary roughness whose resistance depends on the flow through VR. (3) Small slope (sin&alpha; &asymp; tan&alpha; = S), hydrostatic pressure, uniform velocity. (4) Water: &gamma; = 62.4 lb/ft&sup3;, g = 32.174 ft/s&sup2;. (5) The vegetation is a uniform, well-established stand whose condition at the time of each design stage is described by one retardance class.</p>
+
+ <div class="thm"><b>1. Manning's equation and the constant 1.486.</b> A force balance on a uniform reach gives the boundary shear &tau;<sub>0</sub> = &gamma;RS. For rough turbulent flow &tau;<sub>0</sub> = k&rho;V<sup>2</sup>, so V = C&radic;(RS) (Ch&eacute;zy). Manning's empirical C = k<sub>u</sub>R<sup>1/6</sup>/n gives
+  <div class="eq" data-tex="V=\frac{k_u}{n}R^{2/3}S^{1/2},\qquad k_u=1\ \tfrac{\text{m}^{1/3}}{\text{s}}=\left(\frac{1\ \text{m}}{0.3048\ \text{m/ft}}\right)^{1/3}\tfrac{\text{ft}^{1/3}}{\text{s}}=1.4859\ \tfrac{\text{ft}^{1/3}}{\text{s}}"></div>
+  n carries units s/m<sup>1/3</sup> and keeps the same number in both systems; 1.486 carries the unit change.</div>
+
+ <div class="thm"><b>2. Why n depends on VR.</b> Grass stems bend and lie flatter as the flow's drag on them rises. The drag scales with the boundary shear &tau;<sub>0</sub> = &gamma;RS. Eliminating S with Manning's equation,
+  <div class="eq" data-tex="\tau_0=\gamma RS=\gamma R\left(\frac{nV}{1.486R^{2/3}}\right)^2=\frac{\gamma n^2}{1.486^2}\,\frac{(VR)^2}{R^{7/3}}"></div>
+  so for a given stand the bending, and hence n, is governed mainly by the product VR. The SCS outdoor channel tests (Ree and Palmer 1949; SCS TP-61, 1954) plotted n against VR as five curves A (very high retardance) to E (very low). Temple, Robinson, Ahring and Davis (1987) fitted them with one expression in the retardance curve index C<sub>I</sub>:
+  <div class="eq" data-tex="n=\exp\!\Big\{C_I\big[a_2(\ln VR)^2-a_1\ln VR+a_0\big]-c\Big\},\quad a_2=0.01329,\ a_1=0.09543,\ a_0=0.2971,\ c=4.16"></div>
+  with VR in ft&sup2;/s. Both sides are dimensionless in the fit (n is read as the number used with 1.486), so the coefficients have no units; VR must be in ft&sup2;/s. C<sub>I</sub> = 10.0, 7.64, 5.60, 4.44 for classes A to D (NRCS NEH 654 Table 8-9); E is taken as 2.88 (typical). The fit coefficients and the class E index are editable; confirm them against AH-667 or NEH 654.</div>
+
+ <div class="thm"><b>3. Theorem: the fitted n has a single minimum at VR* = exp(a<sub>1</sub>/2a<sub>2</sub>), the same for every class.</b> Write u = ln VR. Then ln n = C<sub>I</sub>(a<sub>2</sub>u<sup>2</sup> &minus; a<sub>1</sub>u + a<sub>0</sub>) &minus; c, and
+  <div class="eq" data-tex="\frac{d\ln n}{du}=C_I(2a_2u-a_1)=0\ \Longrightarrow\ u^*=\frac{a_1}{2a_2},\qquad \frac{d^2\ln n}{du^2}=2a_2C_I>0"></div>
+  so ln n is a convex parabola in u with its minimum at u* independent of C<sub>I</sub>: VR* = exp(0.09543/0.02658) = 36.3 ft&sup2;/s, and n decreases monotonically with VR for VR &lt; VR*. &#8718; Above VR* the fit would predict n rising with flow, which the tests do not show, so the calculator holds n = n(VR*) there.</div>
+
+ <div class="thm"><b>4. Section geometry.</b> Trapezoid, with z the side slope:
+  <div class="eq" data-tex="A=(b+zy)y,\quad P=b+2y\sqrt{1+z^2},\quad T=b+2zy,\quad R=A/P"></div>
+  Parabola y = kx<sup>2</sup>, with k = d<sub>c</sub>/(T<sub>c</sub>/2)<sup>2</sup>. At depth y the half-width is w = &radic;(y/k). Area is the rectangle Ty less the two spandrels, &int;<sub>0</sub><sup>w</sup>kx<sup>2</sup>dx = kw<sup>3</sup>/3 = yw/3 each:
+  <div class="eq" data-tex="A=2wy-\tfrac{2}{3}wy=\tfrac{2}{3}Ty,\qquad P=2\!\int_0^w\!\sqrt{1+4k^2x^2}\,dx=w\sqrt{1+4k^2w^2}+\frac{\sinh^{-1}(2kw)}{2k}"></div>
+  For x = 4y/T &le; 1 the common approximation P &asymp; T + 8y<sup>2</sup>/(3T) agrees with the exact arc to within about 1%.</div>
+
+ <div class="thm"><b>5. Two-stage design.</b> Retardance changes over the life of the swale. Short or dormant cover (low retardance, small n) gives the highest velocity and shear, so it governs <i>stability</i>. Tall cover (high retardance, large n) gives the deepest flow, so it governs <i>capacity</i>. For fixed Q and section, Manning's equation gives AR<sup>2/3</sup> = nQ/(1.486&radic;S); AR<sup>2/3</sup> rises with y, so a larger n always gives a larger depth and a smaller velocity V = Q/A. The two stages therefore bracket the range of conditions.</div>
+
+ <div class="thm"><b>6. Shear and Froude number.</b> The maximum boundary shear at the deepest point of a wide section tends to &tau;<sub>d</sub> = &gamma;yS (HEC-15), which exceeds the mean &gamma;RS since R &lt; y. Units: lb/ft&sup3; &times; ft &times; ft/ft = lb/ft&sup2;. The Froude number Fr = V/&radic;(gA/T) compares velocity with the shallow-water wave speed; Fr &lt; 1 is subcritical.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Uniform flow only. At culvert inlets and outlets, inlets to basins, bends and abrupt slope changes the depth differs; check those locations separately.</li>
+  <li>The n&ndash;VR curves come from SCS tests on established grass stands in channels on mild slopes. They do not describe flow through tall, stiff or sparse vegetation, or very shallow flow where the grass is not submerged.</li>
+  <li>Permissible velocities in the selector are the typical SCS values for 0 to 5% slopes and well-maintained stands; use the agency table for steeper slopes, poor stands or highly erodible soils.</li>
+  <li>A newly seeded swale has no stable cover. Check a temporary lining (erosion control blanket) for the establishment period.</li>
+  <li>Water-quality swales (bioswales) are sized by residence time and flow depth criteria under the governing stormwater rules, not by this conveyance check alone.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>Soil Conservation Service (1954). Handbook of Channel Design for Soil and Water Conservation, SCS-TP-61. USDA, Washington, DC.</li>
+  <li>Temple, D. M., Robinson, K. M., Ahring, R. M., and Davis, A. G. (1987). Stability Design of Grass-Lined Open Channels. USDA Agriculture Handbook 667.</li>
+  <li>USDA NRCS (2007). National Engineering Handbook Part 654, Stream Restoration Design, Chapter 8, Threshold Channel Design (Table 8-9, retardance curve index). <a href="https://directives.nrcs.usda.gov/">directives.nrcs.usda.gov</a></li>
+  <li>Ree, W. O., and Palmer, V. J. (1949). Flow of Water in Channels Protected by Vegetative Linings. USDA Technical Bulletin 967.</li>
+  <li>Chow, V. T. (1959). Open-Channel Hydraulics. McGraw-Hill. Ch. 7, grassed channels and permissible velocities.</li>
+  <li>Kilgore, R. T., and Cotton, G. K. (2005). Design of Roadside Channels with Flexible Linings, HEC-15, 3rd ed. FHWA-IF-05-114. <a href="https://www.fhwa.dot.gov/engineering/hydraulics/library_arc.cfm?pub_number=15">fhwa.dot.gov</a></li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,sig,svg,pal}=AK;
+const G=32.174,KU=1.486,GAM=62.4;
+// retardance curve index C_I: A-D per NRCS NEH 654 Table 8-9; E typical (unverified here)
+const CLS=[['A','A: very high',10.0],['B','B: high',7.64],['C','C: moderate',5.60],['D','D: low',4.44],['E','E: very low (C_I typical)',2.88],['X','Custom C_I',NaN]];
+// permissible velocity, ft/s, 0-5% slope (SCS TP-61 values as reproduced by Chow 1959): typical, confirm
+const COV=[['Bermudagrass, erosion-resistant soil',8.0],['Bermudagrass, easily eroded soil',6.0],['Kentucky bluegrass / smooth brome, erosion-resistant soil',7.0],['Kentucky bluegrass / smooth brome, easily eroded soil',5.0],['Grass mixture, erosion-resistant soil',5.0],['Grass mixture, easily eroded soil',4.0],['Lespedeza sericea / weeping lovegrass, erosion-resistant',3.5],['Lespedeza sericea / weeping lovegrass, easily eroded',2.5],['Custom',NaN]];
+const BLUE='#3f7cac',VRLO=0.1;
+
+/* ---------- pure calculation ---------- */
+function geoFn(S){
+ if(S.shape==='parab'){const Tc=Math.max(S.Tc,1e-6),dc=Math.max(S.dc,1e-6),k=dc/((Tc/2)**2);
+  return y=>{const w=Math.sqrt(Math.max(y,0)/k),T=2*w,A=2/3*T*y,u=2*k*w,P=w*Math.sqrt(1+u*u)+Math.asinh(u)/(2*k);return{A,P,T,R:P>0?A/P:0,w}}}
+ const b=Math.max(S.b,0),z=Math.max(S.z,0),K=2*Math.hypot(1,z);
+ return y=>{const A=(b+z*y)*y,P=b+K*y,T=b+2*z*y;return{A,P,T,R:P>0?A/P:0,w:T/2}}}
+function fitOf(S){const a2=S.fit?S.a2:0.01329,a1=S.fit?S.a1:0.09543,a0=S.fit?S.a0:0.2971,c=S.fit?S.c0:4.16;return{a2,a1,a0,c,vrMax:a2>0?Math.exp(a1/(2*a2)):Infinity}}
+function nVR(vr,ci,F){if(!(vr>0)||!(ci>0))return NaN;const L=Math.log(Math.min(Math.max(vr,VRLO),F.vrMax));return Math.exp(ci*(F.a2*L*L-F.a1*L+F.a0)-F.c)}
+function ciOf(cls,cus){const c=CLS.find(x=>x[0]===cls)||CLS[3];return c[0]==='X'?cus:c[2]}
+function nFn(S,stage,F){if(S.nb==='user'){const n=stage===1?S.n1:S.n2;return()=>n}const ci=stage===1?ciOf(S.c1,S.ci1):ciOf(S.c2,S.ci2);return vr=>nVR(vr,ci,F)}
+function bisect(fn,lo,hi,tol=1e-10,it=200){let flo=fn(lo);for(let i=0;i<it;i++){const m=(lo+hi)/2,fm=fn(m);if((fm>0)===(flo>0)){lo=m;flo=fm}else hi=m;if(hi-lo<tol)break}return(lo+hi)/2}
+// normal depth for discharge Q with n = nf(VR)
+function depth(geo,s,Q,nf){
+ if(!(Q>0)||!(s>0))return null;
+ const F=y=>{const g=geo(y);if(!(g.A>0))return Q;const n=nf(Q*g.R/g.A);return Q*n-KU*g.A*Math.pow(g.R,2/3)*Math.sqrt(s)};
+ let hi=1,k=0;while(!(F(hi)<=0)&&k<12){hi*=2;k++}if(!(F(hi)<=0))return null;
+ const lo0=1e-4,N=400;let prev=lo0,root=NaN,second=false;
+ if(F(lo0)<=0)root=lo0;
+ else for(let i=1;i<=N;i++){const y=lo0*Math.pow(hi/lo0,i/N),fy=F(y);if(fy<=0){root=bisect(F,prev,y);for(let j=i+1;j<=N;j++){if(F(lo0*Math.pow(hi/lo0,j/N))>0){second=true;break}}break}prev=y}
+ if(!Number.isFinite(root))return null;
+ const g=geo(root),V=Q/g.A,n=nf(V*g.R);
+ return{y:root,A:g.A,P:g.P,T:g.T,R:g.R,V,n,VR:V*g.R,Fr:V/Math.sqrt(G*g.A/g.T),tau:GAM*root*s,tauR:GAM*g.R*s,second}}
+// largest Q for which test(stage result) holds, assuming the measure increases with Q
+function qLimit(fn,lim){if(!(lim>0))return NaN;let lo=0,hi=1,k=0;while(k<30){const v=fn(hi);if(!(v<lim))break;lo=hi;hi*=2;k++}if(k>=30)return Infinity;
+ for(let i=0;i<80;i++){const m=(lo+hi)/2,v=fn(m);if(v<lim)lo=m;else hi=m;if(hi-lo<1e-6*hi)break}return(lo+hi)/2}
+function calc(S){
+ const geo=geoFn(S),s=S.slope/100,F=fitOf(S),nf1=nFn(S,1,F),nf2=nFn(S,2,F);
+ const dc=S.shape==='parab'?S.dc:S.dcT,okGeo=S.shape==='parab'?(S.Tc>0&&S.dc>0):(S.b>0||S.z>0)&&S.dcT>0;
+ const vp=(COV[S.cov]||COV[5])[1],Vp=Number.isFinite(vp)?vp:S.vpC;
+ const r={geo,s,F,dc,okGeo,Vp,tp:S.tp,top:geo(dc),hasQ:S.Q>0&&s>0&&okGeo};
+ r.ci1=S.nb==='user'?NaN:ciOf(S.c1,S.ci1);r.ci2=S.nb==='user'?NaN:ciOf(S.c2,S.ci2);
+ if(!r.hasQ)return r;
+ r.st1=depth(geo,s,S.Q,nf1);r.st2=depth(geo,s,S.Q,nf2);
+ const a=r.st1,c=r.st2;
+ r.stable=a?(S.chk==='t'?a.tau<=S.tp+1e-12:a.V<=Vp+1e-12):false;
+ r.cap=c?c.y+S.fb<=dc+1e-12:false;r.over=c?c.y>dc:true;r.fbAvail=c?dc-c.y:NaN;
+ const ycap=dc-S.fb;
+ r.Qcap=ycap>0?qLimit(q=>{const d=depth(geo,s,q,nf2);return d?d.y:Infinity},ycap):0;
+ r.Qstab=S.chk==='t'?qLimit(q=>{const d=depth(geo,s,q,nf1);return d?d.tau:Infinity},S.tp):qLimit(q=>{const d=depth(geo,s,q,nf1);return d?d.V:Infinity},Vp);
+ r.ok=r.stable&&r.cap;
+ return r}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#sec');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const defs=svg('defs',{},s),m=svg('marker',{id:'ar',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:P.ink},m);
+ const pg=svg('pattern',{id:'soil',width:12,height:12,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'},defs);svg('rect',{width:12,height:12,fill:P.dark?'#4a3b2c':'#cdb796'},pg);svg('line',{x1:0,y1:0,x2:0,y2:12,stroke:P.dark?'#33291f':'#ad9572','stroke-width':3},pg);
+ const lab=(x,y,t,o={})=>{const fs=o.fs||13,w=t.length*fs*0.52+10,anc=o.anchor||'start',x0=anc==='end'?x-w+5:anc==='middle'?x-w/2:x-5;svg('rect',{x:x0,y:y-fs+1,width:w,height:fs+7,rx:4,fill:P.card,opacity:.88},s);svg('text',{x,y:y+2,'text-anchor':anc,'font-size':fs,fill:o.fill||P.ink,'font-weight':o.bold?600:400,text:t},s)};
+ const dc=Math.max(r.dc,0.05),geo=r.geo,Ttop=Math.max(geo(dc).T,0.1),bank=Math.max(1.5,0.12*Ttop);
+ const yMax=Math.max(dc,r.st2&&Number.isFinite(r.st2.y)?Math.min(r.st2.y,2*dc):0);
+ // drawing region: x 60-700, ground at y=270; keep clear of the result card (top-left)
+ const sx=560/(Ttop+2*bank),sy=Math.min(185/yMax,sx*12),ve=sy/sx,yB=452,cx=400;
+ const X=x=>cx+x*sx,Y=y=>yB-y*sy;
+ // half-width at depth y (symmetric section)
+ const half=y=>geo(y).T/2;
+ const prof=(y)=>{const pts=[],N=40;for(let i=N;i>=0;i--){const yy=y*i/N;pts.push([-half(yy),yy])}for(let i=0;i<=N;i++){const yy=y*i/N;pts.push([half(yy),yy])}return pts};
+ const chan=prof(dc);
+ const gnd=[[-Ttop/2-bank,dc],...chan,[Ttop/2+bank,dc]];
+ svg('path',{d:'M'+gnd.map(p=>`${X(p[0])},${Y(p[1])}`).join(' L')+` L${X(Ttop/2+bank)},${yB+50} L${X(-Ttop/2-bank)},${yB+50} Z`,fill:'url(#soil)'},s);
+ // grass along the wetted boundary
+ const gr=P.dark?'#6fa36a':'#4f8a3c';
+ {let acc=0;for(let i=0;i<gnd.length-1;i++){const x0=X(gnd[i][0]),y0=Y(gnd[i][1]),x1=X(gnd[i+1][0]),y1=Y(gnd[i+1][1]),L=Math.hypot(x1-x0,y1-y0);let t=acc;while(t<L){const px=x0+(x1-x0)*t/L,py=y0+(y1-y0)*t/L;svg('path',{d:`M${px-4},${py} l2,-9 M${px},${py} l0,-11 M${px+4},${py} l-2,-9`,stroke:gr,'stroke-width':1.6,fill:'none'},s);t+=16}acc=t-L}}
+ // capacity water
+ const a=r.st1,c=r.st2;
+ if(c){const yc=Math.min(c.y,yMax),w=prof(Math.min(yc,dc));
+  if(c.y>dc){svg('rect',{x:X(-Ttop/2-bank),y:Y(yc),width:(Ttop+2*bank)*sx,height:Y(dc)-Y(yc),fill:P.bad,'fill-opacity':.4},s)}
+  svg('path',{d:'M'+w.map(p=>`${X(p[0])},${Y(p[1])}`).join(' L')+' Z',fill:c.y>dc?P.bad:BLUE,'fill-opacity':.45},s);
+  const hw=c.y>dc?Ttop/2+bank:half(yc);svg('line',{x1:X(-hw),y1:Y(yc),x2:X(hw),y2:Y(yc),stroke:c.y>dc?P.bad:BLUE,'stroke-width':3},s)}
+ if(a){const ya=Math.min(a.y,dc),hw=half(ya);svg('line',{x1:X(-hw),y1:Y(ya),x2:X(hw),y2:Y(ya),stroke:P.navyT,'stroke-width':2.5,'stroke-dasharray':'9 6'},s)}
+ // freeboard line
+ const yf=r.dc-S.fb;if(yf>0){const hw=half(yf);svg('line',{x1:X(-hw)-8,y1:Y(yf),x2:X(hw)+8,y2:Y(yf),stroke:P.gold,'stroke-width':2,'stroke-dasharray':'4 4'},s)}
+ // outline
+ svg('path',{d:'M'+gnd.map(p=>`${X(p[0])},${Y(p[1])}`).join(' L'),fill:'none',stroke:P.ink,'stroke-width':2.5},s);
+ // dims on the right
+ const dx=X(Ttop/2)+22;
+ const dim=(x,y0,y1,col)=>svg('line',{x1:x,y1:Y(y0),x2:x,y2:Y(y1),stroke:col,'stroke-width':1.6,'marker-start':'url(#ar)','marker-end':'url(#ar)'},s);
+ const lx=X(-Ttop/2-bank)-14;dim(lx,0,dc,P.ink);svg('line',{x1:lx-6,y1:Y(0),x2:X(0),y2:Y(0),stroke:P.mute,'stroke-dasharray':'3 3'},s);svg('line',{x1:lx-6,y1:Y(dc),x2:X(-Ttop/2-bank),y2:Y(dc),stroke:P.mute,'stroke-dasharray':'3 3'},s);
+ lab(lx-8,Y(dc/2)+5,`dc = ${f(r.dc,2)} ft`,{anchor:'end',bold:true});
+ const L=[];
+ if(c&&c.y<=yMax)L.push([Y(Math.min(c.y,yMax))+5,`y cap = ${f(c.y,2)} ft`,c.y>dc?P.bad:BLUE,dx+8,true]);
+ if(a)L.push([Y(Math.min(a.y,dc))+5,`y stab = ${f(a.y,2)} ft`,P.navyT,dx+8,false]);
+ // stack labels to avoid overlap (only those in the inner column)
+ const inner=L.filter(l=>l[3]===dx+8).sort((p,q)=>p[0]-q[0]);for(let i=1;i<inner.length;i++)if(inner[i][0]-inner[i-1][0]<22)inner[i][0]=inner[i-1][0]+22;
+ L.forEach(l=>lab(l[3],l[0],l[1],{fill:l[2],bold:l[4]}));
+ // section dimensions
+ const by=Y(0)+22;
+ if(S.shape==='trap'){if(S.b>0){svg('line',{x1:X(-S.b/2),y1:by,x2:X(S.b/2),y2:by,stroke:P.ink,'stroke-width':1.4,'marker-start':'url(#ar)','marker-end':'url(#ar)'},s);lab(X(0),by+22,`b = ${f(S.b,1)} ft`,{anchor:'middle',bold:true})}
+  if(S.z>0)lab(X(-Ttop/2+S.z*dc/2)-14,Y(dc/2)+4,`${f(S.z,1)}H:1V`,{anchor:'end'})}
+ else lab(X(0),by+8,`Parabolic, Tc = ${f(S.Tc,1)} ft at dc`,{anchor:'middle',bold:true});
+ // top width
+ const ty=Y(dc)-18;svg('line',{x1:X(-Ttop/2),y1:ty,x2:X(Ttop/2),y2:ty,stroke:P.ink,'stroke-width':1.2,'marker-start':'url(#ar)','marker-end':'url(#ar)'},s);
+ lab(X(Ttop/4),ty-8,`top width ${f(Ttop,1)} ft`,{anchor:'middle'});
+ // caption, right
+ svg('text',{x:790,y:28,'text-anchor':'end','font-size':15,fill:P.ink,'font-weight':600,text:`Q = ${f(S.Q,1)} cfs · S = ${f(S.slope,2)}%`},s);
+ svg('text',{x:790,y:48,'text-anchor':'end','font-size':13,fill:P.mute,text:S.nb==='user'?`n = ${f(S.n1,3)} stability / ${f(S.n2,3)} capacity`:`Retardance ${S.c1} stability / ${S.c2} capacity`},s);
+ svg('text',{x:790,y:66,'text-anchor':'end','font-size':13,fill:P.mute,text:ve>1.05?`Vertical scale exaggerated ${f(ve,1)}:1`:'Drawn to scale'},s);
+ AK.legend($('#legend'),[[BLUE,'Capacity depth (high retardance)'],[P.navyT,'Stability depth (low retardance)',true],[P.gold,'Channel depth less freeboard',true],[P.bad,'Overtopped']]);
+}
+
+/* ---------- live proof ---------- */
+function live(S,r){const st=[];const nm=S.nb==='user';
+ if(!r.hasQ){AK.steps($('#live'),[{t:'Inputs incomplete',x:'Q and S must be positive and the section must have a non-zero size.'}]);return}
+ const g=r.top;
+ if(S.shape==='trap')st.push({t:'Section at channel depth',tex:`A=(b+zd_c)d_c=(${tf(S.b,2)}+${tf(S.z,2)}\\times${tf(r.dc,2)})(${tf(r.dc,2)})=${tf(g.A,3)}\\ \\text{ft}^2,\\quad T=b+2zd_c=${tf(g.T,2)}\\ \\text{ft}`});
+ else{const k=r.dc/((S.Tc/2)**2);st.push({t:'Parabolic shape',tex:`k=\\frac{d_c}{(T_c/2)^2}=\\frac{${tf(r.dc,2)}}{(${tf(S.Tc/2,2)})^2}=${tf(k,5)}\\ \\text{ft}^{-1},\\quad A_c=\\tfrac{2}{3}T_cd_c=${tf(g.A,3)}\\ \\text{ft}^2`,x:'y = kx², with the built top width T<sub>c</sub> at channel depth d<sub>c</sub>.'})}
+ const one=(lbl,d,cls,ci,nu)=>{if(!d){st.push({t:`${lbl}: no solution`,x:'No depth below 4,096 ft satisfies Manning\'s equation; check the inputs.'});return}
+  const ge=S.shape==='trap'?`A=(b+zy)y=${tf(d.A,3)}\\ \\text{ft}^2,\\ P=b+2y\\sqrt{1+z^2}=${tf(d.P,3)}\\ \\text{ft}`:`A=\\tfrac{2}{3}Ty=${tf(d.A,3)}\\ \\text{ft}^2,\\ P=${tf(d.P,3)}\\ \\text{ft (exact arc)}`;
+  st.push({t:`${lbl}: depth by Manning`,tex:`\\frac{1.486}{${tf(d.n,4)}}\\,A\\,R^{2/3}(${tf(r.s,4)})^{1/2}=${tf(S.Q,2)}\\ \\Rightarrow\\ y=${tf(d.y,3)}\\ \\text{ft}`,x:nu?`User n = ${f(d.n,3)}.`:`Bisection on F(y) = Q·n(VR) − 1.486AR<sup>2/3</sup>S<sup>1/2</sup> with n from retardance ${cls} (C<sub>I</sub> = ${f(ci,2)}).`});
+  st.push({t:`${lbl}: section at depth`,tex:`${ge},\\ R=\\frac{A}{P}=${tf(d.R,4)}\\ \\text{ft},\\ T=${tf(d.T,2)}\\ \\text{ft}`});
+  st.push({t:`${lbl}: velocity and VR`,tex:`V=\\frac{Q}{A}=\\frac{${tf(S.Q,2)}}{${tf(d.A,3)}}=${tf(d.V,3)}\\ \\text{ft/s},\\quad VR=${tf(d.V,3)}\\times${tf(d.R,4)}=${tf(d.VR,3)}\\ \\text{ft}^2/\\text{s}`});
+  if(!nu){const F=r.F,Lv=Math.log(Math.min(Math.max(d.VR,VRLO),F.vrMax));st.push({t:`${lbl}: n from the retardance curve`,tex:`n=\\exp\\{${tf(ci,2)}[${F.a2}(${tf(Lv,4)})^2-${F.a1}(${tf(Lv,4)})+${F.a0}]-${F.c}\\}=${tf(d.n,4)}`,x:'Consistent with the n used in Manning\'s equation above (fixed point).'})}
+  st.push({t:`${lbl}: shear and Froude number`,tex:`\\tau_d=\\gamma yS=62.4\\times${tf(d.y,3)}\\times${tf(r.s,4)}=${tf(d.tau,3)}\\ \\text{lb/ft}^2,\\quad \\text{Fr}=\\frac{V}{\\sqrt{gA/T}}=${tf(d.Fr,3)}`})};
+ one('Stability',r.st1,S.c1,r.ci1,nm);
+ if(r.st1)st.push(S.chk==='t'?{t:'Stability check (shear)',tex:`\\tau_d=${tf(r.st1.tau,3)}\\ ${r.stable?'\\le':'>'}\\ \\tau_p=${tf(S.tp,2)}\\ \\text{lb/ft}^2`,x:r.stable?'Stable.':'Not stable.'}:{t:'Stability check (velocity)',tex:`V=${tf(r.st1.V,3)}\\ ${r.stable?'\\le':'>'}\\ V_p=${tf(r.Vp,2)}\\ \\text{ft/s}`,x:r.stable?'Stable.':'Not stable.'});
+ one('Capacity',r.st2,S.c2,r.ci2,nm);
+ if(r.st2)st.push({t:'Capacity check',tex:`y+f=${tf(r.st2.y,3)}+${tf(S.fb,2)}=${tf(r.st2.y+S.fb,3)}\\ ${r.cap?'\\le':'>'}\\ d_c=${tf(r.dc,2)}\\ \\text{ft}`,x:r.cap?'Capacity adequate.':'Capacity not adequate.'});
+ st.push({t:'Limiting discharges',tex:`Q_{stab}=${Number.isFinite(r.Qstab)?tf(r.Qstab,2):'\\infty'}\\ \\text{cfs},\\qquad Q_{cap}(y=d_c-f)=${tf(r.Qcap,2)}\\ \\text{cfs}`,x:'Largest Q meeting the stability check, and the discharge whose capacity depth equals d<sub>c</sub> less freeboard (bisection on Q).'});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function qRange(S,r){const hi=Math.max(2*S.Q,Number.isFinite(r.Qcap)?1.2*r.Qcap:0,1);const xs=[];for(let k=1;k<=40;k++)xs.push(hi*k/40);return xs}
+function cfgV(P){const S=APP.S,r=APP.R,F=r.F,xs=qRange(S,r),n1=nFn(S,1,F),n2=nFn(S,2,F);
+ const p1=xs.map(q=>{const d=depth(r.geo,r.s,q,n1);return{x:q,y:d?d.V:null}}),p2=xs.map(q=>{const d=depth(r.geo,r.s,q,n2);return{x:q,y:d?d.V:null}});
+ const ds=[{label:'Stability roughness',data:p1,borderColor:P.series[0],borderWidth:2.5,pointRadius:0},{label:'Capacity roughness',data:p2,borderColor:P.series[2],borderWidth:2,borderDash:[6,4],pointRadius:0}];
+ if(S.chk!=='t')ds.push({label:'Permissible V',data:[{x:xs[0],y:r.Vp},{x:xs[xs.length-1],y:r.Vp}],borderColor:P.bad,borderDash:[6,5],borderWidth:2,pointRadius:0});
+ if(r.st1)ds.push({label:'Design point',type:'scatter',data:[{x:S.Q,y:r.st1.V}],backgroundColor:P.gold,pointRadius:7});
+ const o=AK.chartBase(P,'Discharge Q (cfs)','Mean velocity V (ft/s)');o.scales.y.min=0;return{type:'line',data:{datasets:ds},options:o}}
+function cfgY(P){const S=APP.S,r=APP.R,F=r.F,xs=qRange(S,r),n1=nFn(S,1,F),n2=nFn(S,2,F);
+ const p1=xs.map(q=>{const d=depth(r.geo,r.s,q,n1);return{x:q,y:d?d.y:null}}),p2=xs.map(q=>{const d=depth(r.geo,r.s,q,n2);return{x:q,y:d?d.y:null}});
+ const ds=[{label:'Capacity roughness',data:p2,borderColor:P.series[0],borderWidth:2.5,pointRadius:0},{label:'Stability roughness',data:p1,borderColor:P.series[2],borderWidth:2,borderDash:[6,4],pointRadius:0},
+  {label:'Channel depth',data:[{x:xs[0],y:r.dc},{x:xs[xs.length-1],y:r.dc}],borderColor:P.bad,borderWidth:2,pointRadius:0},
+  {label:'Depth less freeboard',data:[{x:xs[0],y:r.dc-S.fb},{x:xs[xs.length-1],y:r.dc-S.fb}],borderColor:P.gold,borderDash:[6,5],borderWidth:2,pointRadius:0}];
+ if(r.st2)ds.push({label:'Design point',type:'scatter',data:[{x:S.Q,y:r.st2.y}],backgroundColor:P.gold,pointRadius:7});
+ const o=AK.chartBase(P,'Discharge Q (cfs)','Flow depth y (ft)');o.scales.y.min=0;return{type:'line',data:{datasets:ds},options:o}}
+function cfgN(P){const S=APP.S,r=APP.R,F=r.F,xs=[];for(let k=0;k<=60;k++)xs.push(Math.pow(10,-1+k*2.3/60));
+ const cols=[P.series[3],P.series[2],P.series[0],P.series[4],P.series[1]];
+ const ds=CLS.slice(0,5).map((c,i)=>({label:`Class ${c[0]}`,data:xs.map(x=>({x,y:nVR(x,c[2],F)})),borderColor:cols[i],borderWidth:(c[0]===S.c1||c[0]===S.c2)&&S.nb!=='user'?3:1.5,pointRadius:0}));
+ const pts=[];if(r.st1)pts.push({x:r.st1.VR,y:r.st1.n});
+ const pts2=[];if(r.st2)pts2.push({x:r.st2.VR,y:r.st2.n});
+ ds.push({label:'Stability point',type:'scatter',data:pts,backgroundColor:P.ink,pointRadius:8,pointStyle:'rectRot'});
+ ds.push({label:'Capacity point',type:'scatter',data:pts2,backgroundColor:P.ink,pointRadius:7});
+ const o=AK.chartBase(P,'VR (ft²/s)','Manning n');o.scales.x.type='logarithmic';o.scales.y.type='logarithmic';o.scales.x.min=0.1;o.scales.x.max=20;o.scales.y.min=0.02;o.scales.y.max=0.6;
+ o.scales.x.ticks.maxRotation=0;o.scales.x.ticks.autoSkip=false;o.scales.x.ticks.callback=v=>[0.1,0.2,0.5,1,2,5,10,20].includes(+v.toPrecision(2))?String(+v.toPrecision(2)):'';
+ o.scales.y.ticks.callback=v=>[0.02,0.03,0.05,0.1,0.2,0.3,0.5].includes(+v.toPrecision(2))?String(+v.toPrecision(2)):'';
+ return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- app ---------- */
+const clsOpts=CLS.map(c=>[c[0],c[1]+(Number.isFinite(c[2])?`, C_I = ${c[2]}`:'')]);
+const APP=AK.app({key:'site.swale-capacity',
+ defaults:{proj:'Sample roadside swale, municipal complex access drive',by:'',shape:'trap',b:4,z:4,dcT:1.75,Tc:14,dc:1.5,Q:20,slope:1.5,
+  nb:'ret',c1:'D',c2:'C',ci1:4.44,ci2:5.6,n1:0.04,n2:0.07,fit:false,a2:0.01329,a1:0.09543,a0:0.2971,c0:4.16,
+  chk:'v',cov:5,vpC:4,tp:0.6,fb:0.5},
+ forms:{
+  '#inSec':[{k:'shape',label:'Shape',type:'seg',options:[['trap','Trapezoidal'],['parab','Parabolic']]},
+   {grid:2,show:S=>S.shape==='trap',fields:[{k:'b',label:'Bottom width b',unit:'ft',type:'number',min:0,max:100,step:0.5},{k:'z',label:'Side slope z (H:1V)',type:'number',min:0,max:20,step:0.5}]},
+   {k:'dcT',label:'Channel depth d<sub>c</sub>',unit:'ft',type:'number',min:0.1,max:20,step:0.05,show:S=>S.shape==='trap'},
+   {grid:2,show:S=>S.shape==='parab',fields:[{k:'Tc',label:'Top width T<sub>c</sub>',unit:'ft',type:'number',min:0.5,max:200,step:0.5},{k:'dc',label:'Channel depth d<sub>c</sub>',unit:'ft',type:'number',min:0.1,max:20,step:0.05}]},
+   {html:'<p class="note">Side slopes of 3:1 or flatter are usual for mowing and maintenance; confirm with the agency.</p>',show:S=>S.shape==='trap'}],
+  '#inFlow':[{k:'Q',label:'Design discharge Q',unit:'cfs',type:'range',min:0,max:2000,smin:0,smax:100,step:0.1,hint:'From the Rational Method or TR-55 for the design storm required by the agency.'},
+   {k:'slope',label:'Longitudinal slope S',unit:'%',type:'range',min:0.05,max:30,smin:0.1,smax:10,step:0.05}],
+  '#inN':[{k:'nb',label:'Manning n from',type:'seg',options:[['ret','NRCS retardance'],['user','User n']]},
+   {k:'c1',label:'Stability retardance (low)',type:'select',options:clsOpts,show:S=>S.nb==='ret',hint:'Shortest expected condition: mowed or dormant cover. Class D is common; confirm.'},
+   {k:'ci1',label:'Stability C<sub>I</sub>',type:'number',min:0.5,max:15,step:0.01,show:S=>S.nb==='ret'&&S.c1==='X'},
+   {k:'c2',label:'Capacity retardance (high)',type:'select',options:clsOpts,show:S=>S.nb==='ret',hint:'Tallest expected condition: unmowed growth. Class B or C is common; confirm.'},
+   {k:'ci2',label:'Capacity C<sub>I</sub>',type:'number',min:0.5,max:15,step:0.01,show:S=>S.nb==='ret'&&S.c2==='X'},
+   {grid:2,show:S=>S.nb==='user',fields:[{k:'n1',label:'Stability n',type:'number',min:0.01,max:0.6,step:0.001},{k:'n2',label:'Capacity n',type:'number',min:0.01,max:0.6,step:0.001}]},
+   {k:'fit',label:'Edit the n&ndash;VR fit coefficients',type:'check',show:S=>S.nb==='ret'},
+   {grid:2,show:S=>S.nb==='ret'&&S.fit,fields:[{k:'a2',label:'a<sub>2</sub>',type:'number',min:0,max:1,step:0.00001},{k:'a1',label:'a<sub>1</sub>',type:'number',min:0,max:1,step:0.00001},{k:'a0',label:'a<sub>0</sub>',type:'number',min:0,max:2,step:0.0001},{k:'c0',label:'c',type:'number',min:0,max:10,step:0.01}]},
+   {html:'<p class="note">Fit of the SCS curves after Temple et al. (1987), AH-667. Coefficients and the class E index are typical; confirm against NRCS NEH 654 Ch. 8.</p>',show:S=>S.nb==='ret'}],
+  '#inCrit':[{k:'chk',label:'Stability check',type:'seg',options:[['v','Permissible velocity'],['t','Permissible shear']]},
+   {k:'cov',label:'Cover and soil (0 to 5% slope)',type:'select',options:COV.map((c,i)=>[i,c[0]+(Number.isFinite(c[1])?`: ${f(c[1],1)} ft/s`:'')]),show:S=>S.chk==='v',hint:'Typical SCS values. Replace with the agency or soil conservation district value.'},
+   {k:'vpC',label:'Permissible velocity V<sub>p</sub>',unit:'ft/s',type:'number',min:0.5,max:20,step:0.1,show:S=>S.chk==='v'&&S.cov===COV.length-1},
+   {k:'tp',label:'Permissible shear &tau;<sub>p</sub>',unit:'lb/ft²',type:'number',min:0.05,max:10,step:0.05,show:S=>S.chk==='t',hint:'Sample: HEC-15 tabulates typical values by retardance class (e.g. 0.6 for class D). Confirm.'},
+   {k:'fb',label:'Freeboard',unit:'ft',type:'number',min:0,max:5,step:0.05,hint:'Typical 0.25 to 0.5 ft for swales; confirm the agency requirement.'}]},
+ calc,
+ render(S,r){
+  const c=r.st2,a=r.st1;
+  $('#rk').textContent=S.nb==='user'?'Capacity depth (capacity n)':`Capacity depth (retardance ${S.c2==='X'?'custom':S.c2})`;
+  $('#rv').textContent=c?f(c.y,2):'-';$('#ru').textContent='ft';
+  $('#rs').textContent=r.hasQ&&a&&c?`Stability V ${f(a.V,2)} ft/s (${S.nb==='user'?'n '+f(S.n1,3):S.c1==='X'?'custom C_I':'class '+S.c1}), freeboard ${f(r.fbAvail,2)} ft`:'Enter a discharge, slope and section';
+  const W=[];let bad=false;
+  if(r.hasQ){
+   if(!a||!c){W.push({t:'No normal depth found. Check the slope, n and section size.',cls:'bad'});bad=true}
+   else{
+    if(!r.stable){bad=true;W.push({t:S.chk==='t'?`Shear ${f(a.tau,2)} lb/ft² exceeds ${f(S.tp,2)} lb/ft² at low retardance. Flatten the slope, widen the bottom, or use a reinforced lining.`:`Velocity ${f(a.V,2)} ft/s exceeds the permissible ${f(r.Vp,1)} ft/s at low retardance. Widen the bottom, flatten the slope, or line the swale. Stable up to Q = ${f(r.Qstab,1)} cfs.`,cls:'bad'})}
+    if(r.over){bad=true;W.push({t:`Capacity depth ${f(c.y,2)} ft overtops the ${f(r.dc,2)} ft channel. Deepen or widen the section.`,cls:'bad'})}
+    else if(!r.cap){bad=true;W.push({t:`Freeboard ${f(r.fbAvail,2)} ft is less than the required ${f(S.fb,2)} ft. Capacity at full freeboard is ${f(r.Qcap,1)} cfs.`,cls:'bad'})}
+    if(c.Fr>1||a.Fr>1)W.push(`Supercritical flow (Fr = ${f(Math.max(a.Fr,c.Fr),2)}). Grass swales should run subcritical; flatten the slope or add check dams.`);
+    else if(a.Fr>0.86)W.push(`Froude number ${f(a.Fr,2)} at low retardance is near critical (0.86 to 1.13); the surface will be unstable.`);
+    if(S.nb==='ret'){if(a.VR<0.1||c.VR<0.1)W.push(`VR = ${f(Math.min(a.VR,c.VR),3)} ft²/s is below 0.1 ft²/s. n is held at its value at VR = 0.1, outside the fitted range; confirm n or use a user n.`);
+     if([r.ci1,r.ci2].some(x=>x<2.5||x>10.5))W.push('C<sub>I</sub> is outside the range of classes A to E; the fit is extrapolated.');
+     if(a.VR>r.F.vrMax||c.VR>r.F.vrMax)W.push(`VR exceeds ${f(r.F.vrMax,1)} ft²/s; n is held at the curve minimum.`);
+     const i1=CLS.findIndex(x=>x[0]===S.c1),i2=CLS.findIndex(x=>x[0]===S.c2);if(i1<5&&i2<5&&i1<i2)W.push('Stability class has higher retardance than the capacity class. Stability normally uses the lower retardance (e.g. D) and capacity the higher (e.g. B or C).');}
+    else if(S.n1>S.n2)W.push('Stability n is larger than capacity n. Stability normally uses the smaller n.');
+    if(a.second||c.second)W.push('F(y) has a second root at a greater depth; the shallower depth is reported. Check n at that VR.');
+    if(S.chk==='v'&&S.slope>5)W.push(`Slope ${f(S.slope,1)}% is above 5%. The listed permissible velocities are for 0 to 5%; use the agency value for steeper slopes.`);
+   }
+   if(!bad&&!W.length)W.push({t:'Swale meets the stability and capacity criteria entered.',cls:'ok'});
+  }
+  AK.warns($('#warns'),W);const st=$('#rst');st.hidden=!r.hasQ;st.className='status '+(bad?'bad':'ok');st.textContent=bad?'Does not meet criteria':'Meets criteria';
+  AK.kpis($('#kpis'),[a&&{l:'Stability velocity',v:f(a.V,2),u:'ft/s',cls:S.chk==='v'&&!r.stable?'bad':''},a&&{l:'Stability depth',v:f(a.y,2),u:'ft'},a&&{l:'Max shear (stab.)',v:f(a.tau,2),u:'lb/ft²',cls:S.chk==='t'&&!r.stable?'bad':''},
+   a&&{l:'n stability / capacity',v:`${f(a.n,3)} / ${f(c?c.n:NaN,3)}`},c&&{l:'Freeboard left',v:f(r.fbAvail,2),u:'ft',cls:r.cap?'':'bad'},c&&{l:'Top width at Q',v:f(c.T,1),u:'ft'},c&&{l:'Capacity velocity',v:f(c.V,2),u:'ft/s'},
+   r.hasQ&&{l:'Capacity at freeboard',v:f(r.Qcap,1),u:'cfs'},r.hasQ&&{l:'Stability limit Q',v:Number.isFinite(r.Qstab)?f(r.Qstab,1):'> 1e9',u:'cfs'},c&&{l:'Froude (stab.)',v:f(a.Fr,2)}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);if(r.hasQ){AK.chart('cV',cfgV);AK.chart('cY',cfgY)}AK.chart('cN',cfgN)},
+ scenarios:{cols:[['Shape',S=>S.shape==='trap'?`Trap b ${f(S.b,1)}, ${f(S.z,1)}:1`:`Parab Tc ${f(S.Tc,1)}`],['dc (ft)',(S,r)=>f(r.dc,2)],['S (%)',S=>f(S.slope,2)],['Q (cfs)',S=>f(S.Q,1)],['n basis',S=>S.nb==='user'?`n ${S.n1}/${S.n2}`:`${S.c1}/${S.c2}`],
+  ['V stab (ft/s)',(S,r)=>r.st1?f(r.st1.V,2):'-'],['y cap (ft)',(S,r)=>r.st2?f(r.st2.y,2):'-'],['Q cap (cfs)',(S,r)=>f(r.Qcap,1)],['Result',(S,r)=>r.hasQ?(r.ok?'Meets':'Fails'):'-']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#sec'),1200);const a=r.st1,c=r.st2;
+  const cv=r.hasQ?await AK.chartPNG(cfgV,640,280):null,cy=r.hasQ?await AK.chartPNG(cfgY,640,280):null,cn=await AK.chartPNG(cfgN,640,280);
+  const nb=S.nb==='user';
+  return{title:'Grass Swale Capacity: Two-Stage Design',short:'Grass swale | two-stage design',filename:`Grass swale ${S.proj||''}`,
+   headline:{label:nb?'Capacity depth (capacity n)':`Capacity depth (retardance ${S.c2})`,value:c?`y = ${f(c.y,2)} ft  (dc ${f(r.dc,2)} ft)`:'-',side:[a?`Stability V = ${f(a.V,2)} ft/s`:'',c?`Freeboard left ${f(r.fbAvail,2)} ft`:'',r.hasQ?(r.ok?'Meets criteria':'Does not meet criteria'):'']},
+   sections:[{h:'Inputs',kv:[['Section',S.shape==='trap'?`Trapezoidal, b = ${f(S.b,2)} ft, z = ${f(S.z,2)}H:1V`:`Parabolic, Tc = ${f(S.Tc,2)} ft at dc`],['Channel depth dc',`${f(r.dc,2)} ft`],['Design discharge',`${f(S.Q,2)} cfs`],['Slope',`${f(S.slope,3)} %`],
+     ['Roughness',nb?`User n: stability ${S.n1}, capacity ${S.n2}`:`NRCS retardance: stability ${S.c1} (C_I ${f(r.ci1,2)}), capacity ${S.c2} (C_I ${f(r.ci2,2)})`],
+     ['Stability criterion',S.chk==='t'?`Permissible shear ${f(S.tp,2)} lb/ft2`:`Permissible velocity ${f(r.Vp,2)} ft/s (${COV[S.cov][0]})`],['Freeboard required',`${f(S.fb,2)} ft`]]},
+    {h:'Results',table:{head:[['Stage','n','Depth (ft)','V (ft/s)','VR (ft2/s)','Shear (lb/ft2)','Top width (ft)','Fr']],body:[a?['Stability',f(a.n,4),f(a.y,3),f(a.V,2),f(a.VR,3),f(a.tau,3),f(a.T,2),f(a.Fr,2)]:['Stability','-','-','-','-','-','-','-'],c?['Capacity',f(c.n,4),f(c.y,3),f(c.V,2),f(c.VR,3),f(c.tau,3),f(c.T,2),f(c.Fr,2)]:['Capacity','-','-','-','-','-','-','-']]},right:[1,2,3,4,5,6,7]},
+    fig&&{h:'Cross-section',image:fig,caption:'Section with the capacity depth (filled) and stability depth (dashed). Vertical scale exaggerated where noted.',maxH:200},
+    {h:'Limits',kv:[['Stability limit discharge',Number.isFinite(r.Qstab)?`${f(r.Qstab,2)} cfs`:'-'],['Capacity at dc less freeboard',`${f(r.Qcap,2)} cfs`],['Freeboard available',`${f(r.fbAvail,2)} ft`]]},
+    {h:'Computation',lines:[`Fit: n = exp{C_I [${r.F.a2} (ln VR)^2 - ${r.F.a1} ln VR + ${r.F.a0}] - ${r.F.c}}, VR in ft2/s, n held constant above VR = ${f(r.F.vrMax,1)}`,
+     a&&`1. Stability: solve 1.486/n(VR) A R^(2/3) S^(1/2) = ${f(S.Q,3)} -> y = ${f(a.y,4)} ft, A = ${f(a.A,4)} ft2, P = ${f(a.P,4)} ft, R = ${f(a.R,4)} ft`,
+     a&&`2. V = Q/A = ${f(a.V,3)} ft/s; VR = ${f(a.VR,4)} ft2/s; n = ${f(a.n,4)}; tau = 62.4 y S = ${f(a.tau,3)} lb/ft2; Fr = ${f(a.Fr,3)}`,
+     a&&(S.chk==='t'?`3. Check tau ${f(a.tau,3)} vs tau_p ${f(S.tp,3)} lb/ft2: ${r.stable?'OK':'NOT OK'}`:`3. Check V ${f(a.V,3)} vs Vp ${f(r.Vp,2)} ft/s: ${r.stable?'OK':'NOT OK'}`),
+     c&&`4. Capacity: y = ${f(c.y,4)} ft, A = ${f(c.A,4)} ft2, R = ${f(c.R,4)} ft, V = ${f(c.V,3)} ft/s, VR = ${f(c.VR,4)}, n = ${f(c.n,4)}`,
+     c&&`5. Check y + freeboard = ${f(c.y+S.fb,3)} vs dc = ${f(r.dc,3)} ft: ${r.cap?'OK':'NOT OK'}`,
+     `6. Stability limit Q = ${Number.isFinite(r.Qstab)?f(r.Qstab,2):'-'} cfs; capacity at dc - freeboard = ${f(r.Qcap,2)} cfs (bisection on Q)`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    cv&&{h:'Velocity against discharge',image:{url:cv,w:640,h:280},maxH:210},cy&&{h:'Depth against discharge',image:{url:cy,w:640,h:280},maxH:210},cn&&{h:'Retardance curves',image:{url:cn,w:640,h:280},maxH:210}],
+   footer:'Preliminary design calculation. Uniform flow assumed; confirm retardance classes, permissible velocity or shear, and freeboard against governing agency criteria.'}}
+});
+}
+</script>
+</body>
+</html>

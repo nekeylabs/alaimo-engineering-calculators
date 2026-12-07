@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vehicle Turning Check | Alaimo Engineering Calculators</title>
+<meta name="description" content="Swept path check for design vehicles at a curb return: steady-state off-tracking from Ackermann geometry, inner rear wheel radius from the outer front wheel radius, and a simulated turn compared with the curb radius and available lane width.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Site &amp; Land Development</a><span class="sep">/</span><span>Vehicle turning check</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Site &amp; Land Development</div>
+  <h1>Vehicle turning check</h1>
+  <p>Swept path of a design vehicle turning right at a curb return. Steady-state off-tracking from Ackermann geometry gives the inner rear wheel radius from the outer front wheel radius and wheelbases; a low-speed simulation of the actual turn angle is drawn for comparison. Both are checked against the curb radius and the available width.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="R_{r}=\sqrt{R_{f}^2-L_1^2},\qquad R_{t}=\sqrt{R_{r}^2+a^2-L_2^2},\qquad OT=R_f-\sqrt{R_f^2-\textstyle\sum L_i^2}" data-inline></span><small>All radii and lengths in ft, measured from the turn centre</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Design vehicle <span>Typical Green Book dimensions; edit as needed</span></h2><div id="inVeh"></div></div>
+  <div class="sec"><h2>Turn <span>Curb return and path</span></h2><div id="inTurn"></div></div>
+  <div class="sec"><h2>Available width <span>Measured from the curb face</span></h2><div id="inWid"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="sec" viewBox="0 0 800 520" role="img" aria-label="Plan of the corner with the vehicle swept path"></svg>
+   <div class="qbox"><div class="k" id="rk">Required width from curb</div><div class="q"><span id="rv">-</span><small id="ru">ft</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>Required width against curb radius for the design vehicles, and how off-tracking develops through the turn.</p>
+ <div class="charts">
+  <div class="card"><h3>Required width against curb radius</h3><p class="sub">Steady-state width from the curb face to the outer swept edge with the inner rear wheel at the curb clearance (or at the vehicle's minimum radius). The dashed line is your available width; the dot is your design.</p><div class="cfig"><canvas id="cW"></canvas></div></div>
+  <div class="card"><h3>Off-tracking through the turn</h3><p class="sub">Simulated off-tracking of the last axle against angle turned, at your steering path radius, with the steady-state value it approaches. The marker is your turn angle.</p><div class="cfig"><canvas id="cO"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. SU-30, 30 ft return, one lane" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Vehicle</b>A single unit is a front (steering) axle and a rear axle L<sub>1</sub> apart, with front and rear overhangs. A tractor-semitrailer adds a kingpin a ahead of the drive axle (negative if behind) and a trailer axle L<sub>2</sub> behind the kingpin. Tandems are represented by their centre. Wheel paths are taken at the body half-width W/2, the convention behind the Green Book minimum inside radii.</div>
+  <div><b>2. Path</b>The steering axle centre follows a circle of radius R<sub>f</sub> concentric with the curb return. In "fit to curb" mode R<sub>f</sub> is back-calculated so the inner rear wheel runs at the curb radius plus clearance, but not below the vehicle's minimum centreline radius. In "outer front wheel" mode R<sub>f</sub> follows from your outer front wheel radius.</div>
+  <div><b>3. Steady state</b>Every point of the vehicle turns about one centre on the rear axle line, so radii follow from Pythagoras unit by unit (theorem 2). If R<sub>k</sub> &lt; L<sub>2</sub> the trailer has no steady state: its axle would reach the turn centre.</div>
+  <div><b>4. Simulation</b>The steering axle centre runs a straight approach, the arc through the turn angle &Delta;, and a straight exit, in steps of 0.05 ft. Each following axle is moved toward its leading point so the distance between them stays fixed (discrete tractrix). Body corners and wheel positions are recorded at every step.</div>
+  <div><b>5. Checks</b>Clearance: inner rear wheel distance from the curb (arc or tangent, whichever is nearer) &ge; required clearance. Width: outer swept edge distance from the curb &le; available width. Steering: R<sub>f</sub> &ge; minimum centreline radius. The basis (steady state or simulated) is your choice. The minimum curb radius for the available width is found by bisection on R<sub>c</sub> in [0, 500] ft to 0.01 ft.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Low speed: tyres roll without lateral slip, so each non-steered axle moves along its own length direction. (2) Rigid units joined by a frictionless hitch. (3) A tandem axle acts as one axle at its centre (tyre scrub ignored). (4) Level pavement; the path is the steering axle centre on a circle concentric with the curb. (5) Lengths and radii in feet; every equation below is dimensionally homogeneous in length, so no unit constants appear.</p>
+
+ <div class="thm"><b>1. Ackermann condition.</b> A wheel that cannot slip sideways moves perpendicular to its axle. For the rear axle of a rigid unit, the instantaneous centre of rotation must therefore lie on the line of that axle. Every point P of the unit turns about the same centre O, at a radius set by its lateral and longitudinal offsets from the rear axle centre (radius R<sub>r</sub>):
+  <div class="eq" data-tex="R_P^2=(R_r+y_P)^2+x_P^2"></div>
+  where x<sub>P</sub> is the distance ahead of the rear axle and y<sub>P</sub> the offset away from O. The steering axle centre (x = L<sub>1</sub>, y = 0) gives R<sub>f</sub><sup>2</sup> = R<sub>r</sub><sup>2</sup> + L<sub>1</sub><sup>2</sup>; the outer front wheel (y = W/2) gives R<sub>of</sub><sup>2</sup> = (R<sub>r</sub> + W/2)<sup>2</sup> + L<sub>1</sub><sup>2</sup>; the outer front body corner gives (R<sub>r</sub> + W/2)<sup>2</sup> + (L<sub>1</sub> + F)<sup>2</sup>; the inner rear wheel is at R<sub>r</sub> &minus; W/2. The steering angle of the bicycle model is sin&delta; = L<sub>1</sub>/R<sub>f</sub>.</div>
+
+ <div class="thm"><b>2. Theorem: the off-tracking of a steady turn obeys the sum-of-squares rule.</b> In a steady turn the tractor and trailer rotate about the same centre O (otherwise the articulation angle would change). The kingpin is a point of the tractor at x = a, y = 0, so R<sub>k</sub><sup>2</sup> = R<sub>r</sub><sup>2</sup> + a<sup>2</sup>. It is also a point of the trailer, L<sub>2</sub> ahead of the trailer axle, so by theorem 1 applied to the trailer R<sub>k</sub><sup>2</sup> = R<sub>t</sub><sup>2</sup> + L<sub>2</sub><sup>2</sup>. Eliminating R<sub>r</sub> and R<sub>k</sub>:
+  <div class="eq" data-tex="R_t^2=R_f^2-L_1^2+a^2-L_2^2\quad\Longrightarrow\quad OT=R_f-R_t=R_f-\sqrt{R_f^2-\textstyle\sum_i L_i^2},\quad \textstyle\sum L_i^2=L_1^2-a^2+L_2^2"></div>
+  For R<sub>f</sub> much larger than the lengths, &radic;(1 &minus; u) &asymp; 1 &minus; u/2 gives OT &asymp; &Sigma;L<sub>i</sub><sup>2</sup>/(2R<sub>f</sub>). Off-tracking grows with the square of the wheelbases and falls inversely with the radius; a kingpin ahead of (or behind) the drive axle reduces it by a<sup>2</sup>. &#8718;</div>
+
+ <div class="thm"><b>3. Transient turn (tractrix).</b> Let a leading point move along a path with direction &theta;(s), s its distance travelled, and let a follower sit L behind it on the unit axis at heading &psi;. No lateral slip at the follower gives
+  <div class="eq" data-tex="\frac{d\psi}{ds}=\frac{\sin(\theta-\psi)}{L}"></div>
+  On a straight approach &psi; = &theta;. When the leader enters a circle of radius R, &theta; increases at 1/R and &psi; lags it; the lag &theta; &minus; &psi; grows toward its steady value sin(&theta;&minus;&psi;) = L/R, at which d&psi;/ds = 1/R and the follower circles at &radic;(R<sup>2</sup> &minus; L<sup>2</sup>) (theorem 1). For a turn of finite angle the follower has not yet reached that circle, so transient off-tracking is always less than the steady value, and the steady state is the conservative bound. The simulation integrates this equation by moving the follower toward the leader at fixed separation.</div>
+
+ <div class="thm"><b>4. Required width.</b> With the curb return of radius R<sub>c</sub> concentric with the path, the width needed from the curb face is the outer swept radius less R<sub>c</sub>, and the inner clearance is the inner rear wheel radius less R<sub>c</sub>:
+  <div class="eq" data-tex="W_{req}=\max(R_{oc},R_{rear,out})-R_c,\qquad c_{in}=R_{ir}-R_c"></div>
+  In fit mode R<sub>ir</sub> = R<sub>c</sub> + c, so W<sub>req</sub> = c + SW where SW is the swept path width. Since SW decreases as the radius grows, W<sub>req</sub>(R<sub>c</sub>) decreases monotonically, which justifies bisection for the minimum curb radius.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Low-speed turns only. At speed, lateral tyre slip moves the rear axles outward and reduces or reverses off-tracking.</li>
+  <li>Design vehicle dimensions are typical values from the AASHTO Green Book and a sample fire apparatus. Confirm them against the current Green Book tables, the agency's design vehicle and the local fire department's apparatus.</li>
+  <li>The path is a single circular arc concentric with the curb. Green Book turning templates include a steering transition and may be shown with three-centred curves or offset tapers; results will differ somewhat from published templates.</li>
+  <li>Right turns from the curb lane are modelled. Left turns, multi-lane receiving roads, channelising islands and mirrors or rear-mounted equipment are not.</li>
+  <li>Tandem axles are reduced to one effective axle at the tandem centre, and trailers with steerable or liftable axles are not covered. For final design, check with swept path software (e.g. AutoTURN) and the agency's template.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>AASHTO (2018). A Policy on Geometric Design of Highways and Streets, 7th ed. ("Green Book"). Ch. 2, design vehicles and minimum turning paths; Ch. 9, intersections.</li>
+  <li>Harwood, D. W., Torbic, D. J., Richard, K. R., Glauz, W. D., and Elefteriadou, L. (2003). Review of Truck Characteristics as Factors in Roadway Design, NCHRP Report 505. Transportation Research Board. (Off-tracking and swept path width.)</li>
+  <li>SAE International. J695, Turning Ability and Off Tracking: Motor Vehicles (Recommended Practice, current edition).</li>
+  <li>International Code Council. International Fire Code, Section 503 and Appendix D, fire apparatus access roads (turning radius set by the fire code official).</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,sig,svg,pal}=AK;
+const D2R=Math.PI/180;
+// Typical design vehicle dimensions (ft). Green Book values are typical and must be confirmed against the current edition; fire apparatus is a sample.
+const VEH={
+ P:{name:'P, passenger car',semi:false,W:7,F:3,L1:11,Ro:5,a:0,L2:0,Ro2:0,ctr:21},
+ SU30:{name:'SU-30, single-unit truck',semi:false,W:8,F:4,L1:20,Ro:6,a:0,L2:0,Ro2:0,ctr:38},
+ WB40:{name:'WB-40, intermediate semitrailer',semi:true,W:8,F:3,L1:12.5,Ro:0,a:0,L2:27.5,Ro2:2.5,ctr:36},
+ WB62:{name:'WB-62, interstate semitrailer',semi:true,W:8.5,F:4,L1:19.5,Ro:0,a:0,L2:41,Ro2:4.5,ctr:41},
+ FIRE:{name:'Fire apparatus (sample aerial)',semi:false,W:8.5,F:7.5,L1:21,Ro:12,a:0,L2:0,Ro2:0,ctr:30},
+ CUS:{name:'Custom'}};
+const DIMK=['semi','W','F','L1','Ro','a','L2','Ro2','ctr'];
+
+/* ---------- pure calculation ---------- */
+const sq=x=>x*x,sqrtp=x=>x>=0?Math.sqrt(x):NaN;
+// steady state from steering-axle radius Rf
+function steady(V,Rf){const Rr=sqrtp(Rf*Rf-V.L1*V.L1),h=V.W/2;const o={Rf,Rr,Rof:Math.hypot(Rr+h,V.L1),Roc:Math.hypot(Rr+h,V.L1+V.F),Rrear:Math.hypot(Rr+h,V.Ro),delta:Math.asin(Math.min(1,V.L1/Rf))};
+ if(V.semi){o.Rk=Math.sqrt(Rr*Rr+V.a*V.a);o.Rt=sqrtp(o.Rk*o.Rk-V.L2*V.L2);o.Rlast=o.Rt;o.Rrear=Math.max(o.Rrear,Math.hypot(o.Rt+h,V.Ro2))}else o.Rlast=Rr;
+ o.Rir=o.Rlast-h;o.OT=Rf-o.Rlast;o.Rout=Math.max(o.Roc,Number.isFinite(o.Rrear)?o.Rrear:0);o.SW=o.Rout-o.Rir;return o}
+// steering-axle radius that puts the inner rear wheel at radius Rir
+function rfFromInner(V,Rir){const Rl=Rir+V.W/2;if(V.semi){const Rk=Math.hypot(Rl,V.L2),Rr=sqrtp(Rk*Rk-V.a*V.a);return Math.hypot(Rr,V.L1)}return Math.hypot(Rl,V.L1)}
+function rfFromOuterWheel(V,Rof){const Rr=sqrtp(Rof*Rof-V.L1*V.L1)-V.W/2;return Number.isFinite(Rr)&&Rr>=0?Math.hypot(Rr,V.L1):NaN}
+// distance of point p from the curb (positive into the roadway); curb = approach line x=-Rc (y<=0), arc radius Rc, exit tangent at angle pi-Delta
+function curbDist(p,Rc,Dl){const ps=Math.PI-Dl,ex=Math.sin(ps),ey=-Math.cos(ps);
+ if(p[1]<=0)return -p[0]-Rc;if(p[0]*ex+p[1]*ey>=0)return p[0]*Math.cos(ps)+p[1]*Math.sin(ps)-Rc;return Math.hypot(p[0],p[1])-Rc}
+// low-speed simulation (discrete tractrix). Returns paths and extremes.
+function simulate(V,Rf,Dl,Rc,o={}){
+ const ds=o.ds||0.05,Lv=V.L1+V.F+(V.semi?V.L2+V.Ro2:V.Ro),lead=o.lead??Math.max(40,Lv+20),arc=Rf*Dl,tail=o.tail??Math.max(40,Lv+20),total=lead+arc+tail,h=V.W/2;
+ const pos=s=>{if(s<lead)return[-Rf,-lead+s];if(s<=lead+arc){const ph=Math.PI-(s-lead)/Rf;return[Rf*Math.cos(ph),Rf*Math.sin(ph)]}const e=s-lead-arc,ph=Math.PI-Dl;return[Rf*Math.cos(ph)+e*Math.sin(ph),Rf*Math.sin(ph)-e*Math.cos(ph)]};
+ let F=pos(0),R=[F[0],F[1]-V.L1],K=null,T=null;if(V.semi){K=[R[0],R[1]+V.a];T=[K[0],K[1]-V.L2]}
+ const outer=[],inner=[],snaps=[],prog=[];let minClr=Infinity,maxW=-Infinity,minR=Infinity,minRarc=Infinity;
+ const snapAt=[lead,lead+arc*0.5,lead+arc,lead+arc+Math.min(tail,Lv*0.9)];let si=0;
+ const N=Math.ceil(total/ds),rec=Math.max(1,Math.round(1/ds));
+ for(let i=0;i<=N;i++){const s=Math.min(total,i*ds);F=pos(s);
+  let dx=F[0]-R[0],dy=F[1]-R[1],d=Math.hypot(dx,dy);R=[F[0]-V.L1*dx/d,F[1]-V.L1*dy/d];const h1=[dx/d,dy/d];
+  let last=R,hl=h1,h2=null;
+  if(V.semi){K=[R[0]+V.a*h1[0],R[1]+V.a*h1[1]];const ex=K[0]-T[0],ey=K[1]-T[1],e=Math.hypot(ex,ey);T=[K[0]-V.L2*ex/e,K[1]-V.L2*ey/e];h2=[ex/e,ey/e];last=T;hl=h2}
+  // outer = left side for a right turn: left normal (-hy,hx)
+  const fc=[F[0]+V.F*h1[0]-h*h1[1],F[1]+V.F*h1[1]+h*h1[0]];
+  const rb=V.semi?[T[0]-V.Ro2*h2[0]-h*h2[1],T[1]-V.Ro2*h2[1]+h*h2[0]]:[R[0]-V.Ro*h1[0]-h*h1[1],R[1]-V.Ro*h1[1]+h*h1[0]];
+  const ir=[last[0]+h*hl[1],last[1]-h*hl[0]];
+  const cd=curbDist(ir,Rc,Dl),wo=Math.max(curbDist(fc,Rc,Dl),curbDist(rb,Rc,Dl)),rI=Math.hypot(ir[0],ir[1]);
+  if(cd<minClr)minClr=cd;if(wo>maxW)maxW=wo;if(rI<minR)minR=rI;
+  if(i===0)var rl0=rb;if(i===N)var fr1=[F[0]+V.F*h1[0]+h*h1[1],F[1]+V.F*h1[1]-h*h1[0]];
+  if(i%rec===0||i===N){outer.push(fc);inner.push(ir);if(o.prog&&s>=lead)prog.push({x:Math.min(s-lead,arc)/Rf/D2R,y:Rf-Math.hypot(last[0],last[1]),s})}
+  if(si<snapAt.length&&s>=snapAt[si]){snaps.push({F:F.slice(),R:R.slice(),h1,K:K&&K.slice(),T:T&&T.slice(),h2});si++}}
+ return{outer,inner,snaps,minClr,maxW,minR,prog,lead,arc,tail,rl0,fr1}}
+function vehOf(S){return{semi:!!S.semi,W:Math.max(S.W,0.1),F:Math.max(S.F,0),L1:Math.max(S.L1,0.1),Ro:Math.max(S.Ro,0),a:S.a,L2:Math.max(S.L2,0.1),Ro2:Math.max(S.Ro2,0),ctr:Math.max(S.ctr,0)}}
+function wReqSteady(V,Rc,c){const Rf=Math.max(rfFromInner(V,Rc+c),V.ctr);const st=steady(V,Rf);return st.Rout-Rc}
+function calc(S){
+ const V=vehOf(S),Rc=Math.max(S.Rc,0),c=Math.max(S.clr,0),Dl=Math.min(Math.max(S.Dl,15),165)*D2R,Wa=S.nl*S.wl+S.sh;
+ const r={V,Rc,c,Dl,Wa};
+ r.RfFit=rfFromInner(V,Rc+c);
+ if(S.mode==='fit'){r.Rf=Math.max(r.RfFit,V.ctr);r.clamped=r.RfFit<V.ctr}
+ else{r.Rf=rfFromOuterWheel(V,S.Rof);r.clamped=false}
+ r.ok=Number.isFinite(r.Rf)&&r.Rf>V.L1;
+ if(!r.ok)return r;
+ r.st=steady(V,r.Rf);r.belowMin=r.Rf<V.ctr-1e-3;
+ r.ssOK=Number.isFinite(r.st.Rir);
+ r.ss={clr:r.st.Rir-Rc,W:r.st.Rout-Rc};
+ r.sim=simulate(V,r.Rf,Dl,Rc);
+ r.sm={clr:r.sim.minClr,W:r.sim.maxW};
+ const b=S.basis==='sim'||!r.ssOK?r.sm:r.ss;r.b=b;r.basisUsed=S.basis==='sim'||!r.ssOK?'sim':'ss';
+ r.clrOK=b.clr>=c-1e-9;r.widOK=b.W<=Wa+1e-9;r.allOK=r.clrOK&&r.widOK&&!r.belowMin;
+ // minimum curb radius (steady state, fit mode) for the available width
+ const g=x=>wReqSteady(V,x,c)-Wa;
+ if(!(Wa>0))r.RcMin=NaN;else if(g(0)<=0)r.RcMin=0;else if(g(500)>0)r.RcMin=NaN;else{let lo=0,hi=500;for(let i=0;i<80;i++){const m=(lo+hi)/2;if(g(m)>0)lo=m;else hi=m;if(hi-lo<0.01)break}r.RcMin=(lo+hi)/2}
+ return r}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#sec');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ if(!r.ok){svg('text',{x:540,y:260,'text-anchor':'middle','font-size':16,fill:P.mute,text:'Path radius is not achievable with these dimensions'},s);AK.legend($('#legend'),[]);return}
+ const lab=(x,y,t,o={})=>{const fs=o.fs||13,w=t.length*fs*0.52+10,anc=o.anchor||'start',x0=anc==='end'?x-w+5:anc==='middle'?x-w/2:x-5;svg('rect',{x:x0,y:y-fs+1,width:w,height:fs+7,rx:4,fill:P.card,opacity:.9},s);svg('text',{x,y:y+2,'text-anchor':anc,'font-size':fs,fill:o.fill||P.ink,'font-weight':o.bold?600:400,text:t},s)};
+ const sim=r.sim,Rc=r.Rc,Wa=r.Wa,Dl=r.Dl,ps=Math.PI-Dl;
+ // world window: swept path plus curb and available-width lines
+ const pts=sim.outer.concat(sim.inner);let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;pts.forEach(p=>{x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])});
+ x0=Math.min(x0,-Rc-Wa)-12;x1=Math.max(x1,6)+4;y0=Math.min(y0,-6)-4;y1=Math.max(y1,Rc*Math.sin(ps)+Wa)+12;
+ // plan rotated 180 degrees so the corner property sits under the result card (top-left) and the swept path runs right and bottom
+ const RX0=40,RX1=792,RY0=12,RY1=508,k=Math.min((RX1-RX0)/(x1-x0),(RY1-RY0)/(y1-y0));
+ const ox=RX1-(x1-x0)*k,oy=RY1;const X=x=>ox+(-x+x1)*k,Y=y=>oy-(-y+y1)*k;
+ const big=4000;
+ // pavement
+ svg('rect',{x:0,y:0,width:800,height:520,fill:P.dark?'#2b3442':'#d9d6cf'},s);
+ // corner property (outside the curb): approach curb x=-Rc for y<=0, arc, exit tangent
+ const arcPts=[];for(let i=0;i<=48;i++){const t=Math.PI-Dl*i/48;arcPts.push([Rc*Math.cos(t),Rc*Math.sin(t)])}
+ const e=[Math.sin(ps),-Math.cos(ps)],pe=arcPts[arcPts.length-1];
+ const corner=[[-Rc,-big],...arcPts,[pe[0]+e[0]*big,pe[1]+e[1]*big],[big,-big]];
+ svg('path',{d:'M'+corner.map(p=>`${X(p[0])},${Y(p[1])}`).join(' L')+' Z',fill:P.dark?'#3b5a3a':'#cfe0c3'},s);
+ svg('path',{d:'M'+corner.slice(0,-1).map(p=>`${X(p[0])},${Y(p[1])}`).join(' L'),fill:'none',stroke:P.ink,'stroke-width':3},s);
+ // available-width boundary
+ const Ra=Rc+Wa,aw=[[-Ra,-big]];for(let i=0;i<=48;i++){const t=Math.PI-Dl*i/48;aw.push([Ra*Math.cos(t),Ra*Math.sin(t)])}const pa=aw[aw.length-1];aw.push([pa[0]+e[0]*big,pa[1]+e[1]*big]);
+ svg('path',{d:'M'+aw.map(p=>`${X(p[0])},${Y(p[1])}`).join(' L'),fill:'none',stroke:P.gold,'stroke-width':2.5,'stroke-dasharray':'12 7'},s);
+ // swept path
+ const sw=[sim.rl0,...sim.outer,sim.fr1,...sim.inner.slice().reverse()];
+ svg('path',{d:'M'+sw.map(p=>`${X(p[0])},${Y(p[1])}`).join(' L')+' Z',fill:P.navyT,'fill-opacity':.22},s);
+ svg('path',{d:'M'+sim.outer.map(p=>`${X(p[0])},${Y(p[1])}`).join(' L'),fill:'none',stroke:r.widOK?P.navyT:P.bad,'stroke-width':2.2},s);
+ svg('path',{d:'M'+sim.inner.map(p=>`${X(p[0])},${Y(p[1])}`).join(' L'),fill:'none',stroke:r.clrOK?P.navyT:P.bad,'stroke-width':2.2,'stroke-dasharray':'7 4'},s);
+ // steady-state inner wheel circle
+ if(r.ssOK&&r.st.Rir>0){const R=r.st.Rir;svg('path',{d:`M${X(-R)},${Y(0)} A${R*k},${R*k} 0 0 1 ${X(R*Math.cos(ps))},${Y(R*Math.sin(ps))}`,fill:'none',stroke:P.bad,'stroke-width':1.6,'stroke-dasharray':'3 4'},s)}
+ // vehicle outlines
+ const box=(c,hd,fwd,back,col)=>{const h=r.V.W/2,n=[-hd[1],hd[0]],q=[[fwd,h],[fwd,-h],[-back,-h],[-back,h]].map(([a,b])=>[c[0]+a*hd[0]+b*n[0],c[1]+a*hd[1]+b*n[1]]);svg('path',{d:'M'+q.map(p=>`${X(p[0])},${Y(p[1])}`).join(' L')+' Z',fill:P.card,'fill-opacity':.75,stroke:col,'stroke-width':1.6},s)};
+ const V=r.V;sim.snaps.forEach((sn,i)=>{const col=P.ink;
+  if(V.semi){box(sn.T,sn.h2,V.L2,V.Ro2,col);box(sn.R,sn.h1,V.L1+V.F,Math.max(0,-Math.min(0,V.a))+1,col)}else box(sn.R,sn.h1,V.L1+V.F,V.Ro,col);
+  // front axle marker
+  const fa=[sn.R[0]+V.L1*sn.h1[0],sn.R[1]+V.L1*sn.h1[1]];svg('circle',{cx:X(fa[0]),cy:Y(fa[1]),r:2.5,fill:P.navyT},s)});
+ // turn centre and curb radius
+ svg('circle',{cx:X(0),cy:Y(0),r:4,fill:P.ink},s);
+ const ang=Math.PI-Dl/2,cm=[Rc*Math.cos(ang),Rc*Math.sin(ang)];
+ svg('line',{x1:X(0),y1:Y(0),x2:X(cm[0]),y2:Y(cm[1]),stroke:P.ink,'stroke-width':1.2},s);
+ lab(X(cm[0]*0.55)-10,Y(cm[1]*0.55)-8,`Rc = ${f(Rc,1)} ft`,{bold:true,anchor:'end'});
+ // labels
+ const io=Math.floor(sim.outer.length*0.55),ii=sim.inner.reduce((b,p,i)=>Math.hypot(p[0],p[1])<Math.hypot(sim.inner[b][0],sim.inner[b][1])?i:b,0);
+ const po=sim.outer[io];lab(X(po[0])+10,Y(po[1])+18,'outer front corner',{fill:r.widOK?P.navyT:P.bad});
+ const pi=sim.inner[ii];lab(X(pi[0])-22,Y(pi[1])-30,`inner rear wheel, ${f(r.sm.clr,1)} ft from curb`,{anchor:'end',fill:r.clrOK?P.ink:P.bad});
+ lab(X(-Ra)-8,Math.max(Y(y0)+22,30),`available ${f(Wa,1)} ft`,{anchor:'end',fill:P.goldT});
+ svg('text',{x:24,y:236,'font-size':12,fill:P.mute,text:`${S.mode==='fit'?'Fit to curb':'Outer front wheel'} · Rf = ${f(r.Rf,1)} ft · Δ = ${f(S.Dl,0)}°`},s);
+ svg('text',{x:24,y:254,'font-size':12,fill:P.mute,text:'Plan to scale; vehicle shown at four positions'},s);
+ AK.legend($('#legend'),[[P.navyT,'Swept path (simulated)'],[P.navyT,'Inner rear wheel path',true],[P.bad,'Steady-state inner wheel radius',true],[P.gold,'Limit of available width',true]]);
+}
+
+/* ---------- live proof ---------- */
+function live(S,r){const st=[],V=r.V;
+ if(!r.ok){AK.steps($('#live'),[{t:'No valid path',x:'The outer front wheel radius must exceed the wheelbase, and the dimensions must be positive.'}]);return}
+ if(S.mode==='fit'){const Rl=r.Rc+r.c+V.W/2;
+  st.push({t:'Inner rear wheel at the curb plus clearance',tex:`R_{ir}=R_c+c=${tf(r.Rc,2)}+${tf(r.c,2)}=${tf(r.Rc+r.c,2)}\\ \\text{ft},\\quad R_{last}=R_{ir}+\\tfrac{W}{2}=${tf(Rl,2)}\\ \\text{ft}`});
+  let RrF=Rl;if(V.semi){const Rk=Math.hypot(Rl,V.L2),Rr=sqrtp(Rk*Rk-V.a*V.a);RrF=Rr;
+   st.push({t:'Back-calculate kingpin and drive axle',tex:`R_k=\\sqrt{R_t^2+L_2^2}=\\sqrt{${tf(Rl,2)}^2+${tf(V.L2,2)}^2}=${tf(Rk,2)},\\quad R_r=\\sqrt{R_k^2-a^2}=${tf(Rr,2)}\\ \\text{ft}`})}
+  st.push({t:'Steering axle radius',tex:`R_f=\\sqrt{R_r^2+L_1^2}=\\sqrt{${tf(RrF,2)}^2+${tf(V.L1,2)}^2}=${tf(r.RfFit,2)}\\ \\text{ft}${r.clamped?`<R_{min}=${tf(V.ctr,1)}\\Rightarrow R_f=${tf(r.Rf,2)}`:''}`,x:r.clamped?'The vehicle cannot steer tighter than its minimum centreline radius, so it runs wider than the curb allows.':''})}
+ else st.push({t:'Steering axle radius from the outer front wheel',tex:`R_r=\\sqrt{R_{of}^2-L_1^2}-\\tfrac{W}{2}=\\sqrt{${tf(S.Rof,2)}^2-${tf(V.L1,2)}^2}-${tf(V.W/2,2)}=${tf(r.st.Rr,3)},\\quad R_f=\\sqrt{R_r^2+L_1^2}=${tf(r.Rf,3)}\\ \\text{ft}`});
+ const t=r.st;
+ st.push({t:'Rear axle (tractor drive axle)',tex:`R_r=\\sqrt{R_f^2-L_1^2}=\\sqrt{${tf(r.Rf,3)}^2-${tf(V.L1,2)}^2}=${tf(t.Rr,3)}\\ \\text{ft},\\quad \\delta=\\sin^{-1}\\frac{L_1}{R_f}=${tf(t.delta/D2R,1)}^\\circ`});
+ st.push({t:'Outer front wheel and front corner',tex:`R_{of}=\\sqrt{(R_r+\\tfrac{W}{2})^2+L_1^2}=${tf(t.Rof,3)},\\quad R_{oc}=\\sqrt{(R_r+\\tfrac{W}{2})^2+(L_1+F)^2}=${tf(t.Roc,3)}\\ \\text{ft}`});
+ if(V.semi){st.push({t:'Kingpin and trailer axle',tex:`R_k=\\sqrt{R_r^2+a^2}=${tf(t.Rk,3)},\\quad R_t=\\sqrt{R_k^2-L_2^2}=\\sqrt{${tf(t.Rk,3)}^2-${tf(V.L2,2)}^2}=${Number.isFinite(t.Rt)?tf(t.Rt,3)+'\\ \\text{ft}':'\\text{undefined}'}`,x:Number.isFinite(t.Rt)?'':'R<sub>k</sub> &lt; L<sub>2</sub>: no steady state; the simulated turn is used.'})}
+ if(r.ssOK){st.push({t:'Inner rear wheel and off-tracking',tex:`R_{ir}=R_{last}-\\tfrac{W}{2}=${tf(t.Rir,3)}\\ \\text{ft},\\quad OT=R_f-R_{last}=${tf(t.OT,3)}\\ \\text{ft}`,x:`Sum rule check: R<sub>f</sub> &minus; &radic;(R<sub>f</sub>&sup2; &minus; &Sigma;L&sup2;) = ${f(r.Rf-Math.sqrt(r.Rf*r.Rf-(V.L1*V.L1+(V.semi?V.L2*V.L2-V.a*V.a:0))),3)} ft.`});
+  st.push({t:'Steady-state width and clearance',tex:`W_{req}=R_{out}-R_c=${tf(t.Rout,3)}-${tf(r.Rc,2)}=${tf(r.ss.W,2)}\\ \\text{ft},\\quad c_{in}=R_{ir}-R_c=${tf(r.ss.clr,2)}\\ \\text{ft}`,x:`Swept path width SW = ${f(t.SW,2)} ft.`})}
+ st.push({t:`Simulated ${f(S.Dl,0)}° turn`,tex:`W_{req,sim}=${tf(r.sm.W,2)}\\ \\text{ft},\\quad c_{in,sim}=${tf(r.sm.clr,2)}\\ \\text{ft},\\quad R_{ir,min}=${tf(r.sim.minR,2)}\\ \\text{ft}`,x:'Discrete tractrix, step 0.05 ft; distances to the curb arc or tangent.'});
+ st.push({t:`Checks (${r.basisUsed==='sim'?'simulated':'steady state'})`,tex:`W_{req}=${tf(r.b.W,2)}\\ ${r.widOK?'\\le':'>'}\\ W_a=${tf(r.Wa,2)},\\qquad c_{in}=${tf(r.b.clr,2)}\\ ${r.clrOK?'\\ge':'<'}\\ c=${tf(r.c,2)}\\ \\text{ft}`,x:`W<sub>a</sub> = ${S.nl} &times; ${f(S.wl,1)} + ${f(S.sh,1)} ft.`});
+ st.push({t:'Minimum curb radius for the available width',tex:Number.isFinite(r.RcMin)?`R_{c,min}=${tf(r.RcMin,1)}\\ \\text{ft}`:`R_{c,min}>500\\ \\text{ft or no width available}`,x:'Steady state, fit mode, bisection on R<sub>c</sub>.'});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgW(P){const S=APP.S,r=APP.R,xs=[];for(let x=0;x<=120;x+=2)xs.push(x);const cols=P.series;
+ const list=Object.keys(VEH).filter(k=>k!=='CUS').map((k,i)=>({k,V:VEH[k],col:cols[i%cols.length]}));
+ const ds=list.map(o=>({label:o.V.name.split(',')[0],data:xs.map(x=>({x,y:wReqSteady(o.V,x,r.c)})).filter(p=>Number.isFinite(p.y)),borderColor:o.col,borderWidth:S.veh===o.k?3.2:1.6,pointRadius:0}));
+ if(S.veh==='CUS')ds.push({label:'Custom',data:xs.map(x=>({x,y:wReqSteady(r.V,x,r.c)})).filter(p=>Number.isFinite(p.y)),borderColor:P.ink,borderWidth:3,pointRadius:0});
+ ds.push({label:'Available width',data:[{x:0,y:r.Wa},{x:120,y:r.Wa}],borderColor:P.bad,borderDash:[6,5],borderWidth:2,pointRadius:0});
+ if(r.ok&&r.ssOK)ds.push({label:'Design',type:'scatter',data:[{x:r.Rc,y:r.ss.W}],backgroundColor:P.ink,pointRadius:7});
+ const o=AK.chartBase(P,'Curb return radius Rc (ft)','Required width from curb (ft)');o.scales.y.min=0;o.scales.y.max=Math.max(40,Math.ceil(r.Wa/5)*5+10);return{type:'line',data:{datasets:ds},options:o}}
+function cfgO(P){const S=APP.S,r=APP.R;const sim=simulate(r.V,r.Rf,Math.PI,r.Rc,{prog:true,ds:0.05,tail:0});
+ const pts=sim.prog.filter((p,i)=>i%2===0).map(p=>({x:p.x,y:p.y}));
+ const ds=[{label:'Simulated off-tracking',data:pts,borderColor:P.series[0],borderWidth:2.5,pointRadius:0}];
+ if(r.ssOK)ds.push({label:'Steady state',data:[{x:0,y:r.st.OT},{x:180,y:r.st.OT}],borderColor:P.gold,borderDash:[6,5],borderWidth:2,pointRadius:0});
+ const at=pts.reduce((b,p)=>Math.abs(p.x-S.Dl)<Math.abs(b.x-S.Dl)?p:b,pts[0]||{x:0,y:0});
+ ds.push({label:'Your turn angle',type:'scatter',data:[at],backgroundColor:P.bad,pointRadius:7});
+ const o=AK.chartBase(P,'Angle turned by the steering axle (deg)','Off-tracking of last axle (ft)');o.scales.x.min=0;o.scales.x.max=180;return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- app ---------- */
+const num=(k,label,unit,min,max,step,show)=>({k,label,unit,type:'number',min,max,step,show});
+const APP=AK.app({key:'site.turning-template',
+ defaults:Object.assign({proj:'Sample DPW yard entrance at Main Street',by:'',veh:'SU30'},(({name,...d})=>d)(VEH.SU30),{mode:'fit',Rof:45,Rc:30,Dl:90,clr:1,basis:'ss',wl:12,nl:1,sh:4}),
+ forms:{
+  '#inVeh':[{k:'veh',label:'Design vehicle',type:'select',options:Object.keys(VEH).map(k=>[k,VEH[k].name])},
+   {k:'semi',label:'Tractor-semitrailer (articulated)',type:'check'},
+   {grid:2,fields:[num('W','Width W','ft',4,12,0.1),num('L1','Wheelbase L<sub>1</sub>','ft',4,40,0.1),num('F','Front overhang F','ft',0,15,0.1),num('Ro','Rear overhang (unit 1)','ft',0,20,0.1,S=>!S.semi)]},
+   {grid:2,show:S=>!!S.semi,fields:[num('a','Kingpin ahead of drive axle a','ft',-5,5,0.1),num('L2','Kingpin to trailer axle L<sub>2</sub>','ft',5,60,0.1),num('Ro2','Trailer rear overhang','ft',0,20,0.1)]},
+   num('ctr','Minimum centreline turning radius','ft',5,100,0.5),
+   {html:'<p class="note" id="vehNote"></p>'}],
+  '#inTurn':[{k:'mode',label:'Vehicle path',type:'seg',options:[['fit','Fit to curb'],['user','Outer front wheel radius']]},
+   num('Rof','Outer front wheel radius R<sub>of</sub>','ft',5,300,0.5,S=>S.mode==='user'),
+   {k:'Rc',label:'Curb return radius R<sub>c</sub>',unit:'ft',type:'range',min:0,max:300,smin:5,smax:100,step:0.5},
+   {k:'Dl',label:'Turn angle &Delta;',unit:'°',type:'range',min:15,max:165,smin:30,smax:150,step:1,hint:'90° for a right-angle intersection.'},
+   num('clr','Clearance from inner wheel to curb','ft',0,10,0.25),
+   {k:'basis',label:'Check basis',type:'seg',options:[['ss','Steady state'],['sim','Simulated turn']],hint:'Steady state is the conservative bound; the simulated turn is closer to swept-path software for short turns.'}],
+  '#inWid':[{grid:2,fields:[num('wl','Lane width','ft',8,20,0.5),num('nl','Lanes usable','',1,4,1)]},
+   num('sh','Shoulder or parking width usable','ft',0,20,0.5),
+   {html:'<p class="note">Count lanes the vehicle may occupy on the approach and receiving legs (e.g. 2 if it may encroach into the opposing lane). Clearance and lane use are agency decisions; defaults are typical.</p>'}]},
+ setup(S,update){const sel=$('#inVeh select');if(sel)sel.addEventListener('change',()=>{const v=VEH[S.veh];if(v&&v.W!=null)DIMK.forEach(k=>S[k]=v[k]);update()})},
+ calc,
+ render(S,r){
+  const v=VEH[S.veh],mod=v&&v.W!=null&&DIMK.some(k=>Math.abs((+S[k])-(+v[k]))>1e-9);
+  const n=$('#vehNote');if(n)n.innerHTML=S.veh==='FIRE'?'Sample apparatus. Use the local fire department\'s apparatus dimensions and cramp angle.':S.veh==='CUS'?'Custom vehicle.':`Typical Green Book dimensions${mod?' (edited)':''}; confirm against the current edition.`;
+  $('#rv').textContent=r.ok?f(r.b.W,1):'-';
+  $('#rs').textContent=r.ok?`Available ${f(r.Wa,1)} ft · inner wheel ${f(r.b.clr,1)} ft from curb (${r.basisUsed==='sim'?'simulated':'steady state'})`:'No valid path for these inputs';
+  const W=[];let bad=false;
+  if(r.ok){
+   if(!r.widOK){bad=true;W.push({t:`Swept path needs ${f(r.b.W,1)} ft from the curb; ${f(r.Wa,1)} ft is available. ${Number.isFinite(r.RcMin)?`Increase the curb radius to about ${f(Math.ceil(r.RcMin),0)} ft (steady state), or `:''}allow use of ${f(Math.ceil((r.b.W-S.sh)/S.wl),0)} lanes.`,cls:'bad'})}
+   if(!r.clrOK){bad=true;W.push({t:`Inner rear wheel runs ${f(r.b.clr,1)} ft from the curb, less than the ${f(r.c,1)} ft clearance${r.b.clr<0?' (it mounts the curb)':''}. Move the path outward or enlarge the curb radius.`,cls:'bad'})}
+   if(r.belowMin){bad=true;W.push({t:`Steering path radius ${f(r.Rf,1)} ft is below the vehicle minimum ${f(r.V.ctr,1)} ft. Increase the outer front wheel radius.`,cls:'bad'})}
+   if(r.clamped)W.push(`The vehicle cannot turn as tightly as the curb allows; it runs at its minimum radius ${f(r.V.ctr,1)} ft, leaving ${f(r.b.clr,1)} ft to the curb.`);
+   if(!r.ssOK)W.push('Trailer has no steady state at this radius (kingpin radius less than L2); the simulated turn is used for the checks.');
+   else if(S.basis==='ss'&&r.sm.W<r.ss.W-0.5)W.push(`For a ${f(S.Dl,0)}° turn the simulated width is ${f(r.sm.W,1)} ft, less than the steady-state ${f(r.ss.W,1)} ft.`);
+   if(!bad&&!W.length)W.push({t:'The design vehicle turns within the available width and clears the curb.',cls:'ok'});
+  }else{bad=true;W.push({t:'No valid path: the outer front wheel radius must exceed the wheelbase and the dimensions must be positive.',cls:'bad'})}
+  AK.warns($('#warns'),W);const st=$('#rst');st.hidden=!r.ok;st.className='status '+(bad?'bad':'ok');st.textContent=bad?'Does not fit':'Fits';
+  const t=r.st||{};
+  AK.kpis($('#kpis'),[r.ok&&{l:'Steering axle radius Rf',v:f(r.Rf,1),u:'ft'},r.ok&&{l:'Outer front wheel',v:f(t.Rof,1),u:'ft'},r.ok&&{l:'Inner rear wheel (steady)',v:f(t.Rir,1),u:'ft'},r.ok&&{l:'Inner rear wheel (sim.)',v:f(r.sim.minR,1),u:'ft'},
+   r.ok&&{l:'Off-tracking (steady)',v:f(t.OT,1),u:'ft'},r.ok&&{l:'Swept width (steady)',v:f(t.SW,1),u:'ft'},r.ok&&{l:'Steering angle',v:f(t.delta/D2R,1),u:'°'},r.ok&&{l:'Width, simulated',v:f(r.sm.W,1),u:'ft',cls:S.basis==='sim'&&!r.widOK?'bad':''},
+   r.ok&&{l:'Width, steady state',v:r.ssOK?f(r.ss.W,1):'-',u:'ft',cls:r.basisUsed==='ss'&&!r.widOK?'bad':''},r.ok&&{l:'Min curb radius for Wa',v:Number.isFinite(r.RcMin)?f(r.RcMin,1):'> 500',u:'ft'}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cW',cfgW);if(r.ok)AK.chart('cO',cfgO)},
+ scenarios:{cols:[['Vehicle',S=>VEH[S.veh]?VEH[S.veh].name.split(',')[0]:'-'],['Rc (ft)',S=>f(S.Rc,1)],['Δ (°)',S=>f(S.Dl,0)],['Rf (ft)',(S,r)=>f(r.Rf,1)],['Inner R (ft)',(S,r)=>r.st?f(r.st.Rir,1):'-'],['W req (ft)',(S,r)=>r.b?f(r.b.W,1):'-'],['W avail (ft)',(S,r)=>f(r.Wa,1)],['Result',(S,r)=>r.ok?(r.allOK?'Fits':'Fails'):'-']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#sec'),1200);const V=r.V,t=r.st||{};
+  const cw=await AK.chartPNG(cfgW,640,280),co=r.ok?await AK.chartPNG(cfgO,640,280):null;
+  const L=r.ok?[S.mode==='fit'?`Fit: Rir = Rc + c = ${f(r.Rc+r.c,2)} ft -> Rf = ${f(r.RfFit,3)} ft${r.clamped?` < Rmin, use Rf = ${f(r.Rf,3)}`:''}`:`Rr = sqrt(Rof^2 - L1^2) - W/2 = ${f(t.Rr,3)}; Rf = sqrt(Rr^2 + L1^2) = ${f(r.Rf,3)} ft`,
+   `Rr = sqrt(Rf^2 - L1^2) = sqrt(${f(r.Rf,3)}^2 - ${f(V.L1,2)}^2) = ${f(t.Rr,3)} ft; steering angle = asin(L1/Rf) = ${f(t.delta/D2R,2)} deg`,
+   `Rof = sqrt((Rr + W/2)^2 + L1^2) = ${f(t.Rof,3)} ft; front corner Roc = sqrt((Rr + W/2)^2 + (L1 + F)^2) = ${f(t.Roc,3)} ft`,
+   V.semi&&`Rk = sqrt(Rr^2 + a^2) = ${f(t.Rk,3)} ft; Rt = sqrt(Rk^2 - L2^2) = ${Number.isFinite(t.Rt)?f(t.Rt,3)+' ft':'undefined (no steady state)'}`,
+   r.ssOK&&`Rir = Rlast - W/2 = ${f(t.Rir,3)} ft; off-tracking = ${f(t.OT,3)} ft; swept width = ${f(t.SW,3)} ft`,
+   r.ssOK&&`Steady state: Wreq = Rout - Rc = ${f(r.ss.W,3)} ft; clearance = ${f(r.ss.clr,3)} ft`,
+   `Simulated ${f(S.Dl,0)} deg turn (tractrix, 0.05 ft steps): Wreq = ${f(r.sm.W,3)} ft; clearance = ${f(r.sm.clr,3)} ft; min inner radius = ${f(r.sim.minR,3)} ft`,
+   `Available Wa = ${S.nl} x ${f(S.wl,2)} + ${f(S.sh,2)} = ${f(r.Wa,2)} ft; minimum Rc for Wa (steady) = ${Number.isFinite(r.RcMin)?f(r.RcMin,2)+' ft':'> 500 ft'}`].filter(Boolean).map((l,i)=>`${i+1}. ${l}`):['No valid path for these inputs.'];
+  return{title:'Vehicle Turning Check',short:'Vehicle turning | swept path',filename:`Turning check ${S.proj||''} ${VEH[S.veh]?VEH[S.veh].name.split(',')[0]:''}`,
+   headline:{label:`Required width from curb (${r.basisUsed==='sim'?'simulated turn':'steady state'})`,value:r.ok?`${f(r.b.W,1)} ft  (available ${f(r.Wa,1)} ft)`:'-',side:[r.ok?`Inner wheel ${f(r.b.clr,1)} ft from curb`:'',r.ok?`Off-tracking ${f(t.OT,1)} ft`:'',r.ok?(r.allOK?'Fits':'Does not fit'):'']},
+   sections:[{h:'Inputs',kv:[['Design vehicle',`${VEH[S.veh]?VEH[S.veh].name:'-'}`],['Dimensions',`W ${f(V.W,1)}, F ${f(V.F,1)}, L1 ${f(V.L1,1)}${V.semi?`, a ${f(V.a,1)}, L2 ${f(V.L2,1)}, trailer rear overhang ${f(V.Ro2,1)}`:`, rear overhang ${f(V.Ro,1)}`} ft; min centreline radius ${f(V.ctr,1)} ft`],
+     ['Path',S.mode==='fit'?'Fit to curb (inner rear wheel at Rc + clearance)':`Outer front wheel radius ${f(S.Rof,1)} ft`],['Curb return radius',`${f(S.Rc,1)} ft`],['Turn angle',`${f(S.Dl,0)} deg`],['Clearance to curb',`${f(S.clr,2)} ft`],['Available width',`${S.nl} x ${f(S.wl,1)} ft lanes + ${f(S.sh,1)} ft = ${f(r.Wa,1)} ft`],['Check basis',S.basis==='sim'?'Simulated turn':'Steady state']]},
+    {h:'Results',table:{head:[['Quantity','Steady state','Simulated']],body:[['Steering axle radius Rf (ft)',f(r.Rf,2),f(r.Rf,2)],['Inner rear wheel radius (ft)',f(t.Rir,2),r.ok?f(r.sim.minR,2):'-'],['Clearance to curb (ft)',r.ssOK?f(r.ss.clr,2):'-',r.ok?f(r.sm.clr,2):'-'],['Required width from curb (ft)',r.ssOK?f(r.ss.W,2):'-',r.ok?f(r.sm.W,2):'-'],['Off-tracking (ft)',f(t.OT,2),'-'],['Swept path width (ft)',f(t.SW,2),'-']]},right:[1,2]},
+    fig&&{h:'Swept path',image:fig,caption:'Plan to scale. Simulated swept path at the steering path radius; dashed red arc is the steady-state inner wheel radius; gold dashed line is the limit of available width.',maxH:260},
+    {h:'Computation',lines:L},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    cw&&{h:'Required width against curb radius',image:{url:cw,w:640,h:280},maxH:210},co&&{h:'Off-tracking through the turn',image:{url:co,w:640,h:280},maxH:210}],
+   footer:'Preliminary turning check. Low-speed kinematics; confirm design vehicle dimensions and verify with the agency template or swept path software.'}}
+});
+}
+</script>
+</body>
+</html>

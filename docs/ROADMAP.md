@@ -15,11 +15,8 @@ Shown as "Planned" on the site. To build one, follow [BUILDING-A-CALCULATOR.md](
 
 - **Paving quantities**: Asphalt tonnage, aggregate base and concrete for a pavement section. (Quantities)
 - **Driveway profile**: Breakover and departure angles for driveway grade changes. (Site)
-- **Grass swale capacity**: Capacity and permissible velocity for vegetated swales. (HEC-15)
 - **Topsoil, seed & sod**: Restoration quantities for disturbed areas. (Quantities)
 - **Segmental wall quantities**: Block count, cap and geogrid for segmental retaining walls. (Quantities)
-- **Site lighting levels**: Average footcandles and uniformity by the lumen method. (IES)
-- **Vehicle turning check**: Swept path radius checks for design vehicles. (AASHTO)
 ### Structural
 
 - **Steel beam flexure**: Lateral-torsional buckling and yielding for W-shapes. (AISC 360-22)

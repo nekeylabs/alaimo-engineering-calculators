@@ -8,7 +8,7 @@ Engineering calculators for Alaimo Group disciplines. Each calculator includes:
 - The computation, with the inputs substituted into each equation, followed by the derivation, assumptions, limits of applicability and references.
 - PDF output (inputs, results, computation listing, figures), saved scenarios, and links that reproduce a set of inputs.
 
-<!-- COUNTS -->**95 calculators ready** across 9 disciplines, with 13 more on the roadmap.<!-- /COUNTS -->
+<!-- COUNTS -->**98 calculators ready** across 9 disciplines, with 10 more on the roadmap.<!-- /COUNTS -->
 
 ## Calculators
 
@@ -66,7 +66,7 @@ Engineering calculators for Alaimo Group disciplines. Each calculator includes:
 | [Force main sizing](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/water/force-main.html) | Velocity, scour and friction for force mains. | Ten States |
 | [Sewer capacity check](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/water/sewer-capacity.html) | d/D and capacity of existing sewers against peak flow. | ASCE MOP 60 |
 
-### Site & Land Development (5 ready)
+### Site & Land Development (8 ready)
 
 | Calculator | What it does | Basis |
 |---|---|---|
@@ -75,6 +75,9 @@ Engineering calculators for Alaimo Group disciplines. Each calculator includes:
 | [Accessible route & curb ramp](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/site/ada-ramp.html) | Running slope, cross slope, rise and landing checks. | ADA 2010, PROWAG |
 | [Site grading & spot elevations](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/site/site-grading.html) | Slopes, interpolated spot grades and grade-break checks. | Site |
 | [NJ major development check](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/site/major-development.html) | Disturbance and impervious thresholds that trigger stormwater rules. | N.J.A.C. 7:8 |
+| [Grass swale capacity](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/site/swale-capacity.html) | Capacity and permissible velocity for vegetated swales. | HEC-15 |
+| [Site lighting levels](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/site/site-lighting.html) | Average footcandles and uniformity by the lumen method. | IES |
+| [Vehicle turning check](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/site/turning-template.html) | Swept path radius checks for design vehicles. | AASHTO |
 
 ### Structural (6 ready)
 
