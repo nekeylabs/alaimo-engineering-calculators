@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rigid Pavement Design (AASHTO 1993) | Alaimo Engineering Calculators</title>
+<meta name="description" content="AASHTO 1993 rigid pavement design: PCC slab thickness solved by bisection from design ESALs, reliability, serviceability, modulus of rupture, load transfer, drainage, concrete modulus and effective k, with the full derivation.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+<style>
+.eqhero{max-width:100%;overflow-x:auto}
+.eqhero .katex{font-size:.6em}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Transportation &amp; Traffic</a><span class="sep">/</span><span>Rigid pavement design</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Transportation &amp; Traffic</div>
+  <h1>Rigid pavement design (AASHTO 1993)</h1>
+  <p>Required PCC slab thickness D from the AASHTO 1993 rigid pavement equation, solved by bisection, with the ESAL capacity of the slab you select.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="\log W_{18}=Z_RS_0+7.35\log(D+1)-0.06+\frac{\log\frac{\Delta PSI}{4.5-1.5}}{1+\frac{1.624\times10^{7}}{(D+1)^{8.46}}}+(4.22-0.32p_t)\log\frac{S_c'C_d\,(D^{0.75}-1.132)}{215.63\,J\big(D^{0.75}-18.42/(E_c/k)^{0.25}\big)}" data-inline></span><small>W<sub>18</sub> in 18-kip ESALs, D in inches, S'<sub>c</sub> and E<sub>c</sub> in psi, k in pci, logs base 10</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Traffic and reliability <span>Design lane, design period</span></h2><div id="inTr"></div></div>
+  <div class="sec"><h2>Serviceability <span>Initial and terminal PSI</span></h2><div id="inPs"></div></div>
+  <div class="sec"><h2>Concrete <span>Modulus of rupture and elastic modulus</span></h2><div id="inCo"></div></div>
+  <div class="sec"><h2>Support <span>Effective modulus of subgrade reaction</span></h2><div id="inK"></div></div>
+  <div class="sec"><h2>Load transfer and drainage <span>J and C<sub>d</sub></span></h2><div id="inJ"></div></div>
+  <div class="sec"><h2>Slab thickness <span>Rounding, minimum or a proposed slab</span></h2><div id="inD"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="sec" viewBox="0 0 800 520" role="img" aria-label="Section through a doweled transverse joint showing slab thickness, subbase and subgrade springs"></svg>
+   <div class="qbox"><div class="k" id="rk">Required slab thickness</div><div class="q"><span id="rv">-</span><small id="ru">in</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>Required thickness against traffic and reliability, and against support and concrete strength.</p>
+ <div class="charts">
+  <div class="card"><h3>Required D against design traffic</h3><p class="sub">Slab thickness for a family of reliability levels with your other inputs; gaps are below the equation's range. The dot is your design; the dashed line is the slab selected.</p><div class="cfig"><canvas id="cW"></canvas></div></div>
+  <div class="card"><h3>Required D against effective k</h3><p class="sub">Slab thickness against k for your S'<sub>c</sub> and &plusmn;100 psi. The dot is your design; the dashed line is the slab selected.</p><div class="cfig"><canvas id="cK"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. 20-yr ESALs, R 90%, k 150" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Inputs</b>Z<sub>R</sub> = &Phi;<sup>-1</sup>(1 &minus; R) by a rational approximation (accurate to about 10<sup>-9</sup>); &Delta;PSI = p<sub>0</sub> &minus; p<sub>t</sub>. E<sub>c</sub> is entered or estimated as 57,000&radic;f'<sub>c</sub>; k is entered as the effective (composite, loss-of-support adjusted) value or estimated as M<sub>R</sub>/19.4.</div>
+  <div><b>2. Domain</b>The stiffness term needs D<sup>0.75</sup> &gt; 1.132 and D<sup>0.75</sup> &gt; 18.42/(E<sub>c</sub>/k)<sup>0.25</sup>. The lower limit D<sub>a</sub> is the larger of the two. When 18.42/(E<sub>c</sub>/k)<sup>0.25</sup> &gt; 1.132, log W tends to +&infin; at D<sub>a</sub>, so log W(D) has a spurious falling branch near D<sub>a</sub>.</div>
+  <div><b>3. Solver</b>log W(D) is scanned on 240 points over (D<sub>a</sub>, 40 in] and its minimum refined by golden section to 10<sup>-8</sup> in. Bisection then solves log W(D) = log W<sub>18</sub> on [D<sub>min</sub>, 40 in], the rising branch, 100 halvings to 10<sup>-10</sup> in. If log W<sub>18</sub> is below the curve minimum, D<sub>min</sub> is reported and flagged.</div>
+  <div><b>4. Checks</b>The selected slab is the required D rounded up to your increment and not less than your minimum, or your proposed thickness. It passes if it is at least D<sub>req</sub> and the minimum. Its ESAL capacity is log W at the selected D. Inputs outside usual ranges are flagged.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) The AASHO Road Test (Ottawa, Illinois, 1958 to 1960) relationship between axle load repetitions, slab thickness and loss of serviceability applies to the design slab. (2) Mixed traffic is converted to equivalent 18-kip single-axle loads using rigid-pavement load equivalency factors. (3) Differences in concrete strength, stiffness, support and joint load transfer from the Road Test act through a corner-stress ratio (Spangler) on a dense-liquid (Winkler) foundation of modulus k. (4) Prediction error is normally distributed in log W with standard deviation S<sub>0</sub>.</p>
+
+ <div class="thm"><b>1. The Road Test equation.</b> Serviceability falls from p<sub>0</sub> as loads accumulate. With G = log[(p<sub>0</sub> &minus; p<sub>t</sub>)/(p<sub>0</sub> &minus; 1.5)], the rigid pavement fit was
+  <div class="eq" data-tex="\log W=\log\rho+\frac{G}{\beta},\quad \beta=1+\frac{3.63(L_1+L_2)^{5.20}}{(D+1)^{8.46}L_2^{3.52}},\quad \log\rho=5.85+7.35\log(D+1)-4.62\log(L_1+L_2)+3.28\log L_2"></div>
+  with L<sub>1</sub> the axle load in kips and L<sub>2</sub> = 1 for a single axle. For the 18-kip single axle, L<sub>1</sub> + L<sub>2</sub> = 19:
+  <div class="eq" data-tex="3.63\times19^{5.20}=1.62\times10^{7},\qquad 5.85-4.62\log19=5.85-5.91=-0.06"></div>
+  The Road Test's average initial serviceability for rigid sections, p<sub>0</sub> = 4.5, gives the denominator 4.5 &minus; 1.5 = 3.0.</div>
+
+ <div class="thm"><b>2. Extension to other materials and support (AASHTO 1986).</b> The Road Test slabs had one concrete, one subbase and one joint type. The Guide multiplies the allowable traffic by a stress ratio raised to (4.22 &minus; 0.32p<sub>t</sub>), an empirical exponent. The ratio compares the design slab's strength-to-stress with the Road Test slab's, using Spangler's corner-stress equation. Write &#8467;* = (E<sub>c</sub>D<sup>3</sup>/k)<sup>1/4</sup>. Then
+  <div class="eq" data-tex="D^{0.75}-\frac{18.42}{(E_c/k)^{0.25}}=D^{0.75}\Big(1-\frac{18.42}{\ell^*}\Big),\qquad \ell=\Big[\frac{E_cD^3}{12(1-\mu^2)k}\Big]^{1/4}=\frac{\ell^*}{1.851}\ \ (\mu=0.15)"></div>
+  so the stress factor is 1 &minus; 9.95/&#8467; in terms of Westergaard's radius of relative stiffness &#8467;. A stiffer slab on softer support (larger &#8467;) spreads the wheel load further and lowers the corner stress, which is why k enters only through a fourth root.</div>
+
+ <div class="thm"><b>3. Theorem: at Road Test conditions the stress term vanishes.</b> The Road Test values are S'<sub>c</sub> = 690 psi, J = 3.2, C<sub>d</sub> = 1.0, E<sub>c</sub> = 4.2 &times; 10<sup>6</sup> psi and k = 60 pci. Then
+  <div class="eq" data-tex="215.63\times3.2=690.0\ \text{psi}=S_c'C_d,\qquad \frac{18.42}{(4.2\times10^6/60)^{0.25}}=\frac{18.42}{16.266}=1.132"></div>
+  so the bracket becomes [690(D<sup>0.75</sup> &minus; 1.132)]/[690(D<sup>0.75</sup> &minus; 1.132)] = 1 for every D, its log is 0, and the equation reduces exactly to the Road Test equation of part 1 (plus Z<sub>R</sub>S<sub>0</sub>). The extension is therefore calibrated to reproduce the test, and each input acts only as a departure from the test section: S'<sub>c</sub> above 690 psi, C<sub>d</sub> above 1 or J below 3.2 lower the required D. &#8718;</div>
+
+ <div class="thm"><b>4. Units of the constants.</b> In the ratio, the numerator S'<sub>c</sub>C<sub>d</sub>(D<sup>0.75</sup> &minus; 1.132) has units psi&middot;in<sup>0.75</sup>. So 1.132 carries in<sup>0.75</sup> and 215.63 carries psi (it is 690 psi / 3.2). (k/E<sub>c</sub>)<sup>0.25</sup> has units (lb/in<sup>3</sup> &divide; lb/in<sup>2</sup>)<sup>0.25</sup> = in<sup>-0.25</sup>. 18.42 must therefore carry in<sup>1</sup>, and indeed 18.42 = 1.132 &times; 70,000<sup>0.25</sup>. In 7.35 log(D + 1) the "+1" is 1 inch and 1.624 &times; 10<sup>7</sup> carries in<sup>8.46</sup>. With D in millimetres, divide by 25.4 first; with S'<sub>c</sub> and E<sub>c</sub> in MPa, only their ratio to 215.63 J changes (215.63 psi = 1.487 MPa), and E<sub>c</sub>/k is dimensionally in<sup>1</sup>, so k in MPa/m must be converted to pci (1 MPa/m = 3.684 pci).</div>
+
+ <div class="thm"><b>5. Reliability.</b> If the predicted log W has normally distributed error with standard deviation S<sub>0</sub>, designing for log W<sub>18</sub> + |Z<sub>R</sub>|S<sub>0</sub> means the slab carries W<sub>18</sub> with probability R. Each 0.1 of |Z<sub>R</sub>|S<sub>0</sub> multiplies design traffic by 10<sup>0.1</sup> = 1.26, which is why the curves in the first chart are parallel shifts on the log axis.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>The equation extrapolates one site, one climate, one concrete and about 1.1 million axle loads. Heavy-traffic designs should be checked with AASHTOWare Pavement ME or the agency method.</li>
+  <li>W<sub>18</sub> must be rigid-pavement ESALs (rigid load equivalency factors at the assumed D and p<sub>t</sub>), design lane, design period. Flexible ESALs understate rigid ESALs for heavy trucks.</li>
+  <li>k must be the effective value: composite with the subbase, adjusted for loss of support and, where relevant, rigid foundation at shallow depth and seasonal variation (AASHTO 1993 Part II, Section 3.2). Required D is insensitive to k; do not use k to "tune" the thickness.</li>
+  <li>J and C<sub>d</sub> come from tables of typical ranges (AASHTO 1993 Tables 2.5 and 2.6) and should be confirmed for joint type, dowels, shoulder type and drainage quality.</li>
+  <li>The equation does not design joint spacing, dowels, tie bars, reinforcement or curling and warping; use agency standards. It is not for overlays or composite pavements.</li>
+  <li>N.J. municipal and county work often uses NJDOT or county standard sections and minimum slab thicknesses; check both.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>AASHTO (1993). Guide for Design of Pavement Structures. American Association of State Highway and Transportation Officials, Washington, DC. Part I Ch. 2 and 4 (design variables, reliability) and Part II Ch. 3, Section 3.2 (rigid pavement design).</li>
+  <li>Highway Research Board (1962). The AASHO Road Test, Report 5: Pavement Research. Special Report 61E, National Academy of Sciences, Washington, DC.</li>
+  <li>Huang, Y. H. (2004). Pavement Analysis and Design, 2nd ed. Pearson Prentice Hall. Ch. 12 (design of rigid pavements).</li>
+  <li>Westergaard, H. M. (1926). Stresses in concrete pavements computed by theoretical analysis. Public Roads, 7(2), 25-35.</li>
+  <li>Spangler, M. G. (1942). Stresses in the corner region of concrete pavements. Bulletin 157, Iowa Engineering Experiment Station, Ames.</li>
+  <li>ACI Committee 318 (2019). Building Code Requirements for Structural Concrete (ACI 318-19), 19.2.2 (modulus of elasticity, E<sub>c</sub> = 57,000&radic;f'<sub>c</sub> psi for normalweight concrete).</li>
+  <li>Acklam, P. J. (2003). An algorithm for computing the inverse normal cumulative distribution function (rational approximation used for Z<sub>R</sub>).</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,sig,svg,pal}=AK;
+const RLEV=[50,60,70,75,80,85,90,91,92,93,94,95,96,97,98,99,99.9];
+const DMAX=40;
+const up=(x,d)=>Number.isFinite(x)?(d>0?Math.ceil(x/d-1e-9)*d:x):NaN;
+
+/* ---------- pure calculation ---------- */
+function invNorm(p){// Acklam rational approximation
+ if(!(p>0&&p<1))return NaN;const a=[-39.69683028665376,220.9460984245205,-275.9285104469687,138.357751867269,-30.66479806614716,2.506628277459239],
+ b=[-54.47609879822406,161.5858368580409,-155.6989798598866,66.80131188771972,-13.28068155288572],c=[-0.007784894002430293,-0.3223964580411365,-2.400758277161838,-2.549671010115749,4.374664141464968,2.938163982698783],
+ d=[0.007784695709041462,0.3224671290700398,2.445134137142996,3.754408661907416],pl=0.02425;let q,r;
+ if(p<pl){q=Math.sqrt(-2*Math.log(p));return(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}
+ if(p>1-pl){q=Math.sqrt(-2*Math.log(1-p));return-(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}
+ q=p-0.5;r=q*q;return(((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1)}
+const zr=R=>R===50?0:invNorm(1-R/100);
+/* P = {ZR,S0,dP,pt,Sc,Cd,J,Ec,k} */
+const aOf=P=>18.42/Math.pow(P.Ec/P.k,0.25);
+function terms(D,P){const a=aOf(P),x=Math.pow(D,0.75),t1=7.35*Math.log10(D+1)-0.06,t2=Math.log10(P.dP/3)/(1+1.624e7/Math.pow(D+1,8.46)),
+ ratio=P.Sc*P.Cd*(x-1.132)/(215.63*P.J*(x-a)),t3=(4.22-0.32*P.pt)*Math.log10(ratio);return{a,x,t1,t2,ratio,t3,t0:P.ZR*P.S0,lw:P.ZR*P.S0+t1+t2+t3}}
+const logW=(D,P)=>terms(D,P).lw;
+function domainLo(P){const a=aOf(P);return Math.pow(Math.max(1.132,a),4/3)}
+/* minimum of logW on (Da, DMAX]: scan then golden section */
+function curveMin(P){const lo=domainLo(P)*(1+1e-9)+1e-9;if(!(lo<DMAX))return{D:NaN,lw:NaN};let best=lo,bv=Infinity,N=240;
+ for(let i=0;i<=N;i++){const D=lo+(DMAX-lo)*Math.pow(i/N,2);const v=logW(D,P);if(Number.isFinite(v)&&v<bv){bv=v;best=D}}
+ let A=Math.max(lo,best-(DMAX-lo)*Math.pow(1/N,2)*4*Math.max(1,best)),B=Math.min(DMAX,best+(DMAX-lo)*0.02+0.5);const g=(Math.sqrt(5)-1)/2;
+ let c=B-g*(B-A),d=A+g*(B-A),fc=logW(c,P),fd=logW(d,P);for(let i=0;i<200&&B-A>1e-8;i++){if(!(fc<fd)){A=c;c=d;fc=fd;d=A+g*(B-A);fd=logW(d,P)}else{B=d;d=c;fd=fc;c=B-g*(B-A);fc=logW(c,P)}}
+ const D=(A+B)/2;let v=logW(D,P);if(!(v<=bv)){return{D:best,lw:bv}}return{D,lw:v}}
+function solveD(W18,P,cm){if(!(W18>0&&P.dP>0&&P.Sc>0&&P.Cd>0&&P.J>0&&P.Ec>0&&P.k>0&&P.pt<13))return{D:NaN,why:'inputs'};
+ cm=cm||curveMin(P);if(!Number.isFinite(cm.D))return{D:NaN,why:'domain'};const t=Math.log10(W18);
+ if(logW(DMAX,P)<t)return{D:NaN,why:'max'};if(cm.lw>=t)return{D:cm.D,why:'min'};
+ let lo=cm.D,hi=DMAX;for(let i=0;i<100;i++){const m=(lo+hi)/2;if(logW(m,P)<t)lo=m;else hi=m;if(hi-lo<1e-10)break}return{D:(lo+hi)/2,why:''}}
+function calc(S){
+ const ZR=zr(S.R),dP=S.p0-S.pt,Ec=S.ecMode==='fc'?57000*Math.sqrt(Math.max(0,S.fc)):S.Ec,k=S.kMode==='mr'?S.MR/19.4:S.k;
+ const P={ZR,S0:S.S0,dP,pt:S.pt,Sc:S.Sc,Cd:S.Cd,J:S.J,Ec,k};
+ const ok=dP>0&&Ec>0&&k>0&&S.Sc>0&&S.J>0&&S.Cd>0&&S.W18>0;
+ const cm=ok?curveMin(P):{D:NaN,lw:NaN},sol=ok?solveD(S.W18,P,cm):{D:NaN,why:'inputs'};
+ const Dreq=sol.D,Da=ok?domainLo(P):NaN;
+ const Duse=S.auto?Math.max(up(Dreq,S.inc),S.Dmin):S.Dprop;
+ const tq=Number.isFinite(Dreq)?terms(Dreq,P):null,tu=ok&&Duse>Da?terms(Duse,P):null;
+ const cap=tu?Math.pow(10,tu.lw):NaN;
+ // traffic doubling sensitivity
+ const D2=ok?solveD(S.W18*2,P,cm).D:NaN;
+ const r={ZR,dP,Ec,k,P,ok,cm,why:sol.why,Dreq,Da,Duse,tq,tu,cap,capRatio:cap/S.W18,dD2:D2-Dreq,EcK:Ec/k,a:ok?aOf(P):NaN};
+ r.pReq=Number.isFinite(Dreq)&&Duse>=Dreq-1e-9;r.pMin=Duse>=S.Dmin-1e-9;r.pass=ok&&Number.isFinite(Dreq)&&r.pReq&&r.pMin;
+ return r}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#sec');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const defs=svg('defs',{},s),m=svg('marker',{id:'ar',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:P.ink},m);
+ const ps=svg('pattern',{id:'sb',width:14,height:14,patternUnits:'userSpaceOnUse'},defs);svg('rect',{width:14,height:14,fill:P.dark?'#7a6c4d':'#ddd0ae'},ps);svg('circle',{cx:4,cy:4,r:1.7,fill:P.dark?'#54492f':'#ae9b6c'},ps);svg('circle',{cx:10,cy:10,r:1.3,fill:P.dark?'#54492f':'#ae9b6c'},ps);
+ const pg=svg('pattern',{id:'sg',width:14,height:14,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'},defs);svg('rect',{width:14,height:14,fill:P.dark?'#5a4330':'#c6a27c'},pg);svg('line',{x1:0,y1:0,x2:0,y2:14,stroke:P.dark?'#3e2e21':'#a5815b','stroke-width':3},pg);
+ const PCC=P.dark?'#8a96a6':'#c9ced6',PCCs=P.dark?'#b9c2ce':'#8c949f';
+ const D=Number.isFinite(r.Duse)&&r.Duse>0?r.Duse:8,Dsb=Math.max(0,S.sb),xL=70,xR=668,xj=440,top=250;
+ const sc=Math.min(13,150/(D+Dsb));
+ const yb=top+D*sc,ysb=yb+Dsb*sc,ysg=505;
+ svg('text',{x:770,y:34,'text-anchor':'end','font-size':15,fill:P.ink,'font-weight':600,text:`Section at a transverse joint (vertical scale ${f(sc,1)} px/in)`},s);
+ svg('text',{x:770,y:56,'text-anchor':'end','font-size':13,fill:P.mute,text:`Ec = ${f(r.Ec,0)} psi · S'c = ${f(S.Sc,0)} psi · Ec/k = ${f(r.EcK,0)} in`},s);
+ // slabs (break line at left)
+ svg('rect',{x:xL,y:top,width:xj-3-xL,height:D*sc,fill:PCC,stroke:PCCs,'stroke-width':1.2},s);
+ svg('rect',{x:xj+3,y:top,width:xR-xj-3,height:D*sc,fill:PCC,stroke:PCCs,'stroke-width':1.2},s);
+ svg('line',{x1:xj,y1:top-4,x2:xj,y2:yb,stroke:P.ink,'stroke-width':1.2},s);
+ // saw cut
+ svg('path',{d:`M${xj-3},${top} L${xj},${top+Math.min(D*sc/3,14)} L${xj+3},${top}`,fill:P.fig,stroke:P.ink,'stroke-width':1},s);
+ // dowel 18 in long at mid-depth, 1.25 in dia drawn to scale (min 4 px)
+ const dl=18*sc,dh=Math.max(4,Math.min(1.25*sc,D*sc*0.3)),ym=top+D*sc/2;
+ svg('rect',{x:xj-dl/2,y:ym-dh/2,width:dl,height:dh,rx:dh/2,fill:P.dark?'#c9a46a':'#7d5a2c'},s);
+ svg('text',{x:xj-dl/2-8,y:ym+4,'text-anchor':'end','font-size':12,fill:P.dark?'#1b2330':'#2b2f36',text:`dowel, J = ${f(S.J,2)}`},s);
+ // subbase
+ if(Dsb>0){svg('rect',{x:xL,y:yb,width:xR-xL,height:Dsb*sc,fill:'url(#sb)'},s);if(Dsb*sc>16)svg('text',{x:xL+16,y:yb+Dsb*sc/2+5,'font-size':13,fill:P.dark?'#fff':'#2b2418','font-weight':600,text:'Subbase'},s)}
+ // subgrade with springs (Winkler k)
+ svg('rect',{x:xL,y:ysb+38,width:xR-xL,height:Math.max(12,ysg-ysb-38),fill:'url(#sg)'},s);
+ for(let x=xL+20;x<xR;x+=44){let d=`M${x},${ysb}`;const n=6,h=38/(n+1);for(let i=1;i<=n;i++)d+=` L${x+(i%2?6:-6)},${ysb+i*h}`;d+=` L${x},${ysb+38}`;svg('path',{d,fill:'none',stroke:P.navyT,'stroke-width':1.6},s)}
+ svg('text',{x:xL+16,y:Math.min(512,ysg+2)-4,'font-size':13,fill:'#fff','font-weight':600,text:`Effective k = ${f(r.k,0)} pci${S.kMode==='mr'?` (M_R/19.4)`:''}`},s);
+ // wheel load: dual tires on approach slab near joint
+ const wx=xj+90,ty=top-6;[-1,1].forEach(j=>svg('rect',{x:wx+j*24-9,y:ty-44,width:18,height:44,rx:5,fill:P.dark?'#0d1117':'#3a3f47',stroke:P.dark?'#9aa6b6':'none','stroke-width':1.5},s));
+ svg('line',{x1:wx,y1:ty-112,x2:wx,y2:ty-50,stroke:P.bad,'stroke-width':3,'marker-end':'url(#ar)'},s);
+ svg('text',{x:wx+14,y:ty-96,'font-size':13,fill:P.ink,'font-weight':600,text:'9-kip dual wheel'},s);
+ svg('text',{x:wx+14,y:ty-80,'font-size':12,fill:P.mute,text:'(half of the 18-kip ESAL axle)'},s);
+ svg('text',{x:wx+14,y:ty-62,'font-size':12,fill:P.mute,text:'traffic →'},s);
+ // dimensions on right
+ const dx=xR+14;svg('line',{x1:dx,y1:top+1,x2:dx,y2:yb-1,stroke:P.ink,'stroke-width':1.4,'marker-start':D*sc>18?'url(#ar)':null,'marker-end':D*sc>18?'url(#ar)':null},s);
+ [top,yb].forEach(y=>svg('line',{x1:xR,y1:y,x2:dx+6,y2:y,stroke:P.mute,'stroke-width':1,'stroke-dasharray':'3 3'},s));
+ svg('text',{x:dx+8,y:top+D*sc/2-2,'font-size':16,fill:P.ink,'font-weight':700,text:`D = ${f(D,2)} in`},s);
+ svg('text',{x:dx+8,y:top+D*sc/2+15,'font-size':12,fill:P.mute,text:`req. ${f(r.Dreq,2)} in`},s);
+ if(Dsb>0){svg('line',{x1:dx,y1:yb+1,x2:dx,y2:ysb-1,stroke:P.ink,'stroke-width':1.2,'marker-start':Dsb*sc>18?'url(#ar)':null,'marker-end':Dsb*sc>18?'url(#ar)':null},s);svg('line',{x1:xR,y1:ysb,x2:dx+6,y2:ysb,stroke:P.mute,'stroke-width':1,'stroke-dasharray':'3 3'},s);svg('text',{x:dx+8,y:yb+Dsb*sc/2+5,'font-size':13,fill:P.ink,text:`${f(Dsb,0)} in subbase`},s)}
+ // required thickness line
+ if(Number.isFinite(r.Dreq)&&r.Dreq>0){const yr=top+Math.min(r.Dreq,D*1.6)*sc;svg('line',{x1:xL,y1:yr,x2:xj-dl/2-6,y2:yr,stroke:r.pReq?P.gold:P.bad,'stroke-width':2,'stroke-dasharray':'7 5'},s)}
+ AK.legend($('#legend'),[[PCC,'PCC slab (selected D)'],[P.gold,'Required D',true],[P.navyT,'Winkler springs, k'],[P.dark?'#7a6c4d':'#ddd0ae','Subbase (enters through k only)']]);
+}
+
+/* ---------- live proof (Part 1) ---------- */
+function live(S,r){const t=Math.log10(S.W18),st=[
+ {t:'Reliability and serviceability loss',tex:`Z_R=\\Phi^{-1}(1-${tf(S.R/100,3)})=${tf(r.ZR,3)},\\quad Z_RS_0=${tf(r.ZR,3)}(${tf(S.S0,2)})=${tf(r.ZR*S.S0,4)},\\quad \\Delta PSI=${tf(S.p0,1)}-${tf(S.pt,1)}=${tf(r.dP,2)}`},
+ {t:'Design traffic',tex:`\\log W_{18}=\\log(${tf(S.W18,0)})=${tf(t,4)}`}];
+ if(S.ecMode==='fc')st.push({t:'Concrete modulus from f′c',tex:`E_c=57{,}000\\sqrt{f'_c}=57{,}000\\sqrt{${tf(S.fc,0)}}=${tf(r.Ec,0)}\\ \\text{psi}`,x:'ACI 318-19, 19.2.2, normalweight concrete.'});
+ if(S.kMode==='mr')st.push({t:'Effective k from subgrade MR',tex:`k=\\frac{M_R}{19.4}=\\frac{${tf(S.MR,0)}}{19.4}=${tf(r.k,0)}\\ \\text{pci}`,x:'Slab directly on subgrade; no subbase or loss-of-support adjustment.'});
+ if(!r.ok){st.push({t:'Inputs out of range',tex:`\\Delta PSI=${tf(r.dP,2)},\\ E_c=${tf(r.Ec,0)},\\ k=${tf(r.k,0)}`,x:'ΔPSI, Ec, k, S′<sub>c</sub>, J and C<sub>d</sub> must all be positive.'});AK.steps($('#live'),st);return}
+ st.push({t:'Stiffness constant and domain',tex:`a=\\frac{18.42}{(E_c/k)^{0.25}}=\\frac{18.42}{(${tf(r.EcK,0)})^{0.25}}=${tf(r.a,4)},\\qquad D_a=\\max(1.132,a)^{4/3}=${tf(r.Da,3)}\\ \\text{in}`,x:r.a>1.132?`a > 1.132, so log W rises to +∞ at D<sub>a</sub>; the rising branch starts at the curve minimum D = ${f(r.cm.D,2)} in.`:'a ≤ 1.132, so log W rises monotonically from −∞ at D<sub>a</sub>.'});
+ if(!Number.isFinite(r.Dreq)){st.push({t:'No solution',tex:`\\log W(${DMAX})<\\log W_{18}`,x:`Required slab exceeds ${DMAX} in. Check the inputs.`});AK.steps($('#live'),st);return}
+ const q=r.tq,D=r.Dreq;
+ st.push({t:'Thickness term at the root',tex:`7.35\\log(${tf(D,3)}+1)-0.06=${tf(q.t1,4)}`});
+ st.push({t:'Serviceability term',tex:`\\frac{\\log(${tf(r.dP,2)}/3.0)}{1+1.624\\times10^{7}/(${tf(D,3)}+1)^{8.46}}=${tf(q.t2,4)}`});
+ st.push({t:'Stress-ratio term',tex:`(4.22-0.32\\times${tf(S.pt,1)})\\log\\frac{${tf(S.Sc,0)}(${tf(S.Cd,2)})(${tf(q.x,4)}-1.132)}{215.63(${tf(S.J,2)})(${tf(q.x,4)}-${tf(q.a,4)})}=${tf(4.22-0.32*S.pt,3)}\\log(${tf(q.ratio,4)})=${tf(q.t3,4)}`,x:`D<sup>0.75</sup> = ${f(q.x,4)}.`});
+ st.push({t:'Solve for D (bisection)',tex:`${tf(q.t0,4)}+${tf(q.t1,4)}${q.t2<0?'':'+'}${tf(q.t2,4)}${q.t3<0?'':'+'}${tf(q.t3,4)}=${tf(q.lw,4)}=\\log W_{18}\\ \\Rightarrow\\ D_{req}=${tf(D,2)}\\ \\text{in}`,x:r.why==='min'?'Design traffic is below the curve minimum; the minimum of the rising branch is reported.':`Bracket [${f(r.cm.D,2)}, ${DMAX}] in, tolerance 10<sup>-10</sup> in.`});
+ st.push({t:'Selected slab',tex:S.auto?`D=\\max(\\lceil ${tf(D,2)}\\rceil_{${tf(S.inc,2)}},\\ ${tf(S.Dmin,1)})=${tf(r.Duse,2)}\\ \\text{in}`:`D=${tf(r.Duse,2)}\\ \\text{in (proposed)}\\ ${r.pReq?'\\ge':'<'}\\ D_{req}=${tf(D,2)}\\ \\text{in}`,x:S.auto?`Rounded up to ${f(S.inc,2)} in, not less than the ${f(S.Dmin,1)} in minimum.`:''});
+ if(r.tu)st.push({t:'ESAL capacity of the selected slab',tex:`W_{cap}=10^{\\log W(${tf(r.Duse,2)})}=10^{${tf(r.tu.lw,4)}}=${tf(r.cap,0)}=${tf(r.capRatio,2)}\\,W_{18}`,x:'Same reliability, S₀, ΔPSI, concrete, support, J and C<sub>d</sub>.'});
+ st.push({t:'Sensitivity to traffic',tex:`D_{req}(2W_{18})-D_{req}(W_{18})=${tf(r.dD2,2)}\\ \\text{in}`,x:'Thickness added for each doubling of design traffic at this design point.'});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+const dOk=s=>s.why===''?s.D:null; // gaps where traffic is below the curve minimum
+function cfgW(P){const S=APP.S,r=APP.R,levels=[50,75,90,95,99],cols=[P.series[2],P.series[3],P.series[0],P.gold,P.bad];const xs=[];for(let k=0;k<=60;k++)xs.push(Math.pow(10,4+4*k/60));
+ const cm=k=>{const Q=Object.assign({},r.P,{ZR:zr(k)});return[Q,curveMin(Q)]};
+ const ds=r.ok?levels.map((R,j)=>{const[Q,c]=cm(R);return{label:`R = ${R}%`,data:xs.map(x=>({x,y:dOk(solveD(x,Q,c))})),borderColor:cols[j],borderWidth:R===S.R?3:1.8,pointRadius:0}}):[];
+ if(r.ok&&!levels.includes(S.R))ds.push({label:`R = ${S.R}% (yours)`,data:xs.map(x=>({x,y:dOk(solveD(x,r.P,r.cm))})),borderColor:P.navyT,borderWidth:3,pointRadius:0});
+ ds.push({label:'D selected',data:[{x:1e4,y:r.Duse},{x:1e8,y:r.Duse}],borderColor:P.mute,borderDash:[6,5],borderWidth:1.8,pointRadius:0});
+ ds.push({label:'Design',type:'scatter',data:[{x:S.W18,y:r.Dreq}],backgroundColor:P.bad,pointRadius:7});
+ const o=AK.chartBase(P,'Design traffic W18 (rigid ESALs, log scale)','Required slab D (in)');o.scales.x.type='logarithmic';o.scales.x.min=1e4;o.scales.x.max=1e8;
+ o.scales.x.ticks.maxRotation=0;o.scales.x.ticks.autoSkip=false;o.scales.x.ticks.callback=v=>{const l=Math.log10(v);return Math.abs(l-Math.round(l))<1e-9?(v>=1e6?v/1e6+'M':v/1e3+'k'):''};return{type:'line',data:{datasets:ds},options:o}}
+function cfgK(P){const S=APP.S,r=APP.R,xs=[];for(let i=0;i<=50;i++)xs.push(25+i*15);
+ const mk=(Sc,lab,c,w)=>({label:lab,data:r.ok?xs.map(x=>{const Q=Object.assign({},r.P,{k:x,Sc});return{x,y:dOk(solveD(S.W18,Q))}}):[],borderColor:c,borderWidth:w,pointRadius:0});
+ const ds=[mk(S.Sc-100,`S'c = ${f(S.Sc-100,0)} psi`,P.series[3],1.8),mk(S.Sc,`S'c = ${f(S.Sc,0)} psi`,P.series[0],3),mk(S.Sc+100,`S'c = ${f(S.Sc+100,0)} psi`,P.series[2],1.8)];
+ ds.push({label:'D selected',data:[{x:25,y:r.Duse},{x:775,y:r.Duse}],borderColor:P.mute,borderDash:[6,5],borderWidth:1.8,pointRadius:0});
+ ds.push({label:'Design',type:'scatter',data:[{x:r.k,y:r.Dreq}],backgroundColor:P.bad,pointRadius:7});
+ const o=AK.chartBase(P,'Effective modulus of subgrade reaction k (pci)','Required slab D (in)');o.scales.x.min=0;o.scales.x.max=800;return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'transportation.rigid-pavement',
+ defaults:{proj:'Sample: municipal collector, concrete reconstruction',by:'',W18:1500000,R:85,S0:0.35,p0:4.5,pt:2.5,Sc:650,ecMode:'fc',fc:4500,Ec:4000000,kMode:'k',k:150,MR:4500,J:3.2,Cd:1.0,auto:true,inc:0.5,Dmin:6,Dprop:8,sb:6},
+ forms:{
+  '#inTr':[{k:'W18',label:'Design ESALs W<sub>18</sub> (rigid)',type:'range',min:1000,max:1e9,smin:50000,smax:20000000,step:10000,hint:'Design-lane 18-kip ESALs with rigid load equivalency factors, design period. See the Traffic growth &amp; ESALs calculator.'},
+   {k:'R',label:'Reliability R',type:'select',options:RLEV.map(R=>[R,`${R}%  (Z<sub>R</sub> = ${f(zr(R),3)})`])},
+   {k:'S0',label:'Overall standard deviation S<sub>0</sub>',type:'range',min:0.2,max:0.5,step:0.01,hint:'Typical 0.30 to 0.40 for rigid pavement (typical, confirm with your agency).'}],
+  '#inPs':[{grid:2,fields:[{k:'p0',label:'Initial p<sub>0</sub>',type:'number',min:3,max:5,step:0.1},{k:'pt',label:'Terminal p<sub>t</sub>',type:'number',min:1.5,max:3.5,step:0.1}]},
+   {html:'<p class="note">p<sub>0</sub> = 4.5 was the AASHO Road Test average for new rigid sections. p<sub>t</sub> 2.5 or more is usual for major roads, 2.0 for lower-volume roads (typical, confirm).</p>'}],
+  '#inCo':[{k:'Sc',label:"Mean modulus of rupture S'<sub>c</sub>",unit:'psi',type:'range',min:300,max:1200,smin:500,smax:900,step:5,hint:'28-day mean flexural strength, third-point loading (ASTM C78). Use the mean, not the specified minimum.'},
+   {k:'ecMode',label:'Elastic modulus E<sub>c</sub>',type:'seg',options:[['fc',"From f'c (57,000&radic;f'c)"],['ec','Enter E<sub>c</sub>']]},
+   {k:'fc',label:"Compressive strength f'<sub>c</sub>",unit:'psi',type:'number',min:2500,max:10000,step:100,show:S=>S.ecMode==='fc'},
+   {k:'Ec',label:'E<sub>c</sub>',unit:'psi',type:'number',min:1000000,max:8000000,step:50000,show:S=>S.ecMode==='ec'}],
+  '#inK':[{k:'kMode',label:'k value',type:'seg',options:[['k','Enter effective k'],['mr','Estimate k = M<sub>R</sub>/19.4']]},
+   {k:'k',label:'Effective (composite) k',unit:'pci',type:'range',min:25,max:1500,smin:50,smax:800,step:5,show:S=>S.kMode==='k',hint:'Composite k for the subbase and subgrade, corrected for loss of support (AASHTO 1993 Part II, Section 3.2), or from plate load tests.'},
+   {k:'MR',label:'Subgrade resilient modulus M<sub>R</sub>',unit:'psi',type:'range',min:1000,max:30000,smin:2000,smax:20000,step:100,show:S=>S.kMode==='mr',hint:'k = M<sub>R</sub>/19.4: AASHTO 1993 relation for a slab directly on subgrade, no subbase and no loss of support (typical, confirm).'},
+   {k:'sb',label:'Subbase thickness (figure only)',unit:'in',type:'number',min:0,max:24,step:1,hint:'Drawn for reference; the subbase acts only through the composite k.'}],
+  '#inJ':[{grid:2,fields:[{k:'J',label:'Load transfer J',type:'number',min:2,max:4.6,step:0.05},{k:'Cd',label:'Drainage C<sub>d</sub>',type:'number',min:0.6,max:1.3,step:0.05}]},
+   {html:'<p class="note">J = 3.2 and C<sub>d</sub> = 1.0 are the Road Test conditions (doweled joints, asphalt shoulders). Lower J means better load transfer (dowels, tied concrete shoulders, widened lanes). Select both from AASHTO 1993 Tables 2.6 and 2.5 (typical, confirm with your agency).</p>'}],
+  '#inD':[{k:'auto',label:'Use required D rounded up',type:'check'},
+   {grid:2,show:S=>S.auto,fields:[{k:'inc',label:'Round up to',unit:'in',type:'number',min:0.25,max:2,step:0.25},{k:'Dmin',label:'Minimum slab',unit:'in',type:'number',min:0,max:16,step:0.5}]},
+   {k:'Dprop',label:'Proposed slab thickness',unit:'in',type:'range',min:4,max:20,step:0.25,show:S=>!S.auto,hint:'Checks a standard section against the required thickness.'},
+   {html:'<p class="note">Minimum slab 6 in is a sample municipal value; replace with your agency or ordinance minimum.</p>',show:S=>S.auto}]},
+ calc,
+ render(S,r){
+  const has=Number.isFinite(r.Dreq);
+  $('#rk').textContent='Required slab thickness';$('#rv').textContent=f(r.Dreq,2);$('#ru').textContent='in';
+  $('#rs').textContent=has?`Selected ${f(r.Duse,2)} in: capacity ${f(r.capRatio,2)} × W18`:'Cannot solve with these inputs';
+  const W=[];let bad=false;
+  if(!r.ok){W.push({t:`ΔPSI (${f(r.dP,2)}), Ec, k, S'c, J, C<sub>d</sub> and W18 must all be positive.`,cls:'bad'});bad=true}
+  else if(r.why==='max'){W.push({t:`Required slab exceeds ${DMAX} in. Check W18, S'c and reliability.`,cls:'bad'});bad=true}
+  else{
+   if(!r.pReq){W.push({t:`Proposed ${f(r.Duse,2)} in is below the required ${f(r.Dreq,2)} in; use ${f(up(r.Dreq,0.5),1)} in or increase S'c or improve load transfer.`,cls:'bad'});bad=true}
+   if(!r.pMin){W.push({t:`Slab ${f(r.Duse,2)} in is below your ${f(S.Dmin,1)} in minimum.`,cls:'bad'});bad=true}
+   if(r.why==='min')W.push(`W18 is below the range of the equation for these inputs; D<sub>req</sub> is the curve minimum ${f(r.Dreq,2)} in. The minimum thickness governs.`);
+   if(S.auto&&r.Dreq<S.Dmin)W.push(`Minimum slab ${f(S.Dmin,1)} in governs; structural need ${f(r.Dreq,2)} in.`);
+   if(r.Dreq>14)W.push(`Required D ${f(r.Dreq,1)} in exceeds 14 in; check traffic and consider Pavement ME.`);
+   if(S.Sc<550||S.Sc>850)W.push(`S'c ${f(S.Sc,0)} psi is outside the usual 550 to 850 psi for paving concrete; confirm the mix design.`);
+   if(r.Ec<2.5e6||r.Ec>6.5e6)W.push(`Ec ${f(r.Ec,0)} psi is unusual for paving concrete; confirm.`);
+   if(r.k<50)W.push(`Effective k ${f(r.k,0)} pci is very low; consider a stabilised subbase or subgrade improvement.`);
+   if(r.k>800)W.push(`Effective k ${f(r.k,0)} pci is high; verify loss-of-support and rigid-foundation adjustments.`);
+   if(S.J>3.8)W.push(`J = ${f(S.J,2)} implies poor load transfer (no dowels); expect faulting. Dowel the joints if traffic warrants.`);
+   if(r.dP<1.0)W.push(`ΔPSI ${f(r.dP,2)} is small; required D is sensitive to p<sub>t</sub>.`);
+   if(S.W18>5e7)W.push('W18 > 50 million ESALs is well beyond the Road Test; use a mechanistic-empirical check.');
+   if(!bad)W.push({t:`Slab ${f(r.Duse,2)} in ≥ ${f(r.Dreq,2)} in required; capacity ${f(r.cap/1e6,2)} million ESALs (${f(r.capRatio,2)} × W18).`,cls:'ok'})}
+  AK.warns($('#warns'),W);const st=$('#rst');st.hidden=false;st.className='status '+(bad?'bad':'ok');st.textContent=bad?'Does not meet criteria':'Meets criteria';
+  AK.kpis($('#kpis'),[{l:'Selected slab',v:f(r.Duse,2),u:'in',cls:r.pass?'ok':'bad'},{l:'ESAL capacity',v:f(r.capRatio,2),u:'× W18'},{l:'ZR × S0',v:f(r.ZR*S.S0,3)},
+   {l:'Ec / k',v:f(r.EcK,0),u:'in'},{l:'Effective k',v:f(r.k,0),u:'pci'},{l:'ΔD per 2× traffic',v:f(r.dD2,2),u:'in'}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cW',cfgW);AK.chart('cK',cfgK)},
+ scenarios:{cols:[['W18',S=>f(S.W18,0)],['R (%)',S=>S.R],["S'c (psi)",S=>f(S.Sc,0)],['k (pci)',(S,r)=>f(r.k,0)],['J / Cd',S=>`${f(S.J,2)} / ${f(S.Cd,2)}`],['D req (in)',(S,r)=>f(r.Dreq,2)],['D used (in)',(S,r)=>f(r.Duse,2)],['Capacity / W18',(S,r)=>f(r.capRatio,2)]]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#sec'),1200);const cw=await AK.chartPNG(cfgW,640,280),ck=await AK.chartPNG(cfgK,640,280);const q=r.tq;
+  return{title:'Rigid Pavement Design (AASHTO 1993)',short:'Rigid pavement | AASHTO 1993',filename:`Rigid pavement ${S.proj||''}`,
+   headline:{label:'Required PCC slab thickness',value:`D = ${f(r.Dreq,2)} in`,side:[`Selected slab ${f(r.Duse,2)} in`,`Capacity ${f(r.cap,0)} ESALs`,`${f(r.capRatio,2)} x W18`]},
+   sections:[{h:'Inputs',kv:[['Design ESALs W18 (rigid)',f(S.W18,0)],['Reliability R / ZR',`${S.R} % / ${f(r.ZR,3)}`],['Overall standard deviation S0',f(S.S0,2)],['Serviceability p0 / pt / Delta PSI',`${f(S.p0,1)} / ${f(S.pt,1)} / ${f(r.dP,2)}`],
+     ["Modulus of rupture S'c",`${f(S.Sc,0)} psi`],['Elastic modulus Ec',S.ecMode==='fc'?`${f(r.Ec,0)} psi (57,000 sqrt(f'c), f'c = ${f(S.fc,0)} psi)`:`${f(r.Ec,0)} psi`],['Effective k',S.kMode==='mr'?`${f(r.k,0)} pci (MR/19.4, MR = ${f(S.MR,0)} psi)`:`${f(r.k,0)} pci`],
+     ['Load transfer J / drainage Cd',`${f(S.J,2)} / ${f(S.Cd,2)}`],['Thickness rule',S.auto?`Round up to ${f(S.inc,2)} in, minimum ${f(S.Dmin,1)} in`:`Proposed ${f(S.Dprop,2)} in`]]},
+    fig&&{h:'Section at a transverse joint',image:fig,caption:'Slab and subbase drawn to vertical scale; dashed line is the required thickness. Springs represent the Winkler foundation k.',maxH:175},
+    {h:'Results',kv:[['Required slab D',`${f(r.Dreq,3)} in`],['Selected slab',`${f(r.Duse,2)} in`],['ESAL capacity of selected slab',`${f(r.cap,0)} (${f(r.capRatio,2)} x W18)`],['Ec/k',`${f(r.EcK,0)} in`],['Added D per doubling of traffic',`${f(r.dD2,2)} in`]]},
+    {h:'Computation',lines:[`1. ZR = inverse normal(1 - ${S.R/100}) = ${f(r.ZR,4)};  ZR S0 = ${f(r.ZR*S.S0,4)};  Delta PSI = ${f(r.dP,2)};  log W18 = ${f(Math.log10(S.W18),4)}`,
+     S.ecMode==='fc'&&`   Ec = 57,000 sqrt(${f(S.fc,0)}) = ${f(r.Ec,0)} psi`,S.kMode==='mr'&&`   k = MR/19.4 = ${f(S.MR,0)}/19.4 = ${f(r.k,1)} pci`,
+     `2. a = 18.42/(Ec/k)^0.25 = 18.42/(${f(r.EcK,0)})^0.25 = ${f(r.a,4)};  domain D > ${f(r.Da,3)} in;  curve minimum at D = ${f(r.cm.D,3)} in`,
+     `3. log W = ZR S0 + 7.35 log(D+1) - 0.06 + log(dPSI/3.0)/(1 + 1.624e7/(D+1)^8.46) + (4.22 - 0.32 pt) log[S'c Cd (D^0.75 - 1.132)/(215.63 J (D^0.75 - a))]`,
+     q&&`4. At D = ${f(r.Dreq,4)} in: ${f(q.t0,4)} + ${f(q.t1,4)} + (${f(q.t2,4)}) + (${f(q.t3,4)}) = ${f(q.lw,4)} = log W18 (bisection, tolerance 1e-10 in)`,
+     q&&`   stress ratio = ${f(S.Sc,0)} x ${f(S.Cd,2)} x (${f(q.x,4)} - 1.132) / (215.63 x ${f(S.J,2)} x (${f(q.x,4)} - ${f(q.a,4)})) = ${f(q.ratio,4)}`,
+     `5. Selected D = ${f(r.Duse,2)} in ${r.pReq?'>=':'<'} required ${f(r.Dreq,2)} in;  capacity = 10^${f(r.tu?r.tu.lw:NaN,4)} = ${f(r.cap,0)} ESALs`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    cw&&{h:'Required D against design traffic',image:{url:cw,w:640,h:280},maxH:220},ck&&{h:'Required D against effective k',image:{url:ck,w:640,h:280},maxH:220}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.'}}
+});
+}
+</script>
+</body>
+</html>

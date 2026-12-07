@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Traffic Growth &amp; ESALs | Alaimo Engineering Calculators</title>
+<meta name="description" content="Design-period 18-kip ESALs in the design lane from AADT, truck percentage, directional and lane distribution, compound traffic growth and truck factors by FHWA vehicle class, with the full derivation.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+<style>
+.ctab{font-size:14px;margin-top:6px}
+.ctab td,.ctab th{padding:4px 5px}
+.ctab input{width:100%;max-width:76px;min-width:0;min-height:40px;padding:6px 6px;text-align:right;font-variant-numeric:tabular-nums}
+.ctab td.c{font-size:13px;color:var(--mute);white-space:normal;line-height:1.25}
+.ctab tfoot td{font-weight:600;border-top:2px solid var(--line)}
+.ctab td.bad{color:var(--bad)}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Transportation &amp; Traffic</a><span class="sep">/</span><span>Traffic growth &amp; ESALs</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Transportation &amp; Traffic</div>
+  <h1>Traffic growth &amp; ESALs</h1>
+  <p>Design-lane 18-kip equivalent single-axle loads over the design period, from AADT, truck percentage, directional and lane distribution, compound growth and truck factors.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="W_{18}=\text{AADT}_0\,T\,D_D\,D_L\,(365)\,\frac{(1+g)^n-1}{g}\,\sum_i p_i\,TF_i" data-inline></span><small>AADT in vehicles/day (two-way, opening year), T, D<sub>D</sub>, D<sub>L</sub>, p<sub>i</sub> and g as decimals, n in years, TF in ESALs per truck</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Traffic volume <span>Count and opening year</span></h2><div id="inV"></div></div>
+  <div class="sec"><h2>Distribution <span>Direction and design lane</span></h2><div id="inD"></div></div>
+  <div class="sec"><h2>Growth <span>Compound annual growth</span></h2><div id="inG"></div></div>
+  <div class="sec"><h2>Truck factors <span>ESALs per truck</span></h2><div id="inTF"></div><div id="clsTab"></div></div>
+  <div class="sec"><h2>Check <span>Compare with a section capacity</span></h2><div id="inC"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="sec" viewBox="0 0 800 520" role="img" aria-label="Plan view of the roadway showing the design lane, and annual design-lane ESALs over the design period"></svg>
+   <div class="qbox"><div class="k" id="rk">Design-period ESALs, design lane</div><div class="q"><span id="rv">-</span><small id="ru">ESALs</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>Cumulative ESALs against design period for a family of growth rates, and the change in W<sub>18</sub> for a change in each input.</p>
+ <div class="charts">
+  <div class="card"><h3>Cumulative ESALs against design period</h3><p class="sub">Design-lane ESALs for your growth rate and &plusmn;2 percentage points. The dot is your design period; the dashed line is the section capacity if entered.</p><div class="cfig"><canvas id="cG"></canvas></div></div>
+  <div class="card"><h3>Sensitivity of W<sub>18</sub></h3><p class="sub">Percent change in design ESALs when each input is lowered (left) or raised (right) by the amount shown, others held at your values.</p><div class="cfig"><canvas id="cT"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. 20 yr, 2% growth, 6% trucks" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Opening-year volume</b>The counted AADT is grown to the opening year at the growth rate: AADT<sub>0</sub> = AADT<sub>count</sub>(1 + g)<sup>y</sup>, where y is the years from the count to opening.</div>
+  <div><b>2. Design-lane trucks</b>Opening-year trucks per day in the design lane are AADT<sub>0</sub> &times; T &times; D<sub>D</sub> &times; D<sub>L</sub>, where T is the share of FHWA classes 4 to 13, D<sub>D</sub> the share in the design direction and D<sub>L</sub> the share of that direction's trucks in the design lane.</div>
+  <div><b>3. Growth and truck factor</b>Annual volumes grow geometrically; the growth factor is the closed-form sum of the series (no iteration). The overall truck factor is the class-weighted mean &Sigma;p<sub>i</sub>TF<sub>i</sub>, or your single value.</div>
+  <div><b>4. Checks</b>Class shares must total 100%. D<sub>D</sub>, D<sub>L</sub>, growth and design period are compared with usual ranges. W<sub>18</sub> is compared with the section capacity you enter (for example the capacity reported by the flexible or rigid pavement calculator).</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Truck volume grows at a constant compound rate g per year over the design period. (2) Opening-year traffic applies for the whole of year 1, year k carries (1 + g)<sup>k&minus;1</sup> times it (end-of-year convention). (3) The class mix and the truck factor of each class stay constant. (4) Truck factors already include the axle-load spectrum and the load equivalency factors for the pavement type, structural number or slab thickness, and terminal serviceability assumed.</p>
+
+ <div class="thm"><b>1. Equivalent single-axle loads.</b> The AASHO Road Test expressed the damage of any axle as the number of 18-kip single-axle passes that cause the same loss of serviceability, the load equivalency factor (LEF). LEFs rise roughly with the fourth power of axle load, so for a single axle
+  <div class="eq" data-tex="\text{LEF}\approx\Big(\frac{L}{18\ \text{kip}}\Big)^{4},\qquad TF_i=\frac{\sum_{\text{axles}}\text{LEF}}{\text{number of class-}i\text{ trucks}}"></div>
+  The exact LEFs come from the Road Test equations and depend on axle type, SN or D, and p<sub>t</sub>. A truck factor is the average ESALs per truck of a class. A 9-kip axle does about 1/16 of the damage of an 18-kip axle, so cars (classes 1 to 3) contribute negligibly and are left out.</div>
+
+ <div class="thm"><b>2. Theorem: the growth factor is the sum of a geometric series.</b> Let the opening-year daily design-lane ESALs be E. Year k carries 365E(1 + g)<sup>k&minus;1</sup>. Summing n years with r = 1 + g:
+  <div class="eq" data-tex="\sum_{k=1}^{n}365E\,r^{k-1}=365E\,\frac{r^n-1}{r-1}=365E\,\frac{(1+g)^n-1}{g}=365E\cdot GF"></div>
+  since (r &minus; 1)(1 + r + &hellip; + r<sup>n&minus;1</sup>) = r<sup>n</sup> &minus; 1 (the sum telescopes). As g &rarr; 0, (1 + g)<sup>n</sup> = 1 + ng + O(g<sup>2</sup>), so GF &rarr; n, the no-growth case. For g &gt; 0 every term after the first exceeds 1, so GF &gt; n. &#8718;</div>
+
+ <div class="thm"><b>3. Overall truck factor.</b> If p<sub>i</sub> is the share of trucks in class i (&Sigma;p<sub>i</sub> = 1), the ESALs from N trucks are &Sigma;Np<sub>i</sub>TF<sub>i</sub> = N&middot;TF with TF = &Sigma;p<sub>i</sub>TF<sub>i</sub>, the weighted mean. A heavy class with a small share can dominate: class 9 typically carries most of the ESALs on routes with through freight.</div>
+
+ <div class="thm"><b>4. Units of the constant 365.</b> AADT is vehicles per day. T, D<sub>D</sub>, D<sub>L</sub> and p<sub>i</sub> are dimensionless shares and TF is ESALs per truck, so AADT&middot;T&middot;D<sub>D</sub>&middot;D<sub>L</sub>&middot;TF is ESALs per day. Multiplying by 365 day/yr gives ESALs per year, and GF has units of years (it is n years when g = 0), so W<sub>18</sub> is a count of ESALs. The doubling time of traffic is ln 2 / ln(1 + g); at 2% per year that is 35 years.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Truck factors depend on the pavement type (flexible or rigid), SN or D, and p<sub>t</sub>. Rigid ESALs from tandem and tridem axles are substantially higher than flexible ESALs for the same truck. Use factors for the pavement being designed.</li>
+  <li>Sample truck factors and class shares are placeholders. Replace with weigh-in-motion data, classification counts or agency truck factors (for example NJDOT or county data).</li>
+  <li>Constant compound growth is an assumption. Development projects, detours and diversion can change truck volumes abruptly; model them as separate periods.</li>
+  <li>Lane distribution varies with volume and access; on multi-lane roads with heavy turning traffic the design-lane share may differ from the typical range.</li>
+  <li>Construction traffic, detours during staged construction and refuse and school bus routes on local streets can dominate a municipal design; add them explicitly.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>AASHTO (1993). Guide for Design of Pavement Structures. American Association of State Highway and Transportation Officials, Washington, DC. Part I Ch. 2 (traffic) and Appendix D (load equivalency factors).</li>
+  <li>FHWA (2016). Traffic Monitoring Guide. Federal Highway Administration, Washington, DC. Ch. 4 (vehicle classification, 13-class scheme). <a href="https://www.fhwa.dot.gov/policyinformation/tmguide/">fhwa.dot.gov</a></li>
+  <li>Highway Research Board (1962). The AASHO Road Test, Report 5: Pavement Research. Special Report 61E, National Academy of Sciences, Washington, DC.</li>
+  <li>Huang, Y. H. (2004). Pavement Analysis and Design, 2nd ed. Pearson Prentice Hall. Ch. 6 (traffic loading and volume, ESAL computation, growth factors).</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,$$,f,tf,sig,svg,pal,esc}=AK;
+// FHWA 13-class scheme, truck classes 4 to 13. Shares and truck factors below are SAMPLE values (editable).
+const CLS=[[4,'Buses'],[5,'2-axle, 6-tire single unit'],[6,'3-axle single unit'],[7,'4+ axle single unit'],[8,'4 or fewer axle single trailer'],[9,'5-axle single trailer'],[10,'6+ axle single trailer'],[11,'5 or fewer axle multi-trailer'],[12,'6-axle multi-trailer'],[13,'7+ axle multi-trailer']];
+const DEFCLS=[[4,0.60],[45,0.25],[15,0.60],[6,0.80],[6,0.70],[20,1.20],[1,1.40],[1,1.30],[1,1.30],[1,1.70]].map(([p,t])=>({p,t}));
+const fmtE=x=>Number.isFinite(x)?(Math.abs(x)>=1e6?f(x/1e6,2)+' M':f(x,0)):'-';
+
+/* ---------- pure calculation ---------- */
+const gfOf=(g,n)=>!(n>0)?0:Math.abs(g)<1e-9?n:(Math.pow(1+g,n)-1)/g;
+function core(S,o={}){const g=(o.g??S.g)/100,n=o.n??S.n,A=(o.A??S.AADT)*Math.pow(1+(o.g??S.g)/100,S.yc),T=(o.T??S.T)/100,DD=o.DD??S.DD,DL=o.DL??S.DL,TFm=o.TFm??1;
+ let TF,sumP=0,contrib=[];
+ if(S.mode==='cls'){sumP=S.cls.reduce((a,c)=>a+(+c.p||0),0);TF=sumP>0?S.cls.reduce((a,c)=>a+(+c.p||0)*(+c.t||0),0)/100*TFm:NaN;contrib=S.cls.map(c=>(+c.p||0)/100*(+c.t||0)*TFm)}
+ else{TF=S.TF*TFm;sumP=100}
+ const trk=A*T,lane=trk*DD*DL,GF=gfOf(g,n),E1=lane*TF*365,W=E1*GF;
+ return{g,n,A,T,DD,DL,TF,sumP,contrib,trk,lane,GF,E1,W,laneTrucks:lane*365*GF}}
+function calc(S){const c=core(S);
+ const okIn=S.AADT>0&&S.T>=0&&S.T<=100&&S.DD>0&&S.DD<=1&&S.DL>0&&S.DL<=1&&S.n>0&&S.g>-100;
+ const r=Object.assign(c,{okIn,sumOk:S.mode!=='cls'||Math.abs(c.sumP-100)<0.5});
+ r.share=S.mode==='cls'&&c.TF>0?c.contrib.map(x=>x*(c.sumP/100)/c.TF*100/(c.sumP/100)):[];
+ // year-by-year annual ESALs for the figure (cap at 60 bars)
+ r.annual=[];const ny=Math.min(60,Math.max(0,Math.round(S.n)));for(let k=1;k<=ny;k++)r.annual.push(c.E1*Math.pow(1+c.g,k-1));
+ r.cap=S.useCap?S.cap:NaN;r.capOk=!S.useCap||c.W<=S.cap;r.util=S.useCap?c.W/S.cap:NaN;
+ r.pass=okIn&&r.sumOk&&Number.isFinite(c.W)&&r.capOk;
+ r.dbl=c.g>0?Math.log(2)/Math.log(1+c.g):NaN;
+ return r}
+
+/* ---------- figure ---------- */
+function truck(s,x,y,w,col,dir){const h=w*0.36,g=svg('g',{transform:`translate(${x},${y})${dir<0?' scale(-1,1)':''}`},s);
+ svg('rect',{x:-w/2,y:-h/2,width:w*0.72,height:h,rx:2,fill:col},g);svg('rect',{x:-w/2+w*0.76,y:-h/2+h*0.1,width:w*0.24,height:h*0.8,rx:3,fill:col,'fill-opacity':.85},g)}
+function car(s,x,y,w,col){svg('rect',{x:x-w/2,y:y-w*0.2,width:w,height:w*0.4,rx:4,fill:col},s)}
+function draw(S,r){const P=pal(),s=$('#sec');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const nl=Math.max(1,Math.min(4,Math.round(S.lanes))),yT=232,lw=Math.min(30,150/(2*nl)),yC=yT+nl*lw,yB=yC+nl*lw,x0=20,x1=780;
+ svg('text',{x:780,y:34,'text-anchor':'end','font-size':15,fill:P.ink,'font-weight':600,text:`Plan: ${nl} lane${nl>1?'s':''} each direction · AADT ${f(r.A,0)} vpd at opening`},s);
+ svg('text',{x:780,y:56,'text-anchor':'end','font-size':13,fill:P.mute,text:`Trucks ${f(S.T,1)}% = ${f(r.trk,0)}/day · DD ${f(S.DD,2)} · DL ${f(S.DL,2)} · design lane ${f(r.lane,0)} trucks/day`},s);
+ svg('rect',{x:x0,y:yT-8,width:x1-x0,height:yB-yT+16,fill:P.dark?'#2a3340':'#9aa1a9'},s);
+ svg('rect',{x:x0,y:yT,width:x1-x0,height:yB-yT,fill:P.dark?'#3b4554':'#5b626b'},s);
+ // design lane: outer lane of design direction (bottom)
+ svg('rect',{x:x0,y:yB-lw,width:x1-x0,height:lw,fill:P.gold,'fill-opacity':.45},s);
+ for(let i=1;i<2*nl;i++){const y=yT+i*lw;if(i===nl){svg('line',{x1:x0,y1:y-2,x2:x1,y2:y-2,stroke:'#e7c75a','stroke-width':2},s);svg('line',{x1:x0,y1:y+2,x2:x1,y2:y+2,stroke:'#e7c75a','stroke-width':2},s)}
+  else svg('line',{x1:x0,y1:y,x2:x1,y2:y,stroke:'#fff','stroke-width':2,'stroke-dasharray':'18 14'},s)}
+ [yT,yB].forEach(y=>svg('line',{x1:x0,y1:y,x2:x1,y2:y,stroke:'#fff','stroke-width':2},s));
+ const cw=Math.min(36,lw*1.2),carC=P.dark?'#8fa1b8':'#c7d0db',trC=P.dark?'#e9d6a8':'#20262e';
+ // vehicles: opposing direction (top), design direction (bottom); trucks drawn in proportion T (rounded)
+ for(let i=0;i<2*nl;i++){const yy=yT+i*lw+lw/2,dir=i<nl?-1:1,des=i===2*nl-1;const nv=7;for(let j=0;j<nv;j++){const x=x0+60+j*((x1-x0-120)/(nv-1))+(i%2)*28;
+   const isT=des?(j%2===0):((j+i)%Math.max(2,Math.round(100/Math.max(1,S.T*2)))===0);if(isT)truck(s,x,yy,cw*1.4,des?trC:(P.dark?'#c9b48a':'#3d4550'),dir);else if(!des)car(s,x,yy,cw,carC)}}
+ // direction arrows and labels
+ svg('text',{x:x1-4,y:yT-14,'text-anchor':'end','font-size':13,fill:P.mute,text:`← opposing direction ${f((1-S.DD)*100,0)}% of trucks`},s);
+ svg('text',{x:x0+8,y:yB+26,'font-size':13,fill:P.ink,'font-weight':600,text:`design direction ${f(S.DD*100,0)}% → design lane ${f(S.DL*100,0)}% of that direction`},s);
+ // annual ESAL bars
+ const bx0=70,bx1=770,by=505,bh=Math.max(40,by-(yB+46)-22),N=r.annual.length,mx=Math.max(...r.annual,1e-9);
+ if(N){const bw=(bx1-bx0)/N;svg('text',{x:bx0,y:by-bh-8,'font-size':13,fill:P.ink,'font-weight':600,text:`Annual design-lane ESALs, years 1 to ${N}`},s);
+  r.annual.forEach((v,k)=>{const h=bh*v/mx;svg('rect',{x:bx0+k*bw+bw*0.12,y:by-h,width:bw*0.76,height:h,fill:P.series[0],'fill-opacity':.85},s)});
+  svg('line',{x1:bx0,y1:by,x2:bx1,y2:by,stroke:P.mute},s);
+  svg('text',{x:bx0-6,y:by-bh*r.annual[0]/mx+4,'text-anchor':'end','font-size':11,fill:P.mute,text:fmtE(r.annual[0])},s);
+  svg('text',{x:bx1,y:by-bh-8,'text-anchor':'end','font-size':12,fill:P.mute,text:`year ${N}: ${fmtE(r.annual[N-1])} · total ${fmtE(r.W)}`},s)}
+ AK.legend($('#legend'),[[P.gold,'Design lane'],[trC,'Trucks (classes 4 to 13)'],[P.series[0],'Annual ESALs']]);
+}
+
+/* ---------- live proof (Part 1) ---------- */
+function live(S,r){const st=[];
+ st.push({t:'Opening-year AADT',tex:`\\text{AADT}_0=\\text{AADT}_{c}(1+g)^{y}=${tf(S.AADT,0)}(1+${tf(r.g,4)})^{${tf(S.yc,0)}}=${tf(r.A,0)}\\ \\text{veh/day}`,x:S.yc>0?`Count is ${f(S.yc,0)} year(s) before opening.`:'Count is in the opening year.'});
+ st.push({t:'Trucks per day, both directions',tex:`\\text{AADT}_0\\,T=${tf(r.A,0)}\\times${tf(r.T,4)}=${tf(r.trk,1)}\\ \\text{trucks/day}`});
+ st.push({t:'Design-lane trucks per day',tex:`${tf(r.trk,1)}\\times D_D\\times D_L=${tf(r.trk,1)}\\times${tf(S.DD,2)}\\times${tf(S.DL,2)}=${tf(r.lane,1)}\\ \\text{trucks/day}`});
+ if(S.mode==='cls'){const tm=S.cls.map((c,i)=>`${tf(+c.p/100,2)}(${tf(+c.t,2)})`);
+  st.push({t:'Overall truck factor',tex:`\\begin{aligned}TF&=\\textstyle\\sum p_iTF_i=${tm.slice(0,5).join('+')}\\\\&\\quad+${tm.slice(5).join('+')}=${tf(r.TF,4)}\\ \\text{ESAL/truck}\\end{aligned}`,x:`Classes 4 to 13; shares total ${f(r.sumP,1)}%.`})}
+ else st.push({t:'Overall truck factor',tex:`TF=${tf(r.TF,3)}\\ \\text{ESAL/truck}`,x:'Single value entered.'});
+ st.push({t:'Opening-year ESALs',tex:`E_1=${tf(r.lane,1)}\\times${tf(r.TF,4)}\\times365=${tf(r.E1,0)}\\ \\text{ESAL/yr}`});
+ st.push({t:'Growth factor',tex:r.g!==0?`GF=\\frac{(1+g)^n-1}{g}=\\frac{(1+${tf(r.g,4)})^{${tf(S.n,0)}}-1}{${tf(r.g,4)}}=${tf(r.GF,3)}\\ \\text{yr}`:`GF=n=${tf(S.n,0)}\\ \\text{yr}`,x:r.g>0?`Traffic doubles every ${f(r.dbl,1)} years.`:''});
+ st.push({t:'Design-period ESALs',tex:`W_{18}=E_1\\,GF=${tf(r.E1,0)}\\times${tf(r.GF,3)}=${tf(r.W,0)}`,x:`${f(r.laneTrucks,0)} trucks in the design lane over ${f(S.n,0)} years.`});
+ if(S.useCap)st.push({t:'Section capacity check',tex:`\\frac{W_{18}}{W_{cap}}=\\frac{${tf(r.W,0)}}{${tf(S.cap,0)}}=${tf(r.util,3)}\\ ${r.capOk?'\\le':'>'}\\ 1`});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgG(P){const S=APP.S,r=APP.R,nmax=Math.max(40,Math.ceil(S.n*1.5)),gs=[S.g-2,S.g,S.g+2].filter((g,i)=>i===1||g>-100),cols=[P.series[2],P.series[0],P.series[3]];
+ const ds=gs.map((g,j)=>{const d=[];for(let n=0;n<=nmax;n++)d.push({x:n,y:core(S,{g,n}).W});return{label:`g = ${f(g,1)}%`,data:d,borderColor:g===S.g?P.series[0]:cols[j],borderWidth:g===S.g?3:1.8,pointRadius:0}});
+ if(S.useCap)ds.push({label:'Section capacity',data:[{x:0,y:S.cap},{x:nmax,y:S.cap}],borderColor:P.bad,borderDash:[6,5],borderWidth:2,pointRadius:0});
+ ds.push({label:'Design',type:'scatter',data:[{x:S.n,y:r.W}],backgroundColor:P.gold,pointRadius:7});
+ const o=AK.chartBase(P,'Design period n (years)','Cumulative design-lane ESALs');o.scales.x.min=0;o.scales.x.max=nmax;o.scales.y.min=0;
+ o.scales.y.ticks.callback=v=>v>=1e6?(v/1e6)+'M':v>=1e3?(v/1e3)+'k':v;return{type:'line',data:{datasets:ds},options:o}}
+function tornado(S,r){const W=r.W,pc=x=>W>0?(x/W-1)*100:NaN,it=[
+ ['AADT ±20%',pc(core(S,{A:S.AADT*0.8}).W),pc(core(S,{A:S.AADT*1.2}).W)],
+ ['Truck % ±20%',pc(core(S,{T:S.T*0.8}).W),pc(core(S,{T:Math.min(100,S.T*1.2)}).W)],
+ ['Truck factor ±20%',pc(core(S,{TFm:0.8}).W),pc(core(S,{TFm:1.2}).W)],
+ ['Growth ±1 point',pc(core(S,{g:S.g-1}).W),pc(core(S,{g:S.g+1}).W)],
+ ['Design period ±5 yr',pc(core(S,{n:Math.max(1,S.n-5)}).W),pc(core(S,{n:S.n+5}).W)],
+ ['Lane factor ±0.1',pc(core(S,{DL:Math.max(0.05,S.DL-0.1)}).W),pc(core(S,{DL:Math.min(1,S.DL+0.1)}).W)]];
+ return it.sort((a,b)=>Math.abs(b[2]-b[1])-Math.abs(a[2]-a[1]))}
+function cfgT(P){const S=APP.S,r=APP.R,it=tornado(S,r);const ax=t=>({ticks:{color:P.mute},grid:{color:P.line},border:{color:P.line},title:{display:!!t,text:t,color:P.mute}});
+ return{type:'bar',data:{labels:it.map(x=>x[0]),datasets:[{label:'Input lowered',data:it.map(x=>x[1]),backgroundColor:AK.alpha(P.series[2],.8)},{label:'Input raised',data:it.map(x=>x[2]),backgroundColor:AK.alpha(P.series[0],.85)}]},
+  options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,animation:{duration:200},plugins:{legend:{labels:{color:P.ink,boxWidth:14}},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${f(c.raw,1)}%`}}},
+   scales:{x:Object.assign(ax('Change in W18 (%)'),{ticks:{color:P.mute,callback:v=>v+'%'}}),y:Object.assign(ax(''),{stacked:true,grid:{display:false}})}}}}
+
+/* ---------- class table ---------- */
+function clsTable(S,update){const el=$('#clsTab');
+ el.innerHTML=`<div class="scroll"><table class="tbl ctab" aria-label="Truck class shares and truck factors"><thead><tr><th>FHWA class</th><th class="r">Share of trucks (%)</th><th class="r">Truck factor</th><th class="r">ESAL share</th></tr></thead><tbody>${CLS.map(([c,d],i)=>`<tr><td class="c"><b>${c}</b> ${d}</td><td><input type="number" inputmode="decimal" min="0" max="100" step="0.5" data-i="${i}" data-k="p" aria-label="Class ${c} share of trucks, percent"></td><td><input type="number" inputmode="decimal" min="0" max="20" step="0.05" data-i="${i}" data-k="t" aria-label="Class ${c} truck factor, ESALs per truck"></td><td class="r" data-o="${i}">-</td></tr>`).join('')}</tbody><tfoot><tr><td>Total / weighted</td><td class="r" id="clsSum">-</td><td class="r" id="clsTF">-</td><td class="r">100%</td></tr></tfoot></table></div>
+ <p class="note">Class shares and truck factors are <b>sample values</b> for a municipal collector. Replace them with classification counts and agency or WIM truck factors for the pavement type (flexible or rigid) being designed.</p>`;
+ $$('input',el).forEach(inp=>{inp.addEventListener('input',()=>{const v=parseFloat(inp.value),k=inp.dataset.k,i=+inp.dataset.i;const ok=Number.isFinite(v)&&v>=0&&v<=(k==='p'?100:20);inp.setAttribute('aria-invalid',!ok);if(ok){S.cls[i][k]=v;update()}});
+  inp.addEventListener('change',()=>{const k=inp.dataset.k,i=+inp.dataset.i;inp.value=S.cls[i][k];inp.setAttribute('aria-invalid',false)})})}
+function clsSync(S){const el=$('#clsTab');if(!el)return;el.hidden=S.mode!=='cls';$$('input',el).forEach(inp=>{if(document.activeElement!==inp)inp.value=S.cls[+inp.dataset.i][inp.dataset.k]})}
+function clsOut(S,r){if(S.mode!=='cls')return;r.share.forEach((v,i)=>{const td=$(`[data-o="${i}"]`);if(td)td.textContent=f(v,1)+'%'});const s=$('#clsSum');s.textContent=f(r.sumP,1)+'%';s.className='r'+(r.sumOk?'':' bad');$('#clsTF').textContent=f(r.TF,3)}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'transportation.esal',
+ defaults:{proj:'Sample: municipal collector reconstruction, 20-year design',by:'',AADT:7500,yc:2,T:6,lanes:1,DD:0.5,DL:1.0,g:1.5,n:20,mode:'cls',TF:0.6,cls:DEFCLS,useCap:true,cap:1500000},
+ forms:{
+  '#inV':[{k:'AADT',label:'AADT at count (two-way)',unit:'veh/day',type:'range',min:1,max:300000,smin:500,smax:40000,step:50},
+   {k:'yc',label:'Years from count to opening',unit:'yr',type:'number',min:0,max:20,step:1,hint:'The count is grown to the opening year at the growth rate.'},
+   {k:'T',label:'Trucks, FHWA classes 4 to 13',unit:'% of AADT',type:'range',min:0,max:100,smin:0,smax:30,step:0.1}],
+  '#inD':[{k:'lanes',label:'Lanes in each direction',type:'seg',options:[[1,'1'],[2,'2'],[3,'3'],[4,'4']]},
+   {k:'DD',label:'Directional distribution D<sub>D</sub>',type:'number',min:0.05,max:1,step:0.05},{k:'DL',label:'Lane distribution D<sub>L</sub>',type:'number',min:0.05,max:1,step:0.05},
+   {html:'<p class="note">D<sub>D</sub> is usually 0.5 unless counts show a directional imbalance in loaded trucks. Typical design-lane factors (AASHTO 1993): 1 lane each direction 1.00; 2 lanes 0.80 to 1.00; 3 lanes 0.60 to 0.80; 4 lanes 0.50 to 0.75 (typical, confirm).</p>'}],
+  '#inG':[{k:'g',label:'Truck growth rate g',unit:'%/yr',type:'range',min:-5,max:15,smin:0,smax:6,step:0.1,hint:'Compound annual rate. Use the agency or MPO forecast for the corridor (typical, confirm).'},
+   {k:'n',label:'Design period n',unit:'yr',type:'range',min:1,max:60,smin:5,smax:50,step:1}],
+  '#inTF':[{k:'mode',label:'Truck factor input',type:'seg',options:[['cls','By vehicle class'],['all','Overall truck factor']]},
+   {k:'TF',label:'Overall truck factor',unit:'ESAL/truck',type:'number',min:0,max:20,step:0.01,show:S=>S.mode==='all',hint:'Sample default 0.60; use the agency value for the facility and pavement type (typical, confirm).'}],
+  '#inC':[{k:'useCap',label:'Compare with a section capacity',type:'check'},
+   {k:'cap',label:'Section ESAL capacity',unit:'ESALs',type:'number',min:1,max:1e10,step:1000,show:S=>S.useCap,hint:'For example the capacity of the township standard section from the flexible or rigid pavement calculator (sample 1,500,000).'}]},
+ setup(S,update){if(!Array.isArray(S.cls)||S.cls.length!==10)S.cls=AK.clone(DEFCLS);clsTable(S,update);clsSync(S)},
+ onSync(S){if(!Array.isArray(S.cls)||S.cls.length!==10)S.cls=AK.clone(DEFCLS);clsSync(S)},
+ calc,
+ render(S,r){clsSync(S);clsOut(S,r);
+  $('#rv').textContent=fmtE(r.W).replace(' M','');$('#ru').textContent=Math.abs(r.W)>=1e6?'M ESALs':'ESALs';
+  $('#rs').textContent=Number.isFinite(r.W)?`${f(S.n,0)} yr at ${f(S.g,1)}%/yr; ${f(r.lane,0)} trucks/day in design lane`:'Check inputs';
+  const W=[];let bad=false;
+  if(!r.okIn){W.push({t:'AADT, D<sub>D</sub>, D<sub>L</sub> and design period must be positive, and truck % between 0 and 100.',cls:'bad'});bad=true}
+  if(!r.sumOk){W.push({t:`Class shares total ${f(r.sumP,1)}%; adjust them to 100%.`,cls:'bad'});bad=true}
+  if(S.useCap&&r.okIn&&!r.capOk){W.push({t:`W18 ${fmtE(r.W)} exceeds the section capacity ${fmtE(S.cap)} (${f(r.util*100,0)}%); thicken the section or shorten the design period.`,cls:'bad'});bad=true}
+  if(r.okIn){
+   if(S.lanes===1&&S.DL<1)W.push(`One lane each direction: D<sub>L</sub> is normally 1.00, not ${f(S.DL,2)}.`);
+   if(S.lanes>1&&S.DL>=1)W.push(`${S.lanes} lanes each direction with D<sub>L</sub> = 1.00 is conservative; typical range is lower (confirm).`);
+   if(S.DD<0.3||S.DD>0.7)W.push(`D<sub>D</sub> ${f(S.DD,2)} is outside the usual 0.3 to 0.7; confirm from directional counts.`);
+   if(S.g>5)W.push(`Growth ${f(S.g,1)}%/yr is high for an established corridor; confirm with the MPO forecast.`);
+   if(S.g<0)W.push('Negative growth: design ESALs fall below n × year-1 ESALs; confirm before using.');
+   if(S.n<10)W.push(`Design period ${f(S.n,0)} yr is short for new construction; 20 yr is common for flexible and 20 to 30 yr for rigid.`);
+   if(S.T>25)W.push(`Trucks ${f(S.T,1)}% of AADT is high for a municipal street; confirm with a classification count.`);
+   if(r.T>0&&!(r.TF>0))W.push('Overall truck factor is 0, so W18 is zero. Enter truck factors for the classes present.');
+   if(S.T===0)W.push('Truck percentage is 0; W18 is zero. Enter at least refuse, school bus and delivery traffic.');
+   if(S.mode==='cls'&&r.share[5]>50)W.push(`Class 9 carries ${f(r.share[5],0)}% of the ESALs; its truck factor governs the result.`);
+   if(r.W>1e7)W.push('W18 above 10 million ESALs: heavy traffic; consider a mechanistic-empirical design.');
+   if(!bad)W.push({t:S.useCap?`W18 ${fmtE(r.W)} is ${f(r.util*100,0)}% of the section capacity ${fmtE(S.cap)}.`:`Design-lane W18 = ${f(r.W,0)} ESALs.`,cls:'ok'})}
+  AK.warns($('#warns'),W);const st=$('#rst');st.hidden=false;st.className='status '+(bad?'bad':'ok');st.textContent=bad?'Does not meet criteria':'Meets criteria';
+  AK.kpis($('#kpis'),[{l:'Opening-year AADT',v:f(r.A,0),u:'vpd'},{l:'Design-lane trucks',v:f(r.lane,0),u:'/day'},{l:'Overall truck factor',v:f(r.TF,3)},
+   {l:'Growth factor',v:f(r.GF,2),u:'yr'},{l:'Year-1 ESALs',v:f(r.E1,0)},S.useCap&&{l:'Capacity used',v:f(r.util*100,0),u:'%',cls:r.capOk?'ok':'bad'}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cG',cfgG);AK.chart('cT',cfgT)},
+ scenarios:{cols:[['AADT',S=>f(S.AADT,0)],['Trucks (%)',S=>f(S.T,1)],['DD / DL',S=>`${f(S.DD,2)} / ${f(S.DL,2)}`],['g (%) / n (yr)',S=>`${f(S.g,1)} / ${f(S.n,0)}`],['TF',(S,r)=>f(r.TF,3)],['GF',(S,r)=>f(r.GF,2)],['W18',(S,r)=>f(r.W,0)]]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#sec'),1200);const cg=await AK.chartPNG(cfgG,640,280),ct=await AK.chartPNG(cfgT,640,280);
+  return{title:'Traffic Growth and Design ESALs',short:'Traffic growth & ESALs',filename:`ESALs ${S.proj||''}`,
+   headline:{label:'Design-period ESALs, design lane',value:`W18 = ${f(r.W,0)}`,side:[`${f(S.n,0)} yr at ${f(S.g,1)} %/yr, GF ${f(r.GF,2)}`,`Truck factor ${f(r.TF,3)}`,S.useCap?`${f(r.util*100,0)} % of capacity ${f(S.cap,0)}`:'']},
+   sections:[{h:'Inputs',kv:[['AADT at count (two-way)',`${f(S.AADT,0)} veh/day, ${f(S.yc,0)} yr before opening`],['Trucks (FHWA classes 4 to 13)',`${f(S.T,1)} % of AADT`],['Lanes each direction',String(S.lanes)],['Directional / lane distribution',`DD = ${f(S.DD,2)}, DL = ${f(S.DL,2)}`],
+     ['Growth rate / design period',`${f(S.g,2)} %/yr compound / ${f(S.n,0)} yr`],['Truck factors',S.mode==='cls'?'By FHWA class (table below)':`Overall ${f(S.TF,3)} ESAL/truck`],['Section capacity',S.useCap?`${f(S.cap,0)} ESALs`:'Not compared']]},
+    S.mode==='cls'&&{h:'Truck classes',table:{head:[['FHWA class','Share (%)','Truck factor','ESAL share (%)']],body:CLS.map(([c,d],i)=>[`${c} ${d}`,f(+S.cls[i].p,1),f(+S.cls[i].t,2),f(r.share[i],1)]),foot:[['Total / weighted',f(r.sumP,1),f(r.TF,3),'100.0']]},right:[1,2,3]},
+    fig&&{h:'Roadway and annual ESALs',image:fig,caption:'Plan view: design lane shaded. Bars: annual design-lane ESALs over the design period.',maxH:200},
+    {h:'Computation',lines:[`1. AADT0 = ${f(S.AADT,0)} (1 + ${f(r.g,4)})^${f(S.yc,0)} = ${f(r.A,1)} veh/day`,`2. Trucks/day = ${f(r.A,1)} x ${f(r.T,4)} = ${f(r.trk,2)}`,
+     `3. Design lane = ${f(r.trk,2)} x ${f(S.DD,2)} x ${f(S.DL,2)} = ${f(r.lane,2)} trucks/day`,`4. TF = ${S.mode==='cls'?'sum(pi TFi) = ':''}${f(r.TF,4)} ESAL/truck`,
+     `5. E1 = ${f(r.lane,2)} x ${f(r.TF,4)} x 365 = ${f(r.E1,0)} ESAL/yr`,`6. GF = ((1 + g)^n - 1)/g = ((1 + ${f(r.g,4)})^${f(S.n,0)} - 1)/${f(r.g,4)} = ${f(r.GF,4)} yr`,
+     `7. W18 = E1 x GF = ${f(r.E1,0)} x ${f(r.GF,4)} = ${f(r.W,0)} ESALs`,S.useCap&&`8. W18 / capacity = ${f(r.W,0)} / ${f(S.cap,0)} = ${f(r.util,3)}`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    cg&&{h:'Cumulative ESALs against design period',image:{url:cg,w:640,h:280},maxH:220},ct&&{h:'Sensitivity of W18',image:{url:ct,w:640,h:280},maxH:220}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.'}}
+});
+}
+</script>
+</body>
+</html>

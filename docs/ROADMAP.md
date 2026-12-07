@@ -4,11 +4,8 @@ Shown as "Planned" on the site. To build one, follow [BUILDING-A-CALCULATOR.md](
 
 ### Transportation & Traffic
 
-- **Rigid pavement design**: PCC slab thickness by the AASHTO 1993 rigid equation. (AASHTO 1993)
 - **Turn lane storage length**: Left-turn storage from Poisson queue arrivals and deceleration length. (NJDOT)
-- **Crash rate**: Intersection and segment crash rates per MEV and per 100 MVM, with critical rate. (HSM)
 - **Spot speed study**: 85th percentile, pace and statistics from radar counts. (ITE)
-- **Traffic growth & ESALs**: Design-period ESALs from AADT, truck percentage and growth. (AASHTO 1993)
 - **Driveway sight distance**: Sight distance for driveways and site access points. (NJDOT)
 ### Stormwater & Drainage
 

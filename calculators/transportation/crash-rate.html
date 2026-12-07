@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crash Rate | Alaimo Engineering Calculators</title>
+<meta name="description" content="Intersection crash rate per million entering vehicles and segment crash rate per 100 million vehicle-miles, with the critical rate by the rate-quality control method and a confidence level selector, with the full derivation.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Transportation &amp; Traffic</a><span class="sep">/</span><span>Crash rate</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Transportation &amp; Traffic</div>
+  <h1>Crash rate</h1>
+  <p>Intersection crash rate per million entering vehicles or segment crash rate per 100 million vehicle-miles, compared with the critical rate from the rate-quality control method.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="R=\frac{C}{m},\qquad R_c=R_a+K\sqrt{\frac{R_a}{m}}+\frac{1}{2m}" data-inline></span><small>m in million entering vehicles (intersection) or 100 million vehicle-miles (segment); C in crashes over the study period</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Site <span>Intersection or roadway segment</span></h2><div id="inSite"></div></div>
+  <div class="sec"><h2>Traffic volume <span id="volSub">Entering volume</span></h2><div id="inVol"></div></div>
+  <div class="sec"><h2>Crash history <span>Reported crashes in the study period</span></h2><div id="inCr"></div></div>
+  <div class="sec"><h2>Reference rate and confidence <span>Rate-quality control</span></h2><div id="inRef"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="sec" viewBox="0 0 800 520" role="img" aria-label="Plan of the site with traffic volumes and crash locations, and a rate scale comparing the observed, average and critical rates"></svg>
+   <div class="qbox"><div class="k" id="rk">Observed crash rate</div><div class="q"><span id="rv">-</span><small id="ru"></small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>How the critical rate tightens as exposure grows, and how unusual the observed crash count is if the site were average.</p>
+ <div class="charts">
+  <div class="card"><h3>Critical rate against exposure</h3><p class="sub">R<sub>c</sub> for each confidence level with your average rate R<sub>a</sub> (dashed). The dot is your site; above your level's curve, the site is flagged.</p><div class="cfig"><canvas id="cF"></canvas></div></div>
+  <div class="card"><h3>Crash counts at the average rate</h3><p class="sub">Poisson probability of each crash count if the site had the average rate (mean R<sub>a</sub>m). Bars at or above the critical count are shaded red; the triangle marks your observed count.</p><div class="cfig"><canvas id="cP"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. Main St at Elm Ave 2022-2024" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Exposure</b>Intersection: total entering vehicles per day (sum of approach entering volumes, or half the two-way AADT of each leg) times 365 times the study years, in millions (MEV). Segment: AADT times length times 365 times years, in units of 100 million vehicle-miles (100 MVMT).</div>
+  <div><b>2. Rates</b>Observed rate R = C/m. Expected crashes at the reference rate are R<sub>a</sub>m.</div>
+  <div><b>3. Critical rate</b>K = &Phi;<sup>-1</sup>(confidence) by a rational approximation (accurate to about 10<sup>-9</sup>), giving 1.036, 1.282, 1.645, 2.326 and 2.576 for 85, 90, 95, 99 and 99.5%. R<sub>c</sub> = R<sub>a</sub> + K&radic;(R<sub>a</sub>/m) + 1/(2m). Closed form; no solver is needed. The critical count is the smallest whole number of crashes whose rate exceeds R<sub>c</sub>.</div>
+  <div><b>4. Checks</b>The site is flagged when R &gt; R<sub>c</sub>. The Poisson tail P(X &ge; C) at mean R<sub>a</sub>m is reported as an exact check on the normal approximation. Short study periods, low counts, low exposure and very short segments are flagged.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Crashes at a site occur independently, so the count in the study period is Poisson distributed with mean &lambda; = r m, where r is the site's true rate and m its exposure. (2) Expected crashes are proportional to exposure (a linear safety performance function). (3) The reference rate R<sub>a</sub> is the exposure-weighted average for sites of the same type, and is known without error. (4) Traffic volume and site conditions are steady over the study period.</p>
+
+ <div class="thm"><b>1. Exposure and the scaling constants.</b> AADT is vehicles per day, so one year carries 365 AADT vehicles. For an intersection the exposure is the vehicles entering; for a segment it is vehicle-miles travelled:
+  <div class="eq" data-tex="m_{int}=\frac{365\,N\,\textstyle\sum V_{ent}}{10^6}\ \ [\text{MEV}],\qquad m_{seg}=\frac{365\,N\,\text{AADT}\,L}{10^8}\ \ [100\ \text{MVMT}]"></div>
+  The 10<sup>6</sup> and 10<sup>8</sup> only choose convenient units: crashes per million entering vehicles and per 100 million vehicle-miles give rates of order 1 and of order 100 for typical sites. N is in years, so 365 carries day/yr and the product is vehicles (or vehicle-miles).</div>
+
+ <div class="thm"><b>2. Theorem: the critical rate is the upper confidence bound of a Poisson count at the average rate.</b> If the site were average, C ~ Poisson(&lambda;) with &lambda; = R<sub>a</sub>m, so E[C] = Var[C] = &lambda;. For large &lambda; the count is approximately normal. The one-sided bound at confidence level 1 &minus; &alpha; with the continuity correction of &frac12; crash for a discrete count is
+  <div class="eq" data-tex="C_{crit}=\lambda+K\sqrt{\lambda}+\tfrac12,\qquad K=\Phi^{-1}(1-\alpha)"></div>
+  Dividing by m:
+  <div class="eq" data-tex="R_c=\frac{C_{crit}}{m}=R_a+K\frac{\sqrt{R_am}}{m}+\frac{1}{2m}=R_a+K\sqrt{\frac{R_a}{m}}+\frac{1}{2m}"></div>
+  This is the rate-quality control formula. R &gt; R<sub>c</sub> rejects, at that confidence, the hypothesis that the site is no worse than average. &#8718;</div>
+
+ <div class="thm"><b>3. Corollary: the bound narrows as exposure grows.</b> R<sub>c</sub> &minus; R<sub>a</sub> = K&radic;(R<sub>a</sub>/m) + 1/(2m) decreases monotonically to 0 as m &rarr; &infin;, because both terms decrease. A busy site or a long study period is flagged at a rate only slightly above average; a low-volume site needs a rate far above average. This is the funnel shape of the first chart, and why rates alone overstate the risk at low-volume sites.</div>
+
+ <div class="thm"><b>4. Exact Poisson check.</b> The probability that an average site would show C or more crashes is
+  <div class="eq" data-tex="P(X\ge C)=1-\sum_{x=0}^{C-1}\frac{e^{-\lambda}\lambda^x}{x!}"></div>
+  computed by summing the terms recursively, p<sub>x</sub> = p<sub>x&minus;1</sub>&lambda;/x. When &lambda; is small (below about 10 crashes) the normal approximation behind R<sub>c</sub> is poor, and the Poisson tail is the better guide.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Crash rates assume crashes are proportional to volume. Real safety performance functions are non-linear, so rates are biased low at high volumes and high at low volumes. The HSM recommends predictive and empirical Bayes methods (Part C) for network screening where SPFs are available.</li>
+  <li>Regression to the mean: a site chosen because of a recent high count will tend to show fewer crashes later without treatment. Use three to five years of data and avoid choosing the study period after a spike.</li>
+  <li>R<sub>a</sub> must come from sites of the same type (control, legs, area type, lanes, speed) and from the same reporting thresholds. NJ crash data use the NJDOT reporting system; use matching statewide or county averages.</li>
+  <li>Intersection crash counts depend on the influence area used (often 250 ft from the centre); segment counts must exclude intersection-related crashes to avoid double counting.</li>
+  <li>The method screens sites; it does not identify causes or countermeasures. Follow with a crash diagram, collision type and severity review and a field review.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>AASHTO (2010). Highway Safety Manual, 1st ed. American Association of State Highway and Transportation Officials, Washington, DC. Vol. 1, Part B, Ch. 4 (network screening: crash rate and critical rate performance measures).</li>
+  <li>Norden, M., Orlansky, J., and Jacobs, H. (1956). Application of statistical quality-control techniques to analysis of highway-accident data. Highway Research Board Bulletin 117, 17-31.</li>
+  <li>Institute of Transportation Engineers (2010). Manual of Transportation Engineering Studies, 2nd ed. ITE, Washington, DC. Chapter on crash (traffic safety) studies.</li>
+  <li>FHWA (2016). Traffic Monitoring Guide. Federal Highway Administration, Washington, DC (AADT estimation). <a href="https://www.fhwa.dot.gov/policyinformation/tmguide/">fhwa.dot.gov</a></li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,sig,svg,pal}=AK;
+const CONF=[85,90,95,99,99.5];
+const LEGS=[['vN','North'],['vS','South'],['vE','East'],['vW','West']];
+
+/* ---------- pure calculation ---------- */
+function invNorm(p){// Acklam rational approximation
+ if(!(p>0&&p<1))return NaN;const a=[-39.69683028665376,220.9460984245205,-275.9285104469687,138.357751867269,-30.66479806614716,2.506628277459239],
+ b=[-54.47609879822406,161.5858368580409,-155.6989798598866,66.80131188771972,-13.28068155288572],c=[-0.007784894002430293,-0.3223964580411365,-2.400758277161838,-2.549671010115749,4.374664141464968,2.938163982698783],
+ d=[0.007784695709041462,0.3224671290700398,2.445134137142996,3.754408661907416],pl=0.02425;let q,r;
+ if(p<pl){q=Math.sqrt(-2*Math.log(p));return(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}
+ if(p>1-pl){q=Math.sqrt(-2*Math.log(1-p));return-(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}
+ q=p-0.5;r=q*q;return(((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1)}
+const kOf=c=>invNorm(c/100);
+const rcOf=(Ra,m,K)=>m>0&&Ra>=0?Ra+K*Math.sqrt(Ra/m)+1/(2*m):NaN;
+/* Poisson pmf list 0..xmax and upper tail P(X>=C), by recursion in log space for stability */
+function pois(lam,xmax){const p=[];if(!(lam>=0)||!Number.isFinite(lam))return p;let lp=-lam;p.push(Math.exp(lp));for(let x=1;x<=xmax;x++){lp+=Math.log(lam)-Math.log(x);p.push(lam>0?Math.exp(lp):0)}return p}
+function tail(lam,C){if(!(lam>=0)||!(C>=0))return NaN;if(C<=0)return 1;if(lam===0)return 0;let lp=-lam,s=Math.exp(lp);for(let x=1;x<C;x++){lp+=Math.log(lam)-Math.log(x);s+=Math.exp(lp)}return Math.max(0,1-s)}
+function calc(S){const isInt=S.site==='int',half=S.volMode==='leg'?0.5:1;
+ const legs=LEGS.map(([k])=>Math.max(0,+S[k]||0)*half),TEV=legs.reduce((a,b)=>a+b,0),nLeg=legs.filter(v=>v>0).length;
+ const N=S.N,C=isInt?S.Ci:S.Cs,Ra=isInt?S.RaI:S.RaS,K=kOf(S.conf);
+ const m=isInt?TEV*365*N/1e6:S.AADT*S.L*365*N/1e8;
+ const ok=m>0&&N>0&&C>=0&&Ra>=0;
+ const R=ok?C/m:NaN,Rc=ok?rcOf(Ra,m,K):NaN,lam=ok?Ra*m:NaN;
+ const Ccrit=ok?Math.floor(Rc*m+1e-9)+1:NaN;
+ const r={isInt,legs,TEV,nLeg,N,C,Ra,K,m,ok,R,Rc,lam,Ccrit,ratio:R/Rc,rRa:R/Ra,excess:C-lam,pTail:ok?tail(lam,C):NaN,
+  unit:isInt?'crashes/MEV':'crashes/100 MVMT',munit:isInt?'MEV':'100 MVMT',perYr:N>0?C/N:NaN,VMT:isInt?NaN:S.AADT*S.L*365*N};
+ r.flag=ok&&R>Rc;return r}
+
+/* ---------- figure ---------- */
+function rnd(seed){let s=seed>>>0||1;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+function draw(S,r){const P=pal(),s=$('#sec');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const defs=svg('defs',{},s),m=svg('marker',{id:'ar',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:12,markerHeight:12,markerUnits:'userSpaceOnUse',orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:P.navyT},m);
+ const road=P.dark?'#3b4554':'#6b727b',edge=P.dark?'#2a3340':'#9aa1a9',crashC=r.flag?P.bad:P.gold;
+ const nC=Math.max(0,Math.min(400,Math.round(r.C||0))),rand=rnd(nC*7919+13);
+ if(r.isInt){const cx=540,cy=235,hw=34,ext=178;
+  const legOn=LEGS.map(([k])=>(+S[k]||0)>0);
+  // pavement
+  if(legOn[0])svg('rect',{x:cx-hw,y:cy-ext,width:2*hw,height:ext,fill:road},s);
+  if(legOn[1])svg('rect',{x:cx-hw,y:cy,width:2*hw,height:ext,fill:road},s);
+  if(legOn[2])svg('rect',{x:cx,y:cy-hw,width:Math.min(ext+40,800-cx),height:2*hw,fill:road},s);
+  if(legOn[3])svg('rect',{x:cx-ext-60,y:cy-hw,width:ext+60,height:2*hw,fill:road},s);
+  svg('rect',{x:cx-hw,y:cy-hw,width:2*hw,height:2*hw,fill:road},s);
+  // centre lines
+  const cl=(x1,y1,x2,y2)=>svg('line',{x1,y1,x2,y2,stroke:'#e7c75a','stroke-width':2},s);
+  if(legOn[0])cl(cx,cy-ext,cx,cy-hw-12);if(legOn[1])cl(cx,cy+hw+12,cx,cy+ext);if(legOn[2])cl(cx+hw+12,cy,800,cy);if(legOn[3])cl(cx-ext-60,cy,cx-hw-12,cy);
+  // crash markers in the influence area
+  for(let i=0;i<nC;i++){const a=rand()*2*Math.PI,rr=Math.sqrt(rand())*hw*1.9;let x=cx+rr*Math.cos(a),y=cy+rr*Math.sin(a);svg('circle',{cx:x,cy:y,r:4,fill:crashC,stroke:'#fff','stroke-width':1},s)}
+  svg('circle',{cx,cy,r:hw*1.95,fill:'none',stroke:P.mute,'stroke-dasharray':'4 4'},s);
+  // entering volume arrows (inbound lane) with labels
+  const vmax=Math.max(...r.legs,1),aw=v=>2+6*v/vmax;
+  const lab=(x,y,t,anc)=>{svg('text',{x,y,'text-anchor':anc,'font-size':14,fill:P.ink,'font-weight':600,text:t},s)};
+  const half=S.volMode==='leg'?' (½ of leg AADT)':'';
+  if(legOn[0]){svg('line',{x1:cx-hw/2,y1:cy-ext+14,x2:cx-hw/2,y2:cy-hw-18,stroke:P.navyT,'stroke-width':aw(r.legs[0]),'marker-end':'url(#ar)'},s);lab(cx-hw-10,cy-ext+30,`N ${f(r.legs[0],0)}`,'end')}
+  if(legOn[1]){svg('line',{x1:cx+hw/2,y1:cy+ext-14,x2:cx+hw/2,y2:cy+hw+18,stroke:P.navyT,'stroke-width':aw(r.legs[1]),'marker-end':'url(#ar)'},s);lab(cx+hw+10,cy+ext-20,`S ${f(r.legs[1],0)}`,'start')}
+  if(legOn[2]){svg('line',{x1:785,y1:cy-hw/2,x2:cx+hw+18,y2:cy-hw/2,stroke:P.navyT,'stroke-width':aw(r.legs[2]),'marker-end':'url(#ar)'},s);lab(790,cy-hw-10,`E ${f(r.legs[2],0)}`,'end')}
+  if(legOn[3]){svg('line',{x1:cx-ext-50,y1:cy+hw/2,x2:cx-hw-18,y2:cy+hw/2,stroke:P.navyT,'stroke-width':aw(r.legs[3]),'marker-end':'url(#ar)'},s);lab(cx-ext-56,cy+hw+24,`W ${f(r.legs[3],0)}`,'start')}
+  svg('text',{x:40,y:cy+hw+70,'font-size':12,fill:P.mute,text:`Entering vehicles/day${half}: total ${f(r.TEV,0)}`},s);
+  svg('text',{x:40,y:cy+hw+88,'font-size':12,fill:P.mute,text:`${r.nLeg}-leg · ${f(S.N,1)} yr · ${nC} crashes in the influence area`},s)}
+ else{const y0=236,y1=300,x0=40,x1=780;svg('rect',{x:x0,y:y0-6,width:x1-x0,height:y1-y0+12,fill:edge},s);svg('rect',{x:x0,y:y0,width:x1-x0,height:y1-y0,fill:road},s);
+  svg('line',{x1:x0,y1:(y0+y1)/2,x2:x1,y2:(y0+y1)/2,stroke:'#e7c75a','stroke-width':2},s);
+  for(let i=0;i<nC;i++){const x=x0+12+rand()*(x1-x0-24),y=y0+6+rand()*(y1-y0-12);svg('circle',{cx:x,cy:y,r:4,fill:crashC,stroke:'#fff','stroke-width':1},s)}
+  const dy=y1+30;svg('line',{x1:x0,y1:dy,x2:x1,y2:dy,stroke:P.ink,'stroke-width':1.4,'marker-start':'url(#ar)','marker-end':'url(#ar)'},s);
+  svg('text',{x:(x0+x1)/2,y:dy+22,'text-anchor':'middle','font-size':15,fill:P.ink,'font-weight':600,text:`L = ${f(S.L,2)} mi · AADT ${f(S.AADT,0)} vpd · ${f(S.N,1)} yr · ${nC} crashes`},s);
+  svg('text',{x:(x0+x1)/2,y:dy+42,'text-anchor':'middle','font-size':12,fill:P.mute,text:`Exposure ${f(r.VMT/1e6,2)} million vehicle-miles = ${f(r.m,4)} × 100 MVMT`},s)}
+ // rate scale (bottom)
+ const sx0=70,sx1=740,sy=470,vmax=Math.max(r.R||0,r.Rc||0,r.Ra||0,1e-9)*1.18,X=v=>sx0+(sx1-sx0)*Math.min(1,Math.max(0,v/vmax));
+ svg('text',{x:sx0,y:sy-46,'font-size':14,fill:P.ink,'font-weight':600,text:`Rate scale (${r.unit})`},s);
+ svg('rect',{x:sx0,y:sy-12,width:sx1-sx0,height:24,rx:4,fill:P.soft,stroke:P.line},s);
+ if(Number.isFinite(r.Rc))svg('rect',{x:X(r.Rc),y:sy-12,width:Math.max(0,sx1-X(r.Rc)),height:24,fill:P.bad,'fill-opacity':.18},s);
+ const mk=(v,c,t,up,w)=>{if(!Number.isFinite(v))return;const x=X(v);svg('line',{x1:x,y1:sy-16,x2:x,y2:sy+16,stroke:c,'stroke-width':w||3},s);svg('text',{x,y:up?sy-22:sy+34,'text-anchor':x>sx1-60?'end':x<sx0+60?'start':'middle','font-size':13,fill:c,'font-weight':600,text:t},s)};
+ mk(r.Ra,P.mute,`Avg Ra ${f(r.Ra,2)}`,false,2);mk(r.Rc,P.bad,`Critical Rc ${f(r.Rc,2)}`,true,2);
+ if(Number.isFinite(r.R)){svg('circle',{cx:X(r.R),cy:sy,r:8,fill:crashC,stroke:P.ink,'stroke-width':1.5},s);svg('text',{x:X(r.R),y:Math.abs(X(r.R)-X(r.Ra))<70?sy+52:sy+34,'text-anchor':X(r.R)>sx1-60?'end':'middle','font-size':13,fill:P.ink,'font-weight':700,text:`Observed R ${f(r.R,2)}`},s)}
+ AK.legend($('#legend'),[[crashC,r.flag?'Crash (site flagged)':'Crash'],[P.navyT,'Entering volume (width ∝ ADT)'],[P.bad,'Above critical rate']].filter((x,i)=>r.isInt||i!==1));
+}
+
+/* ---------- live proof (Part 1) ---------- */
+function live(S,r){const st=[];
+ if(r.isInt){const half=S.volMode==='leg';st.push({t:'Total entering vehicles per day',tex:`\\textstyle\\sum V_{ent}=${half?'\\tfrac12(':''}${LEGS.map(([k])=>tf(+S[k]||0,0)).join('+')}${half?')':''}=${tf(r.TEV,0)}\\ \\text{veh/day}`,x:half?'Two-way leg AADT halved to give entering volume.':'Approach entering volumes.'});
+  st.push({t:'Exposure',tex:`m=\\frac{365\\times${tf(S.N,1)}\\times${tf(r.TEV,0)}}{10^6}=${tf(r.m,4)}\\ \\text{MEV}`})}
+ else st.push({t:'Exposure',tex:`m=\\frac{365\\times${tf(S.N,1)}\\times${tf(S.AADT,0)}\\times${tf(S.L,2)}}{10^8}=${tf(r.m,5)}\\ \\text{(100 MVMT)}`,x:`${f(r.VMT,0)} vehicle-miles.`});
+ if(!r.ok){st.push({t:'Cannot compute',tex:`m=${tf(r.m,4)}`,x:'Exposure, study period and reference rate must be positive.'});AK.steps($('#live'),st);return}
+ st.push({t:'Observed crash rate',tex:`R=\\frac{C}{m}=\\frac{${tf(r.C,0)}}{${tf(r.m,4)}}=${tf(r.R,3)}\\ \\text{${r.unit}}`});
+ st.push({t:'Confidence factor',tex:`K=\\Phi^{-1}(${tf(S.conf/100,3)})=${tf(r.K,3)}`});
+ st.push({t:'Critical rate',tex:`R_c=R_a+K\\sqrt{\\frac{R_a}{m}}+\\frac{1}{2m}=${tf(r.Ra,3)}+${tf(r.K,3)}\\sqrt{\\frac{${tf(r.Ra,3)}}{${tf(r.m,4)}}}+\\frac{1}{2(${tf(r.m,4)})}=${tf(r.Rc,3)}`});
+ st.push({t:'Comparison',tex:`R=${tf(r.R,3)}\\ ${r.flag?'>':'\\le'}\\ R_c=${tf(r.Rc,3)},\\qquad \\frac{R}{R_c}=${tf(r.ratio,3)}`,x:r.flag?`Rate exceeds the critical rate at ${S.conf}% confidence: flag for further study.`:`Not significantly above average at ${S.conf}% confidence.`});
+ st.push({t:'Expected and critical crash counts',tex:`\\lambda=R_am=${tf(r.Ra,3)}(${tf(r.m,4)})=${tf(r.lam,2)},\\quad C_{crit}=\\lfloor R_cm\\rfloor+1=${tf(r.Ccrit,0)},\\quad C-\\lambda=${tf(r.excess,2)}`});
+ st.push({t:'Poisson check',tex:`P(X\\ge${tf(r.C,0)}\\mid\\lambda=${tf(r.lam,2)})=${r.pTail<1e-4?'<0.0001':tf(r.pTail,4)}`,x:'Probability that an average site would show this many or more crashes.'});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgF(P){const S=APP.S,r=APP.R,lo=Math.max(1e-3,r.m/20),hi=Math.max(r.m*20,lo*10),xs=[];for(let i=0;i<=80;i++)xs.push(lo*Math.pow(hi/lo,i/80));
+ const cols=[P.series[2],P.series[3],P.series[0],P.gold,P.bad];
+ const ds=CONF.map((c,j)=>({label:`${c}% (K ${f(kOf(c),3)})`,data:xs.map(x=>({x,y:rcOf(r.Ra,x,kOf(c))})),borderColor:cols[j],borderWidth:c===S.conf?3:1.6,pointRadius:0}));
+ ds.push({label:'Average Ra',data:[{x:lo,y:r.Ra},{x:hi,y:r.Ra}],borderColor:P.mute,borderDash:[6,5],borderWidth:1.8,pointRadius:0});
+ ds.push({label:'This site',type:'scatter',data:[{x:r.m,y:r.R}],backgroundColor:r.flag?P.bad:P.navyT,pointRadius:7});
+ const o=AK.chartBase(P,`Exposure m (${r.munit}, log scale)`,`Rate (${r.unit})`);o.scales.x.type='logarithmic';o.scales.x.min=lo;o.scales.x.max=hi;o.scales.y.min=0;
+ const ymax=Math.max(r.R||0,rcOf(r.Ra,lo,kOf(95))||0)*1.1;if(Number.isFinite(ymax)&&ymax>0)o.scales.y.max=Math.min(ymax,Math.max(r.R||0,r.Rc||0,r.Ra||0)*3);
+ o.scales.x.ticks.maxRotation=0;o.scales.x.ticks.callback=v=>{const l=Math.log10(v);return Math.abs(l-Math.round(l))<1e-9||[2,5].some(k=>Math.abs(v/Math.pow(10,Math.floor(l))-k)<1e-6)?sig(v,1):''};
+ return{type:'line',data:{datasets:ds},options:o}}
+function cfgP(P){const r=APP.R,lam=r.lam||0,xmax=Math.max(10,Math.ceil(Math.max(lam+5*Math.sqrt(lam+1),(r.C||0)*1.15,r.Ccrit||0)+2)),pm=pois(lam,Math.min(xmax,600));
+ const ax=t=>({ticks:{color:P.mute},grid:{color:P.line},border:{color:P.line},title:{display:!!t,text:t,color:P.mute}});
+ const labels=pm.map((_,x)=>x);
+ return{type:'bar',data:{labels,datasets:[{label:'P(X = x) at average rate',data:pm,backgroundColor:labels.map(x=>x>=r.Ccrit?AK.alpha(P.bad,.7):AK.alpha(P.series[0],.75)),barPercentage:1,categoryPercentage:.9,order:2},
+  {label:`Observed C = ${r.C}`,type:'line',data:labels.map(x=>x===Math.round(r.C)?Math.max(...pm,0)*1.08:null),borderColor:P.gold,backgroundColor:P.gold,pointRadius:labels.map(x=>x===Math.round(r.C)?7:0),pointStyle:'triangle',showLine:false,order:1}]},
+  options:{responsive:true,maintainAspectRatio:false,animation:{duration:200},plugins:{legend:{labels:{color:P.ink,boxWidth:14}},tooltip:{callbacks:{label:c=>c.datasetIndex===0?`P = ${sig(c.raw,3)}`:`Observed ${r.C}`}}},
+   scales:{x:Object.assign(ax('Crash count in study period'),{ticks:{color:P.mute,autoSkip:true,maxRotation:0}}),y:Object.assign(ax('Probability'),{min:0})}}}}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'transportation.crash-rate',
+ defaults:{proj:'Sample: Main St (CR 6xx) at Elm Ave, 2022 to 2024',by:'',site:'int',volMode:'ent',vN:4200,vS:3900,vE:6100,vW:5800,AADT:12000,L:1.2,N:3,Ci:27,Cs:18,RaI:0.80,RaS:180,conf:95},
+ forms:{
+  '#inSite':[{k:'site',label:'Site type',type:'seg',options:[['int','Intersection (per MEV)'],['seg','Segment (per 100 MVMT)']]}],
+  '#inVol':[{k:'volMode',label:'Volume input',type:'seg',options:[['ent','Entering ADT per approach'],['leg','Two-way AADT per leg']],show:S=>S.site==='int'},
+   {grid:2,show:S=>S.site==='int',fields:LEGS.map(([k,n])=>({k,label:`${n} leg`,unit:'vpd',type:'number',min:0,max:200000,step:50}))},
+   {html:'<p class="note">Set a leg to 0 for a T intersection. With two-way leg AADT, entering volume is half of each leg.</p>',show:S=>S.site==='int'},
+   {k:'AADT',label:'AADT (two-way)',unit:'vpd',type:'range',min:1,max:300000,smin:500,smax:60000,step:50,show:S=>S.site==='seg'},
+   {k:'L',label:'Segment length L',unit:'mi',type:'range',min:0.01,max:50,smin:0.05,smax:5,step:0.01,show:S=>S.site==='seg',hint:'Exclude intersection influence areas if their crashes are excluded.'}],
+  '#inCr':[{k:'N',label:'Study period N',unit:'yr',type:'range',min:0.25,max:10,smin:1,smax:5,step:0.25,hint:'Three to five years is usual; use the same years for the reference rate.'},
+   {k:'Ci',label:'Crashes C',unit:'crashes',type:'number',min:0,max:5000,step:1,show:S=>S.site==='int',hint:'Reported crashes within the intersection influence area over N years.'},
+   {k:'Cs',label:'Crashes C',unit:'crashes',type:'number',min:0,max:5000,step:1,show:S=>S.site==='seg',hint:'Reported crashes on the segment over N years.'}],
+  '#inRef':[{k:'RaI',label:'Average rate R<sub>a</sub>',unit:'per MEV',type:'number',min:0,max:20,step:0.01,show:S=>S.site==='int',hint:'Exposure-weighted average for similar intersections (control, legs, area type). Sample value 0.80; replace with the NJDOT, county or study-area average.'},
+   {k:'RaS',label:'Average rate R<sub>a</sub>',unit:'per 100 MVMT',type:'number',min:0,max:5000,step:1,show:S=>S.site==='seg',hint:'Exposure-weighted average for similar segments. Sample value 180; replace with the NJDOT, county or study-area average.'},
+   {k:'conf',label:'Confidence level',type:'select',options:CONF.map(c=>[c,`${c}%  (K = ${f(kOf(c),3)})`])}]},
+ calc,
+ render(S,r){
+  $('#volSub').textContent=r.isInt?'Entering volume by approach':'Segment AADT and length';$('#rk').textContent=r.isInt?'Observed crash rate, intersection':'Observed crash rate, segment';$('#rv').textContent=f(r.R,r.isInt?2:1);$('#ru').textContent=r.isInt?'per MEV':'per 100 MVMT';
+  $('#rs').textContent=r.ok?`Critical rate ${f(r.Rc,r.isInt?2:1)} at ${S.conf}%; average ${f(r.Ra,r.isInt?2:1)}`:'Check inputs';
+  const W=[];
+  if(!r.ok)W.push({t:r.isInt?'Enter at least one approach volume and a positive study period.':'AADT, length and study period must be positive.',cls:'bad'});
+  else{
+   if(r.flag)W.push({t:`Rate ${f(r.R,2)} exceeds the critical rate ${f(r.Rc,2)} (${f(r.ratio,2)} × R<sub>c</sub>) at ${S.conf}% confidence. Flag the site: prepare a collision diagram and field review.`,cls:'bad'});
+   else W.push({t:`Rate ${f(r.R,2)} is below the critical rate ${f(r.Rc,2)} at ${S.conf}%; ${r.Ccrit} or more crashes would be needed to flag the site.`,cls:'ok'});
+   if(r.lam<10)W.push(`Expected crashes at the average rate are only ${f(r.lam,1)}; the normal approximation is weak. Use the Poisson tail (${r.pTail<1e-4?'< 0.0001':f(r.pTail,3)}) or a longer study period.`);
+   if(r.C<5)W.push(`Only ${f(r.C,0)} crashes: the rate is unstable. Review crash types and severity rather than the rate alone.`);
+   if(S.N<3)W.push(`Study period ${f(S.N,2)} yr is short; 3 to 5 years reduces regression-to-the-mean bias.`);
+   if(S.N>5)W.push(`Study period ${f(S.N,1)} yr is long; check that volumes and geometry did not change.`);
+   if(!r.isInt&&S.L<0.1)W.push(`Segment ${f(S.L,2)} mi is short; rates per 100 MVMT are unstable. Combine with adjacent segments or use a per-site measure.`);
+   if(r.isInt&&r.nLeg<3)W.push(`Only ${r.nLeg} approach${r.nLeg===1?'':'es'} with volume; check the leg inputs.`);
+   if(r.Ra===0)W.push('Reference rate is 0; the critical rate reduces to 1/(2m). Enter the average rate for similar sites.');
+   if(r.flag&&r.pTail>0.05)W.push(`Poisson tail ${f(r.pTail,3)} is above 0.05; the flag rests on the normal approximation. Treat as marginal.`)}
+  AK.warns($('#warns'),W);const st=$('#rst');st.hidden=false;const bad=!r.ok||r.flag;st.className='status '+(bad?'bad':'ok');st.textContent=!r.ok?'Cannot evaluate':r.flag?'Exceeds critical rate':'Below critical rate';
+  AK.kpis($('#kpis'),[{l:'Critical rate Rc',v:f(r.Rc,r.isInt?3:1),u:r.isInt?'/MEV':'/100 MVMT'},{l:'R / Rc',v:f(r.ratio,2),cls:r.flag?'bad':'ok'},{l:'Exposure m',v:sig(r.m,4),u:r.munit},
+   {l:'Expected at Ra',v:f(r.lam,1),u:'crashes'},{l:'Critical count',v:f(r.Ccrit,0),u:'crashes'},{l:'P(X ≥ C) if average',v:r.pTail<1e-4?'< 0.0001':f(r.pTail,4)}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cF',cfgF);AK.chart('cP',cfgP)},
+ scenarios:{cols:[['Site',S=>S.site==='int'?'Intersection':'Segment'],['Exposure',(S,r)=>`${sig(r.m,4)} ${r.munit}`],['Crashes',(S,r)=>f(r.C,0)],['Rate',(S,r)=>f(r.R,r.isInt?2:1)],['Ra',(S,r)=>f(r.Ra,r.isInt?2:1)],['Conf.',S=>S.conf+'%'],['Rc',(S,r)=>f(r.Rc,r.isInt?2:1)],['Flag',(S,r)=>r.flag?'Exceeds':'Below']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#sec'),1200);const cf=await AK.chartPNG(cfgF,640,280),cp=await AK.chartPNG(cfgP,640,280);const d=r.isInt?3:1;
+  return{title:'Crash Rate and Critical Rate',short:'Crash rate | rate-quality control',filename:`Crash rate ${S.proj||''}`,
+   headline:{label:r.isInt?'Observed intersection crash rate':'Observed segment crash rate',value:`R = ${f(r.R,d)} ${r.unit}`,side:[`Critical Rc = ${f(r.Rc,d)} at ${S.conf} %`,`Average Ra = ${f(r.Ra,d)}`,r.flag?'EXCEEDS critical rate':'Below critical rate']},
+   sections:[{h:'Inputs',kv:[['Site type',r.isInt?'Intersection (rate per million entering vehicles)':'Segment (rate per 100 million vehicle-miles)'],
+     ...(r.isInt?[['Volume input',S.volMode==='leg'?'Two-way AADT per leg (entering = half)':'Entering ADT per approach'],['N / S / E / W',LEGS.map(([k])=>f(+S[k]||0,0)).join(' / ')+' vpd']]:[['AADT (two-way)',`${f(S.AADT,0)} vpd`],['Segment length',`${f(S.L,2)} mi`]]),
+     ['Study period',`${f(S.N,2)} yr`],['Crashes',f(r.C,0)],['Average rate for similar sites',`${f(r.Ra,d)} ${r.unit}`],['Confidence level / K',`${S.conf} % / ${f(r.K,3)}`]]},
+    {h:'Results',kv:[['Exposure m',`${sig(r.m,5)} ${r.munit}`],['Observed rate R',`${f(r.R,d+1)} ${r.unit}`],['Critical rate Rc',`${f(r.Rc,d+1)} ${r.unit}`],['R / Rc',f(r.ratio,3)],['Expected crashes at Ra',f(r.lam,2)],['Critical crash count',f(r.Ccrit,0)],['P(X >= C) at the average rate',r.pTail<1e-4?'< 0.0001':f(r.pTail,4)],['Result',r.flag?'Exceeds critical rate: flag for further study':'Below critical rate']]},
+    fig&&{h:r.isInt?'Intersection':'Segment',image:fig,caption:'Schematic plan; crash markers are placed for illustration only, not at reported locations. Bottom: rate scale with average, critical and observed rates.',maxH:200},
+    {h:'Computation',lines:[r.isInt?`1. Sum Vent = ${S.volMode==='leg'?'0.5 x (':''}${LEGS.map(([k])=>f(+S[k]||0,0)).join(' + ')}${S.volMode==='leg'?')':''} = ${f(r.TEV,0)} veh/day;  m = 365 x ${f(S.N,2)} x ${f(r.TEV,0)} / 1e6 = ${f(r.m,5)} MEV`:`1. m = 365 x ${f(S.N,2)} x ${f(S.AADT,0)} x ${f(S.L,3)} / 1e8 = ${f(r.m,6)} (100 MVMT)`,
+     `2. R = C/m = ${f(r.C,0)} / ${f(r.m,5)} = ${f(r.R,4)} ${r.unit}`,`3. K = inverse normal(${S.conf/100}) = ${f(r.K,4)}`,
+     `4. Rc = Ra + K sqrt(Ra/m) + 1/(2m) = ${f(r.Ra,4)} + ${f(r.K,4)} sqrt(${f(r.Ra,4)}/${f(r.m,5)}) + 1/(2 x ${f(r.m,5)}) = ${f(r.Rc,4)}`,
+     `5. R ${r.flag?'>':'<='} Rc;  R/Rc = ${f(r.ratio,4)};  lambda = Ra m = ${f(r.lam,3)};  critical count = floor(Rc m) + 1 = ${f(r.Ccrit,0)}`,`6. Poisson P(X >= ${f(r.C,0)} | lambda ${f(r.lam,3)}) = ${r.pTail<1e-4?'< 0.0001':f(r.pTail,5)}`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    cf&&{h:'Critical rate against exposure',image:{url:cf,w:640,h:280},maxH:220},cp&&{h:'Crash counts at the average rate',image:{url:cp,w:640,h:280},maxH:220}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.'}}
+});
+}
+</script>
+</body>
+</html>

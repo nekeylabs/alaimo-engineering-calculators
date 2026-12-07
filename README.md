@@ -8,14 +8,14 @@ Engineering calculators for Alaimo Group disciplines. Each calculator includes:
 - The computation, with the inputs substituted into each equation, followed by the derivation, assumptions, limits of applicability and references.
 - PDF output (inputs, results, computation listing, figures), saved scenarios, and links that reproduce a set of inputs.
 
-<!-- COUNTS -->**50 calculators ready** across 9 disciplines, with 58 more on the roadmap.<!-- /COUNTS -->
+<!-- COUNTS -->**53 calculators ready** across 9 disciplines, with 55 more on the roadmap.<!-- /COUNTS -->
 
 ## Calculators
 
 <!-- CALCS -->
 
 
-### Transportation & Traffic (6 ready)
+### Transportation & Traffic (9 ready)
 
 | Calculator | What it does | Basis |
 |---|---|---|
@@ -25,6 +25,9 @@ Engineering calculators for Alaimo Group disciplines. Each calculator includes:
 | [Intersection sight distance](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/transportation/intersection-sight.html) | Departure sight triangles for stop-controlled approaches (Cases B1, B2, B3). | AASHTO Green Book |
 | [Signal change intervals & cycle length](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/transportation/signal-timing.html) | Yellow and all-red clearance by the ITE kinematic formula and Webster optimum cycle. | ITE, MUTCD |
 | [Flexible pavement design](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/transportation/flexible-pavement.html) | Required structural number and layer thicknesses by the AASHTO 1993 method. | AASHTO 1993 |
+| [Rigid pavement design](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/transportation/rigid-pavement.html) | PCC slab thickness by the AASHTO 1993 rigid equation. | AASHTO 1993 |
+| [Crash rate](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/transportation/crash-rate.html) | Intersection and segment crash rates per MEV and per 100 MVM, with critical rate. | HSM |
+| [Traffic growth & ESALs](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/transportation/esal.html) | Design-period ESALs from AADT, truck percentage and growth. | AASHTO 1993 |
 
 ### Stormwater & Drainage (6 ready)
 
