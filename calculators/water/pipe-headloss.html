@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pipe Friction Head Loss | Alaimo Engineering Calculators</title>
+<meta name="description" content="Pressure pipe head loss by Hazen-Williams and Darcy-Weisbach (Colebrook-White and Swamee-Jain), with Reynolds number from water temperature, minor losses, pressure drop and the hydraulic and energy grade lines.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Water &amp; Wastewater</a><span class="sep">/</span><span>Pipe head loss</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Water &amp; Wastewater</div>
+  <h1>Pipe friction head loss</h1>
+  <p>Friction and minor losses in a full-flowing pressure pipe by Hazen-Williams and Darcy-Weisbach (Colebrook-White, with Swamee-Jain for comparison), with pressure drop and the hydraulic and energy grade lines.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="h_f=f\,\frac{L}{D}\,\frac{V^2}{2g}\qquad V=1.318\,C\,R^{0.63}S^{0.54}" data-inline></span><small>US customary: h in ft, L and D in ft, V in ft/s, R = D/4 in ft, S in ft/ft</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Flow and pipe <span>Full-flowing circular pressure pipe</span></h2><div id="inPipe"></div></div>
+  <div class="sec"><h2>Roughness <span>Hazen-Williams C and Darcy roughness &epsilon;</span></h2><div id="inRough"></div></div>
+  <div class="sec"><h2>Minor losses <span id="kOut">Fittings and valves, h = K V&sup2;/2g</span></h2>
+   <div class="scroll"><table class="rows" id="fitTbl" aria-label="Fittings and valves"></table></div>
+   <div class="row" style="margin-top:8px"><button class="btn alt mini" id="fitAdd" type="button">Add fitting</button></div>
+   <p class="note">Typical K (Munson et al., Table 8.2); about &plusmn;35% uncertainty for flanged bends and tees per Hydraulic Institute. Use manufacturer data where available.</p></div>
+  <div class="sec"><h2>Grade line <span>Elevations and pressure at the upstream end</span></h2><div id="inGrade"></div></div>
+  <div class="sec"><h2>Design criteria <span>Checks applied to the result</span></h2><div id="inCrit"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="prof" viewBox="0 0 800 520" role="img" aria-label="Pipe profile with hydraulic and energy grade lines"></svg>
+   <div class="qbox"><div class="k" id="rk">Total head loss</div><div class="q"><span id="rv">-</span><small id="ru">ft</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>How the answer responds</h2>
+ <p>Where this pipe sits on the Moody diagram, and how head loss grows with flow under each method.</p>
+ <div class="charts">
+  <div class="card"><h3>Moody diagram</h3><p class="sub">Colebrook-White friction factor against Reynolds number for a family of relative roughness &epsilon;/D. The heavy line is this pipe; the dot is the design point.</p><div class="cfig"><canvas id="cMoody"></canvas></div></div>
+  <div class="card"><h3>Head loss against flow</h3><p class="sub">Total head loss (friction plus minor) by Darcy-Weisbach and Hazen-Williams for this pipe, from zero to twice the design flow. Dots mark the design flow.</p><div class="cfig"><canvas id="cQ"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Save the current inputs to compare alternatives (sizes, materials, flows). Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. 8 in DI at 600 gpm" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1 substitutes your current inputs into every equation. The logic section explains how the calculator gets from inputs to answer. Part 2 derives each equation and states where it stops being valid.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>How the calculator works</h3>
+ <div class="logic">
+  <div><b>1. Water properties</b>Temperature sets density &rho; (Tanaka et al. 2001 formula) and dynamic viscosity &mu; (CRC correlation, within 0.3% of IAPWS values for 0 to 100 &deg;C). Kinematic viscosity is &nu; = &mu;/&rho;; unit weight is &gamma; = &rho;g.</div>
+  <div><b>2. Kinematics</b>Area A = &pi;D&sup2;/4, velocity V = Q/A, velocity head V&sup2;/2g and Reynolds number Re = VD/&nu;. Flow is converted with 1 cfs = 448.831 gpm.</div>
+  <div><b>3. Hazen-Williams</b>The slope S is solved in closed form from V = 1.318 C R<sup>0.63</sup>S<sup>0.54</sup> with R = D/4, then h<sub>f</sub> = SL. No iteration is needed.</div>
+  <div><b>4. Colebrook-White solver</b>Fixed-point iteration on x = 1/&radic;f: x<sub>k+1</sub> = &minus;2 log<sub>10</sub>(&epsilon;/3.7D + 2.51x<sub>k</sub>/Re), started from the Swamee-Jain value, stopped when |x<sub>k+1</sub> &minus; x<sub>k</sub>| &lt; 10<sup>&minus;10</sup> (at most 50 steps). Part 2 proves the map is a contraction, so it always converges. Re &lt; 2000 uses f = 64/Re.</div>
+  <div><b>5. Minor losses</b>Each fitting row adds n&times;K velocity heads. The total is &Sigma;K&middot;V&sup2;/2g and is added to the friction loss of whichever method governs.</div>
+  <div><b>6. Grade lines and checks</b>HGL = z + p/&gamma; and EGL = HGL + V&sup2;/2g at each end; the downstream pressure follows from the energy equation. Velocity is checked against your maximum, the far-end pressure against your minimum, and the two methods against each other.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Steady, incompressible, full-pipe flow of water at constant temperature. (2) Constant diameter and roughness along the run, so V and V&sup2;/2g are the same at both ends and the EGL and HGL are parallel between fittings. (3) Fully developed flow: entrance-length effects are lumped into the minor losses. (4) Minor-loss coefficients K are independent of Reynolds number (true for fully turbulent flow).</p>
+
+ <div class="thm"><b>1. Energy equation and grade lines.</b> Between section 1 (upstream) and section 2 (downstream) the steady-flow energy equation per unit weight is
+  <div class="eq" data-tex="\frac{p_1}{\gamma}+z_1+\frac{V_1^2}{2g}=\frac{p_2}{\gamma}+z_2+\frac{V_2^2}{2g}+h_f+h_m"></div>
+  The hydraulic grade line is HGL = z + p/&gamma; (the level water would rise to in a piezometer) and the energy grade line is EGL = HGL + V&sup2;/2g. With V<sub>1</sub> = V<sub>2</sub> the velocity heads cancel and HGL<sub>2</sub> = HGL<sub>1</sub> &minus; h<sub>f</sub> &minus; h<sub>m</sub>.</div>
+
+ <div class="thm"><b>2. Darcy-Weisbach from a force balance.</b> For a fully developed length L, pressure force on the ends balances wall shear &tau;<sub>0</sub> on the perimeter &pi;D (plus the weight component, absorbed by using the piezometric head):
+  <div class="eq" data-tex="\gamma h_f\frac{\pi D^2}{4}=\tau_0\,\pi D L\ \Longrightarrow\ h_f=\frac{4\tau_0L}{\gamma D}"></div>
+  Dimensional analysis gives &tau;<sub>0</sub> = (f/8)&rho;V&sup2; with f = &phi;(Re, &epsilon;/D). Substituting and using &gamma; = &rho;g:
+  <div class="eq" data-tex="h_f=\frac{4L}{\rho g D}\cdot\frac{f}{8}\rho V^2=f\,\frac{L}{D}\,\frac{V^2}{2g}"></div>
+  The equation is dimensionally homogeneous, so it needs no unit constant.</div>
+
+ <div class="thm"><b>3. Laminar flow: f = 64/Re.</b> For laminar flow the Hagen-Poiseuille solution gives V = &gamma;h<sub>f</sub>D&sup2;/(32&mu;L). Solving for h<sub>f</sub> and matching to Darcy-Weisbach:
+  <div class="eq" data-tex="h_f=\frac{32\mu LV}{\gamma D^2}=\frac{64}{\rho VD/\mu}\cdot\frac{L}{D}\cdot\frac{V^2}{2g}\ \Longrightarrow\ f=\frac{64}{\text{Re}}"></div></div>
+
+ <div class="thm"><b>4. Colebrook-White and Swamee-Jain.</b> Colebrook (1939) joined the smooth-pipe law (Prandtl/von K&aacute;rm&aacute;n) and the fully rough law (Nikuradse) into one implicit equation that reproduces the transition behaviour of commercial pipe; Moody (1944) plotted it as the Moody diagram:
+  <div class="eq" data-tex="\frac{1}{\sqrt f}=-2\log_{10}\!\left(\frac{\varepsilon/D}{3.7}+\frac{2.51}{\text{Re}\sqrt f}\right)"></div>
+  Swamee and Jain (1976) fitted an explicit form, within about 1% of Colebrook for 10<sup>&minus;6</sup> &le; &epsilon;/D &le; 10<sup>&minus;2</sup> and 5000 &le; Re &le; 10<sup>8</sup>:
+  <div class="eq" data-tex="f=\frac{0.25}{\left[\log_{10}\!\left(\dfrac{\varepsilon/D}{3.7}+\dfrac{5.74}{\text{Re}^{0.9}}\right)\right]^2}"></div></div>
+
+ <div class="thm"><b>5. Theorem: the Colebrook fixed-point iteration always converges to a unique root.</b> Let x = 1/&radic;f, a = &epsilon;/(3.7D) &ge; 0 and b = 2.51/Re &gt; 0, and define g(x) = &minus;2 log<sub>10</sub>(a + bx). Then
+  <div class="eq" data-tex="g'(x)=\frac{-2b}{\ln 10\,(a+bx)}\quad\Rightarrow\quad |g'(x)|=\frac{2}{\ln 10\,(a/b+x)}\le\frac{2}{\ln 10\;x}"></div>
+  Take the interval I = [3.16, X] with X = g(3.16); x &ge; 3.16 means f &le; 0.1, which holds for every turbulent case on the Moody diagram. On I, |g&prime;(x)| &le; 2/(2.3026 &times; 3.16) = 0.275 &lt; 1. Because g is decreasing, g(I) = [g(X), X]. For &epsilon;/D &le; 0.05 and Re &ge; 2000 we have a &le; 0.0135 and bX &le; 0.0063 (bX = b&middot;2log<sub>10</sub>(1/(a+3.16b)) is largest at the largest b), so a + bX &le; 0.020 and g(X) &ge; &minus;2 log<sub>10</sub>0.020 = 3.40 &gt; 3.16. Hence g maps I into itself and is a contraction there. By the Banach fixed-point theorem the root in I is unique and the iterates from any start in I (the Swamee-Jain value is within a few percent of the root) converge geometrically, each step shrinking the error by a factor of at least 0.275. &#8718;</div>
+
+ <div class="thm"><b>6. Hazen-Williams and the constant 1.318.</b> Hazen-Williams is empirical (Williams and Hazen, 1905), fitted to water-main tests at ordinary temperatures. In SI units V = 0.849 C R<sup>0.63</sup>S<sup>0.54</sup> with V in m/s and R in m. Keeping C unchanged and converting to feet (1 m = 3.28084 ft):
+  <div class="eq" data-tex="V_{ft}=3.28084\cdot0.849\,C\left(\frac{R_{ft}}{3.28084}\right)^{0.63}S^{0.54}=0.849\cdot3.28084^{0.37}\,C\,R_{ft}^{0.63}S^{0.54}=1.318\,C\,R^{0.63}S^{0.54}"></div>
+  The constant carries units of ft<sup>0.37</sup>/s. Solving for S with R = D/4 gives the loss, and since 1/0.54 = 1.852 the loss grows as Q<sup>1.852</sup>:
+  <div class="eq" data-tex="h_f=L\left(\frac{V}{1.318\,C\,(D/4)^{0.63}}\right)^{1.852}=\frac{4.73\,L\,Q^{1.852}}{C^{1.852}D^{4.87}}\quad(Q\ \text{cfs},\ D\ \text{ft})"></div>
+  Because C does not vary with Re, Hazen-Williams over-predicts loss for small, slow pipes and under-predicts it for large, fast ones compared with Darcy-Weisbach.</div>
+
+ <div class="thm"><b>7. Minor losses and the exit loss K = 1.</b> Fittings dissipate energy in proportion to the velocity head, h<sub>m</sub> = K V&sup2;/2g. For a pipe discharging into a large tank, momentum and energy across the sudden expansion (Borda-Carnot) give h = (V<sub>1</sub> &minus; V<sub>2</sub>)&sup2;/2g with V<sub>2</sub> &rarr; 0, so the whole velocity head is lost and K<sub>exit</sub> = 1.</div>
+
+ <div class="thm"><b>8. Units of the conversion constants.</b>
+  <div class="eq" data-tex="1\ \text{cfs}=1\ \tfrac{\text{ft}^3}{\text{s}}\times7.48052\ \tfrac{\text{gal}}{\text{ft}^3}\times60\ \tfrac{\text{s}}{\text{min}}=448.831\ \text{gpm}"></div>
+  <div class="eq" data-tex="\Delta p\ [\text{psi}]=\frac{\gamma\,[\text{lb/ft}^3]\;h\,[\text{ft}]}{144\ [\text{in}^2/\text{ft}^2]}\ \approx\ \frac{h}{2.31}\ \text{at }\gamma=62.4"></div>
+  Kinematic viscosity: 1 m&sup2;/s = 10.7639 ft&sup2;/s; unit weight: &gamma; [lb/ft&sup3;] = 0.0624280 &rho; [kg/m&sup3;] under standard gravity.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Hazen-Williams applies to water at ordinary temperatures in turbulent flow. It should not be used for other fluids, hot water, laminar or transitional flow, or very small pipes; use Darcy-Weisbach there.</li>
+  <li>C and &epsilon; describe the installed pipe, not the catalogue material. Both degrade with age, tuberculation and deposits; utilities often design new ductile iron at C = 120 to 130. Calibrate against hydrant flow tests for existing mains.</li>
+  <li>Between Re = 2000 and 4000 the flow is transitional and no friction factor is reliable.</li>
+  <li>Minor-loss K values vary with size, make and connection type (screwed or flanged). Close-coupled fittings interact and are not simply additive.</li>
+  <li>Transients (water hammer), air pockets and partially full flow are not modelled. Use the Manning's pipe calculator for gravity flow.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>Colebrook, C. F. (1939). Turbulent flow in pipes, with particular reference to the transition region between the smooth and rough pipe laws. Journal of the Institution of Civil Engineers, 11(4), 133-156.</li>
+  <li>Moody, L. F. (1944). Friction factors for pipe flow. Transactions of the ASME, 66, 671-684.</li>
+  <li>Swamee, P. K. and Jain, A. K. (1976). Explicit equations for pipe-flow problems. Journal of the Hydraulics Division, ASCE, 102(HY5), 657-664.</li>
+  <li>Williams, G. S. and Hazen, A. (1905). Hydraulic Tables. John Wiley &amp; Sons, New York.</li>
+  <li>Hydraulic Institute. Engineering Data Book / HI Data Tool, absolute roughness of pipe (Table 3.A.1) and fitting loss uncertainty. <a href="https://datatool.pumps.org/">datatool.pumps.org</a></li>
+  <li>Munson, B. R., Young, D. F. and Okiishi, T. H. Fundamentals of Fluid Mechanics. Wiley. Table 8.2, loss coefficients for pipe components.</li>
+  <li>Tanaka, M., Girard, G., Davis, R., Peuto, A. and Bignell, N. (2001). Recommended table for the density of water between 0 &deg;C and 40 &deg;C based on recent experimental reports. Metrologia, 38, 301-309.</li>
+  <li>Huber, M. L. et al. (2009). New international formulation for the viscosity of H<sub>2</sub>O. Journal of Physical and Chemical Reference Data, 38(2), 101-125 (IAPWS 2008, used to check the viscosity correlation).</li>
+  <li>DIPRA. Flow Test of 97-Year-Old Cement-Mortar-Lined Pipe (supports C = 140 for cement-lined ductile iron). <a href="https://dipra.org/">dipra.org</a></li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,sig,svg,pal,esc}=AK;
+const G=32.174,GPM=448.831,KHW=1.318;
+/* material: label, typical C, typical epsilon (ft). C and eps are typical values: confirm with your agency. */
+const MAT=[['PVC, AWWA C900',150,0.000005],['HDPE, AWWA C906',150,0.000005],['Ductile iron, cement lined',140,0.001],['Cast iron, new unlined',130,0.00085],
+ ['Steel, welded, new',120,0.00015],['Galvanized iron',120,0.0005],['Concrete pressure pipe',130,0.003],['Custom C and \u03b5 (ft)',0,0]];
+const FIT=[['90\u00b0 bend, flanged',0.3],['90\u00b0 bend, threaded',1.5],['90\u00b0 long-radius, flanged',0.2],['45\u00b0 bend, threaded',0.4],
+ ['Tee, line flow (flanged)',0.2],['Tee, branch flow (flanged)',1.0],['Gate valve, open',0.15],['Globe valve, open',10],['Swing check valve',2.0],
+ ['Ball valve, open',0.05],['Entrance, square edge',0.5],['Exit to tank',1.0],['Other (enter K)',0]];
+
+/* ---------- water properties (pure) ---------- */
+function muW(t){t=Math.max(0,t);return t<=20?1.002*Math.pow(10,1301/(998.333+8.1855*(t-20)+0.00585*(t-20)**2)-1.30233):1.002*Math.pow(10,(1.3272*(20-t)-0.001053*(t-20)**2)/(t+105))} // mPa s
+function rhoW(t){return 999.97495*(1-(t-3.983035)**2*(t+301.797)/(522528.9*(t+69.34881)))} // kg/m3
+function props(TF){const t=(TF-32)/1.8,mu=muW(t),rho=rhoW(t);return{t,mu,rho,nu:mu*1e-3/rho*10.76391,gam:rho*0.0624280}}
+
+/* ---------- friction factor ---------- */
+function fSJ(rel,Re){return 0.25/Math.log10(rel/3.7+5.74/Math.pow(Re,0.9))**2}
+function colebrook(rel,Re){const it=[];let x=1/Math.sqrt(fSJ(rel,Re)),dx=1;it.push(1/(x*x));
+ for(let k=0;k<50&&Math.abs(dx)>=1e-10;k++){const xn=-2*Math.log10(rel/3.7+2.51*x/Re);dx=xn-x;x=xn;it.push(1/(x*x))}
+ return{f:1/(x*x),it,res:dx}}
+function fOf(rel,Re){if(!(Re>0))return NaN;if(Re<2000)return 64/Re;return colebrook(rel,Re).f}
+
+/* ---------- pure calculation ---------- */
+function calc(S){
+ const pr=props(S.T),D=S.D/12,A=Math.PI*D*D/4,Qc=Math.max(0,S.Q)/GPM,V=Qc/A,hv=V*V/(2*G),Re=V*D/pr.nu,L=S.L;
+ const C=S.mat===7?S.Cc:MAT[S.mat][1],eps=S.mat===7?S.eC:MAT[S.mat][2],rel=eps/D,R=D/4;
+ const r={pr,D,A,Qc,V,hv,Re,L,C,eps,rel,R};
+ // Hazen-Williams
+ r.Shw=V>0?Math.pow(V/(KHW*C*Math.pow(R,0.63)),1/0.54):0;r.hfHW=r.Shw*L;
+ // Darcy-Weisbach
+ r.lam=Re>0&&Re<2000;r.trans=Re>=2000&&Re<4000;
+ if(Re>0){r.fsj=fSJ(rel,Re);if(r.lam){r.f=64/Re;r.it=[r.f];r.res=0}else{const c=colebrook(rel,Re);r.f=c.f;r.it=c.it;r.res=c.res}}else{r.fsj=NaN;r.f=NaN;r.it=[];r.res=NaN}
+ r.hfDW=Re>0?r.f*L/D*hv:0;r.hfSJ=Re>0?r.fsj*L/D*hv:0;
+ // minor
+ r.K=(S.fits||[]).reduce((s,x)=>s+(Number(x.n)||0)*(Number(x.K)||0),0);r.hm=r.K*hv;
+ r.Hhw=r.hfHW+r.hm;r.Hdw=r.hfDW+r.hm;r.gov=S.gov==='hw'?'hw':'dw';r.H=r.gov==='hw'?r.Hhw:r.Hdw;r.hf=r.gov==='hw'?r.hfHW:r.hfDW;
+ r.dp=r.H*pr.gam/144;r.diff=r.hfHW>0?(r.hfDW-r.hfHW)/r.hfHW:NaN;
+ // grade lines
+ r.hp1=S.p1*144/pr.gam;r.HGL1=S.z1+r.hp1;r.EGL1=r.HGL1+hv;r.HGL2=r.HGL1-r.H;r.EGL2=r.HGL2+hv;r.hp2=r.HGL2-S.z2;r.p2=r.hp2*pr.gam/144;
+ // equivalents
+ const Sdw=r.hfDW/L;r.Ceq=Sdw>0?V/(KHW*Math.pow(R,0.63)*Math.pow(Sdw,0.54)):NaN;
+ r.epsEq=NaN;if(r.hfHW>0&&!r.lam){const fT=r.hfHW/(L/D*hv);const fs=colebrookF(0,Re);if(fT>fs){let lo=0,hi=0.2*D;for(let i=0;i<80;i++){const m=(lo+hi)/2;if(colebrookF(m/D,Re)<fT)lo=m;else hi=m}r.epsEq=(lo+hi)/2}else r.epsEq=0}
+ r.per1000=L>0?r.H/L*1000:NaN;
+ r.ok=!(V>S.vMax)&&!(r.p2<S.pMin)&&Re>0;
+ return r}
+function colebrookF(rel,Re){return colebrook(rel,Re).f}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#prof');s.innerHTML='';
+ svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const defs=svg('defs',{},s),m=svg('marker',{id:'arh',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:P.ink},m);
+ const x0=50,x1=700,HGLc=P.series[0],EGLc=P.gold,pipeC=P.dark?'#9aa7b8':'#4a5566';
+ // upper band: zoomed grade lines
+ const top=200,bot=318,lo=Math.min(r.HGL2,r.HGL1)-Math.max(0.6,0.25*(r.H+r.hv)),hi=r.EGL1+Math.max(0.6,0.25*(r.H+r.hv));
+ const yU=v=>bot-(v-lo)/(hi-lo||1)*(bot-top);
+ const lb=Math.min(S.z1,S.z2)-6,hb=Math.max(S.z1,S.z2)+8,lt=372,lbm=470,yL=v=>lbm-(v-lb)/(hb-lb||1)*(lbm-lt);
+ const X=fr=>x0+fr*(x1-x0);
+ // bands
+ svg('rect',{x:x0-10,y:top-14,width:x1-x0+20,height:bot-top+28,fill:P.card,'fill-opacity':.55,rx:6},s);
+ svg('rect',{x:x0-10,y:lt-18,width:x1-x0+20,height:lbm-lt+30,fill:P.card,'fill-opacity':.55,rx:6},s);
+ // ticks on right
+ const tick=(lo2,hi2,yF,n)=>{const st=niceStep((hi2-lo2)/n);for(let v=Math.ceil(lo2/st)*st;v<=hi2+1e-9;v+=st){const y=yF(v);svg('line',{x1:x1+10,y1:y,x2:x1+16,y2:y,stroke:P.mute},s);svg('line',{x1:x0-10,y1:y,x2:x1+10,y2:y,stroke:P.line,'stroke-width':.7},s);svg('text',{x:x1+20,y:y+4,'font-size':12,fill:P.mute,text:f(v,st<1?1:0)},s)}};
+ tick(lo,hi,yU,4);tick(lb,hb,yL,3);
+ svg('text',{x:x1+20,y:top-22,'font-size':12,fill:P.mute,text:'El. (ft)'},s);
+ // break symbols
+ [x0-10,x1+10].forEach(x=>{svg('path',{d:`M${x-8},${bot+18} l6,-5 l6,10 l6,-5`,fill:'none',stroke:P.mute,'stroke-width':1.5},s);svg('path',{d:`M${x-8},${bot+26} l6,-5 l6,10 l6,-5`,fill:'none',stroke:P.mute,'stroke-width':1.5},s)});
+ svg('text',{x:(x0+x1)/2,y:bot+30,'text-anchor':'middle','font-size':12,fill:P.mute,text:'vertical axis broken: grade lines (upper) and pipe profile (lower) at different scales'},s);
+ // fittings positions
+ const rows=(S.fits||[]).filter(x=>(x.n||0)>0&&(x.K||0)>0),nR=rows.length;
+ const pos=rows.map((x,i)=>(i+1)/(nR+1));
+ // HGL profile with friction slope and steps
+ const pts=[[0,r.HGL1]];let h=r.HGL1,last=0;pos.forEach((p,i)=>{h-=r.hf*(p-last);pts.push([p,h]);h-=rows[i].n*rows[i].K*r.hv;pts.push([p,h]);last=p});h-=r.hf*(1-last);pts.push([1,h]);
+ svg('path',{d:'M'+pts.map(([p,v])=>`${X(p)},${yU(v+r.hv)}`).join(' L'),fill:'none',stroke:EGLc,'stroke-width':2.5,'stroke-dasharray':'9 5'},s);
+ svg('path',{d:'M'+pts.map(([p,v])=>`${X(p)},${yU(v)}`).join(' L'),fill:'none',stroke:HGLc,'stroke-width':3},s);
+ svg('text',{x:X(0)+6,y:yU(r.EGL1)-8,'font-size':13,fill:P.goldT,'font-weight':600,text:'EGL'},s);
+ svg('text',{x:X(0)+6,y:yU(r.HGL1)+18,'font-size':13,fill:HGLc,'font-weight':600,text:'HGL'},s);
+ // hf annotation at right
+ const xa=X(1)-18;svg('line',{x1:X(0.62),y1:yU(r.HGL1),x2:xa+8,y2:yU(r.HGL1),stroke:P.mute,'stroke-dasharray':'3 3'},s);
+ if(r.H>0)svg('line',{x1:xa,y1:yU(r.HGL1),x2:xa,y2:yU(r.HGL2),stroke:P.ink,'stroke-width':1.5,'marker-start':'url(#arh)','marker-end':'url(#arh)'},s);
+ svg('text',{x:xa-8,y:(yU(r.HGL1)+yU(r.HGL2))/2+5,'text-anchor':'end','font-size':14,fill:P.ink,'font-weight':600,text:`h = ${f(r.H,2)} ft`},s);
+ svg('text',{x:X(0.5),y:yU(r.EGL1)-10,'text-anchor':'middle','font-size':12,fill:P.mute,text:`V\u00b2/2g = ${f(r.hv,3)} ft`},s);
+ // pipe profile
+ svg('line',{x1:X(0),y1:yL(S.z1+5),x2:X(1),y2:yL(S.z2+5),stroke:P.dark?'#8a7a5c':'#9b8459','stroke-width':1.5,'stroke-dasharray':'6 4'},s);
+ svg('text',{x:X(0.5),y:(yL(S.z1+5)+yL(S.z2+5))/2-6,'text-anchor':'middle','font-size':11,fill:P.mute,text:'ground (sketch)'},s);
+ svg('line',{x1:X(0),y1:yL(S.z1),x2:X(1),y2:yL(S.z2),stroke:pipeC,'stroke-width':9,'stroke-linecap':'round'},s);
+ svg('line',{x1:X(0),y1:yL(S.z1),x2:X(1),y2:yL(S.z2),stroke:'#3f7cac','stroke-width':4},s);
+ pos.forEach((p,i)=>{const z=S.z1+(S.z2-S.z1)*p,y=yL(z);svg('circle',{cx:X(p),cy:y,r:7,fill:P.bad,stroke:P.card,'stroke-width':2},s);
+  svg('line',{x1:X(p),y1:yU(pts[2*i+1][1]),x2:X(p),y2:yU(pts[2*i+2][1]),stroke:P.bad,'stroke-width':2},s);
+  svg('text',{x:X(p),y:y+24,'text-anchor':'middle','font-size':11,fill:P.mute,text:`${rows[i].n}\u00d7K${f(rows[i].K,2)}`},s)});
+ // pressure head lines
+ [[0,S.z1,r.HGL1,S.p1,'1'],[1,S.z2,r.HGL2,r.p2,'2']].forEach(([p,z,hg,pp,k])=>{const x=X(p);
+  svg('line',{x1:x,y1:yL(z),x2:x,y2:lt-18,stroke:P.ink,'stroke-width':1.2,'stroke-dasharray':'4 3'},s);svg('line',{x1:x,y1:bot+14,x2:x,y2:yU(hg),stroke:P.ink,'stroke-width':1.2,'stroke-dasharray':'4 3'},s);
+  svg('circle',{cx:x,cy:yU(hg),r:4,fill:P.ink},s);
+  const tx=p?x-10:x+10,an=p?'end':'start';
+  svg('text',{x:tx,y:lt-30,'text-anchor':an,'font-size':14,fill:pp<S.pMin?P.bad:P.ink,'font-weight':600,text:`p${k} = ${f(pp,1)} psi`},s);
+  svg('text',{x:tx,y:lt-14,'text-anchor':an,'font-size':12,fill:P.mute,text:`p/\u03b3 = ${f(pp*144/r.pr.gam,1)} ft`},s);
+  svg('text',{x:tx,y:yL(z)+22,'text-anchor':an,'font-size':12,fill:P.mute,text:`z${k} = ${f(z,1)} ft`},s)});
+ // flow arrow
+ svg('text',{x:X(0.5),y:lbm+34,'text-anchor':'middle','font-size':14,fill:P.ink,'font-weight':600,text:`Q = ${f(S.Q,0)} gpm \u2192  \u00b7  L = ${f(S.L,0)} ft  \u00b7  D = ${f(S.D,2)} in`},s);
+ // info block top-right
+ const lines=[[`V = ${f(r.V,2)} ft/s   Re = ${f(r.Re,0)}`,P.ink],[`f = ${sig(r.f,4)} (Colebrook), ${sig(r.fsj,4)} (Swamee-Jain)`,P.mute],[`hf DW ${f(r.hfDW,2)} ft  \u00b7  HW ${f(r.hfHW,2)} ft  \u00b7  minor ${f(r.hm,2)} ft`,P.mute]];
+ lines.forEach(([t,c],i)=>svg('text',{x:780,y:40+i*22,'text-anchor':'end','font-size':i?13:15,'font-weight':i?400:600,fill:c,text:t},s));
+ AK.legend($('#legend'),[[HGLc,'Hydraulic grade line'],[EGLc,'Energy grade line',true],['#3f7cac','Pipe (profile)'],[P.bad,'Fitting: minor-loss step']]);
+}
+function niceStep(x){const p=Math.pow(10,Math.floor(Math.log10(x||1))),m=x/p;return(m<1.5?1:m<3?2:m<7?5:10)*p}
+
+/* ---------- live proof (Part 1) ---------- */
+function live(S,r){const pr=r.pr,st=[
+ {t:'Water properties at the design temperature',tex:`T=${tf(S.T,1)}^\\circ\\text{F}=${tf(pr.t,2)}^\\circ\\text{C}:\\ \\rho=${tf(pr.rho,2)}\\ \\text{kg/m}^3,\\ \\mu=${tf(pr.mu,4)}\\ \\text{mPa·s},\\ \\nu=\\frac{\\mu}{\\rho}=${tf(pr.nu*1e5,4)}\\times10^{-5}\\ \\text{ft}^2/\\text{s},\\ \\gamma=${tf(pr.gam,3)}\\ \\text{lb/ft}^3`},
+ {t:'Area and velocity',tex:`A=\\frac{\\pi(${tf(r.D,4)})^2}{4}=${tf(r.A,4)}\\ \\text{ft}^2,\\quad Q=\\frac{${tf(S.Q,1)}}{448.831}=${tf(r.Qc,4)}\\ \\text{cfs},\\quad V=\\frac{Q}{A}=${tf(r.V,3)}\\ \\text{ft/s}`,x:`D = ${f(S.D,3)} in = ${f(r.D,4)} ft.`},
+ {t:'Velocity head and Reynolds number',tex:`\\frac{V^2}{2g}=\\frac{(${tf(r.V,3)})^2}{2(32.174)}=${tf(r.hv,4)}\\ \\text{ft},\\qquad \\text{Re}=\\frac{VD}{\\nu}=\\frac{${tf(r.V,3)}\\times${tf(r.D,4)}}{${tf(pr.nu*1e5,4)}\\times10^{-5}}=${tf(r.Re,0)}`,x:r.lam?'Laminar flow (Re < 2000).':r.trans?'Transitional flow (2000 ≤ Re < 4000): friction factors are uncertain.':'Turbulent flow.'},
+ {t:'Hazen-Williams friction slope and loss',tex:`S=\\left(\\frac{V}{1.318\\,C\\,R^{0.63}}\\right)^{1.852}=\\left(\\frac{${tf(r.V,3)}}{1.318(${tf(r.C,0)})(${tf(r.R,4)})^{0.63}}\\right)^{1.852}=${tf(r.Shw*1000,3)}\\ \\text{ft}/1000\\ \\text{ft},\\quad h_{f,HW}=SL=${tf(r.hfHW,3)}\\ \\text{ft}`,x:`R = D/4 = ${f(r.R,4)} ft; L = ${f(S.L,0)} ft.`},
+ r.lam?{t:'Laminar friction factor',tex:`f=\\frac{64}{\\text{Re}}=\\frac{64}{${tf(r.Re,0)}}=${tf(r.f,5)}`}:
+ {t:'Swamee-Jain explicit friction factor (starting value)',tex:`f_{SJ}=\\frac{0.25}{\\left[\\log_{10}\\left(\\frac{${tf(r.rel*1e4,4)}\\times10^{-4}}{3.7}+\\frac{5.74}{${tf(r.Re,0)}^{0.9}}\\right)\\right]^2}=${tf(r.fsj,5)}`,x:`Relative roughness ε/D = ${sig(r.eps,3)} ft / ${f(r.D,4)} ft = ${sig(r.rel,3)}.`},
+ !r.lam&&r.Re>0&&{t:'Colebrook-White by fixed-point iteration',tex:`\\frac{1}{\\sqrt{f_{k+1}}}=-2\\log_{10}\\left(\\frac{\\varepsilon/D}{3.7}+\\frac{2.51}{${tf(r.Re,0)}\\sqrt{f_k}}\\right)\\ \\Rightarrow\\ f=${tf(r.f,6)}`,
+  x:`Iterates: ${r.it.map((v,i)=>`f<sub>${i}</sub> = ${v.toFixed(6)}`).join(', ')}. Converged in ${r.it.length-1} steps; last change in 1/√f = ${r.res.toExponential(1)}. Swamee-Jain differs by ${f((r.fsj/r.f-1)*100,2)}%.`},
+ {t:'Darcy-Weisbach friction loss',tex:`h_{f,DW}=f\\frac{L}{D}\\frac{V^2}{2g}=${tf(r.f,5)}\\times\\frac{${tf(S.L,0)}}{${tf(r.D,4)}}\\times${tf(r.hv,4)}=${tf(r.hfDW,3)}\\ \\text{ft}`,x:`With the Swamee-Jain f the loss would be ${f(r.hfSJ,3)} ft. Darcy-Weisbach is ${f(r.diff*100,1)}% ${r.diff>=0?'above':'below'} Hazen-Williams.`},
+ {t:'Minor losses',tex:`h_m=\\Sigma K\\frac{V^2}{2g}=${tf(r.K,2)}\\times${tf(r.hv,4)}=${tf(r.hm,3)}\\ \\text{ft}`,x:(S.fits||[]).filter(x=>x.n>0).map(x=>`${x.n} × ${esc(FIT[x.t]?FIT[x.t][0]:'fitting')} (K ${x.K})`).join('; ')||'No fittings entered.'},
+ {t:`Total head loss and pressure drop (${r.gov==='hw'?'Hazen-Williams':'Darcy-Weisbach'} governs)`,tex:`h_L=h_f+h_m=${tf(r.hf,3)}+${tf(r.hm,3)}=${tf(r.H,3)}\\ \\text{ft},\\qquad \\Delta p=\\frac{\\gamma h_L}{144}=\\frac{${tf(pr.gam,3)}\\times${tf(r.H,3)}}{144}=${tf(r.dp,3)}\\ \\text{psi}`,x:`Head loss gradient ${f(r.per1000,2)} ft per 1,000 ft.`},
+ {t:'Grade lines at the upstream end',tex:`\\text{HGL}_1=z_1+\\frac{144p_1}{\\gamma}=${tf(S.z1,2)}+\\frac{144(${tf(S.p1,1)})}{${tf(pr.gam,3)}}=${tf(r.HGL1,2)}\\ \\text{ft},\\quad \\text{EGL}_1=${tf(r.EGL1,2)}\\ \\text{ft}`},
+ {t:'Downstream pressure from the energy equation',tex:`\\text{HGL}_2=\\text{HGL}_1-h_L=${tf(r.HGL2,2)}\\ \\text{ft},\\quad p_2=\\frac{\\gamma(\\text{HGL}_2-z_2)}{144}=\\frac{${tf(pr.gam,3)}(${tf(r.HGL2,2)}-${tf(S.z2,2)})}{144}=${tf(r.p2,2)}\\ \\text{psi}`,x:`Criterion: p₂ ≥ ${f(S.pMin,0)} psi.`},
+ {t:'Equivalent coefficients',tex:`C_{eq}=\\frac{V}{1.318\\,R^{0.63}S_{DW}^{0.54}}=${tf(r.Ceq,1)},\\qquad \\varepsilon_{eq}\\ (\\text{matches }h_{f,HW})=${Number.isFinite(r.epsEq)?tf(r.epsEq*1000,4)+'\\times10^{-3}\\ \\text{ft}':'\\text{n/a}'}`,x:'C<sub>eq</sub> is the Hazen-Williams C that reproduces the Darcy-Weisbach loss; ε<sub>eq</sub> is the roughness that makes Colebrook reproduce the Hazen-Williams loss. Hazen-Williams is smoother than any physical ε if ε<sub>eq</sub> = 0.'}];
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+const SUP=n=>String(n).split('').map(c=>'\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079'['0123456789'.indexOf(c)]||(c==='-'?'\u207b':c)).join('');
+function cfgMoody(P){const r=APP.R,RELS=[0,1e-5,5e-5,1e-4,5e-4,1e-3,5e-3,1e-2,5e-2],ds=[];
+ const res=[];for(let k=0;k<=70;k++)res.push(Math.pow(10,3.3+k*(8-3.3)/70));
+ RELS.forEach((e,i)=>ds.push({label:e?`\u03b5/D = ${e}`:'Smooth',data:res.filter(x=>x>=2300).map(x=>({x,y:colebrookF(e,x)})),borderColor:P.dark?'#5a6e88':'#b9c3cf',borderWidth:1.2,pointRadius:0,fam:1}));
+ ds.push({label:'Laminar 64/Re',data:[{x:600,y:64/600},{x:2300,y:64/2300}],borderColor:P.series[4],borderWidth:2,pointRadius:0});
+ if(r&&r.Re>0){ds.push({label:`This pipe, \u03b5/D = ${sig(r.rel,2)}`,data:res.filter(x=>x>=2300).map(x=>({x,y:colebrookF(r.rel,x)})),borderColor:P.series[0],borderWidth:3,pointRadius:0});
+  ds.push({label:'Design point',type:'scatter',data:[{x:r.Re,y:r.f}],backgroundColor:P.bad,pointRadius:7})}
+ const o=AK.chartBase(P,'Reynolds number Re','Friction factor f');
+ o.scales.x.type='logarithmic';o.scales.x.min=600;o.scales.x.max=1e8;o.scales.y.type='logarithmic';o.scales.y.min=0.008;o.scales.y.max=0.1;
+ o.scales.x.ticks.maxRotation=0;o.scales.x.ticks.autoSkip=false;o.scales.x.ticks.callback=v=>{const e=Math.log10(v);return Math.abs(e-Math.round(e))<1e-9?'10'+SUP(Math.round(e)):''};
+ const YT=[0.008,0.01,0.015,0.02,0.03,0.04,0.05,0.06,0.08,0.1];o.scales.y.ticks.callback=v=>YT.some(t=>Math.abs(t-v)<1e-9)?v:'';
+ o.plugins.legend.labels.filter=it=>!ds[it.datasetIndex].fam;
+ return{type:'line',data:{datasets:ds},options:o}}
+function cfgQ(P){const S=APP.S,r=APP.R,qm=Math.max(10,2*S.Q),dw=[],hw=[];
+ for(let k=0;k<=60;k++){const q=qm*k/60,v=q/GPM/r.A,hv=v*v/(2*G),Re=v*r.D/r.pr.nu;const fm=Re>0?fOf(r.rel,Re):0;
+  dw.push({x:q,y:fm*r.L/r.D*hv+r.K*hv});hw.push({x:q,y:(v>0?Math.pow(v/(KHW*r.C*Math.pow(r.R,0.63)),1/0.54)*r.L:0)+r.K*hv})}
+ return{type:'line',data:{datasets:[{label:'Darcy-Weisbach + minor',data:dw,borderColor:P.series[0],borderWidth:2.5,pointRadius:0},{label:'Hazen-Williams + minor',data:hw,borderColor:P.gold,borderWidth:2.5,pointRadius:0,borderDash:[7,4]},
+  {label:'Design flow',type:'scatter',data:[{x:S.Q,y:r.Hdw},{x:S.Q,y:r.Hhw}],backgroundColor:P.bad,pointRadius:6}]},options:AK.chartBase(P,'Flow Q (gpm)','Total head loss (ft)')}}
+
+/* ---------- fittings table (custom rows) ---------- */
+let UPD=null,STATE=null;
+function rowsHTML(S){return `<thead><tr><th>Fitting or valve</th><th style="width:4.2em">No.</th><th style="width:5.2em">K each</th><th style="width:40px"></th></tr></thead><tbody>${(S.fits||[]).map((x,i)=>`<tr>
+ <td><select data-i="${i}" data-k="t" aria-label="Fitting ${i+1} type">${FIT.map((F,j)=>`<option value="${j}"${j===x.t?' selected':''}>${F[0]}</option>`).join('')}</select></td>
+ <td><input type="number" inputmode="decimal" min="0" max="99" step="1" data-i="${i}" data-k="n" value="${x.n}" aria-label="Fitting ${i+1} count"></td>
+ <td><input type="number" inputmode="decimal" min="0" max="100" step="0.01" data-i="${i}" data-k="K" value="${x.K}" aria-label="Fitting ${i+1} K"></td>
+ <td><button class="x" type="button" data-del="${i}" aria-label="Remove fitting ${i+1}">&times;</button></td></tr>`).join('')}</tbody>`}
+function buildRows(S){const t=$('#fitTbl');t.innerHTML=rowsHTML(S);
+ t.querySelectorAll('select').forEach(el=>el.addEventListener('change',()=>{const i=+el.dataset.i,j=+el.value;S.fits[i].t=j;if(j<FIT.length-1)S.fits[i].K=FIT[j][1];buildRows(S);UPD()}));
+ t.querySelectorAll('input').forEach(el=>el.addEventListener('input',()=>{const v=parseFloat(el.value);if(Number.isFinite(v)&&v>=0){S.fits[+el.dataset.i][el.dataset.k]=v;el.setAttribute('aria-invalid',false);UPD()}else el.setAttribute('aria-invalid',true)}));
+ t.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{S.fits.splice(+b.dataset.del,1);buildRows(S);UPD()}))}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'water.pipe-headloss',
+ defaults:{proj:'Sample 8 in water main, Main St. extension',by:'',Q:600,D:8,L:1200,T:55,mat:2,Cc:130,eC:0.0005,gov:'dw',z1:120,z2:95,p1:65,vMax:5,pMin:35,
+  fits:[{t:0,n:2,K:0.3},{t:4,n:1,K:0.2},{t:6,n:2,K:0.15}]},
+ forms:{
+  '#inPipe':[{k:'Q',label:'Flow Q',unit:'gpm',type:'range',min:0,max:50000,smin:0,smax:3000,step:5},
+   {k:'D',label:'Inside diameter',unit:'in',type:'range',min:0.5,max:120,smin:2,smax:48,step:0.01,hint:'Actual inside diameter, not nominal size.'},
+   {k:'L',label:'Pipe length L',unit:'ft',type:'range',min:1,max:100000,smin:50,smax:10000,step:10},
+   {k:'T',label:'Water temperature',unit:'&deg;F',type:'range',min:33,max:140,smin:33,smax:100,step:1,hint:'Sets viscosity and unit weight.'}],
+  '#inRough':[{k:'mat',label:'Pipe material',type:'select',options:MAT.map((m,i)=>[i,i<7?`${m[0]} (C ${m[1]}, \u03b5 ${m[2]})`:m[0]])},
+   {grid:2,fields:[{k:'Cc',label:'Hazen-Williams C',type:'number',min:40,max:160,step:1,show:S=>S.mat===7},{k:'eC',label:'Roughness \u03b5',unit:'ft',type:'number',min:0,max:0.1,step:0.00001,show:S=>S.mat===7}]},
+   {html:'<p class="note">Typical values for new pipe; confirm with the agency. &epsilon; per Hydraulic Institute table; cement lining taken at the low end of the concrete range (0.001 ft).</p>'},
+   {k:'gov',label:'Method used for the grade line and pressure drop',type:'seg',options:[['dw','Darcy-Weisbach'],['hw','Hazen-Williams']]}],
+  '#inGrade':[{grid:2,fields:[{k:'z1',label:'Upstream elev. z<sub>1</sub>',unit:'ft',type:'number',min:-1000,max:20000,step:0.1},{k:'z2',label:'Downstream elev. z<sub>2</sub>',unit:'ft',type:'number',min:-1000,max:20000,step:0.1}]},
+   {k:'p1',label:'Upstream pressure p<sub>1</sub>',unit:'psi',type:'range',min:-14,max:500,smin:0,smax:150,step:0.5,hint:'Gauge pressure at the upstream end.'}],
+  '#inCrit':[{grid:2,fields:[{k:'vMax',label:'Max velocity',unit:'ft/s',type:'number',min:0.5,max:30,step:0.5},{k:'pMin',label:'Min pressure p<sub>2</sub>',unit:'psi',type:'number',min:0,max:200,step:1}]},
+   {html:'<p class="note">Sample criteria; replace with agency values. Ten States Standards: 20 psi minimum at ground level under all flow conditions; 35 psi minimum normal working pressure.</p>'}]},
+ calc,
+ setup(S,update){UPD=update;STATE=S;buildRows(S);$('#fitAdd').addEventListener('click',()=>{S.fits.push({t:0,n:1,K:0.3});buildRows(S);update()})},
+ onSync(S){buildRows(S)},
+ render(S,r){
+  const lbl=r.gov==='hw'?'Hazen-Williams':'Darcy-Weisbach';
+  $('#rk').textContent=`Total head loss (${lbl} + minor)`;$('#rv').textContent=f(r.H,2);$('#ru').textContent='ft';
+  $('#rs').textContent=`\u0394p = ${f(r.dp,2)} psi;  V = ${f(r.V,2)} ft/s;  p\u2082 = ${f(r.p2,1)} psi`;
+  $('#kOut').textContent=`\u03a3K = ${f(r.K,2)}; h_m = ${f(r.hm,3)} ft at the design flow`;
+  const W=[];let bad=false;
+  if(!(S.Q>0))W.push('Enter a flow greater than zero to compute losses.');
+  if(r.V>S.vMax){W.push({t:`Velocity ${f(r.V,2)} ft/s exceeds the ${f(S.vMax,1)} ft/s limit.`,cls:'bad'});bad=true}
+  if(r.p2<S.pMin){W.push({t:`Downstream pressure ${f(r.p2,1)} psi is below the ${f(S.pMin,0)} psi minimum.`,cls:'bad'});bad=true}
+  if(r.p2<0)W.push({t:'HGL below the pipe crown: negative pressure.',cls:'bad'});
+  if(r.lam)W.push('Laminar flow (Re < 2000); Hazen-Williams not applicable.');
+  if(r.trans)W.push(`Re = ${f(r.Re,0)} is transitional (2000 to 4000); friction factor uncertain.`);
+  if(Number.isFinite(r.diff)&&Math.abs(r.diff)>0.15)W.push(`Darcy-Weisbach and Hazen-Williams friction differ by ${f(Math.abs(r.diff)*100,0)}% (${f(r.hfDW,2)} vs ${f(r.hfHW,2)} ft). Entered &epsilon; is equivalent to C = ${f(r.Ceq,0)}, against C = ${f(r.C,0)}.`);
+  if(S.T>75&&r.gov==='hw')W.push(`Hazen-Williams is outside its calibration range at ${f(S.T,0)} &deg;F; use Darcy-Weisbach.`);
+  if(r.Re>0&&!r.lam&&(r.rel>0.05))W.push('&epsilon;/D above 0.05 is outside the Colebrook-White range.');
+  if(!W.length||!bad&&S.Q>0)W.push({t:`Velocity and downstream pressure meet the entered criteria (V &le; ${f(S.vMax,1)} ft/s, p&#8322; &ge; ${f(S.pMin,0)} psi).`,cls:'ok'});
+  AK.warns($('#warns'),W);bad=bad||!(S.Q>0);const st=$('#rst');st.hidden=false;st.className='status '+(bad?'bad':'ok');st.textContent=bad?'Does not meet criteria':'Meets criteria';
+  AK.kpis($('#kpis'),[{l:'Velocity',v:f(r.V,2),u:'ft/s',cls:r.V>S.vMax?'bad':''},{l:'Reynolds number',v:f(r.Re,0)},{l:'Friction factor f',v:sig(r.f,4)},
+   {l:'hf Darcy-Weisbach',v:f(r.hfDW,2),u:'ft'},{l:'hf Hazen-Williams',v:f(r.hfHW,2),u:'ft'},{l:'Minor losses',v:f(r.hm,2),u:'ft'},
+   {l:'Pressure drop',v:f(r.dp,2),u:'psi'},{l:'Downstream p\u2082',v:f(r.p2,1),u:'psi',cls:r.p2<S.pMin?'bad':'ok'},{l:'Loss per 1,000 ft',v:f(r.per1000,2),u:'ft'},{l:'Equivalent C (from DW)',v:f(r.Ceq,0)}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cMoody',cfgMoody);AK.chart('cQ',cfgQ)},
+ scenarios:{cols:[['Q (gpm)',S=>f(S.Q,0)],['D (in)',S=>f(S.D,2)],['L (ft)',S=>f(S.L,0)],['C / \u03b5 (ft)',(S,r)=>`${f(r.C,0)} / ${sig(r.eps,2)}`],['V (ft/s)',(S,r)=>f(r.V,2)],['hf DW (ft)',(S,r)=>f(r.hfDW,2)],['hf HW (ft)',(S,r)=>f(r.hfHW,2)],['Total (ft)',(S,r)=>f(r.H,2)],['p\u2082 (psi)',(S,r)=>f(r.p2,1)]]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#prof'),1200);const m1=await AK.chartPNG(cfgMoody,640,300),m2=await AK.chartPNG(cfgQ,640,280);const lbl=r.gov==='hw'?'Hazen-Williams':'Darcy-Weisbach';
+  return{title:'Pipe Friction Head Loss',short:'Pipe head loss | Darcy-Weisbach and Hazen-Williams',filename:`Pipe head loss ${S.proj||''} ${S.D}in ${S.Q}gpm`,
+   headline:{label:`Total head loss (${lbl} + minor)`,value:`hL = ${f(r.H,2)} ft  (${f(r.dp,2)} psi)`,side:[`V = ${f(r.V,2)} ft/s`,`Re = ${f(r.Re,0)}  f = ${sig(r.f,4)}`,`p2 = ${f(r.p2,1)} psi`]},
+   sections:[{h:'Inputs',kv:[['Flow',`${f(S.Q,1)} gpm (${f(r.Qc,4)} cfs)`],['Inside diameter / length',`${f(S.D,3)} in / ${f(S.L,0)} ft`],['Material',S.mat===7?'Custom':MAT[S.mat][0]],['Hazen-Williams C / roughness',`${f(r.C,0)} / ${sig(r.eps,3)} ft`],['Water temperature',`${f(S.T,0)} F (nu = ${sig(r.pr.nu,4)} ft2/s, gamma = ${f(r.pr.gam,2)} lb/ft3)`],
+     ['Fittings',(S.fits||[]).filter(x=>x.n>0).map(x=>`${x.n} x ${FIT[x.t][0]} (K ${x.K})`).join('; ')||'none'],['Elevations z1 / z2',`${f(S.z1,1)} / ${f(S.z2,1)} ft`],['Upstream pressure',`${f(S.p1,1)} psi`],['Criteria',`V <= ${f(S.vMax,1)} ft/s; p2 >= ${f(S.pMin,0)} psi`]]},
+    {h:'Results',table:{head:[['Quantity','Darcy-Weisbach','Hazen-Williams']],body:[['Friction factor / C',sig(r.f,5)+' (SJ '+sig(r.fsj,5)+')',f(r.C,0)],['Friction loss hf (ft)',f(r.hfDW,3),f(r.hfHW,3)],['Minor loss hm (ft)',f(r.hm,3),f(r.hm,3)],['Total hL (ft)',f(r.Hdw,3),f(r.Hhw,3)],['Pressure drop (psi)',f(r.Hdw*r.pr.gam/144,3),f(r.Hhw*r.pr.gam/144,3)]]},right:[1,2]},
+    {h:'Grade lines',kv:[['HGL1 / EGL1',`${f(r.HGL1,2)} / ${f(r.EGL1,2)} ft`],['HGL2 / EGL2',`${f(r.HGL2,2)} / ${f(r.EGL2,2)} ft`],['Downstream pressure p2',`${f(r.p2,2)} psi (${lbl})`],['Equivalent C from Darcy-Weisbach',f(r.Ceq,1)]]},
+    fig&&{h:'Profile with grade lines',image:fig,caption:'Upper band: HGL and EGL (zoomed, steps at fittings). Lower band: pipe profile. Vertical axis broken.',maxH:250},
+    {h:'Computation',lines:[`1. T = ${f(S.T,1)} F = ${f(r.pr.t,2)} C: rho = ${f(r.pr.rho,2)} kg/m3, mu = ${f(r.pr.mu,4)} mPa s, nu = ${sig(r.pr.nu,5)} ft2/s, gamma = ${f(r.pr.gam,3)} lb/ft3`,
+     `2. A = pi D^2/4 = ${f(r.A,5)} ft2; Q = ${f(S.Q,2)}/448.831 = ${f(r.Qc,4)} cfs; V = Q/A = ${f(r.V,4)} ft/s; V^2/2g = ${f(r.hv,4)} ft`,
+     `3. Re = V D/nu = ${f(r.Re,0)}; eps/D = ${sig(r.rel,4)}`,
+     `4. Hazen-Williams: S = (V/(1.318 C (D/4)^0.63))^1.852 = ${sig(r.Shw,5)}; hf = S L = ${f(r.hfHW,3)} ft`,
+     `5. Swamee-Jain: f = 0.25/[log10(eps/3.7D + 5.74/Re^0.9)]^2 = ${sig(r.fsj,5)}`,
+     `6. Colebrook iterates: ${r.it.map(v=>v.toFixed(6)).join(', ')} -> f = ${sig(r.f,6)} (${r.it.length-1} steps)`,
+     `7. Darcy-Weisbach: hf = f (L/D) V^2/2g = ${f(r.hfDW,3)} ft`,`8. Minor: hm = sum K x V^2/2g = ${f(r.K,2)} x ${f(r.hv,4)} = ${f(r.hm,3)} ft`,
+     `9. hL = ${f(r.hf,3)} + ${f(r.hm,3)} = ${f(r.H,3)} ft; dp = gamma hL/144 = ${f(r.dp,3)} psi`,`10. HGL1 = z1 + 144 p1/gamma = ${f(r.HGL1,2)} ft; HGL2 = ${f(r.HGL2,2)} ft; p2 = gamma (HGL2 - z2)/144 = ${f(r.p2,2)} psi`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    m1&&{h:'Moody diagram',image:{url:m1,w:640,h:300},maxH:230},m2&&{h:'Head loss against flow',image:{url:m2,w:640,h:280},maxH:215}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.'}}
+});
+}
+</script>
+</body>
+</html>

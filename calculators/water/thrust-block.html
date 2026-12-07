@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thrust Block Sizing | Alaimo Engineering Calculators</title>
+<meta name="description" content="Thrust on bends, tees, dead ends and reducers in pressure pipe, T = 2PA sin(Δ/2), and the concrete thrust block bearing area, dimensions and volume needed to resist it, with the full derivation.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+<style>/* kit workaround: .grid2/.grid3 display:grid overrides [hidden] on form groups with show() */.grid2[hidden],.grid3[hidden]{display:none}</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Water &amp; Wastewater</a><span class="sep">/</span><span>Thrust block</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Water &amp; Wastewater</div>
+  <h1>Thrust block sizing</h1>
+  <p>Thrust at horizontal bends, tees, dead ends and reducers (T = 2PA sin(&Delta;/2), T = PA) using the pipe outside diameter, and the thrust block bearing area, dimensions and concrete volume for a given allowable soil bearing value.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="T=2PA\sin\frac{\Delta}{2},\qquad A_b=\frac{T\cdot FS}{\sigma_b}" data-inline></span><small>T in lb, P in psi, A in in&sup2; (from the pipe OD), &sigma;<sub>b</sub> in lb/ft&sup2;, A<sub>b</sub> in ft&sup2;</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Fitting <span>Type and deflection</span></h2><div id="inFit"></div></div>
+  <div class="sec"><h2>Pipe <span id="odOut">Ductile iron, outside diameter</span></h2><div id="inPipe"></div></div>
+  <div class="sec"><h2>Pressure <span>Design thrust pressure</span></h2><div id="inP"></div></div>
+  <div class="sec"><h2>Soil and block <span>Bearing value, safety factor and shape</span></h2><div id="inSoil"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="plan" viewBox="0 0 800 520" role="img" aria-label="Plan view of the fitting with the resultant thrust vector and thrust block footprint"></svg>
+   <div class="qbox"><div class="k" id="rk">Required bearing area</div><div class="q"><span id="rv">-</span><small id="ru">ft&sup2;</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>How the answer responds</h2>
+ <p>Thrust against deflection for common sizes, and bearing area against allowable soil bearing.</p>
+ <div class="charts">
+  <div class="card"><h3>Thrust against bend angle</h3><p class="sub">Resultant thrust T = 2PA sin(&Delta;/2) at your pressure for common DIP sizes. Dots mark the standard 11&frac14;&deg;, 22&frac12;&deg;, 45&deg; and 90&deg; bends; the gold point is your fitting.</p><div class="cfig"><canvas id="cAng"></canvas></div></div>
+  <div class="card"><h3>Bearing area against soil capacity</h3><p class="sub">Required block bearing area A<sub>b</sub> = T&middot;FS/&sigma;<sub>b</sub> for your thrust. Sample soil presets marked.</p><div class="cfig"><canvas id="cSoil"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Save the current inputs to compare fittings, sizes, pressures or soils. Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. 12 in 45 deg bend, sand" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1 substitutes your current inputs into every equation. The logic section explains how the calculator gets from inputs to answer. Part 2 derives each equation from first principles and states where it stops being valid.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>How the calculator works</h3>
+ <div class="logic">
+  <div><b>1. Pipe area</b>The thrust area uses the pipe <i>outside</i> diameter, A = &pi;OD&sup2;/4, as in DIPRA's thrust restraint method. The OD comes from the ductile iron table (AWWA C151 nominal sizes listed) or your entry for other sizes and materials.</div>
+  <div><b>2. Thrust</b>Closed-form, no solver. Bend: T = 2PA sin(&Delta;/2) along the bisector, toward the outside of the bend. Dead end: T = PA along the axis. Tee: T = PA<sub>branch</sub>, opposite the branch. Reducer: T = P(A<sub>1</sub> &minus; A<sub>2</sub>) toward the small end.</div>
+  <div><b>3. Block</b>Bearing area A<sub>b</sub> = T&middot;FS/&sigma;<sub>b</sub>. With your bearing-face height h, the face width is b = A<sub>b</sub>/h; with your block thickness t, the gross concrete volume is b&middot;h&middot;t/27 cy (pipe volume not deducted, so the quantity is slightly high).</div>
+  <div><b>4. Checks</b>Soil bearing must be positive (muck gets no block: restrain instead). Face height is compared with the pipe OD and with the soil cover over the top of the block; face width is compared with the height; reducer sizes must decrease; low soil values and high thrust prompt the restrained-joint alternative.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Steady flow in a full pipe; the pressure P is uniform across the fitting and equal to the highest pressure the line will see (normally the field hydrostatic test pressure). (2) The joints either side of the fitting are unrestrained push-on or mechanical joints, so they carry no axial tension: the fitting alone must be held. (3) The block bears on undisturbed soil whose allowable horizontal bearing value &sigma;<sub>b</sub> is known; friction under the block and the weight of the block are ignored (conservative). (4) Horizontal fittings only; vertical bends need a gravity block or restraint and are not covered here.</p>
+
+ <div class="thm"><b>1. Momentum balance on a bend.</b> Take a control volume around a bend of deflection &Delta;, with inlet and outlet sections of area A, pressure P and velocity V, and unit flow directions <b>u</b><sub>1</sub> and <b>u</b><sub>2</sub>. The steady momentum equation says the force <b>R</b> the block must supply, plus the pressure forces on the two cut faces, equals the momentum flux out minus in:
+  <div class="eq" data-tex="\mathbf{R}+PA\,\mathbf{u}_1-PA\,\mathbf{u}_2=\rho QV(\mathbf{u}_2-\mathbf{u}_1)\quad\Longrightarrow\quad \mathbf{T}=-\mathbf{R}=(PA+\rho QV)(\mathbf{u}_1-\mathbf{u}_2)"></div>
+  <b>T</b> is the thrust the fitting exerts on the block.</div>
+
+ <div class="thm"><b>2. Theorem: the thrust on a bend is 2PA sin(&Delta;/2), directed along the outward bisector.</b> Two unit vectors separated by angle &Delta; have
+  <div class="eq" data-tex="|\mathbf{u}_1-\mathbf{u}_2|^2=2-2\cos\Delta=4\sin^2\tfrac{\Delta}{2}\ \Longrightarrow\ |\mathbf{u}_1-\mathbf{u}_2|=2\sin\tfrac{\Delta}{2}"></div>
+  and <b>u</b><sub>1</sub> &minus; <b>u</b><sub>2</sub> is perpendicular to <b>u</b><sub>1</sub> + <b>u</b><sub>2</sub> (their dot product is |<b>u</b><sub>1</sub>|&sup2; &minus; |<b>u</b><sub>2</sub>|&sup2; = 0), and <b>u</b><sub>1</sub> + <b>u</b><sub>2</sub> runs along the bisector of the two pipe directions. So <b>T</b> lies on the bisector of the bend, pointing away from the centre of curvature, with
+  <div class="eq" data-tex="T=2(PA+\rho QV)\sin\frac{\Delta}{2}\ \approx\ 2PA\sin\frac{\Delta}{2}\qquad\blacksquare"></div>
+  The dynamic term &rho;QV = &rho;AV&sup2; is tiny beside PA: at 5 ft/s, &rho;V&sup2; = 1.94 &times; 25 = 48.5 lb/ft&sup2; = 0.34 psi, about 0.2% of a 150 psi test pressure. Part 1 shows the ratio for your inputs.</div>
+
+ <div class="thm"><b>3. Dead ends, tees and reducers.</b> The same balance with a single open face. A cap or plug has one face, so T = PA along the axis. At a tee, the run's two faces cancel and only the branch face remains: T = PA<sub>branch</sub>, pushing opposite the branch. At a reducer, the faces are opposite and unequal: T = P(A<sub>1</sub> &minus; A<sub>2</sub>) toward the smaller end. A bend is the limiting case: as &Delta; &rarr; 180&deg; (a return bend) the thrust tends to 2PA, twice the dead-end value.</div>
+
+ <div class="thm"><b>4. Why the outside diameter.</b> In a buried pipe with push-on joints the water pressure acts on the gasket and on the full end of the spigot inside the bell, so the area pushing the fitting apart is bounded by the sealing diameter, which is at the pipe's outside surface, not the bore. Using A = &pi;OD&sup2;/4 is therefore the physically correct (and slightly conservative) choice. For 12 in DIP, OD = 13.20 in gives A = 136.8 in&sup2;, about 21% more than the 12.0 in nominal bore would.</div>
+
+ <div class="thm"><b>5. Bearing area and units.</b> The block spreads T over a face of area A<sub>b</sub> at an allowable pressure &sigma;<sub>b</sub>/FS:
+  <div class="eq" data-tex="A_b=\frac{T\,FS}{\sigma_b},\qquad [\,\text{lb}\,]\cdot[\,-\,]\,/\,[\,\text{lb/ft}^2\,]=[\,\text{ft}^2\,]"></div>
+  Pressure in psi times area in in&sup2; gives lb directly (lb/in&sup2; &times; in&sup2;), so no conversion factor appears in T. Concrete volume: b&middot;h&middot;t in ft&sup3; divided by 27 ft&sup3;/yd&sup3; (3 ft &times; 3 ft &times; 3 ft) gives cubic yards. If a bearing value is given in ksf or tsf, convert first: 1 ksf = 1,000 psf; 1 tsf = 2,000 psf.</div>
+
+ <div class="thm"><b>6. Sensitivity.</b> From T = 2PA sin(&Delta;/2) with A &prop; OD&sup2;,
+  <div class="eq" data-tex="\frac{\delta A_b}{A_b}=\frac{\delta P}{P}+2\frac{\delta OD}{OD}+\frac{\delta FS}{FS}-\frac{\delta\sigma_b}{\sigma_b}"></div>
+  Pipe size dominates: going from 12 in to 16 in DIP (OD 13.20 to 17.40 in) multiplies thrust and block area by 1.74. Halving the deflection from 90&deg; to 45&deg; multiplies them by sin 22.5&deg;/sin 45&deg; = 0.54, not 0.5.</div>
+
+ <div class="thm"><b>7. The restrained-joint alternative (summary).</b> Instead of a block, the joints for some length L either side of the fitting can be restrained, so that the soil resists the thrust by friction along the pipe and by passive bearing on the pipe's side. DIPRA's <i>Thrust Restraint Design for Ductile Iron Pipe</i> gives the method: L grows with P, A and the fitting geometry (for bends, with tan(&Delta;/2)), and falls with the unit frictional resistance (which depends on the weight of pipe, water and cover and on the soil-pipe friction) and the passive resistance (which depends on soil type, trench type and depth). L is then multiplied by a safety factor. This page does not compute L: use the DIPRA method or the restraint manufacturer's calculation with project soil parameters. Restraint is usually preferred where soils are weak, space is congested, future excavation is likely next to the fitting, or the block would be impractically large.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Horizontal fittings bearing on undisturbed soil only. Vertical bends (upward thrust) need a gravity anchor whose weight resists the thrust, or restrained joints; downward bends bear on the trench bottom.</li>
+  <li>The bearing value is the governing uncertainty. The soil presets are sample values only; use a geotechnical recommendation or your utility's standard detail. Disturbed or backfilled soil behind the block, high groundwater, or later excavation nearby can void the block.</li>
+  <li>Use the highest pressure the line will see: field test pressure, or working pressure plus surge if greater. Thrust scales directly with P.</li>
+  <li>Momentum (velocity) thrust is ignored; it is under 1% for ordinary water main velocities (Part 2, item 2) but not for high-velocity process piping.</li>
+  <li>Block proportions, minimum dimensions, concrete strength and placement details (bearing against undisturbed soil, keeping joints and bolts free) come from the governing standard detail, not from this calculation.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>Ductile Iron Pipe Research Association (DIPRA). <i>Thrust Restraint Design for Ductile Iron Pipe</i> (current edition). <a href="https://dipra.org">dipra.org</a></li>
+  <li>AWWA. <i>ANSI/AWWA C151/A21.51, Ductile-Iron Pipe, Centrifugally Cast</i> (outside diameters of nominal sizes).</li>
+  <li>AWWA. <i>Manual M41, Ductile-Iron Pipe and Fittings</i> (thrust restraint chapter).</li>
+  <li>AWWA. <i>Manual M11, Steel Pipe: A Guide for Design and Installation</i> (thrust restraint for buried pipe).</li>
+  <li>White, F. M. <i>Fluid Mechanics</i>, McGraw-Hill (linear momentum relation for a control volume).</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,sig,svg,pal}=AK;
+/* Ductile iron pipe outside diameters, AWWA C151 (in). Only sizes confirmed for this page are listed; others via "Other OD". */
+const DIP=[[4,4.80],[6,6.90],[8,9.05],[10,11.10],[12,13.20],[16,17.40],[24,25.80],[36,38.30],[48,50.80]];
+const SIZE_OPTS=[...DIP.map(([d,od])=>[d,`${d} in DIP (OD ${od.toFixed(2)} in)`]),[0,'Other size or material: enter OD']];
+const odOf=(sz,c)=>{const r=DIP.find(x=>x[0]===sz);return r?r[1]:c};
+/* Sample horizontal bearing values (psf). NOT code values: one utility standard detail's sample ladder. */
+const SOIL=[[0,'Muck, peat (no bearing)'],[1000,'Soft clay (sample 1,000 psf)'],[2000,'Sand (sample 2,000 psf)'],[3000,'Sand and gravel (sample 3,000 psf)'],[4000,'Sand and gravel cemented with clay (sample 4,000 psf)'],[10000,'Hard shale (sample 10,000 psf)'],[-1,'Geotechnical value: enter']];
+const FIT={bend:'Horizontal bend',tee:'Tee (branch)',dead:'Dead end / cap / plug',red:'Reducer'};
+const RHO=1.94;
+
+/* ---------- pure calculation ---------- */
+function calc(S){
+ const r={fit:S.fit};
+ r.OD=odOf(S.size,S.odC);r.A=Math.PI*r.OD*r.OD/4;
+ r.OD2=odOf(S.size2,S.od2C);r.A2=Math.PI*r.OD2*r.OD2/4;
+ r.D=S.ang===0?S.angC:S.ang;r.Dr=r.D*Math.PI/180;
+ const P=S.P;let T=NaN,dir=0;r.badRed=false;
+ if(S.fit==='bend'){T=2*P*r.A*Math.sin(r.Dr/2);r.coef=2*Math.sin(r.Dr/2)}
+ else if(S.fit==='dead'){T=P*r.A;r.coef=1}
+ else if(S.fit==='tee'){T=P*r.A2;r.coef=r.A>0?r.A2/r.A:NaN}
+ else if(S.fit==='red'){r.badRed=!(r.OD2<r.OD);T=r.badRed?NaN:P*(r.A-r.A2);r.coef=r.A>0?(r.A-r.A2)/r.A:NaN}
+ r.T=(Number.isFinite(T)&&T>=0)?T:NaN;r.T100=Number.isFinite(r.T)&&P>0?r.T/P*100:NaN;
+ r.sb=S.soil===-1?S.sbC:S.soil;
+ r.Ab=r.sb>0?r.T*S.FS/r.sb:NaN;
+ r.h=S.h;r.t=S.t;r.b=S.h>0?r.Ab/S.h:NaN;
+ r.vol=r.b*S.h*S.t/27;
+ r.zc=S.cover+r.OD/24;r.topCover=r.zc-S.h/2;
+ // dynamic (momentum) term relative to pressure term, at velocity V in the bore ~ OD (conservative ratio)
+ r.dyn=P>0?RHO*S.V*S.V/144/P:NaN;
+ r.ok=Number.isFinite(r.Ab)&&r.Ab>0;
+ return r}
+
+/* ---------- figure: plan view ---------- */
+function draw(S,r){const P=pal(),s=$('#plan');s.innerHTML='';
+ svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const defs=svg('defs',{},s);
+ const mk=(id,c)=>{const m=svg('marker',{id,viewBox:'0 0 10 10',refX:8,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:c},m)};
+ mk('ta',P.bad);mk('da',P.ink);
+ const hp=svg('pattern',{id:'soilh',width:12,height:12,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'},defs);svg('line',{x1:0,y1:0,x2:0,y2:12,stroke:P.line,'stroke-width':3},hp);
+ // soil background (undisturbed) on the right part
+ svg('rect',{x:360,y:20,width:420,height:480,fill:'url(#soilh)',opacity:.9},s);
+ svg('text',{x:770,y:494,'text-anchor':'end','font-size':13,fill:P.mute,text:'Undisturbed soil (plan view)'},s);
+ const cx=S.fit==='tee'?500:S.fit==='bend'?500:440,cy=S.fit==='tee'?250:S.fit==='bend'?290:290;
+ const halo={stroke:P.fig,'stroke-width':5,'paint-order':'stroke','stroke-linejoin':'round'};let labSide=1,nrm=[0,1];
+ const concrete=P.dark?'#5b6577':'#c9c4b8',pipeC=P.dark?'#5d8fc0':'#3f7cac';
+ // thrust direction and pipe legs
+ let u1=[1,0],legs=[],thr=[1,0];// legs: [dirx,diry,ODin] directions pointing AWAY from vertex
+ const fit=S.fit,ODb=r.OD,OD2=r.OD2;
+ if(fit==='bend'){const d=r.Dr;const u2=[Math.cos(d),-Math.sin(d)];legs=[[-1,0,ODb],[u2[0],u2[1],ODb]];thr=[1-u2[0],-u2[1]];}
+ else if(fit==='tee'){legs=[[-1,0,ODb],[1,0,ODb],[0,-1,OD2]];thr=[0,1]}
+ else if(fit==='dead'){legs=[[-1,0,ODb]];thr=[1,0]}
+ else {legs=[[-1,0,ODb],[1,0,Math.min(OD2,ODb)]];thr=[1,0]}
+ const tl=Math.hypot(thr[0],thr[1])||1;thr=[thr[0]/tl,thr[1]/tl];
+ // scale (px per ft) so block and pipe fit
+ const bft=Number.isFinite(r.b)?r.b:2,tft=S.t,odft=ODb/12;
+ const sc=Math.max(8,Math.min(60,200/Math.max(bft,tft+odft,1)));
+ const pw=od=>Math.max(8,od/12*sc);
+ // block footprint: centred on the thrust line, behind the fitting
+ let blockEnd=pw(ODb)*0.45;const late=[];
+ if(Number.isFinite(r.b)&&r.b>0){const gap=fit==='red'?pw(ODb)*0.15:pw(ODb)*0.45;const off=gap+tft*sc/2;
+  const bx=cx+thr[0]*off,by=cy+thr[1]*off,ang=Math.atan2(thr[1],thr[0])*180/Math.PI;
+  const g=svg('g',{transform:`translate(${bx},${by}) rotate(${ang})`},s);
+  svg('rect',{x:-tft*sc/2,y:-bft*sc/2,width:tft*sc,height:bft*sc,fill:concrete,stroke:P.ink,'stroke-width':1.5,rx:2},g);
+  for(let k=-bft*sc/2+8;k<bft*sc/2-4;k+=14)svg('circle',{cx:(k*7)%(tft*sc*0.6)*0.5,cy:k,r:1.6,fill:P.mute},g);
+  // bearing face line (soil side)
+  svg('line',{x1:tft*sc/2,y1:-bft*sc/2,x2:tft*sc/2,y2:bft*sc/2,stroke:P.gold,'stroke-width':4},g);
+  // dimension b along the bearing face (outside it)
+  const dx=tft*sc/2+22;svg('line',{x1:dx,y1:-bft*sc/2,x2:dx,y2:bft*sc/2,stroke:P.ink,'stroke-width':1.3,'marker-start':'url(#da)','marker-end':'url(#da)'},g);
+  svg('line',{x1:tft*sc/2,y1:-bft*sc/2,x2:dx+6,y2:-bft*sc/2,stroke:P.mute,'stroke-width':1},g);svg('line',{x1:tft*sc/2,y1:bft*sc/2,x2:dx+6,y2:bft*sc/2,stroke:P.mute,'stroke-width':1},g);
+  // b label: rotated along the dimension line, a quarter of the way from one end (clear of the thrust arrow)
+  const n=[-thr[1],thr[0]],q=Math.max(bft*sc*0.27,pw(ODb)/2+48),ox=bx+thr[0]*(dx+14),oy=by+thr[1]*(dx+14);
+  let la=Math.atan2(n[1],n[0])*180/Math.PI;if(la>90)la-=180;if(la<-90)la+=180;
+  const side=fit==='red'?1:(n[1]>0.05||(Math.abs(n[1])<=0.05&&n[0]<0)?-1:1);labSide=side;nrm=n;
+  const pxl=ox+n[0]*q*side,pyl=oy+n[1]*q*side;
+  late.push(()=>svg('text',{x:pxl,y:pyl,'text-anchor':'middle','dominant-baseline':'middle','font-size':14,fill:P.ink,'font-weight':600,transform:`rotate(${la} ${pxl} ${pyl})`,text:`b = ${f(r.b,2)} ft`,...halo},s));
+  blockEnd=gap+tft*sc;
+ }
+ // pipes
+ const L=330;
+ legs.forEach(([ux,uy,od])=>{const w=pw(od);svg('line',{x1:cx,y1:cy,x2:cx+ux*L,y2:cy+uy*L,stroke:pipeC,'stroke-width':w,'stroke-linecap':'butt'},s);
+  svg('line',{x1:cx,y1:cy,x2:cx+ux*L,y2:cy+uy*L,stroke:'#ffffff','stroke-width':1,'stroke-dasharray':'10 8',opacity:.6},s)});
+ // fitting body at vertex
+ svg('circle',{cx,cy,r:pw(ODb)/2+3,fill:P.dark?'#2c4a6e':'#21507e',stroke:P.ink,'stroke-width':1},s);
+ if(fit==='dead')svg('rect',{x:cx-2,y:cy-pw(ODb)/2-6,width:10,height:pw(ODb)+12,fill:P.ink},s);
+ // deflection arc for bends
+ if(fit==='bend'){const R=70,d=r.Dr,x2=cx+R*Math.cos(d),y2=cy-R*Math.sin(d);
+  svg('line',{x1:cx,y1:cy,x2:cx+R+30,y2:cy,stroke:P.mute,'stroke-width':1.2,'stroke-dasharray':'5 4'},s);
+  svg('path',{d:`M${cx+R},${cy} A${R},${R} 0 0 0 ${x2},${y2}`,fill:'none',stroke:P.gold,'stroke-width':2.5},s);
+  const ma=d/2;svg('text',{x:cx+(R+16)*Math.cos(ma)+4,y:cy-(R+16)*Math.sin(ma)+4,'font-size':16,fill:P.goldT||P.gold,'font-weight':700,text:`Δ = ${f(r.D,r.D%1?2:0)}°`,...halo},s)}
+ // thrust arrow: from the fitting through the block, tip kept inside the canvas
+ if(Number.isFinite(r.T)){let al=Math.min(240,blockEnd+60);const lim=(c,d,lo,hi)=>d>1e-6?(hi-c)/d:d<-1e-6?(lo-c)/d:1e9;
+  al=Math.min(al,lim(cx,thr[0],30,760),lim(cy,thr[1],30,440));const x2=cx+thr[0]*al,y2=cy+thr[1]*al;
+  svg('line',{x1:cx,y1:cy,x2,y2,stroke:P.bad,'stroke-width':4,'marker-end':'url(#ta)'},s);
+  const hz=Math.abs(thr[0])>=0.9,o=hz?[thr[0],0]:[-labSide*nrm[0],-labSide*nrm[1]],tx=hz&&fit==='red'?x2-10:x2+o[0]*(hz?14:20)+thr[0]*6,ty=hz?(fit==='red'?cy-pw(Math.min(OD2,ODb))/2-10:y2+6):y2+o[1]*20+thr[1]*6+5;
+  svg('text',{x:Math.max(370,Math.min(770,tx)),y:Math.max(24,Math.min(470,ty)),'text-anchor':o[0]<-0.3?'end':o[0]>0.3?'start':'middle','font-size':17,fill:P.bad,'font-weight':700,text:`T = ${f(r.T,0)} lb`,...halo},s)}
+ late.forEach(fn=>fn());
+ // scale bar (block scale)
+ {const ft=sc>=30?1:sc>=15?2:5,len=ft*sc,x0=770-len,y0=462;svg('line',{x1:x0,y1:y0,x2:770,y2:y0,stroke:P.ink,'stroke-width':3},s);
+  [x0,770].forEach(x=>svg('line',{x1:x,y1:y0-6,x2:x,y2:y0+6,stroke:P.ink,'stroke-width':1.5},s));
+  svg('text',{x:x0-8,y:y0+5,'text-anchor':'end','font-size':13,fill:P.mute,text:`${ft} ft`},s)}
+ // pipe labels
+ const lab=`${S.size?S.size+' in DIP':'Pipe'} · OD ${f(ODb,2)} in`;
+ svg('text',{x:cx-L+10,y:fit==='tee'?cy+pw(ODb)/2+20:cy-pw(ODb)/2-10,'font-size':14,fill:P.ink,'font-weight':600,text:lab,...halo},s);
+ if(fit==='tee'||fit==='red'){const t2=`${fit==='tee'?'Branch':'Small end'} OD ${f(OD2,2)} in`;
+  if(fit==='tee')svg('text',{x:cx+pw(OD2)/2+8,y:60,'font-size':14,fill:P.ink,'font-weight':600,text:t2},s);
+  else svg('text',{x:cx+L-6,y:cy+pw(OD2)/2+20,'text-anchor':'end','font-size':14,fill:P.ink,'font-weight':600,text:t2,...halo},s)}
+ // north arrow / scale note
+ svg('text',{x:24,y:500,'font-size':13,fill:P.mute,text:`P = ${f(S.P,0)} psi · ${FIT[fit]} · block drawn to scale, pipe lengths not to scale`},s);
+ AK.legend($('#legend'),[[P.bad,'Resultant thrust T'],[concrete,'Thrust block footprint'],[P.gold,'Bearing face on undisturbed soil'],[pipeC,'Pipe (width = OD)']]);
+}
+
+/* ---------- live proof ---------- */
+function live(S,r){const st=[
+ {t:'Thrust area from the outside diameter',tex:`A=\\frac{\\pi\\,OD^2}{4}=\\frac{\\pi(${tf(r.OD,2)})^2}{4}=${tf(r.A,2)}\\ \\text{in}^2`,x:S.size?`${S.size} in ductile iron, OD from the AWWA C151 table.`:'OD entered by the user.'}];
+ if(S.fit==='tee'||S.fit==='red')st.push({t:S.fit==='tee'?'Branch area':'Small-end area',tex:`A_2=\\frac{\\pi(${tf(r.OD2,2)})^2}{4}=${tf(r.A2,2)}\\ \\text{in}^2`});
+ if(S.fit==='bend')st.push({t:'Resultant thrust on the bend',tex:`T=2PA\\sin\\frac{\\Delta}{2}=2(${tf(S.P,0)})(${tf(r.A,2)})\\sin\\frac{${tf(r.D,2)}^\\circ}{2}=${tf(r.T,0)}\\ \\text{lb}`,x:'Acts along the bisector of the bend, toward the outside.'});
+ else if(S.fit==='dead')st.push({t:'Thrust on the dead end',tex:`T=PA=(${tf(S.P,0)})(${tf(r.A,2)})=${tf(r.T,0)}\\ \\text{lb}`,x:'Acts along the pipe axis, into the cap.'});
+ else if(S.fit==='tee')st.push({t:'Thrust on the tee',tex:`T=PA_2=(${tf(S.P,0)})(${tf(r.A2,2)})=${tf(r.T,0)}\\ \\text{lb}`,x:'Acts opposite the branch; the run thrusts cancel.'});
+ else st.push(r.badRed?{t:'Reducer sizes invalid',tex:`OD_2=${tf(r.OD2,2)}\\ \\ge\\ OD_1=${tf(r.OD,2)}\\ \\text{in}`,x:'The small end must be smaller than the large end.'}:{t:'Thrust on the reducer',tex:`T=P(A_1-A_2)=(${tf(S.P,0)})(${tf(r.A,2)}-${tf(r.A2,2)})=${tf(r.T,0)}\\ \\text{lb}`,x:'Acts toward the small end.'});
+ st.push({t:'Momentum term (neglected)',tex:`\\frac{\\rho V^2}{P}=\\frac{1.94(${tf(S.V,1)})^2/144}{${tf(S.P,0)}}=${tf(r.dyn*100,3)}\\%`,x:'The velocity contribution relative to the pressure term; it is ignored.'});
+ st.push({t:'Required bearing area',tex:`A_b=\\frac{T\\cdot FS}{\\sigma_b}=\\frac{${tf(r.T,0)}\\times${tf(S.FS,2)}}{${tf(r.sb,0)}}=${tf(r.Ab,2)}\\ \\text{ft}^2`});
+ st.push({t:'Bearing face width',tex:`b=\\frac{A_b}{h}=\\frac{${tf(r.Ab,2)}}{${tf(S.h,2)}}=${tf(r.b,2)}\\ \\text{ft}`});
+ st.push({t:'Concrete volume (gross)',tex:`V_c=\\frac{b\\,h\\,t}{27}=\\frac{${tf(r.b,2)}\\times${tf(S.h,2)}\\times${tf(S.t,2)}}{27}=${tf(r.vol,2)}\\ \\text{yd}^3`});
+ st.push({t:'Soil over the block',tex:`z_c-\\frac{h}{2}=\\Big(${tf(S.cover,2)}+\\frac{${tf(r.OD,2)}}{24}\\Big)-\\frac{${tf(S.h,2)}}{2}=${tf(r.topCover,2)}\\ \\text{ft}`,x:'Depth from grade to the top of a block centred on the pipe.'});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+const CH_SIZES=[6,8,12,16,24];
+function cfgAng(P){const S=APP.S,r=APP.R,xs=[];for(let a=0;a<=90;a+=1.5)xs.push(a);
+ const ds=CH_SIZES.map((d,j)=>{const A=Math.PI*odOf(d)**2/4;return{label:`${d} in`,data:xs.map(a=>({x:a,y:2*S.P*A*Math.sin(a*Math.PI/360)/1000})),borderColor:P.series[[2,3,0,4,5][j]],borderWidth:d===S.size?3:1.8,pointRadius:0}});
+ const std=[];CH_SIZES.forEach(d=>{const A=Math.PI*odOf(d)**2/4;[11.25,22.5,45,90].forEach(a=>std.push({x:a,y:2*S.P*A*Math.sin(a*Math.PI/360)/1000}))});
+ ds.push({label:'Standard bends',type:'scatter',data:std,backgroundColor:P.mute,pointRadius:3});
+ if(S.fit==='bend'&&Number.isFinite(r.T))ds.push({label:'This fitting',type:'scatter',data:[{x:r.D,y:r.T/1000}],backgroundColor:P.gold,borderColor:P.ink,pointRadius:8});
+ const o=AK.chartBase(P,'Bend deflection Δ (degrees)','Thrust T (kips)');o.scales.x.min=0;o.scales.x.max=90;o.scales.x.ticks.stepSize=11.25;o.scales.y.min=0;
+ return{type:'line',data:{datasets:ds},options:o}}
+function cfgSoil(P){const S=APP.S,r=APP.R,xs=[];for(let q=500;q<=10000;q+=125)xs.push(q);
+ const ds=[{label:`Required A_b, FS ${f(S.FS,2)}`,data:Number.isFinite(r.T)?xs.map(q=>({x:q,y:r.T*S.FS/q})):[],borderColor:P.series[0],borderWidth:2.6,pointRadius:0},
+  {label:'FS = 1.0 (no margin)',data:Number.isFinite(r.T)?xs.map(q=>({x:q,y:r.T/q})):[],borderColor:P.series[2],borderWidth:1.6,borderDash:[6,4],pointRadius:0},
+  {label:'Sample soil presets',type:'scatter',data:Number.isFinite(r.T)?SOIL.filter(x=>x[0]>=500&&x[0]<=10000).map(x=>({x:x[0],y:r.T*S.FS/x[0]})):[],backgroundColor:P.mute,pointRadius:4}];
+ if(r.ok)ds.push({label:'This design',type:'scatter',data:[{x:r.sb,y:r.Ab}],backgroundColor:P.gold,borderColor:P.ink,pointRadius:8});
+ const o=AK.chartBase(P,'Allowable soil bearing σb (psf)','Bearing area A_b (ft²)');o.scales.x.min=500;o.scales.x.max=10000;o.scales.y.min=0;
+ return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'water.thrust-block',
+ defaults:{proj:'Sample water main, 12 in DIP, 45° bend at Sta 4+50',by:'',fit:'bend',ang:45,angC:30,size:12,odC:13.2,size2:8,od2C:9.05,P:150,V:5,soil:2000,sbC:2000,FS:1.5,h:3,t:2,cover:4},
+ forms:{
+  '#inFit':[{k:'fit',label:'Fitting',type:'seg',options:[['bend','Bend'],['tee','Tee'],['dead','Dead end'],['red','Reducer']]},
+   {k:'ang',label:'Bend deflection',type:'seg',options:[[11.25,'11¼°'],[22.5,'22½°'],[45,'45°'],[90,'90°'],[0,'Other']],show:S=>S.fit==='bend'},
+   {k:'angC',label:'Deflection Δ',unit:'deg',type:'range',min:0.5,max:180,smin:1,smax:90,step:0.25,show:S=>S.fit==='bend'&&S.ang===0}],
+  '#inPipe':[{k:'size',label:'Pipe (run / large end)',type:'select',options:SIZE_OPTS},
+   {k:'odC',label:'Outside diameter',unit:'in',type:'number',min:1,max:150,step:0.01,show:S=>S.size===0,hint:'Use the manufacturer\'s or standard OD for PVC (C900), steel or other pipe.'},
+   {k:'size2',label:'Branch / small end',type:'select',options:SIZE_OPTS,show:S=>S.fit==='tee'||S.fit==='red'},
+   {k:'od2C',label:'Branch / small-end OD',unit:'in',type:'number',min:1,max:150,step:0.01,show:S=>(S.fit==='tee'||S.fit==='red')&&S.size2===0},
+   {html:'<p class="note">Thrust uses the pipe outside diameter. DIP ODs listed are AWWA C151 nominal sizes; for 14, 18, 20, 30 in and larger sizes, pick Other and enter the OD from the standard.</p>'}],
+  '#inP':[{k:'P',label:'Design pressure P',unit:'psi',type:'range',min:1,max:500,smin:20,smax:300,step:1,hint:'Normally the field hydrostatic test pressure in your specification, or working plus surge if higher.'},
+   {k:'V',label:'Flow velocity (for the neglected momentum term)',unit:'ft/s',type:'number',min:0,max:30,step:0.5}],
+  '#inSoil':[{k:'soil',label:'Soil bearing value σ<sub>b</sub>',type:'select',options:SOIL,hint:'Presets are <b>sample values only</b> (one utility standard detail); replace with the geotechnical recommendation or your agency\'s table.'},
+   {k:'sbC',label:'Allowable horizontal bearing',unit:'psf',type:'number',min:0,max:40000,step:50,show:S=>S.soil===-1},
+   {k:'FS',label:'Safety factor FS',type:'number',min:1,max:3,step:0.05,hint:'Typical 1.5; confirm with your agency.'},
+   {grid:2,fields:[{k:'h',label:'Bearing face height h',unit:'ft',type:'number',min:0.25,max:20,step:0.25},{k:'t',label:'Block thickness t',unit:'ft',type:'number',min:0.25,max:20,step:0.25}]},
+   {k:'cover',label:'Cover to top of pipe',unit:'ft',type:'number',min:0,max:30,step:0.25,hint:'Used to check that the block stays below grade with soil over it.'}]},
+ calc,
+ render(S,r){
+  const P=pal();$('#odOut').textContent=`OD ${f(r.OD,2)} in, A = ${f(r.A,1)} in²`;
+  $('#rv').textContent=r.ok?f(r.Ab,2):'-';
+  $('#rs').textContent=Number.isFinite(r.T)?`T = ${f(r.T,0)} lb; face ${f(r.b,2)} ft wide × ${f(S.h,2)} ft high`:'Thrust cannot be computed for these inputs';
+  const W=[];let bad=false;
+  if(r.badRed){W.push({t:`Small-end OD ${f(r.OD2,2)} in is not smaller than large-end OD ${f(r.OD,2)} in.`,cls:'bad'});bad=true}
+  if(!r.badRed&&!(r.T>0)){W.push({t:'Thrust is not positive; pressure and pipe OD must be greater than zero.',cls:'bad'});bad=true}
+  if(!(r.sb>0)){W.push({t:'No soil bearing value (muck/peat). Restrain joints or found the block on suitable soil.',cls:'bad'});bad=true}
+  if(r.ok){
+   if(S.h<r.OD/12){W.push({t:`Face height ${f(S.h,2)} ft < pipe OD ${f(r.OD/12,2)} ft. Use h ≥ ${f(Math.ceil(r.OD/12*4)/4,2)} ft.`,cls:'bad'});bad=true}
+   if(r.topCover<0){W.push({t:`Block top ${f(-r.topCover,2)} ft above grade. Limit h to ${f(2*r.zc,2)} ft and widen the face.`,cls:'bad'});bad=true}
+   else if(r.topCover<1)W.push(`${f(r.topCover,2)} ft of soil over the block; passive resistance reduced. Confirm bearing value or lower h.`);
+   if(r.b>2*S.h){const hMax=Math.max(0,2*(r.zc-1)),hs=Math.min(Math.sqrt(r.Ab),hMax);W.push(`Face width ${f(r.b,2)} ft > 2h. ${hs>S.h+0.05?`Increase h toward ${f(hs,2)} ft (b = ${f(r.Ab/hs,2)} ft) or restrain joints.`:'Cover limits h; restrain joints or accept the proportion.'}`)}
+   if(r.b<r.OD/12)W.push(`Face width ${f(r.b,2)} ft < pipe OD; use b ≥ ${f(r.OD/12,2)} ft or the standard-detail minimum.`);
+   if(r.sb>0&&r.sb<1500)W.push(`Bearing value ${f(r.sb,0)} psf is low; compare with restrained joints.`);
+   if(r.Ab>40)W.push(`Bearing area ${f(r.Ab,1)} ft²; consider restrained joints (DIPRA restrained length).`);
+   if(r.dyn>0.01)W.push(`Momentum term is ${f(r.dyn*100,1)}% of the pressure thrust at ${f(S.V,1)} ft/s; include it.`);
+  }
+  if(S.soil===-1&&S.sbC>12000)W.push('Bearing value > 12,000 psf; confirm it is an allowable horizontal value.');
+  if(!W.length&&r.ok)W.push({t:'Block geometry satisfies the checks.',cls:'ok'});
+  AK.warns($('#warns'),W);const st=$('#rst');st.hidden=false;st.className='status '+(bad?'bad':'ok');st.textContent=bad?'Does not meet checks':'Meets checks';
+  AK.kpis($('#kpis'),[{l:'Resultant thrust',v:f(r.T,0),u:'lb'},{l:'Thrust per 100 psi',v:f(r.T100,0),u:'lb'},{l:'Pipe area (OD)',v:f(r.A,1),u:'in²'},
+   {l:'Face width b',v:f(r.b,2),u:'ft',cls:r.ok&&S.h<r.OD/12?'bad':''},{l:'Concrete (gross)',v:f(r.vol,2),u:'yd³'},{l:'Soil over block',v:f(r.topCover,2),u:'ft',cls:r.topCover<0?'bad':''}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cAng',cfgAng);AK.chart('cSoil',cfgSoil)},
+ scenarios:{cols:[['Fitting',(S,r)=>S.fit==='bend'?`${f(r.D,2)}° bend`:FIT[S.fit]],['OD (in)',(S,r)=>f(r.OD,2)],['P (psi)',S=>f(S.P,0)],['T (lb)',(S,r)=>f(r.T,0)],['σb (psf)',(S,r)=>f(r.sb,0)],['Ab (ft²)',(S,r)=>f(r.Ab,2)],['b × h (ft)',(S,r)=>`${f(r.b,2)} × ${f(S.h,2)}`],['Conc. (yd³)',(S,r)=>f(r.vol,2)]]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#plan'),1200);
+  const c1=await AK.chartPNG(cfgAng,640,280),c2=await AK.chartPNG(cfgSoil,640,280);
+  const fitTxt=S.fit==='bend'?`${f(r.D,2)} deg horizontal bend`:FIT[S.fit];
+  return{title:'Thrust Block Sizing',short:'Thrust block sizing',filename:`Thrust block ${S.proj||''}`,
+   headline:{label:'Required bearing area',value:r.ok?`Ab = ${f(r.Ab,2)} ft2`:'Not computable',side:[`T = ${f(r.T,0)} lb`,`Face ${f(r.b,2)} ft x ${f(S.h,2)} ft`,`Concrete ${f(r.vol,2)} cy (gross)`]},
+   sections:[{h:'Inputs',kv:[['Fitting',fitTxt],['Pipe OD',`${f(r.OD,2)} in${S.size?` (${S.size} in DIP)`:''}`],...(S.fit==='tee'||S.fit==='red'?[['Branch / small-end OD',`${f(r.OD2,2)} in`]]:[]),['Design pressure',`${f(S.P,0)} psi`],['Soil bearing value',`${f(r.sb,0)} psf${S.soil===-1?' (entered)':' (sample preset)'}`],['Safety factor',f(S.FS,2)],['Face height / thickness',`${f(S.h,2)} ft / ${f(S.t,2)} ft`],['Cover to top of pipe',`${f(S.cover,2)} ft`]]},
+    {h:'Results',kv:[['Thrust area A',`${f(r.A,2)} in2`],['Resultant thrust T',`${f(r.T,0)} lb`],['Thrust per 100 psi',`${f(r.T100,0)} lb`],['Required bearing area',`${f(r.Ab,2)} ft2`],['Face width b',`${f(r.b,2)} ft`],['Concrete volume (gross)',`${f(r.vol,2)} cy`],['Soil over top of block',`${f(r.topCover,2)} ft`]]},
+    fig&&{h:'Plan view',image:fig,caption:'Plan of the fitting with the resultant thrust and the block footprint (block to scale; pipe lengths not to scale).',maxH:250},
+    {pagebreak:true},
+    {h:'Computation',lines:[`1. A = pi OD^2/4 = pi (${f(r.OD,3)})^2/4 = ${f(r.A,3)} in2`,(S.fit==='tee'||S.fit==='red')&&`   A2 = pi (${f(r.OD2,3)})^2/4 = ${f(r.A2,3)} in2`,
+     S.fit==='bend'?`2. T = 2 P A sin(D/2) = 2 x ${f(S.P,1)} x ${f(r.A,3)} x sin(${f(r.D,3)}/2) = ${f(r.T,1)} lb`:S.fit==='dead'?`2. T = P A = ${f(S.P,1)} x ${f(r.A,3)} = ${f(r.T,1)} lb`:S.fit==='tee'?`2. T = P A2 = ${f(S.P,1)} x ${f(r.A2,3)} = ${f(r.T,1)} lb`:`2. T = P (A1 - A2) = ${f(S.P,1)} x (${f(r.A,3)} - ${f(r.A2,3)}) = ${f(r.T,1)} lb`,
+     `3. Ab = T FS / sb = ${f(r.T,1)} x ${f(S.FS,2)} / ${f(r.sb,0)} = ${f(r.Ab,3)} ft2`,`4. b = Ab / h = ${f(r.Ab,3)} / ${f(S.h,2)} = ${f(r.b,3)} ft`,`5. Vc = b h t / 27 = ${f(r.b,3)} x ${f(S.h,2)} x ${f(S.t,2)} / 27 = ${f(r.vol,3)} cy`,
+     `6. Top of block depth = cover + OD/24 - h/2 = ${f(S.cover,2)} + ${f(r.OD/24,3)} - ${f(S.h/2,3)} = ${f(r.topCover,3)} ft`,`7. Momentum term rho V^2 / P = ${f(r.dyn*100,3)} % (neglected)`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    {h:'Restrained-joint alternative',notes:['Where soils are weak, space is congested or future excavation is likely, restrain the joints over the DIPRA restrained length instead of (or in addition to) a block. Compute that length with the DIPRA method or the restraint manufacturer using project soil parameters.']},
+    c1&&{h:'Thrust against bend angle',image:{url:c1,w:640,h:280},maxH:220},c2&&{h:'Bearing area against soil capacity',image:{url:c2,w:640,h:280},maxH:220}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.'}}
+});
+}
+</script>
+</body>
+</html>

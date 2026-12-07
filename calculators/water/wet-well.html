@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wet Well Sizing | Alaimo Engineering Calculators</title>
+<meta name="description" content="Minimum active storage of a sewage pump station wet well, V = Tq/4, from allowable motor starts per hour, with duplex alternation, control levels, detention time and cycle time at minimum flow, and the full derivation.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+<style>/* kit workaround: .grid2/.grid3 display:grid overrides [hidden] on form groups with show() */.grid2[hidden],.grid3[hidden]{display:none}</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Water &amp; Wastewater</a><span class="sep">/</span><span>Wet well sizing</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Water &amp; Wastewater</div>
+  <h1>Wet well sizing</h1>
+  <p>Minimum active storage between pump-off and lead-on from the allowable motor starts per hour (V = Tq/4), with alternation credit, control elevations, cycle times at minimum, average and peak inflow, and detention time.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="V_{min}=\frac{T\,q}{4}" data-inline></span><small>V in gal, T = minimum cycle time in min (60 / starts per hour), q = pump rate in gpm</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Pumps <span>Rate, number and motor starts</span></h2><div id="inPump"></div></div>
+  <div class="sec"><h2>Inflow <span>Minimum, average and peak hour</span></h2><div id="inFlow"></div></div>
+  <div class="sec"><h2>Wet well <span id="gOut">Plan shape and size</span></h2><div id="inGeom"></div></div>
+  <div class="sec"><h2>Elevations and controls <span>Floor, levels and influent</span></h2><div id="inLev"></div></div>
+  <div class="sec"><h2>Criteria <span>Checks applied to the result</span></h2><div id="inCrit"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="sec" viewBox="0 0 800 520" role="img" aria-label="Wet well section with pumps and labelled control elevations"></svg>
+   <div class="qbox"><div class="k" id="rk">Minimum active storage</div><div class="q"><span id="rv">-</span><small id="ru">gal</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>How the answer responds</h2>
+ <p>Cycle time against inflow for the storage provided, and required storage against allowable cycle time.</p>
+ <div class="charts">
+  <div class="card"><h3>Cycle time against inflow</h3><p class="sub">T(Q<sub>in</sub>) = V/Q<sub>in</sub> + V/(q &minus; Q<sub>in</sub>) for the storage provided and the storage required. The minimum is always at Q<sub>in</sub> = q/2. The dashed line is the shortest cycle the motor allows.</p><div class="cfig"><canvas id="cCyc"></canvas></div></div>
+  <div class="card"><h3>Active volume against cycle time</h3><p class="sub">V = Tq/4 for one pump starting every cycle, and V = Tq/(4N) when N pumps alternate, for your pump rate. The gold point is your design.</p><div class="cfig"><canvas id="cVol"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Save the current inputs to compare wet well diameters, pumps or control settings. Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. 8 ft dia duplex 350 gpm" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1 substitutes your current inputs into every equation. The logic section explains how the calculator gets from inputs to answer. Part 2 derives each equation from first principles and states where it stops being valid.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>How the calculator works</h3>
+ <div class="logic">
+  <div><b>1. Cycle time</b>The allowable starts per hour N<sub>s</sub> of each motor (from the pump or motor manufacturer) set its minimum cycle time T = 60/N<sub>s</sub> minutes. With N pumps alternating as lead, each motor starts only every N-th wet well cycle, so the wet well may cycle every T/N minutes.</div>
+  <div><b>2. Storage</b>Closed form, no solver: V = (T/N)&middot;q/4, the volume that holds the shortest cycle to T/N when the inflow is half the pump rate (the worst case, proved in Part 2). Plan area from the shape gives gallons per foot (7.48052 gal/ft&sup3;) and the active depth d = V/(gal per ft).</div>
+  <div><b>3. Levels</b>Pump-off = floor + submergence height. Lead-on = pump-off + the active depth you provide. Lag-on and high alarm stack above at your offsets. Cycle times for the storage provided are evaluated at the minimum, average and peak inflows with T(Q) = V/Q + V/(q &minus; Q).</div>
+  <div><b>4. Checks</b>Provided depth &ge; required depth; worst-case starts per motor &le; allowable; firm capacity (largest pump out of service) &ge; peak inflow; high alarm below the influent invert; residence time at average flow &le; your limit; pump-off at or above the floor plus submergence.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Constant-speed pumps controlled by on/off levels. (2) While a pump runs it discharges a constant rate q (the duty point on the system curve); inflow Q<sub>in</sub> is steady over one cycle. (3) The active volume V between pump-off and lead-on is fixed by the wet well plan area and the level settings. (4) One pump handles the inflow whenever Q<sub>in</sub> &lt; q; the lag pump only starts if inflow exceeds q.</p>
+
+ <div class="thm"><b>1. Cycle time.</b> A cycle is a fill and a pump-down. Starting at pump-off, the level rises at net rate Q<sub>in</sub> until V has accumulated, then the pump runs and the level falls at net rate q &minus; Q<sub>in</sub>:
+  <div class="eq" data-tex="t_{fill}=\frac{V}{Q_{in}},\qquad t_{run}=\frac{V}{q-Q_{in}},\qquad T(Q_{in})=\frac{V}{Q_{in}}+\frac{V}{q-Q_{in}}=\frac{V\,q}{Q_{in}(q-Q_{in})}"></div></div>
+
+ <div class="thm"><b>2. Theorem: the shortest cycle occurs when inflow is half the pump rate, and it equals 4V/q.</b> Write Q<sub>in</sub> = xq with 0 &lt; x &lt; 1. Then T = (V/q)/[x(1 &minus; x)]. The product x(1 &minus; x) is a downward parabola with
+  <div class="eq" data-tex="\frac{d}{dx}\big[x(1-x)\big]=1-2x=0\ \Rightarrow\ x=\tfrac12,\qquad \max x(1-x)=\tfrac14"></div>
+  so T is smallest at x = &frac12; and
+  <div class="eq" data-tex="T_{min}=\frac{V/q}{1/4}=\frac{4V}{q}\quad\Longrightarrow\quad V_{min}=\frac{T_{min}\,q}{4}\qquad\blacksquare"></div>
+  Any other inflow, higher or lower, gives a longer cycle, so a wet well sized for Q<sub>in</sub> = q/2 meets the start limit at every inflow below q. That is why the design does not depend on the actual inflow, only on q and T.</div>
+
+ <div class="thm"><b>3. Alternation.</b> With N identical pumps alternating the lead position, a given motor starts on every N-th cycle, so its own cycle time is N&middot;T(Q<sub>in</sub>). Requiring N&middot;T<sub>min</sub> &ge; T<sub>motor</sub>:
+  <div class="eq" data-tex="N\frac{4V}{q}\ge T_{motor}\ \Longrightarrow\ V\ge\frac{T_{motor}\,q}{4N}"></div>
+  A duplex station with alternation therefore needs half the storage of one without. Many designers still size for N = 1 so the station meets the start limit with one pump out of service; uncheck "alternate" to see that case.</div>
+
+ <div class="thm"><b>4. Detention time and septicity.</b> Sewage held in the wet well turns septic. The longest residence is a full fill from the bottom of the well to lead-on at low inflow; at average flow
+  <div class="eq" data-tex="t_{det}=\frac{V_{floor\to lead\,on}}{Q_{avg}},\qquad T(Q_{min})=\frac{V}{Q_{min}}+\frac{V}{q-Q_{min}}"></div>
+  Both grow as V grows, which is why the wet well should be no larger than the start limit needs: the same V that protects the motor lengthens detention at night flows.</div>
+
+ <div class="thm"><b>5. Units.</b> One US gallon is 231 in&sup3; and one cubic foot is 12&sup3; = 1,728 in&sup3;, so
+  <div class="eq" data-tex="1\ \text{ft}^3=\frac{1728}{231}\ \text{gal}=7.48052\ \text{gal},\qquad \text{gal per ft of depth}=7.48052\,A_{plan}"></div>
+  With V in gal and q in gpm, V/q is in minutes; 60/N<sub>s</sub> converts starts per hour to minutes per start. Flows in gpd convert to gpm by dividing by 1,440 min/day.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Constant-speed pumps only. Variable-speed pumps follow inflow and do not cycle in the same way; size those wet wells for the minimum speed and for the manufacturer's start limit at low flow.</li>
+  <li>The allowable starts per hour must come from the pump and motor manufacturer for the actual motor (size, enclosure, starter type). The default is a sample value only.</li>
+  <li>The pump rate q is the operating point on the system curve, which shifts with wet well level and with two pumps running; use the rate at mid-active-level.</li>
+  <li>Wet well geometry for pump intakes (submergence for vortex prevention, floor clearance, spacing, inflow distribution) follows ANSI/HI 9.8 and the pump manufacturer, not this calculation. Enter the pump-off submergence they require.</li>
+  <li>Fillets, benching, pump and pipe displacement reduce the effective plan area; reduce the area accordingly or add depth.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>Great Lakes - Upper Mississippi River Board (2014). <i>Recommended Standards for Wastewater Facilities</i> (Ten States Standards), Ch. 40, Wastewater Pumping Stations (wet well size to avoid motor heat buildup from frequent starting and septic conditions). <a href="https://www.health.state.mn.us/communities/environment/water/docs/tenstates/tenstatestan2014.pdf">Minnesota Dept. of Health copy</a></li>
+  <li>Hydraulic Institute. <i>ANSI/HI 9.8, Rotodynamic Pumps for Pump Intake Design</i> (wet well intake geometry and submergence).</li>
+  <li>Jones, G. M., Sanks, R. L., Tchobanoglous, G., Bosserman, B. E. (eds.) (2006). <i>Pumping Station Design</i>, 3rd ed., Butterworth-Heinemann (wet well volume and cycle time).</li>
+  <li>U.S. Department of Defense. <i>MIL-HDBK-1005/9A, Industrial and Oily Wastewater Control</i> (pump cycle time and wet well storage relation).</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,sig,svg,pal}=AK;
+const GPF3=1728/231; // gal per ft3
+
+/* ---------- pure calculation ---------- */
+const cyc=(V,q,Q)=>(Q>0&&Q<q&&V>0)?V/Q+V/(q-Q):NaN;
+function calc(S){
+ const r={};const q=S.q,nP=Math.max(1,Math.round(S.nP));
+ r.Tm=S.Ns>0?60/S.Ns:NaN;r.N=S.alt&&nP>1?nP:1;r.Tw=r.Tm/r.N;
+ r.Vreq=r.Tw*q/4;r.Vreq1=r.Tm*q/4;
+ r.Ap=S.shape==='circ'?Math.PI*S.D*S.D/4:S.L*S.W;r.gpf=r.Ap*GPF3;
+ r.dReq=r.gpf>0?r.Vreq/r.gpf:NaN;r.dReq1=r.gpf>0?r.Vreq1/r.gpf:NaN;
+ r.Vp=S.dAct*r.gpf;
+ r.zOff=S.zF+S.hOff;r.zLead=r.zOff+S.dAct;r.zLag=r.zLead+S.dLag;r.zAlm=r.zLag+S.dAlm;
+ r.TminP=q>0?4*r.Vp/q:NaN;r.startsW=r.TminP>0?60/r.TminP/r.N:NaN; // worst-case starts per hour per motor
+ r.Tqmin=cyc(r.Vp,q,S.Qmin);r.Tqavg=cyc(r.Vp,q,S.Qavg);r.Tqpk=cyc(r.Vp,q,S.Qpk);
+ r.Vdet=(r.zLead-S.zF)*r.gpf;r.tDet=S.Qavg>0?r.Vdet/S.Qavg:NaN;r.tFill=S.Qavg>0?r.Vp/S.Qavg:NaN;
+ r.firm=(nP-1)*q;r.nP=nP;
+ r.run=S.Qpk>0&&S.Qpk<q?r.Vp/(q-S.Qpk):NaN; // pump-down time at peak (one pump)
+ r.okD=S.dAct>=r.dReq-1e-9;r.okFirm=nP>1?r.firm>=S.Qpk:q>=S.Qpk;r.okAlm=r.zAlm<=S.zIn+1e-9;r.okDet=!(r.tDet>S.tMax);r.okRim=S.zRim>r.zAlm;
+ r.valid=q>0&&S.Ns>0&&r.gpf>0;
+ return r}
+
+/* ---------- figure: section ---------- */
+function draw(S,r){const P=pal(),s=$('#sec');s.innerHTML='';
+ svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const defs=svg('defs',{},s),m=svg('marker',{id:'ar',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:P.ink},m);
+ const hp=svg('pattern',{id:'soil',width:10,height:10,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'},defs);svg('line',{x1:0,y1:0,x2:0,y2:10,stroke:P.line,'stroke-width':3},hp);
+ const halo={stroke:P.fig,'stroke-width':4,'paint-order':'stroke','stroke-linejoin':'round'};
+ const zTop=Math.max(S.zRim,r.zAlm+0.5,S.zIn+1),zBot=S.zF-0.8;const y0=470,y1=45,sc=(y0-y1)/Math.max(1,zTop-zBot);
+ const Y=z=>y0-(z-zBot)*sc;
+ const wd=S.shape==='circ'?S.D:S.L;const wpx=Math.max(150,Math.min(220,wd*24)),xC=540;const xL=xC-wpx/2,xR=xC+wpx/2,wall=14;
+ // ground and soil
+ svg('rect',{x:xL-wall-120,y:Y(S.zRim),width:wpx+2*wall+240,height:y0+30-Y(S.zRim),fill:'url(#soil)'},s);
+ svg('line',{x1:xL-wall-120,y1:Y(S.zRim),x2:xR+wall+120,y2:Y(S.zRim),stroke:P.ink,'stroke-width':1.5},s);
+ // structure
+ const conc=P.dark?'#4a5568':'#bdb7aa';
+ svg('rect',{x:xL-wall,y:Y(S.zRim),width:wall,height:Y(S.zF)-Y(S.zRim)+wall,fill:conc},s);
+ svg('rect',{x:xR,y:Y(S.zRim),width:wall,height:Y(S.zF)-Y(S.zRim)+wall,fill:conc},s);
+ svg('rect',{x:xL-wall,y:Y(S.zF),width:wpx+2*wall,height:wall,fill:conc},s);
+ svg('rect',{x:xL,y:Y(S.zRim),width:wpx,height:Y(S.zF)-Y(S.zRim),fill:P.card},s);
+ svg('rect',{x:xL-wall,y:Y(S.zRim)-10,width:wpx+2*wall,height:10,fill:conc},s);
+ // water: floor to lead-on, active band highlighted
+ const water='#3f7cac';
+ svg('rect',{x:xL,y:Y(r.zLead),width:wpx,height:Y(S.zF)-Y(r.zLead),fill:water,'fill-opacity':.22},s);
+ svg('rect',{x:xL,y:Y(r.zLead),width:wpx,height:Math.max(0,Y(r.zOff)-Y(r.zLead)),fill:water,'fill-opacity':.38},s);
+ // required depth band (hatched outline)
+ if(Number.isFinite(r.dReq)){const yr=Y(r.zOff+r.dReq);svg('line',{x1:xL,y1:yr,x2:xR,y2:yr,stroke:P.gold,'stroke-width':2.5,'stroke-dasharray':'3 4'},s)}
+ // influent pipe from left
+ const pd=Math.max(14,Math.min(30,(S.dIn/12)*sc));const yi=Y(S.zIn);
+ svg('rect',{x:xL-wall-120,y:yi-pd,width:120+wall,height:pd,fill:P.dark?'#2c4a6e':'#8fa9c4',stroke:P.ink,'stroke-width':1},s);
+ svg('text',{x:xL-wall-116,y:yi-pd-8,'font-size':13,fill:P.ink,'font-weight':600,text:`Influent ${S.dIn} in, inv ${f(S.zIn,2)}`,...halo},s);
+ // pumps
+ const nP=r.nP,pw=Math.min(46,wpx/(nP+1)*0.7),ph=Math.min(60,Math.max(30,S.hOff*sc*0.9));
+ for(let i=0;i<nP;i++){const cx=xL+wpx*(i+1)/(nP+1),py=Y(S.zF);
+  svg('rect',{x:cx-pw/2,y:py-ph,width:pw,height:ph,rx:6,fill:P.dark?'#2f5d8c':'#002E5F',stroke:P.dark?'#8fb3dc':'none'},s);
+  svg('rect',{x:cx-pw/2-4,y:py-6,width:pw+8,height:6,fill:P.mute},s);
+  svg('line',{x1:cx,y1:py-ph,x2:cx,y2:Y(S.zRim)-10,stroke:P.dark?'#5d8fc0':'#002E5F','stroke-width':Math.max(6,pw*0.28)},s);
+  svg('text',{x:cx,y:py-ph/2+5,'text-anchor':'middle','font-size':13,fill:'#fff','font-weight':700,text:`P${i+1}`},s)}
+ // level lines and labels (right side, de-collided)
+ const lv=[{z:r.zAlm,t:'High water alarm',c:P.bad},{z:r.zLag,t:'Lag pump on',c:P.warn},{z:r.zLead,t:'Lead pump on',c:P.ok},{z:r.zOff,t:'All pumps off',c:P.ink},{z:S.zF,t:'Wet well floor',c:P.mute}];
+ lv.forEach(l=>svg('line',{x1:xL,y1:Y(l.z),x2:xR+wall+6,y2:Y(l.z),stroke:l.c,'stroke-width':l.t==='Wet well floor'?0:2,'stroke-dasharray':'8 5'},s));
+ const ys=lv.map(l=>Y(l.z));for(let i=1;i<ys.length;i++)if(ys[i]-ys[i-1]<34)ys[i]=ys[i-1]+34;
+ const over=ys[ys.length-1]-(y0+8);if(over>0)for(let i=0;i<ys.length;i++)ys[i]-=over;
+ for(let i=ys.length-2;i>=0;i--)if(ys[i+1]-ys[i]<34)ys[i]=ys[i+1]-34;
+ const lx=xR+wall+14;
+ lv.forEach((l,i)=>{if(Math.abs(ys[i]-Y(l.z))>1)svg('line',{x1:xR+wall+6,y1:Y(l.z),x2:lx-2,y2:ys[i]-4,stroke:l.c,'stroke-width':1},s);
+  svg('text',{x:lx,y:ys[i]-6,'font-size':13.5,fill:l.c,'font-weight':700,text:l.t,...halo},s);
+  svg('text',{x:lx,y:ys[i]+10,'font-size':13,fill:P.ink,text:`El. ${f(l.z,2)}`,...halo},s)});
+ // rim label
+ svg('text',{x:xR+wall+14,y:Y(S.zRim)-16,'font-size':13,fill:P.mute,text:`Top el. ${f(S.zRim,2)}`,...halo},s);
+ // active depth dimension inside the well (left)
+ const dx=xL-wall-12;svg('line',{x1:dx,y1:Y(r.zOff),x2:dx,y2:Y(r.zLead),stroke:P.ink,'stroke-width':1.5,'marker-start':'url(#ar)','marker-end':'url(#ar)'},s);
+ const my=(Y(r.zOff)+Y(r.zLead))/2;
+ svg('text',{x:dx-8,y:my-2,'text-anchor':'end','font-size':14,fill:P.ink,'font-weight':700,text:`d = ${f(S.dAct,2)} ft`,...halo},s);
+ svg('text',{x:dx-8,y:my+15,'text-anchor':'end','font-size':12.5,fill:P.ink,text:`${f(r.Vp,0)} gal active`,...halo},s);
+ [Y(r.zOff),Y(r.zLead)].forEach(yy=>svg('line',{x1:dx-6,y1:yy,x2:xL,y2:yy,stroke:P.mute,'stroke-width':1},s));
+ // plan size label
+ svg('text',{x:xC,y:Y(S.zF)+wall+20,'text-anchor':'middle','font-size':13.5,fill:P.ink,'font-weight':600,text:S.shape==='circ'?`${f(S.D,2)} ft dia · ${f(r.gpf,1)} gal/ft`:`${f(S.L,2)} × ${f(S.W,2)} ft · ${f(r.gpf,1)} gal/ft`,...halo},s);
+ // inflow arrow
+ svg('text',{x:24,y:506,'font-size':12.5,fill:P.mute,text:`Inflow min/avg/peak ${f(S.Qmin,0)} / ${f(S.Qavg,0)} / ${f(S.Qpk,0)} gpm · ${r.nP} pump${r.nP>1?'s':''} × ${f(S.q,0)} gpm`,...halo},s);
+ AK.legend($('#legend'),[[water,'Active storage (pump off to lead on)'],[P.gold,'Required lead-on (minimum storage)',true],[P.ok,'Lead on'],[P.warn,'Lag on'],[P.bad,'High water alarm']]);
+}
+
+/* ---------- live proof ---------- */
+function live(S,r){const st=[
+ {t:'Minimum motor cycle time',tex:`T_{motor}=\\frac{60}{N_s}=\\frac{60}{${tf(S.Ns,1)}}=${tf(r.Tm,2)}\\ \\text{min}`,x:'Allowable starts per hour from the pump/motor manufacturer.'},
+ {t:'Allowed wet well cycle with alternation',tex:`T=\\frac{T_{motor}}{N}=\\frac{${tf(r.Tm,2)}}{${r.N}}=${tf(r.Tw,2)}\\ \\text{min}`,x:r.N>1?`${r.N} pumps alternate as lead, so each motor starts every ${r.N}${r.N===2?'nd':'rd'} cycle.`:'No alternation credit (N = 1).'},
+ {t:'Minimum active storage',tex:`V_{min}=\\frac{T\\,q}{4}=\\frac{${tf(r.Tw,2)}\\times${tf(S.q,0)}}{4}=${tf(r.Vreq,0)}\\ \\text{gal}`,x:`Without alternation: ${f(r.Vreq1,0)} gal.`},
+ {t:'Plan area and storage per foot',tex:S.shape==='circ'?`A=\\frac{\\pi(${tf(S.D,2)})^2}{4}=${tf(r.Ap,2)}\\ \\text{ft}^2,\\quad ${tf(r.Ap,2)}\\times7.48052=${tf(r.gpf,1)}\\ \\text{gal/ft}`:`A=${tf(S.L,2)}\\times${tf(S.W,2)}=${tf(r.Ap,2)}\\ \\text{ft}^2,\\quad ${tf(r.Ap,2)}\\times7.48052=${tf(r.gpf,1)}\\ \\text{gal/ft}`},
+ {t:'Required active depth',tex:`d_{min}=\\frac{V_{min}}{${tf(r.gpf,1)}}=\\frac{${tf(r.Vreq,0)}}{${tf(r.gpf,1)}}=${tf(r.dReq,2)}\\ \\text{ft}`,x:`Provided ${f(S.dAct,2)} ft: ${r.okD?'meets':'does not meet'} the requirement.`},
+ {t:'Control elevations',tex:`\\begin{aligned}z_{off}&=${tf(S.zF,2)}+${tf(S.hOff,2)}=${tf(r.zOff,2)}\\\\ z_{lead}&=${tf(r.zOff,2)}+${tf(S.dAct,2)}=${tf(r.zLead,2)}\\\\ z_{lag}&=${tf(r.zLead,2)}+${tf(S.dLag,2)}=${tf(r.zLag,2)}\\\\ z_{alarm}&=${tf(r.zLag,2)}+${tf(S.dAlm,2)}=${tf(r.zAlm,2)}\\end{aligned}`,x:`Influent invert ${f(S.zIn,2)}: alarm is ${r.okAlm?'below':'above'} it.`},
+ {t:'Shortest cycle with the storage provided',tex:`V=${tf(S.dAct,2)}\\times${tf(r.gpf,1)}=${tf(r.Vp,0)}\\ \\text{gal},\\quad T_{min}=\\frac{4V}{q}=\\frac{4(${tf(r.Vp,0)})}{${tf(S.q,0)}}=${tf(r.TminP,2)}\\ \\text{min}`,x:`Worst case ${f(r.startsW,2)} starts per hour per motor (allowed ${f(S.Ns,1)}).`},
+ {t:'Cycle time at minimum inflow',tex:`T(Q_{min})=\\frac{${tf(r.Vp,0)}}{${tf(S.Qmin,1)}}+\\frac{${tf(r.Vp,0)}}{${tf(S.q,0)}-${tf(S.Qmin,1)}}=${tf(r.Tqmin,1)}\\ \\text{min}`,x:'The longest cycle in normal operation (night flow).'},
+ {t:'Detention at average flow',tex:`t_{det}=\\frac{(z_{lead}-z_{floor})\\,(\\text{gal/ft})}{Q_{avg}}=\\frac{(${tf(r.zLead,2)}-${tf(S.zF,2)})(${tf(r.gpf,1)})}{${tf(S.Qavg,1)}}=${tf(r.tDet,1)}\\ \\text{min}`,x:`Limit entered: ${f(S.tMax,0)} min.`},
+ {t:'Firm capacity',tex:r.nP>1?`Q_{firm}=(n-1)\\,q=(${r.nP}-1)(${tf(S.q,0)})=${tf(r.firm,0)}\\ \\text{gpm}\\ ${r.okFirm?'\\ge':'<'}\\ Q_{peak}=${tf(S.Qpk,0)}`:`q=${tf(S.q,0)}\\ ${S.q>=S.Qpk?'\\ge':'<'}\\ Q_{peak}=${tf(S.Qpk,0)}\\ \\text{gpm (no standby)}`,x:'Largest pump out of service; parallel rates added without system-curve reduction.'}];
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgCyc(P){const S=APP.S,r=APP.R,q=S.q,xs=[];for(let i=1;i<200;i++)xs.push(q*i/200);
+ const cur=(V)=>xs.map(x=>({x,y:cyc(V,q,x)})).filter(p=>p.y<=Math.max(120,(r.Tqmin||0)*1.2));
+ const ds=[{label:`Provided V = ${f(r.Vp,0)} gal`,data:cur(r.Vp),borderColor:P.series[0],borderWidth:2.8,pointRadius:0},
+  {label:`Required V = ${f(r.Vreq,0)} gal`,data:cur(r.Vreq),borderColor:P.series[2],borderWidth:1.8,borderDash:[6,4],pointRadius:0},
+  {label:'Allowed minimum cycle',data:[{x:0,y:r.Tw},{x:q,y:r.Tw}],borderColor:P.bad,borderWidth:2,borderDash:[4,4],pointRadius:0},
+  {label:'Qmin / Qavg / Qpeak',type:'scatter',data:[S.Qmin,S.Qavg,S.Qpk].filter(x=>x>0&&x<q).map(x=>({x,y:cyc(r.Vp,q,x)})),backgroundColor:P.gold,borderColor:P.ink,pointRadius:6},
+  {label:'Minimum at q/2',type:'scatter',data:[{x:q/2,y:r.TminP}],backgroundColor:P.bad,pointRadius:5,pointStyle:'triangle'}];
+ const o=AK.chartBase(P,'Inflow Q_in (gpm)','Cycle time (min)');o.scales.x.min=0;o.scales.x.max=q;o.scales.y.min=0;
+ return{type:'line',data:{datasets:ds},options:o}}
+function cfgVol(P){const S=APP.S,r=APP.R,xs=[];for(let t=2;t<=30;t+=0.5)xs.push(t);
+ const ds=[{label:`N = 1, q = ${f(S.q,0)} gpm`,data:xs.map(t=>({x:t,y:t*S.q/4})),borderColor:P.series[0],borderWidth:2.6,pointRadius:0},
+  {label:'N = 2 alternating',data:xs.map(t=>({x:t,y:t*S.q/8})),borderColor:P.series[2],borderWidth:2,borderDash:[6,4],pointRadius:0},
+  {label:`q × 1.25 = ${f(S.q*1.25,0)} gpm, N = 1`,data:xs.map(t=>({x:t,y:t*S.q*1.25/4})),borderColor:P.series[3],borderWidth:1.4,pointRadius:0},
+  {label:'Required (your N)',type:'scatter',data:[{x:r.Tm,y:r.Vreq}],backgroundColor:P.gold,borderColor:P.ink,pointRadius:8},
+  {label:'Provided',type:'scatter',data:[{x:r.Tm,y:r.Vp}],backgroundColor:P.ok,pointRadius:6,pointStyle:'rectRot'}];
+ const o=AK.chartBase(P,'Motor minimum cycle time T (min)','Active volume (gal)');o.scales.x.min=2;o.scales.x.max=30;o.scales.y.min=0;
+ return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'water.wet-well',
+ defaults:{proj:'Sample sewage pump station, duplex submersible',by:'',q:350,nP:2,alt:true,Ns:6,Qmin:20,Qavg:60,Qpk:240,shape:'circ',D:8,L:10,W:8,zF:100,hOff:2,dAct:2.5,dLag:0.5,dAlm:0.5,zIn:108,dIn:8,zRim:118,tMax:30},
+ forms:{
+  '#inPump':[{k:'q',label:'Pump rate q (each pump)',unit:'gpm',type:'range',min:1,max:20000,smin:20,smax:2000,step:1,hint:'Duty point on the system curve at mid-active level.'},
+   {k:'nP',label:'Number of pumps',type:'seg',options:[[1,'Simplex'],[2,'Duplex'],[3,'Triplex']]},
+   {k:'alt',label:'Pumps alternate as lead (credit N in V = Tq/4N)',type:'check',show:S=>S.nP>1},
+   {k:'Ns',label:'Allowable starts per hour per motor',unit:'1/hr',type:'number',min:0.5,max:60,step:0.5,hint:'<b>Sample default 6</b> (10-minute cycle). Use the pump/motor manufacturer\'s value for the actual motor; small submersibles often allow more, large motors fewer.'}],
+  '#inFlow':[{grid:3,fields:[{k:'Qmin',label:'Minimum',unit:'gpm',type:'number',min:0,max:50000,step:1},{k:'Qavg',label:'Average',unit:'gpm',type:'number',min:0,max:50000,step:1},{k:'Qpk',label:'Peak hour',unit:'gpm',type:'number',min:0,max:100000,step:1}]},
+   {html:'<p class="note">Get these from the sanitary design flow calculator (gpd &divide; 1,440 = gpm).</p>'}],
+  '#inGeom':[{k:'shape',label:'Plan shape',type:'seg',options:[['circ','Circular'],['rect','Rectangular']]},
+   {k:'D',label:'Inside diameter',unit:'ft',type:'range',min:2,max:60,smin:3,smax:20,step:0.5,show:S=>S.shape==='circ'},
+   {grid:2,show:S=>S.shape==='rect',fields:[{k:'L',label:'Length',unit:'ft',type:'number',min:1,max:200,step:0.5},{k:'W',label:'Width',unit:'ft',type:'number',min:1,max:200,step:0.5}]}],
+  '#inLev':[{grid:2,fields:[{k:'zF',label:'Floor elevation',unit:'ft',type:'number',min:-500,max:5000,step:0.01},{k:'hOff',label:'Pump-off above floor',unit:'ft',type:'number',min:0,max:30,step:0.05}]},
+   {k:'dAct',label:'Active depth provided (off to lead on)',unit:'ft',type:'range',min:0.1,max:40,smin:0.25,smax:10,step:0.05},
+   {grid:2,fields:[{k:'dLag',label:'Lag on above lead on',unit:'ft',type:'number',min:0,max:20,step:0.05},{k:'dAlm',label:'Alarm above lag on',unit:'ft',type:'number',min:0,max:20,step:0.05}]},
+   {grid:3,fields:[{k:'zIn',label:'Influent invert',unit:'ft',type:'number',min:-500,max:5000,step:0.01},{k:'dIn',label:'Influent dia.',unit:'in',type:'number',min:4,max:120,step:1},{k:'zRim',label:'Top of well',unit:'ft',type:'number',min:-500,max:5000,step:0.01}]},
+   {html:'<p class="note">Pump-off height is the submergence the pump manufacturer (and ANSI/HI 9.8) requires above the floor.</p>'}],
+  '#inCrit':[{k:'tMax',label:'Maximum detention at average flow',unit:'min',type:'number',min:1,max:600,step:1,hint:'<b>Sample 30 min</b>; use your agency\'s septicity criterion.'}]},
+ calc,
+ render(S,r){
+  $('#gOut').textContent=Number.isFinite(r.gpf)?`${f(r.Ap,1)} ft², ${f(r.gpf,1)} gal per ft`:'Plan shape and size';
+  $('#rv').textContent=f(r.Vreq,0);
+  $('#rs').textContent=`${f(r.dReq,2)} ft active depth required; ${f(S.dAct,2)} ft provided (${f(r.Vp,0)} gal)`;
+  const W=[];let bad=false;
+  if(!r.valid){W.push({t:'Pump rate, starts per hour and plan dimensions must be positive.',cls:'bad'});bad=true}
+  else{
+   if(!r.okD){W.push({t:`Active depth ${f(S.dAct,2)} ft < ${f(r.dReq,2)} ft required. Raise lead-on to El. ${f(r.zOff+r.dReq,2)} or enlarge the well.`,cls:'bad'});bad=true}
+   if(r.startsW>S.Ns+1e-9){W.push({t:`${f(r.startsW,1)} starts/hr per motor at Qin = q/2 exceeds ${f(S.Ns,1)} allowed.`,cls:'bad'});bad=true}
+   if(!r.okFirm){W.push({t:r.nP>1?`Firm capacity ${f(r.firm,0)} gpm < peak inflow ${f(S.Qpk,0)} gpm.`:`Pump rate ${f(S.q,0)} gpm < peak inflow ${f(S.Qpk,0)} gpm.`,cls:'bad'});bad=true}
+   if(r.nP===1)W.push('Simplex station: no standby pump.');
+   if(!r.okAlm){W.push({t:`High alarm El. ${f(r.zAlm,2)} is above influent invert El. ${f(S.zIn,2)}. Lower the levels or deepen the well.`,cls:'bad'});bad=true}
+   else if(r.zAlm>S.zIn-0.5)W.push(`High alarm is ${f(S.zIn-r.zAlm,2)} ft below the influent invert.`);
+   if(!r.okDet){W.push({t:`Detention ${f(r.tDet,1)} min at average flow exceeds ${f(S.tMax,0)} min. Reduce floor-to-lead-on volume.`,cls:'bad'});bad=true}
+   if(S.Qmin>=S.q)W.push('Minimum inflow ≥ pump rate; pump runs continuously.');
+   if(S.Qpk>S.q&&r.nP>1)W.push(`Peak inflow ${f(S.Qpk,0)} gpm > one pump; lag pump runs at peak. Check the combined rate on the system curve.`);
+   if(!r.okRim){W.push({t:'Top of well is not above the high alarm.',cls:'bad'});bad=true}
+   if(S.dAct>r.dReq*3&&r.okD)W.push(`Active depth is ${f(S.dAct/r.dReq,1)} × the minimum; cycle at Qmin is ${f(r.Tqmin,0)} min.`);
+  }
+  if(!W.length)W.push({t:'Start limit, firm capacity, alarm and detention checks satisfied.',cls:'ok'});
+  AK.warns($('#warns'),W);const st=$('#rst');st.hidden=false;st.className='status '+(bad?'bad':'ok');st.textContent=bad?'Does not meet criteria':'Meets criteria';
+  AK.kpis($('#kpis'),[{l:'Required active depth',v:f(r.dReq,2),u:'ft',cls:r.okD?'':'bad'},{l:'Shortest cycle (provided)',v:f(r.TminP,1),u:'min'},{l:'Worst starts per motor',v:f(r.startsW,1),u:'/hr',cls:r.startsW>S.Ns?'bad':''},
+   {l:'Cycle at Qmin',v:f(r.Tqmin,1),u:'min'},{l:'Detention at Qavg',v:f(r.tDet,1),u:'min',cls:r.okDet?'':'bad'},{l:r.nP>1?'Firm capacity':'Pump capacity',v:f(r.nP>1?r.firm:S.q,0),u:'gpm',cls:r.okFirm?'':'bad'}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cCyc',cfgCyc);AK.chart('cVol',cfgVol)},
+ scenarios:{cols:[['Pumps',(S,r)=>`${r.nP} × ${f(S.q,0)} gpm`],['Starts/hr',S=>f(S.Ns,1)],['Plan',(S)=>S.shape==='circ'?`${f(S.D,1)} ft dia`:`${f(S.L,1)}×${f(S.W,1)} ft`],['V req (gal)',(S,r)=>f(r.Vreq,0)],['d req (ft)',(S,r)=>f(r.dReq,2)],['d prov (ft)',S=>f(S.dAct,2)],['T at Qmin (min)',(S,r)=>f(r.Tqmin,1)],['Detention (min)',(S,r)=>f(r.tDet,1)]]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#sec'),1200);
+  const c1=await AK.chartPNG(cfgCyc,640,280),c2=await AK.chartPNG(cfgVol,640,280);
+  return{title:'Wet Well Sizing',short:'Wet well sizing',filename:`Wet well ${S.proj||''}`,
+   headline:{label:'Minimum active storage',value:`V = ${f(r.Vreq,0)} gal (${f(r.dReq,2)} ft)`,side:[`Provided ${f(S.dAct,2)} ft = ${f(r.Vp,0)} gal`,`Shortest cycle ${f(r.TminP,1)} min`,`Detention ${f(r.tDet,1)} min at Qavg`]},
+   sections:[{h:'Inputs',kv:[['Pumps',`${r.nP} x ${f(S.q,0)} gpm${r.nP>1?(S.alt?', alternating':', no alternation credit'):''}`],['Allowable starts per hour',`${f(S.Ns,1)} (manufacturer value)`],['Inflows min / avg / peak',`${f(S.Qmin,0)} / ${f(S.Qavg,0)} / ${f(S.Qpk,0)} gpm`],['Wet well',S.shape==='circ'?`${f(S.D,2)} ft diameter`:`${f(S.L,2)} x ${f(S.W,2)} ft`],['Floor / pump-off above floor',`El. ${f(S.zF,2)} / ${f(S.hOff,2)} ft`],['Active depth provided',`${f(S.dAct,2)} ft`],['Lag / alarm offsets',`${f(S.dLag,2)} ft / ${f(S.dAlm,2)} ft`],['Influent invert / top of well',`El. ${f(S.zIn,2)} / El. ${f(S.zRim,2)}`],['Detention limit',`${f(S.tMax,0)} min`]]},
+    {h:'Results',table:{head:[['Item','Value']],body:[['Minimum motor cycle time',`${f(r.Tm,2)} min`],['Allowed wet well cycle (N = '+r.N+')',`${f(r.Tw,2)} min`],['Minimum active storage',`${f(r.Vreq,0)} gal (no alternation: ${f(r.Vreq1,0)} gal)`],['Storage per ft',`${f(r.gpf,1)} gal/ft`],['Required / provided active depth',`${f(r.dReq,2)} / ${f(S.dAct,2)} ft`],['Pump off / lead on / lag on / alarm',`${f(r.zOff,2)} / ${f(r.zLead,2)} / ${f(r.zLag,2)} / ${f(r.zAlm,2)}`],['Shortest cycle (provided)',`${f(r.TminP,2)} min, ${f(r.startsW,2)} starts/hr per motor`],['Cycle at Qmin / Qavg',`${f(r.Tqmin,1)} / ${f(r.Tqavg,1)} min`],['Detention at Qavg',`${f(r.tDet,1)} min`],[r.nP>1?'Firm capacity':'Pump capacity',`${f(r.nP>1?r.firm:S.q,0)} gpm vs peak ${f(S.Qpk,0)} gpm`]]},right:[1]},
+    fig&&{h:'Wet well section',image:fig,caption:'Section with control elevations; darker band is the active storage, gold dashed line the minimum lead-on level. Drawn to scale vertically; plan width not to scale.',maxH:250},
+    {pagebreak:true},
+    {h:'Computation',lines:[`1. T_motor = 60 / Ns = 60 / ${f(S.Ns,2)} = ${f(r.Tm,3)} min`,`2. T = T_motor / N = ${f(r.Tm,3)} / ${r.N} = ${f(r.Tw,3)} min`,`3. Vmin = T q / 4 = ${f(r.Tw,3)} x ${f(S.q,1)} / 4 = ${f(r.Vreq,1)} gal`,
+     `4. A = ${S.shape==='circ'?`pi ${f(S.D,2)}^2 / 4`:`${f(S.L,2)} x ${f(S.W,2)}`} = ${f(r.Ap,3)} ft2; gal/ft = A x 7.48052 = ${f(r.gpf,2)}`,`5. d_min = Vmin / (gal/ft) = ${f(r.dReq,3)} ft; provided ${f(S.dAct,2)} ft -> V = ${f(r.Vp,1)} gal`,
+     `6. Levels: off ${f(r.zOff,2)}, lead ${f(r.zLead,2)}, lag ${f(r.zLag,2)}, alarm ${f(r.zAlm,2)}; influent invert ${f(S.zIn,2)}`,`7. T_min(provided) = 4V/q = ${f(r.TminP,3)} min -> ${f(r.startsW,3)} starts/hr per motor`,
+     `8. T(Qmin) = V/Qmin + V/(q - Qmin) = ${f(r.Tqmin,2)} min`,`9. t_det = (z_lead - z_floor)(gal/ft) / Qavg = ${f(r.Vdet,0)} / ${f(S.Qavg,1)} = ${f(r.tDet,2)} min`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Cycle time against inflow',image:{url:c1,w:640,h:280},maxH:220},c2&&{h:'Active volume against cycle time',image:{url:c2,w:640,h:280},maxH:220}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.'}}
+});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sanitary Design Flow &amp; Peaking Factor | Alaimo Engineering Calculators</title>
+<meta name="description" content="Average daily sanitary flow from N.J.A.C. 7:14A-23.3 unit flows, peak flow by Harmon / Ten States, Babbitt or the N.J.A.C. 7:14A-23.6(b) half-full capacity rule, plus infiltration/inflow, in gpd, gpm, MGD and cfs.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+<style>/* kit workaround: .grid2/.grid3 display:grid overrides [hidden] on form groups with show() */.grid2[hidden],.grid3[hidden]{display:none}</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Water &amp; Wastewater</a><span class="sep">/</span><span>Sanitary design flow</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Water &amp; Wastewater</div>
+  <h1>Sanitary design flow and peaking factor</h1>
+  <p>Average daily flow from N.J.A.C. 7:14A-23.3 unit flows (or user-defined unit flows), peak flow by Harmon / Ten States, Babbitt, a fixed factor or the N.J.A.C. 7:14A-23.6(b) half-full rule, plus infiltration/inflow, with an optional Manning capacity check of the receiving sewer.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="Q_{d}=PF\cdot\sum n_i u_i+Q_{I/I},\qquad PF=\frac{18+\sqrt{P}}{4+\sqrt{P}}" data-inline></span><small>Q in gpd; u<sub>i</sub> = unit flow, n<sub>i</sub> = units; P = population in thousands</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Uses <span id="avgOut">Unit flows, N.J.A.C. 7:14A-23.3</span></h2><div id="rowsHost"></div>
+   <div class="row" style="margin-top:10px"><button class="btn alt mini" id="addRow" type="button">Add use</button><button class="btn alt mini" id="addCustom" type="button">Add user-defined use</button></div>
+   <p class="note">Listed rates are N.J.A.C. 7:14A-23.3 projected flows as reproduced in NJ sewerage authority application forms; confirm against the current rule text. Other establishments: add a user-defined use with the rate from the rule or your agency.</p></div>
+  <div class="sec"><h2>Peaking <span>Method and population basis</span></h2><div id="inPk"></div></div>
+  <div class="sec"><h2>Infiltration / inflow <span>Allowance added to peak flow</span></h2><div id="inII"></div></div>
+  <div class="sec"><h2>Receiving sewer <span>Optional Manning capacity check</span></h2><div id="inPipe"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="sch" viewBox="0 0 800 520" role="img" aria-label="Service area schematic and stacked flow composition"></svg>
+   <div class="qbox"><div class="k" id="rk">Design flow, peak + I/I</div><div class="q"><span id="rv">-</span><small id="ru">gpd</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="scroll" style="padding:0 18px"><table class="tbl" id="qtab"></table></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>How the answer responds</h2>
+ <p>Peaking factor against population for each method, and the composition of average, peak and design flow.</p>
+ <div class="charts">
+  <div class="card"><h3>Peaking factor against population</h3><p class="sub">Harmon / Ten States and Babbitt curves; the N.J.A.C. 7:14A-23.6(b) half-full rule is equivalent to a constant 4.0 on full-pipe capacity. Gold point: this design.</p><div class="cfig"><canvas id="cPF"></canvas></div></div>
+  <div class="card"><h3>Flow breakdown</h3><p class="sub">Average flow by use, the peaking increment and the I/I allowance (gpd). The dashed lines are the receiving sewer's half-full and full capacity when the check is on.</p><div class="cfig"><canvas id="cBr"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Save the current inputs to compare build-out alternatives or peaking methods. Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. Phase 1 build-out, Harmon" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1 substitutes the current inputs into every equation. The logic section describes the algorithm. Part 2 gives the derivations and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>How the calculator works</h3>
+ <div class="logic">
+  <div><b>1. Average flow</b>Q<sub>avg</sub> = &Sigma; n<sub>i</sub>u<sub>i</sub> over the use table. Listed uses carry the N.J.A.C. 7:14A-23.3 rate; user-defined uses carry your rate and unit. No interpolation.</div>
+  <div><b>2. Population</b>Either entered directly or taken as the equivalent population Q<sub>avg</sub>/q<sub>pc</sub> at your per-capita flow. P in the formulas is in thousands.</div>
+  <div><b>3. Peaking</b>Closed form, no solver: Harmon / Ten States (18 + &radic;P)/(4 + &radic;P); Babbitt 5/P<sup>0.2</sup>; fixed factor; or N.J.A.C. 7:14A-23.6(b), applied as a full-pipe design flow of 4 Q<sub>avg</sub> (2 Q<sub>avg</sub> at half full). Optional floor and cap are applied after the formula.</div>
+  <div><b>4. Design flow and checks</b>Q<sub>d</sub> = PF&middot;Q<sub>avg</sub> + Q<sub>I/I</sub>, converted to gpm, MGD and cfs. Optional pipe check: Manning full-flow Q<sub>f</sub>; half-full capacity Q<sub>f</sub>/2 &ge; 2 Q<sub>avg</sub> (N.J.A.C. 7:14A-23.6(b)) and Q<sub>f</sub> &ge; Q<sub>d</sub>. Flags population outside the formula range and PF outside the floor/cap.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Unit flows are regulatory projected flows for design, not metered flows. (2) Domestic diurnal variation is described by an empirical peaking factor that decreases with tributary population, because peaks from many users do not coincide. (3) Infiltration/inflow is an additive allowance and is not peaked. (4) The receiving sewer check assumes uniform flow in a circular pipe (Manning).</p>
+
+ <div class="thm"><b>1. Average daily flow.</b> Each use contributes its unit flow times its count; flows add:
+  <div class="eq" data-tex="Q_{avg}=\sum_i n_i\,u_i\quad[\text{gpd}]=[\text{units}]\times[\text{gpd/unit}]"></div></div>
+
+ <div class="thm"><b>2. Harmon and Ten States are the same curve.</b> Harmon's formula and the Ten States Standards Fig. 1 expression are algebraically identical:
+  <div class="eq" data-tex="1+\frac{14}{4+\sqrt{P}}=\frac{(4+\sqrt{P})+14}{4+\sqrt{P}}=\frac{18+\sqrt{P}}{4+\sqrt{P}}"></div>
+  <b>Property: PF decreases monotonically from 4.5 toward 1 as P grows.</b> With s = &radic;P &ge; 0, PF(s) = 1 + 14/(4 + s) and
+  <div class="eq" data-tex="\frac{d\,PF}{ds}=-\frac{14}{(4+s)^2}<0,\qquad PF(0)=1+\tfrac{14}{4}=4.5,\qquad \lim_{s\to\infty}PF=1\qquad\blacksquare"></div>
+  So Harmon never exceeds 4.5, and small developments approach that bound. Babbitt, PF = 5/P<sup>0.2</sup>, has no upper bound as P &rarr; 0 and exceeds Harmon for small populations; that is why agencies that use it set a cap or a minimum population.</div>
+
+ <div class="thm"><b>3. Theorem: a circular pipe flowing half full carries exactly half its full-flow capacity.</b> At y = D/2 the central angle is &theta; = &pi;. Then
+  <div class="eq" data-tex="A=\frac{D^2}{8}(\pi-\sin\pi)=\frac{\pi D^2}{8}=\frac{A_f}{2},\qquad P_w=\frac{D\pi}{2}=\frac{P_f}{2},\qquad R=\frac{A}{P_w}=\frac{D}{4}=R_f"></div>
+  With R unchanged and A halved, Manning gives Q<sub>1/2</sub> = (1.486/n) (A<sub>f</sub>/2) R<sub>f</sub><sup>2/3</sup> S<sup>1/2</sup> = Q<sub>f</sub>/2. &nbsp;&#8718;<br>
+  Hence the N.J.A.C. 7:14A-23.6(b) requirement that the sewer carry at least twice the average projected flow when flowing half full is equivalent to Q<sub>f</sub> &ge; 4 Q<sub>avg</sub>. The calculator reports this as an effective factor of 4.0 on full-pipe capacity. It is a capacity criterion, not a statement of the hydrologic peak.</div>
+
+ <div class="thm"><b>4. Infiltration / inflow.</b> Groundwater entering through joints scales with the length and surface of pipe, so allowances are commonly stated per inch-diameter per mile or per acre:
+  <div class="eq" data-tex="Q_{I/I}=r\cdot D\cdot L\ \ [\text{gpd}]=[\text{gpd/(in}\cdot\text{mi)}][\text{in}][\text{mi}],\qquad Q_{I/I}=r\cdot A_{sa}"></div>
+  It is added after peaking because it does not follow the domestic diurnal pattern.</div>
+
+ <div class="thm"><b>5. Units.</b> 1 ft&sup3; = 1,728/231 = 7.48052 gal and 1 day = 86,400 s, so
+  <div class="eq" data-tex="1\ \text{cfs}=7.48052\times86{,}400=646{,}317\ \text{gpd},\qquad 1\ \text{gpm}=1{,}440\ \text{gpd},\qquad 1\ \text{MGD}=10^6\ \text{gpd}"></div>
+  The Manning constant 1.486 = 3.28084<sup>1/3</sup> converts n (defined in SI, m<sup>1/3</sup>/s) to feet.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>N.J.A.C. 7:14A-23.3 rates are design projections for treatment works approvals. Where metered flows exist and the rule or agency allows, use them for existing connections.</li>
+  <li>Harmon / Ten States and Babbitt describe domestic diurnal peaks. Industrial or institutional flows with their own schedules should be added at their own peak rates.</li>
+  <li>The Ten States Fig. 1 curve is drawn for a population range; very small tributary populations (below about 1,000) are extrapolations. Apply the agency's floor or cap.</li>
+  <li>The I/I allowance is a placeholder for system-specific data; old or high-groundwater systems may need metering-based values.</li>
+  <li>The pipe check is uniform-flow Manning at the given slope; it does not check minimum velocity, minimum slope or downstream capacity required elsewhere in N.J.A.C. 7:14A-23.6.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>N.J.A.C. 7:14A-23.3, Projected flows (Treatment Works Approval technical requirements). Values here as reproduced in the Passaic Valley Sewerage Commission connection application form, <a href="https://www.nj.gov/pvsc/home/forms/pdf/PVSC_2026_FMG_Application.pdf">nj.gov/pvsc</a>.</li>
+  <li>N.J.A.C. 7:14A-23.6, Sanitary sewer design, subsection (b). <a href="https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-7-14A-23-6">law.cornell.edu</a></li>
+  <li>Great Lakes - Upper Mississippi River Board (2014). <i>Recommended Standards for Wastewater Facilities</i> (Ten States Standards), Fig. 1, ratio of peak hourly flow to design average flow. <a href="https://www.health.state.mn.us/communities/environment/water/docs/tenstates/tenstatestan2014.pdf">Minnesota Dept. of Health copy</a></li>
+  <li>Harmon, W. G. (1918). Forecasting sewage at Toledo under dry-weather conditions. <i>Engineering News-Record</i>, 80.</li>
+  <li>Babbitt, H. E. <i>Sewerage and Sewage Treatment</i>. John Wiley &amp; Sons.</li>
+  <li>Ontario Ministry of the Environment (2008). <i>Design Guidelines for Sewage Works</i> (Harmon and Babbitt peaking factor forms). <a href="https://www.ontario.ca/document/design-guidelines-sewage-works">ontario.ca</a></li>
+  <li>ASCE and WEF (2007). <i>Gravity Sanitary Sewer Design and Construction</i>, MOP 60 / FD-5, 2nd ed.</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,$$,f,tf,sig,svg,pal,esc}=AK;
+/* N.J.A.C. 7:14A-23.3 projected flows [label, unit, gpd per unit, short name] (as reproduced in NJ sewerage authority forms; confirm current text) */
+const USES=[
+ ['Dwelling, 1 bedroom','dwelling',150,'1-BR'],['Dwelling, 2 bedrooms','dwelling',225,'2-BR'],['Dwelling, 3 or more bedrooms','dwelling',300,'3+BR'],
+ ['Age-restricted dwelling, 1 bedroom','dwelling',110,'AR 1-BR'],['Age-restricted dwelling, 2 bedrooms','dwelling',170,'AR 2-BR'],['Age-restricted dwelling, 3 or more bedrooms','dwelling',225,'AR 3-BR'],
+ ['Office building (gross area)','sq ft',0.1,'Office'],['Stores and shopping centers (gross area)','sq ft',0.1,'Retail'],
+ ['Average restaurant','seat',35,'Restaurant'],['Bar / cocktail lounge','seat',20,'Bar'],['Fast food restaurant','seat',15,'Fast food'],['Hotel','bedroom',75,'Hotel'],
+ ['Day school, no cafeteria or showers','student',10,'School'],['Day school with cafeteria','student',15,'School'],['Day school with cafeteria and showers','student',20,'School'],
+ ['Day school with cafeteria, showers and labs','student',25,'School'],['Boarding school','student',75,'Boarding'],['Factory / warehouse (excl. process flow)','employee',25,'Industrial']];
+const PFM={harmon:'Harmon / Ten States',babbitt:'Babbitt',nj:'N.J.A.C. 7:14A-23.6(b)',fixed:'Fixed factor'};
+const GPD_CFS=7.48052*86400,KU=1.486;
+const SIZES=[8,10,12,15,18,21,24,27,30,36,42,48];
+
+/* ---------- pure calculation ---------- */
+const harmon=P=>P>0?(18+Math.sqrt(P))/(4+Math.sqrt(P)):4.5;
+const babbitt=P=>P>0?5/Math.pow(P,0.2):NaN;
+function rowInfo(w){if(w.u>=0&&USES[w.u])return{lab:USES[w.u][0],unit:USES[w.u][1],rate:USES[w.u][2],sh:USES[w.u][3],std:true};
+ return{lab:w.d||'User-defined use',unit:w.unit||'unit',rate:+w.rate||0,sh:(w.d||'User').slice(0,12),std:false}}
+function calc(S){const r={};
+ r.rows=(S.rows||[]).map(w=>{const I=rowInfo(w),n=Math.max(0,+w.n||0);return Object.assign(I,{n,q:n*I.rate})});
+ r.Qavg=r.rows.reduce((a,b)=>a+(Number.isFinite(b.q)?b.q:0),0);
+ r.P=S.popMode==='direct'?S.pop:(S.gpcd>0?r.Qavg/S.gpcd:NaN);r.Pk=r.P/1000;
+ r.pfH=harmon(r.Pk);r.pfB=babbitt(r.Pk);r.pfNJ=4;
+ let pf=S.pfm==='harmon'?r.pfH:S.pfm==='babbitt'?r.pfB:S.pfm==='nj'?4:S.pfFix;r.pfRaw=pf;
+ r.floored=false;r.capped=false;
+ if(S.pfm!=='nj'){if(S.pfMin>0&&pf<S.pfMin){pf=S.pfMin;r.floored=true}if(S.pfMax>0&&pf>S.pfMax){pf=S.pfMax;r.capped=true}}
+ r.PF=pf;r.Qpk=pf*r.Qavg;
+ r.Qii=S.iiMode==='none'?0:S.iiMode==='lump'?S.iiQ:S.iiMode==='inmi'?S.iiR*S.iiD*S.iiL:S.iiA*S.iiRA;
+ if(!Number.isFinite(r.Qii)||r.Qii<0)r.Qii=0;
+ r.Qd=r.Qpk+r.Qii;r.Qnj2=2*r.Qavg;
+ const cv=q=>({gpd:q,gpm:q/1440,mgd:q/1e6,cfs:q/GPD_CFS});r.cv={avg:cv(r.Qavg),pk:cv(r.Qpk),ii:cv(r.Qii),d:cv(r.Qd)};
+ if(S.chk){const D=S.D/12,Sl=S.slope/100,Af=Math.PI*D*D/4,Rf=D/4;r.Qf=S.n>0&&Sl>0?KU/S.n*Af*Math.pow(Rf,2/3)*Math.sqrt(Sl)*GPD_CFS:NaN;r.Qh=r.Qf/2;r.Vf=r.Qf/GPD_CFS/Af;
+  r.okNJ=r.Qh>=r.Qnj2;r.okD=r.Qf>=r.Qd;r.util=r.Qd/r.Qf}
+ return r}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#sch');s.innerHTML='';
+ svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const halo={stroke:P.fig,'stroke-width':4,'paint-order':'stroke','stroke-linejoin':'round'};
+ const cols=P.series.concat(['#8a7a52','#5b8a8a','#9a6a8a']);
+ // --- service-area schematic (lower left) ---
+ const sy=468,sx0=30,sx1=420;
+ svg('rect',{x:sx0-10,y:236,width:sx1-sx0+20,height:sy-226,rx:10,fill:'none',stroke:P.line,'stroke-width':1.5,'stroke-dasharray':'6 5'},s);
+ const rows=r.rows.filter(w=>w.q>0),mx=Math.max(1,...rows.map(w=>w.q)),shown=rows.slice(0,8);
+ const perRow=4,cw=(sx1-sx0)/perRow;
+ shown.forEach((w,i)=>{const row=Math.floor(i/perRow),col=i%perRow,cx=sx0+cw*(col+0.5),cy=row===0?306:398,sz=Math.max(26,Math.min(62,62*Math.sqrt(w.q/mx)));
+  const c=cols[r.rows.indexOf(w)%cols.length];
+  svg('line',{x1:cx,y1:cy+sz/2,x2:cx,y2:sy,stroke:P.mute,'stroke-width':2},s);
+  svg('rect',{x:cx-sz/2,y:cy-sz/2,width:sz,height:sz,rx:4,fill:c,'fill-opacity':.85,stroke:P.ink,'stroke-width':1},s);
+  if(w.unit==='dwelling')svg('path',{d:`M${cx-sz/2},${cy-sz/2} L${cx},${cy-sz/2-12} L${cx+sz/2},${cy-sz/2} Z`,fill:c,stroke:P.ink,'stroke-width':1},s);
+  svg('text',{x:cx,y:cy-sz/2-(w.unit==='dwelling'?16:6),'text-anchor':'middle','font-size':12,fill:P.ink,'font-weight':600,text:`${w.sh} × ${f(w.n,0)}`,...halo},s);
+  svg('text',{x:cx+4,y:cy+sz/2+14,'font-size':11.5,fill:P.mute,text:`${sig(w.q,3)} gpd`,...halo},s)});
+ if(rows.length>8)svg('text',{x:sx1,y:252,'text-anchor':'end','font-size':12,fill:P.mute,text:`+${rows.length-8} more uses`},s);
+ // sewer main
+ svg('line',{x1:sx0-10,y1:sy,x2:sx1+40,y2:sy,stroke:P.dark?'#5d8fc0':'#3f7cac','stroke-width':8,'stroke-linecap':'round'},s);
+ for(let x=sx0+cw;x<sx1;x+=cw)svg('circle',{cx:x,cy:sy,r:7,fill:P.card,stroke:P.ink,'stroke-width':1.5},s);
+ if(r.Qii>0)[0.25,0.55,0.85].forEach(t=>{const x=sx0+(sx1-sx0)*t;svg('path',{d:`M${x-10},${sy+26} L${x},${sy+8} L${x+10},${sy+26}`,fill:'none',stroke:P.gold,'stroke-width':2},s)});
+ svg('text',{x:sx0,y:sy+40,'font-size':12,fill:P.mute,text:`Tributary service area${S.chk?` · ${S.D} in sewer at ${f(S.slope,2)}%, n ${S.n}`:''}${r.Qii>0?' · gold arrows: I/I':''}`,...halo},s);
+ // --- stacked columns (right) ---
+ const y0=468,yT=60,top=Math.max(r.Qd,1)*1.12;let scale=top;
+ if(S.chk&&Number.isFinite(r.Qf)&&r.Qf<top*2.2)scale=Math.max(top,r.Qf*1.06);
+ const Y=q=>y0-(q/scale)*(y0-yT),cwid=62,xs=[478,578,678];
+ svg('line',{x1:455,y1:y0,x2:760,y2:y0,stroke:P.ink,'stroke-width':1.5},s);
+ // average stacked by use
+ let acc=0;r.rows.forEach((w,i)=>{if(!(w.q>0))return;const c=cols[i%cols.length];
+  [0,1,2].forEach(k=>svg('rect',{x:xs[k]-cwid/2,y:Y(acc+w.q),width:cwid,height:Math.max(0,Y(acc)-Y(acc+w.q)),fill:c,'fill-opacity':.85},s));acc+=w.q});
+ const pkInc=r.Qpk-r.Qavg;
+ if(pkInc>0)[1,2].forEach(k=>svg('rect',{x:xs[k]-cwid/2,y:Y(r.Qpk),width:cwid,height:Y(r.Qavg)-Y(r.Qpk),fill:P.dark?'#33465f':'#c9d6e6',stroke:P.navyT,'stroke-width':1},s));
+ if(r.Qii>0)svg('rect',{x:xs[2]-cwid/2,y:Y(r.Qd),width:cwid,height:Y(r.Qpk)-Y(r.Qd),fill:P.gold,'fill-opacity':.8},s);
+ const lab=[['Average',r.Qavg],[`Peak (×${f(r.PF,2)})`,r.Qpk],['Peak + I/I',r.Qd]];
+ lab.forEach(([t,q],k)=>{svg('text',{x:xs[k],y:y0+18,'text-anchor':'middle','font-size':12.5,fill:P.ink,'font-weight':600,text:t},s);
+  svg('text',{x:xs[k],y:Y(q)-8,'text-anchor':'middle','font-size':12.5,fill:P.ink,'font-weight':700,text:`${sig(q/1000,3)}k`,...halo},s)});
+ svg('text',{x:760,y:y0+36,'text-anchor':'end','font-size':12,fill:P.mute,text:'gpd (k = thousand)'},s);
+ // capacity lines
+ if(S.chk&&Number.isFinite(r.Qf)){[[r.Qf,'Pipe full',P.bad],[r.Qh,'Half full',P.warn]].forEach(([q,t,c])=>{if(q<=scale){svg('line',{x1:445,y1:Y(q),x2:712,y2:Y(q),stroke:c,'stroke-width':2,'stroke-dasharray':'7 5'},s);
+   svg('text',{x:716,y:Y(q)+4,'font-size':12,fill:c,'font-weight':700,text:t,...halo},s)}});
+  if(r.Qf>scale)svg('text',{x:760,y:yT-10,'text-anchor':'end','font-size':12,fill:P.mute,text:`Pipe full ${sig(r.Qf/1000,3)}k gpd (above scale)`},s);
+  if(r.Qh<=scale){svg('line',{x1:445,y1:Y(r.Qnj2),x2:520,y2:Y(r.Qnj2),stroke:P.ok,'stroke-width':2},s);svg('text',{x:445,y:Y(r.Qnj2)-5,'font-size':11.5,fill:P.ok,'font-weight':600,text:'2·Qavg',...halo},s)}}
+ // flow arrow from schematic to columns
+ svg('path',{d:`M${sx1+40},${sy} L${445-6},${sy}`,stroke:P.mute,'stroke-width':2},s);
+ AK.legend($('#legend'),[...r.rows.filter(w=>w.q>0).slice(0,6).map(w=>[cols[r.rows.indexOf(w)%cols.length],w.sh]),[P.dark?'#33465f':'#c9d6e6','Peaking increment'],[P.gold,'I/I allowance']]);
+}
+
+/* ---------- live proof ---------- */
+function live(S,r){const st=[];
+ const terms=r.rows.filter(w=>w.n>0).map(w=>`${tf(w.n,0)}(${w.rate<1?tf(w.rate,3):tf(w.rate,0)})`);
+ st.push({t:'Average daily flow',tex:`Q_{avg}=\\sum n_iu_i=${terms.length?terms.slice(0,6).join('+')+(terms.length>6?'+\\dots':''):'0'}=${tf(r.Qavg,0)}\\ \\text{gpd}`,x:r.rows.map(w=>`${esc(w.lab)}: ${f(w.n,0)} ${esc(w.unit)} × ${f(w.rate,w.rate<1?3:0)} = ${f(w.q,0)} gpd`).join('; ')});
+ st.push(S.popMode==='direct'?{t:'Population',tex:`P=${tf(r.P,0)}\\ \\text{persons}=${tf(r.Pk,3)}\\ \\text{thousand}`,x:'Entered directly.'}:
+  {t:'Equivalent population',tex:`P=\\frac{Q_{avg}}{q_{pc}}=\\frac{${tf(r.Qavg,0)}}{${tf(S.gpcd,0)}}=${tf(r.P,0)}\\ \\text{persons}=${tf(r.Pk,3)}\\ \\text{thousand}`});
+ st.push({t:'Harmon / Ten States peaking factor',tex:`PF_H=\\frac{18+\\sqrt{${tf(r.Pk,3)}}}{4+\\sqrt{${tf(r.Pk,3)}}}=${tf(r.pfH,3)}`});
+ st.push({t:'Babbitt peaking factor',tex:`PF_B=\\frac{5}{(${tf(r.Pk,3)})^{0.2}}=${tf(r.pfB,3)}`});
+ st.push({t:'N.J.A.C. 7:14A-23.6(b) basis',tex:`Q_{1/2}\\ge2Q_{avg}=${tf(r.Qnj2,0)}\\ \\text{gpd}\\ \\Leftrightarrow\\ Q_f\\ge4Q_{avg}=${tf(4*r.Qavg,0)}\\ \\text{gpd}`,x:'Half-full capacity of a circular pipe is exactly half its full capacity (Part 2, item 3).'});
+ st.push({t:`Peak flow (${PFM[S.pfm]})`,tex:`Q_{pk}=PF\\cdot Q_{avg}=${tf(r.PF,3)}\\times${tf(r.Qavg,0)}=${tf(r.Qpk,0)}\\ \\text{gpd}`,x:r.floored?`Formula value ${f(r.pfRaw,3)} raised to the floor ${f(S.pfMin,2)}.`:r.capped?`Formula value ${f(r.pfRaw,3)} limited to the cap ${f(S.pfMax,2)}.`:''});
+ st.push({t:'Infiltration / inflow',tex:S.iiMode==='inmi'?`Q_{I/I}=r\\,D\\,L=${tf(S.iiR,0)}\\times${tf(S.iiD,0)}\\times${tf(S.iiL,2)}=${tf(r.Qii,0)}\\ \\text{gpd}`:S.iiMode==='acre'?`Q_{I/I}=r\\,A=${tf(S.iiRA,0)}\\times${tf(S.iiA,2)}=${tf(r.Qii,0)}\\ \\text{gpd}`:`Q_{I/I}=${tf(r.Qii,0)}\\ \\text{gpd}`});
+ st.push({t:'Design flow',tex:`Q_d=Q_{pk}+Q_{I/I}=${tf(r.Qpk,0)}+${tf(r.Qii,0)}=${tf(r.Qd,0)}\\ \\text{gpd}`});
+ st.push({t:'Unit conversions',tex:`Q_d=\\frac{${tf(r.Qd,0)}}{1440}=${tf(r.cv.d.gpm,1)}\\ \\text{gpm}=${tf(r.cv.d.mgd,4)}\\ \\text{MGD}=\\frac{${tf(r.Qd,0)}}{646{,}317}=${tf(r.cv.d.cfs,4)}\\ \\text{cfs}`});
+ if(S.chk)st.push({t:'Receiving sewer capacity',tex:`Q_f=\\frac{1.486}{${S.n}}\\Big(\\frac{\\pi(${tf(S.D/12,3)})^2}{4}\\Big)\\Big(\\frac{${tf(S.D/12,3)}}{4}\\Big)^{2/3}(${tf(S.slope/100,4)})^{1/2}=${tf(r.Qf/GPD_CFS,3)}\\ \\text{cfs}=${tf(r.Qf,0)}\\ \\text{gpd}`,x:`Half full ${f(r.Qh,0)} gpd ${r.okNJ?'≥':'<'} 2·Qavg = ${f(r.Qnj2,0)} gpd; full ${f(r.Qf,0)} gpd ${r.okD?'≥':'<'} Qd = ${f(r.Qd,0)} gpd.`});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgPF(P){const r=APP.R,xs=[];for(let e=-1;e<=3.0001;e+=0.05)xs.push(Math.pow(10,e));
+ const ds=[{label:'Harmon / Ten States',data:xs.map(x=>({x,y:harmon(x)})),borderColor:P.series[0],borderWidth:2.6,pointRadius:0},
+  {label:'Babbitt 5/P^0.2',data:xs.map(x=>({x,y:babbitt(x)})),borderColor:P.series[2],borderWidth:2,borderDash:[6,4],pointRadius:0},
+  {label:'NJ 23.6(b) full-pipe equivalent (4.0)',data:[{x:0.1,y:4},{x:1000,y:4}],borderColor:P.series[3],borderWidth:2,borderDash:[2,4],pointRadius:0}];
+ if(Number.isFinite(r.Pk)&&r.Pk>0)ds.push({label:'This design',type:'scatter',data:[{x:Math.min(1000,Math.max(0.1,r.Pk)),y:r.PF}],backgroundColor:P.gold,borderColor:P.ink,pointRadius:8});
+ const o=AK.chartBase(P,'Population P (thousands, log scale)','Peaking factor');o.scales.x.type='logarithmic';o.scales.x.min=0.1;o.scales.x.max=1000;o.scales.y.min=1;o.scales.y.max=8;
+ o.scales.x.ticks.callback=v=>[0.1,1,10,100,1000].includes(+v)?String(v):'';
+ return{type:'line',data:{datasets:ds},options:o}}
+function cfgBr(P){const S=APP.S,r=APP.R,cols=P.series.concat(['#8a7a52','#5b8a8a','#9a6a8a']);const labels=['Average','Peak','Peak + I/I'];
+ const ds=r.rows.map((w,i)=>({label:w.sh,data:[w.q,w.q,w.q],backgroundColor:cols[i%cols.length],stack:'s'})).filter(d=>d.data[0]>0);
+ ds.push({label:'Peaking increment',data:[0,r.Qpk-r.Qavg,r.Qpk-r.Qavg],backgroundColor:P.dark?'#33465f':'#c9d6e6',borderColor:P.navyT,borderWidth:1,stack:'s'});
+ ds.push({label:'I/I',data:[0,0,r.Qii],backgroundColor:P.gold,stack:'s'});
+ if(S.chk&&Number.isFinite(r.Qf)){ds.push({type:'line',label:'Half full',data:[r.Qh,r.Qh,r.Qh],borderColor:P.warn,borderDash:[6,4],borderWidth:2,pointRadius:0});ds.push({type:'line',label:'Full',data:[r.Qf,r.Qf,r.Qf],borderColor:P.bad,borderDash:[6,4],borderWidth:2,pointRadius:0})}
+ const o=AK.chartBase(P,'','Flow (gpd)');o.scales.x={type:'category',stacked:true,ticks:{color:P.mute},grid:{display:false},border:{color:P.line}};o.scales.y.stacked=true;o.scales.y.min=0;o.interaction={mode:'index',intersect:false};
+ return{type:'bar',data:{labels,datasets:ds},options:o}}
+
+/* ---------- editable use table ---------- */
+let UPD=null;
+function rowsUI(S){const host=$('#rowsHost');host.innerHTML='';
+ const opts=USES.map((u,i)=>`<option value="${i}">${esc(u[0])} (${u[2]} gpd/${u[1]})</option>`).join('')+'<option value="-1">User-defined use</option>';
+ (S.rows||[]).forEach((w,i)=>{const I=rowInfo(w),d=document.createElement('div');d.className='urow';d.style.cssText='border:1px solid var(--line);border-radius:10px;padding:8px;margin-top:8px;background:var(--soft)';
+  d.innerHTML=`<div style="display:flex;gap:6px;align-items:center"><select aria-label="Use ${i+1}" data-k="u" style="flex:1;min-width:0;min-height:40px;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font-size:14px">${opts}</select><button class="x" type="button" aria-label="Remove use ${i+1}" style="min-height:40px;min-width:40px;border:1px solid var(--line);background:transparent;border-radius:6px;color:var(--mute);cursor:pointer">&times;</button></div>
+  ${I.std?'':`<div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:6px;margin-top:6px"><input type="text" data-k="d" aria-label="Description, use ${i+1}" placeholder="Description" value="${esc(w.d||'')}" style="min-height:40px;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)"><input type="text" data-k="unit" aria-label="Unit, use ${i+1}" placeholder="unit" value="${esc(w.unit||'')}" style="min-height:40px;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)"><input type="number" data-k="rate" min="0" step="any" aria-label="Unit flow gpd per unit, use ${i+1}" value="${w.rate??0}" style="min-height:40px;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);text-align:right"></div>`}
+  <div style="display:flex;gap:8px;align-items:center;margin-top:6px;font-size:14px"><label style="color:var(--mute)" for="rn${i}">Count</label><input id="rn${i}" type="number" data-k="n" min="0" step="any" value="${w.n}" style="width:96px;min-height:40px;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);text-align:right"><span style="color:var(--mute)" data-unit>${esc(I.unit)}${I.std?` × ${I.rate} gpd`:' (gpd/unit at right above)'}</span><b style="margin-left:auto;font-variant-numeric:tabular-nums" data-q>${f(I.rate*(+w.n||0),0)} gpd</b></div>`;
+  host.appendChild(d);const sel=$('select',d);sel.value=String(I.std?w.u:-1);
+  sel.addEventListener('change',()=>{const v=+sel.value;w.u=v;if(v<0){w.d=w.d||'';w.unit=w.unit||'unit';w.rate=w.rate??0}rowsUI(S);UPD()});
+  $('.x',d).addEventListener('click',()=>{S.rows.splice(i,1);rowsUI(S);UPD()});
+  $$('input',d).forEach(inp=>inp.addEventListener('input',()=>{const k=inp.dataset.k;if(k==='d'||k==='unit')w[k]=inp.value;else{const v=parseFloat(inp.value);if(Number.isFinite(v)&&v>=0){w[k]=v;inp.removeAttribute('aria-invalid')}else{inp.setAttribute('aria-invalid','true');return}}
+   const J=rowInfo(w);$('[data-q]',d).textContent=`${f(J.rate*(+w.n||0),0)} gpd`;UPD()}))});
+ if(!(S.rows||[]).length)host.innerHTML='<p class="note">No uses. Add a use to compute flow.</p>'}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'water.sewer-design-flow',
+ defaults:{proj:'Sample residential/commercial tract, sanitary sewer extension',by:'',
+  rows:[{u:2,n:180},{u:1,n:64},{u:3,n:48},{u:7,n:25000},{u:8,n:120},{u:13,n:450}],
+  pfm:'harmon',popMode:'equiv',gpcd:100,pop:1000,pfFix:4,pfMin:0,pfMax:0,
+  iiMode:'inmi',iiQ:5000,iiR:200,iiD:8,iiL:1.8,iiA:40,iiRA:200,
+  chk:true,D:8,slope:0.4,n:0.013},
+ forms:{
+  '#inPk':[{k:'pfm',label:'Peaking method',type:'select',options:Object.entries(PFM).map(([k,v])=>[k,k==='nj'?'N.J.A.C. 7:14A-23.6(b): 2·Qavg at half full (4·Qavg full)':k==='harmon'?'Harmon / Ten States: (18+√P)/(4+√P)':k==='babbitt'?'Babbitt: 5/P^0.2':'Fixed factor (agency value)'])},
+   {k:'pfFix',label:'Peaking factor',type:'number',min:1,max:10,step:0.05,show:S=>S.pfm==='fixed'},
+   {k:'popMode',label:'Population basis',type:'seg',options:[['equiv','Equivalent'],['direct','Direct entry']],hint:'Equivalent population = Qavg / per-capita flow.',show:S=>S.pfm!=='nj'&&S.pfm!=='fixed'},
+   {k:'gpcd',label:'Per-capita flow',unit:'gpcd',type:'number',min:10,max:500,step:1,show:S=>S.popMode==='equiv'&&S.pfm!=='nj'&&S.pfm!=='fixed',hint:'<b>Typical 100 gpcd</b>; use the per-capita basis your agency applies.'},
+   {k:'pop',label:'Tributary population',unit:'persons',type:'number',min:1,max:1e8,step:1,show:S=>S.popMode==='direct'&&S.pfm!=='nj'&&S.pfm!=='fixed'},
+   {grid:2,show:S=>S.pfm==='harmon'||S.pfm==='babbitt',fields:[{k:'pfMin',label:'PF floor (0 = none)',type:'number',min:0,max:10,step:0.1},{k:'pfMax',label:'PF cap (0 = none)',type:'number',min:0,max:10,step:0.1}]}],
+  '#inII':[{k:'iiMode',label:'Allowance basis',type:'select',options:[['none','None'],['inmi','gpd per inch-diameter per mile'],['acre','gpd per acre'],['lump','Lump sum (gpd)']]},
+   {grid:3,show:S=>S.iiMode==='inmi',fields:[{k:'iiR',label:'Rate',unit:'gpd/in-mi',type:'number',min:0,max:100000,step:10},{k:'iiD',label:'Pipe dia.',unit:'in',type:'number',min:1,max:120,step:1},{k:'iiL',label:'Length',unit:'mi',type:'number',min:0,max:1000,step:0.01}]},
+   {grid:2,show:S=>S.iiMode==='acre',fields:[{k:'iiRA',label:'Rate',unit:'gpd/ac',type:'number',min:0,max:100000,step:10},{k:'iiA',label:'Area',unit:'ac',type:'number',min:0,max:1e6,step:0.1}]},
+   {k:'iiQ',label:'I/I allowance',unit:'gpd',type:'number',min:0,max:1e9,step:100,show:S=>S.iiMode==='lump'},
+   {html:'<p class="note">Rates shown are <b>sample values</b>; use your agency\'s I/I allowance.</p>',show:S=>S.iiMode!=='none'}],
+  '#inPipe':[{k:'chk',label:'Check a receiving sewer',type:'check'},
+   {k:'D',label:'Inside diameter',type:'select',options:SIZES.map(d=>[d,`${d} in`]),show:S=>S.chk},
+   {grid:2,show:S=>S.chk,fields:[{k:'slope',label:'Slope',unit:'%',type:'number',min:0.01,max:20,step:0.01},{k:'n',label:'Manning n',type:'number',min:0.008,max:0.03,step:0.001}]}]},
+ setup(S,update){UPD=update;rowsUI(S);
+  $('#addRow').addEventListener('click',()=>{S.rows.push({u:2,n:1});rowsUI(S);update()});
+  $('#addCustom').addEventListener('click',()=>{S.rows.push({u:-1,d:'User-defined use',unit:'unit',rate:0,n:1});rowsUI(S);update()})},
+ onSync(S){rowsUI(S)},
+ calc,
+ render(S,r){const P=pal();
+  $('#avgOut').textContent=`Qavg = ${f(r.Qavg,0)} gpd`;
+  $('#rv').textContent=f(r.Qd,0);
+  $('#rs').textContent=`${f(r.cv.d.gpm,1)} gpm · ${f(r.cv.d.mgd,4)} MGD · ${f(r.cv.d.cfs,3)} cfs; PF ${f(r.PF,2)} (${PFM[S.pfm]})`;
+  $('#qtab').innerHTML=`<thead><tr><th>Flow</th><th class="r">gpd</th><th class="r">gpm</th><th class="r">MGD</th><th class="r">cfs</th></tr></thead><tbody>${[['Average',r.cv.avg],[`Peak (PF ${f(r.PF,2)})`,r.cv.pk],['I/I allowance',r.cv.ii],['Peak + I/I',r.cv.d]].map(([t,c],i)=>`<tr${i===3?' class="hi"':''}><td>${t}</td><td class="r">${f(c.gpd,0)}</td><td class="r">${f(c.gpm,1)}</td><td class="r">${f(c.mgd,4)}</td><td class="r">${f(c.cfs,3)}</td></tr>`).join('')}</tbody>`;
+  const W=[];let bad=false;
+  if(!(r.Qavg>0)){W.push({t:'Average flow is zero; add uses with counts.',cls:'bad'});bad=true}
+  else{
+   if(S.pfm!=='nj'&&S.pfm!=='fixed'){if(!(r.P>0)){W.push({t:'Population must be positive.',cls:'bad'});bad=true}
+    else{if(r.P<1000)W.push(`Population ${f(r.P,0)} is below 1,000; ${S.pfm==='harmon'?'Harmon':'Babbitt'} extrapolated (PF ${f(r.pfRaw,2)}). Apply the agency floor/cap.`);
+     if(r.P>1e6)W.push(`Population ${f(r.P,0)} exceeds 1,000,000; outside the usual curve range.`)}}
+   if(r.floored)W.push(`PF raised from ${f(r.pfRaw,2)} to floor ${f(S.pfMin,2)}.`);if(r.capped)W.push(`PF limited from ${f(r.pfRaw,2)} to cap ${f(S.pfMax,2)}.`);
+   if(r.rows.some(w=>!w.std&&!(w.rate>0)&&w.n>0))W.push('A user-defined use has zero unit flow.');
+   if(S.chk){if(!Number.isFinite(r.Qf)){W.push({t:'Pipe slope and n must be positive.',cls:'bad'});bad=true}
+    else{if(!r.okNJ){W.push({t:`Half-full capacity ${f(r.Qh,0)} gpd < 2·Qavg = ${f(r.Qnj2,0)} gpd (N.J.A.C. 7:14A-23.6(b)). Increase size or slope.`,cls:'bad'});bad=true}
+     if(!r.okD){W.push({t:`Full capacity ${f(r.Qf,0)} gpd < design flow ${f(r.Qd,0)} gpd.`,cls:'bad'});bad=true}}}
+  }
+  if(!W.length)W.push({t:S.chk?`Receiving sewer: half-full ${f(r.Qh,0)} gpd ≥ 2·Qavg; full ${f(r.Qf,0)} gpd ≥ Qd (${f(r.util*100,0)}% used).`:'Design flow computed; no pipe check selected.',cls:'ok'});
+  AK.warns($('#warns'),W);const st=$('#rst');st.hidden=!S.chk;st.className='status '+(bad?'bad':'ok');st.textContent=bad?'Does not meet criteria':'Meets criteria';
+  AK.kpis($('#kpis'),[{l:'Average flow',v:f(r.Qavg,0),u:'gpd'},{l:'Population (P)',v:f(r.P,0),u:'persons'},{l:'PF Harmon / Ten States',v:f(r.pfH,2),cls:S.pfm==='harmon'?'ok':''},{l:'PF Babbitt',v:f(r.pfB,2),cls:S.pfm==='babbitt'?'ok':''},
+   {l:'NJ half-full requirement',v:f(r.Qnj2,0),u:'gpd'},S.chk&&{l:'Pipe full capacity',v:f(r.Qf,0),u:'gpd',cls:r.okD?'':'bad'}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cPF',cfgPF);AK.chart('cBr',cfgBr)},
+ scenarios:{cols:[['Uses',S=>(S.rows||[]).length],['Q avg (gpd)',(S,r)=>f(r.Qavg,0)],['Method',S=>PFM[S.pfm]],['PF',(S,r)=>f(r.PF,2)],['I/I (gpd)',(S,r)=>f(r.Qii,0)],['Q design (gpd)',(S,r)=>f(r.Qd,0)],['Q design (cfs)',(S,r)=>f(r.cv.d.cfs,3)],['Pipe',(S,r)=>S.chk?`${S.D} in ${f(S.slope,2)}% ${r.okNJ&&r.okD?'OK':'NG'}`:'-']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#sch'),1200);
+  const c1=await AK.chartPNG(cfgPF,640,280),c2=await AK.chartPNG(cfgBr,640,280);
+  return{title:'Sanitary Design Flow and Peaking Factor',short:'Sanitary design flow',filename:`Sanitary design flow ${S.proj||''}`,
+   headline:{label:'Design flow, peak + I/I',value:`${f(r.Qd,0)} gpd`,side:[`${f(r.cv.d.gpm,1)} gpm / ${f(r.cv.d.mgd,4)} MGD`,`${f(r.cv.d.cfs,3)} cfs`,`Qavg ${f(r.Qavg,0)} gpd, PF ${f(r.PF,2)}`]},
+   sections:[{h:'Uses (N.J.A.C. 7:14A-23.3 unit flows unless user-defined)',table:{head:[['Use','Count','Unit','gpd/unit','gpd']],body:r.rows.map(w=>[w.lab+(w.std?'':' (user-defined)'),f(w.n,0),w.unit,f(w.rate,w.rate<1?3:0),f(w.q,0)]),foot:[['Average daily flow','','','',f(r.Qavg,0)]]},right:[1,3,4]},
+    {h:'Flows',table:{head:[['Flow','gpd','gpm','MGD','cfs']],body:[['Average',r.cv.avg],[`Peak (PF ${f(r.PF,3)})`,r.cv.pk],['I/I allowance',r.cv.ii],['Peak + I/I',r.cv.d]].map(([t,c])=>[t,f(c.gpd,0),f(c.gpm,1),f(c.mgd,4),f(c.cfs,3)])},right:[1,2,3,4]},
+    {h:'Peaking basis',kv:[['Method',PFM[S.pfm]],['Population',`${f(r.P,0)} persons${S.popMode==='equiv'&&S.pfm!=='nj'&&S.pfm!=='fixed'?` (equivalent at ${f(S.gpcd,0)} gpcd)`:''}`],['PF Harmon / Ten States',f(r.pfH,3)],['PF Babbitt',f(r.pfB,3)],['NJ 23.6(b) half-full requirement',`${f(r.Qnj2,0)} gpd (full-pipe equivalent ${f(4*r.Qavg,0)} gpd)`],['I/I basis',S.iiMode==='inmi'?`${f(S.iiR,0)} gpd/in-mi x ${f(S.iiD,0)} in x ${f(S.iiL,2)} mi`:S.iiMode==='acre'?`${f(S.iiRA,0)} gpd/ac x ${f(S.iiA,2)} ac`:S.iiMode==='lump'?'Lump sum':'None'],
+     ...(S.chk?[['Receiving sewer',`${S.D} in, S = ${f(S.slope,2)}%, n = ${S.n}`],['Full / half-full capacity',`${f(r.Qf,0)} / ${f(r.Qh,0)} gpd`]]:[])]},
+    fig&&{h:'Service area and flow composition',image:fig,caption:'Schematic of tributary uses (block size by flow) and stacked average, peak and design flows.',maxH:240},
+    {pagebreak:true},
+    {h:'Computation',lines:[`1. Qavg = sum(n u) = ${r.rows.map(w=>`${f(w.n,0)} x ${f(w.rate,w.rate<1?3:0)}`).join(' + ')} = ${f(r.Qavg,0)} gpd`,
+     S.popMode==='equiv'?`2. P = Qavg / q_pc = ${f(r.Qavg,0)} / ${f(S.gpcd,0)} = ${f(r.P,1)} persons = ${f(r.Pk,4)} thousand`:`2. P = ${f(r.P,0)} persons = ${f(r.Pk,4)} thousand`,
+     `3. Harmon PF = (18 + sqrt P)/(4 + sqrt P) = ${f(r.pfH,4)};  Babbitt PF = 5 / P^0.2 = ${f(r.pfB,4)}`,`4. NJ 23.6(b): Q_half >= 2 Qavg = ${f(r.Qnj2,0)} gpd  <=>  Qfull >= 4 Qavg = ${f(4*r.Qavg,0)} gpd`,
+     `5. Qpk = PF Qavg = ${f(r.PF,4)} x ${f(r.Qavg,0)} = ${f(r.Qpk,0)} gpd (${PFM[S.pfm]})`,`6. Q_I/I = ${f(r.Qii,0)} gpd`,`7. Qd = Qpk + Q_I/I = ${f(r.Qd,0)} gpd = ${f(r.cv.d.gpm,2)} gpm = ${f(r.cv.d.mgd,5)} MGD = ${f(r.cv.d.cfs,4)} cfs (646,317 gpd/cfs)`,
+     S.chk&&`8. Qfull = 1.486/n A R^(2/3) S^(1/2) = ${f(r.Qf/GPD_CFS,4)} cfs = ${f(r.Qf,0)} gpd; Qhalf = Qfull/2 = ${f(r.Qh,0)} gpd`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Peaking factor against population',image:{url:c1,w:640,h:280},maxH:220},c2&&{h:'Flow breakdown',image:{url:c2,w:640,h:280},maxH:220}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.'}}
+});
+}
+</script>
+</body>
+</html>

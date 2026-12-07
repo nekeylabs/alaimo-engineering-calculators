@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hydrant Flow Test | Alaimo Engineering Calculators</title>
+<meta name="description" content="NFPA 291 hydrant flow test reduction: pitot discharge, available flow at 20 psi residual, water supply curve on N^1.85 scale and comparison with the required fire flow.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Water &amp; Wastewater</a><span class="sep">/</span><span>Hydrant flow test</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Water &amp; Wastewater</div>
+  <h1>Hydrant flow test</h1>
+  <p>Test flow from pitot readings and available flow at a target residual pressure by the NFPA 291 method, with the water supply curve and a comparison against the required fire flow.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="Q_R=Q_F\left(\frac{H_R}{H_F}\right)^{0.54}\qquad Q=29.83\,c\,d^2\sqrt p" data-inline></span><small>Q in gpm, H (pressure drop) and p in psi, d in inches</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Residual hydrant <span>Gauge readings before and during the flow</span></h2><div id="inRes"></div></div>
+  <div class="sec"><h2>Flowing outlets <span id="qfOut">Pitot readings, one row per outlet</span></h2>
+   <div class="scroll"><table class="rows" id="outTbl" aria-label="Flowing outlets"></table></div>
+   <div class="row" style="margin-top:8px"><button class="btn alt mini" id="outAdd" type="button">Add outlet</button></div>
+   <p class="note">d is the actual inside diameter of the outlet. Outlet coefficient c by outlet shape (NFPA 291): smooth and well rounded 0.90; square and sharp 0.80; square, projecting into the barrel 0.70. Use "custom" for diffusers or flow tubes with a known coefficient.</p></div>
+  <div class="sec"><h2>Rating and demand <span>Target residual and required fire flow</span></h2><div id="inReq"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="sch" viewBox="0 0 800 520" role="img" aria-label="Hydrant flow test schematic"></svg>
+   <div class="qbox"><div class="k" id="rk">Available flow at 20 psi</div><div class="q"><span id="rv">-</span><small id="ru">gpm</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>How the answer responds</h2>
+ <p>Water supply curve from the test and pitot discharge characteristics of the outlets.</p>
+ <div class="charts">
+  <div class="card"><h3>Water supply curve (N<sup>1.85</sup> scale)</h3><p class="sub">Residual pressure against flow with the flow axis spaced as Q<sup>1.85</sup>, so the supply curve plots as a straight line. Points: static, test, rated flow at the target residual and the required demand.</p><div class="cfig"><canvas id="cSup"></canvas></div></div>
+  <div class="card"><h3>Flow against pitot pressure</h3><p class="sub">Q = 29.83 c d&sup2;&radic;p for each flowing outlet and for standard 2.5 in and 4.5 in outlets (c = 0.90). Dots are the test readings.</p><div class="cfig"><canvas id="cPit"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Save tests to compare locations or dates. Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. H-114 / H-116, June test" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1 substitutes the current inputs. The logic section describes the procedure. Part 2 derives each equation and states the limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>How the calculator works</h3>
+ <div class="logic">
+  <div><b>1. Test flow</b>Each outlet's discharge is Q<sub>i</sub> = 29.83 c<sub>i</sub>d<sub>i</sub>&sup2;&radic;p<sub>i</sub> from its pitot reading. The test flow Q<sub>F</sub> is the sum over all flowing outlets.</div>
+  <div><b>2. Pressure drops</b>H<sub>F</sub> = static &minus; residual (observed drop at Q<sub>F</sub>); H<sub>R</sub> = static &minus; target residual (drop allowed at the rated flow). Both are measured at the residual hydrant.</div>
+  <div><b>3. Extrapolation</b>Q<sub>R</sub> = Q<sub>F</sub>(H<sub>R</sub>/H<sub>F</sub>)<sup>0.54</sup>, a closed-form result. The inverse, p(Q) = static &minus; H<sub>F</sub>(Q/Q<sub>F</sub>)<sup>1/0.54</sup>, gives the residual at the required flow. No iteration is needed.</div>
+  <div><b>4. Checks</b>Available flow against the required fire flow; residual at the required flow against the target; pressure drop of at least 10% of static (NFPA 291, 2022 ed.); extrapolation beyond twice the test flow flagged; NFPA 291 hydrant class from the rated flow at 20 psi.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Static pressure is constant during the test (no change in source levels, pump operation or other demands). (2) Friction loss between the source and the residual hydrant follows Hazen-Williams, h &prop; Q<sup>1.852</sup>. (3) The flow measured at the outlets is the only change in demand. (4) Free discharge from the outlets with the pitot blade in the centre of the stream, about half the outlet diameter from the face.</p>
+
+ <div class="thm"><b>1. Pitot discharge and the constant 29.83.</b> The pitot reads the stagnation (velocity) pressure p of the free jet, so V = &radic;(2gh) with h = 144p/&gamma;. With an effective area c&middot;&pi;d&sup2;/4 (c combines the contraction and velocity coefficients of the outlet):
+  <div class="eq" data-tex="Q=c\,\frac{\pi d^2}{4\times144}\sqrt{2g\frac{144\,p}{\gamma}}\ \ [\text{ft}^3/\text{s}],\qquad \sqrt{\frac{2(32.174)(144)}{62.4}}=12.186\ \tfrac{\text{ft/s}}{\sqrt{\text{psi}}}"></div>
+  <div class="eq" data-tex="Q=c\,d^2\sqrt p\times\frac{\pi}{576}\times12.186\times448.83=29.83\,c\,d^2\sqrt p\ \ \text{gpm}"></div>
+  Units: d in inches (d&sup2;/144 converts in&sup2; to ft&sup2;), p in psi, 448.83 gpm per cfs, &gamma; = 62.4 lb/ft&sup3;.</div>
+
+ <div class="thm"><b>2. Theorem: the pressure drop scales as Q<sup>1.85</sup>, so Q<sub>R</sub> = Q<sub>F</sub>(H<sub>R</sub>/H<sub>F</sub>)<sup>0.54</sup>.</b> Under assumption (1) the static pressure P<sub>s</sub> is the hydraulic grade at zero flow. Under assumption (2) every pipe between the source and the residual hydrant loses head as a<sub>j</sub>Q<sup>1.852</sup>; for a fixed flow split the drop at the gauge is the sum
+  <div class="eq" data-tex="P_s-P(Q)=\sum_j a_j Q^{1.852}=A\,Q^{1.852}=A\,Q^{1/0.54}"></div>
+  At the test point P<sub>s</sub> &minus; P<sub>res</sub> = H<sub>F</sub> = AQ<sub>F</sub><sup>1/0.54</sup>; at the rated point H<sub>R</sub> = AQ<sub>R</sub><sup>1/0.54</sup>. Dividing eliminates the unknown system constant A:
+  <div class="eq" data-tex="\frac{H_R}{H_F}=\left(\frac{Q_R}{Q_F}\right)^{1/0.54}\ \Longrightarrow\ Q_R=Q_F\left(\frac{H_R}{H_F}\right)^{0.54}\qquad\blacksquare"></div>
+  A corollary: plotted against x = Q<sup>1.85</sup>, P = P<sub>s</sub> &minus; A x is a straight line through the static and test points. That is why hydraulic graph paper (N<sup>1.85</sup>) is used, and why a single test defines the whole supply curve.</div>
+
+ <div class="thm"><b>3. Residual at the required flow.</b> Inverting the same relation for a required flow Q<sub>req</sub>:
+  <div class="eq" data-tex="P(Q_{req})=P_s-H_F\left(\frac{Q_{req}}{Q_F}\right)^{1/0.54}"></div>
+  The demand is satisfied when P(Q<sub>req</sub>) &ge; the target residual, which is equivalent to Q<sub>R</sub> &ge; Q<sub>req</sub> because P(Q) is strictly decreasing.</div>
+
+ <div class="thm"><b>4. Sensitivity to the measured drop.</b> Taking logarithms, &delta;Q<sub>R</sub>/Q<sub>R</sub> = &delta;Q<sub>F</sub>/Q<sub>F</sub> &minus; 0.54 &delta;H<sub>F</sub>/H<sub>F</sub>. A 1 psi gauge error on a 5 psi drop changes Q<sub>R</sub> by about 11%; on a 20 psi drop, about 3%. A larger drop gives a more reliable extrapolation.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>The test describes the system only under the conditions at the time of the test (tank levels, pumps running, valve positions, concurrent demand). Retest or model for other conditions, and consider seasonal and future demand.</li>
+  <li>Small pressure drops (below about 10% of static) make the extrapolation sensitive to gauge error.</li>
+  <li>Extrapolation far beyond the test flow assumes the same flow paths and no pump or PRV response; confirm large extrapolations with a calibrated hydraulic model.</li>
+  <li>Available flow at the residual hydrant is not the flow from a single hydrant; hydrant branch and outlet losses limit what one hydrant can deliver.</li>
+  <li>Elevation differences between the residual hydrant and the point of use are not included.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>NFPA 291 (2022 ed.). Recommended Practice for Water Flow Testing and Marking of Hydrants. National Fire Protection Association, Quincy, MA. The 2022 edition was superseded by the 2025 edition. Section 4.4.6 (2022) recommends a residual pressure drop of at least 10% of static. <a href="https://www.nfpa.org/">nfpa.org</a></li>
+  <li>AWWA (2008). Manual M31, Distribution System Requirements for Fire Protection, 4th ed. American Water Works Association, Denver.</li>
+  <li>AWWA. Manual M17, Fire Hydrants: Installation, Field Testing, and Maintenance. American Water Works Association, Denver.</li>
+  <li>Insurance Services Office. Fire Suppression Rating Schedule (needed fire flow at 20 psi residual).</li>
+  <li>Williams, G. S. and Hazen, A. (1905). Hydraulic Tables. John Wiley &amp; Sons, New York (origin of the 0.54 exponent).</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,sig,svg,pal,esc}=AK;
+const KP=29.83,EX=0.54,N=1/0.54,AX=1.85;
+const COEF=[[0.90,'Smooth, well rounded (0.90)'],[0.80,'Square, sharp (0.80)'],[0.70,'Square, projecting into barrel (0.70)'],[0,'Custom c']];
+/* NFPA 291 class by rated flow at 20 psi; cap colours */
+const CLS=[[1500,'AA','light blue','#7fb7e6'],[1000,'A','green','#3c9a52'],[500,'B','orange','#e08a2c'],[0,'C','red','#c2372b']];
+
+/* ---------- pure calculation ---------- */
+function cOf(o){return o.c===3?o.cc:COEF[o.c]?COEF[o.c][0]:NaN}
+function calc(S){const r={};
+ r.outs=(S.outs||[]).map(o=>{const c=cOf(o),q=o.d>0&&o.p>=0&&c>0?KP*c*o.d*o.d*Math.sqrt(o.p):NaN;return{d:o.d,p:o.p,c,q}});
+ r.QF=r.outs.reduce((s,o)=>s+(Number.isFinite(o.q)?o.q:0),0);
+ r.HF=S.st-S.rs;r.HR=S.st-S.pt;r.dropPct=S.st>0?r.HF/S.st*100:NaN;
+ r.valid=r.QF>0&&r.HF>0&&S.st>0;
+ r.QR=r.valid&&r.HR>0?r.QF*Math.pow(r.HR/r.HF,EX):(r.valid?0:NaN);
+ r.ratio=r.QR/r.QF;
+ r.Q0=r.valid?r.QF*Math.pow(S.st/r.HF,EX):NaN; // flow at zero residual
+ r.pReq=r.valid&&S.req>0?S.st-r.HF*Math.pow(S.req/r.QF,N):NaN;
+ r.press=Q=>S.st-r.HF*Math.pow(Math.max(0,Q)/r.QF,N);
+ // rating at 20 psi for the NFPA class (independent of the target residual)
+ r.Q20=r.valid&&S.st>20?r.QF*Math.pow((S.st-20)/r.HF,EX):0;r.cls=CLS.find(c=>r.Q20>=c[0]);
+ r.meets=r.valid&&r.QR>=S.req;
+ return r}
+
+/* ---------- figure ---------- */
+function hydrant(s,P,x,gy,label,col){// barrel from ground gy up
+ svg('rect',{x:x-16,y:gy-96,width:32,height:96,rx:5,fill:'#e2b93b',stroke:P.ink,'stroke-width':1.2},s);
+ svg('path',{d:`M${x-20},${gy-96} Q${x},${gy-128} ${x+20},${gy-96} Z`,fill:col,stroke:P.ink,'stroke-width':1.2},s);
+ svg('rect',{x:x-4,y:gy-134,width:8,height:10,fill:col,stroke:P.ink},s);
+ svg('rect',{x:x-24,y:gy-6,width:48,height:8,fill:P.dark?'#5a6474':'#8d8a80'},s);
+ if(label)svg('text',{x:x-12,y:gy+24,'text-anchor':'end','font-size':12,fill:P.mute,text:label},s)}
+function draw(S,r){const P=pal(),s=$('#sch');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const defs=svg('defs',{},s),m=svg('marker',{id:'ah',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:P.ink},m);
+ const gy=380,my=450,water='#3f7cac',cap=r.cls?r.cls[3]:P.mute;
+ // ground and main
+ svg('rect',{x:0,y:gy,width:800,height:140,fill:P.dark?'#1a2a40':'#e4ddcf'},s);svg('line',{x1:0,y1:gy,x2:800,y2:gy,stroke:P.dark?'#6b5d43':'#9b8459','stroke-width':2},s);
+ svg('line',{x1:20,y1:my,x2:780,y2:my,stroke:P.dark?'#9aa7b8':'#4a5566','stroke-width':16,'stroke-linecap':'round'},s);svg('line',{x1:20,y1:my,x2:780,y2:my,stroke:water,'stroke-width':8},s);
+ svg('line',{x1:40,y1:my+30,x2:150,y2:my+30,stroke:P.ink,'stroke-width':1.5,'marker-end':'url(#ah)'},s);svg('text',{x:40,y:my+50,'font-size':12,fill:P.mute,text:'from source'},s);
+ svg('text',{x:400,y:my+50,'text-anchor':'middle','font-size':13,fill:P.ink,'font-weight':600,text:'Water main'},s);
+ // residual hydrant
+ const rx=250;svg('line',{x1:rx,y1:gy,x2:rx,y2:my,stroke:P.dark?'#9aa7b8':'#4a5566','stroke-width':8},s);hydrant(s,P,rx,gy,'Residual hydrant',cap);
+ // gauge
+ svg('line',{x1:rx+16,y1:gy-70,x2:rx+44,y2:gy-70,stroke:P.ink,'stroke-width':3},s);svg('circle',{cx:rx+58,cy:gy-70,r:16,fill:P.card,stroke:P.ink,'stroke-width':2},s);
+ const ang=-Math.PI*0.75+Math.PI*1.5*Math.min(1,Math.max(0,S.rs/Math.max(1,S.st*1.25)));svg('line',{x1:rx+58,y1:gy-70,x2:rx+58+12*Math.cos(ang-Math.PI/2),y2:gy-70+12*Math.sin(ang-Math.PI/2),stroke:P.bad,'stroke-width':2},s);
+ svg('text',{x:rx+82,y:gy-84,'font-size':14,fill:P.ink,'font-weight':600,text:`Static ${f(S.st,1)} psi`},s);
+ svg('text',{x:rx+82,y:gy-64,'font-size':14,fill:P.ink,'font-weight':600,text:`Residual ${f(S.rs,1)} psi`},s);
+ svg('text',{x:rx+82,y:gy-44,'font-size':12,fill:P.mute,text:`drop H_F = ${f(r.HF,1)} psi (${f(r.dropPct,0)}%)`},s);
+ // flow hydrants (one per outlet, up to 3 drawn)
+ const n=Math.min(3,r.outs.length),xs=[[600],[500,660],[450,580,710]][Math.max(0,n-1)]||[];
+ xs.forEach((x,i)=>{const o=r.outs[i];svg('line',{x1:x,y1:gy,x2:x,y2:my,stroke:P.dark?'#9aa7b8':'#4a5566','stroke-width':8},s);hydrant(s,P,x,gy,`Flow hydrant ${i+1}`,cap);
+  // outlet nozzle + jet
+  const ny=gy-60,nx=x+16;svg('rect',{x:nx,y:ny-8,width:14,height:16,fill:'#e2b93b',stroke:P.ink},s);
+  const L=Math.min(56+(o.p||0)*1.4,n>2?100:130);
+  svg('path',{d:`M${nx+14},${ny-7} Q${nx+14+L*0.6},${ny-12} ${nx+14+L},${gy-4} L${nx+14+L-14},${gy-4} Q${nx+14+L*0.5},${ny+4} ${nx+14},${ny+7} Z`,fill:water,'fill-opacity':.45},s);
+  // pitot blade
+  svg('line',{x1:nx+14+o.d*4+6,y1:ny-26,x2:nx+14+o.d*4+6,y2:ny,stroke:P.ink,'stroke-width':2.5},s);svg('circle',{cx:nx+14+o.d*4+6,cy:ny-34,r:9,fill:P.card,stroke:P.ink,'stroke-width':1.5},s);
+  svg('text',{x,y:gy-150-(i%2)*0,'text-anchor':'middle','font-size':12,fill:P.ink,'font-weight':600,text:`${f(o.d,2)} in, c ${f(o.c,2)}`},s);
+  svg('text',{x,y:gy-170,'text-anchor':'middle','font-size':12,fill:P.ink,text:`pitot ${f(o.p,1)} psi`},s);
+  svg('text',{x,y:gy-190,'text-anchor':'middle','font-size':13,fill:P.navyT,'font-weight':700,text:`${f(o.q,0)} gpm`},s)});
+ if(r.outs.length>3)svg('text',{x:600,y:gy-215,'text-anchor':'middle','font-size':12,fill:P.mute,text:`+${r.outs.length-3} more outlet(s), not drawn`},s);
+ // summary top right
+ const L=[[`Test flow Q_F = ${f(r.QF,0)} gpm`,P.ink,15,600],[`Rated at ${f(S.pt,0)} psi: ${f(r.QR,0)} gpm`,P.ink,15,600],[`Required ${f(S.req,0)} gpm: residual ${f(r.pReq,1)} psi`,r.meets?P.ok:P.bad,13,500],
+  [r.cls?`NFPA 291 class ${r.cls[1]} (${r.cls[2]} cap/bonnet)`:'',P.mute,13,400]];
+ L.forEach(([t,c,fs,fw],i)=>svg('text',{x:780,y:36+i*22,'text-anchor':'end','font-size':fs,'font-weight':fw,fill:c,text:t},s));
+ AK.legend($('#legend'),[[water,'Water main and discharge'],[cap,`Cap colour for class ${r.cls?r.cls[1]:'-'} (rated at 20 psi)`],[P.bad,'Gauge needle']]);
+}
+
+/* ---------- live proof ---------- */
+function live(S,r){const st=[];
+ r.outs.forEach((o,i)=>st.push({t:`Outlet ${i+1} discharge`,tex:`Q_{${i+1}}=29.83\\,c\\,d^2\\sqrt p=29.83(${tf(o.c,2)})(${tf(o.d,3)})^2\\sqrt{${tf(o.p,1)}}=${tf(o.q,1)}\\ \\text{gpm}`}));
+ st.push({t:'Total test flow',tex:`Q_F=\\sum Q_i=${r.outs.map(o=>tf(o.q,1)).join('+')}=${tf(r.QF,1)}\\ \\text{gpm}`});
+ st.push({t:'Observed pressure drop',tex:`H_F=P_s-P_r=${tf(S.st,1)}-${tf(S.rs,1)}=${tf(r.HF,1)}\\ \\text{psi}\\ (${tf(r.dropPct,1)}\\%\\ \\text{of static})`,x:r.dropPct>=10?'At least 10% of static.':'Less than 10% of static.'});
+ st.push({t:'Allowed pressure drop at the target residual',tex:`H_R=P_s-P_{target}=${tf(S.st,1)}-${tf(S.pt,1)}=${tf(r.HR,1)}\\ \\text{psi}`});
+ st.push({t:'Available flow at the target residual',tex:`Q_R=Q_F\\left(\\frac{H_R}{H_F}\\right)^{0.54}=${tf(r.QF,1)}\\left(\\frac{${tf(r.HR,1)}}{${tf(r.HF,1)}}\\right)^{0.54}=${tf(r.QF,1)}\\times${tf(Math.pow(r.HR/r.HF,EX),4)}=${tf(r.QR,0)}\\ \\text{gpm}`,x:`Extrapolation ratio Q<sub>R</sub>/Q<sub>F</sub> = ${f(r.ratio,2)}.`});
+ if(S.req>0)st.push({t:'Residual pressure at the required fire flow',tex:`P(Q_{req})=P_s-H_F\\left(\\frac{Q_{req}}{Q_F}\\right)^{1/0.54}=${tf(S.st,1)}-${tf(r.HF,1)}\\left(\\frac{${tf(S.req,0)}}{${tf(r.QF,1)}}\\right)^{1.852}=${tf(r.pReq,1)}\\ \\text{psi}`,x:`${r.meets?'≥':'<'} target ${f(S.pt,0)} psi; Q<sub>R</sub> ${r.meets?'≥':'<'} Q<sub>req</sub> = ${f(S.req,0)} gpm.`});
+ st.push({t:'Rated flow at 20 psi and NFPA 291 class',tex:`Q_{20}=Q_F\\left(\\frac{P_s-20}{H_F}\\right)^{0.54}=${tf(r.Q20,0)}\\ \\text{gpm}\\ \\Rightarrow\\ \\text{Class }${r.cls?r.cls[1]:'-'}`,x:'Class AA ≥ 1,500 gpm (light blue); A 1,000 to 1,499 (green); B 500 to 999 (orange); C < 500 (red).'});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function niceStep(x){const p=Math.pow(10,Math.floor(Math.log10(x||1))),m=x/p;return(m<1.5?1:m<3?2:m<7?5:10)*p}
+function cfgSup(P){const S=APP.S,r=APP.R,qT=1.2*Math.max(r.QR||0,S.req||0,r.QF||0,100),xt=q=>Math.pow(Math.max(0,q),AX),ds=[];
+ if(r.valid){const ln=[];for(let i=0;i<=60;i++){const q=Math.min(r.Q0,qT)*i/60;ln.push({x:xt(q),y:r.press(q)})}
+  ds.push({label:'Water supply curve',data:ln,borderColor:P.series[0],borderWidth:3,pointRadius:0});
+  ds.push({label:'Static and test readings',type:'scatter',data:[{x:0,y:S.st},{x:xt(r.QF),y:S.rs}],backgroundColor:P.series[0],pointRadius:6,pointStyle:'rect'});
+  ds.push({label:`Available at ${f(S.pt,0)} psi`,type:'scatter',data:[{x:xt(r.QR),y:S.pt}],backgroundColor:P.gold,pointRadius:7});}
+ ds.push({label:`Target residual ${f(S.pt,0)} psi`,data:[{x:0,y:S.pt},{x:xt(qT),y:S.pt}],borderColor:P.mute,borderDash:[6,5],borderWidth:1.5,pointRadius:0});
+ if(S.req>0)ds.push({label:'Required fire flow',type:'scatter',data:[{x:xt(S.req),y:S.pt}],backgroundColor:r.meets?P.ok:P.bad,pointStyle:'triangle',pointRadius:9});
+ const o=AK.chartBase(P,'Flow Q (gpm), axis spaced as Q^1.85','Residual pressure (psi)');o.scales.x.min=0;o.scales.x.max=xt(qT);o.scales.y.min=0;o.scales.y.max=Math.ceil((S.st*1.1)/10)*10;
+ const step=niceStep(qT/6);o.scales.x.afterBuildTicks=ax=>{const t=[];for(let q=0;q<=qT+1e-9;q+=step)t.push({value:xt(q)});ax.ticks=t};
+ o.scales.x.ticks.callback=v=>f(Math.round(Math.pow(v,1/AX)/10)*10,0);o.scales.x.ticks.maxRotation=0;
+ o.plugins.tooltip.callbacks={label:c=>`${c.dataset.label}: Q ${f(Math.pow(c.parsed.x,1/AX),0)} gpm, P ${f(c.parsed.y,1)} psi`};
+ return{type:'line',data:{datasets:ds},options:o}}
+function cfgPit(P){const r=APP.R,pm=Math.max(40,...r.outs.map(o=>(o.p||0)*1.3)),ds=[],cols=[P.series[0],P.series[2],P.series[4],P.series[5]];
+ const line=(c,d)=>{const a=[];for(let i=0;i<=50;i++){const p=pm*i/50;a.push({x:p,y:KP*c*d*d*Math.sqrt(p)})}return a};
+ const seen=new Set();r.outs.forEach((o,i)=>{const k=o.d+'_'+o.c;if(seen.has(k)||!(o.c>0&&o.d>0))return;seen.add(k);ds.push({label:`${f(o.d,2)} in, c ${f(o.c,2)}`,data:line(o.c,o.d),borderColor:cols[ds.length%4],borderWidth:2.5,pointRadius:0})});
+ [[2.5,'2.5 in hose outlet, c 0.90'],[4.5,'4.5 in pumper outlet, c 0.90']].forEach(([d,l])=>{if(!seen.has(d+'_0.9'))ds.push({label:l,data:line(0.9,d),borderColor:P.mute,borderWidth:1.5,borderDash:[6,4],pointRadius:0})});
+ ds.push({label:'Test readings',type:'scatter',data:r.outs.map(o=>({x:o.p,y:o.q})),backgroundColor:P.bad,pointRadius:7});
+ const o=AK.chartBase(P,'Pitot pressure p (psi)','Outlet flow Q (gpm)');o.scales.x.min=0;o.scales.y.min=0;return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- outlet rows ---------- */
+let UPD=null;
+function buildRows(S){const t=$('#outTbl');
+ t.innerHTML=`<thead><tr><th style="width:4.6em">d (in)</th><th>Outlet coefficient c</th><th style="width:4.6em">Pitot (psi)</th><th style="width:40px"></th></tr></thead><tbody>${S.outs.map((o,i)=>`<tr>
+  <td><input type="number" inputmode="decimal" min="0.5" max="12" step="0.01" data-i="${i}" data-k="d" value="${o.d}" aria-label="Outlet ${i+1} diameter"></td>
+  <td><select data-i="${i}" aria-label="Outlet ${i+1} coefficient">${COEF.map((c,j)=>`<option value="${j}"${j===o.c?' selected':''}>${c[1]}</option>`).join('')}</select>${o.c===3?`<input type="number" inputmode="decimal" min="0.3" max="1.1" step="0.01" data-i="${i}" data-k="cc" value="${o.cc}" aria-label="Outlet ${i+1} custom coefficient" style="margin-top:4px">`:''}</td>
+  <td><input type="number" inputmode="decimal" min="0" max="200" step="0.5" data-i="${i}" data-k="p" value="${o.p}" aria-label="Outlet ${i+1} pitot pressure"></td>
+  <td><button class="x" type="button" data-del="${i}" aria-label="Remove outlet ${i+1}">&times;</button></td></tr>`).join('')}</tbody>`;
+ t.querySelectorAll('select').forEach(el=>el.addEventListener('change',()=>{S.outs[+el.dataset.i].c=+el.value;buildRows(S);UPD()}));
+ t.querySelectorAll('input').forEach(el=>el.addEventListener('input',()=>{const v=parseFloat(el.value);const k=el.dataset.k;if(Number.isFinite(v)&&v>=0&&(k!=='d'||v>0)){S.outs[+el.dataset.i][k]=v;el.setAttribute('aria-invalid',false);UPD()}else el.setAttribute('aria-invalid',true)}));
+ t.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{if(S.outs.length<=1){AK.toast('At least one flowing outlet is required');return}S.outs.splice(+b.dataset.del,1);buildRows(S);UPD()}))}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'water.hydrant-flow-test',
+ defaults:{proj:'Sample test, hydrants H-114 (residual) and H-116 (flow)',by:'',st:72,rs:52,outs:[{d:2.5,c:0,cc:0.9,p:42}],pt:20,req:1500},
+ forms:{
+  '#inRes':[{grid:2,fields:[{k:'st',label:'Static pressure',unit:'psi',type:'number',min:1,max:300,step:0.5},{k:'rs',label:'Residual pressure',unit:'psi',type:'number',min:0,max:300,step:0.5}]},
+   {html:'<p class="note">Read on the same gauge at the residual hydrant, before and during the flow.</p>'}],
+  '#inReq':[{k:'pt',label:'Target residual pressure',unit:'psi',type:'range',min:0,max:150,smin:0,smax:60,step:1,hint:'20 psi is the NFPA 291 rating pressure and the usual fire flow residual. Editable.'},
+   {k:'req',label:'Required fire flow',unit:'gpm',type:'range',min:0,max:12000,smin:0,smax:5000,step:50},
+   {html:'<p class="note">Required fire flow and duration from the ISO Fire Suppression Rating Schedule, AWWA M31 or the authority having jurisdiction. Sample value.</p>'}]},
+ calc,
+ setup(S,update){UPD=update;buildRows(S);$('#outAdd').addEventListener('click',()=>{const l=S.outs[S.outs.length-1]||{d:2.5,c:0,cc:0.9,p:30};S.outs.push({d:l.d,c:l.c,cc:l.cc,p:l.p});buildRows(S);update()})},
+ onSync(S){buildRows(S)},
+ render(S,r){
+  $('#rk').textContent=`Available flow at ${f(S.pt,0)} psi residual`;$('#rv').textContent=f(r.QR,0);$('#ru').textContent='gpm';
+  $('#rs').textContent=r.valid?`Test ${f(r.QF,0)} gpm at ${f(S.rs,1)} psi; required ${f(S.req,0)} gpm`:'Check static, residual and pitot inputs';
+  $('#qfOut').textContent=r.QF>0?`Total test flow Q_F = ${f(r.QF,0)} gpm`:'Pitot readings, one row per outlet';
+  const W=[];let bad=false;
+  if(!(r.HF>0)){W.push({t:'Residual pressure must be below static pressure.',cls:'bad'});bad=true}
+  if(!(r.QF>0)){W.push({t:'No test flow: enter pitot pressure and outlet diameter.',cls:'bad'});bad=true}
+  if(r.valid){
+   if(!(r.HR>0)){W.push({t:`Target residual ${f(S.pt,0)} psi is not below static ${f(S.st,0)} psi; no flow available at that residual.`,cls:'bad'});bad=true}
+   if(r.dropPct<10)W.push(`Pressure drop ${f(r.HF,1)} psi is ${f(r.dropPct,1)}% of static, below the 10% recommended by NFPA 291 (2022, 4.4.6). Extrapolation is sensitive to gauge error; flow additional outlets.`);
+   if(r.ratio>2)W.push(`Rated flow is ${f(r.ratio,1)} times the test flow; extrapolation beyond the tested range.`);
+   if(S.req>0&&!r.meets){W.push({t:`Available ${f(r.QR,0)} gpm at ${f(S.pt,0)} psi is less than the required ${f(S.req,0)} gpm (residual at required flow ${f(r.pReq,1)} psi).`,cls:'bad'});bad=true}
+   if(S.rs<20)W.push(`Residual pressure during the test ${f(S.rs,1)} psi is below 20 psi.`);
+   r.outs.forEach((o,i)=>{if(o.c>1||o.c<0.5)W.push(`Outlet ${i+1} coefficient ${f(o.c,2)} is outside the 0.70 to 0.95 range of typical outlets and flow tubes.`)})}
+  if(!bad&&S.req>0)W.push({t:`Available ${f(r.QR,0)} gpm ≥ required ${f(S.req,0)} gpm at ${f(S.pt,0)} psi; residual at required flow ${f(r.pReq,1)} psi.`,cls:'ok'});
+  AK.warns($('#warns'),W);const st=$('#rst');st.hidden=false;st.className='status '+(bad?'bad':'ok');st.textContent=bad?'Does not meet required fire flow':'Meets required fire flow';
+  AK.kpis($('#kpis'),[{l:'Test flow Q_F',v:f(r.QF,0),u:'gpm'},{l:'Pressure drop H_F',v:f(r.HF,1),u:'psi'},{l:'Drop / static',v:f(r.dropPct,1),u:'%',cls:r.dropPct<10?'bad':''},
+   {l:`Available at ${f(S.pt,0)} psi`,v:f(r.QR,0),u:'gpm',cls:r.meets?'ok':'bad'},{l:'Residual at required',v:f(r.pReq,1),u:'psi',cls:r.pReq>=S.pt?'ok':'bad'},{l:'Rated at 20 psi',v:f(r.Q20,0),u:'gpm'},
+   {l:'NFPA 291 class',v:r.cls?r.cls[1]:'-'},{l:'Flow at 0 psi',v:f(r.Q0,0),u:'gpm'}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cSup',cfgSup);AK.chart('cPit',cfgPit)},
+ scenarios:{cols:[['Static (psi)',S=>f(S.st,1)],['Residual (psi)',S=>f(S.rs,1)],['Q_F (gpm)',(S,r)=>f(r.QF,0)],['Target (psi)',S=>f(S.pt,0)],['Q_R (gpm)',(S,r)=>f(r.QR,0)],['Required (gpm)',S=>f(S.req,0)],['P at req. (psi)',(S,r)=>f(r.pReq,1)],['Class',(S,r)=>r.cls?r.cls[1]:'-']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#sch'),1200),c1=await AK.chartPNG(cfgSup,640,290),c2=await AK.chartPNG(cfgPit,640,280);
+  return{title:'Hydrant Flow Test (NFPA 291)',short:'Hydrant flow test | NFPA 291',filename:`Hydrant flow test ${S.proj||''}`,
+   headline:{label:`Available flow at ${f(S.pt,0)} psi residual`,value:`QR = ${f(r.QR,0)} gpm`,side:[`Test flow QF = ${f(r.QF,0)} gpm`,`Static ${f(S.st,1)} / residual ${f(S.rs,1)} psi`,`Required ${f(S.req,0)} gpm: ${r.meets?'meets':'does not meet'}`]},
+   sections:[{h:'Test data',kv:[['Static pressure',`${f(S.st,1)} psi`],['Residual pressure',`${f(S.rs,1)} psi`],['Target residual',`${f(S.pt,1)} psi`],['Required fire flow',`${f(S.req,0)} gpm`]]},
+    {h:'Flowing outlets',table:{head:[['Outlet','d (in)','c','Pitot (psi)','Q (gpm)']],body:r.outs.map((o,i)=>[String(i+1),f(o.d,3),f(o.c,2),f(o.p,1),f(o.q,1)]),foot:[['Total','','','',f(r.QF,1)]]},right:[1,2,3,4]},
+    {h:'Results',kv:[['Pressure drop HF',`${f(r.HF,2)} psi (${f(r.dropPct,1)} % of static)`],['Allowed drop HR',`${f(r.HR,2)} psi`],[`Available flow at ${f(S.pt,0)} psi`,`${f(r.QR,1)} gpm`],['Residual at required fire flow',`${f(r.pReq,2)} psi`],['Rated flow at 20 psi / NFPA 291 class',`${f(r.Q20,0)} gpm / ${r.cls?r.cls[1]+' ('+r.cls[2]+')':'-'}`]]},
+    fig&&{h:'Test arrangement',image:fig,caption:'Schematic, not to scale. Residual hydrant gauge reads static and residual pressure; pitot readings taken at each flowing outlet.',maxH:240},
+    {h:'Computation',lines:[...r.outs.map((o,i)=>`${i+1}. Q${i+1} = 29.83 c d^2 sqrt(p) = 29.83 x ${f(o.c,2)} x ${f(o.d,3)}^2 x sqrt(${f(o.p,1)}) = ${f(o.q,2)} gpm`),
+     `QF = ${f(r.QF,2)} gpm; HF = ${f(S.st,1)} - ${f(S.rs,1)} = ${f(r.HF,2)} psi; HR = ${f(S.st,1)} - ${f(S.pt,1)} = ${f(r.HR,2)} psi`,
+     `QR = QF (HR/HF)^0.54 = ${f(r.QF,2)} x (${f(r.HR,2)}/${f(r.HF,2)})^0.54 = ${f(r.QR,1)} gpm`,
+     `P(Qreq) = Ps - HF (Qreq/QF)^(1/0.54) = ${f(S.st,1)} - ${f(r.HF,2)} x (${f(S.req,0)}/${f(r.QF,1)})^1.852 = ${f(r.pReq,2)} psi`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Water supply curve (N^1.85 scale)',image:{url:c1,w:640,h:290},maxH:225},c2&&{h:'Flow against pitot pressure',image:{url:c2,w:640,h:280},maxH:215}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.'}}
+});
+}
+</script>
+</body>
+</html>

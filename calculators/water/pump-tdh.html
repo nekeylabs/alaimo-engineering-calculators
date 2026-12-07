@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pump TDH and System Curve | Alaimo Engineering Calculators</title>
+<meta name="description" content="Total dynamic head, system curve, pump curve fit, operating point, efficiency, brake horsepower, motor power and NPSH available for a water pump station, with the full derivation.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Water &amp; Wastewater</a><span class="sep">/</span><span>Pump TDH &amp; system curve</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Water &amp; Wastewater</div>
+  <h1>Pump TDH &amp; system curve</h1>
+  <p>Total dynamic head, system curve and operating point for a single fixed-speed pump, with least-squares pump and efficiency curves, brake horsepower, motor power and NPSH available.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="H_{sys}=H_s+kQ^{1.852}\qquad \text{BHP}=\frac{QH\,SG}{3960\,\eta}" data-inline></span><small>US customary: H in ft, Q in gpm, power in hp</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Elevations <span>Water levels and pump centreline</span></h2><div id="inElev"></div></div>
+  <div class="sec"><h2>Suction piping <span>Wet well to pump inlet</span></h2><div id="inSuc"></div></div>
+  <div class="sec"><h2>Discharge piping <span>Pump outlet to the receiving tank</span></h2><div id="inDis"></div></div>
+  <div class="sec"><h2>Pump curve <span id="fitOut">Manufacturer's points (3 or more)</span></h2>
+   <div class="scroll"><table class="rows" id="ptTbl" aria-label="Pump curve points"></table></div>
+   <div class="row" style="margin-top:8px"><button class="btn alt mini" id="ptAdd" type="button">Add point</button></div>
+   <p class="note">Points from the manufacturer's curve for the selected impeller. Efficiency may be left blank (e.g. at shutoff). Head and efficiency are each fitted by least-squares quadratic.</p>
+   <div id="inPump"></div></div>
+  <div class="sec"><h2>Water and NPSH <span>Temperature, site elevation, NPSH required</span></h2><div id="inNpsh"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="sch" viewBox="0 0 800 520" role="img" aria-label="Pump station schematic with elevations"></svg>
+   <div class="qbox"><div class="k" id="rk">Operating point</div><div class="q"><span id="rv">-</span><small id="ru">gpm</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>How the answer responds</h2>
+ <p>Where the pump curve meets the system curve, and how efficiency and power change along the curve.</p>
+ <div class="charts">
+  <div class="card"><h3>Pump and system curves</h3><p class="sub">Fitted pump curve with the manufacturer's points, the system curve, the design duty and the operating point. The dotted curve is NPSH available.</p><div class="cfig"><canvas id="cHQ"></canvas></div></div>
+  <div class="card"><h3>Efficiency and brake horsepower</h3><p class="sub">Fitted efficiency (left axis) and BHP = QH&middot;SG/(3960&eta;) along the pump curve (right axis). Dashed lines bound your preferred operating range around the best efficiency point.</p><div class="cfig"><canvas id="cEff"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Save the current inputs to compare alternatives (pipe sizes, impellers, water levels). Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. LWL, 10 in force main" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1 substitutes your current inputs into every equation. The logic section explains how the calculator gets from inputs to answer. Part 2 derives each equation and states where it stops being valid.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>How the calculator works</h3>
+ <div class="logic">
+  <div><b>1. Static head</b>H<sub>s</sub> = discharge water level &minus; suction water level. Static suction head is the suction water level minus the pump centreline (positive = flooded suction, negative = suction lift).</div>
+  <div><b>2. Losses and TDH</b>Each pipe uses Hazen-Williams for friction (&prop; Q<sup>1.852</sup>) and &Sigma;K&middot;V&sup2;/2g for fittings (&prop; Q&sup2;). TDH at the design flow is H<sub>s</sub> plus all four terms.</div>
+  <div><b>3. System curve</b>Exact form: H = H<sub>s</sub> + a Q<sup>1.852</sup> + b Q&sup2;. Single-term form: H = H<sub>s</sub> + kQ<sup>1.852</sup> with k fitted so the curve passes through the design TDH. You choose which one sets the operating point.</div>
+  <div><b>4. Pump curve fit</b>Least squares on H = c<sub>0</sub> + c<sub>1</sub>Q + c<sub>2</sub>Q&sup2; (normal equations, Q scaled by 1000 for conditioning). Efficiency is fitted the same way from the points that have it; BEP is the vertex &minus;e<sub>1</sub>/2e<sub>2</sub>.</div>
+  <div><b>5. Operating point solver</b>F(Q) = H<sub>pump</sub> &minus; H<sub>sys</sub>. A 400-step scan from 0 to twice the largest curve flow finds the first sign change; bisection then halves the bracket until it is narrower than 10<sup>&minus;6</sup> gpm. No crossing means the pump cannot lift against the static head.</div>
+  <div><b>6. Power and NPSH checks</b>WHP = QH&middot;SG/3960, BHP = WHP/&eta;, motor input = 0.7457&middot;BHP/&eta;<sub>m</sub>. NPSH<sub>a</sub> uses atmospheric pressure at the site elevation and the vapour pressure at the water temperature, at the operating flow. Checks: operating flow &ge; design, within the fitted data, inside your BEP window, and NPSH<sub>a</sub> &ge; margin &times; NPSH<sub>r</sub>.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Steady flow of clean water, incompressible, at one temperature. (2) Both water surfaces are open to the atmosphere and large, so their velocities are negligible. (3) Hazen-Williams friction (ordinary water temperatures, turbulent flow) and constant minor-loss coefficients. (4) A single pump at a fixed speed whose curve is represented by a quadratic over the range of the points supplied.</p>
+
+ <div class="thm"><b>1. Total dynamic head from the energy equation.</b> Between the suction water surface s and the discharge water surface d, with the pump adding head h<sub>p</sub>:
+  <div class="eq" data-tex="\frac{p_s}{\gamma}+z_s+\frac{V_s^2}{2g}+h_p=\frac{p_d}{\gamma}+z_d+\frac{V_d^2}{2g}+\sum h_f+\sum h_m"></div>
+  With p<sub>s</sub> = p<sub>d</sub> = atmospheric and V<sub>s</sub> = V<sub>d</sub> &asymp; 0, the head the pump must add is
+  <div class="eq" data-tex="\text{TDH}=h_p=(z_d-z_s)+\sum h_f+\sum h_m=H_s+h_{f,s}+h_{m,s}+h_{f,d}+h_{m,d}"></div>
+  The exit loss (K = 1) carries the velocity head into the tank, so the discharge velocity head is counted once, in &Sigma;K.</div>
+
+ <div class="thm"><b>2. The system curve.</b> Hazen-Williams friction is h<sub>f</sub> = L(V/(1.318 C R<sup>0.63</sup>))<sup>1.852</sup> with V = Q/A, so h<sub>f</sub> = a<sub>i</sub>Q<sup>1.852</sup>; minor losses are K(Q/A)&sup2;/2g = b<sub>i</sub>Q&sup2;. Summing both pipes:
+  <div class="eq" data-tex="H_{sys}(Q)=H_s+aQ^{1.852}+bQ^2,\qquad k=\frac{\text{TDH}_{design}-H_s}{Q_{design}^{1.852}}"></div>
+  The single-term form treats minor losses as if they scaled with Q<sup>1.852</sup>. It matches the exact form at the design flow and differs slightly elsewhere; minor losses are usually a small share of the total in long force mains.</div>
+
+ <div class="thm"><b>3. Least-squares quadratic.</b> Minimising &Sigma;(H<sub>i</sub> &minus; c<sub>0</sub> &minus; c<sub>1</sub>Q<sub>i</sub> &minus; c<sub>2</sub>Q<sub>i</sub>&sup2;)&sup2; and setting each partial derivative to zero gives the normal equations
+  <div class="eq" data-tex="\begin{bmatrix}n&\Sigma Q&\Sigma Q^2\\ \Sigma Q&\Sigma Q^2&\Sigma Q^3\\ \Sigma Q^2&\Sigma Q^3&\Sigma Q^4\end{bmatrix}\begin{bmatrix}c_0\\c_1\\c_2\end{bmatrix}=\begin{bmatrix}\Sigma H\\ \Sigma QH\\ \Sigma Q^2H\end{bmatrix}"></div>
+  With three points the fit is exact; with more it averages the reading error. The matrix is non-singular whenever at least three flows are distinct.</div>
+
+ <div class="thm"><b>4. Theorem: a falling pump curve meets the system curve exactly once.</b> Suppose the fitted pump curve is non-increasing for Q &ge; 0 (true of any radial-flow curve without a dip, i.e. c<sub>1</sub> &le; 0 or a vertex below the operating range) and H<sub>pump</sub>(0) &gt; H<sub>s</sub>. The system curve has derivative
+  <div class="eq" data-tex="\frac{dH_{sys}}{dQ}=1.852\,aQ^{0.852}+2bQ>0\quad (Q>0,\ a>0)"></div>
+  so F(Q) = H<sub>pump</sub> &minus; H<sub>sys</sub> is strictly decreasing. F(0) = H<sub>pump</sub>(0) &minus; H<sub>s</sub> &gt; 0, and F &rarr; &minus;&infin; because H<sub>sys</sub> grows without bound while H<sub>pump</sub> does not. By the intermediate value theorem F has a root, and strict monotonicity makes it unique; bisection on any bracket with a sign change therefore converges to it, halving the error each step. &#8718; If the fitted curve has a hump (c<sub>1</sub> &gt; 0), two crossings are possible near shutoff; the calculator takes the first crossing from zero flow and warns.</div>
+
+ <div class="thm"><b>5. Units of 3960.</b> Water horsepower is the rate of lifting weight through head H. One US gallon is 231 in&sup3; = 0.133681 ft&sup3;, so at &gamma; = 62.4 lb/ft&sup3; a gallon weighs 8.34 lb; one horsepower is 550 ft&middot;lb/s = 33,000 ft&middot;lb/min:
+  <div class="eq" data-tex="\text{WHP}=\frac{Q\,[\tfrac{\text{gal}}{\text{min}}]\times8.34\,[\tfrac{\text{lb}}{\text{gal}}]\times H\,[\text{ft}]\times SG}{33{,}000\,[\tfrac{\text{ft·lb/min}}{\text{hp}}]}=\frac{QH\,SG}{3957}\approx\frac{QH\,SG}{3960}"></div>
+  Brake horsepower divides by pump efficiency, BHP = WHP/&eta;. Motor input power is 0.7457 kW/hp &times; BHP/&eta;<sub>motor</sub>.</div>
+
+ <div class="thm"><b>6. NPSH available.</b> Net positive suction head is the absolute energy at the pump inlet above the vapour pressure, in feet of the liquid. Applying the energy equation from the suction surface (atmospheric, at rest) to the inlet:
+  <div class="eq" data-tex="\text{NPSH}_a=\frac{144(P_{atm}-P_{vap})}{\gamma}+(z_s-z_p)-h_{f,s}-h_{m,s}"></div>
+  with pressures in psia and &gamma; in lb/ft&sup3;. Atmospheric pressure at elevation z (ft) follows the U.S. Standard Atmosphere troposphere, P = P<sub>0</sub>(1 &minus; Lz/T<sub>0</sub>)<sup>gM/RL</sup>. With L = 0.0065 K/m = 0.0019812 K/ft and T<sub>0</sub> = 288.15 K, L/T<sub>0</sub> = 6.8754&times;10<sup>&minus;6</sup> ft<sup>&minus;1</sup>, and gM/(RL) = 9.80665&times;0.0289644/(8.31446&times;0.0065) = 5.2559:
+  <div class="eq" data-tex="P_{atm}=14.696\,(1-6.8754\times10^{-6}z)^{5.2559}\ \text{psia}"></div>
+  Vapour pressure uses the Wagner-Pruss (IAPWS) saturation equation with T<sub>c</sub> = 647.096 K and p<sub>c</sub> = 22.064 MPa; 1 psi = 6894.757 Pa.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>The quadratic fit is reliable only between the points supplied. Outside them, and especially beyond runout, read the manufacturer's curve directly.</li>
+  <li>One pump at constant speed. Parallel or series pumps, variable-speed drives (affinity laws) and changing tank levels need a family of system curves: run the high and low water levels as scenarios.</li>
+  <li>Hazen-Williams friction assumes water at ordinary temperatures; use Darcy-Weisbach (pipe head-loss calculator) for other fluids or unusual roughness.</li>
+  <li>NPSH required rises steeply beyond BEP, and the margin needed depends on the pump's suction energy and service. Use the manufacturer's NPSH<sub>r</sub> at the operating flow and the margin guidance of ANSI/HI 9.6.1. Entrained air, vortexing and submergence are not checked (see ANSI/HI 9.8).</li>
+  <li>Transient (water hammer) pressures on pump start and stop are not included.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>Hydraulic Institute (2024). ANSI/HI 9.6.1, Rotodynamic Pumps Guideline for NPSH Margin. Parsippany, NJ. <a href="https://www.pumps.org/">pumps.org</a></li>
+  <li>Hydraulic Institute. ANSI/HI 9.6.3, Rotodynamic Pumps: Guideline for Operating Regions (preferred and allowable operating regions around BEP).</li>
+  <li>Williams, G. S. and Hazen, A. (1905). Hydraulic Tables. John Wiley &amp; Sons, New York.</li>
+  <li>NOAA, NASA and USAF (1976). U.S. Standard Atmosphere, 1976. U.S. Government Printing Office, Washington, DC.</li>
+  <li>Wagner, W. and Pruss, A. (1993). International equations for the saturation properties of ordinary water substance, revised according to the International Temperature Scale of 1990. Journal of Physical and Chemical Reference Data, 22(3), 783-787.</li>
+  <li>Tanaka, M. et al. (2001). Recommended table for the density of water between 0 &deg;C and 40 &deg;C based on recent experimental reports. Metrologia, 38, 301-309.</li>
+  <li>Munson, B. R., Young, D. F. and Okiishi, T. H. Fundamentals of Fluid Mechanics. Wiley. Table 8.2, loss coefficients for pipe components.</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,sig,svg,pal,esc}=AK;
+const G=32.174,GPM=448.831,KHW=1.318,PSI=6894.757,HP_KW=0.7457;
+
+/* ---------- water properties (pure) ---------- */
+function muW(t){t=Math.max(0,t);return t<=20?1.002*Math.pow(10,1301/(998.333+8.1855*(t-20)+0.00585*(t-20)**2)-1.30233):1.002*Math.pow(10,(1.3272*(20-t)-0.001053*(t-20)**2)/(t+105))}
+function rhoW(t){return 999.97495*(1-(t-3.983035)**2*(t+301.797)/(522528.9*(t+69.34881)))}
+function pvap(t){const T=t+273.15,Tc=647.096,tau=1-T/Tc,a=[-7.85951783,1.84408259,-11.7866497,22.6807411,-15.9618719,1.80122502];
+ return 22.064e6*Math.exp(Tc/T*(a[0]*tau+a[1]*tau**1.5+a[2]*tau**3+a[3]*tau**3.5+a[4]*tau**4+a[5]*tau**7.5))} // Pa
+function patm(z){return 14.696*Math.pow(Math.max(0,1-6.8754e-6*z),5.2559)} // psia
+
+/* ---------- pipe losses ---------- */
+function pipeL(Qg,L,Din,C,K){const D=Din/12,A=Math.PI*D*D/4,V=Math.max(0,Qg)/GPM/A,hv=V*V/(2*G),S=V>0?Math.pow(V/(KHW*C*Math.pow(D/4,0.63)),1/0.54):0;return{D,A,V,hv,S,hf:S*L,hm:K*hv}}
+/* ---------- least-squares quadratic (x scaled by 1000) ---------- */
+function quadFit(xs,ys){const n=xs.length;if(n<3||new Set(xs).size<3)return null;const X=xs.map(x=>x/1000),s=[0,0,0,0,0],t=[0,0,0];
+ X.forEach((x,i)=>{let p=1;for(let k=0;k<5;k++){s[k]+=p;if(k<3)t[k]+=p*ys[i];p*=x}});
+ const M=[[s[0],s[1],s[2],t[0]],[s[1],s[2],s[3],t[1]],[s[2],s[3],s[4],t[2]]];
+ for(let c=0;c<3;c++){let pv=c;for(let r=c+1;r<3;r++)if(Math.abs(M[r][c])>Math.abs(M[pv][c]))pv=r;[M[c],M[pv]]=[M[pv],M[c]];if(Math.abs(M[c][c])<1e-14)return null;
+  for(let r=0;r<3;r++)if(r!==c){const m=M[r][c]/M[c][c];for(let k=c;k<4;k++)M[r][k]-=m*M[c][k]}}
+ const c0=M[0][3]/M[0][0],c1=M[1][3]/M[1][1]/1000,c2=M[2][3]/M[2][2]/1e6;
+ const ev=x=>c0+c1*x+c2*x*x;const ss=ys.reduce((a,y)=>a+y,0)/n;let res=0,tot=0;xs.forEach((x,i)=>{res+=(ys[i]-ev(x))**2;tot+=(ys[i]-ss)**2});
+ return{c0,c1,c2,ev,r2:tot>0?1-res/tot:1,rmse:Math.sqrt(res/n)}}
+
+/* ---------- pure calculation ---------- */
+function calc(S){
+ const t=(S.T-32)/1.8,rho=rhoW(t),gam=rho*0.0624280,SG=rho/999.97495,r={t,rho,gam,SG};
+ r.Hs=S.zd-S.zs;r.hss=S.zs-S.zp;
+ const loss=Q=>{const s=pipeL(Q,S.Ls,S.Ds,S.Cs,S.Ks),d=pipeL(Q,S.Ld,S.Dd,S.Cd,S.Kd);return{s,d,tot:s.hf+s.hm+d.hf+d.hm}};
+ const ld=loss(S.Q);r.ld=ld;r.TDH=r.Hs+ld.tot;
+ // system curve coefficients (H in ft, Q in gpm)
+ const one=pipeL(1000,S.Ls,S.Ds,S.Cs,S.Ks),two=pipeL(1000,S.Ld,S.Dd,S.Cd,S.Kd);
+ r.a=(one.hf+two.hf)/Math.pow(1000,1.852);r.b=(one.hm+two.hm)/1e6;
+ r.k=S.Q>0?(r.TDH-r.Hs)/Math.pow(S.Q,1.852):r.a;
+ r.sys=S.form==='k'?(Q=>r.Hs+r.k*Math.pow(Math.max(0,Q),1.852)):(Q=>r.Hs+r.a*Math.pow(Math.max(0,Q),1.852)+r.b*Q*Q);
+ // pump fit
+ const pts=(S.pts||[]).filter(p=>Number.isFinite(p.q)&&Number.isFinite(p.h)&&p.q>=0);r.np=pts.length;
+ r.fit=quadFit(pts.map(p=>p.q),pts.map(p=>p.h));
+ const ep=pts.filter(p=>Number.isFinite(p.e)&&p.e!==null&&p.e!==''&&p.e>0);r.ne=ep.length;r.efit=quadFit(ep.map(p=>p.q),ep.map(p=>p.e));
+ r.qMax=pts.length?Math.max(...pts.map(p=>p.q)):NaN;r.qMin=pts.length?Math.min(...pts.map(p=>p.q)):NaN;
+ r.bep=r.efit&&r.efit.c2<0?-r.efit.c1/(2*r.efit.c2):NaN;r.etaBep=Number.isFinite(r.bep)?r.efit.ev(r.bep):NaN;
+ r.hump=r.fit?r.fit.c1>0&&r.fit.c2<0&&r.fit.c1*r.fit.c1/(4*-r.fit.c2)>0.005*Math.abs(r.fit.c0):false;
+ r.op=false;r.Qop=NaN;r.Hop=NaN;r.iters=0;
+ if(r.fit){const F=Q=>r.fit.ev(Q)-r.sys(Q);r.F0=F(0);
+  if(r.F0>0){const top=2*Math.max(r.qMax,S.Q,1);let lo=0,hi=NaN;const N=400;for(let i=1;i<=N;i++){const q=top*i/N;if(F(q)<=0){hi=q;lo=top*(i-1)/N;break}}
+   if(Number.isFinite(hi)){r.brLo=lo;r.brHi=hi;let k=0;while(hi-lo>1e-6&&k<200){const m=(lo+hi)/2;if(F(m)>0)lo=m;else hi=m;k++}r.iters=k;r.Qop=(lo+hi)/2;r.Hop=r.fit.ev(r.Qop);r.op=true}}}
+ if(r.op){r.eta=r.efit?r.efit.ev(r.Qop)/100:NaN;if(!(r.eta>0.01&&r.eta<=1))r.eta=NaN;r.WHP=r.Qop*r.Hop*SG/3960;r.BHP=r.eta>0?r.WHP/r.eta:NaN;r.kW=r.BHP*HP_KW/(S.etaM/100);
+  r.lo=loss(r.Qop);r.pctBep=Number.isFinite(r.bep)?r.Qop/r.bep*100:NaN}
+ // NPSH (at operating flow, else design flow)
+ const Qn=r.op?r.Qop:S.Q,sl=pipeL(Qn,S.Ls,S.Ds,S.Cs,S.Ks);r.Qn=Qn;
+ r.Patm=patm(S.elev);r.Pv=pvap(t)/PSI;r.hatm=r.Patm*144/gam;r.hvp=r.Pv*144/gam;r.hfs=sl.hf+sl.hm;
+ r.NPSHa=r.hatm-r.hvp+r.hss-r.hfs;r.npshOK=r.NPSHa>=S.npshr*S.npm;
+ r.pumpAtQd=r.fit?r.fit.ev(S.Q):NaN;
+ r.ok=r.op&&r.Qop>=S.Q*(1-1e-9)&&r.npshOK;
+ return r}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#sch');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const defs=svg('defs',{},s),m=svg('marker',{id:'ap',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:P.ink},m);
+ const zl=Math.min(S.zs,S.zp,S.zd),zh=Math.max(S.zs,S.zp,S.zd),span=Math.max(zh-zl,10),z0=zl-0.12*span,z1=zh+0.12*span;
+ const Y=z=>478-(z-z0)/(z1-z0)*(478-96);
+ const water='#3f7cac',pipe=P.dark?'#9aa7b8':'#4a5566',conc=P.dark?'#3a4658':'#c9c4b8';
+ // wet well
+ const wx=40,ww=150,ys=Y(S.zs),yp=Y(S.zp),wb=Math.min(500,Math.max(ys,yp)+46),wt=Math.max(ys-46,200);
+ svg('rect',{x:wx-8,y:wt,width:ww+16,height:wb-wt+8,fill:conc},s);svg('rect',{x:wx,y:wt,width:ww,height:wb-wt,fill:P.card},s);
+ svg('rect',{x:wx,y:ys,width:ww,height:Math.max(0,wb-ys),fill:water,'fill-opacity':.45},s);svg('line',{x1:wx,y1:ys,x2:wx+ww,y2:ys,stroke:water,'stroke-width':3},s);
+ svg('path',{d:`M${wx+ww/2-8},${ys-10} l8,10 l8,-10 z`,fill:water},s);
+ svg('text',{x:wx+ww/2,y:wb+24,'text-anchor':'middle','font-size':13,fill:P.mute,text:'Wet well / clearwell'},s);
+ // suction pipe
+ const px=330,bx=wx+ww/2+20,by=wb-26;
+ svg('path',{d:`M${bx},${by} L${bx},${yp} L${px-24},${yp}`,fill:'none',stroke:pipe,'stroke-width':10,'stroke-linejoin':'round'},s);
+ svg('path',{d:`M${bx-14},${by+6} L${bx+14},${by+6} L${bx+6},${by-8} L${bx-6},${by-8} z`,fill:pipe},s);
+ // pump and motor
+ svg('rect',{x:px-16,y:yp-62,width:32,height:34,rx:4,fill:P.navyT},s);svg('text',{x:px,y:yp-41,'text-anchor':'middle','font-size':11,fill:P.card,'font-weight':600,text:'M'},s);
+ svg('circle',{cx:px,cy:yp,r:24,fill:P.gold,stroke:P.ink,'stroke-width':1.5},s);svg('path',{d:`M${px-10},${yp+8} L${px+12},${yp} L${px-10},${yp-8} z`,fill:P.ink},s);
+ // discharge pipe with break, rising to tank
+ const tx=640,tw=120,yd=Y(S.zd),tb=Math.min(yd+44,470),tt=yd-34;
+ svg('path',{d:`M${px+24},${yp} L${tx-40},${yp} L${tx-40},${tb+4}`,fill:'none',stroke:pipe,'stroke-width':10,'stroke-linejoin':'round'},s);
+ const bkx=510;svg('rect',{x:bkx-7,y:yp-12,width:14,height:24,fill:P.fig},s);svg('path',{d:`M${bkx-7},${yp-12} l-5,24 M${bkx+7},${yp-12} l-5,24`,stroke:P.ink,'stroke-width':1.5},s);
+ svg('text',{x:bkx,y:yp+30,'text-anchor':'middle','font-size':12,fill:P.mute,text:`${f(S.Ld,0)} ft of ${f(S.Dd,1)} in, C ${f(S.Cd,0)}`},s);
+ svg('text',{x:(px+bkx)/2-4,y:yp-16,'text-anchor':'middle','font-size':11,fill:P.mute,text:'check + gate'},s);
+ // tank
+ svg('rect',{x:tx-6,y:tt,width:tw+12,height:tb-tt+6,fill:conc},s);svg('rect',{x:tx,y:tt,width:tw,height:tb-tt,fill:P.card},s);
+ svg('rect',{x:tx,y:yd,width:tw,height:tb-yd,fill:water,'fill-opacity':.45},s);svg('line',{x1:tx,y1:yd,x2:tx+tw,y2:yd,stroke:water,'stroke-width':3},s);
+ svg('path',{d:`M${tx-40},${tb+4} L${tx-40},${tb-10} L${tx+12},${tb-10}`,fill:'none',stroke:pipe,'stroke-width':8},s);
+ svg('text',{x:tx+tw/2,y:tt-10,'text-anchor':'middle','font-size':13,fill:P.mute,text:'Receiving tank'},s);
+ // level tags
+ const tag=(x,y,t,an='start')=>svg('text',{x,y,'text-anchor':an,'font-size':13,fill:P.ink,'font-weight':600,text:t},s);
+ tag(wx+ww+12,ys-8,`WL ${f(S.zs,1)}`);tag(px,yp+44,`Pump CL ${f(S.zp,1)}`,'middle');tag(tx+tw/2,yd-8,`WL ${f(S.zd,1)}`,'middle');
+ // static head dimension
+ const dx=560;svg('line',{x1:wx+ww,y1:ys,x2:dx+10,y2:ys,stroke:P.mute,'stroke-dasharray':'4 4'},s);svg('line',{x1:dx-10,y1:yd,x2:tx,y2:yd,stroke:P.mute,'stroke-dasharray':'4 4'},s);
+ if(Math.abs(yd-ys)>14)svg('line',{x1:dx,y1:ys,x2:dx,y2:yd,stroke:P.ink,'stroke-width':1.5,'marker-start':'url(#ap)','marker-end':'url(#ap)'},s);
+ tag(dx-8,(ys+yd)/2+5,`Hs = ${f(r.Hs,1)} ft`,'end');
+ // suction static
+ const sx=262;if(Math.abs(yp-ys)>16)svg('line',{x1:sx,y1:ys,x2:sx,y2:yp,stroke:P.ink,'stroke-width':1.2,'marker-start':'url(#ap)','marker-end':'url(#ap)'},s);
+ svg('text',{x:wx+ww/2,y:Math.min(wt+20,ys-14),'text-anchor':'middle','font-size':12,fill:r.hss>=0?P.mute:P.bad,text:r.hss>=0?`+${f(r.hss,1)} ft flooded`:`${f(-r.hss,1)} ft suction lift`},s);
+ // energy grade line at operating point
+ if(r.op){const yE=z=>Y(z);const e0=S.zs,e1=S.zs-r.lo.s.hf-r.lo.s.hm,e2=e1+r.Hop,e3=S.zd;
+  svg('path',{d:`M${wx+ww/2},${yE(e0)} L${px-26},${yE(e1)} L${px+26},${yE(e2)} L${tx-40},${yE(e3+r.lo.d.hm*0.0)} L${tx+tw},${yE(e3)}`,fill:'none',stroke:P.gold,'stroke-width':2.5,'stroke-dasharray':'8 5'},s);
+  svg('text',{x:px+34,y:yE(e2)-8,'font-size':13,fill:P.goldT,'font-weight':600,text:`EGL: pump adds ${f(r.Hop,1)} ft`},s)}
+ // NPSH tag
+ svg('text',{x:px,y:Math.min(yp+62,508),'text-anchor':'middle','font-size':12,fill:r.npshOK?P.mute:P.bad,text:`NPSHa ${f(r.NPSHa,1)} ft / NPSHr ${f(S.npshr,1)} ft`},s);
+ AK.legend($('#legend'),[[water,'Water'],[P.gold,'Energy grade line at the operating point',true],[pipe,'Piping (horizontal not to scale)']]);
+}
+
+/* ---------- live proof ---------- */
+function live(S,r){const ld=r.ld,st=[
+ {t:'Static head',tex:`H_s=z_d-z_s=${tf(S.zd,2)}-${tf(S.zs,2)}=${tf(r.Hs,2)}\\ \\text{ft},\\qquad z_s-z_p=${tf(r.hss,2)}\\ \\text{ft}`,x:r.hss>=0?'Flooded suction.':'Suction lift: the pump sits above the water.'},
+ {t:'Suction pipe at the design flow',tex:`V_s=\\frac{${tf(S.Q,0)}/448.831}{\\pi(${tf(ld.s.D,4)})^2/4}=${tf(ld.s.V,3)}\\ \\text{ft/s},\\ h_{f,s}=${tf(S.Ls,0)}\\left(\\frac{${tf(ld.s.V,3)}}{1.318(${tf(S.Cs,0)})(${tf(ld.s.D/4,4)})^{0.63}}\\right)^{1.852}=${tf(ld.s.hf,3)},\\ h_{m,s}=${tf(S.Ks,2)}\\frac{V_s^2}{2g}=${tf(ld.s.hm,3)}\\ \\text{ft}`},
+ {t:'Discharge pipe at the design flow',tex:`V_d=${tf(ld.d.V,3)}\\ \\text{ft/s},\\ h_{f,d}=${tf(S.Ld,0)}\\left(\\frac{${tf(ld.d.V,3)}}{1.318(${tf(S.Cd,0)})(${tf(ld.d.D/4,4)})^{0.63}}\\right)^{1.852}=${tf(ld.d.hf,3)},\\ h_{m,d}=${tf(S.Kd,2)}\\frac{V_d^2}{2g}=${tf(ld.d.hm,3)}\\ \\text{ft}`},
+ {t:'Total dynamic head at the design flow',tex:`\\text{TDH}=${tf(r.Hs,2)}+${tf(ld.s.hf,3)}+${tf(ld.s.hm,3)}+${tf(ld.d.hf,3)}+${tf(ld.d.hm,3)}=${tf(r.TDH,2)}\\ \\text{ft}`,x:`At Q = ${f(S.Q,0)} gpm.`},
+ {t:'System curve coefficients',tex:`H_{sys}=${tf(r.Hs,2)}+${tf(r.a*1e6,4)}\\times10^{-6}Q^{1.852}+${tf(r.b*1e6,4)}\\times10^{-6}Q^2,\\qquad k=\\frac{${tf(r.TDH,2)}-${tf(r.Hs,2)}}{${tf(S.Q,0)}^{1.852}}=${tf(r.k*1e5,4)}\\times10^{-5}`,x:`Operating point uses the ${S.form==='k'?'single-term kQ<sup>1.852</sup>':'exact two-term'} form.`},
+ r.fit?{t:`Least-squares pump curve (${r.np} points)`,tex:`H_p=${tf(r.fit.c0,2)}${r.fit.c1>=0?'+':'-'}${tf(Math.abs(r.fit.c1)*1e3,4)}\\times10^{-3}Q${r.fit.c2>=0?'+':'-'}${tf(Math.abs(r.fit.c2)*1e6,3)}\\times10^{-6}Q^2`,x:`R² = ${f(r.fit.r2,4)}, RMS residual ${f(r.fit.rmse,2)} ft.`}:{t:'Pump curve',tex:'\\text{at least three distinct flows are needed}'},
+ r.efit?{t:`Least-squares efficiency curve (${r.ne} points)`,tex:`\\eta=${tf(r.efit.c0,2)}${r.efit.c1>=0?'+':'-'}${tf(Math.abs(r.efit.c1)*1e3,4)}\\times10^{-3}Q${r.efit.c2>=0?'+':'-'}${tf(Math.abs(r.efit.c2)*1e6,3)}\\times10^{-6}Q^2\\ (\\%),\\quad Q_{BEP}=-\\frac{e_1}{2e_2}=${tf(r.bep,0)}\\ \\text{gpm}`,x:`Efficiency at BEP ${f(r.etaBep,1)}%.`}:null,
+ r.op?{t:'Operating point by bisection',tex:`H_p(Q)-H_{sys}(Q)=0\\ \\Rightarrow\\ Q_{op}=${tf(r.Qop,1)}\\ \\text{gpm},\\quad H_{op}=${tf(r.Hop,2)}\\ \\text{ft}`,x:`Bracket [${f(r.brLo,1)}, ${f(r.brHi,1)}] gpm from the scan; ${r.iters} halvings to 10<sup>-6</sup> gpm.`}:{t:'Operating point',tex:`H_p(0)-H_s=${tf(r.F0,2)}\\le0\\ \\text{or no crossing found}`,x:'The pump cannot deliver flow against this system.'},
+ r.op&&{t:'Water and brake horsepower',tex:`\\text{WHP}=\\frac{QH\\,SG}{3960}=\\frac{${tf(r.Qop,1)}\\times${tf(r.Hop,2)}\\times${tf(r.SG,4)}}{3960}=${tf(r.WHP,2)}\\ \\text{hp},\\quad \\text{BHP}=\\frac{${tf(r.WHP,2)}}{${tf(r.eta,3)}}=${tf(r.BHP,2)}\\ \\text{hp}`,x:`SG = ρ/ρ<sub>max</sub> = ${f(r.rho,2)}/999.97 at ${f(S.T,0)} °F.`},
+ r.op&&{t:'Motor input power',tex:`P=\\frac{0.7457\\times\\text{BHP}}{\\eta_m}=\\frac{0.7457\\times${tf(r.BHP,2)}}{${tf(S.etaM/100,3)}}=${tf(r.kW,2)}\\ \\text{kW}`},
+ {t:'Atmospheric and vapour pressure heads',tex:`P_{atm}=14.696(1-6.8754\\times10^{-6}\\times${tf(S.elev,0)})^{5.2559}=${tf(r.Patm,3)}\\ \\text{psia},\\ \\frac{144P_{atm}}{\\gamma}=${tf(r.hatm,2)},\\ \\frac{144P_{v}}{\\gamma}=\\frac{144(${tf(r.Pv,4)})}{${tf(r.gam,3)}}=${tf(r.hvp,3)}\\ \\text{ft}`},
+ {t:'NPSH available',tex:`\\text{NPSH}_a=${tf(r.hatm,2)}-${tf(r.hvp,3)}${r.hss>=0?'+':'-'}${tf(Math.abs(r.hss),2)}-${tf(r.hfs,3)}=${tf(r.NPSHa,2)}\\ \\text{ft}\\ ${r.npshOK?'\\ge':'<'}\\ ${tf(S.npm,2)}\\times${tf(S.npshr,1)}=${tf(S.npm*S.npshr,2)}`,x:`Suction loss evaluated at ${f(r.Qn,0)} gpm.`}];
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgHQ(P){const S=APP.S,r=APP.R,qT=1.25*Math.max(r.qMax||0,S.Q,r.Qop||0,10),pc=[],sc=[],nc=[];
+ for(let i=0;i<=80;i++){const q=qT*i/80;if(r.fit){const h=r.fit.ev(q);if(h>=0)pc.push({x:q,y:h})}sc.push({x:q,y:r.sys(q)});const sl=pipeL(q,S.Ls,S.Ds,S.Cs,S.Ks);nc.push({x:q,y:r.hatm-r.hvp+r.hss-sl.hf-sl.hm})}
+ const ds=[{label:'Pump curve (fit)',data:pc,borderColor:P.series[0],borderWidth:3,pointRadius:0},{label:'Manufacturer points',type:'scatter',data:(S.pts||[]).map(p=>({x:p.q,y:p.h})),backgroundColor:P.series[0],pointRadius:4,pointStyle:'rect'},
+  {label:'System curve',data:sc,borderColor:P.gold,borderWidth:3,pointRadius:0},{label:'NPSH available',data:nc,borderColor:P.series[3],borderWidth:2,pointRadius:0,borderDash:[2,4]},
+  {label:'Design duty',type:'scatter',data:[{x:S.Q,y:r.TDH}],backgroundColor:P.mute,pointRadius:6,pointStyle:'triangle'}];
+ if(r.op)ds.push({label:'Operating point',type:'scatter',data:[{x:r.Qop,y:r.Hop}],backgroundColor:P.bad,pointRadius:7});
+ const o=AK.chartBase(P,'Flow Q (gpm)','Head (ft)');o.scales.x.min=0;o.scales.y.min=0;return{type:'line',data:{datasets:ds},options:o}}
+function cfgEff(P){const S=APP.S,r=APP.R,qT=1.25*Math.max(r.qMax||0,S.Q,10),ef=[],bh=[];
+ const qe=(S.pts||[]).filter(p=>p.e>0).map(p=>p.q),qa=qe.length?0.6*Math.min(...qe):0,qb=qe.length?Math.min(qT,1.15*Math.max(...qe)):qT;
+ if(r.efit&&r.fit)for(let i=0;i<=80;i++){const q=qa+(qb-qa)*i/80,e=r.efit.ev(q),h=r.fit.ev(q);if(e>1&&h>0){ef.push({x:q,y:e});bh.push({x:q,y:q*h*r.SG/3960/(e/100)})}}
+ const o=AK.chartBase(P,'Flow Q (gpm)','Efficiency (%)');o.scales.x.min=0;o.scales.y.min=0;o.scales.y.max=100;
+ o.scales.y2={position:'right',ticks:{color:P.mute},grid:{drawOnChartArea:false,color:P.line},border:{color:P.line},title:{display:true,text:'Brake horsepower (hp)',color:P.mute},min:0};
+ const ds=[{label:'Efficiency',data:ef,borderColor:P.series[2],borderWidth:2.5,pointRadius:0,yAxisID:'y'},{label:'BHP',data:bh,borderColor:P.series[4],borderWidth:2.5,pointRadius:0,borderDash:[7,4],yAxisID:'y2'},
+  {label:'Curve efficiency points',type:'scatter',data:(S.pts||[]).filter(p=>p.e>0).map(p=>({x:p.q,y:p.e})),backgroundColor:P.series[2],pointRadius:4,pointStyle:'rect',yAxisID:'y'}];
+ if(Number.isFinite(r.bep)){[S.porLo,S.porHi].forEach((p,i)=>ds.push({label:i?'Preferred range':'',data:[{x:r.bep*p/100,y:0},{x:r.bep*p/100,y:100}],borderColor:P.mute,borderWidth:1.2,borderDash:[5,5],pointRadius:0,yAxisID:'y'}))}
+ if(r.op){ds.push({label:'Operating point',type:'scatter',data:[{x:r.Qop,y:r.eta*100}],backgroundColor:P.bad,pointRadius:7,yAxisID:'y'});ds.push({label:'BHP at operating point',type:'scatter',data:[{x:r.Qop,y:r.BHP}],backgroundColor:P.bad,pointStyle:'rectRot',pointRadius:7,yAxisID:'y2'})}
+ o.plugins.legend.labels.filter=it=>it.text!=='';return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- pump point rows ---------- */
+let UPD=null;const num=v=>v===''||v===null||v===undefined?'':v;
+function buildRows(S){const t=$('#ptTbl');
+ t.innerHTML=`<thead><tr><th>Flow Q (gpm)</th><th>Head H (ft)</th><th>Efficiency (%)</th><th style="width:40px"></th></tr></thead><tbody>${S.pts.map((p,i)=>`<tr>
+  <td><input type="number" inputmode="decimal" min="0" step="10" data-i="${i}" data-k="q" value="${num(p.q)}" aria-label="Point ${i+1} flow"></td>
+  <td><input type="number" inputmode="decimal" min="0" step="1" data-i="${i}" data-k="h" value="${num(p.h)}" aria-label="Point ${i+1} head"></td>
+  <td><input type="number" inputmode="decimal" min="0" max="100" step="0.5" data-i="${i}" data-k="e" value="${num(p.e)}" aria-label="Point ${i+1} efficiency" placeholder="-"></td>
+  <td><button class="x" type="button" data-del="${i}" aria-label="Remove point ${i+1}">&times;</button></td></tr>`).join('')}</tbody>`;
+ t.querySelectorAll('input').forEach(el=>el.addEventListener('input',()=>{const k=el.dataset.k,i=+el.dataset.i,raw=el.value.trim(),v=parseFloat(raw);
+  if(k==='e'&&raw===''){S.pts[i].e=null;el.setAttribute('aria-invalid',false);UPD();return}
+  if(Number.isFinite(v)&&v>=0&&(k!=='e'||v<=100)){S.pts[i][k]=v;el.setAttribute('aria-invalid',false);UPD()}else el.setAttribute('aria-invalid',true)}));
+ t.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{if(S.pts.length<=3){AK.toast('Keep at least three points for the quadratic fit');return}S.pts.splice(+b.dataset.del,1);buildRows(S);UPD()}))}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'water.pump-tdh',
+ defaults:{proj:'Sample booster station, clearwell to elevated tank',by:'',Q:900,zs:100,zp:96,zd:245,Ls:25,Ds:12,Cs:130,Ks:1.0,Ld:4000,Dd:10,Cd:130,Kd:4.25,form:'exact',
+  pts:[{q:0,h:215,e:null},{q:500,h:204,e:66},{q:900,h:178,e:80},{q:1200,h:146,e:77},{q:1400,h:120,e:70}],etaM:93,porLo:70,porHi:120,T:60,elev:150,npshr:14,npm:1.2},
+ forms:{
+  '#inElev':[{k:'Q',label:'Design flow Q',unit:'gpm',type:'range',min:1,max:50000,smin:50,smax:3000,step:10},
+   {grid:3,fields:[{k:'zs',label:'Suction WL',unit:'ft',type:'number',min:-500,max:10000,step:0.1},{k:'zp',label:'Pump CL',unit:'ft',type:'number',min:-500,max:10000,step:0.1},{k:'zd',label:'Discharge WL',unit:'ft',type:'number',min:-500,max:10000,step:0.1}]},
+   {html:'<p class="note">Check maximum TDH (low suction, high discharge level) and runout (reverse) as separate scenarios.</p>'}],
+  '#inSuc':[{grid:2,fields:[{k:'Ls',label:'Length',unit:'ft',type:'number',min:0,max:5000,step:1},{k:'Ds',label:'Inside dia.',unit:'in',type:'number',min:1,max:96,step:0.1}]},
+   {grid:2,fields:[{k:'Cs',label:'Hazen-Williams C',type:'number',min:40,max:160,step:1},{k:'Ks',label:'&Sigma;K suction',type:'number',min:0,max:100,step:0.05}]},
+   {html:'<p class="note">Typical K (Munson Table 8.2): square entrance 0.5, 90&deg; flanged bend 0.3, gate valve 0.15, flanged tee line 0.2 / branch 1.0. Typical C, new pipe: PVC 150, cement-lined DI 140.</p>'}],
+  '#inDis':[{grid:2,fields:[{k:'Ld',label:'Length',unit:'ft',type:'number',min:0,max:200000,step:10},{k:'Dd',label:'Inside dia.',unit:'in',type:'number',min:1,max:96,step:0.1}]},
+   {grid:2,fields:[{k:'Cd',label:'Hazen-Williams C',type:'number',min:40,max:160,step:1},{k:'Kd',label:'&Sigma;K discharge',type:'number',min:0,max:200,step:0.05}]},
+   {html:'<p class="note">Include tank exit (K = 1.0) and swing check valve (about 2.0).</p>'},
+   {k:'form',label:'System curve used for the operating point',type:'seg',options:[['exact','Exact: aQ^1.852 + bQ\u00b2'],['k','Single term: kQ^1.852']]}],
+  '#inPump':[{grid:2,fields:[{k:'etaM',label:'Motor efficiency',unit:'%',type:'number',min:50,max:99.5,step:0.1},{k:'porLo',label:'Preferred range low',unit:'% BEP',type:'number',min:10,max:100,step:1}]},
+   {grid:2,fields:[{k:'porHi',label:'Preferred range high',unit:'% BEP',type:'number',min:100,max:200,step:1}]},
+   {html:'<p class="note">Sample values. Confirm the preferred operating region with ANSI/HI 9.6.3 and the manufacturer, and motor efficiency from the nameplate.</p>'}],
+  '#inNpsh':[{grid:2,fields:[{k:'T',label:'Water temperature',unit:'&deg;F',type:'number',min:33,max:200,step:1},{k:'elev',label:'Site elevation',unit:'ft',type:'number',min:-500,max:14000,step:10}]},
+   {grid:2,fields:[{k:'npshr',label:'NPSH required',unit:'ft',type:'number',min:0,max:200,step:0.5},{k:'npm',label:'Margin ratio',type:'number',min:1,max:5,step:0.05}]},
+   {html:'<p class="note">NPSH<sub>r</sub>: manufacturer value at the operating flow. Margin ratio NPSH<sub>a</sub>/NPSH<sub>r</sub> is a sample value; confirm with ANSI/HI 9.6.1.</p>'}]},
+ calc,
+ setup(S,update){UPD=update;buildRows(S);$('#ptAdd').addEventListener('click',()=>{const l=S.pts[S.pts.length-1]||{q:0,h:0};S.pts.push({q:Math.round((l.q||0)*1.15+50),h:Math.max(0,Math.round((l.h||0)*0.9)),e:null});buildRows(S);update()})},
+ onSync(S){buildRows(S)},
+ render(S,r){
+  $('#rk').textContent='Operating point';$('#rv').textContent=r.op?f(r.Qop,0):'-';$('#ru').textContent='gpm';
+  $('#rs').textContent=r.op?`at ${f(r.Hop,1)} ft;  \u03b7 ${f(r.eta*100,1)}%;  ${f(r.BHP,1)} BHP`:'No crossing of the pump and system curves';
+  $('#fitOut').textContent=r.fit?`Fit R\u00b2 = ${f(r.fit.r2,4)}${Number.isFinite(r.bep)?`, BEP ${f(r.bep,0)} gpm at ${f(r.etaBep,1)}%`:''}`:'Enter 3 or more points with distinct flows';
+  const W=[];let bad=false;
+  if(!r.fit){W.push({t:'Pump curve requires at least three distinct flows.',cls:'bad'});bad=true}
+  else if(!r.op){W.push({t:r.F0<=0?`Shutoff head ${f(r.fit.c0,1)} ft does not exceed static head ${f(r.Hs,1)} ft; no flow.`:'Pump and system curves do not intersect within twice the largest curve flow.',cls:'bad'});bad=true}
+  else{
+   if(r.Qop<S.Q){W.push({t:`Operating flow ${f(r.Qop,0)} gpm is below the ${f(S.Q,0)} gpm design flow (pump head ${f(r.pumpAtQd,1)} ft vs TDH ${f(r.TDH,1)} ft at design flow).`,cls:'bad'});bad=true}
+   if(r.Qop>r.qMax||r.Qop<r.qMin)W.push(`Operating point is outside the supplied points (${f(r.qMin,0)} to ${f(r.qMax,0)} gpm); fit extrapolated.`);
+   if(Number.isFinite(r.pctBep)&&(r.pctBep<S.porLo||r.pctBep>S.porHi))W.push(`Operating flow is ${f(r.pctBep,0)}% of BEP (${f(r.bep,0)} gpm), outside the ${f(S.porLo,0)}% to ${f(S.porHi,0)}% preferred range.`);
+   if(!r.efit)W.push('Efficiency at three or more flows required for BHP.');else if(!Number.isFinite(r.eta))W.push('Efficiency fit gives no valid value at the operating flow; BHP not computed.');
+   if(r.hump)W.push('Fitted pump curve rises from shutoff (drooping curve); check stability, particularly in parallel operation.');
+   if(r.fit.r2<0.98)W.push(`Poor quadratic fit to pump points (R\u00b2 = ${f(r.fit.r2,3)}).`)}
+  if(!r.npshOK){W.push({t:`NPSHa ${f(r.NPSHa,1)} ft is less than ${f(S.npm,2)} \u00d7 NPSHr = ${f(S.npm*S.npshr,1)} ft.`,cls:'bad'});bad=true}
+  if(r.NPSHa<0)W.push({t:'NPSHa is negative.',cls:'bad'});
+  if(r.ld.s.V>5)W.push(`Suction velocity ${f(r.ld.s.V,2)} ft/s exceeds the 5 ft/s screening value.`);
+  if(S.T>80)W.push(`Hazen-Williams is outside its calibration range at ${f(S.T,0)} &deg;F; check friction by Darcy-Weisbach.`);
+  if(!bad)W.push({t:`Operating flow ${f(r.Qop,0)} gpm \u2265 design flow ${f(S.Q,0)} gpm; NPSHa/NPSHr = ${f(r.NPSHa/S.npshr,2)} \u2265 ${f(S.npm,2)}.`,cls:'ok'});
+  AK.warns($('#warns'),W);const st=$('#rst');st.hidden=false;st.className='status '+(bad?'bad':'ok');st.textContent=bad?'Does not meet criteria':'Meets design flow and NPSH';
+  AK.kpis($('#kpis'),[{l:'TDH at design Q',v:f(r.TDH,1),u:'ft'},{l:'Static head Hs',v:f(r.Hs,1),u:'ft'},{l:'Operating head',v:f(r.Hop,1),u:'ft'},{l:'Efficiency at op.',v:f(r.eta*100,1),u:'%'},
+   {l:'Water HP',v:f(r.WHP,1),u:'hp'},{l:'Brake HP',v:f(r.BHP,1),u:'hp'},{l:'Motor input',v:f(r.kW,1),u:'kW'},{l:'NPSH available',v:f(r.NPSHa,1),u:'ft',cls:r.npshOK?'ok':'bad'},
+   {l:'% of BEP flow',v:f(r.pctBep,0),u:'%'},{l:'System k (Q in gpm)',v:Number.isFinite(r.k)?r.k.toExponential(3):'-'}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cHQ',cfgHQ);AK.chart('cEff',cfgEff)},
+ scenarios:{cols:[['Design Q (gpm)',S=>f(S.Q,0)],['Hs (ft)',(S,r)=>f(r.Hs,1)],['TDH (ft)',(S,r)=>f(r.TDH,1)],['Q op (gpm)',(S,r)=>f(r.Qop,0)],['H op (ft)',(S,r)=>f(r.Hop,1)],['\u03b7 (%)',(S,r)=>f(r.eta*100,1)],['BHP',(S,r)=>f(r.BHP,1)],['NPSHa (ft)',(S,r)=>f(r.NPSHa,1)]]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#sch'),1200),c1=await AK.chartPNG(cfgHQ,640,290),c2=await AK.chartPNG(cfgEff,640,280);
+  return{title:'Pump TDH and System Curve',short:'Pump TDH | system curve and operating point',filename:`Pump TDH ${S.proj||''} ${S.Q}gpm`,
+   headline:{label:'Operating point',value:r.op?`${f(r.Qop,0)} gpm at ${f(r.Hop,1)} ft`:'No operating point',side:[`TDH at design ${f(S.Q,0)} gpm = ${f(r.TDH,1)} ft`,r.op?`eta ${f(r.eta*100,1)}%, BHP ${f(r.BHP,1)} hp`:'',`NPSHa ${f(r.NPSHa,1)} ft (NPSHr ${f(S.npshr,1)} ft)`]},
+   sections:[{h:'Inputs',kv:[['Design flow',`${f(S.Q,0)} gpm`],['Suction WL / pump CL / discharge WL',`${f(S.zs,2)} / ${f(S.zp,2)} / ${f(S.zd,2)} ft`],['Suction pipe',`${f(S.Ls,0)} ft of ${f(S.Ds,2)} in, C ${f(S.Cs,0)}, sum K ${f(S.Ks,2)}`],['Discharge pipe',`${f(S.Ld,0)} ft of ${f(S.Dd,2)} in, C ${f(S.Cd,0)}, sum K ${f(S.Kd,2)}`],
+     ['System curve form',S.form==='k'?'Single term k Q^1.852':'Exact a Q^1.852 + b Q^2'],['Water temperature / site elevation',`${f(S.T,0)} F / ${f(S.elev,0)} ft`],['NPSHr / margin ratio',`${f(S.npshr,1)} ft / ${f(S.npm,2)}`],['Motor efficiency',`${f(S.etaM,1)} %`]]},
+    {h:'Pump curve points',table:{head:[['Q (gpm)','H (ft)','Efficiency (%)','Fitted H (ft)']],body:S.pts.map(p=>[f(p.q,0),f(p.h,1),p.e>0?f(p.e,1):'-',r.fit?f(r.fit.ev(p.q),1):'-'])},right:[0,1,2,3]},
+    {h:'Results',kv:[['Static head Hs',`${f(r.Hs,2)} ft`],['Losses at design (suction f+m / discharge f+m)',`${f(r.ld.s.hf,2)} + ${f(r.ld.s.hm,2)} / ${f(r.ld.d.hf,2)} + ${f(r.ld.d.hm,2)} ft`],['TDH at design flow',`${f(r.TDH,2)} ft`],
+     ['System curve',`H = ${f(r.Hs,2)} + ${sig(r.a,4)} Q^1.852 + ${sig(r.b,4)} Q^2;  k = ${sig(r.k,4)}`],['Pump fit',r.fit?`H = ${f(r.fit.c0,2)} + ${sig(r.fit.c1,4)} Q + ${sig(r.fit.c2,4)} Q^2 (R2 ${f(r.fit.r2,4)})`:'-'],
+     ['Operating point',r.op?`${f(r.Qop,1)} gpm at ${f(r.Hop,2)} ft (${f(r.pctBep,0)}% of BEP)`:'none'],['Efficiency / WHP / BHP',r.op?`${f(r.eta*100,1)} % / ${f(r.WHP,2)} hp / ${f(r.BHP,2)} hp`:'-'],['Motor input power',`${f(r.kW,2)} kW`],
+     ['NPSH available',`${f(r.NPSHa,2)} ft (Patm ${f(r.Patm,3)} psia, Pv ${f(r.Pv,4)} psia)`]]},
+    fig&&{h:'Pump station schematic',image:fig,caption:'Vertical positions to scale between the water levels; horizontal piping not to scale. Dashed line: energy grade at the operating point.',maxH:250},
+    {h:'Computation',lines:[`1. Hs = zd - zs = ${f(S.zd,2)} - ${f(S.zs,2)} = ${f(r.Hs,2)} ft`,`2. Suction: V = ${f(r.ld.s.V,3)} ft/s, hf = ${f(r.ld.s.hf,3)} ft, hm = ${f(S.Ks,2)} V^2/2g = ${f(r.ld.s.hm,3)} ft`,
+     `3. Discharge: V = ${f(r.ld.d.V,3)} ft/s, hf = L (V/(1.318 C (D/4)^0.63))^1.852 = ${f(r.ld.d.hf,3)} ft, hm = ${f(r.ld.d.hm,3)} ft`,`4. TDH = ${f(r.TDH,3)} ft at ${f(S.Q,0)} gpm; k = (TDH - Hs)/Q^1.852 = ${sig(r.k,5)}`,
+     r.op&&`5. Bisection on Hp(Q) - Hsys(Q) in [${f(r.brLo,1)}, ${f(r.brHi,1)}] gpm, ${r.iters} halvings: Qop = ${f(r.Qop,2)} gpm, Hop = ${f(r.Hop,2)} ft`,
+     r.op&&`6. WHP = Q H SG/3960 = ${f(r.Qop,1)} x ${f(r.Hop,2)} x ${f(r.SG,4)}/3960 = ${f(r.WHP,3)} hp; BHP = WHP/eta = ${f(r.WHP,3)}/${f(r.eta,4)} = ${f(r.BHP,3)} hp; kW = 0.7457 BHP/eta_m = ${f(r.kW,2)}`,
+     `7. NPSHa = 144(Patm - Pv)/gamma + (zs - zp) - hfs = 144(${f(r.Patm,3)} - ${f(r.Pv,4)})/${f(r.gam,3)} + ${f(r.hss,2)} - ${f(r.hfs,3)} = ${f(r.NPSHa,2)} ft`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Pump and system curves',image:{url:c1,w:640,h:290},maxH:225},c2&&{h:'Efficiency and brake horsepower',image:{url:c2,w:640,h:280},maxH:215}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.'}}
+});
+}
+</script>
+</body>
+</html>
