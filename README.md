@@ -8,7 +8,7 @@ Engineering calculators for Alaimo Group disciplines. Each calculator includes:
 - The computation, with the inputs substituted into each equation, followed by the derivation, assumptions, limits of applicability and references.
 - PDF output (inputs, results, computation listing, figures), saved scenarios, and links that reproduce a set of inputs.
 
-<!-- COUNTS -->**84 calculators ready** across 9 disciplines, with 24 more on the roadmap.<!-- /COUNTS -->
+<!-- COUNTS -->**87 calculators ready** across 9 disciplines, with 21 more on the roadmap.<!-- /COUNTS -->
 
 ## Calculators
 
@@ -87,7 +87,7 @@ Engineering calculators for Alaimo Group disciplines. Each calculator includes:
 | [Load combinations](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/structural/load-combinations.html) | LRFD and ASD combinations from dead, live, snow, wind and seismic effects. | ASCE 7-22 |
 | [Steel column axial capacity](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/structural/steel-column.html) | Flexural buckling strength by AISC 360 Chapter E. | AISC 360-22 |
 
-### Surveying & Geomatics (9 ready)
+### Surveying & Geomatics (12 ready)
 
 | Calculator | What it does | Basis |
 |---|---|---|
@@ -97,7 +97,10 @@ Engineering calculators for Alaimo Group disciplines. Each calculator includes:
 | [Differential leveling](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/survey/leveling.html) | HI method reduction, misclosure, allowable error and adjustment. | FGCS |
 | [NJ State Plane scale factor](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/survey/scale-factor.html) | Grid, elevation and combined factors for grid-to-ground conversion. | NAD83 NJ 2900 |
 | [Slope reduction & trig heights](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/survey/slope-reduction.html) | Horizontal distance and elevation difference with curvature and refraction. | Geodesy |
+| [Area & lot subdivision](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/survey/area-subdivision.html) | Area by coordinates and cut-off lines for a required area. | COGO |
+| [Line intersections](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/survey/intersections.html) | Bearing-bearing, bearing-distance and distance-distance intersections. | COGO |
 | [Spiral curves](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/survey/spiral-curve.html) | Clothoid elements and stakeout. | AREMA |
+| [Angle & unit conversions](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/survey/unit-conversions.html) | DMS, decimal degrees, gons and US survey vs international foot. | NIST |
 | [ALTA relative positional precision](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/survey/alta-rpp.html) | RPP check of measured ties against the 2 cm + 50 ppm standard. | ALTA/NSPS |
 | [Vertical curve stakeout](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/survey/vc-stakeout.html) | Grade-stake elevations at stations along a vertical curve. | Layout |
 

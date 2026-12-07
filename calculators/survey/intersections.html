@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Line Intersections | Alaimo Engineering Calculators</title>
+<meta name="description" content="COGO intersections from two known points: bearing-bearing, bearing-distance and distance-distance, by closed-form solution, with both solutions of the ambiguous cases, the intersection angle and the propagated position error.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+<style>
+[hidden]{display:none!important}
+.qbox .q.co{font-size:clamp(22px,2.4vw,30px);line-height:1.15}
+#solWrap .tbl{font-size:14px}
+#solWrap tr.pick td{background:color-mix(in srgb,var(--gold) 16%,transparent);font-weight:600}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Surveying &amp; Geomatics</a><span class="sep">/</span><span>Line intersections</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Surveying &amp; Geomatics</div>
+  <h1>Line intersections</h1>
+  <p>Coordinates of a point fixed from two known points by bearing-bearing, bearing-distance or distance-distance intersection. Closed-form solution, both solutions where the case is ambiguous, the intersection angle and the propagated position error.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="P=A+t\,\hat u_A,\quad t=\frac{(B-A)\times\hat u_B}{\hat u_A\times\hat u_B}" data-inline></span><small>Bearing-bearing form; coordinates and distances in ft, &times; is the 2-D cross product</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Intersection type <span>What is observed from each known point</span></h2><div id="inType"></div></div>
+  <div class="sec"><h2>Known points <span>NJ State Plane (NAD83, US survey ft) or local</span></h2><div id="inPts"></div></div>
+  <div class="sec"><h2>Observations <span id="obsSub">From A and from B to the new point</span></h2><div id="inObs"></div>
+   <p class="hint">Bearings: <code>N 27°04'13" E</code>, <code>N27-04-13E</code>, <code>S 5 42 10 W</code>. A direction without N/S and E/W is read as an azimuth from north.</p></div>
+  <div class="sec"><h2>Precision and criteria <span>Checks applied to the result</span></h2><div id="inCrit"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="plan" viewBox="0 0 800 520" role="img" aria-label="Plan of the two known points, the lines or circles of position and the intersection solutions"></svg>
+   <div class="qbox"><div class="k" id="rk">Intersection point</div><div class="q co"><span id="rv">-</span></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap"><div class="card">
+ <h3>Solutions</h3>
+ <p class="sub">Every mathematical solution, with the inverse back to A and B as a check. The highlighted row is the one you selected.</p>
+ <div class="scroll" id="solWrap"></div>
+</div></div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>How the strength of the figure sets the position error, and how the solutions move, merge and vanish as the second observation changes.</p>
+ <div class="charts">
+  <div class="card"><h3>Position error against intersection angle</h3><p class="sub">Propagated position error (DRMS) for the current lateral errors of the two lines of position, against the angle at which they cross. The dashed line is your tolerance; the dot is this figure.</p><div class="cfig"><canvas id="cG"></canvas></div></div>
+  <div class="card"><h3>Solutions against the second observation</h3><p class="sub" id="cSsub">Position of each solution as the observation from B varies, other inputs fixed. Where two branches meet the solutions merge (tangent case); beyond that there is no solution.</p><div class="cfig"><canvas id="cS"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. Corner 201 from CP-101 and CP-102" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Set-up</b>Coordinates are reduced to point A (x = E &minus; E<sub>A</sub>, y = N &minus; N<sub>A</sub>) so State Plane magnitudes do not lose digits. Bearings are parsed as quadrant bearings or azimuths and turned into unit vectors u = (sin&alpha;, cos&alpha;). The base line A&rarr;B is inversed for its bearing and length.</div>
+  <div><b>2. Closed-form solutions</b>Bearing-bearing: two lines, one cross-product solution, checked against the law of sines. Bearing-distance: a line and a circle give a quadratic in the distance along the line, so zero, one or two solutions. Distance-distance: two circles give the chord of intersection, two solutions mirror-imaged about the base line. No iteration or solver is needed.</div>
+  <div><b>3. Ambiguity</b>Both roots of the bearing-distance quadratic and both circle intersections are listed and drawn. You choose the one that matches the field sketch (near or far along the line; left or right of A&rarr;B). A bearing-bearing intersection that falls behind A or B (on the back bearing) is flagged.</div>
+  <div><b>4. Checks</b>The chosen point is inversed back to A and B; the residuals against the observations must be zero to rounding. The intersection angle of the two lines of position is compared with your minimum, and the propagated position error (DRMS) with your tolerance.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Plane coordinates; distances are horizontal and on the same basis as the coordinates (grid distances for State Plane work), and bearings refer to the same meridian as the coordinates. (2) The known points are error-free. (3) Observation errors are random, independent and small enough for a first-order (linear) error propagation.</p>
+
+ <div class="thm"><b>1. Bearing-bearing.</b> Write the two rays as P = A + t&nbsp;u<sub>A</sub> and P = B + s&nbsp;u<sub>B</sub>, with u = (sin&alpha;, cos&alpha;) in (E, N). Equating and taking the 2-D cross product (a &times; b = a<sub>E</sub>b<sub>N</sub> &minus; a<sub>N</sub>b<sub>E</sub>) with u<sub>B</sub> and then with u<sub>A</sub> eliminates one unknown each time:
+  <div class="eq" data-tex="t\,(\hat u_A\times\hat u_B)=(B-A)\times\hat u_B,\qquad s\,(\hat u_A\times\hat u_B)=(B-A)\times\hat u_A"></div>
+  with u<sub>A</sub> &times; u<sub>B</sub> = sin(&alpha;<sub>B</sub> &minus; &alpha;<sub>A</sub>), which is zero for parallel lines (no solution). In triangle ABP with angles &theta;<sub>A</sub>, &theta;<sub>B</sub> at the known points the law of sines gives the same distance, AP = AB&middot;sin&theta;<sub>B</sub>/sin(&theta;<sub>A</sub> + &theta;<sub>B</sub>); the calculator shows both. t &lt; 0 or s &lt; 0 means the lines cross behind A or B.</div>
+
+ <div class="thm"><b>2. Bearing-distance.</b> P = A + t&nbsp;u<sub>A</sub> and |P &minus; B| = r. With w = A &minus; B:
+  <div class="eq" data-tex="t^2+2t\,(\hat u_A\cdot w)+|w|^2-r^2=0\ \Longrightarrow\ t=t_0\pm\sqrt{r^2-h^2},\quad t_0=-\hat u_A\cdot w,\ \ h=|\hat u_A\times w|"></div>
+  t<sub>0</sub> is the distance from A to the foot of the perpendicular from B, and h is the length of that perpendicular. r &gt; h: two solutions, symmetric about the foot; r = h: one (tangent); r &lt; h: none. A root with t &lt; 0 lies on the back extension of the bearing.</div>
+
+ <div class="thm"><b>3. Distance-distance.</b> Circles of radius r<sub>A</sub> about A and r<sub>B</sub> about B, with d = |AB|. Subtracting the two circle equations gives a straight line (the radical axis) perpendicular to AB at distance a from A:
+  <div class="eq" data-tex="a=\frac{r_A^2-r_B^2+d^2}{2d},\qquad h=\sqrt{r_A^2-a^2},\qquad P_{1,2}=A+a\,\hat e\pm h\,\hat n"></div>
+  where e is the unit vector A&rarr;B and n is e turned 90&deg; to the left. Solutions exist only when |r<sub>A</sub> &minus; r<sub>B</sub>| &le; d &le; r<sub>A</sub> + r<sub>B</sub> (triangle inequality); the two are mirror images about AB.</div>
+
+ <div class="thm"><b>4. Theorem: position error of any two-line fix.</b> Each observation defines a line of position (a ray, or the tangent to a distance circle at P) with unit normal n<sub>i</sub>. A small observation error moves line i parallel to itself by &epsilon;<sub>i</sub>, with standard deviation &sigma;<sub>i</sub> = t&sigma;<sub>&alpha;</sub> for a bearing observed over distance t, and &sigma;<sub>i</sub> = &sigma;<sub>d</sub> for a distance. If the lines cross at angle &gamma; and the errors are independent,
+  <div class="eq" data-tex="\text{DRMS}=\sqrt{E\,|\delta P|^2}=\frac{\sqrt{\sigma_1^2+\sigma_2^2}}{\sin\gamma}"></div>
+  <i>Proof.</i> To first order n<sub>i</sub>&middot;&delta;P = &epsilon;<sub>i</sub>, i.e. N&delta;P = &epsilon; with rows n<sub>1</sub>, n<sub>2</sub>. det N = n<sub>1</sub> &times; n<sub>2</sub> = &plusmn;sin&gamma;. The columns of N<sup>-1</sup> are (n<sub>2N</sub>, &minus;n<sub>2E</sub>)/det N and (&minus;n<sub>1N</sub>, n<sub>1E</sub>)/det N, each of length 1/|sin&gamma;|. Hence E|&delta;P|<sup>2</sup> = &sigma;<sub>1</sub><sup>2</sup>/sin<sup>2</sup>&gamma; + &sigma;<sub>2</sub><sup>2</sup>/sin<sup>2</sup>&gamma;. &#8718;
+  <br>The error is least when the lines cross at 90&deg; and grows without bound as they approach parallel (bearing-bearing) or tangent (distance cases), which is also where the two solutions of the ambiguous cases merge. The error ellipse drawn in the figure is the covariance &sigma;<sup>2</sup>-scaled N<sup>-1</sup>diag(&sigma;<sub>1</sub><sup>2</sup>, &sigma;<sub>2</sub><sup>2</sup>)N<sup>-T</sup>, exaggerated to be visible.</div>
+
+ <div class="thm"><b>5. Units.</b> Bearings enter the error formula in radians: 1" = &pi;/648,000 rad = 4.848 &times; 10<sup>-6</sup> rad, so a 5" bearing error over 400 ft moves the line 400 &times; 5 &times; 4.848 &times; 10<sup>-6</sup> = 0.0097 ft. Coordinates, distances, t, s, a, h and DRMS are in the unit of the coordinates.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Plane coordinates. For NJ State Plane points use grid bearings and grid distances (ground distance &times; combined factor); see the scale factor calculator.</li>
+  <li>A two-observation fix has no redundancy: a blunder in either observation goes straight into the coordinates undetected. Add a third observation or a check measurement for boundary corners and control.</li>
+  <li>The error propagation is first order. Near the parallel or tangent case (&gamma; below about 10&deg;) it understates the error, and small changes in the observations can make the solution disappear.</li>
+  <li>The angular and distance standard errors and the minimum angle and tolerance are sample values; use the instrument specification, the field procedure and the project or board standard.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>Ghilani, C. D., and Wolf, P. R. (2018). Elementary Surveying: An Introduction to Geomatics, 15th ed. Pearson. Ch. 11 (coordinate geometry: intersections) and Ch. 3 (error propagation).</li>
+  <li>Ghilani, C. D. (2017). Adjustment Computations: Spatial Data Analysis, 6th ed. Wiley. Ch. 5-6 (error propagation) and Ch. 19 (error ellipses).</li>
+  <li>Federal Geodetic Control Committee (1984). Standards and Specifications for Geodetic Control Networks. NOAA/NGS, Rockville, MD. <a href="https://www.ngs.noaa.gov/FGCS/tech_pub/1984-stds-specs-geodetic-control-networks.pdf">ngs.noaa.gov</a></li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,svg,pal,esc}=AK;
+const z=(x,d)=>Math.abs(x)<0.5*10**-d?0:x,f=(x,d=2)=>AK.f(z(x,d),d),tf=(x,d=2)=>AK.tf(z(x,d),d);
+const D2R=Math.PI/180,SEC=Math.PI/648000;
+
+/* ---------- angle parsing and formatting (same conventions as traverse.html) ---------- */
+const norm=a=>((a%360)+360)%360;
+function parseAng(s){let t=String(s??'').trim().toUpperCase();if(!t)return NaN;
+ t=t.replace(/[°º˚]/g,' ').replace(/[′’‘`']/g,' ').replace(/[″”“"]/g,' ').replace(/[DMS]/g,' ').replace(/[-:,;\/]/g,' ').trim();
+ const tk=t.split(/\s+/).filter(Boolean);if(!tk.length||tk.length>3||!tk.every(x=>/^\d*\.?\d+$/.test(x)))return NaN;
+ const v=tk.map(Number);if(v.length===1)return v[0];
+ if(!Number.isInteger(v[0])||v[1]>=60)return NaN;if(v.length===3&&(!Number.isInteger(v[1])||v[2]>=60))return NaN;
+ return v[0]+v[1]/60+(v[2]||0)/3600}
+function parseDir(s){const t=String(s??'').trim().toUpperCase().replace(/\s+/g,' ');if(!t)return{ok:false,err:'blank'};
+ const m=t.match(/^([NS])\s*(.*?)\s*([EW])$/);
+ if(m){const a=parseAng(m[2]);if(!(a>=0&&a<=90))return{ok:false,err:'quadrant angle must be 0° to 90°'};
+  const az=m[1]==='N'?(m[3]==='E'?a:360-a):(m[3]==='E'?180-a:180+a);return{ok:true,az:norm(az),kind:'bearing'}}
+ const t2=t.replace(/^AZ(IMUTH)?\s*[:=]?\s*/,'');
+ if(/[NSEW]/.test(t2))return{ok:false,err:'a bearing needs N or S first and E or W last'};
+ const a=parseAng(t2);if(!(a>=0&&a<=360))return{ok:false,err:'azimuth must be 0° to 360°'};return{ok:true,az:norm(a),kind:'azimuth'}}
+function dmsParts(x,sd=0){const p=10**sd,tot=Math.round(Math.abs(x)*3600*p),d=Math.floor(tot/(3600*p)),rem=tot-d*3600*p,m=Math.floor(rem/(60*p)),s=(rem-m*60*p)/p;return{neg:x<0&&tot>0,d,m,s}}
+const p2=n=>String(n).padStart(2,'0'),ps=(s,sd)=>sd?s.toFixed(sd).padStart(3+sd,'0'):p2(Math.round(s));
+function dms(x,sd=0){if(!Number.isFinite(x))return'-';const q=dmsParts(x,sd);return`${q.neg?'-':''}${q.d}°${p2(q.m)}'${ps(q.s,sd)}"`}
+function tdms(x,sd=0){if(!Number.isFinite(x))return'\\text{-}';const q=dmsParts(x,sd);return`${q.neg?'-':''}${q.d}^{\\circ}${p2(q.m)}'${ps(q.s,sd)}''`}
+function quad(az){az=norm(az);if(az<=90)return['N',az,'E'];if(az<=180)return['S',180-az,'E'];if(az<270)return['S',az-180,'W'];return['N',360-az,'W']}
+function brg(az,sd=0){if(!Number.isFinite(az))return'-';const[a,t,b]=quad(az);return`${a} ${dms(t,sd)} ${b}`}
+function tbrg(az,sd=0){if(!Number.isFinite(az))return'\\text{-}';const[a,t,b]=quad(az);return`\\text{${a}}\\,${tdms(t,sd)}\\,\\text{${b}}`}
+const azOf=(dE,dN)=>norm(Math.atan2(dE,dN)/D2R);
+const tid=x=>String(x??'').replace(/[^A-Za-z0-9.-]/g,'')||'P';
+const cross=(a,b)=>a.x*b.y-a.y*b.x,dot=(a,b)=>a.x*b.x+a.y*b.y,uv=az=>({x:Math.sin(az*D2R),y:Math.cos(az*D2R)});
+
+/* ---------- pure calculation ---------- */
+/* core solver on reduced coordinates; returns solutions [{x,y,t?,s?,side?}] */
+function solve(mode,B,o){const sols=[];
+ if(mode==='bb'){const uA=uv(o.azA),uB=uv(o.azB),den=cross(uA,uB);if(Math.abs(den)<1e-12)return{sols,den,why:'The bearings are parallel: the lines do not intersect.'};
+  const t=cross(B,uB)/den,s=cross(B,uA)/den;sols.push({x:t*uA.x,y:t*uA.y,t,s,lab:'Only solution'});return{sols,den,uA,uB}}
+ if(mode==='bd'){const uA=uv(o.azA),w={x:-B.x,y:-B.y},b=dot(uA,w),c=dot(w,w)-o.rB*o.rB,t0=-b,h=Math.abs(cross(uA,w)),disc=b*b-c;
+  const base={uA,t0,h,disc,foot:{x:t0*uA.x,y:t0*uA.y}};
+  if(disc<-1e-9)return Object.assign(base,{sols,why:`The distance ${f(o.rB,2)} ft from B is shorter than the perpendicular ${f(h,2)} ft from B to the bearing line: no intersection.`});
+  const q=Math.sqrt(Math.max(0,disc));[t0-q,t0+q].forEach((t,i)=>sols.push({x:t*uA.x,y:t*uA.y,t,lab:i?'Far from A':'Near A'}));if(q<1e-9)sols.pop();return Object.assign(base,{sols})}
+ const d=Math.hypot(B.x,B.y),e={x:B.x/d,y:B.y/d},nL={x:-e.y,y:e.x},a=(o.rA*o.rA-o.rB*o.rB+d*d)/(2*d),h2=o.rA*o.rA-a*a,base={d,e,nL,a,h2};
+ if(!(d>0))return Object.assign(base,{sols,why:'A and B coincide.'});
+ if(h2<-1e-9)return Object.assign(base,{sols,why:o.rA+o.rB<d?`rA + rB = ${f(o.rA+o.rB,2)} ft is less than AB = ${f(d,2)} ft: the circles do not meet.`:`|rA − rB| = ${f(Math.abs(o.rA-o.rB),2)} ft exceeds AB = ${f(d,2)} ft: one circle lies inside the other.`});
+ const h=Math.sqrt(Math.max(0,h2));base.h=h;[1,-1].forEach(sg=>sols.push({x:a*e.x+sg*h*nL.x,y:a*e.y+sg*h*nL.y,side:sg,lab:sg>0?'Left of A→B':'Right of A→B'}));if(h<1e-9)sols.pop();return Object.assign(base,{sols})}
+
+function calc(S){const r={mode:S.mode};
+ const NA=+S.NA,EA=+S.EA,NB=+S.NB,EB=+S.EB;if(![NA,EA,NB,EB].every(Number.isFinite)){r.valid=false;r.why='Enter numeric coordinates for A and B.';return r}
+ const B={x:EB-EA,y:NB-NA},dAB=Math.hypot(B.x,B.y);Object.assign(r,{NA,EA,NB,EB,B,dAB,azAB:azOf(B.x,B.y)});
+ if(!(dAB>1e-6)){r.valid=false;r.why='Points A and B coincide.';return r}
+ const pA=parseDir(S.bA),pB=parseDir(S.bB),rA=parseFloat(S.dA),rB=parseFloat(S.dB),errs=[];
+ const needBA=S.mode!=='dd',needBB=S.mode==='bb',needDA=S.mode==='dd',needDB=S.mode!=='bb';
+ if(needBA&&!pA.ok)errs.push(`Bearing from A not read: ${pA.err}.`);if(needBB&&!pB.ok)errs.push(`Bearing from B not read: ${pB.err}.`);
+ if(needDA&&!(rA>0))errs.push('Distance from A must be greater than 0.');if(needDB&&!(rB>0))errs.push('Distance from B must be greater than 0.');
+ r.errs=errs;if(errs.length){r.valid=false;r.why=errs[0];return r}
+ r.valid=true;const o={azA:pA.az,azB:pB.az,rA,rB};r.o=o;
+ const sv=solve(S.mode,B,o);Object.assign(r,sv);r.n=sv.sols.length;
+ if(!r.n){r.found=false;return r}
+ r.found=true;const pick=Math.min(r.n,Math.max(1,Math.round(S.pick)||1))-1;r.pick=pick;
+ const sa=(+S.sa||0)*SEC,sd=+S.sd||0;
+ r.sols.forEach(p=>{p.N=p.y+NA;p.E=p.x+EA;p.dA=Math.hypot(p.x,p.y);p.dB=Math.hypot(p.x-B.x,p.y-B.y);p.azA=azOf(p.x,p.y);p.azB=azOf(p.x-B.x,p.y-B.y);
+  // lines of position: normals and lateral errors
+  let n1,n2,s1,s2;
+  if(S.mode==='bb'){const uA=uv(o.azA),uB=uv(o.azB);n1={x:-uA.y,y:uA.x};n2={x:-uB.y,y:uB.x};s1=p.dA*sa;s2=p.dB*sa}
+  else if(S.mode==='bd'){const uA=uv(o.azA);n1={x:-uA.y,y:uA.x};n2={x:(p.x-B.x)/p.dB,y:(p.y-B.y)/p.dB};s1=p.dA*sa;s2=sd}
+  else{n1={x:p.x/p.dA,y:p.y/p.dA};n2={x:(p.x-B.x)/p.dB,y:(p.y-B.y)/p.dB};s1=sd;s2=sd}
+  const det=cross(n1,n2);p.sinG=Math.abs(det);p.gam=Math.asin(Math.min(1,p.sinG))/D2R;p.s1=s1;p.s2=s2;p.drms=p.sinG>1e-12?Math.hypot(s1,s2)/p.sinG:Infinity;
+  // covariance of P: N^-1 diag(s1^2,s2^2) N^-T, error ellipse
+  if(p.sinG>1e-12){const c1={x:n2.y/det,y:-n2.x/det},c2={x:-n1.y/det,y:n1.x/det},sxx=c1.x*c1.x*s1*s1+c2.x*c2.x*s2*s2,syy=c1.y*c1.y*s1*s1+c2.y*c2.y*s2*s2,sxy=c1.x*c1.y*s1*s1+c2.x*c2.y*s2*s2;
+   const m=(sxx+syy)/2,q=Math.sqrt(Math.max(0,((sxx-syy)/2)**2+sxy*sxy));p.ea=Math.sqrt(m+q);p.eb=Math.sqrt(Math.max(0,m-q));p.eaz=norm(Math.atan2(2*sxy,sxx-syy)/2/D2R)}
+  // angle at P between the directions to A and to B
+  p.angP=Math.acos(Math.max(-1,Math.min(1,dot({x:-p.x,y:-p.y},{x:B.x-p.x,y:B.y-p.y})/(p.dA*p.dB||1))))/D2R;
+  p.ahead=S.mode==='dd'?true:(p.t>-1e-9&&(S.mode!=='bb'||p.s>-1e-9));
+  // inverse residuals against the observations
+  p.res=S.mode==='bb'?[angDiff(p.azA,o.azA),angDiff(p.azB,o.azB)]:S.mode==='bd'?[angDiff(p.azA,o.azA),(p.dB-rB)]:[p.dA-rA,p.dB-rB]});
+ r.P=r.sols[pick];
+ if(S.mode==='bb'){const thA=Math.abs(angDiff(o.azA,r.azAB))/3600,thB=Math.abs(angDiff(o.azB,norm(r.azAB+180)))/3600;r.thA=thA;r.thB=thB;r.APls=dAB*Math.sin(thB*D2R)/Math.sin((thA+thB)*D2R)}
+ r.ok=r.P.ahead&&r.P.gam>=(+S.gMin||0)-1e-9&&r.P.drms<=(+S.tol||Infinity);
+ return r}
+function angDiff(a,b){let d=norm(a-b);if(d>180)d-=360;return d*3600}
+
+/* sweep of the second observation for chart 2 */
+function sweep(S,r){const out=[[],[]];if(!r.valid)return{out,xs:[]};const B=r.B;let xs=[];
+ if(S.mode==='bb'){const c=r.o.azB;for(let k=-60;k<=60;k++)xs.push(c+k*0.5)}
+ else{const r0=S.mode==='bd'?r.o.rB:r.o.rB,lo=Math.max(1,r0*0.2),hi=r0*1.8;for(let k=0;k<=120;k++)xs.push(lo+(hi-lo)*k/120)}
+ xs.forEach(x=>{const o=Object.assign({},r.o);if(S.mode==='bb')o.azB=norm(x);else o.rB=x;const sv=solve(S.mode,B,o);
+  if(S.mode==='bb'){const p=sv.sols[0];out[0].push({x,y:p&&p.t>0&&p.s>0&&p.t<20*r.dAB?p.t:null})}
+  else if(S.mode==='bd'){out[0].push({x,y:sv.sols[0]?sv.sols[0].t:null});out[1].push({x,y:sv.sols.length>1?sv.sols[1].t:(sv.sols[0]?sv.sols[0].t:null)})}
+  else{out[0].push({x,y:sv.sols.length?(sv.h||0):null});out[1].push({x,y:sv.sols.length?-(sv.h||0):null})}});
+ return{out,xs}}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#plan');s.innerHTML='';
+ svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const defs=svg('defs',{},s),mk=(id,c)=>{const m=svg('marker',{id,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:c},m)};mk('ixN',P.ink);mk('ixR',P.series[0]);mk('ixG',P.series[2]);
+ if(!r.valid){svg('text',{x:540,y:260,'text-anchor':'middle','font-size':17,fill:P.mute,text:r.why||'Check the inputs'},s);AK.legend($('#legend'),[]);return}
+ const B=r.B,pts=[{x:0,y:0},B].concat(r.sols);if(!r.found){if(r.mode!=='bb'&&r.foot)pts.push(r.foot);
+  if(r.mode==='dd'){pts.push({x:-r.o.rA*0.5,y:0})}}
+ const X0=300,X1=742,Y0=46,Y1=478;let mnx=Math.min(...pts.map(p=>p.x)),mxx=Math.max(...pts.map(p=>p.x)),mny=Math.min(...pts.map(p=>p.y)),mxy=Math.max(...pts.map(p=>p.y));
+ const pad=0.12*Math.max(mxx-mnx,mxy-mny,1);mnx-=pad;mxx+=pad;mny-=pad;mxy+=pad;
+ const sc=Math.min((X1-X0)/Math.max(mxx-mnx,1e-6),(Y1-Y0)/Math.max(mxy-mny,1e-6)),cx=(X0+X1)/2,cy=(Y0+Y1)/2,xc=(mnx+mxx)/2,yc=(mny+mxy)/2;
+ const X=x=>cx+(x-xc)*sc,Y=y=>cy-(y-yc)*sc;
+ const cl=svg('clipPath',{id:'ixClip'},defs);svg('rect',{x:0,y:0,width:800,height:520},cl);const g=svg('g',{'clip-path':'url(#ixClip)'},s);
+ const cA=P.series[0],cB=P.series[2],far=4000;
+ // base line
+ svg('line',{x1:X(0),y1:Y(0),x2:X(B.x),y2:Y(B.y),stroke:P.mute,'stroke-width':1.6,'stroke-dasharray':'6 5'},g);
+ // lines / circles of position
+ const ray=(o,az,col,len)=>{const u=uv(az);svg('line',{x1:X(o.x-u.x*len*0.15),y1:Y(o.y-u.y*len*0.15),x2:X(o.x+u.x*len),y2:Y(o.y+u.y*len),stroke:col,'stroke-width':1.2,'stroke-dasharray':'3 4','stroke-opacity':.7},g);
+  svg('line',{x1:X(o.x),y1:Y(o.y),x2:X(o.x+u.x*len),y2:Y(o.y+u.y*len),stroke:col,'stroke-width':2.4},g)};
+ const circ=(o,rad,col)=>svg('circle',{cx:X(o.x),cy:Y(o.y),r:rad*sc,fill:'none',stroke:col,'stroke-width':2.2},g);
+ const ext=Math.max(r.dAB,...r.sols.map(p=>Math.max(p.dA,p.dB)))*1.25;
+ if(r.mode!=='dd')ray({x:0,y:0},r.o.azA,cA,ext);if(r.mode==='bb')ray(B,r.o.azB,cB,ext);
+ if(r.mode==='dd')circ({x:0,y:0},r.o.rA,cA);if(r.mode!=='bb')circ(B,r.o.rB,cB);
+ // bd foot of perpendicular
+ if(r.mode==='bd'&&r.foot){svg('line',{x1:X(B.x),y1:Y(B.y),x2:X(r.foot.x),y2:Y(r.foot.y),stroke:P.mute,'stroke-width':1.2,'stroke-dasharray':'2 3'},g);
+  svg('text',{x:(X(B.x)+X(r.foot.x))/2+6,y:(Y(B.y)+Y(r.foot.y))/2,'font-size':12,fill:P.mute,stroke:P.fig,'stroke-width':3,'paint-order':'stroke',text:`h = ${f(r.h,2)}'`},g)}
+ // dd radical axis
+ if(r.mode==='dd'&&r.found&&r.n===2){const a=r.sols[0],b=r.sols[1];svg('line',{x1:X(a.x),y1:Y(a.y),x2:X(b.x),y2:Y(b.y),stroke:P.mute,'stroke-width':1.2,'stroke-dasharray':'2 3'},g)}
+ // solutions
+ if(r.found){r.sols.forEach((p,i)=>{const x=X(p.x),y=Y(p.y),chosen=i===r.pick;
+   if(chosen&&p.ea>0){const k=Math.min(28/p.ea,1e6);svg('ellipse',{cx:x,cy:y,rx:p.ea*k,ry:p.eb*k,transform:`rotate(${p.eaz-90} ${x} ${y})`,fill:P.bad,'fill-opacity':.12,stroke:P.bad,'stroke-width':1.4},g);p.k=k}
+   svg('rect',{x:x-7,y:y-7,width:14,height:14,fill:chosen?P.bad:P.card,stroke:P.bad,'stroke-width':2.2},g);
+   const lx=x+14,ly=y-12;
+   svg('text',{x:lx,y:ly,'font-size':14,'font-weight':700,fill:chosen?P.bad:P.mute,stroke:P.fig,'stroke-width':3.5,'paint-order':'stroke',text:`${chosen?(S.idP||'P'):'alt.'} (${i+1})`},g)});
+  // angle of cut: arc between the two lines of position at the chosen point (screen coords, y down)
+  const p=r.P,x=X(p.x),y=Y(p.y),tan=(c)=>{const e={x:(p.x-c.x),y:(p.y-c.y)},L=Math.hypot(e.x,e.y)||1;return{x:-e.y/L,y:e.x/L}};
+  let d1=r.mode==='dd'?tan({x:0,y:0}):{x:-Math.sin(r.o.azA*D2R),y:-Math.cos(r.o.azA*D2R)},d2=r.mode==='bb'?{x:(B.x-p.x)/p.dB,y:(B.y-p.y)/p.dB}:tan(B);
+  const toB={x:B.x-p.x,y:B.y-p.y},toA={x:-p.x,y:-p.y};if(dot(d1,toA)+dot(d1,toB)<0)d1={x:-d1.x,y:-d1.y};if(dot(d2,d1)<0)d2={x:-d2.x,y:-d2.y};
+  const a1=Math.atan2(-d1.y,d1.x),a2=Math.atan2(-d2.y,d2.x);let da=a2-a1;while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;
+  const R=36,ex=x+R*Math.cos(a1+da),ey=y+R*Math.sin(a1+da);
+  svg('line',{x1:x,y1:y,x2:x+(R+8)*Math.cos(a1),y2:y+(R+8)*Math.sin(a1),stroke:P.gold,'stroke-width':1.6},g);svg('line',{x1:x,y1:y,x2:x+(R+8)*Math.cos(a1+da),y2:y+(R+8)*Math.sin(a1+da),stroke:P.gold,'stroke-width':1.6},g);
+  svg('path',{d:`M${x+R*Math.cos(a1)},${y+R*Math.sin(a1)} A${R},${R} 0 0 ${da>0?1:0} ${ex},${ey}`,fill:'none',stroke:P.gold,'stroke-width':2.2},g);
+  const am=a1+da/2;svg('text',{x:x+(R+20)*Math.cos(am),y:y+(R+20)*Math.sin(am)+4,'text-anchor':'middle','font-size':12.5,'font-weight':700,fill:P.goldT,stroke:P.fig,'stroke-width':3,'paint-order':'stroke',text:`γ ${f(p.gam,1)}°`},g);
+  // thin legs from A and B to P
+  svg('line',{x1:X(0),y1:Y(0),x2:x,y2:y,stroke:cA,'stroke-width':1,'stroke-opacity':.6},g);svg('line',{x1:X(B.x),y1:Y(B.y),x2:x,y2:y,stroke:cB,'stroke-width':1,'stroke-opacity':.6},g)}
+ // known points
+ [[{x:0,y:0},S.idA||'A','A',cA],[B,S.idB||'B','B',cB]].forEach(([p,id,k,col])=>{const x=X(p.x),y=Y(p.y);svg('polygon',{points:`${x},${y-9} ${x+8},${y+6} ${x-8},${y+6}`,fill:col,stroke:P.card,'stroke-width':1.5},g);
+  svg('text',{x,y:y+24,'text-anchor':'middle','font-size':13.5,'font-weight':700,fill:P.ink,stroke:P.fig,'stroke-width':3,'paint-order':'stroke',text:`${k}: ${id}`},g)});
+ // base label
+ {const x1=X(0),y1=Y(0),x2=X(B.x),y2=Y(B.y);let ang=Math.atan2(y2-y1,x2-x1)/D2R;if(ang>90)ang-=180;if(ang<-90)ang+=180;const tx=(x1+x2)/2,ty=(y1+y2)/2+16;
+  svg('text',{x:tx,y:ty,'text-anchor':'middle','font-size':12,fill:P.mute,stroke:P.fig,'stroke-width':3,'paint-order':'stroke',transform:`rotate(${ang} ${tx} ${ty-12})`,text:`${brg(r.azAB)}  ${f(r.dAB,2)}'`},g)}
+ if(!r.found)svg('text',{x:520,y:500,'text-anchor':'middle','font-size':15,'font-weight':700,fill:P.bad,stroke:P.fig,'stroke-width':3,'paint-order':'stroke',text:'No intersection'},s);
+ // north arrow, scale bar
+ const na=svg('g',{transform:'translate(772,70)'},s);svg('line',{x1:0,y1:26,x2:0,y2:-24,stroke:P.ink,'stroke-width':2,'marker-end':'url(#ixN)'},na);svg('text',{x:0,y:-30,'text-anchor':'middle','font-size':15,'font-weight':700,fill:P.ink,text:'N'},na);
+ const nice=v=>{const p=10**Math.floor(Math.log10(v)),m=v/p;return(m<1.5?1:m<3.5?2:m<7.5?5:10)*p};const sbL=nice(110/sc),sbP=sbL*sc;
+ svg('line',{x1:X1-sbP,y1:506,x2:X1,y2:506,stroke:P.ink,'stroke-width':3},s);svg('text',{x:X1-sbP/2,y:498,'text-anchor':'middle','font-size':12,fill:P.mute,stroke:P.fig,'stroke-width':3,'paint-order':'stroke',text:`${f(sbL,0)} ft`},s);
+ // inset with observations
+ const ix=18,iy=372,iw=262,ih=130;svg('rect',{x:ix,y:iy,width:iw,height:ih,rx:8,fill:P.card,stroke:P.line},s);
+ const tl=(t,yy,o={})=>svg('text',Object.assign({x:ix+12,y:iy+yy,'font-size':12.5,fill:P.ink,text:t},o),s);
+ tl({bb:'Bearing-bearing',bd:'Bearing-distance',dd:'Distance-distance'}[r.mode],20,{'font-weight':700});
+ tl(r.mode==='dd'?`From A: r = ${f(r.o.rA,2)} ft`:`From A: ${brg(r.o.azA)}`,40,{fill:cA});
+ tl(r.mode==='bb'?`From B: ${brg(r.o.azB)}`:`From B: r = ${f(r.o.rB,2)} ft`,58,{fill:cB});
+ tl(`Solutions: ${r.n}${r.n===2?' (ambiguous)':''}`,80);
+ if(r.found){tl(`Angle of cut ${f(r.P.gam,1)}°, DRMS ${f(r.P.drms,3)} ft`,100);tl(`Error ellipse drawn ×${f(r.P.k||0,0)}`,118,{fill:P.mute,'font-size':12})}
+ AK.legend($('#legend'),[[cA,'Observation from A'],[cB,'Observation from B'],[P.bad,'Chosen solution and error ellipse'],[P.mute,'Base line A–B',true],[P.gold,'Angle of cut γ']]);
+}
+
+/* ---------- solutions table ---------- */
+const resTxt=(S,p)=>S.mode==='bb'?`${f(p.res[0],2)}" / ${f(p.res[1],2)}"`:S.mode==='bd'?`${f(p.res[0],2)}" / ${f(p.res[1],4)} ft`:`${f(p.res[0],4)} / ${f(p.res[1],4)} ft`;
+function table(S,r){const el=$('#solWrap');if(!r.valid||!r.found){el.innerHTML=`<p class="empty">${esc(r.why||'No solution.')}</p>`;return}
+ el.innerHTML=`<table class="tbl stack"><thead><tr><th>No.</th><th>Case</th><th class="r">North (ft)</th><th class="r">East (ft)</th><th>Inverse from A</th><th>Inverse from B</th><th class="r">Angle of cut</th><th class="r">DRMS (ft)</th><th class="r">Residuals</th></tr></thead><tbody>${r.sols.map((p,i)=>`<tr class="${i===r.pick?'pick':''}"><td>${i+1}</td><td>${esc(p.lab)}${p.ahead?'':' (behind)'}</td><td class="r">${f(p.N,3)}</td><td class="r">${f(p.E,3)}</td><td>${esc(brg(p.azA))}, ${f(p.dA,3)}</td><td>${esc(brg(p.azB))}, ${f(p.dB,3)}</td><td class="r">${f(p.gam,2)}°</td><td class="r">${f(p.drms,3)}</td><td class="r">${resTxt(S,p)}</td></tr>`).join('')}</tbody></table>`}
+
+/* ---------- live proof ---------- */
+function live(S,r){if(!r.valid){AK.steps($('#live'),[{t:'Inputs not valid',x:esc(r.why||'')}]);return}
+ const st=[],o=r.o,B=r.B;
+ st.push({t:'Reduce to A and inverse the base line',tex:`\\Delta E=${tf(r.EB,3)}-${tf(r.EA,3)}=${tf(B.x,3)},\\quad \\Delta N=${tf(r.NB,3)}-${tf(r.NA,3)}=${tf(B.y,3)}\\\\ AB=\\sqrt{\\Delta E^2+\\Delta N^2}=${tf(r.dAB,3)}\\ \\text{ft},\\quad \\alpha_{AB}=\\operatorname{atan2}(\\Delta E,\\Delta N)=${tbrg(r.azAB)}`});
+ if(r.mode!=='dd')st.push({t:'Unit vector of the bearing from A',tex:`\\alpha_A=${tdms(o.azA)},\\quad \\hat u_A=(\\sin\\alpha_A,\\cos\\alpha_A)=(${tf(Math.sin(o.azA*D2R),6)},\\ ${tf(Math.cos(o.azA*D2R),6)})`});
+ if(r.mode==='bb'){st.push({t:'Unit vector of the bearing from B',tex:`\\alpha_B=${tdms(o.azB)},\\quad \\hat u_B=(${tf(Math.sin(o.azB*D2R),6)},\\ ${tf(Math.cos(o.azB*D2R),6)})`});
+  st.push({t:'Cross products',tex:`\\hat u_A\\times\\hat u_B=\\sin(\\alpha_B-\\alpha_A)=${tf(r.den,6)}`,x:Math.abs(r.den)<1e-12?'Zero: parallel lines.':''});
+  if(r.found){const p=r.sols[0];st.push({t:'Distances along each ray',tex:`t=\\frac{(B-A)\\times\\hat u_B}{\\hat u_A\\times\\hat u_B}=${tf(p.t,3)}\\ \\text{ft},\\qquad s=\\frac{(B-A)\\times\\hat u_A}{\\hat u_A\\times\\hat u_B}=${tf(p.s,3)}\\ \\text{ft}`,x:p.ahead?'Both positive: the point is ahead of A and B.':'A negative value: the lines cross behind A or B.'});
+   st.push({t:'Check by the law of sines',tex:`\\theta_A=${tdms(r.thA)},\\ \\theta_B=${tdms(r.thB)},\\quad AP=\\frac{AB\\sin\\theta_B}{\\sin(\\theta_A+\\theta_B)}=\\frac{${tf(r.dAB,3)}\\sin(${tf(r.thB,4)}^{\\circ})}{\\sin(${tf(r.thA+r.thB,4)}^{\\circ})}=${tf(r.APls,3)}\\ \\text{ft}`,x:`Agrees with t = ${f(p.t,3)} ft when P is ahead of both points.`})}}
+ if(r.mode==='bd'){st.push({t:'Foot of the perpendicular from B',tex:`t_0=-\\hat u_A\\cdot(A-B)=${tf(r.t0,3)}\\ \\text{ft},\\qquad h=|\\hat u_A\\times(A-B)|=${tf(r.h,3)}\\ \\text{ft}`});
+  st.push({t:'Quadratic in t',tex:`t=t_0\\pm\\sqrt{r_B^2-h^2}=${tf(r.t0,3)}\\pm\\sqrt{${tf(o.rB,3)}^2-${tf(r.h,3)}^2}`+(r.found?`=\\{${r.sols.map(p=>tf(p.t,3)).join(',\\ ')}\\}\\ \\text{ft}`:'\\ \\text{(no real root)}'),x:r.found?(r.n===2?'Two solutions on the line, symmetric about the foot.':'Tangent: one solution.'):'r_B < h: the circle does not reach the line.'})}
+ if(r.mode==='dd'){st.push({t:'Distance from A to the chord of intersection',tex:`a=\\frac{r_A^2-r_B^2+d^2}{2d}=\\frac{${tf(o.rA,3)}^2-${tf(o.rB,3)}^2+${tf(r.dAB,3)}^2}{2(${tf(r.dAB,3)})}=${tf(r.a,3)}\\ \\text{ft}`});
+  st.push({t:'Half-chord',tex:r.found?`h=\\sqrt{r_A^2-a^2}=\\sqrt{${tf(o.rA,3)}^2-${tf(r.a,3)}^2}=${tf(r.h,3)}\\ \\text{ft}`:`r_A^2-a^2=${tf(r.h2,2)}<0`,x:r.found?'':'No real intersection.'});
+  if(r.found)st.push({t:'Two points, mirror images about AB',tex:`P=A+a\\,\\hat e\\pm h\\,\\hat n,\\quad \\hat e=(${tf(r.e.x,6)},\\ ${tf(r.e.y,6)}),\\ \\ \\hat n=(${tf(r.nL.x,6)},\\ ${tf(r.nL.y,6)})`,x:'+ is left of A→B, − is right.'})}
+ if(r.found){const p=r.P;
+  st.push({t:`Coordinates of the selected solution (${r.pick+1})`,tex:`N=${tf(r.NA,3)}+(${tf(p.y,3)})=${tf(p.N,3)},\\qquad E=${tf(r.EA,3)}+(${tf(p.x,3)})=${tf(p.E,3)}`,x:esc(p.lab)});
+  st.push({t:'Check: inverse back to A and B',tex:`A\\to P:\\ ${tbrg(p.azA)},\\ ${tf(p.dA,3)}\\ \\text{ft};\\quad B\\to P:\\ ${tbrg(p.azB)},\\ ${tf(p.dB,3)}\\ \\text{ft}`,x:`Residuals against the observations: ${resTxt(S,p)}.`});
+  st.push({t:'Intersection angle of the lines of position',tex:`\\sin\\gamma=|\\hat n_1\\times\\hat n_2|=${tf(p.sinG,5)}\\ \\Rightarrow\\ \\gamma=${tf(p.gam,2)}^{\\circ}`,x:`Angle A-P-B = ${f(p.angP,2)}°. Minimum: ${f(+S.gMin,0)}°.`});
+  st.push({t:'Propagated position error',tex:`\\text{DRMS}=\\frac{\\sqrt{\\sigma_1^2+\\sigma_2^2}}{\\sin\\gamma}=\\frac{\\sqrt{${tf(p.s1,4)}^2+${tf(p.s2,4)}^2}}{${tf(p.sinG,5)}}=${tf(p.drms,4)}\\ \\text{ft}`,x:`σ for a bearing = distance × σα (${f(+S.sa,1)}" = ${AK.sig((+S.sa)*SEC,3)} rad); σ for a distance = ${f(+S.sd,3)} ft. Error ellipse semi-axes ${f(p.ea,4)} and ${f(p.eb,4)} ft.`})}
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgG(P){const S=APP.S,r=APP.R,o=AK.chartBase(P,'Intersection angle γ (degrees)','DRMS (ft)');o.scales.x.min=5;o.scales.x.max=90;
+ if(!r||!r.found)return{type:'line',data:{datasets:[]},options:o};const p=r.P,num=Math.hypot(p.s1,p.s2),pts=[];for(let g=5;g<=90;g+=1)pts.push({x:g,y:num/Math.sin(g*D2R)});
+ o.scales.y.max=Math.max(num/Math.sin(12*D2R),p.drms*1.2,(+S.tol||0)*1.3);
+ return{type:'line',data:{datasets:[{label:'DRMS for this geometry',data:pts,borderColor:P.series[0],borderWidth:2.5,pointRadius:0},
+  {label:`Tolerance ${f(+S.tol,3)} ft`,data:[{x:5,y:+S.tol},{x:90,y:+S.tol}],borderColor:P.bad,borderDash:[6,5],borderWidth:2,pointRadius:0},
+  {label:`Minimum angle ${f(+S.gMin,0)}°`,data:[{x:+S.gMin,y:0},{x:+S.gMin,y:o.scales.y.max}],borderColor:P.gold,borderDash:[3,4],borderWidth:2,pointRadius:0},
+  {label:'This figure',type:'scatter',data:[{x:p.gam,y:p.drms}],backgroundColor:P.gold,pointRadius:7}]},options:o}}
+function cfgS(P){const S=APP.S,r=APP.R;const xl=S.mode==='bb'?'Bearing from B, as azimuth (degrees)':'Distance from B (ft)',yl=S.mode==='dd'?'Offset of solution from line AB (ft)':'Distance from A along bearing, t (ft)';
+ const o=AK.chartBase(P,xl,yl);if(!r||!r.valid)return{type:'line',data:{datasets:[]},options:o};
+ const {out}=sweep(S,r),ds=[{label:S.mode==='bb'?'Intersection':S.mode==='bd'?'Near root':'Left of A→B',data:out[0],borderColor:P.series[0],borderWidth:2.5,pointRadius:0,spanGaps:false}];
+ if(S.mode!=='bb')ds.push({label:S.mode==='bd'?'Far root':'Right of A→B',data:out[1],borderColor:P.series[2],borderWidth:2.5,pointRadius:0,borderDash:[6,4],spanGaps:false});
+ if(r.found){const x=S.mode==='bb'?r.o.azB:r.o.rB;ds.push({label:'This design',type:'scatter',data:r.sols.map((p,i)=>({x,y:S.mode==='dd'?(p.side>0?r.h:-r.h):p.t})),backgroundColor:r.sols.map((p,i)=>i===r.pick?P.bad:P.gold),pointRadius:7})}
+ return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'survey.intersections',
+ defaults:{proj:'Sample corner 201 from CP-101 and CP-102',by:'',mode:'bb',idA:'CP-101',NA:498215.462,EA:461083.917,idB:'CP-102',NB:498402.118,EB:461512.304,idP:'201',
+  bA:'N 27°04\'13" E',bB:'N 57°57\'48" W',dA:386.93,dB:297.63,pick:1,sa:5,sd:0.02,gMin:30,tol:0.05},
+ forms:{
+  '#inType':[{k:'mode',label:'',type:'seg',options:[['bb','Bearing-bearing'],['bd','Bearing-distance'],['dd','Distance-distance']]},
+   {k:'pick',label:'Solution to use',type:'seg',options:[[1,'Solution 1'],[2,'Solution 2']],show:S=>S.mode!=='bb',hint:'Bearing-distance: 1 is nearer A along the bearing. Distance-distance: 1 is left of the line A→B, 2 is right.'}],
+  '#inPts':[{grid:3,fields:[{k:'idA',label:'Point A',type:'text'},{k:'NA',label:'North',unit:'ft',type:'number',step:0.001},{k:'EA',label:'East',unit:'ft',type:'number',step:0.001}]},
+   {grid:3,fields:[{k:'idB',label:'Point B',type:'text'},{k:'NB',label:'North',unit:'ft',type:'number',step:0.001},{k:'EB',label:'East',unit:'ft',type:'number',step:0.001}]},
+   {k:'idP',label:'New point number',type:'text'}],
+  '#inObs':[{k:'bA',label:'Bearing from A to the new point',type:'text',show:S=>S.mode!=='dd'},
+   {k:'dA',label:'Distance from A',unit:'ft',type:'number',min:0,step:0.01,show:S=>S.mode==='dd'},
+   {k:'bB',label:'Bearing from B to the new point',type:'text',show:S=>S.mode==='bb'},
+   {k:'dB',label:'Distance from B',unit:'ft',type:'number',min:0,step:0.01,show:S=>S.mode!=='bb'}],
+  '#inCrit':[{grid:2,fields:[{k:'sa',label:'Bearing std. error',unit:'sec',type:'number',min:0,max:120,step:0.5},{k:'sd',label:'Distance std. error',unit:'ft',type:'number',min:0,max:5,step:0.005}]},
+   {html:'<p class="hint">Typical/sample values for a total station; use the instrument specification and your field procedure.</p>'},
+   {grid:2,fields:[{k:'gMin',label:'Minimum angle of cut',unit:'°',type:'number',min:0,max:90,step:1},{k:'tol',label:'Max position error (DRMS)',unit:'ft',type:'number',min:0.001,max:10,step:0.005}]},
+   {html:'<p class="hint">Sample criteria. A cut of 30&deg; or more is common practice; confirm the tolerance with the project or board standard.</p>'}]},
+ calc,
+ render(S,r){const W=[];let bad=false;const st=$('#rst');
+  $('#obsSub').textContent={bb:'Bearing from A and bearing from B',bd:'Bearing from A and distance from B',dd:'Distance from A and distance from B'}[S.mode];
+  if(!r.valid||!r.found){$('#rk').textContent='Intersection point';$('#rv').textContent='-';$('#rs').textContent=r.why||'No intersection';st.hidden=false;st.className='status bad';st.textContent=r.valid?'No solution':'Cannot compute';
+   W.push({t:esc(r.why||'No solution.'),cls:'bad'});AK.warns($('#warns'),W);AK.kpis($('#kpis'),r.valid?[{l:'Base line AB',v:f(r.dAB,3),u:'ft'},{l:'Solutions',v:'0'}]:[]);draw(S,r);table(S,r);return}
+  const p=r.P;
+  $('#rk').textContent=`Point ${S.idP||'P'}${r.n===2?`, solution ${r.pick+1} of 2`:''}`;$('#rv').innerHTML=`N ${f(p.N,3)}<br>E ${f(p.E,3)}`;
+  $('#rs').textContent=`${brg(p.azA)}, ${f(p.dA,3)} ft from ${S.idA||'A'}`;
+  if(!p.ahead){bad=true;W.push({t:`The selected solution lies behind ${r.mode==='bb'&&p.t>=0?S.idB||'B':S.idA||'A'} (on the back ${r.mode==='bb'?'bearing':'extension of the bearing'}). Check the bearing direction or choose the other solution.`,cls:'bad'})}
+  if(p.gam<(+S.gMin||0)){bad=true;W.push({t:`Angle of cut ${f(p.gam,1)}° is below the ${f(+S.gMin,0)}° minimum. The fix is weak; observe from a better-placed point.`,cls:'bad'})}
+  if(!Number.isFinite(p.drms)){bad=true;W.push({t:'The lines of position are parallel or tangent at this point, so the position error is unbounded. Change the observation geometry.',cls:'bad'})}
+  else if(p.drms>(+S.tol||Infinity)){bad=true;W.push({t:`Propagated position error ${f(p.drms,3)} ft exceeds the ${f(+S.tol,3)} ft tolerance. Improve the angle of cut or the observations.`,cls:'bad'})}
+  if(r.n===2){const q=r.sols[1-r.pick];W.push(`Ambiguous case: the other solution is ${f(Math.hypot(q.x-p.x,q.y-p.y),2)} ft away at N ${f(q.N,3)}, E ${f(q.E,3)}. Confirm against the field sketch or a third observation.`)}
+  if(r.n===1&&r.mode!=='bb')W.push('The observation is tangent: the two solutions coincide and the position is poorly determined.');
+  W.push('A two-observation fix has no redundancy. Check the point with an independent measurement before setting a monument.');
+  if(!bad)W.push({t:`Solution ahead of both points, angle of cut ${f(p.gam,1)}°, DRMS ${f(p.drms,3)} ft within ${f(+S.tol,3)} ft.`,cls:'ok'});
+  AK.warns($('#warns'),W);st.hidden=false;st.className='status '+(bad?'bad':'ok');st.textContent=bad?'Does not meet criteria':'Meets criteria';
+  AK.kpis($('#kpis'),[{l:'Distance from A',v:f(p.dA,3),u:'ft'},{l:'Distance from B',v:f(p.dB,3),u:'ft'},{l:'Angle of cut',v:f(p.gam,1),u:'°',cls:p.gam<(+S.gMin||0)?'bad':''},{l:'Position error (DRMS)',v:f(p.drms,3),u:'ft',cls:p.drms>(+S.tol||Infinity)?'bad':''},{l:'Solutions',v:String(r.n)}]);
+  draw(S,r);table(S,r)},
+ heavy(S,r){live(S,r);$('#cSsub').textContent=S.mode==='bb'?'Distance from A to the intersection as the bearing from B varies, other inputs fixed. It runs off to infinity as the lines approach parallel.':'Position of each solution as the distance from B varies, other inputs fixed. Where the two branches meet the solutions merge (tangent case); beyond that there is no solution.';AK.chart('cG',cfgG);AK.chart('cS',cfgS)},
+ scenarios:{cols:[['Type',S=>({bb:'Brg-brg',bd:'Brg-dist',dd:'Dist-dist'})[S.mode]],['North (ft)',(S,r)=>r.found?f(r.P.N,3):'-'],['East (ft)',(S,r)=>r.found?f(r.P.E,3):'-'],['Solutions',(S,r)=>r.valid?String(r.n):'-'],['Angle of cut',(S,r)=>r.found?f(r.P.gam,1)+'°':'-'],['DRMS (ft)',(S,r)=>r.found?f(r.P.drms,3):'-'],['Status',(S,r)=>r.found?(r.ok?'Meets':'Fails'):'-']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#plan'),1200);const c1=await AK.chartPNG(cfgG,640,280),c2=await AK.chartPNG(cfgS,640,280);
+  const T='Line Intersections',typ={bb:'Bearing-bearing',bd:'Bearing-distance',dd:'Distance-distance'}[S.mode];
+  if(!r.valid)return{title:T,short:'Line intersections',sections:[{h:'Inputs',notes:[r.why||'Inputs not valid.']}]};
+  const o=r.o,p=r.P;
+  return{title:T,short:`Line intersections | ${typ.toLowerCase()}`,filename:`Intersection ${S.proj||''} ${S.idP||''}`,
+   headline:{label:r.found?`Point ${S.idP||'P'} (${typ.toLowerCase()})`:'No intersection',value:r.found?`N ${f(p.N,3)}   E ${f(p.E,3)}`:'No solution',side:r.found?[`Angle of cut ${f(p.gam,1)} deg`,`DRMS ${f(p.drms,3)} ft`,`${r.n} solution${r.n>1?'s':''}`]:[r.why||'']},
+   sections:[{h:'Inputs',kv:[['Intersection type',typ],[`Point A (${S.idA})`,`N ${f(r.NA,3)}, E ${f(r.EA,3)}`],[`Point B (${S.idB})`,`N ${f(r.NB,3)}, E ${f(r.EB,3)}`],
+     S.mode!=='dd'&&['Bearing from A',brg(o.azA)],S.mode==='bb'&&['Bearing from B',brg(o.azB)],S.mode==='dd'&&['Distance from A',`${f(o.rA,3)} ft`],S.mode!=='bb'&&['Distance from B',`${f(o.rB,3)} ft`],
+     ['Std. errors (sample)',`${f(+S.sa,1)}" bearing, ${f(+S.sd,3)} ft distance`],['Criteria (sample)',`angle of cut >= ${f(+S.gMin,0)} deg, DRMS <= ${f(+S.tol,3)} ft`]].filter(Boolean)},
+    {h:'Results',kv:[['Base line A-B',`${brg(r.azAB)}, ${f(r.dAB,3)} ft`],['Number of solutions',String(r.n)],
+     ...(r.found?[[`Selected solution (${r.pick+1})`,`${p.lab}: N ${f(p.N,3)}, E ${f(p.E,3)}`],['Inverse from A',`${brg(p.azA)}, ${f(p.dA,3)} ft`],['Inverse from B',`${brg(p.azB)}, ${f(p.dB,3)} ft`],['Angle of cut / angle A-P-B',`${f(p.gam,2)} deg / ${f(p.angP,2)} deg`],['DRMS / error ellipse',`${f(p.drms,4)} ft / ${f(p.ea,4)} x ${f(p.eb,4)} ft`]]:[['Reason',r.why||'']])]},
+    fig&&{h:'Plan',image:fig,caption:'Known points, lines or circles of position, all solutions (filled square = selected) and the exaggerated error ellipse.',maxH:235},
+    r.found&&{h:'All solutions',table:{head:[['No.','Case','North','East','From A','From B','Cut','DRMS']],body:r.sols.map((q,i)=>[String(i+1)+(i===r.pick?' *':''),q.lab+(q.ahead?'':' (behind)'),f(q.N,3),f(q.E,3),`${brg(q.azA)} ${f(q.dA,3)}`,`${brg(q.azB)} ${f(q.dB,3)}`,f(q.gam,1),f(q.drms,3)])},right:[2,3,6,7]},
+    {h:'Computation',lines:[`1. dE = ${f(r.B.x,4)}, dN = ${f(r.B.y,4)}; AB = ${f(r.dAB,4)} ft; bearing ${brg(r.azAB)}`,
+     r.mode==='bb'&&`2. uA x uB = sin(azB - azA) = ${f(r.den,6)}`,r.mode==='bb'&&r.found&&`3. t = (B-A) x uB / (uA x uB) = ${f(p.t,4)} ft; s = (B-A) x uA / (uA x uB) = ${f(p.s,4)} ft; law of sines AP = ${f(r.APls,4)} ft`,
+     r.mode==='bd'&&`2. t0 = -uA.(A-B) = ${f(r.t0,4)} ft; h = |uA x (A-B)| = ${f(r.h,4)} ft`,r.mode==='bd'&&`3. t = t0 +/- sqrt(rB^2 - h^2) = ${r.found?r.sols.map(q=>f(q.t,4)).join(', '):'no real root'}`,
+     r.mode==='dd'&&`2. a = (rA^2 - rB^2 + d^2)/(2d) = ${f(r.a,4)} ft`,r.mode==='dd'&&`3. h = sqrt(rA^2 - a^2) = ${r.found?f(r.h,4)+' ft':'no real root'}`,
+     r.found&&`4. Selected: N = ${f(p.N,4)}, E = ${f(p.E,4)}; residuals ${resTxt(S,p)}`,r.found&&`5. sin(gamma) = ${f(p.sinG,5)}; DRMS = sqrt(${f(p.s1,4)}^2 + ${f(p.s2,4)}^2)/sin(gamma) = ${f(p.drms,4)} ft`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(q=>q.textContent)},
+    c1&&{h:'Position error against intersection angle',image:{url:c1,w:640,h:280},maxH:210},c2&&{h:'Solutions against the second observation',image:{url:c2,w:640,h:280},maxH:210}].filter(Boolean),
+   footer:'Plane coordinate intersection, first-order error propagation. Standard errors and criteria are sample values; verify the point with an independent check.'}}
+});
+}
+</script>
+</body>
+</html>

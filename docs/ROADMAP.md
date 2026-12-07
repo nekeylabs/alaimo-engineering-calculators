@@ -30,9 +30,7 @@ Shown as "Planned" on the site. To build one, follow [BUILDING-A-CALCULATOR.md](
 - **Anchor bolt checks**: Steel and concrete breakout strength in tension and shear. (ACI 318-19)
 ### Surveying & Geomatics
 
-- **Area & lot subdivision**: Area by coordinates and cut-off lines for a required area. (COGO)
-- **Line intersections**: Bearing-bearing, bearing-distance and distance-distance intersections. (COGO)
-- **Angle & unit conversions**: DMS, decimal degrees, gons and US survey vs international foot. (NIST)
+
 ### Planning & Zoning
 
 

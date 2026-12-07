@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Area &amp; Lot Subdivision | Alaimo Engineering Calculators</title>
+<meta name="description" content="Area by coordinates (shoelace) for a boundary entered as coordinates or bearings and distances, and cut-off lines for a required lot area, parallel to a side or through a fixed point, with new corner coordinates and closure of the new lots.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+<style>
+.rows input[aria-invalid=true]{border-color:var(--bad);box-shadow:0 0 0 2px color-mix(in srgb,var(--bad) 25%,transparent)}
+.rows td.lab{font-size:13px;color:var(--mute);white-space:nowrap;text-align:center;font-variant-numeric:tabular-nums}
+.rows .bc{width:54%}
+.rows .dc{width:31%}
+.rows .nc{width:42%}
+.rows th:first-child{width:1%}
+[hidden]{display:none!important}
+.addrow{margin-top:8px}
+#tblWrap .tbl{font-size:14px}
+#tblWrap h4{margin:18px 0 6px;font-size:15px}
+#tblWrap td.new{color:var(--bad);font-weight:600}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Surveying &amp; Geomatics</a><span class="sep">/</span><span>Area &amp; lot subdivision</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Surveying &amp; Geomatics</div>
+  <h1>Area &amp; lot subdivision</h1>
+  <p>Area by coordinates for a boundary entered as coordinates or as bearings and distances, and the cut-off line that divides off a required area, parallel to a side or through a fixed point. Reports the new corner coordinates and the closure of each new lot.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="A=\tfrac12\Big|\sum_{i=1}^{n}(E_iN_{i+1}-E_{i+1}N_i)\Big|,\quad A_{cut}(t)=A_{req}" data-inline></span><small>Coordinates and distances in US survey feet (NJ SPCS 83) or local feet; A in ft&sup2; and acres</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Boundary entry <span>Coordinates, or bearings and distances from a start point</span></h2><div id="inType"></div></div>
+  <div class="sec"><h2>Boundary <span id="rowCount">Courses in order around the parcel</span></h2>
+   <div id="rowsBox"></div>
+   <p class="hint" id="brgHint">Bearings: <code>N 12°34'20" E</code>, <code>N12-34-20E</code>, <code>S 5 42 10 W</code>. A direction without N/S and E/W is read as an azimuth from north. The last course should return to the start point.</p></div>
+  <div class="sec"><h2>Cut-off line <span>Required area of Lot A</span></h2><div id="inCut"></div></div>
+  <div class="sec"><h2>Criteria <span>Checks applied to the result</span></h2><div id="inCrit"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="plan" viewBox="0 0 800 520" role="img" aria-label="Plan of the parcel divided by the cut-off line into Lot A and Lot B"></svg>
+   <div class="qbox"><div class="k" id="rk">Cut-off line</div><div class="q"><span id="rv">-</span><small id="ru"></small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap"><div class="card">
+ <h3>Coordinates and new lot descriptions</h3>
+ <p class="sub">Parent tract coordinates (balanced if entered as courses), new corners, and the courses of each lot with bearings rounded to 1" and distances to 0.01 ft, closed back on themselves.</p>
+ <div class="scroll" id="tblWrap"></div>
+</div></div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>The function the solver drives to zero, and how the cut moves as the required area changes.</p>
+ <div class="charts">
+  <div class="card"><h3>Cut-off area against line position</h3><p class="sub">Area of Lot A as the cut line moves: offset from the base side (parallel cut) or distance along the boundary from the fixed point. The dashed line is the required area; the dot is the solution.</p><div class="cfig"><canvas id="cA"></canvas></div></div>
+  <div class="card"><h3>Cut position and length against required area</h3><p class="sub">Solved position of the cut line and its length for required areas from 5% to 95% of the parent tract. The dots are your design.</p><div class="cfig"><canvas id="cR"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. Lot 12 split, 1.25 ac parallel to west line" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Boundary</b>Courses are read as quadrant bearings (N/S &hellip; E/W) or azimuths, converted to latitudes and departures and accumulated from the start point. The misclosure and precision ratio are computed; if balancing is on, the compass rule distributes the misclosure in proportion to course length so the polygon closes. Coordinate entry is used as given.</div>
+  <div><b>2. Area</b>Shoelace formula on coordinates reduced to the first point (avoids cancellation with State Plane magnitudes). The sign gives the direction of travel. Non-adjacent courses are tested for crossings; a self-intersecting figure has no valid area.</div>
+  <div><b>3. Parallel cut</b>Every vertex gets its perpendicular offset &delta; inward from the chosen base side. Lot A(t) is the part of the parcel with &delta; &le; t, found by clipping the polygon with that half-plane (Sutherland&ndash;Hodgman). Bisection solves A(t) = A<sub>req</sub> on 0 &le; t &le; max &delta;, to |&Delta;t| &lt; 10<sup>-10</sup> ft (at most 200 halvings).</div>
+  <div><b>4. Cut through a fixed point</b>The fixed point F is a corner or a point at a given distance along a side. A second point Q runs along the boundary from F (with or against the point order); Lot A(s) is the polygon F, the corners passed, Q. Bisection solves A(s) = A<sub>req</sub> on 0 &le; s &le; perimeter, same tolerance. Segment FQ is then tested against every course; if it leaves the parcel the cut is rejected.</div>
+  <div><b>5. New corners and lots</b>Cut-line end points are interpolated on the courses they cross. Each lot is listed as a closed polygon, its courses inversed, rounded to 1" and 0.01 ft as they would be written in a deed, and re-traversed to give the closure of the written description.</div>
+  <div><b>6. Checks</b>Boundary precision and lot-description precision against your 1:x standard; both lots against the minimum lot area; the cut line must cross the boundary exactly twice; required area must be less than the parent tract.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Plane coordinates: all distances are horizontal and on one basis (grid or ground), and all bearings refer to one meridian. (2) Straight-line boundaries; curved courses must be replaced by their chords plus the segment area. (3) The boundary is a simple polygon (no crossing courses). (4) For a parallel cut, Lot A is the part next to the base side; for a fixed-point cut, Lot A is the part swept from F in the chosen direction.</p>
+
+ <div class="thm"><b>1. Coordinates from courses.</b> A course of horizontal length d and azimuth &alpha; (clockwise from north) has latitude d&nbsp;cos&nbsp;&alpha; and departure d&nbsp;sin&nbsp;&alpha;. Coordinates accumulate: N<sub>i+1</sub> = N<sub>i</sub> + d<sub>i</sub>cos&alpha;<sub>i</sub>, E<sub>i+1</sub> = E<sub>i</sub> + d<sub>i</sub>sin&alpha;<sub>i</sub>. For a closed boundary &Sigma;Lat = &Sigma;Dep = 0; the residuals e<sub>N</sub>, e<sub>E</sub> are the misclosure, precision is 1:&Sigma;d/e, and the compass rule applies &minus;e<sub>N</sub>d<sub>i</sub>/&Sigma;d and &minus;e<sub>E</sub>d<sub>i</sub>/&Sigma;d to each course, which closes the figure exactly.</div>
+
+ <div class="thm"><b>2. Area by coordinates (shoelace).</b> Join the origin to consecutive vertices p<sub>i</sub> = (E<sub>i</sub>, N<sub>i</sub>) and p<sub>i+1</sub>. The signed area of that triangle is half the cross product &frac12;(E<sub>i</sub>N<sub>i+1</sub> &minus; E<sub>i+1</sub>N<sub>i</sub>), positive when the turn is counter-clockwise. Triangles outside the polygon are counted once positive and once negative, so the sum is the polygon area (Green's theorem with &oint;&frac12;(x&nbsp;dy &minus; y&nbsp;dx)):
+  <div class="eq" data-tex="A=\tfrac12\sum_{i=1}^{n}\left(E_iN_{i+1}-E_{i+1}N_i\right)=\tfrac12\sum_{i=1}^{n}E_i\,(N_{i+1}-N_{i-1})"></div>
+  The result is unchanged by a shift of origin (each shift term telescopes to zero), so the calculator subtracts the first point before summing.</div>
+
+ <div class="thm"><b>3. Theorem: the cut-off area is continuous and strictly increasing in the cut position, so the bisection root is unique.</b>
+  <br><i>Parallel cut.</i> Let L(t) be the total length of the chord where the line at offset t meets the parcel. Moving the line from t to t + dt adds a strip of width dt and length L(t), so
+  <div class="eq" data-tex="A(t)=\int_0^t L(\tau)\,d\tau,\qquad \frac{dA}{dt}=L(t)>0\quad\text{for }0<t<\delta_{max}"></div>
+  <i>Fixed point.</i> When Q(s) moves along a course with unit direction u, the added area is the thin triangle F, Q, Q + u&nbsp;ds:
+  <div class="eq" data-tex="\frac{dA}{ds}=\tfrac12\,(Q-F)\times u=\tfrac12\,h(s)"></div>
+  where h is the perpendicular distance from F to the line of the course carrying Q, signed positive when that course is seen from inside the parcel. For a parcel that is star-shaped from F (every corner visible from F, which includes every convex parcel) h &gt; 0 except on the courses through F, so A(s) is strictly increasing. In both cases A runs continuously from 0 to the parent area A<sub>T</sub>, so for 0 &lt; A<sub>req</sub> &lt; A<sub>T</sub> there is exactly one root and bisection on [0, t<sub>max</sub>] or [0, P] converges to it, halving the bracket at each step. &#8718;
+  <br>If the parcel is not star-shaped from F, A(s) can stall or the line FQ can pass outside the parcel; the calculator tests FQ against every course and rejects such a cut.</div>
+
+ <div class="thm"><b>4. Closed form for a parallel cut between two courses.</b> If the cut stays between the two courses adjoining the base side of length b, with interior angles &beta;<sub>1</sub> and &beta;<sub>2</sub> at its ends, the chord at offset t is L(t) = b &minus; t(cot&beta;<sub>1</sub> + cot&beta;<sub>2</sub>), so
+  <div class="eq" data-tex="A=b\,t-\tfrac12 t^2(\cot\beta_1+\cot\beta_2)\ \Longrightarrow\ t=\frac{b-\sqrt{b^2-2A(\cot\beta_1+\cot\beta_2)}}{\cot\beta_1+\cot\beta_2}"></div>
+  (t = A/b when the courses are parallel). This is the textbook trapezoid solution; the calculator uses the general clipping and bisection instead, because the cut may cross other corners, and reports this value as an independent check when it applies.</div>
+
+ <div class="thm"><b>5. Fixed point at a corner, closed form.</b> If F is a corner and Q lands on a course whose line is at perpendicular distance h from F, and the corners already swept enclose area A<sub>0</sub> with F, then the last triangle has area &frac12;h&nbsp;x, where x is the distance of Q along that course, so x = 2(A<sub>req</sub> &minus; A<sub>0</sub>)/h. The bisection reproduces this value.</div>
+
+ <div class="thm"><b>6. Units.</b> With coordinates in feet, areas are in ft&sup2;. The acre is 10 square chains, a chain being 66 ft:
+  <div class="eq" data-tex="1\ \text{ac}=10\ \text{ch}^2=10\times(66\ \text{ft})^2=43{,}560\ \text{ft}^2"></div>
+  Areas from NJ SPCS 83 coordinates in US survey feet are in US survey square feet, and 43,560 of them make a survey acre (4,046.873 m&sup2;; the international acre is 4,046.856 m&sup2;, 4 ppm smaller). A rounding of 1" in a bearing moves the far end of a 300 ft course by 300 &times; &pi;/648,000 = 0.0015 ft, which is why rounded deed calls still close to about 1:100,000 or better.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Plane geometry. For State Plane work enter grid distances and grid bearings; the area is then a grid area. Ground area is grid area divided by the square of the combined factor (about 0.01% in most of New Jersey).</li>
+  <li>Straight courses only. Arcs must be entered as chords; add or subtract the circular segment area R&sup2;(&Delta; &minus; sin&Delta;)/2 by hand.</li>
+  <li>The compass rule is an approximate adjustment. A boundary that does not meet the precision standard should be re-measured or adjusted by least squares before it is subdivided.</li>
+  <li>Concave parcels can give cut lines that cross the boundary more than twice (parallel cut) or leave the parcel (fixed point). Those cases are flagged; split the parcel by hand or choose another base side or fixed point.</li>
+  <li>Minimum lot area, frontage, width, depth and other bulk standards come from the municipal zoning ordinance; the minimum lot area here is a sample value. Subdivision approval follows the Municipal Land Use Law and the Map Filing Law.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>Ghilani, C. D., and Wolf, P. R. (2018). Elementary Surveying: An Introduction to Geomatics, 15th ed. Pearson. Ch. 11 (traverse computations), Ch. 12 (area by coordinates and partitioning of land).</li>
+  <li>Moffitt, F. H., and Bossler, J. D. (1998). Surveying, 10th ed. Addison Wesley Longman. Ch. on area computation and the division of land.</li>
+  <li>Sutherland, I. E., and Hodgman, G. W. (1974). Reentrant polygon clipping. Communications of the ACM, 17(1), 32-42.</li>
+  <li>N.J.A.C. 13:40-5.1, Preparation of land surveys (State Board of Professional Engineers and Land Surveyors). <a href="https://www.law.cornell.edu/regulations/new-jersey/title-13/chapter-40">law.cornell.edu</a></li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,svg,pal,esc}=AK;
+const z=(x,d)=>Math.abs(x)<0.5*10**-d?0:x,f=(x,d=2)=>AK.f(z(x,d),d),tf=(x,d=2)=>AK.tf(z(x,d),d);
+const D2R=Math.PI/180,AC=43560;
+
+/* ---------- angle parsing and formatting (same conventions as traverse.html) ---------- */
+const norm=a=>((a%360)+360)%360;
+function parseAng(s){let t=String(s??'').trim().toUpperCase();if(!t)return NaN;
+ t=t.replace(/[°º˚]/g,' ').replace(/[′’‘`']/g,' ').replace(/[″”“"]/g,' ').replace(/[DMS]/g,' ').replace(/[-:,;\/]/g,' ').trim();
+ const tk=t.split(/\s+/).filter(Boolean);if(!tk.length||tk.length>3||!tk.every(x=>/^\d*\.?\d+$/.test(x)))return NaN;
+ const v=tk.map(Number);if(v.length===1)return v[0];
+ if(!Number.isInteger(v[0])||v[1]>=60)return NaN;if(v.length===3&&(!Number.isInteger(v[1])||v[2]>=60))return NaN;
+ return v[0]+v[1]/60+(v[2]||0)/3600}
+function parseDir(s){const t=String(s??'').trim().toUpperCase().replace(/\s+/g,' ');if(!t)return{ok:false,err:'blank'};
+ const m=t.match(/^([NS])\s*(.*?)\s*([EW])$/);
+ if(m){const a=parseAng(m[2]);if(!(a>=0&&a<=90))return{ok:false,err:'quadrant angle must be 0° to 90°'};
+  const az=m[1]==='N'?(m[3]==='E'?a:360-a):(m[3]==='E'?180-a:180+a);return{ok:true,az:norm(az),kind:'bearing'}}
+ const t2=t.replace(/^AZ(IMUTH)?\s*[:=]?\s*/,'');
+ if(/[NSEW]/.test(t2))return{ok:false,err:'a bearing needs N or S first and E or W last'};
+ const a=parseAng(t2);if(!(a>=0&&a<=360))return{ok:false,err:'azimuth must be 0° to 360°'};return{ok:true,az:norm(a),kind:'azimuth'}}
+function dmsParts(x,sd=0){const p=10**sd,tot=Math.round(Math.abs(x)*3600*p),d=Math.floor(tot/(3600*p)),rem=tot-d*3600*p,m=Math.floor(rem/(60*p)),s=(rem-m*60*p)/p;return{neg:x<0&&tot>0,d,m,s}}
+const p2=n=>String(n).padStart(2,'0'),ps=(s,sd)=>sd?s.toFixed(sd).padStart(3+sd,'0'):p2(Math.round(s));
+function dms(x,sd=0){if(!Number.isFinite(x))return'-';const q=dmsParts(x,sd);return`${q.neg?'-':''}${q.d}°${p2(q.m)}'${ps(q.s,sd)}"`}
+function tdms(x,sd=0){if(!Number.isFinite(x))return'\\text{-}';const q=dmsParts(x,sd);return`${q.neg?'-':''}${q.d}^{\\circ}${p2(q.m)}'${ps(q.s,sd)}''`}
+function quad(az){az=norm(az);if(az<=90)return['N',az,'E'];if(az<=180)return['S',180-az,'E'];if(az<270)return['S',az-180,'W'];return['N',360-az,'W']}
+function brg(az,sd=0){if(!Number.isFinite(az))return'-';const[a,t,b]=quad(az);return`${a} ${dms(t,sd)} ${b}`}
+function tbrg(az,sd=0){if(!Number.isFinite(az))return'\\text{-}';const[a,t,b]=quad(az);return`\\text{${a}}\\,${tdms(t,sd)}\\,\\text{${b}}`}
+const tid=x=>String(x??'').replace(/[^A-Za-z0-9.-]/g,'')||'\\text{-}';
+const azOf=(dE,dN)=>norm(Math.atan2(dE,dN)/D2R);
+
+/* ---------- geometry helpers (x = E, y = N, reduced to the first point) ---------- */
+const cross=(a,b)=>a.x*b.y-a.y*b.x,sub=(a,b)=>({x:a.x-b.x,y:a.y-b.y}),dot=(a,b)=>a.x*b.x+a.y*b.y;
+function area2(pts){let s=0;for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];s+=a.x*b.y-b.x*a.y}return s}
+function segX(p1,p2,p3,p4){const d=cross(sub(p2,p1),sub(p4,p3));if(Math.abs(d)<1e-12)return false;const t=cross(sub(p3,p1),sub(p4,p3))/d,u=cross(sub(p3,p1),sub(p2,p1))/d;return t>1e-9&&t<1-1e-9&&u>1e-9&&u<1-1e-9}
+function simple(V){const n=V.length;for(let i=0;i<n;i++)for(let j=i+2;j<n;j++){if(i===0&&j===n-1)continue;if(segX(V[i],V[(i+1)%n],V[j],V[(j+1)%n]))return[i,j]}return null}
+/* clip polygon to half-plane g(p) <= 0 (g linear); returns {poly, cuts:[points on the line]} */
+function clip(V,g){const out=[],cuts=[],n=V.length;for(let i=0;i<n;i++){const a=V[i],b=V[(i+1)%n],ga=g(a),gb=g(b);
+  if(ga<=0)out.push(a);if((ga<0&&gb>0)||(ga>0&&gb<0)){const l=ga/(ga-gb),p={x:a.x+l*(b.x-a.x),y:a.y+l*(b.y-a.y),edge:i,lam:l,isNew:true};out.push(p);cuts.push(p)}}
+ return{poly:out,cuts}}
+function bisect(fn,lo,hi,tol=1e-10,it=200){let flo=fn(lo),k=0,hist=[];for(;k<it;k++){const m=(lo+hi)/2,fm=fn(m);hist.push(Math.abs(fm));if((fm>0)===(flo>0)){lo=m;flo=fm}else hi=m;if(hi-lo<tol)break}return{x:(lo+hi)/2,it:k+1,hist}}
+/* deed closure: inverse each course, round to 1" and 0.01 ft, re-traverse */
+function deed(poly){const n=poly.length;let sN=0,sE=0,P=0;const c=[];for(let i=0;i<n;i++){const a=poly[i],b=poly[(i+1)%n],dE=b.x-a.x,dN=b.y-a.y,d=Math.hypot(dE,dN);if(d<1e-6)continue;
+  const az=azOf(dE,dN),[q1,t,q2]=quad(az),tr=Math.round(t*3600)/3600,azr=q1==='N'?(q2==='E'?tr:360-tr):(q2==='E'?180-tr:180+tr),dr=Math.round(d*100)/100;
+  sN+=dr*Math.cos(azr*D2R);sE+=dr*Math.sin(azr*D2R);P+=dr;c.push({a,b,az,d,azr,dr})}
+ const e=Math.hypot(sN,sE);return{c,e,P,prec:e>1e-9?P/e:Infinity}}
+
+/* ---------- pure calculation ---------- */
+function calc(S){
+ const legsMode=S.mode==='legs',pt0=Math.round(S.pt0)||0,r={legsMode,pt0};
+ let V=[],bad=[];
+ if(legsMode){const legs=(S.legs||[]).map((l,i)=>{const p=parseDir(l.b),d=parseFloat(l.d);const ok=p.ok&&Number.isFinite(d)&&d>0;return{row:i+1,raw:String(l.b??''),ok,err:!p.ok?`direction "${l.b||''}" not read: ${p.err}`:(!(d>0)?'distance must be greater than 0':''),az:p.az,kind:p.kind,d}});
+  const L=legs.filter(l=>l.ok);bad=legs.filter(l=>!l.ok);r.legs=legs;r.L=L;r.n=L.length;
+  if(L.length<3){r.valid=false;r.bad=bad;r.why='Enter at least three valid courses.';return r}
+  let P=0,sN=0,sE=0;L.forEach(l=>{l.lat=l.d*Math.cos(l.az*D2R);l.dep=l.d*Math.sin(l.az*D2R);P+=l.d;sN+=l.lat;sE+=l.dep});
+  let eN=sN,eE=sE;if(Math.hypot(eN,eE)<1e-9*Math.max(1,P)){eN=0;eE=0}const e=Math.hypot(eN,eE);
+  Object.assign(r,{P,sN,sE,eN,eE,e,prec:e>0?P/e:Infinity,azE:e>0?azOf(eE,eN):NaN});
+  const adj=!!S.adj;let x=0,y=0;V.push({x:0,y:0,id:pt0});
+  L.forEach((l,i)=>{l.cN=adj?-eN*l.d/P:0;l.cE=adj?-eE*l.d/P:0;x+=l.dep+l.cE;y+=l.lat+l.cN;if(i<L.length-1)V.push({x,y,id:pt0+i+1})});
+  r.E0=+S.E0||0;r.N0=+S.N0||0;r.closeAfter=Math.hypot(x,y)}
+ else{const pts=(S.pts||[]).map((p,i)=>({row:i+1,id:String(p.id??'').trim()||String(i+1),N:parseFloat(p.N),E:parseFloat(p.E)}));pts.forEach(p=>{p.ok=Number.isFinite(p.N)&&Number.isFinite(p.E);p.err=p.ok?'':'northing and easting must be numbers'});
+  const ok=pts.filter(p=>p.ok);bad=pts.filter(p=>!p.ok);r.ptsIn=pts;r.n=ok.length;
+  if(ok.length<3){r.valid=false;r.bad=bad;r.why='Enter at least three valid points.';return r}
+  r.N0=ok[0].N;r.E0=ok[0].E;V=ok.map(p=>({x:p.E-r.E0,y:p.N-r.N0,id:p.id}));
+  // drop a repeated closing point
+  const l=V[V.length-1];if(V.length>3&&Math.hypot(l.x,l.y)<1e-6)V.pop();
+  r.P=V.reduce((s,p,i)=>s+Math.hypot(V[(i+1)%V.length].x-p.x,V[(i+1)%V.length].y-p.y),0)}
+ r.bad=bad;r.V=V;const n=V.length;
+ // duplicate consecutive points
+ if(V.some((p,i)=>Math.hypot(V[(i+1)%n].x-p.x,V[(i+1)%n].y-p.y)<1e-6)){r.valid=false;r.why='Two consecutive points coincide.';return r}
+ r.selfX=simple(V);const a2=area2(V);r.A2=a2;r.AT=Math.abs(a2)/2;r.ccw=a2>0;r.acT=r.AT/AC;
+ if(r.selfX){r.valid=false;r.why='Courses cross: the boundary is self-intersecting.';return r}
+ if(!(r.AT>0)){r.valid=false;r.why='Zero area.';return r}
+ r.valid=true;r.terms=V.map((p,i)=>{const q=V[(i+1)%n];return p.x*q.y-q.x*p.y});
+ r.sides=V.map((p,i)=>{const q=V[(i+1)%n];return{i,a:p,b:q,az:azOf(q.x-p.x,q.y-p.y),d:Math.hypot(q.x-p.x,q.y-p.y)}});
+ // required area
+ const Areq=S.aU==='sf'?+S.reqA:(+S.reqA)*AC;r.Areq=Areq;
+ if(!(Areq>0)||Areq>=r.AT){r.cutOK=false;r.cutWhy=Areq>0?`Required area ${f(Areq,0)} sf is not less than the parent tract ${f(r.AT,0)} sf.`:'Required area must be greater than zero.';return r}
+ const sgn=r.ccw?1:-1;r.method=S.cut;
+ let maxId=0;V.forEach(p=>{const k=parseFloat(p.id);if(Number.isFinite(k))maxId=Math.max(maxId,k)});let nid=maxId+1;
+ if(S.cut==='par'){const k=Math.min(Math.max(0,Math.round(S.side)||0),n-1),sd=r.sides[k],u={x:(sd.b.x-sd.a.x)/sd.d,y:(sd.b.y-sd.a.y)/sd.d},nIn=r.ccw?{x:-u.y,y:u.x}:{x:u.y,y:-u.x};
+  const del=p=>dot(sub(p,sd.a),nIn);const dl=V.map(del),tmax=Math.max(...dl);
+  const At=t=>Math.abs(area2(clip(V,p=>del(p)-t).poly))/2;
+  const bs=bisect(t=>At(t)-Areq,0,tmax);const t=bs.x;
+  const A=clip(V,p=>del(p)-t),B=clip(V,p=>t-del(p));
+  Object.assign(r,{k,base:sd,u,nIn,dl,tmax,At,t,it:bs.it,hist:bs.hist,lotA:A.poly,lotB:B.poly,cuts:A.cuts,param:t,pmax:tmax});
+  // trapezoid closed form check (cut between the two adjoining courses)
+  const prev=r.sides[(k-1+n)%n],next=r.sides[(k+1)%n];
+  const ang=(s1,s2)=>{const v1=sub(s1.a,s1.b),v2=sub(s2.b,s2.a);return Math.acos(Math.max(-1,Math.min(1,dot(v1,v2)/(Math.hypot(v1.x,v1.y)*Math.hypot(v2.x,v2.y)))))};
+  const b1=ang(prev,sd),b2=ang(sd,next),cs=1/Math.tan(b1)+1/Math.tan(b2);
+  const tq=Math.abs(cs)<1e-12?Areq/sd.d:(sd.d-Math.sqrt(Math.max(0,sd.d*sd.d-2*Areq*cs)))/cs;
+  r.trap={b1:b1/D2R,b2:b2/D2R,cs,t:tq,applies:r.cuts.length===2&&r.cuts.every(c=>c.edge===prev.i||c.edge===next.i)&&sd.d*sd.d-2*Areq*cs>=0}}
+ else{// fixed point
+  const fwd=S.dir!=='back',step=fwd?1:-1;let F,first,cnt,onSide=false;
+  if(S.fixT==='s'){const j=Math.min(Math.max(0,Math.round(S.fixSide)||0),n-1),sd=r.sides[j],s0=Math.min(Math.max(0,+S.fixDist||0),sd.d);r.fixSide=j;r.fixDist=s0;
+   if(s0>1e-6&&s0<sd.d-1e-6){onSide=true;F={x:sd.a.x+(sd.b.x-sd.a.x)*s0/sd.d,y:sd.a.y+(sd.b.y-sd.a.y)*s0/sd.d,id:String(nid++),isNew:true,edge:j};first=fwd?(j+1)%n:j;cnt=n}
+   else{const vi=s0<=1e-6?j:(j+1)%n;F=V[vi];first=(vi+step+n)%n;cnt=n-1}}
+  else{const vi=Math.min(Math.max(0,Math.round(S.fixV)||0),n-1);F=V[vi];first=(vi+step+n)%n;cnt=n-1}
+  r.F=F;r.Fnew=onSide;
+  const walk=[];for(let k=0,i=first;k<cnt;k++,i=(i+step+n)%n)walk.push(V[i]);
+  const pts=[F].concat(walk,[F]),cum=[0];for(let q=1;q<pts.length;q++)cum.push(cum[q-1]+Math.hypot(pts[q].x-pts[q-1].x,pts[q].y-pts[q-1].y));
+  const Ptot=cum[cum.length-1];
+  const Qof=s=>{let q=1;while(q<pts.length-1&&cum[q]<s)q++;const a=pts[q-1],b=pts[q],L=cum[q]-cum[q-1]||1,l=(s-cum[q-1])/L;return{p:{x:a.x+(b.x-a.x)*l,y:a.y+(b.y-a.y)*l},q,l}};
+  const poly=s=>{const Q=Qof(s);return{poly:[F].concat(pts.slice(1,Q.q),[Q.p]),Q}};
+  const orient=fwd?sgn:-sgn;const As=s=>orient*area2(poly(s).poly)/2;
+  const bs=bisect(s=>As(s)-Areq,0,Ptot);const s=bs.x,Q=poly(s).Q;Q.p.id=String(nid++);Q.p.isNew=true;
+  const lotA=[F].concat(pts.slice(1,Q.q),[Q.p]),lotB=[Q.p].concat(pts.slice(Q.q,pts.length-1),[F]);
+  // FQ must stay inside: no proper crossing with any boundary course
+  let leaves=false;for(let e=0;e<n;e++){if(segX(F,Q.p,V[e],V[(e+1)%n]))leaves=true}
+  const mid={x:(F.x+Q.p.x)/2,y:(F.y+Q.p.y)/2};let inside=false;for(let e=0,m=n-1;e<n;m=e++){const a=V[e],b=V[m];if(((a.y>mid.y)!==(b.y>mid.y))&&(mid.x<(b.x-a.x)*(mid.y-a.y)/(b.y-a.y)+a.x))inside=!inside}
+  // which side does Q fall on (edge index in V)
+  const qa=pts[Q.q-1],qb=pts[Q.q];let qEdge=-1;for(let e=0;e<n;e++){const a=V[e],b=V[(e+1)%n];if((a===qa&&b===qb)||(a===qb&&b===qa))qEdge=e}
+  if(qEdge<0&&onSide)qEdge=r.fixSide;Q.p.edge=qEdge>=0?qEdge:undefined;
+  const qSide=pts[Q.q-1],h=Math.abs(cross(sub(qSide,F),sub(qb,qa)))/Math.hypot(qb.x-qa.x,qb.y-qa.y),A0=Math.abs(area2([F].concat(pts.slice(1,Q.q))))/2,xs=Math.hypot(Q.p.x-qa.x,Q.p.y-qa.y);
+  r.cf={h,A0,x:h>1e-9?2*(Areq-A0)/h:NaN,xs};
+  Object.assign(r,{fwd,walk:pts,cum,Ptot,As,s,it:bs.it,hist:bs.hist,Q:Q.p,qEdge,qa,qb,lotA,lotB,cuts:(onSide?[F]:[]).concat([Q.p]),leaves:leaves||!inside,param:s,pmax:Ptot})}
+ r.cutOK=true;r.AA=Math.abs(area2(r.lotA))/2;r.AB=Math.abs(area2(r.lotB))/2;
+ // name new corners
+ if(S.cut==='par'){r.cuts.forEach(c=>{c.id=String(nid++)});r.lotB.forEach(p=>{if(p.isNew){const m=r.cuts.find(c=>c.edge===p.edge);if(m)p.id=m.id}});r.ends=r.cuts.slice(0,2)}else r.ends=[r.F,r.Q];
+ r.nCross=S.cut==='par'?r.cuts.length:(r.leaves?3:2);
+ if(r.ends.length===2){const[a,b]=r.ends;r.cutAz=azOf(b.x-a.x,b.y-a.y);r.cutL=Math.hypot(b.x-a.x,b.y-a.y)}
+ r.dA=deed(r.lotA);r.dB=deed(r.lotB);r.minPrec=Math.min(r.dA.prec,r.dB.prec);
+ r.newPts=(S.cut==='par'?r.cuts:(r.Fnew?[r.F,r.Q]:[r.Q])).map(p=>({id:p.id,N:p.y+r.N0,E:p.x+r.E0,edge:p.edge}));
+ return r}
+
+/* sweep for chart 2 (independent of DOM) */
+function sweep(S,r){const out=[];if(!r.valid)return out;for(let k=1;k<=19;k++){const fr=k/20,S2=Object.assign({},S,{aU:'sf',reqA:fr*r.AT});let q;try{q=calc(S2)}catch(e){q=null}
+  if(q&&q.cutOK)out.push({x:fr*r.AT/AC,p:q.param,L:q.cutL,ok:q.nCross===2})}return out}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#plan');s.innerHTML='';
+ svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const defs=svg('defs',{},s),mk=(id,c)=>{const m=svg('marker',{id,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:c},m)};mk('asN',P.ink);
+ if(!r.valid){svg('text',{x:540,y:260,'text-anchor':'middle','font-size':18,fill:P.mute,text:r.why||'Boundary not valid'},s);AK.legend($('#legend'),[]);return}
+ const V=r.V,X0=300,X1=742,Y0=40,Y1=482;
+ const mnx=Math.min(...V.map(p=>p.x)),mxx=Math.max(...V.map(p=>p.x)),mny=Math.min(...V.map(p=>p.y)),mxy=Math.max(...V.map(p=>p.y));
+ const sc=Math.min((X1-X0)/Math.max(mxx-mnx,1e-6),(Y1-Y0)/Math.max(mxy-mny,1e-6)),cx=(X0+X1)/2,cy=(Y0+Y1)/2,xc=(mnx+mxx)/2,yc=(mny+mxy)/2;
+ const X=x=>cx+(x-xc)*sc,Y=y=>cy-(y-yc)*sc,gx=V.reduce((a,p)=>a+X(p.x),0)/V.length,gy=V.reduce((a,p)=>a+Y(p.y),0)/V.length;
+ const pth=poly=>poly.map((p,i)=>`${i?'L':'M'}${X(p.x)},${Y(p.y)}`).join(' ')+' Z';
+ const cA=P.gold,cB=P.series[0];
+ if(r.cutOK){svg('path',{d:pth(r.lotA),fill:cA,'fill-opacity':.28,stroke:'none'},s);svg('path',{d:pth(r.lotB),fill:cB,'fill-opacity':.14,stroke:'none'},s)}
+ else svg('path',{d:pth(V),fill:P.navyT,'fill-opacity':.08},s);
+ svg('path',{d:pth(V),fill:'none',stroke:P.navyT,'stroke-width':2.4},s);
+ // highlight base side or fixed point
+ if(r.cutOK&&r.method==='par'){const b=r.base;svg('line',{x1:X(b.a.x),y1:Y(b.a.y),x2:X(b.b.x),y2:Y(b.b.y),stroke:P.goldT,'stroke-width':6,'stroke-opacity':.8},s);
+  // offset dimension
+  if(r.ends.length===2){const m={x:b.a.x+(b.b.x-b.a.x)*0.18,y:b.a.y+(b.b.y-b.a.y)*0.18},e={x:m.x+r.nIn.x*r.t,y:m.y+r.nIn.y*r.t};
+   svg('line',{x1:X(m.x),y1:Y(m.y),x2:X(e.x),y2:Y(e.y),stroke:P.ink,'stroke-width':1.4,'stroke-dasharray':'2 3'},s);
+   const tx=(X(m.x)+X(e.x))/2,ty=(Y(m.y)+Y(e.y))/2;svg('text',{x:tx,y:ty-6,'text-anchor':'middle','font-size':12.5,fill:P.ink,stroke:P.fig,'stroke-width':3,'paint-order':'stroke',text:`t = ${f(r.t,2)}'`},s)}}
+ // side labels (moved along the side if a new corner sits at the midpoint)
+ const NP=r.cutOK?(r.method==='par'?r.cuts:[r.F,r.Q]).map(p=>({x:X(p.x),y:Y(p.y)})):[];
+ r.sides.forEach(sd=>{const x1=X(sd.a.x),y1=Y(sd.a.y),x2=X(sd.b.x),y2=Y(sd.b.y),len=Math.hypot(x2-x1,y2-y1);if(len<60)return;
+  let ang=Math.atan2(y2-y1,x2-x1)/D2R;if(ang>90)ang-=180;if(ang<-90)ang+=180;
+  const full=len>200?`${brg(sd.az)}  ${f(sd.d,2)}'`:len>110?brg(sd.az):`${f(sd.d,1)}'`,avoid=NP.concat(V.map(p=>({x:X(p.x),y:Y(p.y)})));
+  let fr=0.5,txt=full;search:for(const t of [full,brg(sd.az),`${f(sd.d,2)}'`]){const half=t.length*3.3;if(half*2+10>len)continue;for(const c of [0.5,0.3,0.7,0.2,0.8]){const mx=x1+(x2-x1)*c,my=y1+(y2-y1)*c;if(avoid.every(q=>Math.hypot(q.x-mx,q.y-my)>half+12)){fr=c;txt=t;break search}}}
+  const mx=x1+(x2-x1)*fr,my=y1+(y2-y1)*fr;let nx=-(y2-y1)/len,ny=(x2-x1)/len;if((mx-gx)*nx+(my-gy)*ny<0){nx=-nx;ny=-ny}
+  const tx=mx+nx*14,ty=my+ny*14;
+  svg('text',{x:tx,y:ty+4,'text-anchor':'middle','font-size':12,fill:P.ink,stroke:P.fig,'stroke-width':3,'paint-order':'stroke',transform:`rotate(${ang} ${tx} ${ty})`,text:txt},s)});
+ // cut line
+ if(r.cutOK&&r.ends.length>=2){const[a,b]=r.ends;svg('line',{x1:X(a.x),y1:Y(a.y),x2:X(b.x),y2:Y(b.y),stroke:P.bad,'stroke-width':3.2,'stroke-dasharray':'10 6'},s);
+  const x1=X(a.x),y1=Y(a.y),x2=X(b.x),y2=Y(b.y),len=Math.hypot(x2-x1,y2-y1);if(len>90){let ang=Math.atan2(y2-y1,x2-x1)/D2R;if(ang>90)ang-=180;if(ang<-90)ang+=180;const mx=(x1+x2)/2,my=(y1+y2)/2,nx=-(y2-y1)/len,ny=(x2-x1)/len,tx=mx+nx*13,ty=my+ny*13;
+   svg('text',{x:tx,y:ty+4,'text-anchor':'middle','font-size':12.5,'font-weight':700,fill:P.bad,stroke:P.fig,'stroke-width':3.5,'paint-order':'stroke',transform:`rotate(${ang} ${tx} ${ty})`,text:`${brg(r.cutAz)}  ${f(r.cutL,2)}'`},s)}}
+ // lot labels
+ if(r.cutOK){[[r.lotA,'LOT A',r.AA],[r.lotB,'LOT B',r.AB]].forEach(([poly,nm,A])=>{const a2=area2(poly);if(Math.abs(a2)<1e-9)return;let cx2=0,cy2=0;poly.forEach((p,i)=>{const q=poly[(i+1)%poly.length],c=p.x*q.y-q.x*p.y;cx2+=(p.x+q.x)*c;cy2+=(p.y+q.y)*c});cx2/=3*a2;cy2/=3*a2;
+  svg('text',{x:X(cx2),y:Y(cy2)-4,'text-anchor':'middle','font-size':15,'font-weight':700,fill:P.ink,stroke:P.fig,'stroke-width':3,'paint-order':'stroke',text:nm},s);
+  svg('text',{x:X(cx2),y:Y(cy2)+14,'text-anchor':'middle','font-size':13,fill:P.ink,stroke:P.fig,'stroke-width':3,'paint-order':'stroke',text:`${f(A/AC,4)} ac`},s)})}
+ // points
+ V.forEach(p=>{const x=X(p.x),y=Y(p.y);let dx=x-gx,dy=y-gy;const dl=Math.hypot(dx,dy)||1;dx/=dl;dy/=dl;svg('circle',{cx:x,cy:y,r:4.5,fill:P.card,stroke:P.navyT,'stroke-width':2},s);
+  svg('text',{x:x+dx*17,y:y+dy*17+5,'text-anchor':'middle','font-size':13.5,'font-weight':700,fill:P.ink,text:String(p.id)},s)});
+ if(r.cutOK)(r.method==='par'?r.cuts:[r.Fnew?r.F:null,r.Q].filter(Boolean)).forEach(p=>{const x=X(p.x),y=Y(p.y);let dx=x-gx,dy=y-gy;const dl=Math.hypot(dx,dy)||1;dx/=dl;dy/=dl;
+  const near=V.some(v=>Math.hypot(X(v.x)-x,Y(v.y)-y)<30);let lx=x+dx*20,ly=y+dy*20+5;if(near){lx=x+(dx>=0?14:-14)+(dx>=0?14:-14);ly=y+22}
+  svg('rect',{x:x-6,y:y-6,width:12,height:12,fill:P.bad,stroke:P.card,'stroke-width':1.5},s);svg('text',{x:lx,y:ly,'text-anchor':'middle','font-size':13.5,'font-weight':700,fill:P.bad,stroke:P.fig,'stroke-width':3,'paint-order':'stroke',text:String(p.id)},s)});
+ if(r.cutOK&&r.method==='pt'){const x=X(r.F.x),y=Y(r.F.y);svg('circle',{cx:x,cy:y,r:10,fill:'none',stroke:P.bad,'stroke-width':2.2},s)}
+ // north arrow and scale bar
+ const na=svg('g',{transform:'translate(772,70)'},s);svg('line',{x1:0,y1:26,x2:0,y2:-24,stroke:P.ink,'stroke-width':2,'marker-end':'url(#asN)'},na);svg('text',{x:0,y:-30,'text-anchor':'middle','font-size':15,'font-weight':700,fill:P.ink,text:'N'},na);
+ const nice=v=>{const p=10**Math.floor(Math.log10(v)),m=v/p;return(m<1.5?1:m<3.5?2:m<7.5?5:10)*p};const sbL=nice(110/sc),sbP=sbL*sc;
+ svg('line',{x1:X1-sbP,y1:506,x2:X1,y2:506,stroke:P.ink,'stroke-width':3},s);svg('text',{x:X1-sbP/2,y:498,'text-anchor':'middle','font-size':12,fill:P.mute,stroke:P.fig,'stroke-width':3,'paint-order':'stroke',text:`${f(sbL,0)} ft`},s);
+ // inset: areas
+ const ix=18,iy=388,iw=258,ih=114;svg('rect',{x:ix,y:iy,width:iw,height:ih,rx:8,fill:P.card,stroke:P.line},s);
+ const tl=(t,yy,o={})=>svg('text',Object.assign({x:ix+12,y:iy+yy,'font-size':12.5,fill:P.ink,text:t},o),s);
+ tl(`Parent tract  ${f(r.AT,0)} sf = ${f(r.acT,4)} ac`,22,{'font-weight':700});
+ if(r.cutOK){tl(`Lot A  ${f(r.AA,0)} sf = ${f(r.AA/AC,4)} ac`,44);tl(`Lot B  ${f(r.AB,0)} sf = ${f(r.AB/AC,4)} ac`,64);
+  tl(r.method==='par'?`Parallel to ${r.base.a.id}–${r.base.b.id}, offset ${f(r.t,3)} ft`:`Through ${r.F.id}, ${r.fwd?'with':'against'} point order`,86,{fill:P.mute,'font-size':12});
+  tl(`Solved in ${r.it} bisection steps`,104,{fill:P.mute,'font-size':12})}
+ else tl(r.cutWhy||'',44,{fill:P.bad,'font-size':12});
+ AK.legend($('#legend'),[[P.navyT,'Parent boundary'],[cA,'Lot A (required area)'],[cB,'Lot B (remainder)'],[P.bad,'Cut-off line and new corners',true]]);
+}
+
+/* ---------- tables ---------- */
+function deedRows(dd,name){return dd.c.map(c=>`<tr><td>${esc(String(c.a.id??'-'))}&ndash;${esc(String(c.b.id??'-'))}</td><td>${esc(brg(c.azr))}</td><td class="r">${f(c.dr,2)}</td></tr>`).join('')+`<tr class="hi"><td colspan="2">${name} closure of rounded calls</td><td class="r">${dd.e>1e-9?`${f(dd.e,3)} ft, 1:${f(dd.prec,0)}`:'exact'}</td></tr>`}
+function table(S,r){const el=$('#tblWrap');if(!r.valid){el.innerHTML='<p class="empty">Boundary not valid.</p>';return}
+ const rows=r.V.map(p=>`<tr><td>${esc(String(p.id))}</td><td class="r">${f(p.y+r.N0,3)}</td><td class="r">${f(p.x+r.E0,3)}</td><td></td></tr>`).join('');
+ const nw=r.cutOK?r.newPts.map(p=>`<tr><td class="new">${esc(p.id)} (new)</td><td class="r new">${f(p.N,3)}</td><td class="r new">${f(p.E,3)}</td><td>${p.edge!=null?`on ${esc(String(r.V[p.edge].id))}&ndash;${esc(String(r.V[(p.edge+1)%r.V.length].id))}`:(r.method==='pt'?'on boundary':'')}</td></tr>`).join(''):'';
+ let h=`<table class="tbl"><thead><tr><th>Point</th><th class="r">North (ft)</th><th class="r">East (ft)</th><th>Note</th></tr></thead><tbody>${rows}${nw}</tbody></table>`;
+ if(r.cutOK){h+=`<div class="grid2" style="gap:24px"><div><h4>Lot A, ${f(r.AA,0)} sf (${f(r.AA/AC,4)} ac)</h4><table class="tbl"><thead><tr><th>Course</th><th>Bearing</th><th class="r">Distance (ft)</th></tr></thead><tbody>${deedRows(r.dA,'Lot A')}</tbody></table></div>
+  <div><h4>Lot B, ${f(r.AB,0)} sf (${f(r.AB/AC,4)} ac)</h4><table class="tbl"><thead><tr><th>Course</th><th>Bearing</th><th class="r">Distance (ft)</th></tr></thead><tbody>${deedRows(r.dB,'Lot B')}</tbody></table></div></div>`}
+ el.innerHTML=h}
+
+/* ---------- live proof ---------- */
+function live(S,r){if(!r.valid){AK.steps($('#live'),[{t:'Boundary not valid',x:esc(r.why||'')}]);return}
+ const arr=rows=>`\\begin{array}{l}${rows.join('\\\\')}\\end{array}`,V=r.V,n=V.length,st=[];
+ if(r.legsMode){const L=r.L.slice(0,30);
+  st.push({t:'Latitudes and departures',tex:arr(L.map((l,i)=>`${tbrg(l.az)}:\\ ${tf(l.d,2)}\\cos(${tf(l.az,4)}^{\\circ})=${tf(l.lat,3)},\\ \\ ${tf(l.d,2)}\\sin(${tf(l.az,4)}^{\\circ})=${tf(l.dep,3)}`)),x:'Bearings converted to azimuths α (NE: θ, SE: 180° − θ, SW: 180° + θ, NW: 360° − θ).'});
+  st.push({t:'Misclosure and precision',tex:`e=\\sqrt{(${tf(r.eN,4)})^2+(${tf(r.eE,4)})^2}=${tf(r.e,4)}\\ \\text{ft},\\quad \\frac{\\sum d}{e}=\\frac{${tf(r.P,2)}}{${tf(r.e,4)}}\\Rightarrow 1:${Number.isFinite(r.prec)?tf(r.prec,0):'\\infty'}`,x:S.adj?'Compass rule applied: each course gets −e·d/Σd, so the polygon closes before the area is computed.':'Not balanced: the last point is joined straight back to the start.'})}
+ st.push({t:'Coordinates reduced to the first point',tex:arr(V.slice(0,30).map(p=>`${tid(p.id)}:\\ x=E-E_1=${tf(p.x,3)},\\ \\ y=N-N_1=${tf(p.y,3)}`)),x:`E₁ = ${f(r.E0,3)}, N₁ = ${f(r.N0,3)}.`});
+ st.push({t:'Shoelace sum',tex:arr(r.terms.slice(0,30).map((t,i)=>{const p=V[i],q=V[(i+1)%n];return`(${tf(p.x,2)})(${tf(q.y,2)})-(${tf(q.x,2)})(${tf(p.y,2)})=${tf(t,2)}`}).concat([`\\textstyle\\sum=${tf(r.A2,2)}\\ \\Rightarrow\\ A=\\tfrac12|${tf(r.A2,2)}|=${tf(r.AT,2)}\\ \\text{ft}^2=${tf(r.acT,4)}\\ \\text{ac}`])),x:`Sum ${r.ccw?'positive: counter-clockwise':'negative: clockwise'} order of points.`});
+ if(!r.cutOK){st.push({t:'Cut-off line',x:esc(r.cutWhy||'')});AK.steps($('#live'),st);return}
+ st.push({t:'Required area',tex:`A_{req}=${tf(r.Areq,2)}\\ \\text{ft}^2=${tf(r.Areq/AC,4)}\\ \\text{ac}\\ \\ (${tf(r.Areq/r.AT*100,1)}\\%\\ \\text{of}\\ A_T)`});
+ if(r.method==='par'){const b=r.base;
+  st.push({t:'Inward offsets from the base side',tex:`\\delta_i=(p_i-p_{${tid(b.a.id)}})\\cdot\\hat n_{in},\\quad \\hat n_{in}=(${tf(r.nIn.x,5)},\\ ${tf(r.nIn.y,5)})\\ \\Rightarrow\\ \\delta_{max}=${tf(r.tmax,3)}\\ \\text{ft}`,x:`Base side ${esc(String(b.a.id))}–${esc(String(b.b.id))}: ${brg(b.az)}, ${f(b.d,2)} ft. Offsets: ${r.dl.map(v=>f(v,2)).join(', ')} ft.`});
+  st.push({t:'Solve A(t) = A_req by bisection',tex:`A(t)=\\text{area of parcel with}\\ \\delta\\le t,\\quad t\\in[0,\\ ${tf(r.tmax,3)}]\\ \\Rightarrow\\ t=${tf(r.t,4)}\\ \\text{ft}`,x:`${r.it} halvings to |Δt| < 10⁻¹⁰ ft. Residual |A − A_req| = ${Math.abs(r.At(r.t)-r.Areq)<1e-6?'below 10⁻⁶':AK.sig(Math.abs(r.At(r.t)-r.Areq),2)} ft².`});
+  if(r.trap.applies)st.push({t:'Independent check: trapezoid closed form',tex:`t=\\frac{b-\\sqrt{b^2-2A(\\cot\\beta_1+\\cot\\beta_2)}}{\\cot\\beta_1+\\cot\\beta_2}=\\frac{${tf(b.d,2)}-\\sqrt{${tf(b.d,2)}^2-2(${tf(r.Areq,1)})(${tf(r.trap.cs,5)})}}{${tf(r.trap.cs,5)}}=${tf(r.trap.t,4)}\\ \\text{ft}`,x:`β₁ = ${dms(r.trap.b1)}, β₂ = ${dms(r.trap.b2)} (interior angles at the ends of the base side). Difference from bisection: ${Math.abs(r.trap.t-r.t)<1e-6?'below 10⁻⁶':AK.sig(Math.abs(r.trap.t-r.t),2)} ft.`});
+  st.push({t:'New corners on the crossed courses',tex:arr(r.cuts.map(c=>{const a=V[c.edge],bb=V[(c.edge+1)%n];return`${tid(c.id)}:\\ \\lambda=\\frac{t-\\delta_a}{\\delta_b-\\delta_a}=${tf(c.lam,5)},\\ \\ N=${tf(c.y+r.N0,3)},\\ E=${tf(c.x+r.E0,3)}`})),x:'Linear interpolation along each course the cut line crosses.'})}
+ else{st.push({t:'Fixed point',tex:`F=${tid(r.F.id)}:\\ N=${tf(r.F.y+r.N0,3)},\\ E=${tf(r.F.x+r.E0,3)}`,x:r.Fnew?`New point ${f(r.fixDist,2)} ft along ${esc(String(r.sides[r.fixSide].a.id))}–${esc(String(r.sides[r.fixSide].b.id))}.`:'Existing corner.'});
+  st.push({t:'Solve A(s) = A_req by bisection',tex:`A(s)=\\text{area of}\\ F\\to\\text{corners passed}\\to Q(s),\\quad s\\in[0,\\ ${tf(r.Ptot,2)}]\\ \\Rightarrow\\ s=${tf(r.s,4)}\\ \\text{ft}`,x:`Q moves ${r.fwd?'with':'against'} the point order. ${r.it} halvings to |Δs| < 10⁻¹⁰ ft.`});
+  st.push({t:'Independent check: last triangle',tex:`x=\\frac{2(A_{req}-A_0)}{h}=\\frac{2(${tf(r.Areq,2)}-${tf(r.cf.A0,2)})}{${tf(r.cf.h,3)}}=${tf(r.cf.x,4)}\\ \\text{ft}`,x:`A₀ = area already swept to corner ${esc(String(r.qa.id??'F'))}; h = perpendicular distance from F to the course carrying Q. Bisection gives ${f(r.cf.xs,4)} ft.`});
+  st.push({t:'New corner Q',tex:`${tid(r.Q.id)}:\\ N=${tf(r.Q.y+r.N0,3)},\\ E=${tf(r.Q.x+r.E0,3)}`})}
+ if(r.ends.length===2)st.push({t:'Cut-off line',tex:`\\operatorname{atan2}(\\Delta E,\\Delta N)=${tbrg(r.cutAz)},\\quad L=${tf(r.cutL,3)}\\ \\text{ft}`,x:`From ${esc(String(r.ends[0].id))} to ${esc(String(r.ends[1].id))}.`});
+ st.push({t:'Lot areas',tex:`A_A=${tf(r.AA,2)},\\ \\ A_B=${tf(r.AB,2)},\\ \\ A_A+A_B=${tf(r.AA+r.AB,2)}=A_T\\ \\text{ft}^2`,x:`Lot A ${f(r.AA/AC,4)} ac, Lot B ${f(r.AB/AC,4)} ac.`});
+ st.push({t:'Closure of the written lot descriptions',tex:`e_A=${tf(r.dA.e,4)}\\ \\text{ft}\\ (1:${Number.isFinite(r.dA.prec)?tf(r.dA.prec,0):'\\infty'}),\\quad e_B=${tf(r.dB.e,4)}\\ \\text{ft}\\ (1:${Number.isFinite(r.dB.prec)?tf(r.dB.prec,0):'\\infty'})`,x:'Bearings rounded to 1", distances to 0.01 ft, then re-traversed.'});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgA(P){const r=APP.R,o=AK.chartBase(P,r&&r.method==='pt'?'Distance along boundary from F, s (ft)':'Offset from base side, t (ft)','Area of Lot A (ac)');
+ if(!r||!r.valid||!r.cutOK)return{type:'line',data:{datasets:[]},options:o};
+ const fn=r.method==='par'?r.At:r.As,pts=[];for(let i=0;i<=120;i++){const x=r.pmax*i/120;pts.push({x,y:fn(x)/AC})}
+ return{type:'line',data:{datasets:[{label:'A(position)',data:pts,borderColor:P.series[0],borderWidth:2.5,pointRadius:0},
+  {label:'Required area',data:[{x:0,y:r.Areq/AC},{x:r.pmax,y:r.Areq/AC}],borderColor:P.bad,borderDash:[6,5],borderWidth:2,pointRadius:0},
+  {label:'Solution',type:'scatter',data:[{x:r.param,y:r.AA/AC}],backgroundColor:P.gold,pointRadius:7}]},options:o}}
+function cfgR(P){const S=APP.S,r=APP.R,o=AK.chartBase(P,'Required area of Lot A (ac)','Cut position (ft)');
+ if(!r||!r.valid||!r.cutOK)return{type:'line',data:{datasets:[]},options:o};
+ o.scales.y2={position:'right',ticks:{color:P.mute},grid:{drawOnChartArea:false},border:{color:P.line},title:{display:true,text:'Cut line length (ft)',color:P.mute}};
+ const sw=sweep(S,r);
+ return{type:'line',data:{datasets:[{label:r.method==='par'?'Offset t':'Distance s from F',data:sw.map(q=>({x:q.x,y:q.p})),borderColor:P.series[0],borderWidth:2.5,pointRadius:2},
+  {label:'Cut line length',data:sw.filter(q=>Number.isFinite(q.L)).map(q=>({x:q.x,y:q.L})),borderColor:P.series[2],borderWidth:2,borderDash:[6,4],pointRadius:2,yAxisID:'y2'},
+  {label:'Design',type:'scatter',data:[{x:r.AA/AC,y:r.param}],backgroundColor:P.gold,pointRadius:7},
+  {label:'Design length',type:'scatter',data:Number.isFinite(r.cutL)?[{x:r.AA/AC,y:r.cutL}]:[],backgroundColor:P.bad,pointRadius:6,yAxisID:'y2'}]},options:o}}
+
+/* ---------- custom inputs: course / point rows ---------- */
+let UPD=()=>{};
+function buildRows(S){const box=$('#rowsBox'),legs=S.mode==='legs';
+ if(legs){const pt0=Math.round(S.pt0)||0,n=S.legs.length;
+  box.innerHTML=`<table class="rows"><thead><tr><th>Course</th><th class="bc">Bearing or azimuth</th><th class="dc">Distance (ft)</th><th></th></tr></thead><tbody>${S.legs.map((l,i)=>`<tr><td class="lab">${pt0+i}&ndash;${i<n-1?pt0+i+1:pt0}</td><td><input type="text" data-i="${i}" data-k="b" aria-label="Course ${i+1} bearing or azimuth" autocomplete="off" spellcheck="false"></td><td><input type="number" data-i="${i}" data-k="d" step="0.01" min="0" inputmode="decimal" aria-label="Course ${i+1} horizontal distance in feet"></td><td><button type="button" class="x" data-del="${i}" aria-label="Delete course ${i+1}">&times;</button></td></tr>`).join('')}</tbody></table><button type="button" class="btn alt mini addrow" id="addRow">Add course</button>`;
+  box.querySelectorAll('input').forEach(inp=>{const l=S.legs[+inp.dataset.i];inp.value=l[inp.dataset.k]??'';inp.addEventListener('input',()=>{l[inp.dataset.k]=inp.dataset.k==='d'?parseFloat(inp.value):inp.value;UPD()})});
+  box.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{if(S.legs.length<=3)return;S.legs.splice(+b.dataset.del,1);buildRows(S);UPD()}));
+  $('#addRow').addEventListener('click',()=>{S.legs.push({b:'',d:''});buildRows(S);UPD();const ins=box.querySelectorAll('input[data-k=b]');ins[ins.length-1].focus()})}
+ else{box.innerHTML=`<table class="rows"><thead><tr><th>Point</th><th class="nc">North (ft)</th><th class="nc">East (ft)</th><th></th></tr></thead><tbody>${S.pts.map((p,i)=>`<tr><td style="width:16%"><input type="text" data-i="${i}" data-k="id" aria-label="Point ${i+1} number" autocomplete="off"></td><td><input type="number" data-i="${i}" data-k="N" step="0.001" inputmode="decimal" aria-label="Point ${i+1} northing"></td><td><input type="number" data-i="${i}" data-k="E" step="0.001" inputmode="decimal" aria-label="Point ${i+1} easting"></td><td><button type="button" class="x" data-del="${i}" aria-label="Delete point ${i+1}">&times;</button></td></tr>`).join('')}</tbody></table><button type="button" class="btn alt mini addrow" id="addRow">Add point</button>`;
+  box.querySelectorAll('input').forEach(inp=>{const p=S.pts[+inp.dataset.i],k=inp.dataset.k;inp.value=p[k]??'';inp.addEventListener('input',()=>{p[k]=k==='id'?inp.value:parseFloat(inp.value);UPD()})});
+  box.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{if(S.pts.length<=3)return;S.pts.splice(+b.dataset.del,1);buildRows(S);UPD()}));
+  $('#addRow').addEventListener('click',()=>{S.pts.push({id:'',N:'',E:''});buildRows(S);UPD();const ins=box.querySelectorAll('input[data-k=id]');ins[ins.length-1].focus()})}
+ $('#brgHint').hidden=!legs}
+/* side / vertex selects depend on the boundary: rebuild their options */
+function sideOpts(S,r){const n=r&&r.valid?r.V.length:0,mk=(id,key,opts)=>{const el=$(id);if(!el)return;const h=opts.map(([v,t])=>`<option value="${v}">${esc(t)}</option>`).join('');if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h}el.value=String(Math.min(Math.max(0,Math.round(S[key])||0),Math.max(0,n-1)))};
+ const sides=n?r.sides.map(sd=>[sd.i,`${sd.a.id}–${sd.b.id}  ${brg(sd.az)}  ${f(sd.d,2)} ft`]):[[0,'-']],verts=n?r.V.map((p,i)=>[i,`Point ${p.id}`]):[[0,'-']];
+ mk('#selSide','side',sides);mk('#selFixSide','fixSide',sides);mk('#selFixV','fixV',verts)}
+function wireSelects(S){[['#selSide','side'],['#selFixSide','fixSide'],['#selFixV','fixV']].forEach(([id,k])=>{const el=$(id);if(el&&!el.dataset.w){el.dataset.w=1;el.addEventListener('change',()=>{S[k]=parseInt(el.value,10)||0;UPD()})}})}
+
+/* ---------- app ---------- */
+const DEF_LEGS=[{b:'N 02°59\'14" W',d:353.08},{b:'N 80°22\'45" E',d:291.40},{b:'S 12°08\'21" E',d:350.97},{b:'S 64°57\'14" W',d:188.97},{b:'N 82°45\'21" W',d:172.88}];
+const DEF_PTS=[{id:'101',N:512640.25,E:455318.70},{id:'102',N:512992.85,E:455300.30},{id:'103',N:513041.55,E:455587.60},{id:'104',N:512698.45,E:455661.40},{id:'105',N:512618.45,E:455490.20}];
+let lastSig='';
+const APP=AK.app({key:'survey.area-subdivision',
+ defaults:{proj:'Sample minor subdivision, Block 405 Lot 12',by:'',mode:'legs',pt0:101,N0:512640.25,E0:455318.70,legs:DEF_LEGS,pts:DEF_PTS,adj:true,
+  reqA:1.25,aU:'ac',cut:'par',side:0,fixT:'v',fixV:0,fixSide:3,fixDist:90,dir:'fwd',minLot:1.0,req:10000},
+ forms:{
+  '#inType':[{k:'mode',label:'',type:'seg',options:[['legs','Bearings and distances'],['coords','Coordinates']]},
+   {k:'pt0',label:'First point number',type:'number',min:0,max:999999,step:1,show:S=>S.mode==='legs'},
+   {grid:2,show:S=>S.mode==='legs',fields:[{k:'N0',label:'Start northing',unit:'ft',type:'number',step:0.001},{k:'E0',label:'Start easting',unit:'ft',type:'number',step:0.001}]},
+   {k:'adj',label:'Balance misclosure by compass rule before computing area',type:'check',show:S=>S.mode==='legs'},
+   {html:'<p class="note">Coordinates may be local or NJ State Plane (NAD83, US survey feet). For State Plane work use grid distances and grid bearings.</p>'}],
+  '#inCut':[{grid:2,fields:[{k:'reqA',label:'Required area, Lot A',type:'number',min:0,step:0.01},{k:'aU',label:'Unit',type:'select',options:[['ac','acres'],['sf','square feet']]}]},
+   {k:'cut',label:'Cut-off line',type:'seg',options:[['par','Parallel to a side'],['pt','Through a fixed point']]},
+   {html:'<div class="fld"><label for="selSide">Base side (Lot A lies along it)</label><select id="selSide"></select></div>',show:S=>S.cut==='par'},
+   {k:'fixT',label:'Fixed point',type:'seg',options:[['v','At a corner'],['s','On a side']],show:S=>S.cut==='pt'},
+   {html:'<div class="fld"><label for="selFixV">Corner</label><select id="selFixV"></select></div>',show:S=>S.cut==='pt'&&S.fixT==='v'},
+   {html:'<div class="fld"><label for="selFixSide">Side</label><select id="selFixSide"></select></div>',show:S=>S.cut==='pt'&&S.fixT==='s'},
+   {k:'fixDist',label:'Distance along side from its first point',unit:'ft',type:'number',min:0,step:0.01,show:S=>S.cut==='pt'&&S.fixT==='s'},
+   {k:'dir',label:'Lot A runs from the fixed point',type:'seg',options:[['fwd','With point order'],['back','Against point order']],show:S=>S.cut==='pt'}],
+  '#inCrit':[{k:'minLot',label:'Minimum lot area (each lot)',unit:'ac',type:'number',min:0,max:1000,step:0.01,hint:'Sample value. Use the zoning ordinance minimum for the district; 0 turns the check off.'},
+   {k:'req',label:'Minimum precision ratio 1:x',type:'number',min:100,max:1000000,step:500,hint:'Sample value 1:10,000, applied to the boundary misclosure and to the rounded lot descriptions. Use the governing survey standard.'}]},
+ calc,
+ setup(S,update){UPD=update;wireSelects(S)},
+ onSync(S){buildRows(S)},
+ render(S,r){
+  const sig=S.mode+'|'+S.pt0+'|'+(S.mode==='legs'?S.legs.length:S.pts.length);if(sig!==lastSig){lastSig=sig;buildRows(S)}
+  wireSelects(S);sideOpts(S,r);
+  if(r.legsMode&&r.legs)r.legs.forEach((l,i)=>{const b=$(`#rowsBox input[data-i="${i}"][data-k=b]`),d=$(`#rowsBox input[data-i="${i}"][data-k=d]`);if(b)b.setAttribute('aria-invalid',!parseDir(l.raw).ok);if(d)d.setAttribute('aria-invalid',!(l.d>0))});
+  if(!r.legsMode&&r.ptsIn)r.ptsIn.forEach((p,i)=>{['N','E'].forEach(k=>{const el=$(`#rowsBox input[data-i="${i}"][data-k=${k}]`);if(el)el.setAttribute('aria-invalid',!Number.isFinite(p[k]))})});
+  $('#rowCount').textContent=r.valid?`${r.V.length} corners, perimeter ${f(r.P,2)} ft`:'Courses in order around the parcel';
+  const W=[];let bad=false;const st=$('#rst');
+  (r.bad||[]).forEach(l=>{W.push({t:`Row ${l.row}: ${esc(l.err)}; row excluded.`,cls:'bad'});bad=true});
+  if(!r.valid){$('#rk').textContent='Cut-off line';$('#rv').textContent='-';$('#ru').textContent='';$('#rs').textContent=r.why||'';st.hidden=false;st.className='status bad';st.textContent='Cannot compute';
+   W.push({t:esc(r.why||'Boundary not valid.'),cls:'bad'});AK.warns($('#warns'),W);AK.kpis($('#kpis'),[]);draw(S,r);table(S,r);return}
+  if(r.legsMode){if(r.prec<S.req){bad=true;W.push({t:`Boundary closes 1:${f(r.prec,0)} (e = ${f(r.e,3)} ft), below the 1:${f(S.req,0)} standard. Resolve the misclosure before subdividing.`,cls:'bad'})}
+   else if(!S.adj&&r.e>0)W.push(`Boundary misclosure ${f(r.e,3)} ft is not balanced; the closing course is implied. Turn on compass-rule balancing for a consistent figure.`)}
+  if(!r.cutOK){bad=true;W.push({t:esc(r.cutWhy),cls:'bad'})}
+  else{if(r.method==='par'&&r.cuts.length!==2){bad=true;W.push({t:`The cut line crosses the boundary ${r.cuts.length} times, so Lot A is in more than one piece. Choose another base side or split the parcel by hand.`,cls:'bad'})}
+   if(r.method==='pt'&&r.leaves){bad=true;W.push({t:'The line from the fixed point leaves the parcel (concave boundary). Choose another fixed point or direction.',cls:'bad'})}
+   const mn=(+S.minLot||0)*AC;if(mn>0){if(r.AA<mn-1e-6){bad=true;W.push({t:`Lot A ${f(r.AA/AC,4)} ac is below the ${f(S.minLot,2)} ac minimum lot area.`,cls:'bad'})}
+    if(r.AB<mn-1e-6){bad=true;W.push({t:`Lot B ${f(r.AB/AC,4)} ac is below the ${f(S.minLot,2)} ac minimum. Reduce Lot A to at most ${f(r.AT/AC-S.minLot,4)} ac.`,cls:'bad'})}}
+   if(r.minPrec<S.req){bad=true;W.push({t:`Rounded lot description closes only 1:${f(r.minPrec,0)}; check for a very short course or carry distances to 0.001 ft.`,cls:'bad'})}
+   if(r.method==='par'&&r.cutL<50)W.push(`Cut line is only ${f(r.cutL,2)} ft long; check lot width and frontage against the ordinance.`);
+   const short=[...r.dA.c,...r.dB.c].filter(c=>c.d<1);if(short.length)W.push(`Lot course of ${f(short[0].d,3)} ft: the cut lands within 1 ft of an existing corner. Consider moving it to the corner.`)}
+  if(!bad)W.push({t:`Cut-off line found; both lots meet the minimum area and the rounded descriptions close better than 1:${f(S.req,0)}.`,cls:'ok'});
+  AK.warns($('#warns'),W);st.hidden=false;st.className='status '+(bad?'bad':'ok');st.textContent=bad?'Does not meet criteria':'Meets criteria';
+  if(r.cutOK&&r.ends.length===2&&r.nCross===2){$('#rk').textContent='Cut-off line';$('#rv').textContent=f(r.cutL,2);$('#ru').textContent='ft';$('#rs').textContent=`${brg(r.cutAz)}, Lot A ${f(r.AA/AC,4)} ac`}
+  else{$('#rk').textContent='Parent tract area';$('#rv').textContent=f(r.acT,4);$('#ru').textContent='ac';$('#rs').textContent=`${f(r.AT,0)} sf`}
+  AK.kpis($('#kpis'),[{l:'Parent tract',v:f(r.acT,4),u:'ac'},r.cutOK&&{l:'Lot A',v:f(r.AA/AC,4),u:'ac'},r.cutOK&&{l:'Lot B',v:f(r.AB/AC,4),u:'ac',cls:r.AB<(+S.minLot||0)*AC?'bad':''},
+   r.legsMode&&{l:'Boundary precision',v:Number.isFinite(r.prec)?'1:'+f(r.prec,0):'exact',cls:r.prec<S.req?'bad':''},
+   r.cutOK&&{l:'Lot descriptions close',v:Number.isFinite(r.minPrec)?'1:'+f(r.minPrec,0):'exact'}]);
+  draw(S,r);table(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cA',cfgA);AK.chart('cR',cfgR)},
+ scenarios:{cols:[['Parent (ac)',(S,r)=>r.valid?f(r.acT,4):'-'],['Method',(S,r)=>S.cut==='par'?'Parallel':'Fixed point'],['Lot A (ac)',(S,r)=>r.cutOK?f(r.AA/AC,4):'-'],['Lot B (ac)',(S,r)=>r.cutOK?f(r.AB/AC,4):'-'],['Cut line',(S,r)=>r.cutOK&&r.ends.length===2?`${brg(r.cutAz)} ${f(r.cutL,2)}'`:'-'],['Closure',(S,r)=>r.cutOK?(Number.isFinite(r.minPrec)?'1:'+f(r.minPrec,0):'exact'):'-']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#plan'),1200);const c1=await AK.chartPNG(cfgA,640,280),c2=await AK.chartPNG(cfgR,640,280);
+  const T='Area and Lot Subdivision';
+  if(!r.valid)return{title:T,short:'Area & lot subdivision',sections:[{h:'Inputs',notes:[r.why||'Boundary not valid.']}]};
+  const ok=r.cutOK,dr=(dd)=>dd.c.map(c=>[`${c.a.id}-${c.b.id}`,brg(c.azr),f(c.dr,2)]);
+  return{title:T,short:'Area & lot subdivision | cut-off line',filename:`Lot subdivision ${S.proj||''}`,
+   headline:{label:ok&&r.ends.length===2?'Cut-off line':'Parent tract area',value:ok&&r.ends.length===2?`${brg(r.cutAz)}  ${f(r.cutL,2)} ft`:`${f(r.acT,4)} ac`,side:[`Parent ${f(r.AT,0)} sf = ${f(r.acT,4)} ac`,ok?`Lot A ${f(r.AA/AC,4)} ac`:'',ok?`Lot B ${f(r.AB/AC,4)} ac`:'']},
+   sections:[{h:'Inputs',kv:[['Boundary entry',r.legsMode?`Bearings and distances from point ${r.pt0}${S.adj?', compass rule balanced':''}`:'Coordinates'],['Start coordinates',`N ${f(r.N0,3)}, E ${f(r.E0,3)}`],['Required area, Lot A',S.aU==='sf'?`${f(+S.reqA,0)} sf`:`${f(+S.reqA,4)} ac`],
+     ['Cut-off method',S.cut==='par'?`Parallel to side ${r.sides[Math.min(Math.round(S.side)||0,r.V.length-1)].a.id}-${r.sides[Math.min(Math.round(S.side)||0,r.V.length-1)].b.id}`:`Through ${ok?r.F.id:'fixed point'}, ${S.dir==='back'?'against':'with'} point order`],['Minimum lot area (sample)',`${f(+S.minLot,2)} ac`],['Precision standard (sample)',`1:${f(S.req,0)}`]]},
+    {h:'Results',kv:[r.legsMode&&['Boundary misclosure',`${f(r.e,4)} ft, 1:${Number.isFinite(r.prec)?f(r.prec,0):'exact'}`],['Parent tract',`${f(r.AT,2)} sf = ${f(r.acT,4)} ac (${r.ccw?'counter-clockwise':'clockwise'})`],
+     ok&&['Lot A',`${f(r.AA,2)} sf = ${f(r.AA/AC,4)} ac`],ok&&['Lot B',`${f(r.AB,2)} sf = ${f(r.AB/AC,4)} ac`],ok&&[r.method==='par'?'Offset from base side t':'Distance along boundary s',`${f(r.param,4)} ft (${r.it} bisection steps)`],
+     ok&&r.ends.length===2&&['Cut-off line',`${r.ends[0].id} to ${r.ends[1].id}: ${brg(r.cutAz)}, ${f(r.cutL,3)} ft`],...(ok?r.newPts.map(p=>[`New corner ${p.id}`,`N ${f(p.N,3)}, E ${f(p.E,3)}`]):[])].filter(Boolean)},
+    fig&&{h:'Plan',image:fig,caption:'Parent boundary with Lot A (gold) and Lot B; cut-off line dashed, new corners as squares.',maxH:235},
+    {h:'Coordinates (ft)',table:{head:[['Point','North','East']],body:r.V.map(p=>[String(p.id),f(p.y+r.N0,3),f(p.x+r.E0,3)]).concat(ok?r.newPts.map(p=>[`${p.id} (new)`,f(p.N,3),f(p.E,3)]):[])},right:[1,2]},
+    ok&&{h:`Lot A description (${f(r.AA/AC,4)} ac)`,table:{head:[['Course','Bearing','Distance (ft)']],body:dr(r.dA),foot:[['Closure','',r.dA.e>1e-9?`${f(r.dA.e,3)} ft, 1:${f(r.dA.prec,0)}`:'exact']]},right:[2]},
+    ok&&{h:`Lot B description (${f(r.AB/AC,4)} ac)`,table:{head:[['Course','Bearing','Distance (ft)']],body:dr(r.dB),foot:[['Closure','',r.dB.e>1e-9?`${f(r.dB.e,3)} ft, 1:${f(r.dB.prec,0)}`:'exact']]},right:[2]},
+    {h:'Computation',lines:[r.legsMode&&`1. Lat = d cos(az), Dep = d sin(az); sum d = ${f(r.P,3)} ft; eN = ${f(r.eN,4)}, eE = ${f(r.eE,4)}; e = ${f(r.e,4)} ft; precision 1:${Number.isFinite(r.prec)?f(r.prec,0):'inf'}${S.adj?'; compass rule applied':''}`,
+     `2. Shoelace on coordinates reduced to point ${r.V[0].id}: sum(x_i y_i+1 - x_i+1 y_i) = ${f(r.A2,3)}; A = ${f(r.AT,3)} sf / 43,560 = ${f(r.acT,5)} ac`,
+     ok&&`3. Required area ${f(r.Areq,3)} sf (${f(r.Areq/AC,5)} ac)`,
+     ok&&(r.method==='par'?`4. Parallel cut: offsets from base side ${r.base.a.id}-${r.base.b.id}; bisection on t in [0, ${f(r.tmax,3)}] ft -> t = ${f(r.t,5)} ft`:`4. Fixed point ${r.F.id}: bisection on s in [0, ${f(r.Ptot,3)}] ft -> s = ${f(r.s,5)} ft`),
+     ok&&r.method==='par'&&r.trap.applies&&`5. Check, trapezoid closed form: t = (b - sqrt(b^2 - 2A(cot b1 + cot b2)))/(cot b1 + cot b2) = ${f(r.trap.t,5)} ft`,
+     ok&&r.method==='pt'&&`5. Check, last triangle: x = 2(Areq - A0)/h = 2(${f(r.Areq,2)} - ${f(r.cf.A0,2)})/${f(r.cf.h,3)} = ${f(r.cf.x,4)} ft`,
+     ok&&`6. Lot A = ${f(r.AA,3)} sf; Lot B = ${f(r.AB,3)} sf; sum = ${f(r.AA+r.AB,3)} sf`,
+     ok&&`7. Rounded descriptions (1", 0.01 ft) close: Lot A 1:${Number.isFinite(r.dA.prec)?f(r.dA.prec,0):'exact'}, Lot B 1:${Number.isFinite(r.dB.prec)?f(r.dB.prec,0):'exact'}`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Cut-off area against line position',image:{url:c1,w:640,h:280},maxH:210},c2&&{h:'Cut position and length against required area',image:{url:c2,w:640,h:280},maxH:210}].filter(Boolean),
+   footer:'Plane coordinate area and partition. Minimum lot area and precision standard are sample values; apply the zoning ordinance and the governing survey standard.'}}
+});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Angle &amp; Unit Conversions | Alaimo Engineering Calculators</title>
+<meta name="description" content="Survey angle and unit conversions: DMS, decimal degrees, radians and gons, bearings to azimuths, US survey foot against international foot, chains, rods, links, varas, acres and hectares, with the foot-definition shift at NJ State Plane coordinates.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+<style>
+[hidden]{display:none!important}
+#tblWrap .tbl{font-size:14px}
+#tblWrap h4{margin:18px 0 6px;font-size:15px}
+#tblWrap .grid2{gap:24px}
+#tblWrap tr.in td{background:color-mix(in srgb,var(--gold) 16%,transparent);font-weight:600}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Surveying &amp; Geomatics</a><span class="sep">/</span><span>Angle &amp; unit conversions</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Surveying &amp; Geomatics</div>
+  <h1>Angle &amp; unit conversions</h1>
+  <p>Angles in DMS, decimal degrees, radians and gons; bearings to azimuths; lengths and areas on the US survey foot and international foot bases, including chains, rods, links and varas. Shows the shift the foot definition makes at State Plane coordinate magnitudes.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="1\ \text{ft}_{US}=\tfrac{1200}{3937}\ \text{m},\quad 1\ \text{ft}=0.3048\ \text{m},\quad \frac{\text{ft}_{US}}{\text{ft}}=1+\frac{1}{499{,}999}" data-inline></span><small>Exact definitions; the difference is 2 ppm, about 1 ft in 500,000 ft</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Angle <span>DMS, decimal degrees, radians, gons or mils</span></h2><div id="inAng"></div></div>
+  <div class="sec"><h2>Direction <span>Bearing or azimuth to convert</span></h2><div id="inDir"></div></div>
+  <div class="sec"><h2>Length <span>Converted on both foot bases</span></h2><div id="inLen"></div></div>
+  <div class="sec"><h2>Area <span>Converted on both foot bases</span></h2><div id="inArea"></div></div>
+  <div class="sec"><h2>State Plane coordinates <span>Shift between the two feet at this point</span></h2><div id="inSP"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="plan" viewBox="0 0 800 520" role="img" aria-label="Direction on a compass rose with degree and gon scales, and old survey length units drawn to scale"></svg>
+   <div class="qbox"><div class="k" id="rk">Foot-definition shift at this coordinate</div><div class="q"><span id="rv">-</span><small id="ru">ft</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap"><div class="card">
+ <h3>Conversion tables</h3>
+ <p class="sub">Every unit at once. Units defined in feet are shown on both foot bases; the highlighted row is the value you entered.</p>
+ <div class="scroll" id="tblWrap"></div>
+</div></div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>Where the foot definition starts to matter, and how much ground position each angle format can resolve.</p>
+ <div class="charts">
+  <div class="card"><h3>Foot-definition shift against coordinate magnitude</h3><p class="sub">Difference between a coordinate read in US survey feet and the same number read in international feet. The dashed line is your tolerance; the dots are your northing and easting.</p><div class="cfig"><canvas id="cF"></canvas></div></div>
+  <div class="card"><h3>Ground offset of angle rounding</h3><p class="sub">Lateral offset at the end of a line from the last digit of each angle format (half the last unit, the maximum rounding error). The dashed line is the length you entered.</p><div class="cfig"><canvas id="cR"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. 1898 deed call, 20 chains" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Parsing</b>Angles in degrees accept DMS separated by symbols, spaces, dashes or colons, or decimal degrees; minutes and seconds must be below 60. Directions starting with N or S and ending with E or W are quadrant bearings (angle 0&deg; to 90&deg;); anything else is an azimuth from north.</div>
+  <div><b>2. Angles</b>Every angle is converted to decimal degrees first, then to each other format with exact factors (&pi;/180, 400/360, 6400/360). DMS output is rounded to 0.01" with carries handled in integer hundredths of a second, so 59.995" never prints as 60".</div>
+  <div><b>3. Lengths and areas</b>The entered value is converted to metres (or square metres) using the exact definition of its unit on the chosen foot basis, then to every other unit on both bases. No iteration or solver is needed: every conversion is a closed-form ratio.</div>
+  <div><b>4. Checks</b>The State Plane shift &radic;(&Delta;N&sup2; + &Delta;E&sup2;) is compared with your tolerance. Warnings flag a coordinate that is outside the usual NJ SPCS 83 magnitude, an angle beyond one circle, and a vara that is not the Texas statutory value.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) The unit definitions below are exact by definition, not measured. (2) A coordinate or distance carries no label of its own: the foot it is in must be known from the record (map note, metadata or statute). (3) Rounding errors are taken as half the last digit, the worst case for correct rounding.</p>
+
+ <div class="thm"><b>1. Angle units.</b> A radian is the angle that subtends an arc equal to the radius, so a full circle is 2&pi; rad = 360&deg; = 400 gon (grads; 100 gon is a right angle) = 6400 mil (NATO). Sexagesimal minutes and seconds divide the degree by 60 twice:
+  <div class="eq" data-tex="\theta^{\circ}=d+\frac{m}{60}+\frac{s}{3600},\qquad \theta_{rad}=\theta^{\circ}\frac{\pi}{180},\qquad \theta_{gon}=\theta^{\circ}\frac{400}{360},\qquad \theta_{mil}=\theta^{\circ}\frac{6400}{360}"></div>
+  1" = &pi;/648,000 rad = 4.848 &times; 10<sup>-6</sup> rad and 1 mgon (0.001 gon) = 3.24".</div>
+
+ <div class="thm"><b>2. Bearings and azimuths.</b> An azimuth &alpha; is measured clockwise from north, 0&deg; to 360&deg;. A quadrant bearing gives the acute angle &theta; from the north or south meridian toward east or west:
+  <div class="eq" data-tex="\text{NE: }\alpha=\theta,\quad \text{SE: }\alpha=180^{\circ}-\theta,\quad \text{SW: }\alpha=180^{\circ}+\theta,\quad \text{NW: }\alpha=360^{\circ}-\theta"></div>
+  The back azimuth is &alpha; &plusmn; 180&deg;, and the back bearing swaps N&harr;S and E&harr;W with the same angle. Some older geodetic work measured azimuths from south; that is &alpha; + 180&deg; (mod 360&deg;).</div>
+
+ <div class="thm"><b>3. Theorem: the US survey foot exceeds the international foot by exactly 1 part in 499,999.</b> The US survey foot is 1200/3937 m (from the 1893 Mendenhall Order, 1 m = 39.37 in); the international foot is 0.3048 m exactly (1959). Their ratio is
+  <div class="eq" data-tex="\frac{1200/3937}{0.3048}=\frac{1200}{1199.9976}=\frac{1}{1-2\times10^{-6}}=1+\frac{2\times10^{-6}}{1-2\times10^{-6}}=1+\frac{1}{499{,}999}"></div>
+  so a coordinate x read in the wrong foot is in error by &Delta;x = x/499,999 &asymp; 2.000004&nbsp;ppm of x. The error exceeds a tolerance &tau; once |x| &gt; 499,999&tau;; for &tau; = 0.05 ft that is 25,000 ft, smaller than any New Jersey SPCS 83 coordinate except near the grid origin. Areas differ by (1 + 1/499,999)<sup>2</sup> &minus; 1 &asymp; 4 ppm. &#8718;</div>
+
+ <div class="thm"><b>4. Gunter's chain and the acre.</b> Gunter's chain (1620) is 66 ft, divided into 100 links of 0.66 ft; 4 rods (poles, perches) of 16.5 ft make a chain, 10 chains a furlong and 80 chains a mile (5280 ft). The acre is 10 square chains:
+  <div class="eq" data-tex="1\ \text{ac}=10\times66^2=43{,}560\ \text{ft}^2=160\ \text{rd}^2,\qquad 1\ \text{mi}^2=80^2/10=640\ \text{ac}"></div>
+  Because these units are defined in feet, each exists on both bases: 1 chain = 66 &times; 1200/3937 = 20.116840 m (survey) or 66 &times; 0.3048 = 20.116800 m (international); 1 acre = 4,046.8726 m&sup2; (survey) or 4,046.8564 m&sup2; (international). The hectare is 10,000 m&sup2; exactly on either basis.</div>
+
+ <div class="thm"><b>5. The vara.</b> The vara is a Spanish unit used in deeds in Texas, California and other states of the former Spanish and Mexican territories; it never applied in New Jersey. Texas fixes it by statute at 33&#8531; in, so 1 vara = 25/9 ft and 5,645.376 square varas = 1 acre (43,560 &divide; (25/9)&sup2;). Other jurisdictions used different values; the calculator takes those as an input.</div>
+
+ <div class="thm"><b>6. The 2023 deprecation and New Jersey.</b> NIST and NOAA's National Geodetic Survey deprecated the US survey foot from 1 January 2023 (final notice, 85 FR 62698, 5 October 2020), leaving the international foot (0.3048 m) as the single US foot. The notice is tied to existing SPCS 83 data. New Jersey's SPCS 83 coordinates have been published and used in US survey feet; NJDEP survey standards call for NJSPCS NAD83 northings and eastings in US survey feet, and N.J.S.A. 51:3-7 makes the NAD83 plane coordinate system the official survey base. Older records therefore stay in survey feet, and new work should state the foot on every map and file.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>A conversion cannot tell you which foot a record is in. Read the map note, metadata or the governing statute; a 2 ppm error is invisible on a single lot but reaches about 1 ft at State Plane magnitudes.</li>
+  <li>The foot conversion is a change of unit only. It does not convert grid to ground distance (combined factor), NAD27 to NAD83, or one datum realisation to another.</li>
+  <li>Historic chains and varas were physical standards with wear and local variation. A deed call in chains or varas is evidence of the original measurement, not an exact length; retracement follows the boundary evidence, not the conversion factor.</li>
+  <li>The vara value outside Texas, and the tolerance for the State Plane check, are inputs; confirm them with the governing statute, deed or project standard.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>National Institute of Standards and Technology and NOAA (2020). Deprecation of the United States (U.S.) Survey Foot, final determination. Federal Register 85(193), 62698-62708, 5 October 2020. <a href="https://www.federalregister.gov/documents/2020/10/05/2020-21902/deprecation-of-the-united-states-us-survey-foot">federalregister.gov</a></li>
+  <li>National Institute of Standards and Technology and NOAA (2019). Deprecation of the United States (U.S.) Survey Foot, proposed. Federal Register 84, 55562, 17 October 2019.</li>
+  <li>NIST, U.S. Survey Foot (program page and FAQ). <a href="https://www.nist.gov/pml/us-surveyfoot">nist.gov</a></li>
+  <li>N.J.S.A. 51:3-7, official survey base, New Jersey plane coordinate system (NAD83).</li>
+  <li>New Jersey Department of Environmental Protection, Bureau of GIS. Survey Standards (NJSPCS NAD83 coordinates in US survey feet). <a href="https://www.nj.gov/dep/gis/assets/Survey_Standards.pdf">nj.gov</a></li>
+  <li>Texas Agriculture Code &sect;13.022 and Texas Natural Resources Code &sect;21.077 (vara of 33&#8531; inches).</li>
+  <li>Ghilani, C. D., and Wolf, P. R. (2018). Elementary Surveying: An Introduction to Geomatics, 15th ed. Pearson. Ch. 2 (units: chain, rod, acre, gon) and Ch. 7 (angles, azimuths and bearings).</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,svg,pal,esc}=AK;
+const z=(x,d)=>Math.abs(x)<0.5*10**-d?0:x,f=(x,d=2)=>AK.f(z(x,d),d),tf=(x,d=2)=>AK.tf(z(x,d),d);
+const D2R=Math.PI/180;
+const FT_US=1200/3937,FT_INT=0.3048,RATIO=FT_US/FT_INT;   // m per foot; ratio = 1 + 1/499,999
+
+/* ---------- angle parsing and formatting ---------- */
+const norm=a=>((a%360)+360)%360;
+function parseAng(s){let t=String(s??'').trim().toUpperCase();if(!t)return NaN;
+ t=t.replace(/[°º˚]/g,' ').replace(/[′’‘`']/g,' ').replace(/[″”“"]/g,' ').replace(/[DMS]/g,' ').replace(/[-:,;\/]/g,' ').trim();
+ const tk=t.split(/\s+/).filter(Boolean);if(!tk.length||tk.length>3||!tk.every(x=>/^\d*\.?\d+$/.test(x)))return NaN;
+ const v=tk.map(Number);if(v.length===1)return v[0];
+ if(!Number.isInteger(v[0])||v[1]>=60)return NaN;if(v.length===3&&(!Number.isInteger(v[1])||v[2]>=60))return NaN;
+ return v[0]+v[1]/60+(v[2]||0)/3600}
+function parseSigned(s,deg){const t=String(s??'').trim();const neg=/^[-−]/.test(t),b=t.replace(/^[-−+]\s*/,'');const v=deg?parseAng(b):(/^\d*\.?\d+(e[-+]?\d+)?$/i.test(b)?parseFloat(b):NaN);return neg?-v:v}
+function parseDir(s){const t=String(s??'').trim().toUpperCase().replace(/\s+/g,' ');if(!t)return{ok:false,err:'blank'};
+ const m=t.match(/^([NS])\s*(.*?)\s*([EW])$/);
+ if(m){const a=parseAng(m[2]);if(!(a>=0&&a<=90))return{ok:false,err:'quadrant angle must be 0° to 90°'};
+  const az=m[1]==='N'?(m[3]==='E'?a:360-a):(m[3]==='E'?180-a:180+a);return{ok:true,az:norm(az),kind:'bearing',q:[m[1],a,m[3]]}}
+ const t2=t.replace(/^AZ(IMUTH)?\s*[:=]?\s*/,'');
+ if(/[NSEW]/.test(t2))return{ok:false,err:'a bearing needs N or S first and E or W last'};
+ const a=parseAng(t2);if(!(a>=0&&a<=360))return{ok:false,err:'azimuth must be 0° to 360°'};return{ok:true,az:norm(a),kind:'azimuth'}}
+function dmsParts(x,sd=0){const p=10**sd,tot=Math.round(Math.abs(x)*3600*p),d=Math.floor(tot/(3600*p)),rem=tot-d*3600*p,m=Math.floor(rem/(60*p)),s=(rem-m*60*p)/p;return{neg:x<0&&tot>0,d,m,s}}
+const p2=n=>String(n).padStart(2,'0'),ps=(s,sd)=>sd?s.toFixed(sd).padStart(3+sd,'0'):p2(Math.round(s));
+function dms(x,sd=0){if(!Number.isFinite(x))return'-';const q=dmsParts(x,sd);return`${q.neg?'-':''}${q.d}°${p2(q.m)}'${ps(q.s,sd)}"`}
+function tdms(x,sd=0){if(!Number.isFinite(x))return'\\text{-}';const q=dmsParts(x,sd);return`${q.neg?'-':''}${q.d}^{\\circ}${p2(q.m)}'${ps(q.s,sd)}''`}
+function quad(az){az=norm(az);if(az<=90)return['N',az,'E'];if(az<=180)return['S',180-az,'E'];if(az<270)return['S',az-180,'W'];return['N',360-az,'W']}
+function brg(az,sd=0){if(!Number.isFinite(az))return'-';const[a,t,b]=quad(az);return`${a} ${dms(t,sd)} ${b}`}
+function tbrg(az,sd=0){if(!Number.isFinite(az))return'\\text{-}';const[a,t,b]=quad(az);return`\\text{${a}}\\,${tdms(t,sd)}\\,\\text{${b}}`}
+
+/* ---------- unit tables (length in feet of the basis, or metres when m:true) ---------- */
+const LEN=[['ft','Foot',1],['in','Inch',1/12],['lk','Link (Gunter, 0.66 ft)',0.66],['rd','Rod / pole / perch (16.5 ft)',16.5],['ch','Chain (Gunter, 66 ft)',66],['fur','Furlong (660 ft)',660],['mi','Mile (5,280 ft)',5280],
+ ['vt','Vara, Texas (33-1/3 in)',25/9],['vo','Vara, other (inches entered)',null],['m','Metre',1,true],['km','Kilometre',1000,true]];
+const AREA=[['sf','Square foot',1],['sqrd','Square rod (272.25 sq ft)',272.25],['sqch','Square chain (4,356 sq ft)',4356],['ac','Acre (43,560 sq ft)',43560],['sqmi','Square mile (640 ac)',27878400],['sqvt','Square vara, Texas',(25/9)**2],['m2','Square metre',1,true],['ha','Hectare (10,000 m²)',10000,true]];
+const ANG=[['deg','Degrees (DMS or decimal)'],['rad','Radians'],['gon','Gons (grads)'],['mil','Mils (NATO, 6,400 per circle)']];
+const ftPer=(u,S)=>u[0]==='vo'?(+S.varaIn||0)/12:u[2];
+const mOf=(u,S,basis)=>u[3]?u[2]:ftPer(u,S)*(basis==='int'?FT_INT:FT_US);
+const m2Of=(u,basis)=>u[3]?u[2]:u[2]*(basis==='int'?FT_INT:FT_US)**2;
+
+/* ---------- pure calculation ---------- */
+const num=v=>(v===''||v==null)?NaN:+v;
+function calc(S){const r={};
+ // angle
+ const deg=S.angU==='deg';const v=parseSigned(S.ang,deg);r.angOK=Number.isFinite(v);
+ if(r.angOK){const d=S.angU==='deg'?v:S.angU==='rad'?v/D2R:S.angU==='gon'?v*0.9:v*360/6400;Object.assign(r,{deg:d,rad:d*D2R,gon:d/0.9,mil:d*6400/360,sec:d*3600,d360:norm(d)})}
+ // direction
+ const pd=parseDir(S.dir);r.dirOK=pd.ok;r.dirErr=pd.err;if(pd.ok){r.az=pd.az;r.kind=pd.kind;r.bq=quad(pd.az);r.back=norm(pd.az+180);r.saz=norm(pd.az+180);r.azGon=pd.az/0.9;r.azRad=pd.az*D2R}
+ // length
+ const lu=LEN.find(u=>u[0]===S.lenU)||LEN[0],L=num(S.len);r.lenOK=Number.isFinite(L)&&(lu[0]!=='vo'||(+S.varaIn>0));
+ if(r.lenOK){r.lu=lu;r.m=L*mOf(lu,S,S.lenB);r.lenRows=LEN.filter(u=>u[0]!=='vo'||S.lenU==='vo').map(u=>{const us=mOf(u,S,'us'),it=mOf(u,S,'int');return{u,us:us>0?r.m/us:NaN,it:it>0?r.m/it:NaN}});r.ftUS=r.m/FT_US;r.ftInt=r.m/FT_INT}
+ // area
+ const au=AREA.find(u=>u[0]===S.areaU)||AREA[0],A=num(S.area);r.areaOK=Number.isFinite(A);
+ if(r.areaOK){r.au=au;r.m2=A*m2Of(au,S.areaB);r.areaRows=AREA.map(u=>({u,us:r.m2/m2Of(u,'us'),it:r.m2/m2Of(u,'int')}))}
+ // state plane
+ const N=num(S.spN),E=num(S.spE);r.spOK=Number.isFinite(N)&&Number.isFinite(E);
+ if(r.spOK){const toUS=S.spB==='int'?1/RATIO:1,Nus=N*toUS,Eus=E*toUS;Object.assign(r,{Nus,Eus,Nint:Nus*RATIO,Eint:Eus*RATIO,Nm:Nus*FT_US,Em:Eus*FT_US});
+  r.dN=r.Nint-Nus;r.dE=r.Eint-Eus;r.shift=Math.hypot(r.dN,r.dE);r.ok=r.shift<=(+S.tol||0)+1e-12;r.xCrit=(+S.tol||0)*499999}
+ return r}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#plan');s.innerHTML='';
+ svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const defs=svg('defs',{},s),mk=(id,c)=>{const m=svg('marker',{id,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:c},m)};mk('ucD',P.bad);
+ // compass rose
+ const cx=560,cy=176,R=128;
+ svg('circle',{cx,cy,r:R,fill:P.card,stroke:P.line,'stroke-width':1.5},s);svg('circle',{cx,cy,r:R-26,fill:'none',stroke:P.line,'stroke-width':1},s);
+ for(let a=0;a<360;a+=5){const big=a%30===0,rr=big?R-10:R-5,t=a*D2R;svg('line',{x1:cx+R*Math.sin(t),y1:cy-R*Math.cos(t),x2:cx+rr*Math.sin(t),y2:cy-rr*Math.cos(t),stroke:P.mute,'stroke-width':big?1.6:0.8},s);
+  if(big&&a%90!==0)svg('text',{x:cx+(R+14)*Math.sin(t),y:cy-(R+14)*Math.cos(t)+4,'text-anchor':'middle','font-size':11,fill:P.mute,text:`${a}°`},s)}
+ for(let g=0;g<400;g+=50){const t=g*0.9*D2R;svg('line',{x1:cx+(R-26)*Math.sin(t),y1:cy-(R-26)*Math.cos(t),x2:cx+(R-33)*Math.sin(t),y2:cy-(R-33)*Math.cos(t),stroke:P.series[2],'stroke-width':1.4},s);
+  if(g%100!==0)svg('text',{x:cx+(R-44)*Math.sin(t),y:cy-(R-44)*Math.cos(t)+4,'text-anchor':'middle','font-size':10,fill:P.series[2],text:`${g}g`},s)}
+ [['N',0],['E',90],['S',180],['W',270]].forEach(([l,a])=>{const t=a*D2R;svg('text',{x:cx+(R+16)*Math.sin(t),y:cy-(R+16)*Math.cos(t)+5,'text-anchor':'middle','font-size':15,'font-weight':700,fill:P.ink,text:l},s)});
+ svg('line',{x1:cx,y1:cy-R,x2:cx,y2:cy+R,stroke:P.line,'stroke-width':1},s);svg('line',{x1:cx-R,y1:cy,x2:cx+R,y2:cy,stroke:P.line,'stroke-width':1},s);
+ [['NE',45],['SE',135],['SW',225],['NW',315]].forEach(([l,a])=>{const t=a*D2R;svg('text',{x:cx+50*Math.sin(t),y:cy-50*Math.cos(t)+4,'text-anchor':'middle','font-size':11,fill:P.mute,'fill-opacity':.8,text:l},s)});
+ if(r.dirOK){const t=r.az*D2R,ex=cx+(R-6)*Math.sin(t),ey=cy-(R-6)*Math.cos(t);
+  // azimuth arc
+  const ra=62,large=r.az>180?1:0;if(r.az>0.01)svg('path',{d:`M${cx},${cy-ra} A${ra},${ra} 0 ${large} 1 ${cx+ra*Math.sin(t)},${cy-ra*Math.cos(t)}`,fill:'none',stroke:P.gold,'stroke-width':3},s);
+  // bearing arc from N or S meridian
+  const [qa,th,qb]=r.bq,rb=40,m0=qa==='N'?0:180,a0=m0*D2R;if(th>0.01){const sweep=(r.az-m0+360)%360<=180?1:0;svg('path',{d:`M${cx+rb*Math.sin(a0)},${cy-rb*Math.cos(a0)} A${rb},${rb} 0 0 ${sweep} ${cx+rb*Math.sin(t)},${cy-rb*Math.cos(t)}`,fill:'none',stroke:P.bad,'stroke-width':2.4},s)}
+  svg('line',{x1:cx,y1:cy,x2:ex,y2:ey,stroke:P.bad,'stroke-width':3,'marker-end':'url(#ucD)'},s);svg('circle',{cx,cy,r:4,fill:P.ink},s);
+  svg('text',{x:690,y:60,'font-size':13,'font-weight':700,fill:P.goldT,text:`Az ${dms(r.az)}`},s);
+  svg('text',{x:690,y:78,'font-size':13,'font-weight':700,fill:P.bad,text:brg(r.az)},s);
+  svg('text',{x:690,y:96,'font-size':12,fill:P.series[2],text:`${f(r.azGon,4)} gon`},s)}
+ else svg('text',{x:cx,y:cy+R+40,'text-anchor':'middle','font-size':13,fill:P.bad,text:'Direction not read'},s);
+ // State Plane inset (left, below the result card)
+ const ix=18,iy=212,iw=268,ih=118;svg('rect',{x:ix,y:iy,width:iw,height:ih,rx:8,fill:P.card,stroke:P.line},s);
+ const tl=(t,yy,o={})=>svg('text',Object.assign({x:ix+12,y:iy+yy,'font-size':12.5,fill:P.ink,text:t},o),s);
+ tl('Same numbers, two feet',20,{'font-weight':700});
+ if(r.spOK){tl(`N ${f(r.Nus,3)} US ft = ${f(r.Nm,3)} m`,40);tl(`  = ${f(r.Nint,3)} int ft (+${f(r.dN,3)})`,56,{fill:P.mute});
+  tl(`E ${f(r.Eus,3)} US ft = ${f(r.Em,3)} m`,76);tl(`  = ${f(r.Eint,3)} int ft (+${f(r.dE,3)})`,92,{fill:P.mute});tl(`Ratio 1 + 1/499,999 = 1.000002000004`,110,{fill:P.mute,'font-size':11.5})}
+ else tl('Enter numeric coordinates',44,{fill:P.bad});
+ // rulers to scale: chain with rods and links, rod, vara, metres, your length
+ const X0=40,px=8.6;   // px per foot
+ const lab=(y,t,col)=>svg('text',{x:X0,y,'font-size':12,'font-weight':600,fill:col||P.ink,text:t},s);
+ const bar=(y,len,col,ticks,x0=X0)=>{svg('rect',{x:x0,y,width:Math.max(1,len*px),height:11,fill:col,'fill-opacity':.25,stroke:col,'stroke-width':1.4},s);(ticks||[]).forEach(([t,h])=>svg('line',{x1:x0+t*px,y1:y,x2:x0+t*px,y2:y+h,stroke:col,'stroke-width':1},s))};
+ const lk=[];for(let k=1;k<100;k++)lk.push([k*0.66,k%25===0?11:k%10===0?7:3]);
+ lab(352,'Gunter\'s chain, 66 ft = 4 rods = 100 links (all bars to the same scale)');bar(358,66,P.navyT,lk);
+ const vin=S.lenU==='vo'&&+S.varaIn>0?+S.varaIn:100/3,vx=X0+16.5*px+60;
+ lab(390,'1 rod = 16.5 ft');bar(396,16.5,P.series[2]);
+ svg('text',{x:vx,y:390,'font-size':12,'font-weight':600,fill:P.ink,text:`1 vara = ${f(vin,3)} in${S.lenU==='vo'?'':' (Texas)'}`},s);bar(396,vin/12,P.gold,[],vx);
+ const mt=[];for(let k=1;k<20;k++)mt.push([k/FT_US,k%5===0?10:5]);
+ lab(428,'20 m = 65.617 US ft');bar(434,20/FT_US,P.series[3]||P.mute,mt);
+ if(r.lenOK){const ft=r.ftUS,cut=ft>66;lab(466,`Your length: ${f(ft,3)} US ft${cut?` = ${f(ft/66,4)} chains (first chain shown)`:''}`,P.bad);bar(472,Math.min(ft,66),P.bad)}
+ AK.legend($('#legend'),[[P.gold,'Azimuth from north'],[P.bad,'Quadrant bearing and direction'],[P.series[2],'Gon scale (inner ring)'],[P.navyT,'Gunter\'s chain, 100 links']]);
+}
+
+/* ---------- tables ---------- */
+const fv=x=>{if(!Number.isFinite(x))return'-';const a=Math.abs(x);return a===0?'0':a>=1e7?x.toExponential(6):a>=1000?f(x,4):a>=1?f(x,6):AK.sig(x,7)};
+function table(S,r){const el=$('#tblWrap');let h='<div class="grid2"><div><h4>Angle</h4>';
+ if(r.angOK)h+=`<table class="tbl"><tbody><tr class="${S.angU==='deg'?'in':''}"><td>Degrees, minutes, seconds</td><td class="r">${esc(dms(r.deg,2))}</td></tr><tr><td>Decimal degrees</td><td class="r">${f(r.deg,8)}°</td></tr><tr class="${S.angU==='rad'?'in':''}"><td>Radians</td><td class="r">${f(r.rad,10)}</td></tr><tr class="${S.angU==='gon'?'in':''}"><td>Gons</td><td class="r">${f(r.gon,6)}</td></tr><tr class="${S.angU==='mil'?'in':''}"><td>Mils (NATO)</td><td class="r">${f(r.mil,4)}</td></tr><tr><td>Seconds of arc</td><td class="r">${f(r.sec,2)}"</td></tr></tbody></table>`;
+ else h+='<p class="empty">Angle not read.</p>';
+ h+='</div><div><h4>Direction</h4>';
+ if(r.dirOK)h+=`<table class="tbl"><tbody><tr class="in"><td>Entered as</td><td class="r">${r.kind}</td></tr><tr><td>Azimuth from north</td><td class="r">${esc(dms(r.az,2))} = ${f(r.az,6)}°</td></tr><tr><td>Quadrant bearing</td><td class="r">${esc(brg(r.az,2))}</td></tr><tr><td>Back azimuth</td><td class="r">${esc(dms(r.back,2))}</td></tr><tr><td>Back bearing</td><td class="r">${esc(brg(r.back,2))}</td></tr><tr><td>Azimuth from south</td><td class="r">${esc(dms(r.saz,2))}</td></tr><tr><td>Azimuth in gons / radians</td><td class="r">${f(r.azGon,5)} / ${f(r.azRad,7)}</td></tr></tbody></table>`;
+ else h+=`<p class="empty">Direction not read: ${esc(r.dirErr||'')}.</p>`;
+ h+='</div></div>';
+ if(r.lenOK)h+=`<h4>Length: ${fv(+S.len)} ${esc(r.lu[1].toLowerCase())}${r.lu[3]?'':` (${S.lenB==='int'?'international':'US survey'} basis)`} = ${fv(r.m)} m</h4><table class="tbl"><thead><tr><th>Unit</th><th class="r">US survey foot basis</th><th class="r">International foot basis</th><th class="r">Difference</th></tr></thead><tbody>${r.lenRows.map(q=>`<tr class="${q.u[0]===S.lenU?'in':''}"><td>${esc(q.u[1])}</td><td class="r">${fv(q.us)}</td><td class="r">${q.u[3]?'same':fv(q.it)}</td><td class="r">${q.u[3]?'-':fv(q.it-q.us)}</td></tr>`).join('')}</tbody></table>`;
+ else h+='<h4>Length</h4><p class="empty">Length not read.</p>';
+ if(r.areaOK)h+=`<h4>Area: ${fv(+S.area)} ${esc(r.au[1].toLowerCase())}${r.au[3]?'':` (${S.areaB==='int'?'international':'US survey'} basis)`} = ${fv(r.m2)} m²</h4><table class="tbl"><thead><tr><th>Unit</th><th class="r">US survey foot basis</th><th class="r">International foot basis</th><th class="r">Difference</th></tr></thead><tbody>${r.areaRows.map(q=>`<tr class="${q.u[0]===S.areaU?'in':''}"><td>${esc(q.u[1])}</td><td class="r">${fv(q.us)}</td><td class="r">${q.u[3]?'same':fv(q.it)}</td><td class="r">${q.u[3]?'-':fv(q.it-q.us)}</td></tr>`).join('')}</tbody></table>`;
+ else h+='<h4>Area</h4><p class="empty">Area not read.</p>';
+ el.innerHTML=h}
+
+/* ---------- live proof ---------- */
+function live(S,r){const st=[];
+ if(r.angOK){const q=dmsParts(r.deg,2);
+  st.push({t:'Angle to decimal degrees',tex:S.angU==='deg'?`${tdms(r.deg,2)}=${q.neg?'-':''}\\Big(${q.d}+\\frac{${q.m}}{60}+\\frac{${q.s.toFixed(2)}}{3600}\\Big)=${tf(r.deg,8)}^{\\circ}`:S.angU==='rad'?`${tf(parseSigned(S.ang,false),8)}\\ \\text{rad}\\times\\frac{180}{\\pi}=${tf(r.deg,8)}^{\\circ}`:S.angU==='gon'?`${tf(parseSigned(S.ang,false),6)}\\ \\text{gon}\\times\\frac{360}{400}=${tf(r.deg,8)}^{\\circ}`:`${tf(parseSigned(S.ang,false),4)}\\ \\text{mil}\\times\\frac{360}{6400}=${tf(r.deg,8)}^{\\circ}`});
+  st.push({t:'Other angle units',tex:`${tf(r.deg,8)}^{\\circ}\\times\\frac{\\pi}{180}=${tf(r.rad,10)}\\ \\text{rad},\\quad \\times\\frac{400}{360}=${tf(r.gon,6)}\\ \\text{gon},\\quad \\times\\frac{6400}{360}=${tf(r.mil,4)}\\ \\text{mil}`,x:`DMS: ${dms(r.deg,2)}.`})}
+ else st.push({t:'Angle',x:'Not read: check the format.'});
+ if(r.dirOK){const[qa,th,qb]=r.bq,rule={NE:'\\alpha=\\theta',SE:'\\alpha=180^{\\circ}-\\theta',SW:'\\alpha=180^{\\circ}+\\theta',NW:'\\alpha=360^{\\circ}-\\theta'}[qa+qb];
+  st.push({t:r.kind==='bearing'?'Bearing to azimuth':'Azimuth to bearing',tex:r.kind==='bearing'?`${tbrg(r.az)}:\\ ${rule}=${tdms(r.az)}=${tf(r.az,6)}^{\\circ}`:`\\alpha=${tdms(r.az)}\\ \\Rightarrow\\ \\text{${qa}${qb} quadrant},\\ ${rule}\\ \\Rightarrow\\ \\theta=${tdms(th)}\\ \\Rightarrow\\ ${tbrg(r.az)}`});
+  st.push({t:'Back direction',tex:`\\alpha_{back}=\\alpha\\pm180^{\\circ}=${tdms(r.back)}\\ \\ (${tbrg(r.back)})`})}
+ else st.push({t:'Direction',x:`Not read: ${esc(r.dirErr||'')}.`});
+ st.push({t:'Ratio of the two feet',tex:`\\frac{\\text{ft}_{US}}{\\text{ft}}=\\frac{1200/3937}{0.3048}=\\frac{1200}{1199.9976}=${RATIO.toFixed(12)}=1+\\frac{1}{499{,}999}`});
+ if(r.spOK){st.push({t:'State Plane coordinates on both feet',tex:`N=${tf(r.Nus,3)}\\ \\text{ft}_{US}=${tf(r.Nus,3)}\\times1.000002000004=${tf(r.Nint,3)}\\ \\text{ft},\\quad E=${tf(r.Eus,3)}\\ \\text{ft}_{US}=${tf(r.Eint,3)}\\ \\text{ft}`,x:`In metres: N ${f(r.Nm,3)} m, E ${f(r.Em,3)} m (× 1200/3937).${S.spB==='int'?' Entered in international feet and converted to US survey feet first.':''}`});
+  st.push({t:'Shift if the foot is mistaken',tex:`\\Delta N=\\frac{${tf(r.Nus,3)}}{499{,}999}=${tf(r.dN,4)},\\ \\ \\Delta E=\\frac{${tf(r.Eus,3)}}{499{,}999}=${tf(r.dE,4)},\\ \\ \\sqrt{\\Delta N^2+\\Delta E^2}=${tf(r.shift,4)}\\ \\text{ft}`,x:`Tolerance ${f(+S.tol,3)} ft: ${r.ok?'within':'exceeded'}. The shift exceeds the tolerance for any coordinate above ${f(r.xCrit,0)} ft.`})}
+ if(r.lenOK){const lu=r.lu;st.push({t:'Length to metres',tex:lu[3]?`${tf(+S.len,6)}\\times${lu[2]}=${tf(r.m,6)}\\ \\text{m}`:`${tf(+S.len,6)}\\ \\text{${lu[0]}}\\times${tf(ftPer(lu,S),6)}\\ \\text{ft}\\times${S.lenB==='int'?'0.3048':'\\tfrac{1200}{3937}'}\\ \\text{m/ft}=${tf(r.m,6)}\\ \\text{m}`,x:`= ${f(r.ftUS,4)} US survey ft = ${f(r.ftInt,4)} international ft (difference ${f(r.ftInt-r.ftUS,4)} ft).`})}
+ if(r.areaOK){const au=r.au,acUS=r.m2/m2Of(AREA[3],'us'),acI=r.m2/m2Of(AREA[3],'int');st.push({t:'Area to square metres and acres',tex:au[3]?`${tf(+S.area,6)}\\times${au[2]}=${tf(r.m2,4)}\\ \\text{m}^2`:`${tf(+S.area,6)}\\times${tf(au[2],4)}\\ \\text{ft}^2\\times(${S.areaB==='int'?'0.3048':'1200/3937'})^2=${tf(r.m2,4)}\\ \\text{m}^2`,x:`= ${f(acUS,6)} survey acres = ${f(acI,6)} international acres = ${f(r.m2/10000,6)} ha.`})}
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgF(P){const S=APP.S,r=APP.R,o=AK.chartBase(P,'Coordinate value (US survey ft)','Shift between the two feet (ft)');o.scales.x.min=0;o.scales.x.max=1000000;o.scales.y.min=0;
+ o.scales.x.ticks.callback=v=>v?(v/1000)+'k':'0';
+ const ln=[{x:0,y:0},{x:1000000,y:1000000/499999}],ds=[{label:'Δ = x / 499,999',data:ln,borderColor:P.series[0],borderWidth:2.5,pointRadius:0},
+  {label:`Tolerance ${f(+S.tol,3)} ft`,data:[{x:0,y:+S.tol},{x:1000000,y:+S.tol}],borderColor:P.bad,borderDash:[6,5],borderWidth:2,pointRadius:0},
+  {label:'Tolerance reached',type:'scatter',data:[{x:(+S.tol||0)*499999,y:+S.tol||0}],backgroundColor:P.bad,pointRadius:5},
+  {label:'Central meridian E = 492,125 ft',data:[{x:492125,y:0},{x:492125,y:2}],borderColor:P.gold,borderDash:[3,4],borderWidth:1.6,pointRadius:0}];
+ if(r&&r.spOK)ds.push({label:'Your N and E',type:'scatter',data:[{x:Math.abs(r.Nus),y:Math.abs(r.dN)},{x:Math.abs(r.Eus),y:Math.abs(r.dE)}],backgroundColor:P.gold,pointRadius:7});
+ return{type:'line',data:{datasets:ds},options:o}}
+function cfgR(P){const S=APP.S,r=APP.R,o=AK.chartBase(P,'Line length (ft)','Lateral offset (ft)');
+ const L=r&&r.lenOK?r.ftUS:1000,raw=Math.max(1000,Math.min(20000,L*1.5)),pw=10**Math.floor(Math.log10(raw)),mx=Math.ceil(raw/pw*2)/2*pw,xs=[];for(let k=0;k<=40;k++)xs.push(mx*k/40);o.scales.x.min=0;o.scales.x.max=mx;
+ const fm=[['DMS to 1"',0.5/3600],['DMS to 0.1"',0.05/3600],['Decimal degrees, 4 places',0.00005],['Gons, 4 places (0.1 mgon)',0.00005*0.9],['Radians, 6 places',0.0000005/D2R]],cols=[P.series[0],P.series[2],P.gold,P.series[3]||P.mute,P.bad];
+ const ds=fm.map(([l,dd],i)=>({label:l,data:xs.map(x=>({x,y:x*Math.tan(dd*D2R)})),borderColor:cols[i],borderWidth:2.2,pointRadius:0,borderDash:i===1?[5,4]:undefined}));
+ if(r&&r.lenOK&&L<=mx){const ym=mx*Math.tan(0.5/3600*D2R);ds.push({label:'Your length',data:[{x:L,y:0},{x:L,y:ym}],borderColor:P.mute,borderDash:[3,4],borderWidth:1.6,pointRadius:0})}
+ return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- app ---------- */
+const lenFt=S=>!['m','km'].includes(S.lenU),areaFt=S=>!['m2','ha'].includes(S.areaU);
+const APP=AK.app({key:'survey.unit-conversions',
+ defaults:{proj:'Sample deed and record map conversions, Block 405 Lot 12',by:'',ang:'47°15\'30"',angU:'deg',dir:'S 32°17\'45" W',len:20,lenU:'ch',lenB:'us',varaIn:33.3333,area:2.5,areaU:'ac',areaB:'us',spN:512640.25,spE:455318.70,spB:'us',tol:0.05},
+ forms:{
+  '#inAng':[{k:'ang',label:'Angle',type:'text',hint:'47°15\'30", 47-15-30, 47 15 30 or 47.2583. A leading minus sign is allowed.'},{k:'angU',label:'Entered as',type:'select',options:ANG}],
+  '#inDir':[{k:'dir',label:'Bearing or azimuth',type:'text',hint:'N 32°17\'45" E, S32-17-45W, or an azimuth such as 212°17\'45" or 212.2958.'}],
+  '#inLen':[{grid:2,fields:[{k:'len',label:'Length',type:'number',step:'any'},{k:'lenU',label:'Unit',type:'select',options:LEN.map(u=>[u[0],u[1]])}]},
+   {k:'lenB',label:'Foot basis of the entered unit',type:'seg',options:[['us','US survey foot'],['int','International foot']],show:lenFt},
+   {k:'varaIn',label:'Length of this vara',unit:'in',type:'number',min:1,max:60,step:0.0001,show:S=>S.lenU==='vo',hint:'Texas vara is 33⅓ in by statute. Values elsewhere differ; take the figure from the governing statute or the deed.'}],
+  '#inArea':[{grid:2,fields:[{k:'area',label:'Area',type:'number',step:'any'},{k:'areaU',label:'Unit',type:'select',options:AREA.map(u=>[u[0],u[1]])}]},
+   {k:'areaB',label:'Foot basis of the entered unit',type:'seg',options:[['us','US survey foot'],['int','International foot']],show:areaFt}],
+  '#inSP':[{grid:2,fields:[{k:'spN',label:'Northing',unit:'ft',type:'number',step:0.001},{k:'spE',label:'Easting',unit:'ft',type:'number',step:0.001}]},
+   {k:'spB',label:'Coordinates entered in',type:'seg',options:[['us','US survey ft'],['int','International ft']]},
+   {k:'tol',label:'Tolerance for the foot shift',unit:'ft',type:'number',min:0,max:10,step:0.005,hint:'Sample value; use the positional tolerance of the work.'},
+   {html:'<p class="note">NJ SPCS 83 coordinates are published in US survey feet. The US survey foot was deprecated from 1 January 2023; see Part 2, section 6.</p>'}]},
+ calc,
+ render(S,r){const W=[];const st=$('#rst');
+  if(r.spOK){$('#rv').textContent=f(r.shift,3);$('#ru').textContent='ft';$('#rs').textContent=`ΔN ${f(r.dN,3)} ft, ΔE ${f(r.dE,3)} ft (2 ppm)`;st.hidden=false;st.className='status '+(r.ok?'ok':'bad');st.textContent=r.ok?'Within tolerance':`Exceeds ${f(+S.tol,3)} ft tolerance`}
+  else{$('#rv').textContent='-';$('#rs').textContent='Enter northing and easting';st.hidden=false;st.className='status bad';st.textContent='Cannot compute'}
+  if(r.spOK&&!r.ok)W.push({t:`Reading these coordinates in the wrong foot moves the point ${f(r.shift,3)} ft (ΔN ${f(r.dN,3)}, ΔE ${f(r.dE,3)}). State the foot on every map, file and data exchange.`,cls:'bad'});
+  if(r.spOK&&r.ok&&(Math.abs(r.Nus)>0||Math.abs(r.Eus)>0))W.push({t:`Foot-definition shift ${f(r.shift,4)} ft is within ${f(+S.tol,3)} ft at these coordinate magnitudes.`,cls:'ok'});
+  if(r.spOK&&(r.Nus<0||r.Nus>1000000||r.Eus<100000||r.Eus>900000))W.push('These values are outside the usual NJ SPCS 83 (US survey ft) range. Check that they are State Plane, not local or metric, coordinates.');
+  if(!r.angOK)W.push({t:'Angle not read. Use DMS such as 47°15\'30" or 47-15-30, or a decimal value.',cls:'bad'});
+  else if(Math.abs(r.deg)>=360)W.push(`Angle exceeds one circle; reduced it is ${dms(r.d360,2)}.`);
+  if(!r.dirOK)W.push({t:`Direction not read: ${esc(r.dirErr)}.`,cls:'bad'});
+  if(!r.lenOK)W.push({t:'Length not read.',cls:'bad'});if(!r.areaOK)W.push({t:'Area not read.',cls:'bad'});
+  if(S.lenU==='vo'&&Math.abs(+S.varaIn-100/3)>1e-3)W.push(`Vara of ${f(+S.varaIn,4)} in is not the Texas statutory 33-1/3 in. Confirm the value with the governing statute or deed.`);
+  if(r.lenOK&&!r.lu[3]&&S.lenB==='int'&&['ch','rd','lk','fur','mi','vt','vo'].includes(S.lenU))W.push('Historic chains, rods and varas predate the international foot; the US survey basis is usually the right one for old deed calls.');
+  AK.warns($('#warns'),W);
+  AK.kpis($('#kpis'),[r.angOK&&{l:'Angle (DMS)',v:esc(dms(r.deg,1))},r.angOK&&{l:'Decimal degrees',v:f(r.deg,6),u:'°'},r.angOK&&{l:'Gons',v:f(r.gon,5)},
+   r.dirOK&&{l:r.kind==='bearing'?'Azimuth':'Bearing',v:esc(r.kind==='bearing'?dms(r.az,0):brg(r.az,0))},r.lenOK&&{l:'Length',v:f(r.ftUS,3),u:'US ft'}]);
+  draw(S,r);table(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cF',cfgF);AK.chart('cR',cfgR)},
+ scenarios:{cols:[['Angle',(S,r)=>r.angOK?dms(r.deg,1):'-'],['Azimuth',(S,r)=>r.dirOK?dms(r.az,0):'-'],['Bearing',(S,r)=>r.dirOK?brg(r.az,0):'-'],['Length (US ft)',(S,r)=>r.lenOK?f(r.ftUS,3):'-'],['Area (ac, survey)',(S,r)=>r.areaOK?f(r.m2/m2Of(AREA[3],'us'),5):'-'],['SPC shift (ft)',(S,r)=>r.spOK?f(r.shift,3):'-']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#plan'),1200);const c1=await AK.chartPNG(cfgF,640,280),c2=await AK.chartPNG(cfgR,640,280);
+  const T='Angle and Unit Conversions';
+  const lenT=r.lenOK?{h:`Length: ${fv(+S.len)} ${r.lu[1].toLowerCase()}${r.lu[3]?'':` (${S.lenB==='int'?'international':'US survey'} basis)`}`,table:{head:[['Unit','US survey foot basis','International foot basis','Difference']],body:r.lenRows.map(q=>[q.u[1]+(q.u[0]===S.lenU?' *':''),fv(q.us),q.u[3]?'same':fv(q.it),q.u[3]?'-':fv(q.it-q.us)])},right:[1,2,3]}:null;
+  const arT=r.areaOK?{h:`Area: ${fv(+S.area)} ${r.au[1].toLowerCase()}${r.au[3]?'':` (${S.areaB==='int'?'international':'US survey'} basis)`}`,table:{head:[['Unit','US survey foot basis','International foot basis','Difference']],body:r.areaRows.map(q=>[q.u[1]+(q.u[0]===S.areaU?' *':''),fv(q.us),q.u[3]?'same':fv(q.it),q.u[3]?'-':fv(q.it-q.us)])},right:[1,2,3]}:null;
+  return{title:T,short:'Angle & unit conversions',filename:`Unit conversions ${S.proj||''}`,
+   headline:{label:'Foot-definition shift at this coordinate',value:r.spOK?`${f(r.shift,3)} ft`:'-',side:r.spOK?[`dN ${f(r.dN,3)} ft, dE ${f(r.dE,3)} ft`,`Tolerance ${f(+S.tol,3)} ft: ${r.ok?'within':'exceeded'}`,'US survey ft / ft = 1 + 1/499,999']:[]},
+   sections:[{h:'Angle and direction',kv:[['Angle entered',`${S.ang} (${ANG.find(a=>a[0]===S.angU)[1]})`],r.angOK&&['DMS / decimal degrees',`${dms(r.deg,2)} / ${f(r.deg,8)} deg`],r.angOK&&['Radians / gons / mils',`${f(r.rad,10)} / ${f(r.gon,6)} / ${f(r.mil,4)}`],
+     ['Direction entered',String(S.dir)],r.dirOK&&['Azimuth from north',`${dms(r.az,2)} = ${f(r.az,6)} deg`],r.dirOK&&['Quadrant bearing',brg(r.az,2)],r.dirOK&&['Back bearing / back azimuth',`${brg(r.back,2)} / ${dms(r.back,2)}`]].filter(Boolean)},
+    {h:'State Plane coordinates',kv:r.spOK?[['Entered in',S.spB==='int'?'International feet':'US survey feet'],['Northing',`${f(r.Nus,3)} US ft = ${f(r.Nint,3)} ft (int) = ${f(r.Nm,3)} m`],['Easting',`${f(r.Eus,3)} US ft = ${f(r.Eint,3)} ft (int) = ${f(r.Em,3)} m`],['Shift if the foot is mistaken',`${f(r.shift,4)} ft (dN ${f(r.dN,4)}, dE ${f(r.dE,4)})`],['Tolerance (sample)',`${f(+S.tol,3)} ft; exceeded above ${f(r.xCrit,0)} ft coordinates`]]:[['Coordinates','Not read']]},
+    fig&&{h:'Direction and old units',image:fig,caption:'Direction on a compass rose (degrees outside, gons inside); chain, rod, vara and metre bars to scale.',maxH:235},
+    lenT,arT,
+    {h:'Computation',lines:[r.angOK&&`1. ${S.angU==='deg'?`DMS: d + m/60 + s/3600`:S.angU==='rad'?'rad x 180/pi':S.angU==='gon'?'gon x 360/400':'mil x 360/6400'} = ${f(r.deg,8)} deg; rad = deg x pi/180 = ${f(r.rad,10)}; gon = deg x 400/360 = ${f(r.gon,6)}`,
+     r.dirOK&&`2. ${r.kind==='bearing'?'Bearing':'Azimuth'} ${S.dir} -> azimuth ${dms(r.az,2)} (${f(r.az,6)} deg), bearing ${brg(r.az,2)}`,
+     `3. ft_US / ft = (1200/3937)/0.3048 = ${RATIO.toFixed(12)} = 1 + 1/499,999`,
+     r.spOK&&`4. dN = ${f(r.Nus,3)}/499,999 = ${f(r.dN,4)} ft; dE = ${f(r.Eus,3)}/499,999 = ${f(r.dE,4)} ft; shift = ${f(r.shift,4)} ft`,
+     r.lenOK&&`5. Length: ${fv(+S.len)} ${r.lu[0]} = ${fv(r.m)} m = ${f(r.ftUS,4)} US ft = ${f(r.ftInt,4)} ft`,
+     r.areaOK&&`6. Area: ${fv(+S.area)} ${r.au[0]} = ${fv(r.m2)} m2 = ${f(r.m2/m2Of(AREA[3],'us'),6)} survey ac = ${f(r.m2/m2Of(AREA[3],'int'),6)} int ac = ${f(r.m2/1e4,6)} ha`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Foot-definition shift against coordinate magnitude',image:{url:c1,w:640,h:280},maxH:210},c2&&{h:'Ground offset of angle rounding',image:{url:c2,w:640,h:280},maxH:210}].filter(Boolean),
+   footer:'Unit conversions by exact definition. Confirm which foot a record uses; the vara outside Texas and the tolerance are inputs.'}}
+});
+}
+</script>
+</body>
+</html>
