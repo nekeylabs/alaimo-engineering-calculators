@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Open Channel Flow | Alaimo Engineering Calculators</title>
+<meta name="description" content="Normal and critical depth in trapezoidal, rectangular and triangular channels by Manning's equation, with Froude number, specific energy, freeboard and HEC-15 shear stress check.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Stormwater &amp; Drainage</a><span class="sep">/</span><span>Open channel flow</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Stormwater &amp; Drainage</div>
+  <h1>Open channel flow</h1>
+  <p>Normal depth by Manning's equation and critical depth for trapezoidal, rectangular and triangular channels, with velocity, Froude number, specific energy, freeboard, and maximum shear stress checked against a permissible lining shear (HEC-15 approach).</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="Q=\frac{1.486}{n}AR^{2/3}S^{1/2},\quad \frac{Q^2}{g}=\frac{A_c^3}{T_c},\quad \tau_d=\gamma\,y\,S" data-inline></span><small>Q in cfs, A in ft&sup2;, R, y and T in ft, S in ft/ft, &tau; in lb/ft&sup2;</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Section <span>Shape and dimensions</span></h2><div id="inSec"></div></div>
+  <div class="sec"><h2>Flow <span>Roughness, slope and discharge</span></h2><div id="inHyd"></div></div>
+  <div class="sec"><h2>Lining and freeboard <span>Checks applied to the result</span></h2><div id="inLin"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="sec" viewBox="0 0 800 520" role="img" aria-label="Channel cross-section with normal and critical depth"></svg>
+   <div class="qbox"><div class="k" id="rk">Normal depth</div><div class="q"><span id="rv">-</span><small id="ru">ft</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>How the answer responds</h2>
+ <p>Specific energy at the design discharge, and depth against discharge for this section.</p>
+ <div class="charts">
+  <div class="card"><h3>Specific energy</h3><p class="sub">E = y + Q&sup2;/(2gA&sup2;) at the design Q. Minimum E occurs at y<sub>c</sub>; the dashed line is E = y.</p><div class="cfig"><canvas id="cE"></canvas></div></div>
+  <div class="card"><h3>Rating curve</h3><p class="sub">Normal and critical depth against discharge. Horizontal lines: channel depth and the depth that leaves the required freeboard. The dot is the design point.</p><div class="cfig"><canvas id="cR"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Save the current inputs to compare sections, linings and slopes. Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. 4 ft trap, 3:1, grass" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1 substitutes the current inputs into each equation. The logic section describes the algorithm. Part 2 gives the derivations and limits of validity.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>How the calculator works</h3>
+ <div class="logic">
+  <div><b>1. Geometry</b>One general section covers all three shapes: bottom width b and side slopes z<sub>1</sub>, z<sub>2</sub> (H:V). A rectangle has z = 0; a triangle has b = 0. A, P, T and R follow as closed-form functions of depth y.</div>
+  <div><b>2. Normal depth</b>Q(y) from Manning is bracketed on [0, y<sub>hi</sub>], with y<sub>hi</sub> doubled from 1 ft until Q(y<sub>hi</sub>) &ge; Q, then solved by bisection to |&Delta;y| &lt; 10<sup>-10</sup> ft. Q(y) is strictly increasing (theorem 3), so the root is unique.</div>
+  <div><b>3. Critical depth</b>The same bracketing and bisection solve A<sup>3</sup>/T = Q<sup>2</sup>/g, which is also strictly increasing in y. Froude number uses the hydraulic depth A/T. The critical slope S<sub>c</sub> is Manning's slope at y<sub>c</sub>.</div>
+  <div><b>4. Checks</b>Maximum shear &tau;<sub>d</sub> = &gamma;y<sub>n</sub>S against the permissible shear of the lining (HEC-15 approach; not applied to rigid linings); freeboard against the required value; overtopping; near-critical flow (0.86 &lt; Fr &lt; 1.13).</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Steady, uniform flow: depth and velocity constant along the reach, so the energy grade line is parallel to the bed and S<sub>f</sub> = S. (2) Fully rough turbulent flow; n depends on the boundary only. (3) Hydrostatic pressure, small slope (sin&alpha; &asymp; tan&alpha; = S), uniform velocity (&alpha; = 1) and prismatic section. (4) Water: &gamma; = 62.4 lb/ft&sup3;, g = 32.174 ft/s&sup2;.</p>
+
+ <div class="thm"><b>1. Force balance and boundary shear.</b> For a control volume of length L in uniform flow there is no acceleration, so the downslope weight component balances boundary shear over the wetted perimeter:
+  <div class="eq" data-tex="\gamma A L\sin\alpha=\tau_0PL\ \Longrightarrow\ \tau_0=\gamma\frac{A}{P}S=\gamma RS"></div>
+  &tau;<sub>0</sub> is the average over the perimeter. Shear is highest at the deepest point; for a wide section the local value tends to &gamma;yS, which HEC-15 uses as the design maximum &tau;<sub>d</sub> = &gamma;dS. Since R &lt; y, &gamma;yS &ge; &gamma;RS is conservative.</div>
+
+ <div class="thm"><b>2. Manning's equation and the constant 1.486.</b> With &tau;<sub>0</sub> = k&rho;V&sup2; for rough turbulent flow, V = C&radic;(RS) (Ch&eacute;zy). Manning's empirical C = k<sub>u</sub>R<sup>1/6</sup>/n gives
+  <div class="eq" data-tex="V=\frac{k_u}{n}R^{2/3}S^{1/2},\qquad k_u=1\ \tfrac{\text{m}^{1/3}}{\text{s}}=\left(\frac{1}{0.3048}\right)^{1/3}\tfrac{\text{ft}^{1/3}}{\text{s}}=1.4859\ \tfrac{\text{ft}^{1/3}}{\text{s}}"></div>
+  n keeps the same value in both unit systems; 1.486 carries the unit conversion.</div>
+
+ <div class="thm"><b>3. Theorem: Q(y) is strictly increasing, so normal depth is unique.</b> With Z = z<sub>1</sub> + z<sub>2</sub> and K = &radic;(1+z<sub>1</sub><sup>2</sup>) + &radic;(1+z<sub>2</sub><sup>2</sup>):
+  <div class="eq" data-tex="A=by+\tfrac12Zy^2,\quad P=b+Ky,\quad T=b+Zy,\quad \frac{dA}{dy}=T,\quad \frac{dP}{dy}=K"></div>
+  A is increasing. R = A/P is increasing because dR/dy = (TP &minus; AK)/P<sup>2</sup> and
+  <div class="eq" data-tex="TP-AK=(b+Zy)(b+Ky)-(by+\tfrac12Zy^2)K=b^2+bZy+\tfrac12ZKy^2>0\quad(y>0,\ b+Z>0)"></div>
+  Hence Q &prop; AR<sup>2/3</sup> is a product of positive increasing functions, so it is strictly increasing, and Q(y) = Q<sub>design</sub> has exactly one root. &#8718; (Closed conduits do not have this property; see the Manning's pipe calculator.)</div>
+
+ <div class="thm"><b>4. Critical depth and Froude number.</b> Specific energy E = y + Q<sup>2</sup>/(2gA<sup>2</sup>). Using dA/dy = T:
+  <div class="eq" data-tex="\frac{dE}{dy}=1-\frac{Q^2T}{gA^3}=1-\text{Fr}^2=0\ \Longrightarrow\ \frac{Q^2}{g}=\frac{A_c^3}{T_c},\qquad \text{Fr}=\frac{V}{\sqrt{gA/T}}"></div>
+  d<sup>2</sup>E/dy<sup>2</sup> &gt; 0, so y<sub>c</sub> is the minimum of E. For a rectangle, A = by gives y<sub>c</sub> = (q<sup>2</sup>/g)<sup>1/3</sup> with q = Q/b and E<sub>c</sub> = 1.5y<sub>c</sub>. Fr &lt; 1 is subcritical (y<sub>n</sub> &gt; y<sub>c</sub>, mild slope); Fr &gt; 1 is supercritical (steep slope).</div>
+
+ <div class="thm"><b>5. Permissible shear for riprap.</b> Incipient motion of a stone of size D<sub>50</sub> follows Shields: the boundary shear at which it moves is proportional to its submerged weight per unit area,
+  <div class="eq" data-tex="\tau_p=F_*(\gamma_s-\gamma)D_{50},\qquad F_*=0.047"></div>
+  With &gamma;<sub>s</sub> = 165 lb/ft&sup3; and D<sub>50</sub> = 0.5 ft: &tau;<sub>p</sub> = 0.047(165 &minus; 62.4)(0.5) = 2.4 lb/ft&sup2;, the HEC-15 typical value for 6-in riprap. F<sub>*</sub> (Shields parameter) is dimensionless, so &tau;<sub>p</sub> has units lb/ft&sup3; &times; ft = lb/ft&sup2;. HEC-15 increases F<sub>*</sub> and applies a safety factor at high particle Reynolds numbers and steep slopes.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Uniform flow only. Near culverts, transitions, confluences and tailwater controls the depth follows a gradually varied profile (standard step method or HEC-RAS).</li>
+  <li>For vegetation and riprap, HEC-15 n varies with depth and shear; use an iterative HEC-15 solution for final lining design. The shear check here is the straight-channel maximum &gamma;yS: bends (K<sub>b</sub>) and side-slope (K<sub>1</sub>) adjustments in HEC-15 are not applied.</li>
+  <li>Permissible shear values for vegetation and RECPs are typical/sample values; use manufacturer-tested values and the governing agency's criteria. Vegetated linings need an establishment period, with a temporary lining checked separately.</li>
+  <li>Near-critical flow (0.86 &lt; Fr &lt; 1.13) has an unstable, wavy surface; avoid it or provide extra freeboard. Supercritical channels need freeboard for roll waves and superelevation in bends.</li>
+  <li>Not for compound sections (main channel and floodplain) or closed conduits.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>Chow, V. T. (1959). Open-Channel Hydraulics. McGraw-Hill. Ch. 2 to 6 (energy, critical flow, uniform flow). Example 6-2 is used as a check.</li>
+  <li>Kilgore, R. T., and Cotton, G. K. (2005). Design of Roadside Channels with Flexible Linings, Hydraulic Engineering Circular No. 15, 3rd ed. FHWA-IF-05-114 (FHWA-NHI-05-114). <a href="https://www.fhwa.dot.gov/engineering/hydraulics/library_arc.cfm?pub_number=15">fhwa.dot.gov</a></li>
+  <li>FHWA (1988). Design of Roadside Channels with Flexible Linings, HEC-15 (2nd ed.), FHWA-IP-87-7 (vegetal retardance classes).</li>
+  <li>Manning, R. (1891). On the flow of water in open channels and pipes. Transactions of the Institution of Civil Engineers of Ireland, 20, 161-207.</li>
+  <li>Henderson, F. M. (1966). Open Channel Flow. Macmillan. Ch. 2 and 4.</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,sig,svg,pal}=AK;
+const G=32.174,KU=1.486,GAM=62.4,GS=165;
+// permissible shear presets, lb/ft^2: [key, label, value]. Vegetation values are sample values (HEC-15, 1988 retardance classes): confirm.
+const LIN=[['vA','Vegetation, retardance class A (sample 3.7)',3.7],['vB','Vegetation, retardance class B (sample 2.1)',2.1],['vC','Vegetation, retardance class C (sample 1.0)',1.0],['vD','Vegetation, retardance class D (sample 0.6)',0.6],['vE','Vegetation, retardance class E (sample 0.35)',0.35],
+ ['rip','Riprap, from D50 (HEC-15 Shields, F* = 0.047)',NaN],['cus','Custom permissible shear',NaN],['rig','Rigid lining (concrete): no shear check',Infinity]];
+
+/* ---------- pure calculation ---------- */
+function shape(S){const sh=S.shape,b=sh==='tri'?0:Math.max(0,S.b),z1=sh==='rect'?0:Math.max(0,S.z1),z2=sh==='rect'?0:Math.max(0,S.z2);return{b,z1,z2,Z:z1+z2,K:Math.hypot(1,z1)+Math.hypot(1,z2)}}
+function geo(g,y){const A=g.b*y+0.5*g.Z*y*y,P=g.b+g.K*y,T=g.b+g.Z*y;return{A,P,T,R:P>0?A/P:0,Dh:T>0?A/T:0}}
+function qMan(g,n,S,y){const q=geo(g,y);return KU/n*q.A*Math.pow(q.R,2/3)*Math.sqrt(S)}
+function solveInc(fn,target){// fn strictly increasing, fn(0)=0
+ if(!(target>0))return NaN;let hi=1,k=0;while(fn(hi)<target&&k<60){hi*=2;k++}if(!(fn(hi)>=target))return NaN;let lo=0;
+ for(let i=0;i<200;i++){const m=(lo+hi)/2;if(fn(m)<target)lo=m;else hi=m;if(hi-lo<1e-10)break}return(lo+hi)/2}
+const ynOf=(g,n,S,Q)=>solveInc(y=>qMan(g,n,S,y),Q),ycOf=(g,Q)=>{const t=Q*Q/G;return solveInc(y=>{const q=geo(g,y);return q.T>0?q.A**3/q.T:0},t)};
+function tauP(S){const L=LIN.find(l=>l[0]===S.lin)||LIN[2];if(L[0]==='rip')return 0.047*(GS-GAM)*S.d50/12;if(L[0]==='cus')return S.tauC;return L[2]}
+function calc(S){
+ const g=shape(S),Sl=S.slope/100,n=S.n,ok=(g.b>0||g.Z>0)&&n>0&&Sl>0&&S.Q>0;
+ const r={g,Sl,n,ok,tp:tauP(S),lining:(LIN.find(l=>l[0]===S.lin)||LIN[2])[1]};
+ r.Qfull=ok?qMan(g,n,Sl,S.Dch):NaN;
+ if(!ok)return Object.assign(r,{yn:NaN,yc:NaN});
+ const yn=ynOf(g,n,Sl,S.Q),yc=ycOf(g,S.Q);Object.assign(r,geo(g,yn),{yn,yc});
+ r.V=S.Q/r.A;r.Fr=r.V/Math.sqrt(G*r.Dh);r.E=yn+r.V*r.V/(2*G);
+ const c=geo(g,yc);r.Ac=c.A;r.Tc=c.T;r.Rc=c.R;r.Vc=S.Q/c.A;r.Ec=yc+r.Vc*r.Vc/(2*G);r.Sc=Math.pow(n*r.Vc/(KU*Math.pow(c.R,2/3)),2);
+ r.tau=GAM*yn*Sl;r.tauR=GAM*r.R*Sl;r.tauRatio=Number.isFinite(r.tp)?r.tau/r.tp:0;
+ r.fb=S.Dch-yn;r.over=yn>S.Dch;r.Ttop=g.b+g.Z*S.Dch;
+ r.regime=r.Fr<1?'Subcritical':r.Fr>1?'Supercritical':'Critical';
+ return r}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#sec');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const defs=svg('defs',{},s),m=svg('marker',{id:'ar',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:P.ink},m);
+ const pg=svg('pattern',{id:'soil',width:12,height:12,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'},defs);svg('rect',{width:12,height:12,fill:P.dark?'#4a3b2c':'#cdb796'},pg);svg('line',{x1:0,y1:0,x2:0,y2:12,stroke:P.dark?'#33291f':'#ad9572','stroke-width':2.5},pg);
+ const g=r.g,D=S.Dch,Dv=Math.max(D,r.ok&&Number.isFinite(r.yn)?Math.min(r.yn,3*D):0),Tt=g.b+g.Z*D,bank=Math.max(2,0.12*Tt);
+ const sx=640/Math.max(Tt+2*bank,1),sy=Math.min(220/Math.max(Dv,0.1),sx*5),ve=sy/sx;
+ const yB=452,cx=420;
+ const lab=(x,y,t,o={})=>{const fs=o.fs||13,w=t.length*fs*0.5+10,anc=o.anchor||'start',x0=anc==='end'?x-w+5:anc==='middle'?x-w/2:x-5;svg('rect',{x:x0,y:y-fs+1,width:w,height:fs+7,rx:4,fill:P.card,opacity:.88},s);svg('text',{x,y:y+2,'text-anchor':anc,'font-size':fs,fill:o.fill||P.ink,'font-weight':o.bold?600:400,text:t},s)};
+ // coordinates: left toe at x=0 (ft), left top at -z1*D, right toe at b, right top b+z2*D
+ const py=y=>yB-y*sy;
+ const xs=x=>cx+(x-(g.b+g.z2*D-g.z1*D)/2)*sx;
+ const lt=-g.z1*D,rt=g.b+g.z2*D;
+ // ground mass
+ const gnd=`M${xs(lt-bank)},${py(D)} L${xs(lt)},${py(D)} L${xs(0)},${py(0)} L${xs(g.b)},${py(0)} L${xs(rt)},${py(D)} L${xs(rt+bank)},${py(D)} L${xs(rt+bank)},${yB+60} L${xs(lt-bank)},${yB+60} Z`;
+ svg('path',{d:gnd,fill:'url(#soil)'},s);
+ // water
+ if(r.ok&&Number.isFinite(r.yn)){const y=Math.min(r.yn,D),wl=-g.z1*y,wr=g.b+g.z2*y;
+  svg('path',{d:`M${xs(wl)},${py(y)} L${xs(0)},${py(0)} L${xs(g.b)},${py(0)} L${xs(wr)},${py(y)} Z`,fill:r.over?P.bad:'#3f7cac','fill-opacity':.6},s);
+  if(r.over){const yo=Math.min(r.yn,Dv);svg('rect',{x:xs(lt-bank),y:py(yo),width:xs(rt+bank)-xs(lt-bank),height:py(D)-py(yo),fill:P.bad,'fill-opacity':.45},s);svg('line',{x1:xs(lt-bank),y1:py(yo),x2:xs(rt+bank),y2:py(yo),stroke:P.bad,'stroke-width':3},s);lab(xs(rt+bank)-4,py(yo)-10,`overtopped: yₙ = ${f(r.yn,2)} ft > D`,{anchor:'end',fill:P.bad,bold:true})}
+  svg('line',{x1:xs(wl),y1:py(y),x2:xs(wr),y2:py(y),stroke:r.over?P.bad:'#3f7cac','stroke-width':3},s);
+  // T dimension above water
+  const tyy=py(y)-16;if(!r.over){svg('line',{x1:xs(wl),y1:tyy,x2:xs(wr),y2:tyy,stroke:P.ink,'stroke-width':1.2,'marker-start':'url(#ar)','marker-end':'url(#ar)'},s);
+  svg('text',{x:(xs(wl)+xs(wr))/2,y:tyy-6,'text-anchor':'middle','font-size':14,fill:P.ink,'font-weight':600,text:`T = ${f(r.T,2)} ft`},s);}
+  // critical depth
+  if(Number.isFinite(r.yc)&&r.yc<=D){const yc=Math.min(r.yc,D),cl=-g.z1*yc,cr=g.b+g.z2*yc;svg('line',{x1:xs(cl),y1:py(yc),x2:xs(cr),y2:py(yc),stroke:P.gold,'stroke-width':2.5,'stroke-dasharray':'9 6'},s)}
+  // depth dims on the right
+  const dx=xs(rt)+26;svg('line',{x1:dx,y1:py(0),x2:dx,y2:py(y),stroke:'#3f7cac','stroke-width':1.8,'marker-start':'url(#ar)','marker-end':'url(#ar)'},s);
+  svg('line',{x1:xs(g.b),y1:py(0),x2:dx+6,y2:py(0),stroke:P.mute,'stroke-dasharray':'3 3'},s);
+  const yl=py(y/2)+5;lab(dx+10,yl,`yₙ = ${f(r.yn,2)} ft`,{fs:14,bold:true});
+  if(Number.isFinite(r.yc))lab(dx+10,Math.abs(py(Math.min(r.yc,D))+5-yl)<20?yl+22:py(Math.min(r.yc,D))+5,`yc = ${f(r.yc,2)} ft`,{fill:P.goldT});
+  if(!r.over){const fx=dx+0;svg('line',{x1:fx,y1:py(y),x2:fx,y2:py(D),stroke:P.ink,'stroke-width':1.2,'stroke-dasharray':'4 3'},s);
+   if(py(y)-py(D)>12)lab(dx+10,py(D)+((py(y)-py(D))/2)+5,`freeboard ${f(r.fb,2)} ft`)}}
+ // channel outline
+ svg('path',{d:`M${xs(lt-bank)},${py(D)} L${xs(lt)},${py(D)} L${xs(0)},${py(0)} L${xs(g.b)},${py(0)} L${xs(rt)},${py(D)} L${xs(rt+bank)},${py(D)}`,fill:'none',stroke:P.ink,'stroke-width':2.5},s);
+ // bottom width
+ if(g.b>0){const by=py(0)+16;svg('line',{x1:xs(0),y1:by,x2:xs(g.b),y2:by,stroke:P.ink,'stroke-width':1.5,'marker-start':'url(#ar)','marker-end':'url(#ar)'},s);
+  lab(xs(g.b/2),by+24,`b = ${f(g.b,2)} ft`,{anchor:'middle',fs:14,bold:true})}
+ // side slope labels
+ if(g.z1>0)lab(xs(lt/2)-12,py(D/2)+22,`${f(g.z1,1)}H:1V`,{anchor:'end'});
+ if(g.z2>0)lab(xs(g.b+g.z2*D/2)+14,py(D/2)+22,`${f(g.z2,1)}H:1V`);
+ // channel depth dim on the left
+ const lx=xs(lt-bank)+6;svg('line',{x1:lx+10,y1:py(0),x2:lx+10,y2:py(D),stroke:P.ink,'stroke-width':1.2,'marker-start':'url(#ar)','marker-end':'url(#ar)'},s);
+ svg('line',{x1:lx+4,y1:py(0),x2:xs(0),y2:py(0),stroke:P.mute,'stroke-dasharray':'3 3'},s);
+ lab(lx+18,py(D)+22,`D = ${f(S.Dch,2)} ft`);
+ // caption
+ svg('text',{x:790,y:30,'text-anchor':'end','font-size':14,fill:P.ink,'font-weight':600,text:`Q = ${f(S.Q,1)} cfs · n = ${f(S.n,3)} · S = ${f(S.slope,2)}%`},s);
+ svg('text',{x:790,y:50,'text-anchor':'end','font-size':13,fill:P.mute,text:ve>1.05?`Vertical scale exaggerated ${f(ve,1)}:1`:'Drawn to scale'},s);
+ AK.legend($('#legend'),[['#3f7cac','Flow at normal depth'],[P.gold,'Critical depth',true],[P.bad,'Overtopped']]);
+}
+
+/* ---------- live proof ---------- */
+function live(S,r){const g=r.g;if(!r.ok){AK.steps($('#live'),[{t:'Inputs incomplete',x:'Q, S and n must be positive, and b or z must be non-zero.'}]);return}
+ const st=[
+ {t:'Section functions',tex:`A=by+\\tfrac12(z_1+z_2)y^2,\\ P=b+y\\left(\\sqrt{1+z_1^2}+\\sqrt{1+z_2^2}\\right),\\ T=b+(z_1+z_2)y`,x:`b = ${f(g.b,2)} ft, z₁ = ${f(g.z1,2)}, z₂ = ${f(g.z2,2)}; √(1+z₁²)+√(1+z₂²) = ${f(g.K,4)}.`},
+ {t:'Normal depth (bisection)',tex:`\\frac{1.486}{${tf(S.n,3)}}A(y)R(y)^{2/3}(${tf(r.Sl,5)})^{1/2}=${tf(S.Q,2)}\\ \\Rightarrow\\ y_n=${tf(r.yn,3)}\\ \\text{ft}`},
+ {t:'Flow geometry at yₙ',tex:`A=${tf(g.b,2)}(${tf(r.yn,3)})+\\tfrac12(${tf(g.Z,2)})(${tf(r.yn,3)})^2=${tf(r.A,3)}\\ \\text{ft}^2,\\ P=${tf(r.P,3)}\\ \\text{ft},\\ R=\\frac{A}{P}=${tf(r.R,4)}\\ \\text{ft},\\ T=${tf(r.T,3)}\\ \\text{ft}`},
+ {t:'Check by Manning',tex:`Q=\\frac{1.486}{${tf(S.n,3)}}(${tf(r.A,3)})(${tf(r.R,4)})^{2/3}(${tf(r.Sl,5)})^{1/2}=${tf(qMan(g,S.n,r.Sl,r.yn),3)}\\ \\text{cfs}`},
+ {t:'Velocity and Froude number',tex:`V=\\frac{Q}{A}=\\frac{${tf(S.Q,2)}}{${tf(r.A,3)}}=${tf(r.V,3)}\\ \\text{ft/s},\\quad \\text{Fr}=\\frac{V}{\\sqrt{gA/T}}=\\frac{${tf(r.V,3)}}{\\sqrt{32.174(${tf(r.Dh,4)})}}=${tf(r.Fr,3)}`,x:`${r.regime} flow.`},
+ {t:'Critical depth',tex:`\\frac{Q^2}{g}=\\frac{${tf(S.Q,2)}^2}{32.174}=${tf(S.Q*S.Q/G,3)}=\\frac{A_c^3}{T_c}=\\frac{${tf(r.Ac,3)}^3}{${tf(r.Tc,3)}}\\ \\Rightarrow\\ y_c=${tf(r.yc,3)}\\ \\text{ft}`},
+ {t:'Specific energy',tex:`E=y_n+\\frac{V^2}{2g}=${tf(r.yn,3)}+\\frac{${tf(r.V,3)}^2}{64.348}=${tf(r.E,3)}\\ \\text{ft},\\quad E_c=${tf(r.Ec,3)}\\ \\text{ft}`},
+ {t:'Critical slope',tex:`S_c=\\left(\\frac{nV_c}{1.486R_c^{2/3}}\\right)^2=\\left(\\frac{${tf(S.n,3)}(${tf(r.Vc,3)})}{1.486(${tf(r.Rc,4)})^{2/3}}\\right)^2=${tf(r.Sc*100,3)}\\%`,x:r.Sl<r.Sc?'S < Sc: mild slope.':'S ≥ Sc: steep slope.'},
+ {t:'Shear stress',tex:`\\tau_d=\\gamma y_nS=62.4(${tf(r.yn,3)})(${tf(r.Sl,5)})=${tf(r.tau,3)}\\ \\text{lb/ft}^2,\\quad \\tau_0=\\gamma RS=${tf(r.tauR,3)}\\ \\text{lb/ft}^2`},
+ {t:'Permissible shear',tex:S.lin==='rip'?`\\tau_p=0.047(165-62.4)\\frac{${tf(S.d50,1)}}{12}=${tf(r.tp,3)}\\ \\text{lb/ft}^2,\\quad \\frac{\\tau_d}{\\tau_p}=${tf(r.tauRatio,2)}`:Number.isFinite(r.tp)?`\\tau_p=${tf(r.tp,2)}\\ \\text{lb/ft}^2,\\quad \\frac{\\tau_d}{\\tau_p}=\\frac{${tf(r.tau,3)}}{${tf(r.tp,2)}}=${tf(r.tauRatio,2)}`:`\\text{Rigid lining: not checked}`,x:r.lining},
+ {t:'Freeboard and full-depth capacity',tex:`F=D-y_n=${tf(S.Dch,2)}-${tf(r.yn,3)}=${tf(r.fb,3)}\\ \\text{ft},\\quad Q(D)=${tf(r.Qfull,1)}\\ \\text{cfs}`,x:`Required freeboard ${f(S.fbReq,2)} ft.`}];
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgE(P){const S=APP.S,r=APP.R;if(!r.ok||!Number.isFinite(r.yc))return{type:'line',data:{datasets:[]},options:AK.chartBase(P,'Specific energy E (ft)','Depth y (ft)')};
+ const ymax=Math.max(2.5*r.yc,1.4*r.yn,S.Dch),pts=[];for(let k=1;k<=160;k++){const y=0.25*r.yc+(ymax-0.25*r.yc)*k/160,a=geo(r.g,y).A,E=y+S.Q*S.Q/(2*G*a*a);pts.push({x:E,y})}
+ const xmax=Math.max(r.E,r.Ec)*2.2;const ds=[{label:'E(y) at design Q',data:pts.filter(p=>p.x<=xmax),borderColor:P.series[0],borderWidth:2.5,pointRadius:0},
+  {label:'E = y',data:[{x:0,y:0},{x:Math.min(xmax,ymax),y:Math.min(xmax,ymax)}],borderColor:P.mute,borderDash:[6,5],borderWidth:1.5,pointRadius:0},
+  {label:'Normal depth',type:'scatter',data:[{x:r.E,y:r.yn}],backgroundColor:'#3f7cac',pointRadius:7},{label:'Critical depth',type:'scatter',data:[{x:r.Ec,y:r.yc}],backgroundColor:P.gold,pointRadius:7,pointStyle:'rectRot'}];
+ const o=AK.chartBase(P,'Specific energy E (ft)','Depth y (ft)');o.scales.x.min=0;o.scales.x.max=xmax;o.scales.y.min=0;o.scales.y.max=ymax;return{type:'line',data:{datasets:ds},options:o}}
+function cfgR(P){const S=APP.S,r=APP.R;const o=AK.chartBase(P,'Discharge Q (cfs)','Depth (ft)');if(!r.ok)return{type:'line',data:{datasets:[]},options:o};
+ const q0=Math.max(S.Q*1.6,r.Qfull*1.1),st=Math.pow(10,Math.floor(Math.log10(q0)))/2,qmax=Math.ceil(q0/st)*st,yn=[],yc=[];for(let k=1;k<=80;k++){const q=qmax*k/80;yn.push({x:q,y:ynOf(r.g,S.n,r.Sl,q)});yc.push({x:q,y:ycOf(r.g,q)})}
+ const ds=[{label:'Normal depth',data:yn,borderColor:'#3f7cac',borderWidth:2.5,pointRadius:0},{label:'Critical depth',data:yc,borderColor:P.gold,borderWidth:2,borderDash:[7,5],pointRadius:0},
+  {label:'Channel depth',data:[{x:0,y:S.Dch},{x:qmax,y:S.Dch}],borderColor:P.ink,borderWidth:1.5,pointRadius:0},
+  {label:'Depth with required freeboard',data:[{x:0,y:S.Dch-S.fbReq},{x:qmax,y:S.Dch-S.fbReq}],borderColor:P.bad,borderDash:[4,4],borderWidth:1.5,pointRadius:0},
+  {label:'Design',type:'scatter',data:[{x:S.Q,y:r.yn}],backgroundColor:P.bad,pointRadius:7}];
+ o.scales.x.min=0;o.scales.x.max=qmax;o.scales.y.min=0;return{type:'line',data:{datasets:ds},options:o}}
+
+const asc=t=>String(t).replace(/Φ/g,'Ph').replace(/τ/g,'tau ').replace(/γ/g,'gamma').replace(/₀/g,'0').replace(/₁/g,'1').replace(/₂/g,'2').replace(/₃/g,'3').replace(/ₙ/g,'n').replace(/λ/g,'lambda');
+/* ---------- app ---------- */
+const APP=AK.app({key:'stormwater.open-channel',
+ defaults:{proj:'Sample: outfall swale, Basin A',by:'',shape:'trap',b:4,z1:3,z2:3,Dch:3,n:0.035,slope:0.5,Q:60,lin:'vC',tauC:1.0,d50:6,fbReq:1.0},
+ forms:{
+  '#inSec':[{k:'shape',label:'Shape',type:'seg',options:[['trap','Trapezoidal'],['rect','Rectangular'],['tri','Triangular']]},
+   {k:'b',label:'Bottom width b',unit:'ft',type:'range',min:0.5,max:200,smin:0.5,smax:30,step:0.5,show:S=>S.shape!=='tri'},
+   {grid:2,show:S=>S.shape!=='rect',fields:[{k:'z1',label:'Left slope z<sub>1</sub> (H:V)',type:'number',min:0,max:20,step:0.5},{k:'z2',label:'Right slope z<sub>2</sub> (H:V)',type:'number',min:0,max:20,step:0.5}]},
+   {k:'Dch',label:'Channel depth D',unit:'ft',type:'range',min:0.25,max:50,smin:0.5,smax:10,step:0.05}],
+  '#inHyd':[{k:'n',label:'Manning n',type:'number',min:0.01,max:0.2,step:0.001,hint:'Agency or HEC-15 value. For vegetation and riprap, n varies with depth (HEC-15).'},
+   {k:'slope',label:'Bed slope S',unit:'%',type:'range',min:0.01,max:20,smin:0.05,smax:5,step:0.01},
+   {k:'Q',label:'Design discharge Q',unit:'cfs',type:'range',min:0.01,max:50000,smin:1,smax:300,step:0.5}],
+  '#inLin':[{k:'lin',label:'Lining',type:'select',options:LIN.map(l=>[l[0],l[1]])},
+   {k:'d50',label:'Riprap D<sub>50</sub>',unit:'in',type:'number',min:1,max:48,step:0.5,show:S=>S.lin==='rip',hint:'&gamma;<sub>s</sub> = 165 lb/ft&sup3;. HEC-15 raises F<sub>*</sub> and applies a safety factor at high particle Reynolds number; check for final design.'},
+   {k:'tauC',label:'Permissible shear &tau;<sub>p</sub>',unit:'lb/ft²',type:'number',min:0.01,max:50,step:0.01,show:S=>S.lin==='cus',hint:'Manufacturer-tested or agency value.'},
+   {html:'<p class="note">Vegetation values are typical/sample permissible shears for HEC-15 (1988) retardance classes; confirm with HEC-15 and your agency.</p>'},
+   {k:'fbReq',label:'Required freeboard',unit:'ft',type:'number',min:0,max:5,step:0.1,hint:'Agency value (sample).'}]},
+ calc,
+ render(S,r){
+  $('#rk').textContent='Normal depth';$("#rv").textContent=f(r.yn,r.yn<0.1?3:2);$('#ru').textContent='ft';
+  $('#rs').textContent=r.ok?`V = ${f(r.V,2)} ft/s · Fr = ${f(r.Fr,2)} · yc = ${f(r.yc,2)} ft`:'Inputs incomplete';
+  const W=[];let bad=false;
+  if(!r.ok){W.push({t:'Q, S and n must be positive, and the section must have b > 0 or z > 0.',cls:'bad'});bad=true}
+  else{
+   if(r.over){W.push({t:`Normal depth ${f(r.yn,2)} ft exceeds channel depth ${f(S.Dch,2)} ft. Full-depth capacity ${f(r.Qfull,1)} cfs < Q.`,cls:'bad'});bad=true}
+   else if(r.fb<S.fbReq-1e-9){W.push({t:`Freeboard ${f(r.fb,2)} ft < ${f(S.fbReq,2)} ft required. Need D ≥ ${f(r.yn+S.fbReq,2)} ft or a wider section.`,cls:'bad'});bad=true}
+   if(Number.isFinite(r.tp)&&r.tau>r.tp){W.push({t:`τ<sub>d</sub> = ${f(r.tau,2)} lb/ft² exceeds τ<sub>p</sub> = ${f(r.tp,2)} lb/ft² (ratio ${f(r.tauRatio,2)}). Use a stronger lining${S.lin==='rip'?`, D<sub>50</sub> ≥ ${f(Math.ceil(r.tau/(0.047*(GS-GAM))*12*2)/2,1)} in`:''}, flatten the slope or widen the section.`,cls:'bad'});bad=true}
+   if(r.Fr>0.86&&r.Fr<1.13)W.push(`Fr = ${f(r.Fr,2)} is near critical (0.86 to 1.13); unstable surface. Change slope or width.`);
+   else if(r.Fr>=1.13)W.push(`Supercritical flow (Fr = ${f(r.Fr,2)}); check hydraulic jump location, bends and freeboard for waves.`);
+   if(S.lin.startsWith('v')&&r.V>6)W.push(`V = ${f(r.V,2)} ft/s is high for a vegetated lining; confirm the lining by HEC-15.`);
+   if(S.shape!=='rect'&&Math.min(S.z1,S.z2)<2&&S.lin.startsWith('v'))W.push('Side slopes steeper than 2:1 are difficult to establish and maintain in vegetation.');
+   if(S.lin==='rig')W.push('Rigid lining: shear not checked. Check joints, underdrains and outlet scour.');
+   if(!bad)W.push({t:`Freeboard ${f(r.fb,2)} ft ≥ ${f(S.fbReq,2)} ft${Number.isFinite(r.tp)?`; τ<sub>d</sub> ${f(r.tau,2)} ≤ τ<sub>p</sub> ${f(r.tp,2)} lb/ft²`:''}.`,cls:'ok'})}
+  AK.warns($('#warns'),W);const st=$('#rst');st.hidden=false;st.className='status '+(bad?'bad':'ok');st.textContent=bad?'Does not meet criteria':'Meets criteria';
+  AK.kpis($('#kpis'),[{l:'Velocity',v:f(r.V,2),u:'ft/s'},{l:'Froude number',v:f(r.Fr,2)},{l:'Critical depth',v:f(r.yc,2),u:'ft'},{l:'Top width',v:f(r.T,2),u:'ft'},{l:'Hydraulic radius',v:f(r.R,3),u:'ft'},
+   {l:'Specific energy',v:f(r.E,3),u:'ft'},{l:'Max shear τd',v:f(r.tau,2),u:'lb/ft²',cls:Number.isFinite(r.tp)&&r.tau>r.tp?'bad':''},{l:'Permissible τp',v:Number.isFinite(r.tp)?f(r.tp,2):'n/a',u:Number.isFinite(r.tp)?'lb/ft²':''},{l:'Freeboard',v:f(r.fb,2),u:'ft',cls:r.fb<S.fbReq?'bad':''},{l:'Capacity at D',v:f(r.Qfull,1),u:'cfs'}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cE',cfgE);AK.chart('cR',cfgR)},
+ scenarios:{cols:[['Shape',S=>({trap:'Trap',rect:'Rect',tri:'Tri'})[S.shape]],['b / z (ft, H:V)',(S,r)=>`${f(r.g.b,1)} / ${f(r.g.z1,1)}, ${f(r.g.z2,1)}`],['n',S=>f(S.n,3)],['S (%)',S=>f(S.slope,2)],['Q (cfs)',S=>f(S.Q,1)],['yn (ft)',(S,r)=>f(r.yn,2)],['V (ft/s)',(S,r)=>f(r.V,2)],['Fr',(S,r)=>f(r.Fr,2)],['τd/τp',(S,r)=>Number.isFinite(r.tp)?f(r.tauRatio,2):'-']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#sec'),1200);const ce=await AK.chartPNG(cfgE,640,280),cr=await AK.chartPNG(cfgR,640,280);const g=r.g;
+  return{title:'Open Channel Flow',short:"Open channel | Manning normal depth",filename:`Open channel ${S.proj||''}`,
+   headline:{label:'Normal depth',value:`yn = ${f(r.yn,2)} ft`,side:[`yc = ${f(r.yc,2)} ft, Fr = ${f(r.Fr,2)}`,`V = ${f(r.V,2)} ft/s`,`tau d = ${f(r.tau,2)} lb/ft2`]},
+   sections:[{h:'Inputs',kv:[['Section',({trap:'Trapezoidal',rect:'Rectangular',tri:'Triangular'})[S.shape]],['Bottom width b',`${f(g.b,2)} ft`],['Side slopes z1 / z2 (H:V)',`${f(g.z1,2)} / ${f(g.z2,2)}`],['Channel depth D',`${f(S.Dch,2)} ft`],['Manning n',f(S.n,3)],['Bed slope S',`${f(S.slope,3)} %`],['Design discharge Q',`${f(S.Q,2)} cfs`],['Lining',r.lining+(S.lin==='rip'?`, D50 = ${f(S.d50,1)} in`:S.lin==='cus'?`, tau p = ${f(S.tauC,2)} lb/ft2`:'')],['Required freeboard',`${f(S.fbReq,2)} ft`]]},
+    fig&&{h:'Cross-section',image:fig,caption:'Section at normal depth; dashed line is critical depth.',maxH:220},
+    {h:'Results',kv:[['Normal depth yn',`${f(r.yn,3)} ft`],['Area / wetted perimeter / R',`${f(r.A,3)} ft2 / ${f(r.P,3)} ft / ${f(r.R,4)} ft`],['Top width T',`${f(r.T,3)} ft`],['Velocity / Froude',`${f(r.V,3)} ft/s / ${f(r.Fr,3)} (${r.regime})`],['Critical depth yc / critical slope',`${f(r.yc,3)} ft / ${f(r.Sc*100,3)} %`],['Specific energy E / Ec',`${f(r.E,3)} / ${f(r.Ec,3)} ft`],
+     ['Max shear tau d = gamma y S / mean gamma R S',`${f(r.tau,3)} / ${f(r.tauR,3)} lb/ft2`],['Permissible shear tau p',Number.isFinite(r.tp)?`${f(r.tp,3)} lb/ft2 (ratio ${f(r.tauRatio,2)})`:'Rigid lining, not checked'],['Freeboard',`${f(r.fb,3)} ft`],['Capacity at channel depth',`${f(r.Qfull,1)} cfs`]]},
+    {h:'Computation',lines:[`1. A = b y + (z1+z2) y^2/2; P = b + y [sqrt(1+z1^2) + sqrt(1+z2^2)]; T = b + (z1+z2) y`,`2. Solve 1.486/n A R^(2/3) S^(1/2) = ${f(S.Q,3)} by bisection -> yn = ${f(r.yn,4)} ft`,
+     `3. A = ${f(r.A,4)} ft2; P = ${f(r.P,4)} ft; R = ${f(r.R,4)} ft; T = ${f(r.T,4)} ft; V = Q/A = ${f(r.V,4)} ft/s`,`4. Fr = V/sqrt(g A/T) = ${f(r.V,4)}/sqrt(32.174 x ${f(r.Dh,4)}) = ${f(r.Fr,4)}`,
+     `5. Q^2/g = A^3/T -> yc = ${f(r.yc,4)} ft; Ec = ${f(r.Ec,4)} ft; Sc = ${f(r.Sc,6)} ft/ft`,`6. E = yn + V^2/2g = ${f(r.E,4)} ft`,`7. tau d = 62.4 x ${f(r.yn,4)} x ${f(r.Sl,5)} = ${f(r.tau,4)} lb/ft2; tau p = ${Number.isFinite(r.tp)?f(r.tp,3):'n/a'} lb/ft2`,`8. Freeboard = ${f(S.Dch,3)} - ${f(r.yn,4)} = ${f(r.fb,4)} ft`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>asc(p.textContent))},
+    ce&&{h:'Specific energy',image:{url:ce,w:640,h:280},maxH:220},cr&&{h:'Rating curve',image:{url:cr,w:640,h:280},maxH:220}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.'}}
+});
+}
+</script>
+</body>
+</html>

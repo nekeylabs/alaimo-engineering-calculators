@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Signal Change Intervals and Cycle Length | Alaimo Engineering Calculators</title>
+<meta name="description" content="Yellow change and red clearance intervals by the ITE kinematic equation, checked against the MUTCD, plus Webster optimum cycle length, green splits and delay for up to four phases.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+<style>
+.phs{table-layout:fixed}
+.phs th:first-child{width:92px}
+.phs th.c{text-align:center;font-size:12px}
+.phs td.lb{font-size:13px;color:var(--mute);padding-right:6px;line-height:1.2}
+.phs input[type=text]{font-size:13px;padding:6px 4px}
+.ptab{padding:4px 16px 0}
+.ptab .tbl{font-size:14px}
+.ptab .tbl td,.ptab .tbl th{padding:7px 8px}
+.ptab .tbl td.bad{color:var(--bad);font-weight:600}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Transportation &amp; Traffic</a><span class="sep">/</span><span>Signal change intervals &amp; cycle length</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Transportation &amp; Traffic</div>
+  <h1>Signal change intervals and cycle length</h1>
+  <p>Yellow change and red clearance intervals by the ITE kinematic equation, checked against the MUTCD yellow range. Cycle length by Webster's method, with green splits proportional to critical flow ratios and Webster delay, for up to four sequential phases.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="Y=t+\frac{v}{2a+2Gg},\quad R=\frac{W+L}{v},\quad C_0=\frac{1.5L+5}{1-Y}" data-inline></span><small>v in ft/s, a and g in ft/s&sup2;, G as a decimal grade, W and L in ft, times in s</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Phases <span>Critical movement served by each phase, in sequence</span></h2><div id="inN"></div><div id="inPh"></div>
+   <p class="note">Speed: 85th-percentile or posted (per agency practice). Grade: + up, &minus; down. W: stop line to far edge of last conflicting lane, along the path. Volume and saturation flow: per lane, critical lane group.</p></div>
+  <div class="sec"><h2>Change interval parameters <span>ITE kinematic model</span></h2><div id="inClr"></div></div>
+  <div class="sec"><h2>Cycle and lost time <span>Webster optimisation</span></h2><div id="inCyc"></div></div>
+  <div class="sec"><h2>Design criteria <span>Checks applied to the result</span></h2><div id="inCrit"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="sec" viewBox="0 0 800 520" role="img" aria-label="Intersection sketch with clearance distance and phase timeline for one cycle"></svg>
+   <div class="qbox"><div class="k" id="rk">Cycle length</div><div class="q"><span id="rv">-</span><small id="ru">s</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="ptab scroll" id="ptab"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>How the answer responds</h2>
+ <p>How the yellow interval grows with speed and grade, and how intersection delay changes with cycle length around Webster's optimum.</p>
+ <div class="charts">
+  <div class="card"><h3>Yellow change interval against approach speed</h3><p class="sub">Kinematic yellow for grades from &minus;6% to +6% with your t and a. The dashed lines are the MUTCD 3 s and 6 s guidance limits; dots are your phases.</p><div class="cfig"><canvas id="cY"></canvas></div></div>
+  <div class="card"><h3>Webster delay against cycle length</h3><p class="sub">Volume-weighted average delay of the critical lanes, with splits re-proportioned at each cycle. The red dot is Webster's C<sub>0</sub>; the gold dot is the cycle used.</p><div class="cfig"><canvas id="cD"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Save the current inputs to compare alternatives (phasing, speeds, peak hours). Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. AM peak, 3 phases" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1 substitutes your current inputs into every equation. The logic section explains how the calculator gets from inputs to answer. Part 2 derives each equation from first principles and states where it stops being valid.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>How the calculator works</h3>
+ <div class="logic">
+  <div><b>1. Change intervals</b>For each phase the approach speed is converted to ft/s (&times; 5280/3600). The kinematic yellow Y = t + v/(2a + 2Gg) is computed with g = 32.2 ft/s&sup2;, rounded up to 0.1 s, and raised to the MUTCD 3.0 s minimum if shorter. Red clearance R = (W + L)/v is rounded up to 0.1 s.</div>
+  <div><b>2. Lost time</b>Each phase loses the start-up lost time l<sub>1</sub> plus the clearance lost time l<sub>2</sub> = Y + R &minus; e, where e is the extension of effective green into the yellow. The cycle lost time is L = &Sigma;(l<sub>1</sub> + l<sub>2</sub>).</div>
+  <div><b>3. Cycle</b>Flow ratios y = v/s are summed to Y. Webster's C<sub>0</sub> = (1.5L + 5)/(1 &minus; Y) is rounded up to your increment and held between your minimum and maximum cycle, unless you enter a fixed cycle. No iteration is needed; the formula is closed form.</div>
+  <div><b>4. Splits and delay</b>Effective green C &minus; L is shared in proportion to y, so every critical lane has the same degree of saturation X = YC/(C &minus; L). Displayed green is g &minus; Y &minus; R + l<sub>1</sub> + l<sub>2</sub>. Webster's three-term delay is evaluated per phase and volume-weighted. The delay chart re-runs this for every cycle from just above L/(1 &minus; Y) to 180 s.</div>
+  <div><b>5. Checks</b>Computed yellow against 3 s and 6 s (MUTCD guidance); red clearance against your maximum; Y against 1 (oversaturated) and 0.9 (near capacity); C<sub>0</sub> against your maximum cycle; displayed green against your minimum green, with the cycle that would satisfy it.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) A driver approaching at constant speed v sees the onset of yellow, reacts after t seconds and then either stops at a constant deceleration a or continues at v. (2) Grade adds or removes the component g&middot;G of gravity along the road (small-angle approximation, sin &alpha; &asymp; tan &alpha; = G). (3) For cycle length: an isolated pretimed signal, random (Poisson-like) arrivals, a constant saturation flow while a queue discharges, one critical lane per phase and no phase overlaps. (4) Units: US customary, g = 32.2 ft/s&sup2;.</p>
+
+ <div class="thm"><b>1. Stopping distance and the yellow interval.</b> After the reaction time t the vehicle has travelled vt; a constant deceleration a<sub>eff</sub> = a + gG then stops it in v&sup2;/(2a<sub>eff</sub>). The critical distance from the stop line at which a driver can just stop is
+  <div class="eq" data-tex="X_c=vt+\frac{v^2}{2(a+gG)}"></div>
+  A driver at exactly X<sub>c</sub> who decides to go instead must reach the stop line before red. Travelling at v, the time needed is X<sub>c</sub>/v, so a yellow at least this long eliminates the dilemma zone:
+  <div class="eq" data-tex="Y=\frac{X_c}{v}=t+\frac{v}{2a+2gG}"></div>
+  With t = 1.0 s, a = 10 ft/s&sup2; and level grade, Y = 1 + v/20 with v in ft/s, so 35 mph (51.3 ft/s) gives 3.57 s.</div>
+
+ <div class="thm"><b>2. Red clearance.</b> A vehicle that enters on the last instant of yellow must travel the clearance distance W plus its own length L before it is clear of the conflict zone. At constant speed v the time is
+  <div class="eq" data-tex="R=\frac{W+L}{v}"></div>
+  Some agencies time to the far side of the first conflicting lane, or subtract about 1 s to reflect reaction time of the conflicting stream; this calculator uses the full W + L and lets you set W.</div>
+
+ <div class="thm"><b>3. Units of the constants.</b> Speed in mph becomes ft/s by
+  <div class="eq" data-tex="1\ \tfrac{\text{mi}}{\text{h}}=\frac{5280\ \text{ft}}{3600\ \text{s}}=1.4667\ \tfrac{\text{ft}}{\text{s}}"></div>
+  and the grade term 2gG = 2(32.2 ft/s&sup2;)G = 64.4G ft/s&sup2;, which is why the yellow is often written Y = t + 1.47V/(2a + 64.4G) with V in mph. In Webster's formula 1.5L + 5 has units of seconds: L is in seconds and the 5 is an empirical 5 s; Y is dimensionless.</div>
+
+ <div class="thm"><b>4. Effective green, lost time and flow ratio.</b> A queue discharges at the saturation flow s after a start-up lost time l<sub>1</sub>, and keeps using the first e seconds of yellow. The effective green is g = G + Y + R &minus; l<sub>1</sub> &minus; l<sub>2</sub> with l<sub>2</sub> = Y + R &minus; e. A phase carrying flow v needs the green ratio g/C &ge; v/s = y to keep up, so a cycle can serve all phases only if
+  <div class="eq" data-tex="\sum_i\frac{g_i}{C}=\frac{C-L}{C}\ \ge\ \sum_i y_i=Y\quad\Longrightarrow\quad C\ \ge\ C_{min}=\frac{L}{1-Y}"></div></div>
+
+ <div class="thm"><b>5. Theorem: proportional splits equalise the degree of saturation.</b> With g<sub>i</sub> = (C &minus; L)y<sub>i</sub>/Y the degree of saturation of phase i is
+  <div class="eq" data-tex="X_i=\frac{v_i}{s_i\,g_i/C}=\frac{y_i\,C}{(C-L)\,y_i/Y}=\frac{Y\,C}{C-L}"></div>
+  which does not depend on i. Every critical lane therefore runs at the same X, and none reaches saturation before the others. X &lt; 1 exactly when C &gt; L/(1 &minus; Y), the bound of section 4. &#8718;</div>
+
+ <div class="thm"><b>6. Webster delay and the optimum cycle.</b> Webster (1958) fitted simulated delays for random arrivals with
+  <div class="eq" data-tex="d=\underbrace{\frac{C(1-\lambda)^2}{2(1-\lambda x)}}_{\text{uniform}}+\underbrace{\frac{x^2}{2q(1-x)}}_{\text{random}}-0.65\left(\frac{C}{q^2}\right)^{1/3}x^{(2+5\lambda)}"></div>
+  where &lambda; = g/C, q is the arrival flow in veh/s and x = q/(&lambda;s). The first term is the deterministic delay of a uniform queue (triangle area under the queue diagram divided by arrivals per cycle), the second is the queueing delay of random arrivals at a server of capacity &lambda;s, and the third is an empirical correction of about 5 to 15%. Minimising total delay against C numerically, Webster found the minimum well approximated by
+  <div class="eq" data-tex="C_0=\frac{1.5L+5}{1-Y}"></div>
+  Delay rises slowly above C<sub>0</sub> and steeply below it: cycles between about 0.75C<sub>0</sub> and 1.5C<sub>0</sub> give delays within roughly 10 to 20% of the minimum, which is why rounding C<sub>0</sub> up is the safe direction. The chart above shows the curve for your inputs.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>MUTCD: the durations of yellow change and red clearance intervals shall be determined using engineering practices; the 3 to 6 s yellow range is Guidance. Confirm the edition and any state supplement your agency has adopted, and any agency policy on rounding, minimum red and turning-movement speeds.</li>
+  <li>The kinematic yellow assumes a constant approach speed. For left turns from a decelerating approach, for large trucks, or on approaches with heavy downgrades, agencies use lower turning speeds, longer reaction times or extended clearance; the ITE 2020 Recommended Practice gives specific adjustments.</li>
+  <li>Webster's equations are for isolated, fixed-time, undersaturated intersections with random arrivals. They overestimate delay in coordinated systems with platooned arrivals and break down as X approaches 1. Use HCM 7th edition methodology (or Synchro/Vistro) for level of service and actuated control.</li>
+  <li>Phases are treated as sequential with one critical lane each (single ring). Dual-ring NEMA phasing, overlaps, permitted lefts, pedestrian intervals (walk plus flashing don't walk) and minimum green for pedestrians are not modelled; check that each displayed green covers the pedestrian timing.</li>
+  <li>Saturation flow and lost times are typical values. Measure or compute saturation flow (HCM) for lane width, heavy vehicles, grade, parking and turning adjustments.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>FHWA (2023). Manual on Uniform Traffic Control Devices for Streets and Highways, 11th Edition (December 2023; effective January 18, 2024; Revision 1 published March 2026). Section 4F.17, Yellow Change and Red Clearance Intervals. <a href="https://mutcd.fhwa.dot.gov/">mutcd.fhwa.dot.gov</a></li>
+  <li>FHWA (2009, with Revisions 1 and 2, 2012). Manual on Uniform Traffic Control Devices, 2009 Edition. Section 4D.26, Yellow Change and Red Clearance Intervals (Guidance: yellow 3 to 6 s; red clearance not exceeding 6 s except for one-lane two-way facilities and exceptionally wide intersections). Superseded by the 11th Edition; states had until January 18, 2026 to adopt it.</li>
+  <li>Institute of Transportation Engineers (2020). Guidelines for Determining Traffic Signal Change and Clearance Intervals, A Recommended Practice (RP-040B). ITE, Washington, DC.</li>
+  <li>FHWA (2023). Traffic Signal Change and Clearance Interval Pooled Fund Study: Synthesis Report, FHWA-HOP-23-037.</li>
+  <li>Webster, F. V. (1958). Traffic Signal Settings. Road Research Technical Paper No. 39, Road Research Laboratory, HMSO, London.</li>
+  <li>Urbanik, T., et al. (2015). Signal Timing Manual, 2nd ed. NCHRP Report 812, Transportation Research Board.</li>
+  <li>Transportation Research Board (2022). Highway Capacity Manual, 7th ed., Chapter 19, Signalized Intersections.</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,$$,f,tf,svg,pal,esc}=AK;
+const G=32.2,MPH=5280/3600;
+const PF=[['n','Name','text'],['v','Speed (mph)',10,75,1],['G','Grade (%)',-10,10,0.5],['W','W (ft)',10,250,1],['q','Volume (vphpl)',0,3000,10],['s','Sat. flow (vphpl)',200,2500,10]];
+const DEF_PH=[{n:'Main St thru',v:35,G:0,W:64,q:560,s:1800},{n:'Main St lefts',v:25,G:0,W:80,q:180,s:1700},{n:'Elm Ave',v:30,G:-3,W:52,q:420,s:1750},{n:'Elm Ave lefts',v:25,G:-3,W:70,q:90,s:1700}];
+const up=(x,d)=>Number.isFinite(x)?Math.ceil(x/d-1e-9)*d:NaN;
+
+/* ---------- pure calculation ---------- */
+function yellowOf(t,a,mph,Gp){const v=mph*MPH,den=2*a+2*(Gp/100)*G;return den>0&&v>0?t+v/den:NaN}
+function webster(C,L,ph){// ph: [{y,q(veh/s),s}] -> per-phase delay and weighted average
+ const Y=ph.reduce((a,p)=>a+p.y,0),out=[];let num=0,den=0;
+ for(const p of ph){const g=Y>0?(C-L)*p.y/Y:0,lam=g/C,x=lam>0?p.q/(lam*p.s):NaN;let d=NaN;
+  if(p.q>0&&lam>0&&lam<1&&x<1&&C>0)d=C*(1-lam)**2/(2*(1-lam*x))+x*x/(2*p.q*(1-x))-0.65*Math.cbrt(C/(p.q*p.q))*Math.pow(x,2+5*lam);
+  out.push({g,lam,x,d});if(p.q>0){num+=p.q*d;den+=p.q}}
+ return{per:out,avg:den>0?num/den:NaN}}
+function calc(S){
+ const n=Math.max(2,Math.min(4,S.nPh|0)),ph=[];
+ for(let i=0;i<n;i++){const p=S.ph[i]||DEF_PH[i],vf=p.v*MPH,Yc=yellowOf(S.t,S.a,p.v,p.G),Ycr=up(Yc,0.1),Yd=Number.isFinite(Ycr)?Math.max(S.yMin,Ycr):NaN;
+  const Rc=vf>0?(p.W+S.L)/vf:NaN,Rd=up(Rc,0.1),l2=Yd+Rd-S.e,tL=S.l1+l2,y=p.s>0?p.q/p.s:NaN;
+  ph.push({i,name:p.n||('Phase '+(i+1)),mph:p.v,Gp:p.G,W:p.W,vph:p.q,sat:p.s,vf,Yc,Ycr,Yd,Rc,Rd,l2,tL,y,qs:p.q/3600,ss:p.s/3600,den:2*S.a+2*(p.G/100)*G})}
+ const L=ph.reduce((a,p)=>a+p.tL,0),Y=ph.reduce((a,p)=>a+p.y,0);
+ const C0=Y<1&&Number.isFinite(L)?(1.5*L+5)/(1-Y):NaN,Cmin=Y<1?L/(1-Y):NaN;
+ const Cr=up(C0,S.cInc);let C;
+ if(S.cMode==='fix')C=S.cFix;else C=Number.isFinite(Cr)?Math.min(S.cMax,Math.max(S.cMin,Cr)):S.cMax;
+ const W=webster(C,L,ph.map(p=>({y:p.y,q:p.qs,s:p.ss})));
+ ph.forEach((p,k)=>{const w=W.per[k];p.g=w.g;p.lam=w.lam;p.x=w.x;p.d=w.d;p.Gd=w.g-p.Yd-p.Rd+p.tL;
+  p.Cneed=p.y>0?L+(S.gMin-S.l1+S.e)*Y/p.y:NaN});
+ const Xc=C>L?Y*C/(C-L):NaN;
+ const r={n,ph,L,Y,C0,Cmin,Cr,C,Xc,dAvg:W.avg,dC0:Number.isFinite(C0)?webster(C0,L,ph.map(p=>({y:p.y,q:p.qs,s:p.ss}))).avg:NaN,
+  yMaxC:Math.max(...ph.map(p=>p.Yc)),valid:ph.every(p=>Number.isFinite(p.Yd)&&Number.isFinite(p.Rd)&&Number.isFinite(p.y))};
+ r.capped=S.cMode!=='fix'&&Number.isFinite(Cr)&&Cr>S.cMax;r.floored=S.cMode!=='fix'&&Number.isFinite(Cr)&&Cr<S.cMin;
+ r.over=!(Y<1)||!(Xc<1);
+ return r}
+
+/* ---------- phase input sheet (custom rows) ---------- */
+let UPD=null;
+function buildPh(S,update){UPD=update;const el=$('#inPh');
+ el.innerHTML=`<table class="rows phs"><thead><tr><th></th>${[0,1,2,3].map(i=>`<th class="c" data-c="${i}">&Phi;${i+1}</th>`).join('')}</tr></thead><tbody>${PF.map(([k,lab])=>`<tr><td class="lb">${lab}</td>${[0,1,2,3].map(i=>`<td data-c="${i}"><input ${k==='n'?'type="text" maxlength="18"':'type="number" inputmode="decimal" step="any"'} data-i="${i}" data-k="${k}" aria-label="Phase ${i+1} ${lab}"></td>`).join('')}</tr>`).join('')}</tbody></table>`;
+ $$('input',el).forEach(inp=>{const i=+inp.dataset.i,k=inp.dataset.k,d=PF.find(x=>x[0]===k);
+  inp.addEventListener('input',()=>{if(!S.ph[i])S.ph[i]=Object.assign({},DEF_PH[i]);if(k==='n'){S.ph[i].n=inp.value;UPD&&UPD();return}
+   const v=parseFloat(inp.value),ok=Number.isFinite(v)&&v>=d[2]&&v<=d[3];inp.setAttribute('aria-invalid',!ok);if(ok){S.ph[i][k]=v;UPD&&UPD()}});
+  inp.addEventListener('change',()=>{if(inp.getAttribute('aria-invalid')==='true'){inp.value=S.ph[i][k];inp.setAttribute('aria-invalid',false)}})});
+ paintPh(S)}
+function paintPh(S){const el=$('#inPh');if(!el)return;const n=S.nPh|0;
+ $$('[data-c]',el).forEach(c=>{c.hidden=+c.dataset.c>=n});
+ $$('input',el).forEach(inp=>{if(document.activeElement===inp)return;const p=S.ph[+inp.dataset.i]||DEF_PH[+inp.dataset.i];inp.value=p[inp.dataset.k]??''})}
+
+/* ---------- figure ---------- */
+const YEL='#d9a400',RED='#c0392b';
+const txtOn=c=>{const m=String(c).match(/[\d.]+/g);let r,g,b;if(String(c)[0]==='#'){const h=c.slice(1);r=parseInt(h.slice(0,2),16);g=parseInt(h.slice(2,4),16);b=parseInt(h.slice(4,6),16)}else if(m){[r,g,b]=m.map(Number)}else return'#fff';return(0.299*r+0.587*g+0.114*b)>150?'#0f1d2e':'#fff'};
+function draw(S,r){const P=pal(),s=$('#sec');s.innerHTML='';const cols=P.series;
+ svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const defs=svg('defs',{},s),m=svg('marker',{id:'ar',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:P.ink},m);
+ // ---- intersection sketch (top right), scaled on the phase with the longest red clearance
+ const k=r.ph.reduce((a,p)=>(p.Rc>a.Rc?p:a),r.ph[0]);
+ const cx=530,cy=150,half=Math.max(28,Math.min(60,(Number.isFinite(k.W)?k.W:60)*0.55)),sc=half*2/(Number.isFinite(k.W)?k.W:60),road=P.dark?'#2c3a4f':'#c9ced6',mark=P.dark?'#e8edf4':'#ffffff';
+ svg('rect',{x:cx-half,y:36,width:2*half,height:259,fill:road},s);svg('rect',{x:380,y:cy-half,width:410,height:2*half,fill:road},s);
+ [[cx,36,cx,cy-half],[cx,cy+half,cx,295],[380,cy,cx-half,cy],[cx+half,cy,790,cy]].forEach(([a,b,c,d])=>svg('line',{x1:a,y1:b,x2:c,y2:d,stroke:P.gold,'stroke-width':2,'stroke-dasharray':'10 8'},s));
+ // stop bar on the northbound (bottom) approach
+ svg('line',{x1:cx,y1:cy+half+6,x2:cx+half,y2:cy+half+6,stroke:mark,'stroke-width':5},s);
+ // crosswalk hint
+ for(let x=cx-half+4;x<cx+half;x+=9)svg('rect',{x,y:cy+half-2,width:5,height:6,fill:mark,opacity:.8},s);
+ // vehicle that just entered on yellow (length L to scale)
+ const Lp=Math.max(12,S.L*sc),vx=cx+half*0.5;
+ svg('rect',{x:vx-7,y:cy+half+6-Lp,width:14,height:Lp,rx:3,fill:P.dark?'#8fb3dc':P.navy,stroke:mark,'stroke-width':1},s);
+ // W + L dimension (right of approach lane)
+ const dxx=cx+half+22,y0=cy+half+6,y1=cy-half,y2=y1-Lp;
+ svg('line',{x1:dxx,y1:y0,x2:dxx,y2:y1,stroke:P.ink,'stroke-width':1.5,'marker-start':'url(#ar)','marker-end':'url(#ar)'},s);
+ svg('line',{x1:dxx+14,y1:y1,x2:dxx+14,y2:y2,stroke:P.gold,'stroke-width':1.5,'marker-start':'url(#ar)','marker-end':'url(#ar)'},s);
+ svg('line',{x1:cx+half,y1:y1,x2:dxx+20,y2:y1,stroke:P.mute,'stroke-dasharray':'3 3'},s);
+ svg('rect',{x:dxx+22,y:(y0+y1)/2-30,width:152,height:58,rx:6,fill:P.card,opacity:.92},s);
+ svg('text',{x:dxx+30,y:(y0+y1)/2-12,'font-size':13,fill:P.ink,'font-weight':600,text:`W = ${f(k.W,0)} ft, L = ${f(S.L,0)} ft`},s);
+ svg('text',{x:dxx+30,y:(y0+y1)/2+6,'font-size':13,fill:P.mute,text:`Φ${k.i+1} ${k.name.slice(0,16)}`},s);
+ svg('text',{x:dxx+30,y:(y0+y1)/2+22,'font-size':13,fill:P.mute,text:`R = ${f(k.Rc,2)} s at ${f(k.mph,0)} mph`},s);
+ // approach arrow + grade
+ svg('line',{x1:vx,y1:288,x2:vx,y2:y0+18,stroke:cols[0],'stroke-width':3,'marker-end':'url(#ar)'},s);
+ svg('text',{x:cx-half-8,y:282,'text-anchor':'end','font-size':13,fill:P.mute,text:`${k.Gp>0?'+':''}${f(k.Gp,1)}% grade`},s);
+ svg('text',{x:790,y:24,'text-anchor':'end','font-size':13,fill:P.mute,text:'Approach with the longest red clearance, to scale'},s);
+ // ---- timeline (bottom, full width)
+ const x0=40,x1=770,ty=380,th=34,C=r.C;
+ svg('text',{x:x0,y:330,'font-size':15,fill:P.ink,'font-weight':600,text:`One cycle, C = ${f(C,0)} s  (single-ring sequential phasing)`},s);
+ if(Number.isFinite(C)&&C>0){const sx=t=>x0+(x1-x0)*t/C;let t=0;
+  for(const p of r.ph){const Gd=Math.max(0,p.Gd),segs=[[Gd,cols[p.i%cols.length],'G'],[p.Yd,YEL,'Y'],[p.Rd,RED,'R']];
+   const ts=t;for(const [d,c,lab] of segs){if(!(d>0))continue;const a=sx(Math.min(t,C)),b=sx(Math.min(t+d,C));svg('rect',{x:a,y:ty,width:Math.max(0,b-a),height:th,fill:c,stroke:P.card,'stroke-width':1},s);
+    if(b-a>30)svg('text',{x:(a+b)/2,y:ty+th/2+5,'text-anchor':'middle','font-size':13,fill:txtOn(c),'font-weight':600,text:f(d,1)},s);t+=d}
+   const mid=sx((ts+Math.min(t,C))/2);svg('text',{x:mid,y:ty-10,'text-anchor':'middle','font-size':13,fill:P.ink,'font-weight':600,text:`Φ${p.i+1}`},s)}
+  // lost time remainder if cycle longer than sum (should not happen) / overflow mark
+  if(t>C+0.05)svg('text',{x:x1,y:ty-10,'text-anchor':'end','font-size':12,fill:P.bad,text:'phases exceed cycle'},s);
+  svg('line',{x1:x0,y1:ty+th+8,x2:x1,y2:ty+th+8,stroke:P.mute},s);
+  const step=C>150?20:10;for(let q=0;q<=C+1e-9;q+=step){const x=sx(q);svg('line',{x1:x,y1:ty+th+4,x2:x,y2:ty+th+12,stroke:P.mute},s);svg('text',{x,y:ty+th+28,'text-anchor':'middle','font-size':12,fill:P.mute,text:f(q,0)},s)}
+  svg('text',{x:x1,y:ty+th+46,'text-anchor':'end','font-size':12,fill:P.mute,text:'time in cycle (s)'},s)}
+ AK.legend($('#legend'),[...r.ph.map(p=>[cols[p.i%cols.length],`Φ${p.i+1} green`]),[YEL,'Yellow change'],[RED,'Red clearance']]);
+}
+
+/* ---------- live proof (Part 1) ---------- */
+function live(S,r){const st=[];
+ r.ph.forEach(p=>{st.push({t:`Φ${p.i+1} ${p.name}: yellow change interval`,tex:`Y=t+\\frac{v}{2a+2Gg}=${tf(S.t,1)}+\\frac{${tf(p.vf,2)}}{2(${tf(S.a,1)})+2(${tf(p.Gp/100,3)})(32.2)}=${tf(p.Yc,2)}\\ \\text{s}\\ \\rightarrow\\ ${tf(p.Yd,1)}\\ \\text{s}`,
+   x:`v = ${f(p.mph,0)} mph × 1.4667 = ${f(p.vf,2)} ft/s. Rounded up to 0.1 s${p.Ycr<S.yMin?`, then raised to the ${f(S.yMin,1)} s minimum`:''}.`});
+  st.push({t:`Φ${p.i+1}: red clearance and lost time`,tex:`R=\\frac{W+L}{v}=\\frac{${tf(p.W,0)}+${tf(S.L,0)}}{${tf(p.vf,2)}}=${tf(p.Rc,2)}\\rightarrow${tf(p.Rd,1)}\\ \\text{s},\\quad t_L=l_1+(Y+R-e)=${tf(S.l1,1)}+(${tf(p.Yd,1)}+${tf(p.Rd,1)}-${tf(S.e,1)})=${tf(p.tL,1)}\\ \\text{s}`})});
+ st.push({t:'Critical flow ratios',tex:`Y=\\sum\\frac{v_i}{s_i}=${r.ph.map(p=>`\\frac{${tf(p.vph,0)}}{${tf(p.sat,0)}}`).join('+')}=${r.ph.map(p=>tf(p.y,3)).join('+')}=${tf(r.Y,3)}`});
+ st.push({t:'Total lost time',tex:`L=\\sum t_{L,i}=${r.ph.map(p=>tf(p.tL,1)).join('+')}=${tf(r.L,1)}\\ \\text{s}`});
+ st.push({t:"Webster's optimum cycle",tex:Number.isFinite(r.C0)?`C_0=\\frac{1.5L+5}{1-Y}=\\frac{1.5(${tf(r.L,1)})+5}{1-${tf(r.Y,3)}}=${tf(r.C0,1)}\\ \\text{s}\\ \\rightarrow\\ C=${tf(r.C,0)}\\ \\text{s}`:`Y=${tf(r.Y,3)}\\ge1:\\ \\text{no finite cycle}`,
+  x:S.cMode==='fix'?`Fixed cycle of ${f(S.cFix,0)} s entered by the user.`:`Rounded up to ${f(S.cInc,0)} s and held within ${f(S.cMin,0)} to ${f(S.cMax,0)} s.`});
+ st.push({t:'Minimum cycle and degree of saturation',tex:`C_{min}=\\frac{L}{1-Y}=${tf(r.Cmin,1)}\\ \\text{s},\\qquad X=\\frac{YC}{C-L}=\\frac{${tf(r.Y,3)}(${tf(r.C,0)})}{${tf(r.C,0)}-${tf(r.L,1)}}=${tf(r.Xc,3)}`});
+ st.push({t:'Effective and displayed green',tex:r.ph.map(p=>`g_{${p.i+1}}=${tf(r.C-r.L,1)}\\tfrac{${tf(p.y,3)}}{${tf(r.Y,3)}}=${tf(p.g,1)}`).join(',\\ ')+'\\ \\text{s}',x:`Displayed green G = g − Y − R + t<sub>L</sub>: ${r.ph.map(p=>`Φ${p.i+1} ${f(p.Gd,1)} s`).join(', ')}.`});
+ const p=r.ph.find(q=>Number.isFinite(q.d));
+ if(p)st.push({t:`Webster delay, Φ${p.i+1}`,tex:`d=\\frac{${tf(r.C,0)}(1-${tf(p.lam,3)})^2}{2(1-${tf(p.lam,3)}\\times${tf(p.x,3)})}+\\frac{${tf(p.x,3)}^2}{2(${tf(p.qs,4)})(1-${tf(p.x,3)})}-0.65\\left(\\frac{${tf(r.C,0)}}{${tf(p.qs,4)}^2}\\right)^{1/3}${tf(p.x,3)}^{(2+5\\times${tf(p.lam,3)})}=${tf(p.d,1)}\\ \\text{s/veh}`,x:`λ = g/C, q = ${f(p.vph,0)}/3600 veh/s, x = q/(λs).`});
+ st.push({t:'Average delay of the critical lanes',tex:`\\bar d=\\frac{\\sum q_i d_i}{\\sum q_i}=${tf(r.dAvg,1)}\\ \\text{s/veh}`,x:Number.isFinite(r.dC0)?`At C<sub>0</sub> = ${f(r.C0,1)} s the average would be ${f(r.dC0,1)} s/veh.`:''});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgY(P){const S=APP.S,r=APP.R,grades=[-6,-3,0,3,6],cols=[P.series[2],P.series[3],P.series[0],P.gold,P.series[4]];
+ const ds=grades.map((g,j)=>({label:`${g>0?'+':''}${g}%`,data:Array.from({length:46},(_,k)=>({x:20+k,y:yellowOf(S.t,S.a,20+k,g)})),borderColor:cols[j],borderWidth:g===0?3:1.8,pointRadius:0}));
+ ds.push({label:'MUTCD 3 s / 6 s',data:[{x:20,y:3},{x:65,y:3},{x:NaN,y:NaN},{x:20,y:6},{x:65,y:6}],borderColor:P.bad,borderDash:[6,5],borderWidth:1.6,pointRadius:0,spanGaps:false});
+ ds.push({label:'Your phases',type:'scatter',data:r.ph.map(p=>({x:p.mph,y:p.Yc})),backgroundColor:P.navyT,pointRadius:6});
+ const o=AK.chartBase(P,'Approach speed (mph)','Yellow change interval (s)');o.scales.x.min=20;o.scales.x.max=65;return{type:'line',data:{datasets:ds},options:o}}
+function cfgD(P){const r=APP.R,ph=r.ph.map(p=>({y:p.y,q:p.qs,s:p.ss}));const lo=Number.isFinite(r.Cmin)?r.Cmin*1.02:40,hi=Math.max(180,(r.C||0)+20),pts=[];
+ for(let k=0;k<=120;k++){const C=lo+(hi-lo)*k/120;const d=webster(C,r.L,ph).avg;if(Number.isFinite(d)&&d>0)pts.push({x:C,y:d})}
+ const ymax=pts.length?Math.min(Math.max(...pts.map(p=>p.y)),Math.max(120,3*(r.dAvg||40))):100;
+ const ds=[{label:'Average delay',data:pts,borderColor:P.series[0],borderWidth:2.5,pointRadius:0}];
+ if(Number.isFinite(r.C0))ds.push({label:'Webster C0',type:'scatter',data:[{x:r.C0,y:r.dC0}],backgroundColor:P.bad,pointRadius:7});
+ if(Number.isFinite(r.dAvg))ds.push({label:'Cycle used',type:'scatter',data:[{x:r.C,y:r.dAvg}],backgroundColor:P.gold,pointRadius:7,pointStyle:'rectRot'});
+ const o=AK.chartBase(P,'Cycle length C (s)','Delay (s/veh)');o.scales.x.min=Math.floor(lo/5)*5;o.scales.x.max=hi;o.scales.y.min=0;o.scales.y.max=Math.ceil(ymax/10)*10;
+ return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- results table ---------- */
+function ptab(S,r){return`<table class="tbl stack"><thead><tr><th>Phase</th><th class="r">v (ft/s)</th><th class="r">Y calc (s)</th><th class="r">Y used</th><th class="r">R (s)</th><th class="r">y = v/s</th><th class="r">g eff (s)</th><th class="r">Green (s)</th><th class="r">Delay (s/veh)</th></tr></thead><tbody>${r.ph.map(p=>
+ `<tr><td>Φ${p.i+1} ${esc(p.name)}</td><td class="r">${f(p.vf,1)}</td><td class="r ${p.Yc>S.yMax?'bad':''}">${f(p.Yc,2)}</td><td class="r">${f(p.Yd,1)}</td><td class="r ${p.Rd>S.rMax?'bad':''}">${f(p.Rd,1)}</td><td class="r">${f(p.y,3)}</td><td class="r">${f(p.g,1)}</td><td class="r ${p.Gd<S.gMin?'bad':''}">${f(p.Gd,1)}</td><td class="r">${f(p.d,1)}</td></tr>`).join('')}</tbody></table>`}
+
+const asc=t=>String(t).replace(/Φ/g,'Ph').replace(/τ/g,'tau ').replace(/γ/g,'gamma').replace(/₀/g,'0').replace(/₁/g,'1').replace(/₂/g,'2').replace(/₃/g,'3').replace(/ₙ/g,'n').replace(/λ/g,'lambda');
+/* ---------- app ---------- */
+const APP=AK.app({key:'transportation.signal-timing',
+ defaults:{proj:'Sample: Main St (CR 6xx) at Elm Ave, PM peak',by:'',nPh:3,ph:DEF_PH.map(p=>Object.assign({},p)),t:1.0,a:10,L:20,l1:2.0,e:2.0,cMode:'web',cInc:5,cMin:60,cMax:120,cFix:90,yMin:3.0,yMax:6.0,rMax:6.0,gMin:7},
+ forms:{
+  '#inN':[{k:'nPh',label:'Number of phases',type:'seg',options:[[2,'2'],[3,'3'],[4,'4']]}],
+  '#inClr':[{grid:3,fields:[{k:'t',label:'Reaction t',unit:'s',type:'number',min:0.5,max:2.5,step:0.1},{k:'a',label:'Decel. a',unit:'ft/s²',type:'number',min:5,max:15,step:0.5},{k:'L',label:'Vehicle L',unit:'ft',type:'number',min:10,max:75,step:1}]},
+   {html:'<p class="note">t = 1.0 s, a = 10 ft/s² and L = 20 ft are the values used in the ITE kinematic method (typical; confirm against your agency\'s timing policy). g = 32.2 ft/s².</p>'}],
+  '#inCyc':[{grid:2,fields:[{k:'l1',label:'Start-up lost time l<sub>1</sub>',unit:'s',type:'number',min:0,max:6,step:0.1},{k:'e',label:'Green extension e',unit:'s',type:'number',min:0,max:6,step:0.1}]},
+   {html:'<p class="note">2.0 s for each is the common HCM default (typical; confirm).</p>'},
+   {k:'cMode',label:'Cycle used',type:'seg',options:[['web','Webster, rounded'],['fix','Fixed cycle']]},
+   {grid:3,show:S=>S.cMode==='web',fields:[{k:'cInc',label:'Round up to',unit:'s',type:'number',min:1,max:10,step:1},{k:'cMin',label:'Min C',unit:'s',type:'number',min:30,max:120,step:5},{k:'cMax',label:'Max C',unit:'s',type:'number',min:60,max:240,step:5}]},
+   {k:'cFix',label:'Fixed cycle length',unit:'s',type:'range',min:30,max:240,smin:40,smax:180,step:1,show:S=>S.cMode==='fix',hint:'E.g. coordinated system cycle.'}],
+  '#inCrit':[{grid:3,fields:[{k:'yMin',label:'Min yellow',unit:'s',type:'number',min:2,max:5,step:0.1},{k:'yMax',label:'Max yellow',unit:'s',type:'number',min:4,max:8,step:0.1},{k:'rMax',label:'Max red',unit:'s',type:'number',min:1,max:10,step:0.1}]},
+   {html:'<p class="note">3 s and 6 s yellow: MUTCD Guidance (11th ed. 4F.17; 2009 ed. 4D.26). 6 s red: 2009 MUTCD 4D.26 Guidance; confirm the edition and state supplement your agency has adopted.</p>'},
+   {k:'gMin',label:'Minimum displayed green',unit:'s',type:'number',min:2,max:30,step:1,hint:'Agency value (sample). Check concurrent pedestrian timing separately.'}]},
+ calc,
+ setup(S,update){if(!Array.isArray(S.ph))S.ph=DEF_PH.map(p=>Object.assign({},p));while(S.ph.length<4)S.ph.push(Object.assign({},DEF_PH[S.ph.length]));buildPh(S,update)},
+ onSync(S){if(!Array.isArray(S.ph))S.ph=DEF_PH.map(p=>Object.assign({},p));while(S.ph.length<4)S.ph.push(Object.assign({},DEF_PH[S.ph.length]));paintPh(S)},
+ render(S,r){paintPh(S);
+  $('#rk').textContent=S.cMode==='fix'?'Cycle length (fixed)':'Cycle length (Webster, rounded)';
+  $('#rv').textContent=f(r.C,0);$('#ru').textContent='s';
+  $('#rs').textContent=Number.isFinite(r.C0)?`C₀ = ${f(r.C0,1)} s · Y = ${f(r.Y,3)} · L = ${f(r.L,1)} s · X = ${f(r.Xc,2)}`:`Y = ${f(r.Y,3)}: demand exceeds capacity`;
+  const W=[];let bad=false;
+  if(!r.valid){W.push({t:'Phase inputs cannot be evaluated (zero speed or saturation flow, or 2a + 2Gg ≤ 0).',cls:'bad'});bad=true}
+  r.ph.forEach(p=>{const nm=`Φ${p.i+1} (${esc(p.name)})`;
+   if(p.Ycr<S.yMin)W.push(`${nm}: kinematic yellow ${f(p.Yc,2)} s < ${f(S.yMin,1)} s minimum; ${f(S.yMin,1)} s used.`);
+   if(p.Ycr>S.yMax){W.push({t:`${nm}: kinematic yellow ${f(p.Yc,2)} s exceeds the ${f(S.yMax,1)} s maximum. Re-check design speed and grade; consider dilemma-zone detection.`,cls:'bad'});bad=true}
+   if(p.Rd>S.rMax){W.push({t:`${nm}: red clearance ${f(p.Rd,1)} s exceeds ${f(S.rMax,1)} s. Check W (stop line to far edge of last conflicting lane).`,cls:'bad'});bad=true}
+   if(Math.abs(p.Gp)>6)W.push(`${nm}: grade ${f(p.Gp,1)}% exceeds 6%; confirm agency treatment of grade.`);
+   if(p.Gd<S.gMin){W.push({t:`${nm}: displayed green ${f(p.Gd,1)} s is below the ${f(S.gMin,0)} s minimum.${Number.isFinite(p.Cneed)?` Proportional splits need C ≈ ${f(up(p.Cneed,1),0)} s, or reallocate green.`:''}`,cls:'bad'});bad=true}});
+  if(!(r.Y<1)){W.push({t:`Y = ${f(r.Y,3)} ≥ 1: oversaturated at any cycle length. Revise lane use, phasing or demand.`,cls:'bad'});bad=true}
+  else{if(r.Y>0.9)W.push({t:`Y = ${f(r.Y,3)} > 0.9: near capacity; Webster cycle is unreliable in this range.`,cls:'warn'});
+   if(r.capped){W.push({t:`C₀ = ${f(r.C0,1)} s exceeds the ${f(S.cMax,0)} s maximum; ${f(S.cMax,0)} s used, X = ${f(r.Xc,2)}.`,cls:r.Xc<1?'warn':'bad'});if(!(r.Xc<1))bad=true}
+   else if(r.Xc>=1){W.push({t:`X = ${f(r.Xc,2)} ≥ 1 at the cycle used. Use C ≥ ${f(up(r.Cmin*1.05,5),0)} s.`,cls:'bad'});bad=true}
+   if(r.floored)W.push({t:`C₀ = ${f(r.C0,1)} s is below the ${f(S.cMin,0)} s minimum; ${f(S.cMin,0)} s used.`,cls:'warn'})}
+  if(S.cMode==='fix'&&Number.isFinite(r.C0)&&r.C<0.75*r.C0)W.push(`Fixed cycle is below 0.75 C₀; delay rises steeply. Consider ≥ ${f(up(0.75*r.C0,5),0)} s.`);
+  if(!bad)W.push({t:'Yellow, red clearance and minimum green criteria met; X < 1.',cls:'ok'});
+  AK.warns($('#warns'),W);const st=$('#rst');st.hidden=false;st.className='status '+(bad?'bad':'ok');st.textContent=bad?'Does not meet criteria':'Meets criteria';
+  AK.kpis($('#kpis'),[{l:'Webster C₀',v:f(r.C0,1),u:'s'},{l:'Flow ratio sum Y',v:f(r.Y,3),cls:r.Y>0.9?'bad':''},{l:'Lost time L',v:f(r.L,1),u:'s'},
+   {l:"Saturation X",v:f(r.Xc,2),cls:r.Xc>=1?'bad':''},{l:'Average delay',v:f(r.dAvg,1),u:'s/veh'},{l:'Longest yellow',v:f(r.yMaxC,2),u:'s',cls:r.yMaxC>S.yMax?'bad':''}]);
+  $('#ptab').innerHTML=ptab(S,r);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cY',cfgY);AK.chart('cD',cfgD)},
+ scenarios:{cols:[['Phases',S=>S.nPh],['Y',(S,r)=>f(r.Y,3)],['L (s)',(S,r)=>f(r.L,1)],['C0 (s)',(S,r)=>f(r.C0,1)],['C used (s)',(S,r)=>f(r.C,0)],['X',(S,r)=>f(r.Xc,2)],['Delay (s/veh)',(S,r)=>f(r.dAvg,1)],['Max yellow (s)',(S,r)=>f(r.yMaxC,2)]]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#sec'),1200);const cy=await AK.chartPNG(cfgY,640,280),cd=await AK.chartPNG(cfgD,640,280);
+  return{title:'Signal Change Intervals and Cycle Length',short:'Signal timing | ITE kinematic + Webster',filename:`Signal timing ${S.proj||''}`,
+   headline:{label:S.cMode==='fix'?'Cycle length (fixed)':'Cycle length (Webster, rounded)',value:`C = ${f(r.C,0)} s`,side:[`C0 = ${f(r.C0,1)} s`,`Y = ${f(r.Y,3)}, L = ${f(r.L,1)} s`,`X = ${f(r.Xc,2)}, delay ${f(r.dAvg,1)} s/veh`]},
+   sections:[{h:'Inputs',kv:[['Phases',`${r.n}, single-ring sequential`],['Reaction time t / deceleration a',`${f(S.t,1)} s / ${f(S.a,1)} ft/s2`],['Vehicle length L',`${f(S.L,0)} ft`],['Start-up lost time / green extension',`${f(S.l1,1)} s / ${f(S.e,1)} s`],
+     ['Cycle rule',S.cMode==='fix'?`Fixed ${f(S.cFix,0)} s`:`Webster rounded up to ${f(S.cInc,0)} s, within ${f(S.cMin,0)} to ${f(S.cMax,0)} s`],['Yellow limits / max red / min green',`${f(S.yMin,1)} to ${f(S.yMax,1)} s / ${f(S.rMax,1)} s / ${f(S.gMin,0)} s`]]},
+    fig&&{h:'Intersection sketch and cycle timeline',image:fig,caption:'Top: approach with the longest red clearance, W and L to scale. Bottom: one cycle; green, yellow and red clearance per phase.',maxH:220},
+    {h:'Phase inputs',table:{head:[['Phase','Speed (mph)','Grade (%)','W (ft)','Volume (vphpl)','Sat. flow (vphpl)']],body:r.ph.map(p=>[`${p.i+1} ${p.name}`,f(p.mph,0),f(p.Gp,1),f(p.W,0),f(p.vph,0),f(p.sat,0)])},right:[1,2,3,4,5]},
+    {h:'Phase results',table:{head:[['Phase','Y calc (s)','Y used','R (s)','y','g eff (s)','Green (s)','Delay (s/veh)']],body:r.ph.map(p=>[`${p.i+1} ${p.name}`,f(p.Yc,2),f(p.Yd,1),f(p.Rd,1),f(p.y,3),f(p.g,1),f(p.Gd,1),f(p.d,1)]),
+     foot:[['Intersection',`max ${f(r.yMaxC,2)}`,'','',f(r.Y,3),f(r.C-r.L,1),`C = ${f(r.C,0)}`,f(r.dAvg,1)]]},right:[1,2,3,4,5,6,7]},
+    {h:'Computation',lines:[...r.ph.map(p=>`Phase ${p.i+1}: v = ${f(p.mph,0)} x 1.4667 = ${f(p.vf,2)} ft/s; Y = ${f(S.t,1)} + ${f(p.vf,2)}/(2x${f(S.a,1)} + 2x${f(p.Gp/100,3)}x32.2) = ${f(p.Yc,3)} -> ${f(p.Yd,1)} s; R = (${f(p.W,0)}+${f(S.L,0)})/${f(p.vf,2)} = ${f(p.Rc,3)} -> ${f(p.Rd,1)} s; tL = ${f(S.l1,1)} + ${f(p.Yd,1)} + ${f(p.Rd,1)} - ${f(S.e,1)} = ${f(p.tL,1)} s`),
+     `Y = sum v/s = ${r.ph.map(p=>f(p.y,3)).join(' + ')} = ${f(r.Y,3)};  L = ${f(r.L,1)} s`,
+     `C0 = (1.5 L + 5)/(1 - Y) = (1.5x${f(r.L,1)} + 5)/(1 - ${f(r.Y,3)}) = ${f(r.C0,2)} s;  C used = ${f(r.C,0)} s;  Cmin = L/(1-Y) = ${f(r.Cmin,1)} s`,
+     `X = Y C/(C - L) = ${f(r.Xc,3)};  g_i = (C - L) y_i/Y: ${r.ph.map(p=>f(p.g,1)).join(', ')} s`,
+     `Webster d = C(1-lam)^2/(2(1-lam x)) + x^2/(2q(1-x)) - 0.65 (C/q^2)^(1/3) x^(2+5 lam): ${r.ph.map(p=>`Ph${p.i+1} ${f(p.d,1)}`).join(', ')} s/veh; volume-weighted ${f(r.dAvg,1)} s/veh`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>asc(p.textContent))},
+    cy&&{h:'Yellow change interval against approach speed',image:{url:cy,w:640,h:280},maxH:220},cd&&{h:'Webster delay against cycle length',image:{url:cd,w:640,h:280},maxH:220}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.'}}
+});
+}
+</script>
+</body>
+</html>

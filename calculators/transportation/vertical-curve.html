@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vertical Curve Design | Alaimo Engineering Calculators</title>
+<meta name="description" content="Equal-tangent parabolic crest and sag vertical curves: PVC/PVT, high or low point, elevation table, K value and AASHTO 2018 stopping sight distance, headlight and comfort checks.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Transportation &amp; Traffic</a><span class="sep">/</span><span>Vertical curve</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Transportation &amp; Traffic</div>
+  <h1>Vertical curve design</h1>
+  <p>Equal-tangent parabolic crest and sag curves: PVC, PVT, high or low point and elevations at even stations, with stopping sight distance, headlight and comfort length checks per the AASHTO 2018 Green Book.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="y=y_{PVC}+\frac{g_1}{100}x+\frac{g_2-g_1}{200L}x^2,\quad K=\frac{L}{A}" data-inline></span><small>US customary: x, L, y in ft; g in %; A = |g<sub>2</sub> &minus; g<sub>1</sub>| in %; K in ft per %</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Grades <span>Back and forward tangent, + rising in the stationing direction</span></h2><div id="inGr"></div></div>
+  <div class="sec"><h2>Point of vertical intersection <span>Station as 12+50.00 or 1250</span></h2><div id="inPvi"></div></div>
+  <div class="sec"><h2>Curve length <span id="lOut">Length, K, or minimum for the design speed</span></h2><div id="inLen"></div></div>
+  <div class="sec"><h2>Design criteria <span>AASHTO 2018 stopping sight distance</span></h2><div id="inCrit"></div></div>
+  <div class="sec"><h2>Elevation table <span>Even-station interval</span></h2><div id="inTab"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="prof" viewBox="0 0 800 520" role="img" aria-label="Vertical profile showing the tangents, PVI, curve and sight line"></svg>
+   <div class="qbox"><div class="k" id="rk">Curve length</div><div class="q"><span id="rv">-</span><small id="ru">ft</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>How the answer responds</h2>
+ <p>Required K by design speed, and grade along the curve.</p>
+ <div class="charts">
+  <div class="card"><h3>Required K against design speed</h3><p class="sub">K = S&sup2;/2158 (crest) and S&sup2;/(400 + 3.5S) (sag) from the design SSD, with the Green Book design K values as dots. The gold dot is the K this curve provides.</p><div class="cfig"><canvas id="cK"></canvas></div></div>
+  <div class="card"><h3>Grade diagram</h3><p class="sub">Grade along the alignment. On an equal-tangent parabola it changes linearly from g<sub>1</sub> to g<sub>2</sub>; the high or low point is where it crosses zero.</p><div class="cfig"><canvas id="cG"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Elevation table</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0" id="tabSub">Tangent elevation, offset from the tangent and curve elevation at even stations, plus PVC, PVI, PVT and the high or low point.</p>
+ <div class="scroll" id="elTab"></div>
+</div></div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Save the current inputs to compare alternatives (lengths, design speeds, grade lines). Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. L = 250 ft at 35 mph" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1 substitutes your current inputs into every equation. The logic section explains how the calculator gets from inputs to answer. Part 2 derives each equation from first principles and states where it stops being valid.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>How the calculator works</h3>
+ <div class="logic">
+  <div><b>1. Geometry</b>A = |g<sub>2</sub> &minus; g<sub>1</sub>|. g<sub>2</sub> &lt; g<sub>1</sub> is a crest, g<sub>2</sub> &gt; g<sub>1</sub> a sag. PVC and PVT sit L/2 either side of the PVI (equal tangents). Elevations come from the parabola measured from the PVC; offsets in the table are measured from the tangent on the same side of the PVI.</div>
+  <div><b>2. Length</b>Entered directly, from L = K&middot;A, or sized as the largest of the SSD requirement (exact S&lt;L or S&gt;L formula), the Green Book design K &times; A, the 3V minimum and, for sags, the comfort length, rounded up to your increment.</div>
+  <div><b>3. Stopping sight distance</b>SSD = 1.47Vt + 1.075V&sup2;/a on level grade, rounded up to the next 5 ft as in the Green Book design table. The required length is computed with the S&lt;L formula, and if that length is shorter than S the S&gt;L formula is used instead; the two agree at S = L, so the choice is unique.</div>
+  <div><b>4. Sight distance provided</b>Both length equations are inverted in closed form (a square root for crest S&lt;L, the quadratic formula for sag S&lt;L, linear for S&gt;L) to give the sight distance the curve actually provides, and the highest design speed whose SSD fits within it (positive root of the SSD quadratic).</div>
+  <div><b>5. Figure</b>For a crest, the calculator slides a sight line of length SSD (eye 3.5 ft, object 2.0 ft) along the profile and draws it at the position with the least clearance (200 positions &times; 240 points). For a sag, the headlight beam is drawn from the PVC, which is the critical position for both cases.</div>
+  <div><b>6. Checks</b>L &ge; L<sub>req</sub> for SSD, K &ge; Green Book design K, L &ge; 3V (minimum length, warning only), sag comfort L &ge; AV&sup2;/46.5, and drainage: a warning when K &gt; 167 on a curbed street (flat zone near the high or low point).</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Equal-tangent vertical parabola: the curve's horizontal projection is L, centred on the PVI. (2) Grades are small (under about 10%), so lengths are measured horizontally and slopes stand for angles. (3) Stopping sight distance uses the Green Book model: brake reaction time t = 2.5 s and deceleration a = 11.2 ft/s&sup2; on level grade. (4) Crest sight line: driver eye h<sub>1</sub> = 3.5 ft, object h<sub>2</sub> = 2.0 ft. (5) Sag at night: headlight H = 2.0 ft, beam diverging 1&deg; upward from the vehicle's longitudinal axis.</p>
+
+ <div class="thm"><b>1. The equal-tangent parabola.</b> A curve with constant rate of change of grade r = dg/dx satisfies d&sup2;y/dx&sup2; = r. With x from the PVC, grades in % and y(0) = y<sub>PVC</sub>, y'(0) = g<sub>1</sub>/100 and y'(L) = g<sub>2</sub>/100:
+  <div class="eq" data-tex="r=\frac{g_2-g_1}{100L},\qquad y(x)=y_{PVC}+\frac{g_1}{100}x+\frac{g_2-g_1}{200L}x^2"></div>
+  The offset from the back tangent is (g<sub>2</sub> &minus; g<sub>1</sub>)x&sup2;/(200L). At the PVI (x = L/2) it is the middle ordinate E = AL/800. By symmetry of a parabola about the PVI's offset, the offset from the forward tangent at distance x' from the PVT is the same expression in x'.</div>
+
+ <div class="thm"><b>2. Theorem: the high or low point is at x* = g<sub>1</sub>L/(g<sub>1</sub> &minus; g<sub>2</sub>) from the PVC.</b> Setting y'(x) = 0:
+  <div class="eq" data-tex="\frac{g_1}{100}+\frac{g_2-g_1}{100L}x^*=0\ \Longrightarrow\ x^*=\frac{g_1L}{g_1-g_2},\qquad y^*=y_{PVC}-\frac{g_1^2L}{200(g_2-g_1)}"></div>
+  y'' = r is negative for a crest (a maximum) and positive for a sag (a minimum). The point lies on the curve only when 0 &le; x* &le; L, which requires g<sub>1</sub> and g<sub>2</sub> to have opposite signs (or one to be zero); otherwise the extreme elevation is at the PVC or PVT. Note that x* does not depend on the PVI station, and that the turning point sits on the side of the PVI with the flatter grade. &#8718;</div>
+
+ <div class="thm"><b>3. Stopping sight distance and its constants.</b> Distance covered during the reaction time t plus the braking distance at constant deceleration a:
+  <div class="eq" data-tex="SSD=v\,t+\frac{v^2}{2a},\qquad v\ [\text{ft/s}]=V\ [\text{mph}]\times\frac{5280\ \text{ft/mi}}{3600\ \text{s/h}}=1.4667\,V"></div>
+  <div class="eq" data-tex="\frac{v^2}{2a}=\frac{(1.4667V)^2}{2a}=\frac{2.1511\,V^2}{2a}=1.075\frac{V^2}{a}\qquad\Longrightarrow\qquad SSD=1.47Vt+1.075\frac{V^2}{a}"></div></div>
+
+ <div class="thm"><b>4. Crest curve length for a sight line (the 2158 constant).</b> A sight line from eye height h<sub>1</sub> to object height h<sub>2</sub> just grazes the parabola. For a parabola the vertical gap between a tangent line and the curve at horizontal distance d from the tangent point is A d&sup2;/(200L), the same at every tangent point. So the eye is d<sub>1</sub> and the object d<sub>2</sub> from the grazing point with
+  <div class="eq" data-tex="h_1=\frac{A d_1^2}{200L},\quad h_2=\frac{A d_2^2}{200L}\ \Longrightarrow\ S=d_1+d_2=\sqrt{\frac{200L}{A}}\left(\sqrt{h_1}+\sqrt{h_2}\right)"></div>
+  <div class="eq" data-tex="S<L:\quad L=\frac{AS^2}{200\left(\sqrt{h_1}+\sqrt{h_2}\right)^2}=\frac{AS^2}{200(\sqrt{3.5}+\sqrt{2.0})^2}=\frac{AS^2}{2158}"></div>
+  Units: A is in %, so A/100 is dimensionless; h in ft; 200(&radic;3.5 + &radic;2.0)&sup2; = 200 &times; 10.79 = 2158 ft. When the sight line extends past the curve (S &gt; L), the eye and object are on the tangents; minimising the length of the sight line over its position (the classical derivation) gives
+  <div class="eq" data-tex="S>L:\quad L=2S-\frac{200\left(\sqrt{h_1}+\sqrt{h_2}\right)^2}{A}=2S-\frac{2158}{A}"></div>
+  At S = L both formulas give L = 2158/A, so the curve of L against S is continuous and the calculator's case choice is unique.</div>
+
+ <div class="thm"><b>5. Sag headlight length (the 400 + 3.5S term).</b> With the vehicle at the PVC, the headlight at H above the road throws its upper beam edge at angle &beta; above the back tangent. The road rises above the back tangent by A x&sup2;/(200L). The beam meets the road at distance S when
+  <div class="eq" data-tex="\frac{AS^2}{200L}=H+S\tan\beta\ \Longrightarrow\ L=\frac{AS^2}{200(H+S\tan\beta)}=\frac{AS^2}{400+3.5S}"></div>
+  with H = 2.0 ft (200H = 400 ft) and 200 tan 1&deg; = 3.49, rounded to 3.5 (dimensionless). If S &gt; L the beam lands on the forward tangent, where the road is A(S &minus; L/2)/100 above the back tangent:
+  <div class="eq" data-tex="\frac{A}{100}\Big(S-\frac{L}{2}\Big)=H+S\tan\beta\ \Longrightarrow\ L=2S-\frac{400+3.5S}{A}"></div>
+  Moving the vehicle back from the PVC onto the approach tangent only lengthens the beam's reach, so the PVC is the critical position in both cases.</div>
+
+ <div class="thm"><b>6. Sag comfort (the 46.5 constant).</b> A vehicle at speed v on a curve with rate of change of grade r has vertical (centripetal) acceleration a<sub>v</sub> = v&sup2;r = v&sup2;A/(100L). Holding a<sub>v</sub> to about 1 ft/s&sup2;:
+  <div class="eq" data-tex="L=\frac{v^2A}{100\,a_v}=\frac{(1.4667V)^2A}{100\times1}=\frac{AV^2}{46.5}"></div>
+  Units: (ft/s)&sup2; &divide; (ft/s&sup2;) = ft, and 100/1.4667&sup2; = 46.5. The Green Book notes this length is roughly half of the headlight length over the usual range, so it governs only where continuous lighting removes the headlight control.</div>
+
+ <div class="thm"><b>7. K is the length per percent of grade change.</b> Because the curve length for S &lt; L is proportional to A, L = K&middot;A with K = S&sup2;/2158 (crest) or S&sup2;/(400 + 3.5S) (sag). K depends only on the design speed, which is why the Green Book tabulates it. For short curves (S &gt; L) the K approach gives a longer curve than strictly required, so it is conservative.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Equal-tangent curves only. Unsymmetrical (unequal-tangent) curves need two parabolas joined at the PVI.</li>
+  <li>The 2.5 s and 11.2 ft/s&sup2; values are design values for passenger cars on wet pavement on level grade. Steep downgrades and truck routes may need longer SSD; the K tables here are level-grade values.</li>
+  <li>The headlight criterion assumes unlit roads. Where a sag is continuously lit, the comfort length may be used, but check the agency's policy.</li>
+  <li>Overlapping horizontal curvature, overhead structures at a sag (which limit the sight line from above) and decision sight distance at complex locations need separate checks.</li>
+  <li>Very flat curves (K above about 167, per the Green Book drainage guidance) on curbed streets need special attention to drainage near the high or low point.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>AASHTO (2018). A Policy on Geometric Design of Highways and Streets, 7th ed. Washington, DC. Ch. 3: stopping sight distance and vertical curves (crest and sag length criteria, design K values). <a href="https://store.transportation.org/">store.transportation.org</a></li>
+  <li>Fambro, D. B., Fitzpatrick, K. and Koppa, R. J. (1997). Determination of Stopping Sight Distances. NCHRP Report 400, Transportation Research Board (basis of t = 2.5 s, a = 11.2 ft/s&sup2;, 2.0 ft object).</li>
+  <li>Michigan DOT (2018 update). Sight Distance Guidelines, according to the 2018 AASHTO Green Book. <a href="https://mdotjboss.state.mi.us/TSSD/getTSDocument.htm?docGuid=7608e140-5def-4ad2-90c9-40e4abb822a5&amp;fileName=mdot_sight_distance_guidelines.pdf">mdotjboss.state.mi.us</a></li>
+  <li>NJDOT. Engineering tools: Crest vertical curve calculators, S &lt; L and S &gt; L (based on the AASHTO Green Book). <a href="https://www.nj.gov/transportation/eng/tools/CalculatorECrestVertCurveSLessThanL.shtm">nj.gov</a></li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,svg,pal,esc}=AK;
+/* AASHTO 2018 Green Book design values (level grade, t = 2.5 s, a = 11.2 ft/s2). Each value is reproduced
+   by the formulas: SSD rounded up to 5 ft; K = S^2/2158 (crest), S^2/(400+3.5S) (sag), rounded up. */
+const GB={15:[80,3,10],20:[115,7,17],25:[155,12,26],30:[200,19,37],35:[250,29,49],40:[305,44,64],45:[360,61,79],50:[425,84,96],55:[495,114,115],60:[570,151,136],65:[645,193,157],70:[730,247,181],75:[820,312,206],80:[910,384,231]};
+const SPEEDS=Object.keys(GB).map(Number),H1=3.5,H2=2.0,HL=2.0,BETA=1;
+
+/* ---------- pure calculation ---------- */
+function parseSta(s){if(typeof s==='number')return s;s=String(s||'').trim().replace(/\s/g,'');if(!s)return NaN;
+ const m=s.match(/^(-?)(\d+)\+(\d+(?:\.\d*)?)$/);if(m){const v=(+m[2])*100+(+m[3]);return m[1]?-v:v}const v=Number(s);return Number.isFinite(v)?v:NaN}
+function sta(x,d=2){if(!Number.isFinite(x))return'-';const neg=x<0;let a=Math.abs(x);a=Math.round(a*10**d)/10**d;const h=Math.floor(a/100+1e-9),r=a-h*100;return(neg?'-':'')+h+'+'+r.toFixed(d).padStart(d?d+3:2,'0')}
+const ceil5=x=>Math.ceil(x/5-1e-9)*5;
+const ssdOf=(V,t,a)=>1.47*V*t+1.075*V*V/a;
+function lreqCrest(A,S){if(!(A>0))return 0;const L1=A*S*S/2158;return L1>=S?L1:Math.max(0,2*S-2158/A)}
+function lreqSag(A,S){if(!(A>0))return 0;const L1=A*S*S/(400+3.5*S);return L1>=S?L1:Math.max(0,2*S-(400+3.5*S)/A)}
+function sCrest(A,L){if(!(A>0))return Infinity;if(!(L>0))return 1079/A;const s1=Math.sqrt(2158*L/A);return s1<=L?s1:L/2+1079/A}
+function sSag(A,L){if(!(A>0))return Infinity;if(!(L>0))return 2*A>3.5?400/(2*A-3.5):Infinity;const s1=(3.5*L+Math.sqrt(12.25*L*L+1600*A*L))/(2*A);if(s1<=L)return s1;return 2*A>3.5?(A*L+400)/(2*A-3.5):Infinity}
+function vFromS(S,t,a){if(!Number.isFinite(S))return Infinity;const c=1.075/a,b=1.47*t;return(-b+Math.sqrt(b*b+4*c*S))/(2*c)}
+function gbRow(V){if(GB[V])return GB[V];return null}
+function calc(S){
+ const g1=S.g1,g2=S.g2,A=Math.abs(g2-g1),crest=g2<g1,type=A<1e-9?'none':crest?'crest':'sag';
+ const pvi=parseSta(S.pvi),pviE=S.pviE,V=S.V,t=S.t,a=S.a;
+ const Sc=ssdOf(V,t,a),SSD=S.ssdRound?ceil5(Sc):Sc,row=gbRow(V);
+ const Ktab=row?(crest?row[1]:row[2]):NaN;
+ const KfCrest=SSD*SSD/2158,KfSag=SSD*SSD/(400+3.5*SSD);
+ const LreqSSD=type==='none'?0:crest?lreqCrest(A,SSD):lreqSag(A,SSD);
+ const Lcomf=type==='sag'?A*V*V/46.5:0,L3V=3*V;
+ const Lheadreq=type==='sag'&&S.lit?0:LreqSSD;
+ let L;if(S.mode==='L')L=S.L;else if(S.mode==='K')L=S.K*A;
+ else{const need=Math.max(Lheadreq,type==='sag'?Lcomf:0,S.use3V?L3V:0,S.useTab&&Number.isFinite(Ktab)&&!(type==='sag'&&S.lit)?Ktab*A:0);L=Math.max(S.Lround,Math.ceil(need/S.Lround-1e-9)*S.Lround)}
+ if(!(L>=0))L=NaN;
+ const K=A>0?L/A:Infinity;
+ const r={g1,g2,A,crest,type,pvi,pviE,V,t,a,Sc,SSD,row,Ktab,KfCrest,KfSag,LreqSSD,Lcomf,L3V,Lheadreq,L,K};
+ r.pvc=pvi-L/2;r.pvt=pvi+L/2;r.pvcE=pviE-g1/100*L/2;r.pvtE=pviE+g2/100*L/2;
+ r.rate=L>0?(g2-g1)/(100*L):0;r.E=A*L/800;
+ r.z=x=>{const d=x-r.pvc;if(d<=0)return r.pvcE+g1/100*d;if(d>=L)return r.pvtE+g2/100*(x-r.pvt);return r.pvcE+g1/100*d+r.rate/2*d*d};
+ r.gr=x=>{const d=x-r.pvc;if(d<=0)return g1;if(d>=L)return g2;return g1+(g2-g1)*d/L};
+ r.tan=x=>x<=pvi?pviE+g1/100*(x-pvi):pviE+g2/100*(x-pvi);
+ // high/low point
+ r.xt=NaN;if(L>0&&g1!==g2){const xt=g1*L/(g1-g2);if(xt>=-1e-9&&xt<=L+1e-9&&g1*g2<=0){r.xt=r.pvc+xt;r.zt=r.z(r.xt)}}
+ // sight distance provided
+ r.Savail=type==='none'?Infinity:crest?sCrest(A,L):sSag(A,L);
+ r.caseSL=type==='none'?'-':(crest?(A*SSD*SSD/2158>=SSD):(A*SSD*SSD/(400+3.5*SSD)>=SSD))?'S < L':'S > L';
+ r.Vmax=vFromS(r.Savail,t,a);
+ r.okSSD=type==='none'||(type==='sag'&&S.lit)||L>=LreqSSD-1e-6;
+ r.okK=type==='none'||(type==='sag'&&S.lit)||!Number.isFinite(Ktab)||K>=Ktab-1e-9;
+ r.ok3V=type==='none'||L>=L3V-1e-6;r.okComf=type!=='sag'||L>=Lcomf-1e-6;
+ r.pass=r.okSSD&&r.okComf&&Number.isFinite(L)&&Number.isFinite(pvi);
+ // crest sight line at its least-clearance position
+ if(crest&&L>0&&Number.isFinite(SSD)){const Ssl=SSD;let best=null;const x0=r.pvc-Ssl,x1=r.pvt;
+  for(let i=0;i<=200;i++){const xd=x0+(x1-x0)*i/200,xo=xd+Ssl,ze=r.z(xd)+H1,zo=r.z(xo)+H2;let mc=Infinity;
+   for(let j=1;j<240;j++){const x=xd+Ssl*j/240,zl=ze+(zo-ze)*j/240,c=zl-r.z(x);if(c<mc)mc=c}
+   if(!best||mc<best.c)best={xd,xo,ze,zo,c:mc}}r.sl=best}
+ if(type==='sag'&&L>=0){const xv=r.pvc,zv=r.z(xv)+HL,m=g1/100+Math.tan(BETA*Math.PI/180);
+  // march along to the first point where the beam meets the road
+  let hit=null,prev=zv-r.z(xv),step=Math.max(0.25,(L+SSD)/4000);for(let x=xv+step;x<xv+6000;x+=step){const d=zv+m*(x-xv)-r.z(x);if(d<=0){const xx=x-step*d/(d-prev);hit={x:xx,z:r.z(xx)};break}prev=d}
+  r.beam={xv,zv,m,hit}}
+ return r}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#prof');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const defs=svg('defs',{},s),mk=svg('marker',{id:'vcar',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:P.ink},mk);
+ if(!Number.isFinite(r.L)||!Number.isFinite(r.pvi)||!Number.isFinite(r.pviE)){svg('text',{x:520,y:280,'text-anchor':'middle','font-size':18,fill:P.bad,text:'Enter a valid PVI station, elevation and length'},s);return}
+ const L=Math.max(r.L,1),ext=Math.max(0.25*L,60);let xs=r.pvc-ext,xe=r.pvt+ext;
+ if(r.sl){xs=Math.min(xs,r.sl.xd-20);xe=Math.max(xe,r.sl.xo+20)}
+ if(r.beam){const xh=r.beam.hit?r.beam.hit.x:r.pvc+r.SSD;xe=Math.max(xe,Math.min(xh,r.pvc+r.SSD*1.6)+30,r.pvc+r.SSD+30)}
+ let zmin=Infinity,zmax=-Infinity;for(let i=0;i<=200;i++){const x=xs+(xe-xs)*i/200,z=r.z(x),zt=r.tan(Math.min(Math.max(x,r.pvc),r.pvt));zmin=Math.min(zmin,z,zt);zmax=Math.max(zmax,z,zt)}
+ zmax=Math.max(zmax,r.pviE);zmin=Math.min(zmin,r.pviE);if(r.sl)zmax=Math.max(zmax,r.sl.ze,r.sl.zo);if(r.beam)zmax=Math.max(zmax,r.beam.zv);
+ if(zmax-zmin<4){const c=(zmax+zmin)/2;zmax=c+2;zmin=c-2}const pad=(zmax-zmin)*0.08;zmax+=pad;zmin-=pad;
+ const X0=50,X1=770,Y0=235,Y1=420,sx=(X1-X0)/(xe-xs),sz=(Y1-Y0)/(zmax-zmin),X=x=>X0+(x-xs)*sx,Y=z=>Y1-(z-zmin)*sz;
+ // ground
+ let gp=`M${X(xs)},${Y(r.z(xs))}`;const N=240;for(let i=1;i<=N;i++){const x=xs+(xe-xs)*i/N;gp+=` L${X(x)},${Y(r.z(x))}`}
+ svg('path',{d:gp+` L${X(xe)},${Y1+30} L${X(xs)},${Y1+30} Z`,fill:P.dark?'#24324a':'#e7e1d3'},s);
+ // tangents extended to PVI
+ svg('polyline',{points:`${X(r.pvc)},${Y(r.pvcE)} ${X(r.pvi)},${Y(r.pviE)} ${X(r.pvt)},${Y(r.pvtE)}`,fill:'none',stroke:P.gold,'stroke-width':2,'stroke-dasharray':'8 6'},s);
+ // profile: tangents solid, curve thick
+ svg('path',{d:gp,fill:'none',stroke:P.mute,'stroke-width':2.5},s);
+ let cp='';for(let i=0;i<=120;i++){const x=r.pvc+r.L*i/120;cp+=(i?' L':'M')+`${X(x)},${Y(r.z(x))}`}svg('path',{d:cp,fill:'none',stroke:P.series[0],'stroke-width':4.5},s);
+ // sight line / headlight
+ const sc=r.okSSD?P.ok:P.bad;
+ if(r.sl){const l=r.sl;svg('line',{x1:X(l.xd),y1:Y(l.ze),x2:X(l.xo),y2:Y(l.zo),stroke:sc,'stroke-width':2.2,'stroke-dasharray':'2 0'},s);
+  svg('circle',{cx:X(l.xd),cy:Y(l.ze),r:6,fill:P.card,stroke:sc,'stroke-width':2.5},s);svg('rect',{x:X(l.xo)-5,y:Y(l.zo)-5,width:10,height:10,fill:sc},s);
+  svg('line',{x1:X(l.xd),y1:Y(l.ze),x2:X(l.xd),y2:Y(r.z(l.xd)),stroke:sc,'stroke-width':1.2},s);svg('line',{x1:X(l.xo),y1:Y(l.zo),x2:X(l.xo),y2:Y(r.z(l.xo)),stroke:sc,'stroke-width':1.2},s);
+  svg('text',{x:X(l.xd)+8,y:Y(l.ze)-10,'font-size':13,fill:P.ink,text:'eye 3.5 ft'},s);svg('text',{x:X(l.xo)-8,y:Y(l.zo)-10,'text-anchor':'end','font-size':13,fill:P.ink,text:'object 2.0 ft'},s);
+  svg('text',{x:790,y:66,'text-anchor':'end','font-size':14,'font-weight':600,fill:sc,text:`Sight line = SSD ${f(r.SSD,0)} ft: ${l.c>=-0.005?'clears the crest by '+f(Math.max(0,l.c),2)+' ft':'blocked by '+f(-l.c,2)+' ft'}`},s)}
+ if(r.beam){const b=r.beam,xh=b.hit?b.hit.x:xe,zh=b.hit?b.hit.z:b.zv+b.m*(xe-b.xv);
+  svg('path',{d:`M${X(b.xv)},${Y(b.zv)} L${X(xh)},${Y(zh)} L${X(b.xv)},${Y(r.z(b.xv))} Z`,fill:P.gold,'fill-opacity':.16},s);
+  svg('line',{x1:X(b.xv),y1:Y(b.zv),x2:X(b.xv),y2:Y(r.z(b.xv)),stroke:P.navyT,'stroke-width':2},s);
+  svg('line',{x1:X(b.xv),y1:Y(b.zv),x2:X(xh),y2:Y(zh),stroke:P.gold,'stroke-width':2.2},s);
+  svg('rect',{x:X(b.xv)-14,y:Y(b.zv)-8,width:20,height:12,rx:3,fill:P.navyT},s);
+  if(b.hit)svg('circle',{cx:X(xh),cy:Y(zh),r:5,fill:P.gold},s);
+  const xo=r.pvc+r.SSD;svg('rect',{x:X(xo)-5,y:Y(r.z(xo)+2)-5,width:10,height:10,fill:sc},s);svg('line',{x1:X(xo),y1:Y(r.z(xo)+2),x2:X(xo),y2:Y(r.z(xo)),stroke:sc,'stroke-width':1.2},s);
+  svg('text',{x:X(xo),y:Y(r.z(xo)+2)-12,'text-anchor':'middle','font-size':13,'font-weight':600,fill:sc,text:`SSD ${f(r.SSD,0)} ft`},s);
+  svg('text',{x:790,y:66,'text-anchor':'end','font-size':14,'font-weight':600,fill:sc,text:b.hit?`Headlight (2 ft, 1° beam) from PVC reaches ${f(b.hit.x-b.xv,0)} ft; SSD ${f(r.SSD,0)} ft`:'Headlight beam does not meet the road'},s);
+}
+ // key points
+ const base=Y1+42,lab=(x,name,el,col,dy=0)=>{svg('line',{x1:X(x),y1:Y(r.z(x)),x2:X(x),y2:base-14,stroke:col,'stroke-width':1,'stroke-dasharray':'3 4'},s);
+  svg('text',{x:X(x),y:base+dy,'text-anchor':'middle','font-size':13,'font-weight':700,fill:col,text:name},s);svg('text',{x:X(x),y:base+16+dy,'text-anchor':'middle','font-size':12,fill:P.ink,text:sta(x)},s);
+  svg('text',{x:X(x),y:base+31+dy,'text-anchor':'middle','font-size':12,fill:P.mute,text:'El '+f(el,2)},s)};
+ lab(r.pvc,'PVC',r.pvcE,P.ink);lab(r.pvt,'PVT',r.pvtE,P.ink);
+ const pviClose=Math.abs(X(r.pvi)-X(r.pvc))<90||Math.abs(X(r.pvi)-X(r.pvt))<90;
+ svg('path',{d:`M${X(r.pvi)},${Y(r.pviE)-9} l7,12 l-14,0 z`,fill:P.gold},s);
+ svg('text',{x:X(r.pvi)+(r.crest?0:12),y:Y(r.pviE)+(r.crest?-16:5),'text-anchor':r.crest?'middle':'start','font-size':13,'font-weight':700,fill:P.goldT,text:`PVI ${sta(r.pvi)}  El ${f(r.pviE,2)}`},s);
+ [r.pvc,r.pvt].forEach(x=>svg('circle',{cx:X(x),cy:Y(r.z(x)),r:5.5,fill:P.card,stroke:P.series[0],'stroke-width':2.5},s));
+ if(Number.isFinite(r.xt)){const far=Math.abs(X(r.xt)-X(r.pvc))>70&&Math.abs(X(r.xt)-X(r.pvt))>70;svg('circle',{cx:X(r.xt),cy:Y(r.zt),r:6,fill:P.bad},s);
+  if(far)lab(r.xt,r.crest?'High pt':'Low pt',r.zt,P.bad);else svg('text',{x:X(r.xt),y:Y(r.zt)+(r.crest?24:-12),'text-anchor':'middle','font-size':12,'font-weight':700,fill:P.bad,text:(r.crest?'High ':'Low ')+sta(r.xt)},s)}
+ // grade labels
+ const gl=(x,g,anchor)=>{svg('text',{x:X(x),y:Y(r.z(x))+28,'text-anchor':anchor,'font-size':14,'font-weight':600,fill:P.ink,text:`g = ${g>0?'+':''}${f(g,2)} %`},s)};
+ gl(xs+(r.pvc-xs)*0.15,r.g1,'start');gl(xe-(xe-r.pvt)*0.15,r.g2,'end');
+ // L dimension
+ const dy=Y1+18;svg('line',{x1:X(r.pvc),y1:dy,x2:X(r.pvt),y2:dy,stroke:P.ink,'stroke-width':1.3,'marker-start':'url(#vcar)','marker-end':'url(#vcar)'},s);
+ svg('text',{x:(X(r.pvc)+X(r.pvt))/2,y:dy-6,'text-anchor':'middle','font-size':13,'font-weight':600,fill:P.ink,text:`L = ${f(r.L,0)} ft   K = ${f(r.K,1)}`},s);
+ svg('text',{x:790,y:24,'text-anchor':'end','font-size':15,'font-weight':700,fill:P.ink,text:`${r.type==='crest'?'Crest':r.type==='sag'?'Sag':'No'} curve  ·  A = ${f(r.A,2)} %  ·  ${S.V} mph`},s);
+ svg('text',{x:790,y:44,'text-anchor':'end','font-size':12,fill:P.mute,text:`Vertical exaggeration ${f(sz/sx,1)}×`},s);
+ AK.legend($('#legend'),[[P.series[0],'Vertical curve'],[P.gold,'Tangents to PVI',true],[P.ok,r.crest?'Sight line (meets)':'SSD object (meets)'],[P.bad,'Fails / high or low point'],[P.gold,'Headlight beam (sag)']])}
+
+/* ---------- elevation table ---------- */
+function rows(S,r){if(!Number.isFinite(r.L)||!Number.isFinite(r.pvi)||!(r.L>0))return[];const iv=S.iv,pts=new Map();
+ const add=(x,tag)=>{const k=Math.round(x*1000)/1000;pts.set(k,(pts.get(k)?pts.get(k)+' / ':'')+(tag||''))};
+ add(r.pvc,'PVC');add(r.pvi,'PVI');add(r.pvt,'PVT');if(Number.isFinite(r.xt))add(r.xt,r.crest?'High point':'Low point');
+ let n=0;for(let x=Math.ceil(r.pvc/iv-1e-9)*iv;x<r.pvt-1e-6&&n<400;x+=iv,n++)if(Math.abs(x-r.pvc)>1e-6)add(x,'');
+ return[...pts.keys()].sort((a,b)=>a-b).map(x=>{const d=x-r.pvc,back=x<=r.pvi,dd=back?d:r.pvt-x,tz=r.tan(x),off=(r.g2-r.g1)/(200*r.L)*dd*dd+0;return{x,tag:pts.get(x),d,tz,off,z:r.z(x),g:r.gr(x)}})}
+function table(S,r){const R=rows(S,r);if(!R.length){$('#elTab').innerHTML='<p class="empty">Enter a positive curve length to build the table.</p>';return}
+ $('#elTab').innerHTML=`<table class="tbl stack"><thead><tr><th>Station</th><th>Point</th><th class="r">Distance from PVC (ft)</th><th class="r">Tangent elev (ft)</th><th class="r">Offset (ft)</th><th class="r">Curve elev (ft)</th><th class="r">Grade (%)</th></tr></thead><tbody>${R.map(q=>`<tr${q.tag?' class="hi"':''}><td>${sta(q.x)}</td><td>${esc(q.tag||'')}</td><td class="r">${f(q.d,2)}</td><td class="r">${f(q.tz,3)}</td><td class="r">${f(q.off,3)}</td><td class="r">${f(q.z,3)}</td><td class="r">${f(q.g,3)}</td></tr>`).join('')}</tbody></table>`;
+ $('#tabSub').textContent=`Offsets are measured from the back tangent up to the PVI and from the forward tangent after it (distance from the nearer of PVC or PVT). Interval ${S.iv} ft, ${R.length} rows.`}
+
+/* ---------- live proof (Part 1) ---------- */
+function live(S,r){const sg=g=>(g>=0?'+':'')+tf(g,2),cr=r.crest,st=[
+ {t:'Algebraic difference in grade and curve type',tex:`A=|g_2-g_1|=|${sg(r.g2)}-(${sg(r.g1)})|=${tf(r.A,2)}\\%\\quad\\Rightarrow\\ \\text{${r.type==='none'?'no curve':r.type}}`},
+ S.mode==='K'?{t:'Length from K',tex:`L=K\\,A=${tf(S.K,1)}\\times${tf(r.A,2)}=${tf(r.L,2)}\\ \\text{ft}`}:S.mode==='min'?{t:'Length sized for the design speed',tex:`L=\\text{roundup}_{${S.Lround}}\\big(\\max(L_{req},\\ ${S.useTab?'K_{GB}A,\\ ':''}${S.use3V?'3V,\\ ':''}${r.type==='sag'?'L_{comf}':''})\\big)=${tf(r.L,0)}\\ \\text{ft}`,x:'Each requirement is computed in the steps below.'}:null,
+ {t:'Rate of vertical curvature',tex:`K=\\frac{L}{A}=\\frac{${tf(r.L,1)}}{${tf(r.A,2)}}=${tf(r.K,2)}\\ \\text{ft per \\%}`},
+ {t:'PVC and PVT',tex:`\\text{PVC}=${tf(r.pvi,2)}-\\frac{${tf(r.L,1)}}{2}=${sta(r.pvc).replace('+','{+}')},\\quad \\text{El}_{PVC}=${tf(r.pviE,3)}-\\frac{${sg(r.g1)}}{100}\\cdot\\frac{${tf(r.L,1)}}{2}=${tf(r.pvcE,3)}`},
+ {t:'',tex:`\\text{PVT}=${tf(r.pvi,2)}+\\frac{${tf(r.L,1)}}{2}=${sta(r.pvt).replace('+','{+}')},\\quad \\text{El}_{PVT}=${tf(r.pviE,3)}+\\frac{${sg(r.g2)}}{100}\\cdot\\frac{${tf(r.L,1)}}{2}=${tf(r.pvtE,3)}`},
+ {t:'Curve equation',tex:`y(x)=${tf(r.pvcE,3)}+\\frac{${sg(r.g1)}}{100}x+\\frac{${tf(r.g2-r.g1,2)}}{200(${tf(r.L,1)})}x^2,\\qquad E=\\frac{AL}{800}=${tf(r.E,3)}\\ \\text{ft}`,x:'x is measured from the PVC; E is the vertical offset from the PVI to the curve.'},
+ Number.isFinite(r.xt)?{t:(cr?'High':'Low')+' point',tex:`x^*=\\frac{g_1L}{g_1-g_2}=\\frac{${sg(r.g1)}(${tf(r.L,1)})}{${tf(r.g1-r.g2,2)}}=${tf(r.xt-r.pvc,2)}\\ \\text{ft}\\ \\Rightarrow\\ \\text{Sta } ${sta(r.xt).replace('+','{+}')},\\ \\ y^*=${tf(r.zt,3)}`}:{t:'High or low point',tex:'\\text{not on the curve: both grades have the same sign}',x:'The extreme elevation on the curve is at the PVC or PVT.'},
+ {t:'Stopping sight distance (level grade)',tex:`SSD=1.47(${S.V})(${tf(r.t,1)})+1.075\\frac{${S.V}^2}{${tf(r.a,1)}}=${tf(r.Sc,1)}\\ \\text{ft}${S.ssdRound?`\\ \\rightarrow\\ ${tf(r.SSD,0)}\\ \\text{ft (design)}`:''}`,x:S.ssdRound?'Rounded up to the next 5 ft, as in the Green Book design table.':'Computed value used without rounding.'}];
+ if(r.type==='crest'){const L1=r.A*r.SSD*r.SSD/2158;st.push(
+  {t:'Crest length for SSD',tex:L1>=r.SSD?`S<L:\\ L_{req}=\\frac{AS^2}{2158}=\\frac{${tf(r.A,2)}(${tf(r.SSD,0)})^2}{2158}=${tf(r.LreqSSD,1)}\\ \\text{ft}`:`S>L:\\ L_{req}=2S-\\frac{2158}{A}=2(${tf(r.SSD,0)})-\\frac{2158}{${tf(r.A,2)}}=${tf(r.LreqSSD,1)}\\ \\text{ft}`,x:`The S < L formula gives ${f(L1,1)} ft, which is ${L1>=r.SSD?'longer than S, so it applies':'shorter than S, so the S > L formula applies'}. Provided L = ${f(r.L,1)} ft: ${r.okSSD?'meets':'does not meet'}.`},
+  {t:'Design K',tex:`K_{req}=\\frac{S^2}{2158}=\\frac{${tf(r.SSD,0)}^2}{2158}=${tf(r.KfCrest,1)}\\ \\ (\\text{Green Book } K=${Number.isFinite(r.Ktab)?r.Ktab:'\\text{n/a}'}),\\quad K=${tf(r.K,1)}`},
+  {t:'Sight distance this curve provides',tex:`S=${r.L>0&&Math.sqrt(2158*r.L/r.A)<=r.L?`\\sqrt{\\frac{2158L}{A}}=\\sqrt{\\frac{2158(${tf(r.L,1)})}{${tf(r.A,2)}}}`:`\\frac{L}{2}+\\frac{1079}{A}=\\frac{${tf(r.L,1)}}{2}+\\frac{1079}{${tf(r.A,2)}}`}=${tf(r.Savail,1)}\\ \\text{ft}`})}
+ else if(r.type==='sag'){const L1=r.A*r.SSD*r.SSD/(400+3.5*r.SSD);st.push(
+  {t:'Sag length for headlight sight distance',tex:L1>=r.SSD?`S<L:\\ L_{req}=\\frac{AS^2}{400+3.5S}=\\frac{${tf(r.A,2)}(${tf(r.SSD,0)})^2}{400+3.5(${tf(r.SSD,0)})}=${tf(r.LreqSSD,1)}\\ \\text{ft}`:`S>L:\\ L_{req}=2S-\\frac{400+3.5S}{A}=2(${tf(r.SSD,0)})-\\frac{400+3.5(${tf(r.SSD,0)})}{${tf(r.A,2)}}=${tf(r.LreqSSD,1)}\\ \\text{ft}`,x:S.lit?'Continuous lighting selected: headlight control not applied, comfort governs.':`Provided L = ${f(r.L,1)} ft: ${r.okSSD?'meets':'does not meet'}.`},
+  {t:'Design K',tex:`K_{req}=\\frac{S^2}{400+3.5S}=${tf(r.KfSag,1)}\\ \\ (\\text{Green Book } K=${Number.isFinite(r.Ktab)?r.Ktab:'\\text{n/a}'}),\\quad K=${tf(r.K,1)}`},
+  {t:'Comfort length',tex:`L_{comf}=\\frac{AV^2}{46.5}=\\frac{${tf(r.A,2)}(${S.V})^2}{46.5}=${tf(r.Lcomf,1)}\\ \\text{ft}`,x:r.okComf?'Met.':'Not met.'},
+  {t:'Headlight sight distance this curve provides',tex:`S=${tf(r.Savail,1)}\\ \\text{ft}`,x:'From AS² − 3.5LS − 400L = 0 (S < L) or S = (AL + 400)/(2A − 3.5) (S > L).'})}
+ if(r.type!=='none')st.push({t:'Highest design speed this curve supports',tex:`1.47V(${tf(r.t,1)})+1.075\\frac{V^2}{${tf(r.a,1)}}=${tf(r.Savail,1)}\\ \\Rightarrow\\ V=${tf(r.Vmax,1)}\\ \\text{mph}`},
+  {t:'Minimum length',tex:`L_{min}=3V=3(${S.V})=${tf(r.L3V,0)}\\ \\text{ft}`,x:r.ok3V?'Met.':'Not met (appearance criterion; warning only).'});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgK(P){const S=APP.S,r=APP.R,cr=[],sg=[],cm=[];for(let V=15;V<=80;V+=1){const s=ceil5(ssdOf(V,S.t,S.a));cr.push({x:V,y:s*s/2158});sg.push({x:V,y:s*s/(400+3.5*s)});cm.push({x:V,y:V*V/46.5})}
+ const ds=[{label:'Crest K (SSD)',data:cr,borderColor:P.series[0],borderWidth:r.crest?3:1.6,pointRadius:0},{label:'Sag K (headlight)',data:sg,borderColor:P.series[2],borderWidth:r.crest?1.6:3,pointRadius:0},
+  {label:'Sag K (comfort)',data:cm,borderColor:P.series[3],borderDash:[5,4],borderWidth:1.6,pointRadius:0},
+  {label:'Green Book design K',type:'scatter',data:SPEEDS.map(V=>({x:V,y:GB[V][r.crest?1:2]})),backgroundColor:P.mute,pointRadius:3.5}];
+ if(Number.isFinite(r.K))ds.push({label:'This curve',type:'scatter',data:[{x:S.V,y:r.K}],backgroundColor:P.gold,borderColor:P.ink,pointRadius:8});
+ const o=AK.chartBase(P,'Design speed (mph)','K (ft per % of A)');o.scales.x.min=15;o.scales.x.max=80;o.scales.y.min=0;o.scales.y.max=Math.min(Math.max(400,(r.K||0)*1.15),1500);return{type:'line',data:{datasets:ds},options:o}}
+function cfgG(P){const r=APP.R;const L=Math.max(r.L||0,1),ext=Math.max(0.25*L,60),xs=r.pvc-ext,xe=r.pvt+ext,d=[];for(let i=0;i<=160;i++){const x=xs+(xe-xs)*i/160;d.push({x,y:r.gr(x)})}
+ const ds=[{label:'Grade (%)',data:d,borderColor:P.series[0],borderWidth:2.5,pointRadius:0},{label:'Zero grade',data:[{x:xs,y:0},{x:xe,y:0}],borderColor:P.mute,borderDash:[4,4],borderWidth:1,pointRadius:0},
+  {label:'PVC / PVT',type:'scatter',data:[{x:r.pvc,y:r.g1},{x:r.pvt,y:r.g2}],backgroundColor:P.series[0],pointRadius:5}];
+ if(Number.isFinite(r.xt))ds.push({label:r.crest?'High point':'Low point',type:'scatter',data:[{x:r.xt,y:0}],backgroundColor:P.bad,pointRadius:7});
+ const o=AK.chartBase(P,'Station (ft)','Grade (%)');o.scales.x.ticks.callback=v=>sta(v,0);return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'transportation.vertical-curve',
+ defaults:{proj:'Sample collector road profile, Sta 10+00 to 15+00',by:'',g1:3.5,g2:-2.0,pvi:'12+50.00',pviE:112.40,mode:'L',L:200,K:30,Lround:25,V:35,t:2.5,a:11.2,ssdRound:true,lit:false,use3V:true,useTab:true,iv:25},
+ forms:{
+  '#inGr':[{grid:2,fields:[{k:'g1',label:'Back grade g<sub>1</sub>',unit:'%',type:'number',min:-20,max:20,step:0.01},{k:'g2',label:'Forward grade g<sub>2</sub>',unit:'%',type:'number',min:-20,max:20,step:0.01}]}],
+  '#inPvi':[{grid:2,fields:[{k:'pvi',label:'PVI station',type:'text'},{k:'pviE',label:'PVI elevation',unit:'ft',type:'number',min:-1000,max:30000,step:0.01}]}],
+  '#inLen':[{k:'mode',label:'Length from',type:'seg',options:[['L','Length L'],['K','K value'],['min','Design speed']]},
+   {k:'L',label:'Curve length L',unit:'ft',type:'range',min:0,max:5000,smin:0,smax:1500,step:5,show:S=>S.mode==='L'},
+   {k:'K',label:'Rate of vertical curvature K',unit:'ft/%',type:'range',min:0,max:1500,smin:1,smax:400,step:1,show:S=>S.mode==='K'},
+   {k:'Lround',label:'Round length up to',type:'select',options:[[5,'5 ft'],[10,'10 ft'],[25,'25 ft'],[50,'50 ft'],[100,'100 ft']],show:S=>S.mode==='min'},
+   {k:'useTab',label:'Use Green Book design K &times; A as a minimum',type:'check',show:S=>S.mode==='min'},
+   {k:'use3V',label:'Apply minimum length L = 3V',type:'check',show:S=>S.mode==='min'}],
+  '#inCrit':[{k:'V',label:'Design speed',unit:'mph',type:'select',options:SPEEDS.map(v=>[v,v+' mph'])},
+   {grid:2,fields:[{k:'t',label:'Brake reaction time t',unit:'s',type:'number',min:0.5,max:5,step:0.1},{k:'a',label:'Deceleration a',unit:'ft/s²',type:'number',min:5,max:20,step:0.1}]},
+   {k:'ssdRound',label:'Round SSD up to 5 ft (Green Book design values)',type:'check'},
+   {k:'lit',label:'Sag is continuously lit (comfort criterion governs)',type:'check',hint:'Green Book default for SSD: t = 2.5 s, a = 11.2 ft/s². Crest: eye 3.5 ft, object 2.0 ft. Sag: headlight 2.0 ft, 1° beam.'}],
+  '#inTab':[{k:'iv',label:'Station interval',type:'seg',options:[[10,'10 ft'],[20,'20 ft'],[25,'25 ft'],[50,'50 ft'],[100,'100 ft']]}]},
+ calc,
+ render(S,r){
+  const has=r.type!=='none'&&Number.isFinite(r.L)&&Number.isFinite(r.pvi);
+  $('#rk').textContent=r.type==='none'?'No curve needed (equal grades)':(r.crest?'Crest':'Sag')+' curve length';
+  $('#rv').textContent=f(r.L,0);$('#ru').textContent='ft';
+  $('#rs').textContent=has?`K = ${f(r.K,1)} (needs ${Number.isFinite(r.Ktab)&&!(r.type==='sag'&&S.lit)?r.Ktab:'-'}), sight ${Number.isFinite(r.Savail)?f(r.Savail,0):'unlimited'} ft vs SSD ${f(r.SSD,0)} ft`:r.type==='none'?'Grades are equal: no vertical curve':'Check the PVI station and length';
+  $('#lOut').textContent=has?`L = ${f(r.L,0)} ft, PVC ${sta(r.pvc)} to PVT ${sta(r.pvt)}`:'Length, K, or minimum for the design speed';
+  const W=[];
+  if(!Number.isFinite(r.pvi))W.push({t:'PVI station not recognised (use 12+50.00 or 1250).',cls:'bad'});
+  if(has){
+   if(!r.okSSD)W.push({t:`L = ${f(r.L,0)} ft < ${f(r.LreqSSD,0)} ft required for SSD ${f(r.SSD,0)} ft at ${S.V} mph (${r.caseSL}). Minimum L = ${f(Math.ceil(r.LreqSSD/5)*5,0)} ft; curve as entered is adequate to ${f(r.Vmax,1)} mph.`,cls:'bad'});
+   if(r.okSSD&&!r.okK)W.push(`K = ${f(r.K,1)} < Green Book design K ${r.Ktab}; S > L length requirement is met. Confirm whether the agency requires table K.`);
+   if(!r.okComf)W.push({t:`Comfort: L = ${f(r.L,0)} ft < AV²/46.5 = ${f(r.Lcomf,0)} ft.`,cls:'bad'});
+   if(!r.ok3V)W.push(`L = ${f(r.L,0)} ft < 3V = ${f(r.L3V,0)} ft minimum length (appearance).`);
+   if(r.K>167&&Number.isFinite(r.xt))W.push(`K = ${f(r.K,0)} > 167: grade flatter than 0.30% over ${f(0.6*r.K,0)} ft at the ${r.crest?'high':'low'} point. Check curbed-section drainage.`);
+   if(r.type==='sag'&&Number.isFinite(r.xt))W.push({t:`Low point Sta ${sta(r.xt)}, El ${f(r.zt,2)}: inlet location on curbed sections.`,cls:'ok'});
+   if(Math.max(Math.abs(r.g1),Math.abs(r.g2))>10)W.push('Grade exceeds 10%; check the agency maximum grade.');
+   if(S.mode==='L'&&r.L===0)W.push({t:'L = 0: grade break without a curve.',cls:'bad'});
+   if(r.pass)W.unshift({t:r.type==='sag'&&S.lit?`Lit sag: comfort length met (L ≥ ${f(r.Lcomf,0)} ft).`:`Sight distance provided ${Number.isFinite(r.Savail)?f(r.Savail,0)+' ft':'unlimited'} ≥ SSD ${f(r.SSD,0)} ft at ${S.V} mph${r.type==='sag'?'; comfort length met':''}.`,cls:'ok'})}
+  AK.warns($('#warns'),W);const st=$('#rst');st.hidden=!has;st.style.display=has?'':'none';st.className='status '+(r.pass?'ok':'bad');st.textContent=r.pass?'Meets SSD criteria':'Does not meet SSD criteria';
+  AK.kpis($('#kpis'),[{l:'PVC, El '+f(r.pvcE,2),v:sta(r.pvc)},{l:'PVT, El '+f(r.pvtE,2),v:sta(r.pvt)},
+   {l:(r.crest?'High':'Low')+' point'+(Number.isFinite(r.xt)?', El '+f(r.zt,2):''),v:Number.isFinite(r.xt)?sta(r.xt):'at end'},
+   {l:'K provided / Green Book',v:f(r.K,1)+' / '+(Number.isFinite(r.Ktab)?r.Ktab:'-'),cls:r.okK?'':'bad'},{l:'Design SSD',v:f(r.SSD,0),u:'ft'},
+   {l:'Required L for SSD',v:has&&!(r.type==='sag'&&S.lit)?f(r.LreqSSD,0):'-',u:'ft',cls:r.okSSD?'':'bad'},
+   r.type==='sag'&&{l:'Comfort length',v:f(r.Lcomf,0),u:'ft',cls:r.okComf?'':'bad'},{l:'Speed supported',v:Number.isFinite(r.Vmax)&&r.Vmax<=80?f(r.Vmax,1):'> 80',u:'mph'},{l:'Middle ordinate E',v:f(r.E,3),u:'ft'}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);table(S,r);AK.chart('cK',cfgK);AK.chart('cG',cfgG)},
+ scenarios:{cols:[['Type',(S,r)=>r.type],['g1 / g2 (%)',S=>f(S.g1,2)+' / '+f(S.g2,2)],['V (mph)',S=>S.V],['L (ft)',(S,r)=>f(r.L,0)],['K',(S,r)=>f(r.K,1)],['K req (GB)',(S,r)=>Number.isFinite(r.Ktab)?r.Ktab:'-'],['Sight (ft)',(S,r)=>Number.isFinite(r.Savail)?f(r.Savail,0):'inf'],['Hi/Lo pt',(S,r)=>Number.isFinite(r.xt)?sta(r.xt):'-'],['SSD check',(S,r)=>r.pass?'Meets':'Fails']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#prof'),1200);const k=await AK.chartPNG(cfgK,640,280),g=await AK.chartPNG(cfgG,640,280);const R=rows(S,r);
+  return{title:'Vertical Curve Design',short:'Vertical curve | AASHTO 2018',filename:`Vertical curve ${S.proj||''} ${S.pvi}`,
+   headline:{label:`${r.type==='crest'?'Crest':r.type==='sag'?'Sag':'No'} curve, ${S.V} mph design speed`,value:`L = ${f(r.L,0)} ft   K = ${f(r.K,1)}`,side:[`PVC ${sta(r.pvc)}  El ${f(r.pvcE,2)}`,`PVT ${sta(r.pvt)}  El ${f(r.pvtE,2)}`,Number.isFinite(r.xt)?`${r.crest?'High':'Low'} pt ${sta(r.xt)}  El ${f(r.zt,2)}`:'',r.pass?'Meets SSD criteria':'Does NOT meet SSD criteria']},
+   sections:[{h:'Inputs',kv:[['Back / forward grade',`${f(S.g1,2)} % / ${f(S.g2,2)} %`],['PVI',`Sta ${sta(r.pvi)}, El ${f(S.pviE,3)}`],['Length from',S.mode==='L'?'Entered length':S.mode==='K'?`K = ${S.K}`:`Design speed (rounded up to ${S.Lround} ft)`],['Design speed',`${S.V} mph`],['Reaction time / deceleration',`${S.t} s / ${S.a} ft/s2`],['Sag lighting',S.lit?'Continuously lit (comfort governs)':'Unlit (headlight control)']]},
+    {h:'Results',kv:[['A',`${f(r.A,2)} %`],['Curve length / K',`${f(r.L,1)} ft / ${f(r.K,2)}`],['PVC',`${sta(r.pvc)}  El ${f(r.pvcE,3)}`],['PVT',`${sta(r.pvt)}  El ${f(r.pvtE,3)}`],['Middle ordinate E',`${f(r.E,3)} ft`],[r.crest?'High point':'Low point',Number.isFinite(r.xt)?`${sta(r.xt)}  El ${f(r.zt,3)}`:'Not on the curve'],
+     ['Design SSD',`${f(r.SSD,0)} ft (computed ${f(r.Sc,1)} ft)`],['Required L for SSD',`${f(r.LreqSSD,1)} ft (${r.caseSL})`],['Green Book design K',Number.isFinite(r.Ktab)?String(r.Ktab):'-'],r.type==='sag'?['Comfort length AV2/46.5',`${f(r.Lcomf,1)} ft`]:null,['Sight distance provided',Number.isFinite(r.Savail)?`${f(r.Savail,1)} ft`:'unlimited'],['Speed supported',Number.isFinite(r.Vmax)?`${f(r.Vmax,1)} mph`:'any'],['Minimum length 3V',`${f(r.L3V,0)} ft`]].filter(Boolean)},
+    fig&&{h:'Profile',image:fig,caption:'Profile with vertical exaggeration. Gold dashed: tangents to the PVI. Green or red: crest sight line (eye 3.5 ft, object 2.0 ft) at its least-clearance position, or SSD object for a sag with the headlight beam from the PVC.',maxH:250},
+    {pagebreak:true},
+    {h:'Elevation table',table:{head:[['Station','Point','Dist from PVC (ft)','Tangent elev','Offset','Curve elev','Grade (%)']],body:R.map(q=>[sta(q.x),q.tag||'',f(q.d,2),f(q.tz,3),f(q.off,3),f(q.z,3),f(q.g,3)])},right:[2,3,4,5,6]},
+    {h:'Computation',lines:[`1. A = |g2 - g1| = |${S.g2} - (${S.g1})| = ${f(r.A,3)} %  (${r.type})`,`2. L = ${f(r.L,2)} ft; K = L/A = ${f(r.K,3)}`,`3. PVC = PVI - L/2 = ${sta(r.pvc)}; El = ${f(r.pviE,3)} - (${S.g1}/100)(${f(r.L/2,2)}) = ${f(r.pvcE,3)}`,`4. PVT = PVI + L/2 = ${sta(r.pvt)}; El = ${f(r.pviE,3)} + (${S.g2}/100)(${f(r.L/2,2)}) = ${f(r.pvtE,3)}`,
+     `5. y(x) = ${f(r.pvcE,3)} + (${S.g1}/100)x + (${f(r.g2-r.g1,2)}/(200 x ${f(r.L,1)}))x^2;  E = AL/800 = ${f(r.E,3)} ft`,Number.isFinite(r.xt)?`6. x* = g1 L/(g1 - g2) = ${f(r.xt-r.pvc,3)} ft -> Sta ${sta(r.xt)}, El ${f(r.zt,3)}`:'6. High/low point not on curve',
+     `7. SSD = 1.47(${S.V})(${S.t}) + 1.075(${S.V})^2/${S.a} = ${f(r.Sc,2)} ft -> design ${f(r.SSD,0)} ft`,r.crest?`8. Crest: L(S<L) = AS^2/2158 = ${f(r.A*r.SSD*r.SSD/2158,2)} ft; required (${r.caseSL}) = ${f(r.LreqSSD,2)} ft`:`8. Sag: L(S<L) = AS^2/(400+3.5S) = ${f(r.A*r.SSD*r.SSD/(400+3.5*r.SSD),2)} ft; required (${r.caseSL}) = ${f(r.LreqSSD,2)} ft; comfort AV^2/46.5 = ${f(r.Lcomf,2)} ft`,
+     `9. Sight distance provided by L = ${f(r.L,1)} ft: ${Number.isFinite(r.Savail)?f(r.Savail,2)+' ft':'unlimited'}; speed supported ${Number.isFinite(r.Vmax)?f(r.Vmax,2):'any'} mph`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    k&&{h:'Required K against design speed',image:{url:k,w:640,h:280},maxH:220},g&&{h:'Grade diagram',image:{url:g,w:640,h:280},maxH:220}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.'}}
+});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Accessible Route &amp; Curb Ramp | Alaimo Engineering Calculators</title>
+<meta name="description" content="Design an accessible ramp or curb ramp for a given rise (runs, landings, total length) or check field-measured slopes against the 2010 ADA Standards and the 2023 PROWAG final rule.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Site &amp; Land Development</a><span class="sep">/</span><span>Accessible route &amp; curb ramp</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Site &amp; Land Development</div>
+  <h1>Accessible route &amp; curb ramp</h1>
+  <p>Ramp and curb ramp layout for a given rise (runs, landings, length) under 2010 ADA &sect;405/&sect;406 or PROWAG R304, and a check of field-measured slopes and dimensions against the same limits.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="L=\frac{h}{s},\qquad n=\left\lceil\frac{h}{h_{max}}\right\rceil" data-inline></span><small>h rise (in), s running slope &le; 1:12 (in/in), L horizontal run (in), h<sub>max</sub> = 30 in per run</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Task <span>Design a new ramp, or check field measurements</span></h2><div id="inMode"></div></div>
+  <div class="sec" id="secDes"><h2>Design <span id="desSub">Rise to overcome and target slopes</span></h2><div id="inDes"></div></div>
+  <div class="sec" id="secChk"><h2>Field measurements <span>Worst readings from a 24 in digital level and tape</span></h2><div id="inChk"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="sec" viewBox="0 0 800 520" role="img" aria-label="Ramp profile showing runs and landings to scale"></svg>
+   <div class="qbox"><div class="k" id="rk">Total length</div><div class="q"><span id="rv">-</span><small id="ru">ft</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>How the answer responds</h2>
+ <p>How much horizontal length a rise costs at each slope limit, and how each design or field value compares with its limit.</p>
+ <div class="charts">
+  <div class="card"><h3>Required length against rise</h3><p class="sub" id="cLenSub">Horizontal length of runs plus intermediate landings. The steps are the extra landings every 30 in of rise. The dot is your ramp.</p><div class="cfig"><canvas id="cLen"></canvas></div></div>
+  <div class="card"><h3>Slope and dimension check</h3><p class="sub">Each value as a percentage of its limit (for minimum dimensions, limit &divide; value). Bars past the 100% line fail; amber bars are inside the measurement band.</p><div class="cfig"><canvas id="cChk"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Save the current inputs to compare alternatives (slopes, layouts, as-built readings). Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. Entrance ramp at 7.5%" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: equations with current inputs substituted. Part 2: derivations, limits of validity and references.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>How the calculator works</h3>
+ <div class="logic">
+  <div><b>1. Limits</b>The standard you pick sets the limits: 2010 ADA &sect;405 (site ramp: 1:12 running, 1:48 cross, 30 in rise per run, 60 in landings, 36 in width), &sect;406 (curb ramp: &sect;405.2 to 405.5 plus 1:20 counter slope, 1:10 flares, 36 in top landing) or PROWAG R304 (1:12 with the 15 ft exception, 1:48 cross, 48 in width). Existing-site relief from ADA Table 405.2 applies only when you tick it.</div>
+  <div><b>2. Site ramp layout</b>The number of runs is the smallest integer n with h/n &le; 30 in. Each run gets equal rise h/n and horizontal length (h/n)/s. Intermediate landings (n &minus; 1) and top and bottom landings are added at your landing length. Every quantity is closed-form, so no iterative solver (and no tolerance) is involved. A slope of 5% or less is a walking surface (&sect;403), which needs no landings or handrails.</div>
+  <div><b>3. Curb ramp layout</b>The ramp gains height on the curb at the rate s &minus; g, where g is the sidewalk grade working against it. Length L = h/(s &minus; g). Under PROWAG, if the 1:12 length would exceed 15 ft (or g &ge; 1:12), the ramp is set to 15 ft and its slope becomes g + h/180 in. Flare length is h/0.10 measured along the curb.</div>
+  <div><b>4. Field check</b>Every reading is compared with its limit. A reading over the limit by no more than the instrument accuracy plus any written agency tolerance is reported as marginal (re-measure), not as a pass. Anything beyond that band fails. Walking-surface classification (&le; 5%) switches off the ramp-only checks.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Planar surfaces: each run and landing has a single running and cross slope. (2) Slopes are small, so horizontal length and surface length differ by less than 0.4% at 1:12 (sec 4.76&deg; = 1.0035) and limits are applied to horizontal projections, as the Standards do. (3) Rise is measured vertically between landing surfaces. (4) A digital level reports slope from the angle of a straight base, so its error is an angle error.</p>
+
+ <div class="thm"><b>1. Slope, ratio and angle.</b> A slope s is rise over horizontal run. The Standards write it as a ratio 1:x, so
+  <div class="eq" data-tex="s=\frac{1}{x},\qquad s_\%=\frac{100}{x},\qquad \alpha=\arctan s"></div>
+  Units: 1:12 gives 100/12 = 8.333% and &alpha; = arctan(0.08333) = 4.764&deg;; 1:20 gives 5.000%; 1:48 gives 100/48 = 2.083% (1.193&deg;); 1:10 gives 10%. The 30 in rise limit at 1:12 means a maximum single run of 30 &times; 12 = 360 in = 30 ft.</div>
+
+ <div class="thm"><b>2. Runs and landings for a site ramp.</b> For total rise h and slope s, horizontal length of sloped surface is h/s whatever the split. A run may rise at most h<sub>max</sub>, so the number of runs and the landing count are
+  <div class="eq" data-tex="n=\Big\lceil \frac{h}{h_{max}}\Big\rceil,\qquad L_{runs}=\frac{h}{s},\qquad L_{ramp}=\frac{h}{s}+(n-1)\,\ell,\qquad L_{tot}=L_{ramp}+2\ell"></div>
+  where &ell; is the landing length (60 in minimum, &sect;405.7.3).</div>
+
+ <div class="thm"><b>3. Theorem: the steepest permitted slope gives the shortest ramp, and equal runs need the fewest landings.</b> L<sub>ramp</sub>(s) = h/s + (&lceil;h/h<sub>max</sub>&rceil; &minus; 1)&ell;. The landing term does not depend on s, and dL/ds = &minus;h/s&sup2; &lt; 0, so L<sub>ramp</sub> falls strictly as s rises and is least at s = s<sub>max</sub>. For the landings: any split into k runs with each rise &le; h<sub>max</sub> satisfies h = &Sigma;h<sub>i</sub> &le; k h<sub>max</sub>, so k &ge; h/h<sub>max</sub> and, k being an integer, k &ge; &lceil;h/h<sub>max</sub>&rceil; = n. Equal runs h/n &le; h<sub>max</sub> reach that bound.
+  <div class="eq" data-tex="\frac{dL_{ramp}}{ds}=-\frac{h}{s^2}<0,\qquad k\ge\Big\lceil\frac{h}{h_{max}}\Big\rceil=n\qquad\blacksquare"></div>
+  In practice, design slightly flatter than 1:12 (for example 7.5%): the length penalty is h/s<sub>d</sub> &minus; h/s<sub>max</sub>, about 11% here, and it buys room for construction tolerance.</div>
+
+ <div class="thm"><b>4. Curb ramp on a sidewalk grade, and the PROWAG 15 ft exception.</b> A ramp whose run follows a sidewalk that itself falls at grade g in the same direction gains height on the curb only at s &minus; g. To overcome curb height h:
+  <div class="eq" data-tex="(s-g)\,L=h\ \Longrightarrow\ L=\frac{h}{s-g},\qquad L\to\infty\ \text{as}\ g\to s"></div>
+  No length works when g &ge; 1:12. The PROWAG final rule caps the chase: where 1:12 would need more than 15 ft, the ramp must be at least 15 ft long and may be steeper, so s = g + h/(180 in). For a 6 in curb on a 6% street grade, 1:12 would need 6/(0.0833 &minus; 0.06) = 257 in = 21.4 ft, so the 15 ft ramp is used at 6% + 6/180 = 9.33%.</div>
+
+ <div class="thm"><b>5. Flares and counter slope.</b> A flare rises the full curb height h along the curb line, so at 1:10 its length is h/0.10 = 10h (60 in for a 6 in curb). The counter slope is the gutter or road surface rising away from the toe. The grade change a wheel crosses at the toe is the sum s + c, which at the ADA &sect;406.2 limits is 8.33% + 5% = 13.3%.</div>
+
+ <div class="thm"><b>6. Instrument uncertainty in percent.</b> A level that reads the angle &alpha; to &plusmn;&delta;&alpha; gives slope s = 100 tan &alpha; with error
+  <div class="eq" data-tex="\delta s_\%=100\sec^2\alpha\;\delta\alpha_{rad}=100\,(1.0069)\,\frac{0.1\pi}{180}=0.176\%\quad(\alpha=4.76^\circ,\ \delta\alpha=0.1^\circ)"></div>
+  So a &plusmn;0.1&deg; tool cannot distinguish 8.3% from 8.5%: such readings are marginal and should be re-measured at several points. 2010 ADA &sect;104.1.1 allows conventional industry tolerances only where a requirement is not a stated range, and the Standards give no number; if an agency tolerance applies, it must come from a written specification.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Layout only. Handrails (&sect;505), edge protection (&sect;405.9), detectable warnings (&sect;705, PROWAG R305), clear width between handrails, and wet-condition drainage must be detailed separately.</li>
+  <li>Switchback and dog-leg ramps need 60 in &times; 60 in landings at each change of direction (&sect;405.7.4). The profile shown is the developed (unfolded) length, not the footprint.</li>
+  <li>PROWAG is a guideline published by the U.S. Access Board (88 FR 53604, 2023). It becomes enforceable only when adopted by DOJ or DOT, or by the owner agency. Many NJ municipalities and NJDOT standard details use it now; confirm the governing standard for each project.</li>
+  <li>The PROWAG final rule dropped the 2011 proposal's 5% counter-slope limit; the counter-slope limit in PROWAG mode is your agency value. ADA &sect;406.2 (1:20) applies on sites under the 2010 Standards.</li>
+  <li>Field results are only as good as the readings: take the worst of several readings along and across each element, on a clean straight base.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>U.S. Department of Justice (2010). 2010 ADA Standards for Accessible Design (28 CFR 35.151 and 28 CFR part 36 subpart D, with the 2004 ADAAG): &sect;104.1.1, &sect;302, &sect;403, &sect;405 and Table 405.2, &sect;406, &sect;505. <a href="https://www.ada.gov/law-and-regs/design-standards/2010-stds/">ada.gov</a></li>
+  <li>U.S. Access Board (2023). Accessibility Guidelines for Pedestrian Facilities in the Public Right-of-Way; Final Rule. 88 FR 53604, August 8, 2023; 36 CFR part 1190 (R302, R304). <a href="https://www.federalregister.gov/documents/2023/08/08/2023-16149/accessibility-guidelines-for-pedestrian-facilities-in-the-public-right-of-way">federalregister.gov</a></li>
+  <li>U.S. Access Board. Guide to the ADA Standards, Chapter 4: Ramps and Curb Ramps. <a href="https://www.access-board.gov/ada/guides/chapter-4-ramps-and-curb-ramps/">access-board.gov</a></li>
+  <li>FHWA (2001). Designing Sidewalks and Trails for Access, Part II: Best Practices Design Guide. FHWA-EP-01-027.</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,svg,pal}=AK;
+const S12=100/12,S20=5,S48=100/48,EPS=1e-9;
+const STDN={site:'2010 ADA §405 ramp',curb:'2010 ADA §406 curb ramp',prowag:'PROWAG (2023) curb ramp'};
+const fin=x=>Number.isFinite(x);
+/* feet-inches text from inches */
+function fi(inch){if(!fin(inch))return'-';const t=Math.round(inch);const ft=Math.floor(t/12),i=t-12*ft;return ft?`${ft}'-${i}"`:`${i}"`}
+const ratio=s=>s>0?`1:${f(100/s,1)}`:'-';
+
+/* ---------- limits for the chosen standard ---------- */
+function limits(S,rise){const site=S.std==='site',prow=S.std==='prowag';let sMax=S12,tbl='';
+ if(site&&S.exist&&fin(rise)&&rise>0){if(rise<=3+EPS){sMax=12.5;tbl='Table 405.2: 1:8 max for rise ≤ 3 in'}else if(rise<=6+EPS){sMax=10;tbl='Table 405.2: 1:10 max for rise ≤ 6 in'}}
+ return{sMax,tbl,cross:S48,landSlope:S48,land:site?60:(prow?48:36),width:prow?48:36,rMax:site?30:Infinity,counter:prow?S.ctrLim:5,flare:10,cap:prow?180:null,
+  landRef:site?'§405.7.3':(prow?'R304 (where required)':'§406.4'),widthRef:prow?'R304':'§405.5',sRef:site?'§405.2':(prow?'R304':'§406.1 / §405.2'),crossRef:site?'§405.3':(prow?'R304':'§405.3')}}
+
+/* ---------- pure calculation ---------- */
+function design(S){const site=S.std==='site',prow=S.std==='prowag',r={site,prow,mode:'design'};
+ const h=site?S.rise:S.curbH,L=limits(S,h);r.L=L;r.h=h;const s=S.sDes;r.sIn=s;
+ if(!(h>0)||!(s>0)){r.err='Enter a positive rise and slope.';return r}
+ if(site){r.walk=s<=S20+EPS;r.n=r.walk?1:Math.max(1,Math.ceil(h/L.rMax-EPS));r.rRun=h/r.n;r.Lrun=r.rRun/(s/100);r.Lruns=h/(s/100);
+  r.nInter=r.walk?0:r.n-1;r.nLand=r.walk?0:r.n+1;r.Lramp=r.Lruns+r.nInter*S.land;r.Ltot=r.Lramp+(r.walk?0:2*S.land);r.slope=s;r.handrail=!r.walk&&r.rRun>6;
+  r.Lmax=h/(L.sMax/100)+(Math.max(1,Math.ceil(h/L.rMax-EPS))-1)*S.land}
+ else{const g=S.grade;r.g=g;r.LatMax=L.sMax-g>EPS?h/((L.sMax-g)/100):Infinity;
+  if(prow&&r.LatMax>L.cap){r.exc=true;r.Lrun=L.cap;r.slope=g+h/L.cap*100}
+  else{r.exc=false;r.Lrun=s-g>EPS?h/((s-g)/100):Infinity;r.slope=s}
+  r.impossible=!prow&&!(L.sMax-g>EPS);r.Lflare=h/(L.flare/100);r.n=1;r.Lramp=r.Lrun;r.Ltot=r.Lrun+S.land;r.Lruns=r.Lrun;r.rRun=r.slope/100*r.Lrun;r.walk=false;r.nInter=0;r.nLand=1;
+  r.fits=fin(r.Ltot)&&r.Ltot<=S.side*12+EPS}
+ // checks
+ const C=[];const sl=r.exc?Infinity:L.sMax;
+ if(!r.walk)C.push({k:'Running slope',v:r.slope,lim:r.exc?NaN:L.sMax,u:'%',type:'max',ref:L.sRef,note:r.exc?'PROWAG 15 ft exception':''});
+ else C.push({k:'Running slope (walk)',v:r.slope,lim:S20,u:'%',type:'max',ref:'§403.3'});
+ C.push({k:'Cross slope',v:S.xDes,lim:L.cross,u:'%',type:'max',ref:L.crossRef});
+ if(site&&!r.walk)C.push({k:'Rise per run',v:r.rRun,lim:L.rMax,u:'in',type:'max',ref:'§405.6'});
+ if(!r.walk)C.push({k:site?'Landing length':'Top landing',v:S.land,lim:L.land,u:'in',type:'min',ref:L.landRef});
+ C.push({k:'Clear width',v:S.wid,lim:L.width,u:'in',type:'min',ref:L.widthRef});
+ C.forEach(c=>{c.util=!fin(c.lim)?NaN:(c.type==='max'?c.v/c.lim:c.lim/c.v);c.cls=!fin(c.lim)?'ok':(c.type==='max'?(c.v<=c.lim+1e-6?'ok':'bad'):(c.v>=c.lim-1e-6?'ok':'bad'))});
+ r.checks=C;r.bad=C.some(c=>c.cls==='bad')||r.impossible||!fin(r.Lrun);return r}
+
+function check(S){const site=S.std==='site',prow=S.std==='prowag',r={site,prow,mode:'check'};const L=limits(S,S.mRise);r.L=L;r.h=S.mRise;
+ r.avg=S.mLen>0?S.mRise/(S.mLen*12)*100:NaN;r.walk=site&&S.mRun<=S20+EPS;
+ r.exc=prow&&S.mLen*12>=L.cap-EPS&&S.mRun>L.sMax;
+ const band=S.acc+S.tol,C=[];
+ const add=(k,v,lim,u,type,ref,slope,note)=>C.push({k,v,lim,u,type,ref,slope,note:note||''});
+ if(r.walk)add('Running slope (walk)',S.mRun,S20,'%','max','§403.3',true);
+ else add('Running slope',S.mRun,r.exc?NaN:L.sMax,'%','max',L.sRef,true,r.exc?'15 ft exception applies':(L.tbl||''));
+ add('Cross slope',S.mCross,L.cross,'%','max',L.crossRef,true);
+ if(!r.walk){if(site)add('Rise of run',S.mRise,L.rMax,'in','max','§405.6',false);
+  add(site?'Landing length':'Top landing length',S.mLandLen,L.land,'in','min',L.landRef,false);
+  add('Landing slope',S.mLandSlope,L.landSlope,'%','max',site?'§405.7.1':(prow?'R304':'§406.4 / §405.7.1'),true)}
+ add('Clear width',S.mWidth,L.width,'in','min',L.widthRef,false);
+ if(!site){add('Counter slope',S.mCounter,L.counter,'%','max',prow?'Agency value':'§406.2',true);add('Flare slope',S.mFlare,L.flare,'%','max',prow?'Agency / ADA §406.3':'§406.3',true)}
+ C.forEach(c=>{if(!fin(c.lim)){c.util=NaN;c.cls='ok';c.st='Pass (exception)';return}
+  const b=c.slope?band:S.dimTol;
+  if(c.type==='max'){c.util=c.v/c.lim;c.cls=c.v<=c.lim+1e-9?'ok':(c.v<=c.lim+b+1e-9?'warn':'bad')}
+  else{c.util=c.v>0?c.lim/c.v:Infinity;c.cls=c.v>=c.lim-1e-9?'ok':(c.v>=c.lim-b-1e-9?'warn':'bad')}
+  c.near=c.cls==='ok'&&c.slope&&c.type==='max'&&c.v>c.lim-S.acc;
+  c.st=c.cls==='ok'?(c.near?'Pass (within instrument accuracy)':'Pass'):c.cls==='warn'?'Marginal':'Fail'});
+ r.checks=C;r.nPass=C.filter(c=>c.cls==='ok').length;r.nFail=C.filter(c=>c.cls==='bad').length;r.nWarn=C.filter(c=>c.cls==='warn').length;
+ r.bad=r.nFail>0;r.marg=!r.bad&&r.nWarn>0;
+ // geometry for the figure
+ r.Lrun=S.mLen*12;r.slope=S.mRun;return r}
+
+function calc(S){return S.mode==='check'?check(S):design(S)}
+
+/* ---------- figure: developed profile ---------- */
+function draw(S,r){const P=pal(),s=$('#sec');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const defs=svg('defs',{},s),m=svg('marker',{id:'ar',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:P.ink},m);
+ const RUN='#3f7cac',LAND=P.gold,STREET=P.mute;
+ // build segments [kind,len(in),dz(in),label,cls]
+ const seg=[];
+ if(r.mode==='design'){if(r.err||!fin(r.Lrun)){svg('text',{x:560,y:300,'text-anchor':'middle','font-size':18,fill:P.bad,text:r.err||'No ramp length satisfies these limits'},s);return}
+  if(r.site){if(!r.walk)seg.push(['land',S.land,0,'Bottom landing']);for(let i=0;i<r.n;i++){seg.push(['run',r.Lrun,r.rRun,`Run ${i+1}`]);if(i<r.n-1)seg.push(['land',S.land,0,`Landing ${i+1}`])}if(!r.walk)seg.push(['land',S.land,0,'Top landing'])}
+  else{seg.push(['street',36,-36*S.ctr/100,'Gutter / street']);seg.push(['run',r.Lrun,r.slope/100*r.Lrun,'Curb ramp']);seg.push(['land',S.land,0,'Top landing'])}}
+ else{if(r.site){seg.push(['land',S.mLandLen,-S.mLandLen*S.mLandSlope/100,'Bottom landing']);seg.push(['run',r.Lrun,S.mRise,'Measured run']);seg.push(['land',S.mLandLen,S.mLandLen*S.mLandSlope/100,'Top landing'])}
+  else{seg.push(['street',36,-36*S.mCounter/100,'Gutter / street']);seg.push(['run',r.Lrun,S.mRise,'Curb ramp']);seg.push(['land',S.mLandLen,S.mLandLen*S.mLandSlope/100,'Top landing'])}}
+ // street segment descends toward the gutter: reverse sign so profile is continuous left to right
+ let x=0,z=0,zmin=0,zmax=0;const pts=[[0,0]];seg.forEach(g=>{const dz=g[2];g.x0=x;g.z0=z;x+=g[1];z+=dz;g.x1=x;g.z1=z;pts.push([x,z]);zmin=Math.min(zmin,z);zmax=Math.max(zmax,z)});
+ const runSeg=seg.find(g=>g[0]==='run'),showLim=runSeg&&fin(r.L.sMax)&&!r.exc;if(showLim)zmax=Math.max(zmax,runSeg.z0+runSeg[1]*r.L.sMax/100);
+ // shift so the gutter low point is datum
+ const z0=seg[0][0]==='street'?seg[0].z1:0;const Lt=x,H=zmax-Math.min(zmin,z0);
+ const X0=40,X1=690,Y0=420,sx=(X1-X0)/Lt;const VES=[1,1.5,2,2.5,3,4,5,6,8,10,12,15,20,25,30,40];let ve=VES[VES.length-1];for(const v of VES){if(H*sx*v>=165){ve=v;break}}
+ while(H*sx*ve>260&&ve>1)ve=VES[Math.max(0,VES.indexOf(ve)-1)];
+ const zb=Math.min(zmin,z0);const X=xx=>X0+xx*sx,Y=zz=>Y0-(zz-zb)*sx*ve;
+ // ground fill
+ let d=`M${X(0)},${Y0+22} L${X(0)},${Y(seg[0].z0)}`;seg.forEach(g=>d+=` L${X(g.x1)},${Y(g.z1)}`);d+=` L${X(Lt)},${Y0+22} Z`;
+ svg('path',{d,fill:P.dark?'#33404f':'#ddd6c6',stroke:'none'},s);
+ // limit line in check mode / max slope line in design mode
+ if(showLim){const xs=runSeg.x0,zs=runSeg.z0,len=runSeg[1],zl=zs+len*r.L.sMax/100;
+  svg('line',{x1:X(xs),y1:Y(zs),x2:X(xs+len),y2:Y(zl),stroke:P.bad,'stroke-width':2,'stroke-dasharray':'8 6'},s);
+}
+ // surface
+ seg.forEach(g=>{const bad=g[0]==='run'&&r.bad&&r.checks.some(c=>/Running/.test(c.k)&&c.cls==='bad');
+  svg('line',{x1:X(g.x0),y1:Y(g.z0),x2:X(g.x1),y2:Y(g.z1),stroke:g[0]==='run'?(bad?P.bad:RUN):g[0]==='land'?LAND:STREET,'stroke-width':g[0]==='street'?4:6,'stroke-linecap':'round'},s)});
+ // curb face for curb ramps
+ if(seg[0][0]==='street'){const g=seg[1];svg('text',{x:X(g.x0)+4,y:Y(g.z0)+22,'font-size':13,fill:P.mute,text:'toe / gutter'},s)}
+ // run labels
+ seg.forEach((g,i)=>{const xm=X((g.x0+g.x1)/2),ym=Y((g.z0+g.z1)/2);
+  if(g[0]==='run'){const sl=g[2]/g[1]*100;const ang=-Math.atan2((Y(g.z0)-Y(g.z1)),(X(g.x1)-X(g.x0)))*180/Math.PI;
+   const t=svg('text',{x:xm,y:ym-14,'text-anchor':'middle','font-size':15,'font-weight':600,fill:P.ink,transform:`rotate(${ang} ${xm} ${ym})`,text:`${r.mode==='check'?'average ':''}${f(sl,2)}% (${ratio(sl)})`},s);
+   svg('text',{x:xm,y:ym+24,'text-anchor':'middle','font-size':13,fill:P.mute,transform:`rotate(${ang} ${xm} ${ym})`,text:`rise ${f(g[2],1)} in`},s)}
+  else if(g[0]==='land'&&(X(g.x1)-X(g.x0))>46)svg('text',{x:xm,y:ym-12,'text-anchor':'middle','font-size':12,fill:P.mute,text:g[3].replace(' landing','')},s)});
+ // dimension chain
+ const yd=Y0+50;svg('line',{x1:X(0),y1:yd,x2:X(Lt),y2:yd,stroke:P.ink,'stroke-width':1.2},s);
+ seg.forEach(g=>{[g.x0,g.x1].forEach(xx=>svg('line',{x1:X(xx),y1:yd-7,x2:X(xx),y2:yd+7,stroke:P.ink,'stroke-width':1.2},s));const w=X(g.x1)-X(g.x0);
+  if(w>34)svg('text',{x:(X(g.x0)+X(g.x1))/2,y:yd-6,'text-anchor':'middle','font-size':w>60?13:11,fill:P.ink,text:fi(g[1])},s)});
+ // rise dimension at right
+ const top=seg[seg.length-1].z1,base=seg[0][0]==='street'?seg[0].z1:seg[0].z0,xr=X(Lt)+34;
+ svg('line',{x1:xr,y1:Y(base),x2:xr,y2:Y(top),stroke:P.ink,'stroke-width':1.5,'marker-start':'url(#ar)','marker-end':'url(#ar)'},s);
+ [base,top].forEach(zz=>svg('line',{x1:X(Lt)-4,y1:Y(zz),x2:xr+8,y2:Y(zz),stroke:P.mute,'stroke-width':1,'stroke-dasharray':'3 3'},s));
+ svg('text',{x:xr+8,y:(Y(base)+Y(top))/2+5,'font-size':15,'font-weight':600,fill:P.ink,text:`${f(top-base,1)} in`},s);
+ // notes
+ svg('text',{x:X0,y:512,'font-size':12.5,fill:P.mute,text:`Developed profile, horizontal to scale; vertical exaggeration ${ve}×.${r.mode==='design'&&r.site&&S.turn==='switch'?' Switchback: turn landings 60 in × 60 in min.':''}`},s);
+ // scale bar (10 ft)
+ const sb=120*sx,xs0=780-sb;svg('line',{x1:xs0,y1:500,x2:780,y2:500,stroke:P.ink,'stroke-width':3},s);svg('text',{x:780,y:492,'text-anchor':'end','font-size':12,fill:P.ink,text:'10 ft'},s);
+ if(r.mode==='design'&&r.handrail)svg('text',{x:X1+10,y:Y(top)-30,'text-anchor':'end','font-size':13,fill:P.ink,text:'Handrails both sides (§405.8)'},s);
+ AK.legend($('#legend'),[[RUN,'Ramp run'],[LAND,'Landing'],[STREET,'Gutter / street (counter slope)'],[P.bad,'Maximum slope for this run',true]].filter(x=>r.site?x[1]!=='Gutter / street (counter slope)':true));
+}
+
+/* ---------- live proof ---------- */
+function live(S,r){const st=[],L=r.L;
+ st.push({t:'Limits for the selected standard',tex:`s_{max}=${tf(L.sMax,3)}\\%\\ (${ratio(L.sMax)}),\\quad s_{x,max}=\\tfrac{100}{48}=${tf(L.cross,3)}\\%,\\quad \\ell_{min}=${L.land}\\ \\text{in},\\quad w_{min}=${L.width}\\ \\text{in}`,x:`${STDN[S.std]}${L.tbl?'. '+L.tbl:''}.`});
+ if(r.mode==='design'){if(r.err||!fin(r.Lrun)){st.push({t:'No layout',x:r.err||'The sidewalk grade equals or exceeds the maximum slope, so the ramp never gains on the curb.'});AK.steps($('#live'),st);return}
+  if(r.site){
+   st.push({t:'Number of runs',tex:r.walk?`s=${tf(S.sDes,2)}\\%\\le 5\\%\\ \\Rightarrow\\ \\text{walking surface (§403), one continuous run}`:`n=\\Big\\lceil\\frac{h}{h_{max}}\\Big\\rceil=\\Big\\lceil\\frac{${tf(r.h,2)}}{30}\\Big\\rceil=${r.n}`});
+   st.push({t:'Rise and length of each run',tex:`h_{run}=\\frac{${tf(r.h,2)}}{${r.n}}=${tf(r.rRun,2)}\\ \\text{in},\\qquad L_{run}=\\frac{h_{run}}{s}=\\frac{${tf(r.rRun,2)}}{${tf(S.sDes/100,4)}}=${tf(r.Lrun,1)}\\ \\text{in}=${tf(r.Lrun/12,2)}\\ \\text{ft}`});
+   st.push({t:'Length of ramp (runs plus intermediate landings)',tex:`L_{ramp}=\\frac{h}{s}+(n-1)\\ell=${tf(r.Lruns,1)}+${r.nInter}(${tf(S.land,0)})=${tf(r.Lramp,1)}\\ \\text{in}=${tf(r.Lramp/12,2)}\\ \\text{ft}`});
+   if(!r.walk)st.push({t:'Overall developed length with top and bottom landings',tex:`L_{tot}=L_{ramp}+2\\ell=${tf(r.Lramp,1)}+2(${tf(S.land,0)})=${tf(r.Ltot,1)}\\ \\text{in}=${tf(r.Ltot/12,2)}\\ \\text{ft}`});
+   st.push({t:'Shortest possible ramp at the limit slope',tex:`L_{ramp,min}=\\frac{${tf(r.h,2)}}{${tf(L.sMax/100,5)}}+(${Math.max(1,Math.ceil(r.h/L.rMax-EPS))}-1)(${tf(S.land,0)})=${tf(r.Lmax,1)}\\ \\text{in}=${tf(r.Lmax/12,2)}\\ \\text{ft}`,x:'Theorem 3: the steepest permitted slope gives the shortest ramp.'});
+   if(!r.walk)st.push({t:'Handrails',tex:`h_{run}=${tf(r.rRun,2)}\\ \\text{in}\\ ${r.handrail?'>':'\\le'}\\ 6\\ \\text{in}`,x:r.handrail?'Handrails required on both sides (§405.8).':'Handrails not required by §405.8.'})}
+  else{
+   st.push({t:'Length at the maximum slope',tex:`L_{1:12}=\\frac{h}{s_{max}-g}=\\frac{${tf(r.h,2)}}{${tf(L.sMax/100,5)}-${tf(S.grade/100,4)}}=${fin(r.LatMax)?tf(r.LatMax,1)+'\\ \\text{in}':'\\infty'}`,x:`h = curb height ${f(r.h,2)} in; g = sidewalk grade working against the ramp, ${f(S.grade,2)}%.`});
+   if(r.exc)st.push({t:'PROWAG 15 ft exception',tex:`L_{1:12}>180\\ \\text{in}\\ \\Rightarrow\\ L=180\\ \\text{in},\\quad s=g+\\frac{h}{180}=${tf(S.grade,2)}+\\frac{${tf(r.h,2)}}{180}(100)=${tf(r.slope,2)}\\%`});
+   else st.push({t:'Ramp length at the design slope',tex:`L=\\frac{h}{s-g}=\\frac{${tf(r.h,2)}}{${tf(S.sDes/100,4)}-${tf(S.grade/100,4)}}=${tf(r.Lrun,1)}\\ \\text{in}=${tf(r.Lrun/12,2)}\\ \\text{ft}`});
+   st.push({t:'Footprint behind the curb',tex:`L+\\ell=${tf(r.Lrun,1)}+${tf(S.land,0)}=${tf(r.Ltot,1)}\\ \\text{in}=${tf(r.Ltot/12,2)}\\ \\text{ft}\\ ${r.fits?'\\le':'>'}\\ ${tf(S.side,1)}\\ \\text{ft available}`});
+   st.push({t:'Flare length along the curb (each side)',tex:`L_f=\\frac{h}{0.10}=\\frac{${tf(r.h,2)}}{0.10}=${tf(r.Lflare,1)}\\ \\text{in}`,x:'For flared sides that are part of a pedestrian route; returned curbs need no flares.'});
+   st.push({t:'Grade change at the toe',tex:`s+c=${tf(r.slope,2)}+${tf(S.ctr,2)}=${tf(r.slope+S.ctr,2)}\\%`,x:`Design counter slope c = ${f(S.ctr,2)}% against a ${f(L.counter,1)}% limit.`})}
+  st.push({t:'Checks',tex:r.checks.map(c=>`\\text{${c.k}}:\\ ${tf(c.v,2)}\\ ${c.type==='max'?'\\le':'\\ge'}\\ ${fin(c.lim)?tf(c.lim,2):'\\text{exc.}'}\\ ${c.cls==='ok'?'\\checkmark':'\\times'}`).join('\\\\'),x:r.bad?'At least one design value is outside its limit.':'All design values are within their limits.'})}
+ else{
+  st.push({t:'Average slope of the run from rise and length',tex:`s_{avg}=\\frac{h}{L}=\\frac{${tf(S.mRise,2)}}{${tf(S.mLen,2)}\\times12}\\times100=${tf(r.avg,2)}\\%`,x:`Worst reading ${f(S.mRun,2)}%. ${S.mRun+0.3<r.avg?'The worst reading should not be flatter than the average: re-check the readings.':'The worst reading governs the check.'}`});
+  if(r.walk)st.push({t:'Classification',tex:`s=${tf(S.mRun,2)}\\%\\le5\\%\\ \\Rightarrow\\ \\text{walking surface (§403.3)}`,x:'Ramp-only checks (rise per run, landings, handrails) do not apply.'});
+  if(r.exc)st.push({t:'PROWAG 15 ft exception',tex:`L=${tf(S.mLen,2)}\\ \\text{ft}\\ge15\\ \\text{ft}`,x:'The running-slope limit is waived only if 1:12 would have needed more than 15 ft. Confirm from the street grade.'});
+  st.push({t:'Measurement band',tex:`\\beta=\\delta_{inst}+\\delta_{agency}=${tf(S.acc,2)}+${tf(S.tol,2)}=${tf(S.acc+S.tol,2)}\\%`,x:'A slope reading between the limit and limit + β is marginal; beyond that it fails. Dimensions use your dimension tolerance.'});
+  r.checks.forEach(c=>{const U=c.u==='%'?'\\%':'\\ \\text{in}';st.push({t:c.k,tex:`${tf(c.v,2)}${U}\\ ${c.type==='max'?'\\le':'\\ge'}\\ ${fin(c.lim)?tf(c.lim,2)+U:'\\text{(exc.)}'}\\ \\Rightarrow\\ \\text{${c.st}}`,x:`${c.ref}${c.note?'. '+c.note:''}`})})}
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgLen(P){const S=APP.S,r=APP.R;if(!r)return{type:'line',data:{datasets:[]},options:AK.chartBase(P,'','')};
+ const site=r.site,L=r.L,ds=[];
+ if(site){const hx=Math.max(60,(r.h||0)*1.3),xs=[];for(let k=0;k<=240;k++)xs.push(hx*k/240);
+  const lenAt=(h,s,land)=>h/(s/100)+(s<=S20+EPS?0:(Math.max(1,Math.ceil(h/30-EPS))-1)*land);
+  ds.push({label:`1:12 maximum (${f(S12,2)}%)`,data:xs.map(h=>({x:h,y:lenAt(h,S12,S.land)/12})),borderColor:P.bad,borderWidth:2,pointRadius:0,borderDash:[6,4]});
+  if(S.mode==='design'&&Math.abs(S.sDes-S12)>0.01)ds.push({label:`Design slope ${f(S.sDes,2)}%`,data:xs.map(h=>({x:h,y:lenAt(h,S.sDes,S.land)/12})),borderColor:P.series[0],borderWidth:2.6,pointRadius:0});
+  ds.push({label:'1:20 walk, no landings',data:xs.map(h=>({x:h,y:h/0.05/12})),borderColor:P.series[2],borderWidth:2,pointRadius:0});
+  const pt=S.mode==='design'?(fin(r.Lramp)?{x:r.h,y:r.Lramp/12}:null):{x:S.mRise,y:S.mLen};
+  if(pt)ds.push({label:S.mode==='design'?'This ramp':'Measured run',type:'scatter',data:[pt],backgroundColor:P.gold,pointRadius:7});
+  const o=AK.chartBase(P,'Total rise h (in)','Horizontal length (ft)');o.scales.x.min=0;o.scales.x.max=hx;o.scales.y.min=0;return{type:'line',data:{datasets:ds},options:o}}
+ const g=S.grade,hx=12,xs=[];for(let k=1;k<=120;k++)xs.push(hx*k/120);
+ const Lat=(h,s)=>s-g>EPS?h/((s-g)/100)/12:NaN;
+ ds.push({label:`1:12 at grade ${f(g,1)}%`,data:xs.map(h=>({x:h,y:Lat(h,S12)})),borderColor:P.bad,borderWidth:2,pointRadius:0,borderDash:[6,4]});
+ if(S.mode==='design')ds.push({label:`Design ${f(S.sDes,2)}%`,data:xs.map(h=>({x:h,y:Lat(h,S.sDes)})),borderColor:P.series[0],borderWidth:2.6,pointRadius:0});
+ if(r.prow)ds.push({label:'PROWAG 15 ft cap',data:[{x:0,y:15},{x:hx,y:15}],borderColor:P.gold,borderWidth:2,pointRadius:0});
+ const pt=S.mode==='design'?(fin(r.Lrun)?{x:r.h,y:r.Lrun/12}:null):{x:S.mRise,y:S.mLen};
+ if(pt)ds.push({label:S.mode==='design'?'This curb ramp':'Measured ramp',type:'scatter',data:[pt],backgroundColor:P.gold,pointRadius:7});
+ const o=AK.chartBase(P,'Curb height h (in)','Ramp length (ft)');o.scales.x.min=0;o.scales.x.max=hx;o.scales.y.min=0;o.scales.y.suggestedMax=20;return{type:'line',data:{datasets:ds},options:o}}
+
+const limLine={id:'limLine',afterDatasetsDraw(c){const x=c.scales.x;if(!x)return;const px=x.getPixelForValue(100),a=c.chartArea,ctx=c.ctx;ctx.save();ctx.strokeStyle='#c0392b';ctx.setLineDash([6,4]);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(px,a.top);ctx.lineTo(px,a.bottom);ctx.stroke();ctx.restore()}};
+function cfgChk(P){const r=APP.R;const C=(r&&r.checks)||[];const cl=c=>c.cls==='bad'?P.bad:c.cls==='warn'?'#d08a1a':P.ok;
+ const o=AK.chartBase(P,'Percent of limit (%)','');o.indexAxis='y';o.scales.y={type:'category',ticks:{color:P.ink},grid:{display:false},border:{color:P.line}};o.scales.x.min=0;
+ o.scales.x.suggestedMax=120;o.plugins.legend={display:false};o.plugins.tooltip.callbacks={label:x=>{const c=C[x.dataIndex];return`${c.k}: ${f(c.v,2)} ${c.u} vs ${fin(c.lim)?f(c.lim,2):'exception'} ${c.u}`}};
+ return{type:'bar',data:{labels:C.map(c=>c.k),datasets:[{label:'Percent of limit',data:C.map(c=>fin(c.util)?Math.min(c.util*100,250):0),backgroundColor:C.map(cl),borderRadius:4,barThickness:18}]},options:o,plugins:[limLine]}}
+
+
+/* ---------- TeX to plain text for the PDF computation listing ---------- */
+function t2a(t){t=t.replace(/\{,\}/g,',').replace(/\\(sin|cos|tan)\b/g,'$1 ').replace(/\\[td]frac/g,'\\frac').replace(/\\(left|right|Big|big)\b\.?/g,'').replace(/\\lceil/g,'ceil(').replace(/\\rceil/g,')');
+ for(let k=0;k<12;k++){const o=t;t=t.replace(/\\(text|mathrm|operatorname)\{([^{}]*)\}/g,'$2').replace(/_\{([^{}]*)\}/g,'_$1').replace(/\^\{([^{}]*)\}/g,'^$1').replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g,'($1)/($2)');if(o===t){t=t.replace(/\{([^{}]*)\}/g,'$1');if(o===t)break}}
+ return t.replace(/\\%/g,'%').replace(/\\(le|leq)\b/g,'≤').replace(/\\(ge|geq)\b/g,'≥').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\\times/g,'x').replace(/\\cdot/g,'*').replace(/\\Rightarrow|\\Longrightarrow/g,'=>').replace(/\\checkmark/g,'OK').replace(/\\infty/g,'inf').replace(/\\approx/g,'~').replace(/\\pi/g,'pi').replace(/\\cup/g,' U ').replace(/\\cap/g,' n ').replace(/\\max/g,'max').replace(/\\min/g,'min').replace(/\\sum/g,'sum').replace(/\\sin/g,'sin').replace(/\\cos/g,'cos').replace(/\\tan/g,'tan').replace(/\\sec/g,'sec').replace(/\\theta/g,'theta').replace(/\\ell/g,'l').replace(/\\delta/g,'d').replace(/\\beta/g,'beta').replace(/\\Delta/g,'Delta ').replace(/\\\\/g,'; ').replace(/\\(quad|qquad|,|;|:|!| )/g,' ').replace(/\\/g,'').replace(/\s+/g,' ').trim()}
+function stepLines(){return[...document.querySelectorAll('#live .step')].map((e,i)=>{const t=e.querySelector('.tt').textContent,a=e.querySelector('annotation'),x=e.querySelector('.tx');return`${i+1}. ${t}${a?': '+t2a(a.textContent):''}${x?'  ['+x.textContent+']':''}`})}
+
+/* ---------- app ---------- */
+const isD=S=>S.mode==='design',isSite=S=>S.std==='site';
+const APP=AK.app({key:'site.ada-ramp',
+ defaults:{proj:'Borough Hall north entrance ramp',by:'',mode:'design',std:'site',rise:42,curbH:6,grade:0,sDes:7.5,xDes:1.5,wid:48,land:60,exist:false,turn:'straight',side:10,ctr:3,ctrLim:5,
+  mRun:8.1,mCross:1.8,mRise:28,mLen:29,mLandLen:60,mLandSlope:1.5,mWidth:48,mCounter:4.2,mFlare:9.5,acc:0.2,tol:0,dimTol:0},
+ forms:{
+  '#inMode':[{k:'mode',label:'Task',type:'seg',options:[['design','Design a ramp'],['check','Field check']]},
+   {k:'std',label:'Standard and element',type:'select',options:[['site','2010 ADA §405 ramp (site or building)'],['curb','2010 ADA §406 curb ramp (site)'],['prowag','PROWAG 2023 curb ramp (public right-of-way)']],hint:'PROWAG applies once adopted by the owner agency; confirm which standard governs.'}],
+  '#inDes':[{k:'rise',label:'Total rise h',unit:'in',type:'range',min:0.5,max:240,smin:1,smax:120,step:0.5,show:isSite,hint:'Vertical difference between the lower and upper level surfaces.'},
+   {k:'curbH',label:'Curb height h',unit:'in',type:'range',min:0.5,max:12,smin:1,smax:10,step:0.25,show:S=>!isSite(S),hint:'Top of curb to gutter flow line at the ramp toe.'},
+   {k:'grade',label:'Sidewalk grade against the ramp g',unit:'%',type:'range',min:-8,max:15,smin:-5,smax:12,step:0.1,show:S=>!isSite(S),hint:'Grade the run has to climb with (parallel ramps on a sloping street). Use 0 for a perpendicular ramp on level sidewalk.'},
+   {k:'sDes',label:'Design running slope s',unit:'%',type:'range',min:0.5,max:15,smin:1,smax:10,step:0.05,hint:'Design flatter than 8.33% (1:12), e.g. 7.5%, to leave room for construction tolerance.'},
+   {grid:2,fields:[{k:'xDes',label:'Design cross slope',unit:'%',type:'number',min:0,max:10,step:0.1},{k:'wid',label:'Clear width',unit:'in',type:'number',min:12,max:240,step:1}]},
+   {grid:2,fields:[{k:'land',label:'Landing length',unit:'in',type:'number',min:12,max:240,step:1},{k:'side',label:'Sidewalk depth available',unit:'ft',type:'number',min:1,max:60,step:0.5,show:S=>!isSite(S)}]},
+   {k:'ctr',label:'Design counter slope c',unit:'%',type:'number',min:0,max:15,step:0.1,show:S=>!isSite(S)},
+   {k:'ctrLim',label:'Counter-slope limit (agency value)',unit:'%',type:'number',min:0,max:15,step:0.1,show:S=>S.std==='prowag',hint:'The 2023 PROWAG final rule has no counter-slope limit; 5% (1:20) matches ADA §406.2 and many agency details. Confirm with your agency.'},
+   {k:'turn',label:'Layout',type:'seg',options:[['straight','Straight'],['switch','Switchback / turn']],show:isSite},
+   {k:'exist',label:'Existing site with space limits (ADA Table 405.2 relief)',type:'check',show:isSite}],
+  '#inChk':[{grid:2,fields:[{k:'mRun',label:'Worst running slope',unit:'%',type:'number',min:0,max:30,step:0.1},{k:'mCross',label:'Worst cross slope',unit:'%',type:'number',min:0,max:15,step:0.1}]},
+   {grid:2,fields:[{k:'mRise',label:'Rise of the run',unit:'in',type:'number',min:0.1,max:120,step:0.25},{k:'mLen',label:'Run length (horizontal)',unit:'ft',type:'number',min:0.1,max:100,step:0.1}]},
+   {grid:2,fields:[{k:'mLandLen',label:'Landing length',unit:'in',type:'number',min:0,max:240,step:1},{k:'mLandSlope',label:'Worst landing slope',unit:'%',type:'number',min:0,max:15,step:0.1}]},
+   {k:'mWidth',label:'Clear width',unit:'in',type:'number',min:0,max:240,step:0.5},
+   {grid:2,show:S=>!isSite(S),fields:[{k:'mCounter',label:'Counter slope',unit:'%',type:'number',min:0,max:20,step:0.1},{k:'mFlare',label:'Flare slope',unit:'%',type:'number',min:0,max:30,step:0.1}]},
+   {k:'ctrLim',label:'Counter-slope limit (agency value)',unit:'%',type:'number',min:0,max:15,step:0.1,show:S=>S.std==='prowag'},
+   {grid:2,fields:[{k:'acc',label:'Level accuracy ±',unit:'%',type:'number',min:0,max:2,step:0.05},{k:'tol',label:'Agency tolerance',unit:'%',type:'number',min:0,max:2,step:0.05}]},
+   {k:'dimTol',label:'Dimension tolerance',unit:'in',type:'number',min:0,max:6,step:0.25},
+   {k:'exist',label:'Existing site with space limits (ADA Table 405.2 relief)',type:'check',show:isSite},
+   {html:'<p class="note">A ±0.1° digital level is about ±0.18% of slope. The 2010 Standards publish no tolerance (§104.1.1); use an agency tolerance only if your contract or agency states one in writing.</p>'}]},
+ calc,
+ render(S,r){
+  $('#secDes').hidden=!isD(S);$('#secChk').hidden=isD(S);$('#desSub').textContent=isSite(S)?'Rise to overcome and target slopes':'Curb height, street grade and target slopes';
+  const st=$('#rst');st.hidden=false;const W=[];
+  if(isD(S)){
+   const ok=!r.bad&&!r.err;
+   if(r.err||!fin(r.Lrun)){$('#rk').textContent='Ramp length';$('#rv').textContent='-';$('#ru').textContent='';$('#rs').textContent=r.err||'Sidewalk grade is at or above the maximum slope.'}
+   else if(r.site){$('#rk').textContent=r.walk?'Walking surface length':'Ramp length with landings';$('#rv').textContent=f(r.Lramp/12,1);$('#ru').textContent='ft';
+    $('#rs').textContent=r.walk?`One run at ${f(r.slope,2)}% (${ratio(r.slope)}); no landings or handrails required`:`${r.n} run${r.n>1?'s':''} of ${f(r.Lrun/12,2)} ft at ${f(r.slope,2)}%, ${r.nLand} landings; ${f(r.Ltot/12,1)} ft overall`}
+   else{$('#rk').textContent='Curb ramp length';$('#rv').textContent=f(r.Lrun/12,2);$('#ru').textContent='ft';$('#rs').textContent=`Running slope ${f(r.slope,2)}%${r.exc?' (15 ft exception)':''}; ${f(r.Ltot/12,2)} ft with top landing`}
+   st.className='status '+(ok?'ok':'bad');st.textContent=ok?'Meets limits':'Does not meet limits';
+   r.checks&&r.checks.filter(c=>c.cls==='bad').forEach(c=>W.push({t:c.type==='max'?`${c.k} ${f(c.v,2)} ${c.u} exceeds the ${f(c.lim,2)} ${c.u} limit (${c.ref}). ${/Running/.test(c.k)?`Flatten to ${f(Math.min(c.lim-0.5,c.lim*0.9),2)}% or less, or add length.`:/Cross/.test(c.k)?'Set the cross slope at 1.5% or less to leave construction tolerance.':/Rise/.test(c.k)?'Add a landing.':''}`:`${c.k} ${f(c.v,0)} ${c.u} is below the ${f(c.lim,0)} ${c.u} minimum (${c.ref}). Increase it to at least ${f(c.lim,0)} ${c.u}.`,cls:'bad'}));
+   if(r.site&&!r.walk){if(S.sDes>S12-0.35&&S.sDes<=S12+EPS)W.push(`Design slope ${f(S.sDes,2)}% leaves less than 0.35% for construction tolerance below 8.33%. Consider 7.5% (adds ${f(r.h/0.075/12-r.Lruns/12,1)} ft).`);
+    if(r.handrail)W.push(`Each run rises ${f(r.rRun,1)} in (> 6 in): provide handrails on both sides (§405.8, §505) and edge protection (§405.9).`);
+    if(S.turn==='switch')W.push('Switchback: each turning landing must be at least 60 in × 60 in (§405.7.4), and wider if the clear width exceeds 60 in.');
+    if(S.land<60)W.push({t:`Landing length ${f(S.land,0)} in is less than 60 in (§405.7.3).`,cls:'bad'});
+    if(S.wid<36)W.push({t:'Clear width below 36 in between handrails (§405.5).',cls:'bad'});
+    if(S.exist&&r.L.tbl)W.push(`Existing-site relief used: ${r.L.tbl}. Document the space constraint; it does not apply to new construction.`)}
+   if(!r.site&&fin(r.Lrun)){if(!r.fits)W.push({t:`Curb ramp plus landing needs ${f(r.Ltot/12,2)} ft but only ${f(S.side,1)} ft of sidewalk is available. Consider a parallel or combination ramp.`,cls:'warn'});
+    if(r.exc)W.push(`1:12 would need ${f(r.LatMax/12,1)} ft on this ${f(S.grade,1)}% grade, so the PROWAG 15 ft exception applies: build 15 ft at ${f(r.slope,2)}%.`);
+    if(S.ctr>r.L.counter+EPS)W.push({t:`Counter slope ${f(S.ctr,1)}% exceeds ${f(r.L.counter,1)}%. Regrade the gutter apron.`,cls:'bad'});
+    if(S.std==='curb'&&S.grade>0&&fin(r.Lrun)&&r.Lrun>180)W.push(`Ramp is ${f(r.Lrun/12,1)} ft long chasing a ${f(S.grade,1)}% grade. ADA §406 has no 15 ft exception; check whether PROWAG governs.`);
+    if(S.xDes>r.L.cross+EPS)W.push({t:'Cross slope exceeds 1:48 (2.08%).',cls:'bad'})}
+   if(r.impossible)W.push({t:`Sidewalk grade ${f(S.grade,1)}% is at or above 8.33%: the ramp cannot gain height on the curb under ADA §406. Use a blended transition or select PROWAG if it governs.`,cls:'bad'});
+   if(ok&&!W.length)W.push({t:'Slope, rise, landing and width limits met.',cls:'ok'});
+   const k=[];if(fin(r.Lrun)){k.push({l:'Running slope',v:f(r.slope,2),u:'% '+ratio(r.slope),cls:r.checks&&r.checks[0].cls==='bad'?'bad':''});
+    if(r.site){k.push({l:'Runs × rise',v:`${r.n} × ${f(r.rRun,1)}`,u:'in'},{l:'Run length',v:f(r.Lrun/12,2),u:'ft'},{l:'Landings',v:String(r.nLand)},{l:'Overall length',v:f(r.Ltot/12,1),u:'ft'},{l:'Shortest at limit',v:f(r.Lmax/12,1),u:'ft'})}
+    else{k.push({l:'Footprint behind curb',v:f(r.Ltot/12,2),u:'ft',cls:r.fits?'':'bad'},{l:'Flare length',v:f(r.Lflare,0),u:'in'},{l:'Grade change at toe',v:f(r.slope+S.ctr,1),u:'%'},{l:'Length at 1:12',v:fin(r.LatMax)?f(r.LatMax/12,2):'∞',u:'ft'})}}
+   AK.kpis($('#kpis'),k)}
+  else{$('#rk').textContent='Field check: items passing';$('#rv').textContent=`${r.nPass} / ${r.checks.length}`;$('#ru').textContent='';
+   $('#rs').textContent=r.walk?'Walking surface (≤ 5%): ramp checks do not apply':`${STDN[S.std]}; band ±${f(S.acc+S.tol,2)}%`;
+   st.className='status '+(r.bad?'bad':r.marg?'warn':'ok');st.textContent=r.bad?'Does not meet limits':r.marg?'Marginal: re-measure':'Meets limits';
+   r.checks.forEach(c=>{if(c.cls==='bad')W.push({t:`${c.k}: ${f(c.v,2)} ${c.u} is outside the ${f(c.lim,2)} ${c.u} limit (${c.ref}), beyond the measurement band. ${c.slope?'Correct by removal and replacement.':'Rebuild to the minimum.'}`,cls:'bad'});
+    else if(c.cls==='warn')W.push(`${c.k}: ${f(c.v,2)} ${c.u} is over the ${f(c.lim,2)} ${c.u} limit but within the ${c.slope?f(S.acc+S.tol,2)+' %':f(S.dimTol,2)+' in'} measurement band. Re-measure at several points.`);
+    else if(c.near)W.push(`${c.k}: ${f(c.v,2)} ${c.u} is within the instrument accuracy of the limit. Passes as read; record it.`)});
+   if(r.exc)W.push('Running slope above 1:12 accepted under the PROWAG 15 ft exception: confirm that 1:12 would have needed more than 15 ft on this street grade.');
+   if(fin(r.avg)&&S.mRun+0.3<r.avg)W.push(`Average slope from rise and length (${f(r.avg,2)}%) is steeper than the worst reading (${f(S.mRun,2)}%). Re-check the readings.`);
+   if(!r.bad&&!r.marg&&!W.length)W.push({t:'All readings within limits.',cls:'ok'});
+   AK.kpis($('#kpis'),[{l:'Running slope',v:f(S.mRun,2),u:'%'},{l:'Average slope',v:f(r.avg,2),u:'%'},{l:'Cross slope',v:f(S.mCross,2),u:'%'},{l:'Pass / marginal / fail',v:`${r.nPass} / ${r.nWarn} / ${r.nFail}`},{l:'Measurement band',v:'±'+f(S.acc+S.tol,2),u:'%'},{l:'Limit running slope',v:fin(r.L.sMax)?f(r.L.sMax,2):'-',u:'%'}])}
+  AK.warns($('#warns'),W);draw(S,r)},
+ heavy(S,r){live(S,r);$('#cLenSub').textContent=isSite(S)?'Horizontal length of runs plus intermediate landings. The steps are the extra landings every 30 in of rise. The dot is your ramp.':'Curb ramp length needed for each curb height on this sidewalk grade. The dot is your ramp.';AK.chart('cLen',cfgLen);AK.chart('cChk',cfgChk)},
+ scenarios:{cols:[['Task',S=>S.mode==='design'?'Design':'Check'],['Standard',S=>({site:'ADA 405',curb:'ADA 406',prowag:'PROWAG'})[S.std]],['Rise (in)',(S,r)=>f(S.mode==='design'?r.h:S.mRise,1)],['Slope (%)',(S,r)=>f(S.mode==='design'?r.slope:S.mRun,2)],['Runs',(S,r)=>S.mode==='design'?String(r.n??'-'):'-'],['Length (ft)',(S,r)=>S.mode==='design'?f(r.Lramp/12,1):f(S.mLen,1)],['Result',(S,r)=>r.bad?'Fails':r.marg?'Marginal':'Meets']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#sec'),1200);const c1=await AK.chartPNG(cfgLen,640,280),c2=await AK.chartPNG(cfgChk,640,280);const d=isD(S);
+  const lines=stepLines();
+  const inputs=d?[['Task','Design'],['Standard',STDN[S.std]],[isSite(S)?'Total rise':'Curb height',`${f(r.h,2)} in`],...(isSite(S)?[['Layout',S.turn==='switch'?'Switchback':'Straight'],['Existing-site relief',S.exist?'Yes (Table 405.2)':'No']]:[['Sidewalk grade against ramp',`${f(S.grade,2)} %`],['Counter slope (design / limit)',`${f(S.ctr,2)} / ${f(r.L.counter,2)} %`],['Sidewalk depth available',`${f(S.side,1)} ft`]]),['Design running slope',`${f(S.sDes,2)} %`],['Design cross slope',`${f(S.xDes,2)} %`],['Clear width',`${f(S.wid,0)} in`],['Landing length',`${f(S.land,0)} in`]]
+   :[['Task','Field check'],['Standard',STDN[S.std]],['Worst running slope',`${f(S.mRun,2)} %`],['Worst cross slope',`${f(S.mCross,2)} %`],['Rise / length of run',`${f(S.mRise,2)} in / ${f(S.mLen,2)} ft`],['Landing length / slope',`${f(S.mLandLen,0)} in / ${f(S.mLandSlope,2)} %`],['Clear width',`${f(S.mWidth,1)} in`],...(isSite(S)?[]:[['Counter / flare slope',`${f(S.mCounter,2)} / ${f(S.mFlare,2)} %`]]),['Instrument accuracy / agency tolerance',`${f(S.acc,2)} / ${f(S.tol,2)} %`]];
+  const val=d?(fin(r.Lrun)?(r.site?`L = ${f(r.Lramp/12,1)} ft (${r.n} run${r.n>1?'s':''})`:`L = ${f(r.Lrun/12,2)} ft at ${f(r.slope,2)}%`):'No layout'):`${r.nPass} of ${r.checks.length} items pass`;
+  return{title:'Accessible Route & Curb Ramp',short:'Accessible ramp | ADA 2010 / PROWAG',filename:`ADA ramp ${S.proj||''}`,
+   headline:{label:d?(r.site?'Ramp length with intermediate landings':'Curb ramp length'):'Field check',value:val,side:[r.bad?'DOES NOT MEET LIMITS':r.marg?'MARGINAL - RE-MEASURE':'MEETS LIMITS',STDN[S.std],d&&fin(r.Lrun)?`Running slope ${f(r.slope,2)}% (${ratio(r.slope)})`:'']},
+   sections:[{h:'Inputs',kv:inputs},
+    fig&&{h:'Developed profile',image:fig,caption:'Runs and landings drawn to horizontal scale with the stated vertical exaggeration; dashed red line is the maximum running slope.',maxH:215},
+    {pagebreak:true},
+    {h:'Checks',table:{head:[['Item','Value','Limit','Reference','Result']],body:r.checks.map(c=>[c.k,`${f(c.v,2)} ${c.u}`,fin(c.lim)?`${c.type==='max'?'≤':'≥'} ${f(c.lim,2)} ${c.u}`:'exception',c.ref,c.st||(c.cls==='ok'?'Pass':'Fail')])},right:[1,2]},
+    {h:'Computation',lines},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Required length against rise',image:{url:c1,w:640,h:280},maxH:210},c2&&{h:'Slope and dimension check (percent of limit)',image:{url:c2,w:640,h:280},maxH:210}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.'}}
+});
+}
+</script>
+</body>
+</html>

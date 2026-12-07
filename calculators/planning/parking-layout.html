@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parking Lot Layout | Alaimo Engineering Calculators</title>
+<meta name="description" content="Parking module geometry by stall angle (stall depth, module width, curb length per stall), stall count for a lot, efficiency, and accessible spaces from 2010 ADA Table 208.2.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Planning &amp; Zoning</a><span class="sep">/</span><span>Parking lot layout</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Planning &amp; Zoning</div>
+  <h1>Parking lot layout</h1>
+  <p>Stall depth, module width and curb length per stall from stall angle and dimensions; stall count, area per stall and efficiency for a rectangular lot of double-loaded bays; accessible and van spaces from 2010 ADA Table 208.2 and &sect;208.2.4.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="d=L\sin\theta+W\cos\theta,\quad c=\frac{W}{\sin\theta},\quad M=2d+a" data-inline></span><small>W, L stall width and length; &theta; stall angle to the aisle; a aisle width; d stall depth; c curb length per stall; M module width (ft)</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Stall <span>Angle and dimensions</span></h2><div id="inStall"></div></div>
+  <div class="sec"><h2>Aisles <span>Typical values; replace with the ordinance</span></h2><div id="inAisle"></div></div>
+  <div class="sec"><h2>Lot <span>Rectangular parking field, rows parallel to the length</span></h2><div id="inLot"></div></div>
+  <div class="sec"><h2>Accessible spaces <span>2010 ADA &sect;208.2, &sect;502</span></h2><div id="inAda"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="sec" viewBox="0 0 800 520" role="img" aria-label="Plan of the parking lot with stalls at the chosen angle"></svg>
+   <div class="qbox"><div class="k">Parking spaces provided</div><div class="q"><span id="rv">-</span><small id="ru">spaces</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>How the answer responds</h2>
+ <p>Stall yield and land use per stall for each angle on this lot, and the accessible-space requirement across lot sizes.</p>
+ <div class="charts">
+  <div class="card"><h3>Stalls and area per stall by angle</h3><p class="sub">Same lot and stall size. The selected angle (highlighted) uses the selected aisle; other angled layouts use their one-way aisle widths, 90&deg; the selected aisle.</p><div class="cfig"><canvas id="cAng"></canvas></div></div>
+  <div class="card"><h3>Required accessible spaces against total</h3><p class="sub">2010 ADA Table 208.2 minimum and van-accessible spaces (1 per 6 or fraction). The dot is this lot.</p><div class="cfig"><canvas id="cAda"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Save the current inputs to compare angles, stall sizes and lot shapes. Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. 60 degree one-way" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: module geometry, stall count and accessible spaces with current inputs. Part 2: derivations, limits of validity and references.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>How the calculator works</h3>
+ <div class="logic">
+  <div><b>1. Module geometry</b>Each stall is a W &times; L rectangle at angle &theta; to the aisle. Its depth perpendicular to the aisle is d = L sin&theta; + W cos&theta; (wall to aisle, no interlock credit), its frontage along the aisle c = W/sin&theta;. A double-loaded module is 2d + a; a single-loaded one is d + a.</div>
+  <div><b>2. Lot fit</b>Usable width = lot width &minus; 2 &times; setback, filled with whole double-loaded modules, plus one single-loaded module if the remainder is at least d + a. Usable row length = lot length &minus; 2 &times; setback &minus; 2 &times; end aisle. Stalls per row n = &lfloor;(L<sub>u</sub> &minus; L cos&theta; &minus; W sin&theta;)/c&rfloor; + 1.</div>
+  <div><b>3. Accessible spaces</b>The required number A depends on the total provided N, which depends on how many standard stalls the wider accessible spaces displace. The calculator takes the largest N with N &minus; A(N) + D(A(N)) &le; G, where G is the grid capacity and D the standard stalls displaced. g(N) is non-decreasing, so a downward scan from G finds it exactly (Theorem 4).</div>
+  <div><b>4. Checks</b>Provided N against the zoning requirement; two-way aisles on angled stalls; stall and aisle sizes against common minimums; unused width; van spaces 1 per 6 accessible spaces.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Rectangular stalls of the same size in straight rows, all at one angle. (2) Rows run parallel to the lot length with circulation aisles across both ends. (3) Stall depth is measured to a wall or curb (no interlock or overhang credit); interlocking herringbone rows would need less. (4) Accessible spaces are laid out at 90&deg; widths with access aisles shared between pairs; their position in the drawing is indicative only.</p>
+
+ <div class="thm"><b>1. Stall depth and frontage.</b> Put the aisle edge on the s-axis and place a stall with one front corner at the origin. Its length vector is L(cos&theta;, sin&theta;) and its width vector W(&minus;sin&theta;, cos&theta;). The far corner is at t = L sin&theta; + W cos&theta;, the depth. Adjacent stalls are offset by a distance W measured perpendicular to their sides, which along the aisle is
+  <div class="eq" data-tex="d=L\sin\theta+W\cos\theta,\qquad c=\frac{W}{\sin\theta}"></div>
+  At 90&deg;: d = L and c = W.</div>
+
+ <div class="thm"><b>2. Row length.</b> The stall's projection on the aisle runs from &minus;W sin&theta; to L cos&theta;, a length L cos&theta; + W sin&theta;. n stalls at spacing c occupy
+  <div class="eq" data-tex="\ell_{row}(n)=(n-1)\frac{W}{\sin\theta}+L\cos\theta+W\sin\theta\ \le L_u\ \Longrightarrow\ n=\Big\lfloor\frac{L_u-L\cos\theta-W\sin\theta}{c}\Big\rfloor+1"></div>
+  The end triangles (L cos&theta; + W sin&theta; &minus; c per row) are the waste that makes shallow angles less efficient on short rows.</div>
+
+ <div class="thm"><b>3. Theorem: stall depth is greatest at &theta;* = arctan(L/W), where d = &radic;(L&sup2; + W&sup2;).</b> d(&theta;) = L sin&theta; + W cos&theta; = R sin(&theta; + &phi;) with R = &radic;(L&sup2;+W&sup2;) and tan&phi; = W/L. Its derivative L cos&theta; &minus; W sin&theta; is zero at tan&theta; = L/W, and d&Prime; = &minus;d &lt; 0, so this is a maximum:
+  <div class="eq" data-tex="\theta^*=\arctan\frac{L}{W},\qquad d_{max}=\sqrt{L^2+W^2}\qquad\blacksquare"></div>
+  For a 9 ft &times; 18 ft stall, &theta;* = 63.4&deg; and d<sub>max</sub> = 20.12 ft, so 60&deg; modules are deeper per row than 90&deg; ones (19.09 ft against 18.00 ft); the saving at 60&deg; comes from the narrower one-way aisle, not the stall.</div>
+
+ <div class="thm"><b>4. Theorem: the accessible-space search is exact.</b> Let A(N) be the Table 208.2 minimum, v = &lceil;A/6&rceil;, and D(A) = &lceil;[(A&minus;v)w<sub>c</sub> + v w<sub>v</sub> + &lceil;A/2&rceil;w<sub>a</sub>]/W&rceil; the standard stalls displaced (w<sub>c</sub>, w<sub>v</sub> space widths, w<sub>a</sub> access aisle shared by two spaces). The stall slots used are g(N) = N &minus; A(N) + D(A(N)). A(N) rises by at most 1 when N rises by 1, so N &minus; A(N) is non-decreasing; A is non-decreasing and D is non-decreasing in A (w<sub>v</sub> &ge; w<sub>c</sub>), so g is non-decreasing. The feasible set {N : g(N) &le; G} is therefore an interval [0, N*], and scanning down from G stops at N*.&nbsp;&#8718;</div>
+
+ <div class="thm"><b>5. Table 208.2 in closed form.</b> For N &gt; 1000 the table gives 20 plus 1 per 100 or fraction over 1000; for 501 to 1000, 2% of the total, rounded up:
+  <div class="eq" data-tex="A=\Big\lceil0.02N\Big\rceil\ (501\le N\le1000),\qquad A=20+\Big\lceil\frac{N-1000}{100}\Big\rceil\ (N>1000),\qquad v=\Big\lceil\frac{A}{6}\Big\rceil"></div></div>
+
+ <div class="thm"><b>6. Units and efficiency.</b> Area per stall = lot area / N (ft&sup2;); stalls per acre = 43,560 / (area per stall), using 1 ac = 66 ft &times; 660 ft = 43,560 ft&sup2;. Efficiency = N W L / lot area, the share of the lot occupied by stall rectangles.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Stall and aisle dimensions are local ordinance values (and N.J.A.C. 5:21 RSIS for residential development in NJ). The defaults are typical values, not requirements.</li>
+  <li>No landscaping islands, end-row islands, pedestrian walks, fire lanes, loading spaces, drive-throughs or compact stalls. These typically reduce yield 5% to 15%.</li>
+  <li>Rectangular lots only, with rows parallel to the long side. Irregular lots, curved aisles and grade over about 5% need a drawn layout.</li>
+  <li>Accessible spaces: only the general Table 208.2 count. Hospital outpatient, rehabilitation and outpatient physical therapy facilities (&sect;208.2.1, &sect;208.2.2) and residential facilities (&sect;208.2.3) have different rules. Location on the shortest accessible route (&sect;208.3), signage (&sect;502.6) and vertical clearance for vans (&sect;502.5) must be detailed.</li>
+  <li>Count of accessible spaces is per parking facility; where a site has several lots, apply the table to each facility.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>U.S. Department of Justice (2010). 2010 ADA Standards for Accessible Design: &sect;208.2 and Table 208.2, &sect;208.2.4 (van spaces), &sect;502 (parking spaces). <a href="https://www.ada.gov/law-and-regs/design-standards/2010-stds/">ada.gov</a></li>
+  <li>U.S. Access Board. Guide to the ADA Standards, Chapter 5: Parking. <a href="https://www.access-board.gov/ada/guides/chapter-5-parking/">access-board.gov</a></li>
+  <li>Urban Land Institute and National Parking Association (2010). The Dimensions of Parking, 5th ed. ULI, Washington, DC.</li>
+  <li>Institute of Transportation Engineers (2019). Parking Generation Manual, 5th ed. ITE, Washington, DC.</li>
+  <li>N.J.A.C. 5:21, Residential Site Improvement Standards (parking provisions), NJ Department of Community Affairs.</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,svg,pal}=AK;
+const ANG=[90,60,45,30],SFAC=43560,EPS=1e-9;
+const fin=x=>Number.isFinite(x),nn=x=>fin(x)&&x>0?x:0;
+
+/* ---------- 2010 ADA Table 208.2 and §208.2.4 ---------- */
+function adaReq(N){if(!(N>0))return 0;if(N<=25)return 1;if(N<=50)return 2;if(N<=75)return 3;if(N<=100)return 4;if(N<=150)return 5;if(N<=200)return 6;if(N<=300)return 7;if(N<=400)return 8;if(N<=500)return 9;if(N<=1000)return Math.ceil(0.02*N-EPS);return 20+Math.ceil((N-1000)/100-EPS)}
+const vanReq=A=>Math.ceil(A/6-EPS);
+
+/* ---------- pure calculation ---------- */
+function aisleFor(S,ang,cmp){if(cmp&&ang!==90)return({60:S.a60,45:S.a45,30:S.a30})[ang];return S.dir==='two'?S.a2:({90:S.a90,60:S.a60,45:S.a45,30:S.a30})[ang]}
+function layout(S,ang,cmp){const r={ang},th=ang*Math.PI/180,W=nn(S.W),L=nn(S.L),sn=Math.sin(th),cs=Math.abs(Math.cos(th))<1e-12?0:Math.cos(th);
+ r.a=nn(aisleFor(S,ang,cmp));r.d=L*sn+W*cs;r.c=sn>0?W/sn:NaN;r.proj=L*cs+W*sn;r.M=2*r.d+r.a;r.Ms=r.d+r.a;
+ r.Wu=nn(S.lotW)-2*nn(S.sb);r.Lu=nn(S.lotL)-2*nn(S.sb)-2*nn(S.endA);
+ r.nDbl=r.M>0&&r.Wu>0?Math.floor(r.Wu/r.M+EPS):0;r.rem=Math.max(0,r.Wu-r.nDbl*r.M);r.single=r.Ms>0&&r.rem>=r.Ms-EPS?1:0;r.rows=2*r.nDbl+r.single;r.unused=r.rem-(r.single?r.Ms:0);
+ r.n=W>0&&L>0&&r.Lu>=r.proj-EPS&&fin(r.c)?Math.floor((r.Lu-r.proj)/r.c+EPS)+1:0;r.G=r.rows*r.n;r.lotA=nn(S.lotL)*nn(S.lotW);
+ // accessible: largest N with g(N)=N-A(N)+D(A(N)) <= G
+ const disp=A=>{if(A<=0)return 0;const v=vanReq(A),w=(A-v)*nn(S.wc)+v*nn(S.wv)+Math.ceil(A/2-EPS)*nn(S.wa);return W>0?Math.ceil(w/W-EPS):0};
+ let N=r.G;while(N>0&&N-adaReq(N)+disp(adaReq(N))>r.G)N--;
+ r.N=N;r.A=adaReq(N);r.v=vanReq(r.A);r.disp=disp(r.A);r.std=N-r.A;r.slotsUsed=r.std+r.disp;
+ r.sfPer=N>0?r.lotA/N:NaN;r.perAc=N>0?SFAC/r.sfPer:NaN;r.eff=r.lotA>0?N*W*L/r.lotA*100:NaN;r.netSf=r.G>0?(r.Wu*r.Lu)/r.G:NaN;r.moduleSfPer=fin(r.c)?r.M*r.c/2:NaN;
+ return r}
+function calc(S){const r=layout(S,S.ang);r.byAng=ANG.map(a=>a===S.ang?layout(S,a):layout(S,a,true));r.req=nn(S.req);r.meets=r.N>=r.req;r.vanW=nn(S.wv);return r}
+
+/* ---------- figure: lot plan ---------- */
+function draw(S,r){const P=pal(),s=$('#sec');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const LL=nn(S.lotL),LW=nn(S.lotW);if(!(LL>0&&LW>0)){svg('text',{x:560,y:300,'text-anchor':'middle','font-size':18,fill:P.bad,text:'Enter lot dimensions'},s);return}
+ // fit: right of the result card or below it, whichever gives the larger scale
+ const A1={x:405,y:24,w:350,h:454},A2={x:40,y:200,w:715,h:278};const k1=Math.min(A1.w/LL,A1.h/LW),k2=Math.min(A2.w/LL,A2.h/LW);const B=k1>=k2?A1:A2,k=Math.max(k1,k2);
+ const ox=B.x+B.w-LL*k,oy=B.y+B.h-LW*k;const X=v=>ox+v*k,Y=v=>oy+v*k;
+ const PAVE=P.dark?'#3b4654':'#c9c5bd',STALL=P.dark?'#5b6b80':'#f4f1ea',ADA='#2f6db3',LAND=P.dark?'#33503a':'#cfe0c5';
+ svg('rect',{x:X(0),y:Y(0),width:LL*k,height:LW*k,fill:LAND,stroke:P.ink,'stroke-width':1.5},s);
+ const sb=nn(S.sb),ea=nn(S.endA);svg('rect',{x:X(sb),y:Y(sb),width:(LL-2*sb)*k,height:Math.max(0,LW-2*sb)*k,fill:PAVE},s);
+ const th=r.ang*Math.PI/180,sn=Math.sin(th),cs=r.ang===90?0:Math.cos(th),W=nn(S.W),L=nn(S.L);
+ let drawn=0;const MAXD=2500;let adaLeft=r.disp;
+ const row=(ya,sgn)=>{for(let i=0;i<r.n&&drawn<MAXD;i++){const s0=sb+ea+i*r.c+W*sn;const pts=[[0,0],[L*cs,L*sn],[L*cs-W*sn,L*sn+W*cs],[-W*sn,W*cs]].map(([u,t])=>`${X(s0+u)},${Y(ya+sgn*t)}`).join(' ');
+  const ada=adaLeft>0;if(ada)adaLeft--;svg('polygon',{points:pts,fill:ada?ADA:STALL,'fill-opacity':ada?.75:1,stroke:P.dark?'#c9d4e2':'#6b7380','stroke-width':Math.max(.4,Math.min(1.2,k*0.12))},s);drawn++}};
+ let y=sb;const arrows=[];
+ for(let m=0;m<r.nDbl;m++){row(y+r.d,-1);arrows.push(y+r.d+r.a/2);row(y+r.d+r.a,1);y+=r.M}
+ if(r.single){arrows.push(y+r.a/2);row(y+r.a,1);y+=r.Ms}
+ // aisle direction arrows
+ arrows.forEach(ya=>{const xm=X(LL/2),yy=Y(ya),len=Math.min(60,LL*k*0.15);
+  if(S.dir==='one'){svg('line',{x1:xm-len,y1:yy,x2:xm+len,y2:yy,stroke:'#fff','stroke-width':2.2,'marker-end':'url(#arw)'},s)}
+  else{svg('line',{x1:xm-len,y1:yy-3,x2:xm+len,y2:yy-3,stroke:'#fff','stroke-width':1.8,'marker-end':'url(#arw)'},s);svg('line',{x1:xm+len,y1:yy+3,x2:xm-len,y2:yy+3,stroke:'#fff','stroke-width':1.8,'marker-end':'url(#arw)'},s)}});
+ const defs=svg('defs',{},s),mk=svg('marker',{id:'arw',viewBox:'0 0 10 10',refX:8,refY:5,markerWidth:5,markerHeight:5,orient:'auto'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:'#fff'},mk);
+ const m2=svg('marker',{id:'dm',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:6,markerHeight:6,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:P.ink},m2);
+ // dimensions: lot length (bottom) and width (left), first module (right)
+ const yb=Y(LW)+16;if(yb<514){svg('line',{x1:X(0),y1:yb,x2:X(LL),y2:yb,stroke:P.ink,'stroke-width':1.2,'marker-start':'url(#dm)','marker-end':'url(#dm)'},s);
+  svg('text',{x:(X(0)+X(LL))/2,y:Math.min(516,yb+15),'text-anchor':'middle','font-size':13,fill:P.ink,'font-weight':600,text:`${f(LL,0)} ft   ·   module M = 2(${f(r.d,2)}) + ${f(r.a,1)} = ${f(r.M,2)} ft`},s)}
+ const xl=X(0)-14;svg('line',{x1:xl,y1:Y(0),x2:xl,y2:Y(LW),stroke:P.ink,'stroke-width':1.2,'marker-start':'url(#dm)','marker-end':'url(#dm)'},s);
+ svg('text',{x:xl-6,y:(Y(0)+Y(LW))/2,'text-anchor':'middle','font-size':13,fill:P.ink,'font-weight':600,transform:`rotate(-90 ${xl-6} ${(Y(0)+Y(LW))/2})`,text:`${f(LW,0)} ft`},s);
+ if(r.nDbl>0&&r.M*k>40){const xr=X(LL)+12;if(xr<796){svg('line',{x1:xr,y1:Y(sb),x2:xr,y2:Y(sb+r.M),stroke:P.gold,'stroke-width':1.6,'marker-start':'url(#dm)','marker-end':'url(#dm)'},s)}
+  svg('text',{x:X(LL)+18,y:Y(sb+r.M/2)+4,'font-size':13,'font-weight':600,fill:P.gold,text:'M'},s)}
+ if(drawn>=MAXD)svg('text',{x:X(LL/2),y:Y(LW/2),'text-anchor':'middle','font-size':14,fill:P.bad,text:'Drawing truncated (large lot)'},s);
+ AK.legend($('#legend'),[[STALL==='#f4f1ea'?'#d9d3c6':STALL,`Stall ${f(W,1)} × ${f(L,1)} ft at ${r.ang}°`],[ADA,'Accessible group (indicative position)'],[PAVE,'Aisles and end drives'],[LAND,'Setback / landscape']])}
+
+/* ---------- live proof ---------- */
+function live(S,r){const th=r.ang,W=nn(S.W),L=nn(S.L),st=[];
+ st.push({t:'Stall depth perpendicular to the aisle',tex:`d=L\\sin\\theta+W\\cos\\theta=${tf(L,1)}\\sin${th}^\\circ+${tf(W,1)}\\cos${th}^\\circ=${tf(r.d,2)}\\ \\text{ft}`});
+ st.push({t:'Curb length per stall',tex:`c=\\frac{W}{\\sin\\theta}=\\frac{${tf(W,1)}}{\\sin${th}^\\circ}=${tf(r.c,2)}\\ \\text{ft}`});
+ st.push({t:'Module widths',tex:`M=2d+a=2(${tf(r.d,2)})+${tf(r.a,1)}=${tf(r.M,2)}\\ \\text{ft},\\qquad M_s=d+a=${tf(r.Ms,2)}\\ \\text{ft}`,x:`Aisle ${f(r.a,1)} ft, ${S.dir==='two'?'two-way':'one-way'}.`});
+ st.push({t:'Usable width and modules across the lot',tex:`W_u=${tf(nn(S.lotW),1)}-2(${tf(nn(S.sb),1)})=${tf(r.Wu,1)},\\quad n_{dbl}=\\Big\\lfloor\\frac{${tf(r.Wu,1)}}{${tf(r.M,2)}}\\Big\\rfloor=${r.nDbl},\\quad \\text{rem}=${tf(r.rem,2)}\\ ${r.single?'\\ge':'<'}\\ ${tf(r.Ms,2)}`,x:`${r.rows} rows (${r.nDbl} double-loaded${r.single?' + 1 single-loaded':''} module${r.nDbl+r.single>1?'s':''}); ${f(r.unused,1)} ft of width unused.`});
+ st.push({t:'Stalls per row',tex:`L_u=${tf(nn(S.lotL),1)}-2(${tf(nn(S.sb),1)})-2(${tf(nn(S.endA),1)})=${tf(r.Lu,1)},\\quad n=\\Big\\lfloor\\frac{${tf(r.Lu,1)}-${tf(r.proj,2)}}{${tf(r.c,2)}}\\Big\\rfloor+1=${r.n}`});
+ st.push({t:'Grid capacity',tex:`G=${r.rows}\\times${r.n}=${r.G}\\ \\text{stall slots}`});
+ st.push({t:'Accessible spaces (Table 208.2) and displacement',tex:`A(N)=${r.A},\\quad v=\\Big\\lceil\\frac{${r.A}}{6}\\Big\\rceil=${r.v},\\quad D=\\Big\\lceil\\frac{${r.A-r.v}(${tf(nn(S.wc),1)})+${r.v}(${tf(nn(S.wv),1)})+${Math.ceil(r.A/2-EPS)}(${tf(nn(S.wa),1)})}{${tf(W,1)}}\\Big\\rceil=${r.disp}`,x:'Access aisles shared by pairs of accessible spaces.'});
+ st.push({t:'Total provided (largest self-consistent N)',tex:`N=${r.N}:\\quad N-A+D=${r.N}-${r.A}+${r.disp}=${r.slotsUsed}\\le G=${r.G}`,x:`N = ${r.std} standard + ${r.A} accessible (${r.v} van).`});
+ st.push({t:'Area per stall and efficiency',tex:`\\frac{A_{lot}}{N}=\\frac{${tf(r.lotA,0)}}{${r.N}}=${tf(r.sfPer,1)}\\ \\text{ft}^2,\\quad \\frac{43{,}560}{${tf(r.sfPer,1)}}=${tf(r.perAc,1)}\\ \\text{/ac},\\quad \\eta=\\frac{N\\,W L}{A_{lot}}=${tf(r.eff,1)}\\%`});
+ st.push({t:'Module area per stall',tex:`\\frac{M\\,c}{2}=\\frac{${tf(r.M,2)}\\times${tf(r.c,2)}}{2}=${tf(r.moduleSfPer,1)}\\ \\text{ft}^2`,x:'Stall plus half the aisle, excluding end aisles and setbacks.'});
+ st.push({t:'Zoning requirement',tex:`N=${r.N}\\ ${r.meets?'\\ge':'<'}\\ ${r.req}`,x:r.meets?'Requirement met.':'Requirement not met.'});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgAng(P){const r=APP.R;const B=r?r.byAng:[];const o=AK.chartBase(P,'Stall angle','Spaces provided');
+ o.scales.x={type:'category',ticks:{color:P.ink},grid:{display:false},border:{color:P.line},title:{display:true,text:'Stall angle (aisle width)',color:P.mute}};o.scales.y.min=0;
+ o.scales.y2={position:'right',min:0,ticks:{color:P.mute},grid:{display:false},border:{color:P.line},title:{display:true,text:'Lot area per space (ft²)',color:P.mute}};
+ return{type:'bar',data:{labels:B.map(b=>`${b.ang}° (${f(b.a,0)} ft)`),datasets:[
+  {label:'Spaces',data:B.map(b=>b.N),backgroundColor:B.map(b=>b.ang===APP.S.ang?P.gold:P.series[0]),yAxisID:'y',order:2},
+  {label:'ft² per space',type:'line',data:B.map(b=>b.sfPer),borderColor:P.bad,backgroundColor:P.bad,pointRadius:5,borderWidth:2.2,yAxisID:'y2',order:1}]},options:o}}
+function cfgAda(P){const r=APP.R;const nx=Math.max(1200,Math.ceil(((r&&r.N)||0)*1.3/100)*100);const pts=[],vp=[];
+ for(let N=1;N<=nx;N+=(N<200?1:5)){pts.push({x:N,y:adaReq(N)});vp.push({x:N,y:vanReq(adaReq(N))})}
+ const o=AK.chartBase(P,'Total parking spaces provided','Spaces required');o.scales.x.min=0;o.scales.x.max=nx;o.scales.y.min=0;
+ const ds=[{label:'Accessible (Table 208.2)',data:pts,borderColor:P.series[0],borderWidth:2.4,pointRadius:0,stepped:true},{label:'Van accessible (1 per 6)',data:vp,borderColor:P.gold,borderWidth:2.2,pointRadius:0,stepped:true,borderDash:[6,4]}];
+ if(r&&r.N>0)ds.push({label:'This lot',type:'scatter',data:[{x:r.N,y:r.A}],backgroundColor:P.bad,pointRadius:7});
+ return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- TeX to plain text for the PDF computation listing ---------- */
+function t2a(t){t=t.replace(/\{,\}/g,',').replace(/\\(sin|cos|tan)\b/g,'$1 ').replace(/\\[td]frac/g,'\\frac').replace(/\\(left|right|Big|big)\b\.?/g,'').replace(/\\lceil/g,'ceil(').replace(/\\rceil/g,')').replace(/\\lfloor/g,'floor(').replace(/\\rfloor/g,')');
+ for(let k=0;k<12;k++){const o=t;t=t.replace(/\\(text|mathrm|operatorname)\{([^{}]*)\}/g,'$2').replace(/_\{([^{}]*)\}/g,'_$1').replace(/\^\{([^{}]*)\}/g,'^$1').replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g,'($1)/($2)');if(o===t){t=t.replace(/\{([^{}]*)\}/g,'$1');if(o===t)break}}
+ return t.replace(/\^\\circ/g,' deg').replace(/\\%/g,'%').replace(/\\(le|leq)\b/g,'≤').replace(/\\(ge|geq)\b/g,'≥').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\\times/g,'x').replace(/\\cdot/g,'*').replace(/\\Rightarrow|\\Longrightarrow|\\rightarrow/g,'=>').replace(/\\eta/g,'eta').replace(/\\theta/g,'theta').replace(/\\sin/g,'sin').replace(/\\cos/g,'cos').replace(/\\\\/g,'; ').replace(/\\(quad|qquad|,|;|:|!| )/g,' ').replace(/\\/g,'').replace(/\s+/g,' ').trim()}
+function stepLines(){return[...document.querySelectorAll('#live .step')].map((e,i)=>{const t=e.querySelector('.tt').textContent,a=e.querySelector('annotation'),x=e.querySelector('.tx');return`${i+1}. ${t}${a?': '+t2a(a.textContent):''}${x?'  ['+x.textContent+']':''}`})}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'planning.parking-layout',
+ defaults:{proj:'Municipal library parking lot',by:'',ang:90,W:9,L:18,dir:'two',a90:24,a60:18,a45:15,a30:12,a2:24,lotL:300,lotW:200,sb:5,endA:24,req:150,wc:8,wv:11,wa:5},
+ forms:{
+  '#inStall':[{k:'ang',label:'Stall angle to the aisle',type:'seg',options:ANG.map(a=>[a,a+'°'])},
+   {grid:2,fields:[{k:'W',label:'Stall width W',unit:'ft',type:'number',min:6,max:14,step:0.1},{k:'L',label:'Stall length L',unit:'ft',type:'number',min:12,max:24,step:0.1}]},
+   {html:'<p class="note">9 ft × 18 ft is a common municipal standard (typical; use the ordinance value).</p>'}],
+  '#inAisle':[{k:'dir',label:'Aisle traffic',type:'seg',options:[['one','One-way'],['two','Two-way']]},
+   {k:'a2',label:'Two-way aisle width',unit:'ft',type:'number',min:10,max:40,step:0.5,show:S=>S.dir==='two'},
+   {grid:2,fields:[{k:'a90',label:'One-way, 90°',unit:'ft',type:'number',min:8,max:40,step:0.5},{k:'a60',label:'One-way, 60°',unit:'ft',type:'number',min:8,max:40,step:0.5}]},
+   {grid:2,fields:[{k:'a45',label:'One-way, 45°',unit:'ft',type:'number',min:8,max:40,step:0.5},{k:'a30',label:'One-way, 30°',unit:'ft',type:'number',min:8,max:40,step:0.5}]},
+   {html:'<p class="note">Typical values in the range of ITE/ULI practice (24 ft two-way; one-way 18 ft at 60°, 15 ft at 45°, 12 ft at 30°). Sample values; confirm with the municipal ordinance or RSIS.</p>'}],
+  '#inLot':[{k:'lotL',label:'Lot length (along the rows)',unit:'ft',type:'range',min:20,max:3000,smin:60,smax:800,step:1},
+   {k:'lotW',label:'Lot width (across the modules)',unit:'ft',type:'range',min:20,max:3000,smin:40,smax:600,step:1},
+   {grid:2,fields:[{k:'sb',label:'Perimeter setback',unit:'ft',type:'number',min:0,max:100,step:0.5},{k:'endA',label:'End drive aisle',unit:'ft',type:'number',min:0,max:60,step:0.5}]},
+   {k:'req',label:'Spaces required by zoning',type:'number',min:0,max:20000,step:1}],
+  '#inAda':[{grid:3,fields:[{k:'wc',label:'Car space',unit:'ft',type:'number',min:6,max:20,step:0.5},{k:'wv',label:'Van space',unit:'ft',type:'number',min:6,max:20,step:0.5},{k:'wa',label:'Access aisle',unit:'ft',type:'number',min:3,max:12,step:0.5}]},
+   {html:'<p class="note">§502.2: car 96 in, van 132 in (or 96 in with a 96 in aisle); §502.3: access aisle 60 in. Counts: Table 208.2; van spaces 1 per 6 accessible spaces (§208.2.4).</p>'}]},
+ calc,
+ render(S,r){$('#rv').textContent=String(r.N);$('#ru').textContent='spaces';
+  $('#rs').textContent=`${r.rows} rows × ${r.n} at ${r.ang}°; ${r.A} accessible (${r.v} van); ${f(r.sfPer,0)} ft²/space`;
+  const st=$('#rst');st.hidden=false;st.className='status '+(r.meets?'ok':'bad');st.textContent=r.meets?`Meets ${r.req} required`:`Short ${r.req-r.N} of ${r.req} required`;
+  const W=[];
+  if(!r.meets)W.push({t:`${r.N} spaces provided, ${r.req} required: short ${r.req-r.N}. ${(()=>{const b=r.byAng.filter(x=>x.N>r.N).sort((a,b)=>b.N-a.N)[0];return b?`${b.ang}° gives ${b.N}.`:'Reduce setbacks, enlarge the lot or add a level.'})()}`,cls:'bad'});
+  if(r.ang!==90&&S.dir==='two')W.push('Angled stalls with a two-way aisle: stalls are only accessible from one direction. Use one-way aisles or 90° stalls.');
+  if(r.ang===90&&S.dir==='one')W.push('90° stalls with a one-way aisle: confirm the narrower aisle allows a one-move entry for the design vehicle.');
+  if(S.dir==='two'&&S.a2<22)W.push(`Two-way aisle ${f(S.a2,1)} ft is below the common 22 to 24 ft. Check the ordinance and fire access.`);
+  if(nn(S.W)<8.5)W.push(`Stall width ${f(S.W,1)} ft is below the common 8.5 to 9 ft minimum.`);
+  if(nn(S.L)<17)W.push(`Stall length ${f(S.L,1)} ft is below the common 17 to 18 ft minimum.`);
+  if(r.unused>8)W.push(`${f(r.unused,1)} ft of lot width is unused. Widen setbacks/landscaping, or try another angle (${r.byAng.map(b=>`${b.ang}°: ${f(b.unused,0)} ft`).join(', ')}).`);
+  if(r.G===0)W.push({t:'No full module or stall row fits. Check the lot dimensions, setbacks and end aisles.',cls:'bad'});
+  if(nn(S.wv)<11&&nn(S.wa)<8)W.push({t:'Van space narrower than 132 in requires a 96 in access aisle (§502.2 exception).',cls:'bad'});
+  if(nn(S.wc)<8||nn(S.wa)<5)W.push({t:'Accessible space or access aisle below §502 minimums (96 in / 60 in).',cls:'bad'});
+  if(r.A>0)W.push({t:`Provide ${r.A} accessible space${r.A>1?'s':''}, ${r.v} van accessible, on the shortest accessible route to the entrance (§208.3.1).`,cls:'ok'});
+  AK.warns($('#warns'),W);
+  AK.kpis($('#kpis'),[{l:'Stall depth d',v:f(r.d,2),u:'ft'},{l:'Module width',v:f(r.M,1),u:'ft'},{l:'Curb length / stall',v:f(r.c,2),u:'ft'},{l:'Stalls per row',v:String(r.n)},
+   {l:'Accessible / van',v:`${r.A} / ${r.v}`},{l:'Lot area per space',v:f(r.sfPer,0),u:'ft²'},{l:'Spaces per acre',v:f(r.perAc,1)},{l:'Efficiency',v:f(r.eff,1),u:'%'}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cAng',cfgAng);AK.chart('cAda',cfgAda)},
+ scenarios:{cols:[['Angle',S=>S.ang+'°'],['Stall (ft)',S=>`${f(S.W,1)} × ${f(S.L,1)}`],['Aisle (ft)',(S,r)=>f(r.a,1)],['Module (ft)',(S,r)=>f(r.M,1)],['Spaces',(S,r)=>String(r.N)],['Accessible / van',(S,r)=>`${r.A} / ${r.v}`],['ft²/space',(S,r)=>f(r.sfPer,0)],['Efficiency %',(S,r)=>f(r.eff,1)]]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#sec'),1200);const c1=await AK.chartPNG(cfgAng,640,280),c2=await AK.chartPNG(cfgAda,640,280);
+  return{title:'Parking Lot Layout',short:'Parking lot layout | module geometry and ADA 208.2',filename:`Parking layout ${S.proj||''} ${S.ang}deg`,
+   headline:{label:'Parking spaces provided',value:`N = ${r.N} spaces`,side:[r.meets?`Meets ${r.req} required`:`Short ${r.req-r.N} of ${r.req} required`,`${r.A} accessible (${r.v} van)`,`${f(r.sfPer,0)} sf per space; ${f(r.eff,1)}% efficiency`]},
+   sections:[{h:'Inputs',kv:[['Stall angle',`${r.ang} deg`],['Stall width x length',`${f(nn(S.W),1)} x ${f(nn(S.L),1)} ft`],['Aisle',`${f(r.a,1)} ft, ${S.dir==='two'?'two-way':'one-way'}`],['Lot length x width',`${f(nn(S.lotL),0)} x ${f(nn(S.lotW),0)} ft (${f(r.lotA/SFAC,3)} ac)`],['Setback / end drive aisle',`${f(nn(S.sb),1)} / ${f(nn(S.endA),1)} ft`],['Required by zoning',String(r.req)],['Accessible space / van space / access aisle',`${f(nn(S.wc),1)} / ${f(nn(S.wv),1)} / ${f(nn(S.wa),1)} ft`]]},
+    {h:'Results',kv:[['Stall depth d',`${f(r.d,2)} ft`],['Curb length per stall c',`${f(r.c,2)} ft`],['Module width (double / single)',`${f(r.M,2)} / ${f(r.Ms,2)} ft`],['Rows x stalls per row',`${r.rows} x ${r.n} = ${r.G} slots`],['Spaces provided',`${r.N} (${r.std} standard + ${r.A} accessible, ${r.v} van)`],['Lot area per space',`${f(r.sfPer,1)} sf`],['Spaces per acre',f(r.perAc,1)],['Efficiency (stall area / lot area)',`${f(r.eff,1)} %`],['Unused width',`${f(r.unused,1)} ft`]]},
+    fig&&{h:'Layout plan',image:fig,caption:'Stalls drawn to scale at the selected angle; accessible group position is indicative.',maxH:260},
+    {h:'Comparison by angle',table:{head:[['Angle','Aisle (ft)','Depth d (ft)','Module (ft)','Rows x n','Spaces','Accessible / van','sf/space']],body:r.byAng.map(b=>[`${b.ang} deg`,f(b.a,1),f(b.d,2),f(b.M,2),`${b.rows} x ${b.n}`,String(b.N),`${b.A} / ${b.v}`,f(b.sfPer,0)])},right:[1,2,3,5,7]},
+    {h:'Computation',lines:stepLines()},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Stalls and area per stall by angle',image:{url:c1,w:640,h:280},maxH:200},c2&&{h:'Required accessible spaces',image:{url:c2,w:640,h:280},maxH:200}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.'}}
+});
+}
+</script>
+</body>
+</html>

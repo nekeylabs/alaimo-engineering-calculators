@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Time of Concentration (TR-55) | Alaimo Engineering Calculators</title>
+<meta name="description" content="Time of concentration by the TR-55 segmental method: sheet flow, shallow concentrated flow and channel or pipe flow, with the TR-55, NRCS and New Jersey sheet-flow length limits and the full derivation.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+<style>
+.rw{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0;background:var(--soft)}
+.rw .r1{display:grid;grid-template-columns:minmax(0,1fr) 36px;gap:6px;align-items:end}
+.rw .r2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
+.rw .r2 .w2{grid-column:span 2}.rw .r2 .w3{grid-column:span 3}
+.rw label{display:block;font-size:12px;color:var(--mute);font-weight:600}
+.rw input,.rw select{width:100%;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--card);font-size:15px;min-height:40px}
+.rw input{text-align:right}
+.rw .x{min-height:36px;min-width:36px;border:1px solid var(--line);background:transparent;border-radius:6px;color:var(--mute);font-size:18px;line-height:1}
+.rw .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.rw .out{font-size:12.5px;color:var(--mute);margin-top:6px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Stormwater &amp; Drainage</a><span class="sep">/</span><span>Time of concentration</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Stormwater &amp; Drainage</div>
+  <h1>Time of concentration (TR-55)</h1>
+  <p>Time of concentration by the TR-55 segmental method (sheet, shallow concentrated, channel and pipe flow), with the sheet-flow length checked against TR-55, NRCS and NJ limits.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="T_t=\frac{0.007\,(nL)^{0.8}}{P_2^{0.5}\,s^{0.4}},\ \ t_c=\sum T_t" data-inline></span><small>Sheet flow: T<sub>t</sub> in h, L in ft, P<sub>2</sub> in in, s in ft/ft</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Rainfall <span>2-year, 24-hour depth for the sheet-flow equation</span></h2><div id="inRain"></div></div>
+  <div class="sec"><h2>Flow path <span>Segments in order from the upstream end to the design point</span></h2>
+   <div id="segs"></div>
+   <div class="row" style="margin-top:8px"><button class="btn alt mini" id="addSeg" type="button">+ Add segment</button></div>
+   <div class="tot"><span>Path length</span><b id="totL">-</b></div>
+  </div>
+  <div class="sec"><h2>Sheet-flow limit <span>Maximum length of sheet flow before it concentrates</span></h2><div id="inLim"></div></div>
+  <div class="sec"><h2>Minimum t<sub>c</sub> <span>Floor applied to the result</span></h2><div id="inMin"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="sec" viewBox="0 0 800 520" role="img" aria-label="Flow-path profile coloured by segment type, with travel time per segment"></svg>
+   <div class="qbox"><div class="k" id="rk">Time of concentration</div><div class="q"><span id="rv">-</span><small id="ru">min</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>How the answer responds</h2>
+ <p>Travel time by segment, and sensitivity of t<sub>c</sub> to the assumed sheet-flow length.</p>
+ <div class="charts">
+  <div class="card"><h3>Travel time by segment</h3><p class="sub">Each segment's contribution to t<sub>c</sub>, in minutes, coloured by flow type. The label gives its share of the total.</p><div class="cfig"><canvas id="cSeg"></canvas></div></div>
+  <div class="card"><h3>t<sub>c</sub> against sheet-flow length</h3><p class="sub">Total path held constant: shorter sheet flow leaves the remainder as shallow flow at the same slope; longer sheet flow replaces part of the next segment. Vertical lines mark the 100 ft and 300 ft limits and the McCuen-Spiess length; the dot is your design.</p><div class="cfig"><canvas id="cSens"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Save the current inputs to compare alternatives (pre- and post-construction paths, sheet-flow limits). Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. Pre-construction, 100 ft sheet flow" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1 substitutes your current inputs into every equation. The logic section explains how the calculator gets from inputs to answer. Part 2 derives each travel-time equation and states where the method stops being valid.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>How the calculator works</h3>
+ <div class="logic">
+  <div><b>1. Segments</b>The path is split into segments of uniform flow type. Each gets a travel time T<sub>t</sub> = L/(3600V) hours, except sheet flow, which uses the kinematic equation directly. t<sub>c</sub> = &Sigma;T<sub>t</sub>.</div>
+  <div><b>2. Sheet flow</b>TR-55 equation 3-3 with Manning's n for sheet flow from TR-55 Table 3-1 (or your own n). The limit is applied to the total length of all sheet segments, in order from upstream.</div>
+  <div><b>3. Length limit</b>New Jersey: the shorter of 100 ft and the McCuen-Spiess length 100&radic;s/n. NRCS NEH 630: 100 ft. TR-55 (1986): 300 ft. With &ldquo;enforce&rdquo; the excess is computed as shallow concentrated flow at the same slope (paved if n = 0.011, unpaved otherwise); with &ldquo;flag only&rdquo; it is kept as sheet flow and the check fails.</div>
+  <div><b>4. Shallow and channel flow</b>Shallow concentrated flow: V = 16.1345&radic;s unpaved, 20.3282&radic;s paved (TR-55 Appendix F). Channel: Manning's V = (1.49/n)R<sup>2/3</sup>s<sup>1/2</sup> with R = A/P<sub>w</sub> at bankfull. Pipe: full-flow Manning with R = D/4.</div>
+  <div><b>5. No solver</b>Every equation is explicit, so no iteration, bracket or tolerance is involved. The sensitivity chart re-evaluates the explicit equations at 120 sheet lengths.</div>
+  <div><b>6. Checks</b>Sheet flow longer than the limit, sheet flow that is not the first segment, slopes or n outside the usual range, very short or very long t<sub>c</sub>, and channel velocities above 10 ft/s are flagged. A minimum t<sub>c</sub> is applied last, if you set one.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) The travel time of the whole path is the sum of the segment travel times; each segment flows at a steady velocity. (2) Sheet flow is shallow, steady and uniform over a plane, with constant rainfall-excess intensity and minor infiltration effects during travel. (3) Shallow concentrated and channel flow are uniform flow described by Manning's equation, at the assumed hydraulic radius (shallow flow) or at bankfull (channels). (4) n, s and the section are constant within a segment.</p>
+
+ <div class="thm"><b>1. Sheet flow from the kinematic wave.</b> On a wide plane the unit discharge from Manning's equation is q = (1.49/n)y<sup>5/3</sup>s<sup>1/2</sup> = &alpha;y<sup>m</sup>. At equilibrium under rainfall excess i, continuity gives q = iL at the bottom of the plane. A kinematic wave starting at the top reaches the bottom when the plane reaches equilibrium, at
+  <div class="eq" data-tex="t_e=\left(\frac{L}{\alpha\,i^{\,m-1}}\right)^{1/m}=\left(\frac{nL}{1.49\sqrt{s}}\right)^{0.6}i^{-0.4},\qquad m=\tfrac53"></div>
+  With i in in/h converted to ft/s (divide by 43,200) and t in minutes this is the familiar kinematic form
+  <div class="eq" data-tex="t_e=\frac{1.49^{-0.6}\times43{,}200^{0.4}}{60}\,\frac{(nL)^{0.6}}{i^{0.4}s^{0.3}}=0.938\,\frac{(nL)^{0.6}}{i^{0.4}s^{0.3}}\ \text{min}"></div>
+  The intensity itself depends on duration. If i &prop; P<sub>2</sub>t<sup>&minus;0.625</sup> and t = t<sub>e</sub>, then t<sup>1&minus;0.25</sup> &prop; (nL)<sup>0.6</sup>s<sup>&minus;0.3</sup>P<sub>2</sub><sup>&minus;0.4</sup>, so t &prop; (nL)<sup>0.8</sup>s<sup>&minus;0.4</sup>P<sub>2</sub><sup>&minus;0.533</sup>. This reproduces the exponents of TR-55 equation 3-3, which is Overton and Meadows' (1976) simplified kinematic solution with the P<sub>2</sub> exponent rounded to 0.5 and the coefficient 0.007 fitted. Units: T<sub>t</sub> [h] = 0.007 [h&middot;in<sup>0.5</sup>/ft<sup>0.8</sup>] &times; (nL [ft])<sup>0.8</sup>/(P<sub>2</sub> [in]<sup>0.5</sup>), with n and s dimensionless in this customary form.</div>
+
+ <div class="thm"><b>2. Shallow concentrated flow: the constants 16.1345 and 20.3282.</b> TR-55 Appendix F writes Manning's equation with fixed n and hydraulic radius: unpaved n = 0.05, R = 0.4 ft; paved n = 0.025, R = 0.2 ft. With k<sub>u</sub> = 1.486 ft<sup>1/3</sup>/s:
+  <div class="eq" data-tex="V_u=\frac{1.486}{0.05}(0.4)^{2/3}\sqrt{s}=16.13\sqrt{s},\qquad V_p=\frac{1.486}{0.025}(0.2)^{2/3}\sqrt{s}=20.33\sqrt{s}\quad[\text{ft/s}]"></div>
+  Units: ft<sup>1/3</sup>/s &times; ft<sup>2/3</sup> = ft/s, so each constant carries ft/s per unit &radic;s.</div>
+
+ <div class="thm"><b>3. Channel and pipe flow.</b> Uniform flow by Manning: V = (k<sub>u</sub>/n)R<sup>2/3</sup>s<sup>1/2</sup>, with R = A/P<sub>w</sub> at bankfull or R = D/4 for a pipe flowing full. Manning's n is defined in SI with k<sub>u</sub> = 1 m<sup>1/3</sup>/s; in feet
+  <div class="eq" data-tex="k_u=(3.2808)^{1/3}=1.486\ \text{ft}^{1/3}/\text{s}\ \ (\text{TR-55 rounds to }1.49),\qquad T_t=\frac{L}{3600\,V}\ \text{h}"></div></div>
+
+ <div class="thm"><b>4. Theorem: lengthening the sheet-flow segment raises t<sub>c</sub> exactly when local sheet velocity is below the shallow-flow velocity.</b> Hold the total length fixed and move the break point between sheet flow (length L<sub>s</sub>) and shallow concentrated flow (velocity V<sub>sc</sub>) at the same slope. Then
+  <div class="eq" data-tex="t_c(L_s)=c\,L_s^{0.8}+\frac{L_0-L_s}{V_{sc}}+\text{const},\qquad c=\frac{0.007\,n^{0.8}}{P_2^{0.5}s^{0.4}}"></div>
+  <div class="eq" data-tex="\frac{dt_c}{dL_s}=0.8\,c\,L_s^{-0.2}-\frac{1}{V_{sc}}=\frac{1}{V_{loc}}-\frac{1}{V_{sc}},\qquad V_{loc}=\frac{L_s}{0.8\,T_{t,sheet}}=1.25\,\bar V_{sheet}"></div>
+  t<sub>c</sub> increases with L<sub>s</sub> while V<sub>loc</sub> &lt; V<sub>sc</sub>. Because V<sub>loc</sub> grows only as L<sub>s</sub><sup>0.2</sup>, for grass or woods it stays far below V<sub>sc</sub> at any practical length, so every extra foot of assumed sheet flow lengthens t<sub>c</sub> and lowers the computed peak. Moreover d&sup2;t<sub>c</sub>/dL<sub>s</sub>&sup2; = &minus;0.16cL<sub>s</sub><sup>&minus;1.2</sup> &lt; 0, so t<sub>c</sub>(L<sub>s</sub>) is concave: the first feet of sheet flow cost the most time.&ensp;&#8718;</div>
+
+ <div class="thm"><b>5. The McCuen-Spiess limit.</b> McCuen and Spiess (1995) tested the kinematic sheet-flow equation against 59 watersheds and found the error smallest when the dimensionless group nL/&radic;s did not exceed 100 (US units). Solving for L gives the limiting length used by NRCS NEH 630 Chapter 15 and the NJ BMP Manual:
+  <div class="eq" data-tex="\frac{nL}{\sqrt{s}}\le100\ \Longrightarrow\ L_{max}=\frac{100\sqrt{s}}{n}\ \text{ft}"></div>
+  For smooth pavement (n = 0.011) at 1% this is 909 ft, so the 100 ft cap governs; for dense grass (n = 0.24) at 2% it is 59 ft and McCuen-Spiess governs.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>TR-55 (1986) limits the kinematic sheet-flow equation to 300 ft; NRCS NEH 630 Chapter 15 states sheet flow rarely exceeds 100 ft; New Jersey uses the shorter of 100 ft and the McCuen-Spiess length for post-construction conditions and assumes 100 ft of sheet flow for pre-construction conditions unless a physical constraint prevents it.</li>
+  <li>The current NJ BMP Manual (Chapter 5, 2026) states that there is no longer a minimum or default t<sub>c</sub>; t<sub>c</sub> must be calculated for pre- and post-construction conditions. TR-55 itself uses a minimum of 0.1 h for its graphical peak-discharge tables. Set the minimum above only if your reviewing agency requires one.</li>
+  <li>Shallow concentrated flow uses fixed n and R. For other surfaces (forest, cultivated land, short grass) NEH 630 Chapter 15 gives additional velocity coefficients; enter such reaches as channels with an equivalent section or adjust n.</li>
+  <li>Channel velocity is computed at bankfull. Pipes are taken flowing full; partly full pipes run at similar or slightly higher velocity (see the Manning's pipe calculator).</li>
+  <li>Storage (ponds, culverts with headwater, wetlands) is not travel time; route it separately.</li>
+  <li>The longest flow path is not always the one with the longest travel time. Test alternative paths and use the longest t<sub>c</sub>.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>USDA Soil Conservation Service (1986). Urban Hydrology for Small Watersheds, Technical Release 55 (TR-55), 2nd ed., 210-VI-TR-55. Chapter 3 (equation 3-3, Table 3-1) and Appendix F.</li>
+  <li>USDA NRCS (2010). National Engineering Handbook, Part 630 Hydrology, Chapter 15: Time of Concentration. <a href="https://directives.nrcs.usda.gov/">directives.nrcs.usda.gov</a></li>
+  <li>McCuen, R. H. and Spiess, J. M. (1995). Assessment of kinematic wave time of concentration. Journal of Hydraulic Engineering, 121(3), 256-266. <a href="https://doi.org/10.1061/(ASCE)0733-9429(1995)121:3(256)">doi.org</a></li>
+  <li>Overton, D. E. and Meadows, M. E. (1976). Stormwater Modeling. Academic Press, New York.</li>
+  <li>NJDEP (January 2026). New Jersey Stormwater Best Management Practices Manual, Chapter 5: Stormwater Management Quantity and Quality Standards and Computations. <a href="https://dep.nj.gov/wp-content/uploads/stormwater/bmp/njswbmp-chapter-5-stormwater-calculations-january-2026.pdf">dep.nj.gov</a></li>
+  <li>NJDEP Division of Watershed Protection and Restoration (Spring 2026). Stormwater Management Design Review, Module 2: Stormwater Calculations. <a href="https://dep.nj.gov/wp-content/uploads/stormwater/swmdr/spring-2026/spring-2026-swmdr-module-2-ppt_01-stormwater-calculations.pdf">dep.nj.gov</a></li>
+  <li>USDA NRCS New Jersey. Engineering Field Handbook Part 650, Chapter 2 NJ supplement: New Jersey 24-hour rainfall data by county. <a href="https://www.nrcs.usda.gov/sites/default/files/2022-09/NJ%2024%20Hour%20Rainfall%20Data.pdf">nrcs.usda.gov</a></li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,sig,svg,pal,esc}=AK;
+/* TR-55 (1986) Table 3-1, Manning's n for sheet flow */
+const SURF=[['Smooth surfaces (concrete, asphalt, gravel, bare soil)',0.011],['Fallow (no residue)',0.05],['Cultivated soils, residue cover ≤ 20%',0.06],['Cultivated soils, residue cover > 20%',0.17],
+ ['Grass: short grass prairie',0.15],['Grass: dense grasses (lawn)',0.24],['Grass: Bermudagrass',0.41],['Range (natural)',0.13],['Woods: light underbrush',0.40],['Woods: dense underbrush',0.80],['Custom n',null]];
+const TYPES=[['sheet','Sheet flow'],['shallow','Shallow concentrated flow'],['channel','Channel (open)'],['pipe','Pipe (full flow)']];
+const TCOL={sheet:'#c9a24a',shallow:'#6a9a5b',channel:'#3f7cac',pipe:'#7a6aa8',excess:'#9cbf8b'};
+const KU=1.49,KUP=16.1345,KPV=20.3282;
+const LIMS={nj:'NJ: lesser of 100 ft and McCuen-Spiess',neh:'NRCS NEH 630: 100 ft',tr55:'TR-55 (1986): 300 ft',cus:'Custom length'};
+
+/* ---------- pure calculation ---------- */
+const sheetTt=(n,L,P2,s)=>(n>0&&L>0&&P2>0&&s>0)?0.007*Math.pow(n*L,0.8)/(Math.sqrt(P2)*Math.pow(s,0.4)):(L===0?0:NaN);
+const msLen=(n,s)=>n>0&&s>0?100*Math.sqrt(s)/n:NaN;
+function nOf(g){return g.sf===10||!SURF[g.sf]?+g.n:SURF[g.sf][1]}
+function segCalc(g,P2){const L=+g.L,s=+g.s,o={t:g.t,L,s,ok:L>=0&&s>0};
+ if(g.t==='sheet'){o.n=nOf(g);o.Tt=sheetTt(o.n,L,P2,s);o.V=o.Tt>0?L/(o.Tt*3600):NaN;o.ms=msLen(o.n,s)}
+ else if(g.t==='shallow'){o.paved=!!g.pv;o.k=o.paved?KPV:KUP;o.V=s>0?o.k*Math.sqrt(s):NaN;o.Tt=o.V>0?L/(3600*o.V):NaN}
+ else if(g.t==='channel'){o.n=+g.n;o.A=+g.A;o.Pw=+g.Pw;o.R=o.Pw>0?o.A/o.Pw:NaN;o.V=(o.n>0&&o.R>0&&s>0)?KU/o.n*Math.pow(o.R,2/3)*Math.sqrt(s):NaN;o.Tt=o.V>0?L/(3600*o.V):NaN;o.Q=o.V*o.A}
+ else{o.n=+g.n;o.D=+g.D;const Df=o.D/12;o.R=Df/4;o.V=(o.n>0&&Df>0&&s>0)?KU/o.n*Math.pow(o.R,2/3)*Math.sqrt(s):NaN;o.Tt=o.V>0?L/(3600*o.V):NaN;o.Q=o.V*Math.PI*Df*Df/4}
+ return o}
+function limitFor(S,n,s){const m=S.limMode;if(m==='nj')return Math.min(100,msLen(n,s)||100);if(m==='neh')return 100;if(m==='tr55')return 300;return +S.limLen>0?+S.limLen:100}
+function calc(S){const P2=+S.P2;const segs=(S.segs||[]).map((g,i)=>Object.assign(segCalc(g,P2),{i,src:g}));
+ let used=0,exceed=false,capped=false;const firstSheet=segs.findIndex(g=>g.t==='sheet');
+ segs.forEach((g,i)=>{if(g.t!=='sheet')return;g.lim=limitFor(S,g.n,g.s);const allow=Math.max(0,g.lim-used);g.L0=g.L;
+  if(g.L>allow+1e-9){exceed=true;g.over=g.L-allow;
+   if(S.act==='cap'){capped=true;g.Lsh=allow;g.Tt0=g.Tt;const pv=g.n<=0.011+1e-9,k=pv?KPV:KUP,Vx=k*Math.sqrt(g.s);
+    g.ex={L:g.over,paved:pv,k,V:Vx,Tt:Vx>0?g.over/(3600*Vx):NaN};g.TtS=sheetTt(g.n,allow,P2,g.s);g.Tt=g.TtS+g.ex.Tt}}
+  used+=Math.min(g.L,allow)+(S.act==='cap'?0:Math.max(0,g.L-allow))});
+ segs.forEach(g=>{if(g.t==='sheet'&&!g.ex){g.Lsh=g.L;g.TtS=g.Tt}});
+ const Ltot=segs.reduce((t,g)=>t+(g.L>0?g.L:0),0),tcH=segs.reduce((t,g)=>t+(Number.isFinite(g.Tt)?g.Tt:0),0),bad=segs.some(g=>!Number.isFinite(g.Tt));
+ const tcMin=tcH*60,floor=+S.tcMin||0,tcUse=Math.max(tcMin,floor);
+ const sheetL=segs.filter(g=>g.t==='sheet').reduce((t,g)=>t+g.L,0),sheetEff=segs.filter(g=>g.t==='sheet').reduce((t,g)=>t+g.Lsh,0);
+ const lim0=firstSheet>=0?segs[firstSheet].lim:limitFor(S,0.24,0.02);
+ const drop=segs.reduce((t,g)=>t+(g.L>0&&g.s>0?g.L*g.s:0),0);
+ return{P2,segs,Ltot,tcH,tcMin,tcUse,floored:floor>tcMin,bad,exceed,capped,sheetL,sheetEff,firstSheet,lim0,drop,lag:0.6*tcUse}}
+
+/* tc as a function of the first sheet segment's length, total path held constant (trade with shallow flow at same slope) */
+function tcAtSheet(S,r,Ls,nOverride){const i=r.firstSheet;if(i<0)return NaN;const g=r.segs[i],n=nOverride||g.n,L0=g.L0;
+ const pv=n<=0.011+1e-9,V=(pv?KPV:KUP)*Math.sqrt(g.s),nx=r.segs[i+1],Vn=nx&&nx.V>0?nx.V:V,rest=r.tcH-g.Tt;
+ const trade=Ls<=L0?(L0-Ls)/(3600*V):-(Ls-L0)/(3600*Vn);return(rest+sheetTt(n,Ls,r.P2,g.s)+trade)*60}
+function sensMax(r){const i=r.firstSheet;if(i<0)return 0;const g=r.segs[i],nx=r.segs[i+1];return Math.max(g.L0,Math.min(300,g.L0+(nx&&nx.V>0?nx.L:300)))}
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#sec');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const defs=svg('defs',{},s),m=svg('marker',{id:'ar',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:P.ink},m);
+ const segs=r.segs.filter(g=>g.L>0);if(!segs.length||!(r.Ltot>0))return;
+ // pieces in flow order: split capped sheet segments into sheet + excess
+ const pcs=[];segs.forEach(g=>{if(g.ex){pcs.push({k:'sheet',L:g.Lsh,s:g.s,Tt:g.TtS,g});pcs.push({k:'excess',L:g.ex.L,s:g.s,Tt:g.ex.Tt,g})}else pcs.push({k:g.t,L:g.L,s:g.s,Tt:g.Tt,g})});
+ const X0=760,X1=50,Y0=150,Y1=388,xs=d=>X0-(X0-X1)*d/r.Ltot;const drop=r.drop>0?r.drop:1,ve=(Y1-Y0)/drop/((X0-X1)/r.Ltot);const ys=z=>Y0+(Y1-Y0)*z/drop;
+ let d=0,z=0;const pts=[[xs(0),ys(0)]];pcs.forEach(p=>{p.d0=d;p.z0=z;d+=p.L;z+=p.L*(p.s>0?p.s:0);p.d1=d;p.z1=z;pts.push([xs(d),ys(z)])});
+ svg('path',{d:`M${pts.map(q=>q.join(',')).join(' L')} L${X1},${Y1+40} L${X0},${Y1+40} Z`,fill:P.dark?'#3a3326':'#dccfb4'},s);
+ for(let x=X1+6;x<X0;x+=16)svg('line',{x1:x,y1:Y1+40,x2:x-8,y2:Y1+48,stroke:P.line,'stroke-width':1.2},s);
+ svg('line',{x1:X1,y1:Y1+40,x2:X0,y2:Y1+40,stroke:P.line,'stroke-width':1.5},s);
+ let tier=0,lastX=1e9;const yLine=x=>{x=Math.max(X1,Math.min(X0,x));for(let k=0;k+1<pts.length;k++){const a=pts[k],b=pts[k+1];if(x<=a[0]&&x>=b[0])return a[0]===b[0]?a[1]:a[1]+(b[1]-a[1])*(a[0]-x)/(a[0]-b[0])}return pts[pts.length-1][1]};
+ pcs.forEach((p,i)=>{const xa=xs(p.d0),xb=xs(p.d1),ya=ys(p.z0),yb=ys(p.z1),col=TCOL[p.k];
+  svg('line',{x1:xa,y1:ya,x2:xb,y2:yb,stroke:col,'stroke-width':p.k==='pipe'?9:7,'stroke-linecap':'round','stroke-dasharray':p.k==='excess'?'10 6':null},s);
+  if(p.k==='channel')svg('line',{x1:xa,y1:ya+5,x2:xb,y2:yb+5,stroke:'#fff','stroke-width':1.5,'stroke-opacity':.7},s);
+  svg('line',{x1:xa,y1:ya-8,x2:xa,y2:ya+8,stroke:P.ink,'stroke-width':1.2},s);
+  const xm=(xa+xb)/2;tier=(lastX-xm<150)?(tier?0:1):0;lastX=xm;const ly=tier?yLine(xm-75)+30:yLine(xm+75)-10;
+  const nm={sheet:'Sheet',excess:'Excess to shallow',shallow:p.g.paved?'Shallow, paved':'Shallow, unpaved',channel:'Channel',pipe:`Pipe ${f(p.g.D,0)} in`}[p.k];
+  svg('text',{x:xm,y:ly-14,'text-anchor':'middle','font-size':13,'font-weight':700,fill:P.ink,text:nm},s);
+  svg('text',{x:xm,y:ly+1,'text-anchor':'middle','font-size':12,fill:P.mute,text:`${f(p.L,0)} ft @ ${f(p.s*100,2)}% · ${f(p.Tt*60,1)} min`},s)});
+ svg('line',{x1:xs(r.Ltot),y1:ys(r.drop)+10,x2:xs(r.Ltot),y2:Y1+34,stroke:P.ink,'stroke-width':1.5,'marker-end':'url(#ar)'},s);
+ svg('text',{x:xs(r.Ltot)+8,y:Y1+30,'font-size':13,fill:P.ink,'font-weight':600,text:'Design point'},s);
+ svg('text',{x:X0+9,y:Y0+4,'font-size':12,fill:P.ink,'font-weight':600,text:'Start'},s);
+ svg('circle',{cx:X0,cy:Y0,r:5,fill:P.ink},s);
+ // sheet limit marker
+ if(r.firstSheet>=0&&r.lim0>0&&r.lim0<r.Ltot){const xl=xs(r.lim0);svg('line',{x1:xl,y1:yLine(xl)-12,x2:xl,y2:Y1+40,stroke:P.bad,'stroke-width':1.5,'stroke-dasharray':'6 5'},s);
+  svg('text',{x:xl-6,y:Y1+32,'text-anchor':'end','font-size':12,fill:P.bad,'font-weight':600,text:`Sheet limit ${f(r.lim0,0)} ft`},s)}
+ svg('text',{x:X0,y:Y1+64,'text-anchor':'end','font-size':12,fill:P.mute,text:`Path ${f(r.Ltot,0)} ft, fall ${f(r.drop,2)} ft, vertical exaggeration ×${f(ve,0)}`},s);
+ // time strip, right to left in flow order
+ const by=Y1+82,bh=22,W=X0-X1;let x=X0;
+ svg('text',{x:X1,y:by-6,'font-size':12.5,fill:P.ink,'font-weight':600,text:`Travel time ${f(r.tcMin,1)} min (strip, same order as profile)`},s);
+ pcs.forEach(p=>{const w=r.tcH>0&&p.Tt>0?W*p.Tt/r.tcH:0;x-=w;if(w>0)svg('rect',{x,y:by,width:w,height:bh,fill:TCOL[p.k],stroke:P.card,'stroke-width':1},s);
+  if(w>44)svg('text',{x:x+w/2,y:by+15,'text-anchor':'middle','font-size':11.5,'font-weight':600,fill:'#13233a',text:`${f(p.Tt*60,1)}`},s)});
+ AK.legend($('#legend'),[[TCOL.sheet,'Sheet flow'],[TCOL.shallow,'Shallow concentrated'],[TCOL.channel,'Channel'],[TCOL.pipe,'Pipe'],[TCOL.excess,'Sheet excess run as shallow flow',true],[P.bad,'Sheet-flow limit',true]]);
+}
+
+/* ---------- custom inputs: segment rows ---------- */
+let UPD=()=>{};
+function fld(id,lab,val,attrs,cls){return`<div class="${cls||''}"><label for="${id}">${lab}</label><input id="${id}" type="number" inputmode="decimal" ${attrs} value="${val}"></div>`}
+function buildSegs(S){const host=$('#segs');host.innerHTML='';
+ S.segs.forEach((g,i)=>{const d=document.createElement('div');d.className='rw';const id='sg'+i;
+  let r2=fld(id+'L','Length (ft)',g.L,'min="0" max="20000" step="1"')+fld(id+'s','Slope (ft/ft)',g.s,'min="0.0001" max="1" step="0.001"');
+  if(g.t==='sheet')r2+=`<div><label for="${id}n">n</label><input id="${id}n" type="number" inputmode="decimal" min="0.005" max="1" step="0.001" value="${nOf(g)}" ${g.sf!==10?'disabled':''}></div><div class="w3"><label for="${id}sf">Surface (TR-55 Table 3-1)</label><select id="${id}sf">${SURF.map((x,k)=>`<option value="${k}">${esc(x[0])}${x[1]?`, n = ${x[1]}`:''}</option>`).join('')}</select></div>`;
+  else if(g.t==='shallow')r2+=`<div><label for="${id}pv">Surface</label><select id="${id}pv"><option value="0">Unpaved</option><option value="1">Paved</option></select></div>`;
+  else if(g.t==='channel')r2+=fld(id+'n','Manning n',g.n,'min="0.008" max="0.3" step="0.001"')+fld(id+'A','Flow area (ft²)',g.A,'min="0.01" max="5000" step="0.1"')+fld(id+'Pw','Wetted perim. (ft)',g.Pw,'min="0.01" max="2000" step="0.1"');
+  else r2+=fld(id+'n','Manning n',g.n,'min="0.008" max="0.05" step="0.001"')+fld(id+'D','Diameter (in)',g.D,'min="4" max="144" step="1"');
+  d.innerHTML=`<div class="r1"><div><label for="${id}t"><span class="sw" style="background:${TCOL[g.t]}"></span>Segment ${i+1}</label><select id="${id}t">${TYPES.map(t=>`<option value="${t[0]}">${t[1]}</option>`).join('')}</select></div>
+   <button class="x" type="button" aria-label="Remove segment ${i+1}" ${S.segs.length<2?'disabled':''}>&times;</button></div><div class="r2">${r2}</div><div class="out" id="${id}o"></div>`;
+  host.appendChild(d);const q=k=>$('#'+id+k,d);q('t').value=g.t;
+  q('t').addEventListener('change',()=>{const t=q('t').value;const base={t,L:g.L,s:g.s};
+   Object.assign(base,t==='sheet'?{sf:5,n:0.24}:t==='shallow'?{pv:0}:t==='channel'?{n:0.035,A:4,Pw:6.5}:{n:0.013,D:15});S.segs[i]=base;buildSegs(S);UPD()});
+  const num=(k,key,ok)=>{const e=q(k);if(!e)return;e.addEventListener('input',()=>{const v=parseFloat(e.value);const good=Number.isFinite(v)&&ok(v);e.setAttribute('aria-invalid',!good);if(good){g[key]=v;UPD()}})};
+  num('L','L',v=>v>=0&&v<=20000);num('s','s',v=>v>0&&v<=1);num('A','A',v=>v>0);num('Pw','Pw',v=>v>0);num('D','D',v=>v>0);
+  num('n','n',v=>v>0&&v<=1);
+  if(q('sf')){q('sf').value=g.sf;q('sf').addEventListener('change',()=>{g.sf=+q('sf').value;if(g.sf!==10)g.n=SURF[g.sf][1];q('n').value=nOf(g);q('n').disabled=g.sf!==10;UPD()})}
+  if(q('pv')){q('pv').value=g.pv?1:0;q('pv').addEventListener('change',()=>{g.pv=+q('pv').value;UPD()})}
+  $('.x',d).addEventListener('click',()=>{if(S.segs.length<2)return;S.segs.splice(i,1);buildSegs(S);UPD()})});
+ $('#addSeg').disabled=S.segs.length>=8}
+function segOut(r){r.segs.forEach((g,i)=>{const o=$('#sg'+i+'o');if(!o)return;
+ o.textContent=Number.isFinite(g.Tt)?`V = ${f(g.t==='sheet'?(g.TtS>0?g.Lsh/(g.TtS*3600):NaN):g.V,2)} ft/s · Tt = ${f(g.Tt*60,2)} min${g.t==='sheet'?` · limit ${f(g.lim,0)} ft`:''}${g.ex?` · ${f(g.ex.L,0)} ft run as shallow flow`:''}`:'Check inputs: travel time cannot be computed.'})}
+
+/* ---------- live proof (Part 1) ---------- */
+function live(S,r){const st=[];
+ r.segs.forEach((g,i)=>{const T=`Segment ${i+1}: `;
+  if(g.t==='sheet'){
+   st.push({t:T+`sheet flow limit (${LIMS[S.limMode]})`,tex:S.limMode==='nj'?`L_{max}=\\min\\Big(100,\\ \\frac{100\\sqrt{s}}{n}\\Big)=\\min\\Big(100,\\ \\frac{100\\sqrt{${tf(g.s,4)}}}{${tf(g.n,3)}}\\Big)=\\min(100,\\ ${tf(g.ms,1)})=${tf(g.lim,1)}\\ \\text{ft}`:`L_{max}=${tf(g.lim,0)}\\ \\text{ft}\\quad(\\text{McCuen-Spiess }100\\sqrt{s}/n=${tf(g.ms,1)}\\ \\text{ft})`,
+    x:g.over>0?`Entered ${f(g.L0,0)} ft exceeds the available ${f(g.L0-g.over,0)} ft by ${f(g.over,0)} ft.${S.act==='cap'?' The excess is computed as shallow concentrated flow.':' Flag only: kept as sheet flow.'}`:'Within the limit.'});
+   st.push({t:T+'sheet flow travel time',tex:`T_t=\\frac{0.007(nL)^{0.8}}{P_2^{0.5}s^{0.4}}=\\frac{0.007(${tf(g.n,3)}\\times${tf(g.Lsh,1)})^{0.8}}{${tf(r.P2,2)}^{0.5}\\,(${tf(g.s,4)})^{0.4}}=${tf(g.TtS,4)}\\ \\text{h}=${tf(g.TtS*60,2)}\\ \\text{min}`,x:`n = ${g.n} from TR-55 Table 3-1${g.src.sf===10?' (custom)':''}.`});
+   if(g.ex)st.push({t:T+'excess run as shallow concentrated flow',tex:`V=${g.ex.paved?'20.3282':'16.1345'}\\sqrt{${tf(g.s,4)}}=${tf(g.ex.V,3)}\\ \\text{ft/s},\\quad T_t=\\frac{${tf(g.ex.L,1)}}{3600\\times${tf(g.ex.V,3)}}=${tf(g.ex.Tt*60,2)}\\ \\text{min}`})}
+  else if(g.t==='shallow')st.push({t:T+`shallow concentrated flow, ${g.paved?'paved':'unpaved'}`,tex:`V=${g.paved?'20.3282':'16.1345'}\\sqrt{s}=${g.paved?'20.3282':'16.1345'}\\sqrt{${tf(g.s,4)}}=${tf(g.V,3)}\\ \\text{ft/s},\\quad T_t=\\frac{L}{3600V}=\\frac{${tf(g.L,1)}}{3600\\times${tf(g.V,3)}}=${tf(g.Tt*60,2)}\\ \\text{min}`});
+  else if(g.t==='channel')st.push({t:T+'channel flow',tex:`R=\\frac{A}{P_w}=\\frac{${tf(g.A,2)}}{${tf(g.Pw,2)}}=${tf(g.R,3)}\\ \\text{ft},\\ V=\\frac{1.49}{${tf(g.n,3)}}(${tf(g.R,3)})^{2/3}(${tf(g.s,4)})^{1/2}=${tf(g.V,3)}\\ \\text{ft/s},\\ T_t=${tf(g.Tt*60,2)}\\ \\text{min}`,x:`Bankfull capacity Q = VA = ${f(g.Q,1)} cfs.`});
+  else st.push({t:T+'pipe flow (full)',tex:`R=\\frac{D}{4}=${tf(g.R,3)}\\ \\text{ft},\\ V=\\frac{1.49}{${tf(g.n,3)}}(${tf(g.R,3)})^{2/3}(${tf(g.s,4)})^{1/2}=${tf(g.V,3)}\\ \\text{ft/s},\\ T_t=\\frac{${tf(g.L,1)}}{3600\\times${tf(g.V,3)}}=${tf(g.Tt*60,2)}\\ \\text{min}`,x:`Full-flow capacity ${f(g.Q,2)} cfs.`})});
+ st.push({t:'Time of concentration',tex:`t_c=\\sum T_t=${r.segs.map(g=>tf(g.Tt*60,2)).join('+')}=${tf(r.tcMin,2)}\\ \\text{min}=${tf(r.tcH,3)}\\ \\text{h}`});
+ if(+S.tcMin>0)st.push({t:'Minimum time of concentration',tex:`t_{c,used}=\\max(${tf(r.tcMin,2)},\\ ${tf(+S.tcMin,1)})=${tf(r.tcUse,2)}\\ \\text{min}`});
+ st.push({t:'Lag (NRCS)',tex:`L_{lag}\\approx0.6\\,t_c=0.6\\times${tf(r.tcUse,2)}=${tf(r.lag,2)}\\ \\text{min}`,x:'Used by the NRCS unit hydrograph.'});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgSeg(P){const r=APP.R,labs=[],vals=[],cols=[];
+ r.segs.forEach((g,i)=>{const nm=`${i+1}. ${{sheet:'Sheet',shallow:g.paved?'Shallow, paved':'Shallow, unpaved',channel:'Channel',pipe:'Pipe'}[g.t]}`;
+  if(g.ex){labs.push(nm);vals.push(g.TtS*60);cols.push(TCOL.sheet);labs.push(`${i+1}. Excess as shallow`);vals.push(g.ex.Tt*60);cols.push(TCOL.excess)}else{labs.push(nm);vals.push(g.Tt*60);cols.push(TCOL[g.t])}});
+ const o=AK.chartBase(P,'Travel time (min)','');o.indexAxis='y';o.scales.y.type='category';o.scales.x.min=0;o.plugins.legend.display=false;
+ o.plugins.tooltip.callbacks={label:c=>`${f(c.parsed.x,2)} min (${f(r.tcMin>0?c.parsed.x/r.tcMin*100:0,0)}% of tc)`};
+ return{type:'bar',data:{labels:labs.map((l,k)=>`${l}: ${f(r.tcMin>0?vals[k]/r.tcMin*100:0,0)}%`),datasets:[{label:'Travel time',data:vals,backgroundColor:cols,borderRadius:4}]},options:o}}
+function cfgSens(P){const r=APP.R,S=APP.S,i=r.firstSheet,g=i>=0?r.segs[i]:null;const o=AK.chartBase(P,'Sheet-flow length (ft)','tc (min)');
+ if(!g||!(g.L0>0)){return{type:'line',data:{datasets:[]},options:Object.assign(o,{plugins:Object.assign(o.plugins,{title:{display:true,text:'Add a sheet-flow segment to see this chart',color:P.mute}})})}}
+ const xm=sensMax(r),xs=[];for(let k=0;k<=120;k++)xs.push(xm*k/120);
+ const nn=[[g.n,`This surface, n = ${g.n}`,P.series[0],3],[0.011,'Smooth, n = 0.011',P.series[2],1.5],[0.40,'Woods light, n = 0.40',P.series[3],1.5]].filter((v,k)=>k===0||Math.abs(v[0]-g.n)>1e-6);
+ const ds=nn.map(([n,l,c,w])=>({label:l,data:xs.map(x=>({x,y:tcAtSheet(S,r,x,n)})),borderColor:c,borderWidth:w,pointRadius:0,borderDash:w<2?[6,4]:undefined}));
+ const ymax=Math.max(...ds.flatMap(d=>d.data.map(p=>p.y)).filter(Number.isFinite))*1.05;
+ [[100,'100 ft'],[300,'300 ft'],[g.ms,'McCuen-Spiess']].forEach(([v,l],k)=>{if(v>0&&v<=xm)ds.push({label:l,data:[{x:v,y:0},{x:v,y:ymax}],borderColor:[P.bad,P.mute,P.gold][k],borderWidth:1.5,borderDash:[4,4],pointRadius:0})});
+ ds.push({label:'This design',type:'scatter',data:[{x:g.Lsh,y:r.tcMin}],backgroundColor:P.gold,borderColor:P.ink,pointRadius:7});
+ o.scales.x.min=0;o.scales.x.max=xm;o.scales.y.min=0;return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- app ---------- */
+const DEF_SEGS=[{t:'sheet',L:70,s:0.03,sf:5,n:0.24},{t:'shallow',L:180,s:0.025,pv:0},{t:'shallow',L:300,s:0.015,pv:1},{t:'channel',L:500,s:0.008,n:0.035,A:4,Pw:6.5}];
+const APP=AK.app({key:'stormwater.time-of-concentration',
+ defaults:{proj:'Sample subdivision, Mercer County NJ: post-construction',by:'',P2:3.31,segs:DEF_SEGS,limMode:'nj',limLen:100,act:'cap',tcMin:0},
+ forms:{
+  '#inRain':[{k:'P2',label:'2-yr, 24-hr rainfall P<sub>2</sub>',unit:'in',type:'range',min:1,max:8,step:0.01,hint:'Sample: 3.31 in, Mercer County average (NRCS NJ EFH Ch. 2, NOAA Atlas 14 Vol. 2). Replace with the Atlas 14 value for the site.'}],
+  '#inLim':[{k:'limMode',label:'Limit',type:'select',options:Object.entries(LIMS)},
+   {k:'limLen',label:'Custom maximum',unit:'ft',type:'number',min:1,max:1000,step:1,show:S=>S.limMode==='cus'},
+   {k:'act',label:'When exceeded',type:'seg',options:[['cap','Enforce (run excess as shallow flow)'],['flag','Flag only']]},
+   {html:'<p class="note">NJ BMP Manual Ch. 5: post-construction sheet flow is the lesser of 100 ft and the McCuen-Spiess length 100&radic;s/n; for pre-construction assume 100 ft unless a physical constraint prevents it.</p>'}],
+  '#inMin':[{k:'tcMin',label:'Minimum t<sub>c</sub>',unit:'min',type:'number',min:0,max:60,step:0.5,hint:'0 = none. NJ BMP Manual Ch. 5 (2026): no minimum or default t<sub>c</sub>. TR-55 graphical method: 0.1 h (6 min). Use your agency&rsquo;s value.'}]},
+ calc,
+ setup(S,update){UPD=update;buildSegs(S);$('#addSeg').addEventListener('click',()=>{if(S.segs.length>=8)return;S.segs.push({t:'channel',L:300,s:0.01,n:0.035,A:4,Pw:6.5});buildSegs(S);update()})},
+ onSync(S){buildSegs(S)},
+ render(S,r){
+  $('#rv').textContent=f(r.tcUse,1);$('#ru').textContent='min';
+  $('#rs').textContent=`${f(r.tcUse/60,3)} h over ${f(r.Ltot,0)} ft${r.floored?' (minimum applied)':''}; sheet flow ${f(r.sheetEff,0)} ft`;
+  $('#totL').textContent=`${f(r.Ltot,0)} ft`;segOut(r);
+  const W=[];let bad=false,warn=false;
+  if(r.bad){W.push({t:'One or more segments cannot be computed. Check that every slope, n, area and perimeter is above zero.',cls:'bad'});bad=true}
+  if(r.exceed&&S.act==='flag'){W.push({t:`Sheet flow ${f(r.sheetL,0)} ft exceeds the ${LIMS[S.limMode]} limit (${f(r.lim0,0)} ft for segment ${r.firstSheet+1}). Shorten the sheet segment or select Enforce.`,cls:'bad'});bad=true}
+  if(r.capped){W.push(`Sheet flow was capped at the limit; ${f(r.sheetL-r.sheetEff,0)} ft is computed as shallow concentrated flow.`);warn=true}
+  if(r.firstSheet>0)W.push(`Sheet flow is segment ${r.firstSheet+1}. Sheet flow is expected only at the upstream end of the path.`);
+  if(r.segs.filter(g=>g.t==='sheet').length>1)W.push('More than one sheet-flow segment. The limit is applied to their combined length.');
+  r.segs.forEach((g,i)=>{if(g.s>0.2)W.push(`Segment ${i+1} slope ${f(g.s*100,1)}% is very steep for these equations; check the field profile.`);if(g.s<0.002&&g.s>0)W.push(`Segment ${i+1} slope ${f(g.s*100,2)}% is very flat; check for ponding or storage.`);
+   if((g.t==='channel'||g.t==='pipe')&&g.V>10)W.push(`Segment ${i+1} velocity ${f(g.V,1)} ft/s exceeds 10 ft/s. Check the n value and channel lining.`)});
+  if(r.firstSheet<0)W.push('No sheet-flow segment. NJ pre-construction: assume 100 ft unless a physical constraint prevents sheet flow.');
+  if(r.tcMin>0&&r.tcMin<6&&!(+S.tcMin>0))W.push(`t<sub>c</sub> ${f(r.tcMin,1)} min is below 0.1 h, the minimum used in the TR-55 graphical tables.`);
+  if(r.floored)W.push(`Computed t<sub>c</sub> ${f(r.tcMin,1)} min is below the ${f(+S.tcMin,1)} min minimum you set; the minimum is used. The NJ BMP Manual (2026) no longer allows a default or minimum value.`);
+  if(!bad&&!warn)W.push({t:`Sheet flow ${f(r.sheetEff,0)} ft is within the ${LIMS[S.limMode]} limit.`,cls:'ok'});
+  AK.warns($('#warns'),W);const st=$('#rst');st.hidden=false;st.className='status '+(bad?'bad':warn?'warn':'ok');
+  st.textContent=bad?(r.bad?'Incomplete inputs':'Exceeds sheet-flow limit'):warn?'Sheet flow capped at limit':'Meets sheet-flow limit';
+  const sheetT=r.segs.filter(g=>g.t==='sheet').reduce((t,g)=>t+(g.TtS||0),0);
+  AK.kpis($('#kpis'),[{l:'tc',v:f(r.tcUse/60,3),u:'h'},{l:'Sheet flow time',v:f(sheetT*60,1),u:'min'},{l:'Sheet share of tc',v:r.tcH>0?f(sheetT/r.tcH*100,0):'-',u:'%'},{l:'Sheet length used',v:f(r.sheetEff,0),u:'ft',cls:r.exceed&&S.act==='flag'?'bad':''},
+   {l:'Sheet-flow limit',v:r.firstSheet>=0?f(r.lim0,0):'-',u:'ft'},{l:'Average velocity',v:r.tcH>0?f(r.Ltot/(r.tcH*3600),2):'-',u:'ft/s'},{l:'Lag ≈ 0.6 tc',v:f(r.lag,1),u:'min'}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cSeg',cfgSeg);AK.chart('cSens',cfgSens)},
+ scenarios:{cols:[['Path (ft)',(S,r)=>f(r.Ltot,0)],['Sheet (ft)',(S,r)=>f(r.sheetEff,0)],['Limit',S=>({nj:'NJ',neh:'100 ft',tr55:'300 ft',cus:'Custom'})[S.limMode]],['P2 (in)',S=>f(+S.P2,2)],['tc (min)',(S,r)=>f(r.tcUse,1)],['tc (h)',(S,r)=>f(r.tcUse/60,3)]]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#sec'),1200);const c1=await AK.chartPNG(cfgSeg,640,260),c2=await AK.chartPNG(cfgSens,640,280);
+  const tname=g=>({sheet:'Sheet',shallow:g.paved?'Shallow, paved':'Shallow, unpaved',channel:'Channel',pipe:'Pipe (full)'}[g.t]);
+  return{title:'Time of Concentration (TR-55 Segmental Method)',short:'Time of concentration | TR-55',filename:`Time of concentration ${S.proj||''}`,
+   headline:{label:'Time of concentration',value:`tc = ${f(r.tcUse,1)} min  (${f(r.tcUse/60,3)} h)`,side:[`Path ${f(r.Ltot,0)} ft`,`Sheet flow ${f(r.sheetEff,0)} ft (limit ${r.firstSheet>=0?f(r.lim0,0):'-'} ft)`,`P2 = ${f(r.P2,2)} in`]},
+   sections:[{h:'Flow path segments',table:{head:[['#','Type','L (ft)','s (ft/ft)','n / surface','Section','V (ft/s)','Tt (min)']],
+     body:r.segs.flatMap((g,i)=>{const row=[i+1,tname(g),f(g.ex?g.Lsh:g.L,0),f(g.s,4),g.t==='sheet'?`${g.n}`:g.t==='shallow'?(g.paved?'paved':'unpaved'):`${g.n}`,g.t==='channel'?`A ${f(g.A,2)} ft2, Pw ${f(g.Pw,2)} ft`:g.t==='pipe'?`D ${f(g.D,0)} in`:'-',f(g.t==='sheet'?(g.Tt>0?(g.ex?g.Lsh/(g.TtS*3600):g.V):NaN):g.V,2),f((g.ex?g.TtS:g.Tt)*60,2)];
+      return g.ex?[row,[`${i+1}x`,'Sheet excess as shallow',f(g.ex.L,0),f(g.s,4),g.ex.paved?'paved':'unpaved','-',f(g.ex.V,2),f(g.ex.Tt*60,2)]]:[row]}),
+     foot:[['','Total',f(r.Ltot,0),'','','','',f(r.tcMin,2)]]},right:[2,3,6,7]},
+    {h:'Basis',kv:[['2-yr 24-hr rainfall P2',`${f(r.P2,2)} in`],['Sheet-flow limit',LIMS[S.limMode]+(S.limMode==='cus'?` (${S.limLen} ft)`:'')],['When exceeded',S.act==='cap'?'Excess run as shallow concentrated flow':'Flag only'],['Minimum tc',+S.tcMin>0?`${S.tcMin} min`:'None'],['Lag (0.6 tc)',`${f(r.lag,1)} min`]]},
+    fig&&{h:'Flow-path profile',image:fig,caption:'Profile drawn from the upstream end (right) to the design point (left), vertically exaggerated; strip shows each segment\'s travel time.',maxH:230},
+    {pagebreak:true},
+    {h:'Computation',lines:r.segs.flatMap((g,i)=>g.t==='sheet'?[`${i+1}. Sheet: Lmax = ${f(g.lim,1)} ft (McCuen-Spiess 100 sqrt(s)/n = ${f(g.ms,1)} ft); L used = ${f(g.Lsh,1)} ft`,`   Tt = 0.007 (n L)^0.8 / (P2^0.5 s^0.4) = 0.007 (${g.n} x ${f(g.Lsh,1)})^0.8 / (${f(r.P2,2)}^0.5 x ${f(g.s,4)}^0.4) = ${f(g.TtS,4)} h = ${f(g.TtS*60,2)} min`,
+      g.ex&&`   Excess ${f(g.ex.L,1)} ft: V = ${g.ex.paved?'20.3282':'16.1345'} sqrt(${f(g.s,4)}) = ${f(g.ex.V,3)} ft/s; Tt = ${f(g.ex.Tt*60,2)} min`]:
+      g.t==='shallow'?[`${i+1}. Shallow ${g.paved?'paved':'unpaved'}: V = ${g.paved?'20.3282':'16.1345'} sqrt(${f(g.s,4)}) = ${f(g.V,3)} ft/s; Tt = ${f(g.L,1)}/(3600 x ${f(g.V,3)}) = ${f(g.Tt*60,2)} min`]:
+      [`${i+1}. ${g.t==='pipe'?'Pipe full':'Channel'}: R = ${f(g.R,4)} ft; V = 1.49/${g.n} R^(2/3) s^(1/2) = ${f(g.V,3)} ft/s; Tt = ${f(g.Tt*60,2)} min`]).concat([`tc = sum Tt = ${f(r.tcMin,2)} min = ${f(r.tcH,4)} h${r.floored?`; minimum ${S.tcMin} min applied`:''}`])},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Travel time by segment',image:{url:c1,w:640,h:260},maxH:200},c2&&{h:'tc against sheet-flow length',image:{url:c2,w:640,h:280},maxH:220}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.'}}
+});
+}
+</script>
+</body>
+</html>

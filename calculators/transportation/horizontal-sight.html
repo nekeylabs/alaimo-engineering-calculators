@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Horizontal Curve &amp; Sight Distance | Alaimo Engineering Calculators</title>
+<meta name="description" content="Arc-definition horizontal curve elements (T, L, E, M, LC, PC, PT), stopping sight distance on grade and the horizontal sightline offset (HSO) clear zone inside the curve, per the AASHTO 2018 Green Book.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Transportation &amp; Traffic</a><span class="sep">/</span><span>Horizontal curve &amp; sight distance</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Transportation &amp; Traffic</div>
+  <h1>Horizontal curve &amp; sight distance</h1>
+  <p>Arc-definition elements and stationing of a simple circular curve, stopping sight distance on grade, and the horizontal sightline offset (HSO) required to an obstruction on the inside of the curve, for S &le; L and S &gt; L, per the AASHTO 2018 Green Book.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="HSO=R_v\left[1-\cos\left(\frac{28.65\,S}{R_v}\right)\right]" data-inline></span><small>US customary: HSO, R<sub>v</sub> (radius of the inside lane centre) and S in ft; angle in degrees; valid for S &le; L</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Curve <span>Simple circular curve, arc definition</span></h2><div id="inCurve"></div></div>
+  <div class="sec"><h2>Design speed and grade <span id="sOut">Stopping sight distance</span></h2><div id="inSpeed"></div></div>
+  <div class="sec"><h2>Cross-section and obstruction <span>Inside of the curve</span></h2><div id="inXs"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="plan" viewBox="0 0 800 520" role="img" aria-label="Plan view of the horizontal curve with the sight line and the clear zone inside the curve"></svg>
+   <div class="qbox"><div class="k" id="rk">Required sightline offset</div><div class="q"><span id="rv">-</span><small id="ru">ft</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>How the answer responds</h2>
+ <p>Required HSO by radius and design speed, and SSD by grade.</p>
+ <div class="charts">
+  <div class="card"><h3>Sightline offset against radius</h3><p class="sub">Required HSO for a family of design speeds at this deflection angle and grade. The dashed line is the offset available at this site; the gold dot is your curve.</p><div class="cfig"><canvas id="cH"></canvas></div></div>
+  <div class="card"><h3>Stopping sight distance against grade</h3><p class="sub">SSD = 1.47Vt + V&sup2;/[30(a/32.2 &plusmn; G)] for a family of speeds; negative grades are downgrades. The gold dot is your design point.</p><div class="cfig"><canvas id="cS"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Save the current inputs to compare alternatives (radii, speeds, clearing limits). Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. R = 500 ft, clear to 15 ft" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1 substitutes your current inputs into every equation. The logic section explains how the calculator gets from inputs to answer. Part 2 derives each equation from first principles and states where it stops being valid.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>How the calculator works</h3>
+ <div class="logic">
+  <div><b>1. Curve elements</b>From R and &Delta; by the arc definition: T, L, E, M, LC and the degree of curve D (per 100 ft of arc). PC = PI &minus; T and PT = PC + L, so stationing runs along the arc, not through the PI.</div>
+  <div><b>2. Sight path</b>Sight distance is measured along the centre of the inside lane, radius R<sub>v</sub> = R &minus; (offset to inside lane centre). The curve length on that path is L<sub>v</sub> = R<sub>v</sub>&Delta;.</div>
+  <div><b>3. Stopping sight distance</b>On grade: SSD = 1.47Vt + V&sup2;/[30(a/32.2 + G)], G in ft/ft, + upgrade. Or the level-grade design value (rounded up to 5 ft) if you choose that basis.</div>
+  <div><b>4. Required offset</b>If S &le; L<sub>v</sub> the sight line is a chord of the inside-lane circle and HSO = R<sub>v</sub>(1 &minus; cos(28.65S/R<sub>v</sub>)). If S &gt; L<sub>v</sub>, the driver and object sit (S &minus; L<sub>v</sub>)/2 out on the tangents and the extra term (S &minus; L<sub>v</sub>)/2 &middot; sin(&Delta;/2) is added. The two agree at S = L<sub>v</sub>.</div>
+  <div><b>5. Available offset and inverse</b>Available HSO = clearance from the inside edge of travelled way + half a lane. Both HSO formulas are inverted in closed form (arccos, then linear) to give the sight distance the site provides, and the SSD quadratic is solved for the highest speed that fits.</div>
+  <div><b>6. Checks</b>Available HSO &ge; required (pass/fail); clearing needed beyond the edge of travelled way; S &gt; L case flagged; a warning when the inside-lane radius is not positive or the deceleration term a/32.2 + G is not positive (no stop possible).</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) A simple circular curve between two tangents, no spirals. (2) The driver and object are on the centre of the inside lane; the critical sight line is the one placed symmetrically about the curve midpoint. (3) Eye 3.5 ft and object 2.0 ft high, so the obstruction is anything taller than about 2.75 ft at the sight line (a lower object, such as a low guardrail, may not block it). (4) Level sight line: no vertical curve overlaps the horizontal curve. (5) SSD design values per the Green Book: t = 2.5 s, a = 11.2 ft/s&sup2;.</p>
+
+ <div class="thm"><b>1. Arc-definition curve elements.</b> With &Delta; the deflection angle between tangents, the right triangle formed by the centre, the PC and the PI gives
+  <div class="eq" data-tex="T=R\tan\frac{\Delta}{2},\quad E=R\left(\sec\frac{\Delta}{2}-1\right),\quad M=R\left(1-\cos\frac{\Delta}{2}\right),\quad LC=2R\sin\frac{\Delta}{2}"></div>
+  <div class="eq" data-tex="L=\frac{\pi R\Delta}{180},\qquad D=\frac{100\ \text{ft}}{R}\cdot\frac{180}{\pi}=\frac{5729.58}{R}\ \ \text{deg per 100 ft of arc}"></div></div>
+
+ <div class="thm"><b>2. Stopping sight distance on a grade.</b> Reaction distance at v = 1.4667V ft/s plus braking at a deceleration whose level-road value is a. On a grade G, gravity adds &plusmn;gG to the deceleration, so the braking deceleration is g(a/g + G) and
+  <div class="eq" data-tex="d_b=\frac{v^2}{2g\left(\frac{a}{g}+G\right)}=\frac{(1.4667V)^2}{2(32.2)\left(\frac{a}{32.2}+G\right)}=\frac{V^2}{30\left(\frac{a}{32.2}+G\right)}"></div>
+  Units: 1.4667&sup2;/(2 &times; 32.2) = 1/29.94 &asymp; 1/30 (ft/s&sup2; per mph&sup2;, so V in mph gives ft). On level ground this is V&sup2;/(30 &times; 0.348) = 1.075V&sup2;/a when a = 11.2 ft/s&sup2;, matching the level formula.</div>
+
+ <div class="thm"><b>3. Theorem: for S &le; L<sub>v</sub>, HSO = R<sub>v</sub>[1 &minus; cos(28.65S/R<sub>v</sub>)].</b> Place the driver and object on the inside-lane circle (radius R<sub>v</sub>), a distance S apart along the arc. The arc subtends a central angle 2&theta; = S/R<sub>v</sub> radians. The sight line is the chord, and its greatest distance from the arc (the middle ordinate) is at the chord's midpoint:
+  <div class="eq" data-tex="HSO=R_v-R_v\cos\theta=R_v\left(1-\cos\frac{S}{2R_v}\right),\qquad \frac{S}{2R_v}\ \text{rad}=\frac{180}{2\pi}\cdot\frac{S}{R_v}\ \text{deg}=\frac{28.65\,S}{R_v}\ \text{deg}"></div>
+  The constant 28.65 = 90/&pi; is the conversion of half the subtended angle from radians to degrees, not an empirical value. Any position of the chord with both ends on the arc gives the same middle ordinate (rotation about the centre), so this is the critical value for a car anywhere on the curve. &#8718;</div>
+
+ <div class="thm"><b>4. Sight distance longer than the curve (S &gt; L<sub>v</sub>).</b> With the line of sight centred on the curve midpoint, the driver is d = (S &minus; L<sub>v</sub>)/2 back along the approach tangent from the PC and the object the same distance beyond the PT. Put the centre at the origin and the curve midpoint at (0, R<sub>v</sub>); the PC is at (&minus;R<sub>v</sub> sin &theta;<sub>L</sub>, R<sub>v</sub> cos &theta;<sub>L</sub>) with &theta;<sub>L</sub> = &Delta;/2 = L<sub>v</sub>/(2R<sub>v</sub>), and the tangent direction there is (cos &theta;<sub>L</sub>, sin &theta;<sub>L</sub>). Stepping back d along the tangent lowers the point by d sin &theta;<sub>L</sub>, and the object is the mirror image, so the chord is horizontal at height R<sub>v</sub> cos &theta;<sub>L</sub> &minus; d sin &theta;<sub>L</sub>:
+  <div class="eq" data-tex="HSO=R_v\left(1-\cos\frac{28.65L_v}{R_v}\right)+\frac{S-L_v}{2}\sin\frac{28.65L_v}{R_v}"></div>
+  At S = L<sub>v</sub> the second term vanishes and the formula meets Theorem 3, so HSO is continuous in S.</div>
+
+ <div class="thm"><b>5. Inverting for the sight distance a site provides.</b> For an available offset m &le; R<sub>v</sub>(1 &minus; cos &theta;<sub>L</sub>) (the middle ordinate of the inside-lane path), Theorem 3 gives S = 2R<sub>v</sub> arccos(1 &minus; m/R<sub>v</sub>). For larger m, Section 4 is linear in S:
+  <div class="eq" data-tex="S=L_v+\frac{2\left[m-R_v(1-\cos\theta_L)\right]}{\sin\theta_L}"></div>
+  The highest speed with SSD &le; S is the positive root of the quadratic c<sub>2</sub>V&sup2; + 1.47tV &minus; S = 0, c<sub>2</sub> = 1/[30(a/32.2 + G)].</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Simple circular curves only. Spiral transitions, compound and reverse curves change the sight path; check those graphically or with a 3D model.</li>
+  <li>The symmetric sight line is the critical one for an obstruction that runs the full length of the curve. A short obstruction (a single building or sign) may need a graphical check at its actual location.</li>
+  <li>Sight line height is about 2.75 ft at HSO for eye 3.5 ft and object 2.0 ft. Objects lower than that (low walls, guardrail, shrubs kept trimmed) may not obstruct; cut slopes are checked at the 2.75 ft height.</li>
+  <li>Grade-adjusted SSD uses the steepest grade over the stopping distance. Truck routes and steep downgrades may need longer distances.</li>
+  <li>This page does not check side friction or superelevation. Use the superelevation calculator for the minimum radius at the design speed.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>AASHTO (2018). A Policy on Geometric Design of Highways and Streets, 7th ed. Washington, DC. Ch. 3: stopping sight distance, effect of grade on stopping, and sight distance on horizontal curves (horizontal sightline offset). <a href="https://store.transportation.org/">store.transportation.org</a></li>
+  <li>Fambro, D. B., Fitzpatrick, K. and Koppa, R. J. (1997). Determination of Stopping Sight Distances. NCHRP Report 400, Transportation Research Board.</li>
+  <li>Michigan DOT (2018 update). Sight Distance Guidelines, according to the 2018 AASHTO Green Book. <a href="https://mdotjboss.state.mi.us/TSSD/getTSDocument.htm?docGuid=7608e140-5def-4ad2-90c9-40e4abb822a5&amp;fileName=mdot_sight_distance_guidelines.pdf">mdotjboss.state.mi.us</a></li>
+  <li>WSDOT (2023). Design Manual M 22-01, Chapter 1260 Sight Distance (horizontal sightline offset, 3.5 ft eye and 2.0 ft object). <a href="https://wsdot.wa.gov/publications/manuals/fulltext/m22-01/1260.pdf">wsdot.wa.gov</a></li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,svg,pal}=AK;
+const D2R=Math.PI/180;
+
+/* ---------- pure calculation ---------- */
+function parseSta(s){if(typeof s==='number')return s;s=String(s||'').trim().replace(/\s/g,'');if(!s)return NaN;
+ const m=s.match(/^(-?)(\d+)\+(\d+(?:\.\d*)?)$/);if(m){const v=(+m[2])*100+(+m[3]);return m[1]?-v:v}const v=Number(s);return Number.isFinite(v)?v:NaN}
+function sta(x,d=2){if(!Number.isFinite(x))return'-';const neg=x<0;let a=Math.abs(x);a=Math.round(a*10**d)/10**d;const h=Math.floor(a/100+1e-9),r=a-h*100;return(neg?'-':'')+h+'+'+r.toFixed(d).padStart(d?d+3:2,'0')}
+const ceil5=x=>Math.ceil(x/5-1e-9)*5;
+function dms(d){if(!Number.isFinite(d))return'-';let D=Math.floor(d),m=(d-D)*60,M=Math.floor(m),s=Math.round((m-M)*60);if(s===60){s=0;M++}if(M===60){M=0;D++}return`${D}°${String(M).padStart(2,'0')}'${String(s).padStart(2,'0')}"`}
+/* SSD on grade G (ft/ft, + up). Returns NaN when no stop is possible. */
+function ssdG(V,t,a,G){const den=30*(a/32.2+G);return den>0?1.47*V*t+V*V/den:NaN}
+function ssdL(V,t,a){return 1.47*V*t+1.075*V*V/a}
+function hso(S,Rv,Lv,thL){if(!(Rv>0)||!(S>=0))return NaN;if(S<=Lv)return Rv*(1-Math.cos(S/(2*Rv)));return Rv*(1-Math.cos(thL))+(S-Lv)/2*Math.sin(thL)}
+function sFromHso(m,Rv,Lv,thL){if(!(Rv>0)||!(m>=0))return NaN;const Mv=Rv*(1-Math.cos(thL));if(m<=Mv)return 2*Rv*Math.acos(1-m/Rv);const sn=Math.sin(thL);return sn>0?Lv+2*(m-Mv)/sn:Infinity}
+function calc(S){
+ const okG=S.R>0&&S.delta>0&&S.delta<180,R=okG?S.R:NaN,Dl=okG?S.delta:NaN,dr=Dl*D2R,h=dr/2,pi=parseSta(S.pi),V=S.V,t=S.t,a=S.a,G=S.grade/100;
+ const r={R,Dl,dr,pi,V,t,a,G};
+ r.T=R*Math.tan(h);r.L=R*dr;r.E=R*(1/Math.cos(h)-1);r.M=R*(1-Math.cos(h));r.LC=2*R*Math.sin(h);r.Dc=R>0?5729.578/R:NaN;
+ r.pc=pi-r.T;r.pt=r.pc+r.L;
+ r.Rv=R-S.cOff;r.Lv=r.Rv*dr;r.thL=h;
+ r.SgC=ssdG(V,t,a,G);r.SlC=ssdL(V,t,a);r.Sl=ceil5(r.SlC);
+ r.SSD=S.basis==='level'?r.Sl:r.SgC;
+ r.caseSL=Number.isFinite(r.SSD)&&r.Rv>0?(r.SSD<=r.Lv?'S ≤ L':'S > L'):'-';
+ r.hreq=hso(r.SSD,r.Rv,r.Lv,h);
+ r.havail=S.clr+S.w/2;
+ r.clrReq=r.hreq-S.w/2;
+ r.Savail=sFromHso(r.havail,r.Rv,r.Lv,h);
+ const c2=S.basis==='level'?1.075/a:(a/32.2+G>0?1/(30*(a/32.2+G)):NaN),b=1.47*t;
+ r.Vmax=Number.isFinite(r.Savail)&&c2>0?(-b+Math.sqrt(b*b+4*c2*r.Savail))/(2*c2):(r.Savail===Infinity?Infinity:NaN);
+ r.ok=Number.isFinite(r.hreq)&&r.havail>=r.hreq-1e-9;
+ r.valid=R>0&&Dl>0&&Dl<180&&r.Rv>0&&Number.isFinite(r.SSD);
+ return r}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#plan');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const defs=svg('defs',{},s),mk=svg('marker',{id:'hsar',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:P.ink},mk);
+ if(!r.valid||!Number.isFinite(r.pi)){svg('text',{x:540,y:300,'text-anchor':'middle','font-size':18,fill:P.bad,text:'Enter a positive radius, 0 < Δ < 180° and a valid PI station'},s);return}
+ const h=r.thL,c=Math.cos(h),sn=Math.sin(h);
+ // point on a path of radius rho, at arc distance u from the curve midpoint measured on that path (tangent beyond)
+ const pt=(rho,u)=>{const Lh=rho*h;if(Math.abs(u)<=Lh){const p=u/rho;return[rho*Math.sin(p),rho*Math.cos(p)]}const sg=Math.sign(u),d=Math.abs(u)-Lh;return[sg*(rho*sn+d*c),rho*c-d*sn]};
+ // extent along the inside-lane path
+ const half=Math.max(r.SSD/2,r.Lv/2)*1.12+Math.max(40,0.05*r.Lv);
+ const rhoIn=r.Rv-S.w/2,rhoOut=r.R+S.cOff+S.w/2,rhoOb=r.Rv-r.havail;
+ const path=(rho,n=160)=>{const out=[];const U=half*rho/r.Rv;for(let i=0;i<=n;i++)out.push(pt(rho,-U+2*U*i/n));return out};
+ const PIp=[0,r.R/c];
+ const pts=[...path(rhoOut,40),...path(Math.max(rhoOb,1),40),PIp];
+ const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ const BX0=40,BX1=780,BY0=236,BY1=462,sc=Math.min((BX1-BX0)/(x1-x0||1),(BY1-BY0)/(y1-y0||1)),ox=(BX0+BX1)/2-(x0+x1)/2*sc,oy=BY0+ (BY1-BY0-(y1-y0)*sc)/2+y1*sc;
+ const X=p=>ox+p[0]*sc,Y=p=>oy-p[1]*sc,poly=a=>a.map(p=>`${X(p).toFixed(1)},${Y(p).toFixed(1)}`).join(' ');
+ // pavement
+ const outer=path(rhoOut),inner=path(Math.max(rhoIn,0.5));
+ svg('polygon',{points:poly([...outer,...inner.slice().reverse()]),fill:P.dark?'#3a4658':'#cfcabe'},s);
+ svg('polyline',{points:poly(outer),fill:'none',stroke:P.ink,'stroke-width':1.6},s);svg('polyline',{points:poly(inner),fill:'none',stroke:P.ink,'stroke-width':1.6},s);
+ svg('polyline',{points:poly(path(r.R)),fill:'none',stroke:P.gold,'stroke-width':1.6,'stroke-dasharray':'10 7'},s);
+ // clear zone between the inside-lane path and the sight chord
+ const okc=r.ok?P.ok:P.bad,Sh=r.SSD/2,A=pt(r.Rv,-Sh),B=pt(r.Rv,Sh),zone=[];for(let i=0;i<=80;i++)zone.push(pt(r.Rv,-Sh+2*Sh*i/80));
+ svg('polygon',{points:poly(zone),fill:okc,'fill-opacity':.22,stroke:'none'},s);
+ svg('polyline',{points:poly(path(r.Rv)),fill:'none',stroke:P.series[0],'stroke-width':1.4,'stroke-dasharray':'3 4'},s);
+ svg('line',{x1:X(A),y1:Y(A),x2:X(B),y2:Y(B),stroke:okc,'stroke-width':2.6},s);
+ svg('circle',{cx:X(A),cy:Y(A),r:6,fill:P.card,stroke:okc,'stroke-width':2.5},s);svg('rect',{x:X(B)-5,y:Y(B)-5,width:10,height:10,fill:okc},s);
+ // obstruction line
+ if(rhoOb>0){const ob=path(rhoOb);svg('polyline',{points:poly(ob),fill:'none',stroke:P.dark?'#c9a46a':'#7a5a2c','stroke-width':4},s);
+  for(let i=4;i<ob.length-4;i+=6){const p=ob[i],q=pt(rhoOb-6/sc,0);const ang=Math.atan2(p[0],p[1]);const dx=-Math.sin(ang)*9,dy=Math.cos(ang)*9;svg('line',{x1:X(p),y1:Y(p),x2:X(p)+dx*0.6-dy*0.5,y2:Y(p)+dy+dx*0.4,stroke:P.dark?'#c9a46a':'#7a5a2c','stroke-width':1.4},s)}}
+ // HSO dimension at the curve midpoint
+ const mid=[0,r.Rv],chordY=Math.min(Y(A),Y(B)),midReq=[0,r.Rv-r.hreq];
+ svg('line',{x1:X(mid),y1:Y(mid),x2:X(midReq),y2:Y(midReq),stroke:P.ink,'stroke-width':1.5,'marker-start':'url(#hsar)','marker-end':'url(#hsar)'},s);
+ const ly=Math.min(505,Math.max(Y(midReq),rhoOb>0?Y([0,rhoOb]):0)+24);
+ svg('text',{x:X(mid),y:ly,'text-anchor':'middle','font-size':14,'font-weight':700,fill:okc,text:`HSO required ${f(r.hreq,1)} ft`},s);
+ svg('text',{x:X(mid),y:ly+17,'text-anchor':'middle','font-size':13,'font-weight':600,fill:P.dark?'#e0c08a':'#7a5a2c',text:`Obstruction at HSO ${f(r.havail,1)} ft`},s);
+ // scale bar
+ const nice=[10,20,25,50,100,200,250,500,1000,2000,5000],bl=nice.find(v=>v*sc>=70)||5000;svg('line',{x1:770-bl*sc,y1:505,x2:770,y2:505,stroke:P.ink,'stroke-width':3},s);
+ [770-bl*sc,770].forEach(x=>svg('line',{x1:x,y1:499,x2:x,y2:511,stroke:P.ink,'stroke-width':1.5},s));svg('text',{x:770-bl*sc/2,y:495,'text-anchor':'middle','font-size':12,fill:P.ink,text:`${bl} ft`},s);
+ // PI, PC, PT
+ const pcP=pt(r.R,-r.L/2),ptP=pt(r.R,r.L/2);
+ svg('polyline',{points:poly([pcP,PIp,ptP]),fill:'none',stroke:P.mute,'stroke-width':1.2,'stroke-dasharray':'6 6'},s);
+ svg('path',{d:`M${X(PIp)},${Y(PIp)-8} l7,12 l-14,0 z`,fill:P.gold},s);
+ svg('text',{x:X(PIp),y:Math.min(Y(PIp),Y([0,rhoOut]))-14,'text-anchor':'middle','font-size':13,'font-weight':700,fill:P.goldT,text:`PI ${sta(r.pi)}  Δ = ${dms(r.Dl)}`},s);
+ const off=(S.cOff+S.w/2+2)*sc+30,lbl=(p,t1,t2,anchor,sg)=>{svg('circle',{cx:X(p),cy:Y(p),r:5,fill:P.card,stroke:P.ink,'stroke-width':2},s);const nx=sg*Math.sin(h)*off,ny=-Math.cos(h)*off,tx=X(p)+nx,ty=Y(p)+ny;
+  svg('line',{x1:X(p),y1:Y(p),x2:tx,y2:ty+6,stroke:P.mute,'stroke-width':1},s);svg('text',{x:tx,y:ty-12,'text-anchor':anchor,'font-size':13,'font-weight':700,fill:P.ink,text:t1},s);svg('text',{x:tx,y:ty+3,'text-anchor':anchor,'font-size':12,fill:P.ink,text:t2},s)};
+ lbl(pcP,'PC',sta(r.pc),'end',-1);lbl(ptP,'PT',sta(r.pt),'start',1);
+ // header
+ svg('text',{x:790,y:24,'text-anchor':'end','font-size':15,'font-weight':700,fill:P.ink,text:`R = ${f(r.R,0)} ft  ·  L = ${f(r.L,1)} ft  ·  ${S.V} mph`},s);
+ svg('text',{x:790,y:46,'text-anchor':'end','font-size':14,'font-weight':600,fill:okc,text:`Sight line = SSD ${f(r.SSD,0)} ft (${r.caseSL}); site provides ${Number.isFinite(r.Savail)?f(r.Savail,0)+' ft':'unlimited'}`},s);
+ svg('text',{x:790,y:66,'text-anchor':'end','font-size':12,fill:P.mute,text:'Plan to scale. Inside-lane traffic travels left to right.'},s);
+ AK.legend($('#legend'),[[P.series[0],'Inside lane centre (sight path)',true],[okc,'Sight line and HSO clear zone'],[P.dark?'#c9a46a':'#7a5a2c','Obstruction line'],[P.gold,'Road centreline',true]])}
+
+/* ---------- live proof (Part 1) ---------- */
+function live(S,r){const h=r.thL,st=[
+ {t:'Tangent length and curve length',tex:`T=R\\tan\\frac{\\Delta}{2}=${tf(r.R,1)}\\tan(${tf(r.Dl/2,4)}^\\circ)=${tf(r.T,2)}\\ \\text{ft},\\qquad L=\\frac{\\pi R\\Delta}{180}=\\frac{\\pi(${tf(r.R,1)})(${tf(r.Dl,4)})}{180}=${tf(r.L,2)}\\ \\text{ft}`},
+ {t:'External, middle ordinate and long chord',tex:`E=R\\left(\\sec\\tfrac{\\Delta}{2}-1\\right)=${tf(r.E,2)},\\quad M=R\\left(1-\\cos\\tfrac{\\Delta}{2}\\right)=${tf(r.M,2)},\\quad LC=2R\\sin\\tfrac{\\Delta}{2}=${tf(r.LC,2)}\\ \\text{ft}`},
+ {t:'Degree of curve (arc)',tex:`D=\\frac{5729.58}{R}=\\frac{5729.58}{${tf(r.R,1)}}=${tf(r.Dc,4)}^\\circ\\ (${dms(r.Dc).replace(/°/,'^\\circ ').replace(/'/,"'\\,").replace(/"/,"''")})`},
+ {t:'Stationing',tex:`\\text{PC}=\\text{PI}-T=${tf(r.pi,2)}-${tf(r.T,2)}=${sta(r.pc).replace('+','{+}')},\\qquad \\text{PT}=\\text{PC}+L=${sta(r.pt).replace('+','{+}')}`,x:'Stationing follows the arc, so PT ≠ PI + T.'},
+ {t:'Sight path radius and length',tex:`R_v=R-c=${tf(r.R,1)}-${tf(S.cOff,1)}=${tf(r.Rv,1)}\\ \\text{ft},\\qquad L_v=R_v\\Delta=${tf(r.Lv,1)}\\ \\text{ft}`,x:'c = offset from the curve centreline to the centre of the inside lane.'},
+ {t:'Stopping sight distance on grade',tex:`SSD=1.47(${S.V})(${tf(S.t,1)})+\\frac{${S.V}^2}{30\\left(\\frac{${tf(S.a,1)}}{32.2}${r.G>=0?'+':'-'}${tf(Math.abs(r.G),3)}\\right)}=${Number.isFinite(r.SgC)?tf(r.SgC,1):'\\text{no stop}'}\\ \\text{ft}`,x:`G = ${f(S.grade,1)} % (${S.grade>0?'upgrade':S.grade<0?'downgrade':'level'}). Level-grade design value for comparison: ${f(r.Sl,0)} ft.${S.basis==='level'?' Basis selected: level-grade design value.':''}`},
+ r.SSD<=r.Lv?{t:'Required sightline offset (S ≤ L)',tex:`HSO=R_v\\left[1-\\cos\\left(\\frac{28.65S}{R_v}\\right)\\right]=${tf(r.Rv,1)}\\left[1-\\cos\\left(\\frac{28.65(${tf(r.SSD,1)})}{${tf(r.Rv,1)}}\\right)\\right]=${tf(r.Rv,1)}[1-\\cos(${tf(28.6479*r.SSD/r.Rv,3)}^\\circ)]=${tf(r.hreq,2)}\\ \\text{ft}`}
+  :{t:'Required sightline offset (S > L)',tex:`HSO=R_v\\left(1-\\cos\\frac{\\Delta}{2}\\right)+\\frac{S-L_v}{2}\\sin\\frac{\\Delta}{2}=${tf(r.Rv,1)}(1-\\cos ${tf(r.Dl/2,3)}^\\circ)+\\frac{${tf(r.SSD,1)}-${tf(r.Lv,1)}}{2}\\sin ${tf(r.Dl/2,3)}^\\circ=${tf(r.hreq,2)}\\ \\text{ft}`,x:'28.65 L<sub>v</sub>/R<sub>v</sub> degrees = Δ/2.'},
+ {t:'Available offset',tex:`HSO_{avail}=\\text{clearance}+\\frac{w}{2}=${tf(S.clr,1)}+\\frac{${tf(S.w,1)}}{2}=${tf(r.havail,2)}\\ \\text{ft}\\ ${r.ok?'\\ge':'<'}\\ ${tf(r.hreq,2)}`,x:r.ok?'Meets.':`Clear to at least ${f(r.clrReq,1)} ft from the inside edge of travelled way.`},
+ {t:'Sight distance the site provides',tex:Number.isFinite(r.Savail)?(r.Savail<=r.Lv?`S=2R_v\\arccos\\left(1-\\frac{HSO}{R_v}\\right)=2(${tf(r.Rv,1)})\\arccos\\left(1-\\frac{${tf(r.havail,2)}}{${tf(r.Rv,1)}}\\right)=${tf(r.Savail,1)}\\ \\text{ft}`:`S=L_v+\\frac{2[HSO-R_v(1-\\cos\\theta_L)]}{\\sin\\theta_L}=${tf(r.Savail,1)}\\ \\text{ft}`):'S=\\infty'},
+ {t:'Highest speed the site supports',tex:`1.47V(${tf(S.t,1)})+c_2V^2=${Number.isFinite(r.Savail)?tf(r.Savail,1):'\\infty'}\\ \\Rightarrow\\ V=${Number.isFinite(r.Vmax)?tf(r.Vmax,1):'\\infty'}\\ \\text{mph}`,x:'Positive root of the SSD quadratic on the same basis (grade or level).'}];
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function speeds(V){const o=[];for(let d=-10;d<=10;d+=5){const v=V+d;if(v>=15&&v<=80)o.push(v)}return o}
+function cfgH(P){const S=APP.S,r=APP.R,sp=speeds(S.V),cols=[P.series[2],P.series[3],P.series[0],P.series[4],P.series[5]];const Rmax=Math.max(2000,r.R*2),ds=[];
+ sp.forEach((v,i)=>{const d=[];for(let k=0;k<=120;k++){const R=60+(Rmax-60)*k/120,Rv=R-S.cOff,Sv=S.basis==='level'?ceil5(ssdL(v,S.t,S.a)):ssdG(v,S.t,S.a,S.grade/100);d.push({x:R,y:hso(Sv,Rv,Rv*r.dr,r.thL)})}
+  ds.push({label:v+' mph',data:d,borderColor:v===S.V?P.series[0]:cols[i],borderWidth:v===S.V?3:1.6,pointRadius:0})});
+ ds.push({label:'Available HSO',data:[{x:60,y:r.havail},{x:Rmax,y:r.havail}],borderColor:P.bad,borderDash:[6,5],borderWidth:2,pointRadius:0});
+ ds.push({label:'This curve',type:'scatter',data:[{x:r.R,y:r.hreq}],backgroundColor:P.gold,borderColor:P.ink,pointRadius:7});
+ const o=AK.chartBase(P,'Curve radius R (ft)','Required HSO (ft)');o.scales.y.min=0;o.scales.y.max=Math.max(60,Math.min(150,r.havail*2.5,(r.hreq||0)*2.5));return{type:'line',data:{datasets:ds},options:o}}
+function cfgS(P){const S=APP.S,r=APP.R,sp=speeds(S.V),cols=[P.series[2],P.series[3],P.series[0],P.series[4],P.series[5]],ds=[];
+ sp.forEach((v,i)=>{const d=[];for(let g=-10;g<=10;g+=0.5)d.push({x:g,y:ssdG(v,S.t,S.a,g/100)});ds.push({label:v+' mph',data:d,borderColor:v===S.V?P.series[0]:cols[i],borderWidth:v===S.V?3:1.6,pointRadius:0})});
+ ds.push({label:'Level design value',type:'scatter',data:[{x:0,y:r.Sl}],backgroundColor:P.mute,pointRadius:5,pointStyle:'rectRot'});
+ ds.push({label:'Design point',type:'scatter',data:[{x:S.grade,y:r.SgC}],backgroundColor:P.gold,borderColor:P.ink,pointRadius:7});
+ return{type:'line',data:{datasets:ds},options:AK.chartBase(P,'Grade G (%), negative = downgrade','Stopping sight distance (ft)')}}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'transportation.horizontal-sight',
+ defaults:{proj:'Sample municipal collector, curve 2',by:'',R:500,delta:42.5,pi:'25+40.00',V:35,grade:-3,basis:'grade',t:2.5,a:11.2,w:12,cOff:6,clr:12},
+ forms:{
+  '#inCurve':[{k:'R',label:'Radius R (centreline)',unit:'ft',type:'range',min:20,max:20000,smin:100,smax:3000,step:1},
+   {k:'delta',label:'Deflection angle Δ',unit:'deg',type:'range',min:0.01,max:179,smin:1,smax:120,step:0.01,hint:'Decimal degrees: 42°30\' = 42.5.'},
+   {k:'pi',label:'PI station',type:'text',hint:'As 25+40.00 or 2540.'}],
+  '#inSpeed':[{k:'V',label:'Design speed',unit:'mph',type:'range',min:15,max:80,smin:15,smax:80,step:5},
+   {k:'grade',label:'Grade in the direction of travel on the inside lane',unit:'%',type:'range',min:-12,max:12,smin:-10,smax:10,step:0.1,hint:'+ upgrade, − downgrade. Use the steepest grade over the stopping distance; on a two-way road check the downgrade direction.'},
+   {k:'basis',label:'SSD basis',type:'seg',options:[['grade','On grade (computed)'],['level','Level design value']]},
+   {grid:2,fields:[{k:'t',label:'Reaction time t',unit:'s',type:'number',min:0.5,max:5,step:0.1},{k:'a',label:'Deceleration a',unit:'ft/s²',type:'number',min:5,max:20,step:0.1}]},
+   {html:'<p class="note">Green Book design values: t = 2.5 s, a = 11.2 ft/s². The level design value is rounded up to the next 5 ft as in the Green Book table.</p>'}],
+  '#inXs':[{grid:2,fields:[{k:'w',label:'Lane width w',unit:'ft',type:'number',min:8,max:16,step:0.5},{k:'cOff',label:'Centreline to inside lane centre c',unit:'ft',type:'number',min:0,max:60,step:0.5}]},
+   {k:'clr',label:'Obstruction clearance from inside edge of travelled way',unit:'ft',type:'range',min:0,max:500,smin:0,smax:80,step:0.5,hint:'Distance to the face of the wall, building, hedge, sign or cut slope (at 2.75 ft height) on the inside of the curve.'},
+   {html:'<p class="note">c = w/2 on a two-lane road. For the inner lane of a four-lane undivided road, c = 1.5w.</p>'}]},
+ calc,
+ render(S,r){
+  $('#rv').textContent=f(r.hreq,1);$('#ru').textContent='ft';
+  $('#rs').textContent=r.valid?`SSD ${f(r.SSD,0)} ft (${r.caseSL}); available ${f(r.havail,1)} ft`:'Check the radius, deflection angle and offsets';
+  $('#sOut').textContent=Number.isFinite(r.SSD)?`SSD ${f(r.SSD,0)} ft at ${S.V} mph on ${f(S.grade,1)} %`:'Stopping sight distance';
+  const W=[];
+  if(!(S.R>0)||!(S.delta>0)||S.delta>=180)W.push({t:'Enter a positive radius and 0 < Δ < 180°.',cls:'bad'});
+  if(!Number.isFinite(r.pi))W.push({t:'PI station not recognised (use 25+40.00 or 2540).',cls:'bad'});
+  if(S.R>0&&!(r.Rv>0))W.push({t:'Inside-lane offset c ≥ R. Check c.',cls:'bad'});
+  if(!Number.isFinite(r.SgC))W.push({t:`a/32.2 + G ≤ 0: SSD undefined on this grade.`,cls:'bad'});
+  if(r.valid){
+   if(r.ok)W.push({t:`HSO available ${f(r.havail,1)} ft ≥ required ${f(r.hreq,1)} ft. Sight distance provided ${Number.isFinite(r.Savail)?f(r.Savail,0)+' ft':'unlimited'}${Number.isFinite(r.Vmax)&&r.Vmax<=80?', adequate to '+f(r.Vmax,1)+' mph':''}.`,cls:'ok'});
+   else W.push({t:`HSO available ${f(r.havail,1)} ft < required ${f(r.hreq,1)} ft. Clear to ${f(Math.max(0,r.clrReq),1)} ft from the edge of travelled way over the sight line length, increase R, or reduce design speed to ${Number.isFinite(r.Vmax)?f(r.Vmax,1):'-'} mph.`,cls:'bad'});
+   if(r.caseSL==='S > L')W.push(`S > L: SSD ${f(r.SSD,0)} ft exceeds inside-lane curve length ${f(r.Lv,0)} ft. Clear zone extends ${f((r.SSD-r.Lv)/2,0)} ft onto each tangent.`);
+   if(S.basis==='level'&&S.grade<-3)W.push(`SSD on ${f(S.grade,1)}% grade is ${f(r.SgC,0)} ft, exceeding the level value ${f(r.Sl,0)} ft used.`);
+   if(r.clrReq>30)W.push(`Required clearance ${f(r.clrReq,0)} ft from edge of travelled way; confirm it is within the right-of-way or a sight easement.`);
+   if(r.hreq>0.5*r.Rv)W.push('HSO exceeds R<sub>v</sub>/2; verify graphically.')}
+  AK.warns($('#warns'),W);const st=$('#rst'),show=r.valid;st.hidden=!show;st.style.display=show?'':'none';st.className='status '+(r.ok?'ok':'bad');st.textContent=r.ok?'Meets sight distance':'Does not meet sight distance';
+  AK.kpis($('#kpis'),[{l:'Tangent T',v:f(r.T,2),u:'ft'},{l:'Curve length L',v:f(r.L,2),u:'ft'},{l:'External E',v:f(r.E,2),u:'ft'},{l:'Middle ordinate M',v:f(r.M,2),u:'ft'},{l:'Long chord LC',v:f(r.LC,2),u:'ft'},
+   {l:'PC station',v:sta(r.pc)},{l:'PT station',v:sta(r.pt)},{l:'Degree of curve D',v:dms(r.Dc)},{l:'SSD ('+(S.basis==='level'?'level':'on grade')+')',v:f(r.SSD,0),u:'ft'},
+   {l:'Available HSO',v:f(r.havail,1),u:'ft',cls:r.ok?'':'bad'},{l:'Clearance needed from edge',v:f(Math.max(0,r.clrReq),1),u:'ft'},{l:'Speed the site supports',v:Number.isFinite(r.Vmax)&&r.Vmax<=80?f(r.Vmax,1):'> 80',u:'mph'}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cH',cfgH);AK.chart('cS',cfgS)},
+ scenarios:{cols:[['R (ft)',S=>f(S.R,0)],['Δ',S=>dms(S.delta)],['V (mph)',S=>S.V],['Grade (%)',S=>f(S.grade,1)],['SSD (ft)',(S,r)=>f(r.SSD,0)],['HSO req (ft)',(S,r)=>f(r.hreq,1)],['HSO avail (ft)',(S,r)=>f(r.havail,1)],['V supported',(S,r)=>Number.isFinite(r.Vmax)?f(r.Vmax,1):'-'],['Check',(S,r)=>r.ok?'Meets':'Fails']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#plan'),1200);const h=await AK.chartPNG(cfgH,640,280),sd=await AK.chartPNG(cfgS,640,280);
+  return{title:'Horizontal Curve & Sight Distance',short:'Horizontal curve | HSO | AASHTO 2018',filename:`Horizontal sight ${S.proj||''} R${S.R}`,
+   headline:{label:`Required horizontal sightline offset, ${S.V} mph`,value:`HSO = ${f(r.hreq,1)} ft  (avail ${f(r.havail,1)} ft)`,side:[`SSD ${f(r.SSD,0)} ft, ${r.caseSL}`,`PC ${sta(r.pc)}  PT ${sta(r.pt)}`,`Site supports ${Number.isFinite(r.Vmax)?f(r.Vmax,1)+' mph':'any speed'}`,r.ok?'Meets sight distance':'Does NOT meet sight distance']},
+   sections:[{h:'Inputs',kv:[['Radius (centreline)',`${f(S.R,2)} ft`],['Deflection angle',`${f(S.delta,4)} deg (${dms(S.delta)})`],['PI station',sta(r.pi)],['Design speed',`${S.V} mph`],['Grade (inside-lane direction)',`${f(S.grade,2)} %`],['SSD basis',S.basis==='level'?'Level-grade design value':'Computed on grade'],['Reaction time / deceleration',`${S.t} s / ${S.a} ft/s2`],['Lane width / centreline to inside lane centre',`${S.w} ft / ${S.cOff} ft`],['Obstruction clearance from edge of travelled way',`${f(S.clr,1)} ft`]]},
+    {h:'Curve elements',table:{head:[['T (ft)','L (ft)','E (ft)','M (ft)','LC (ft)','D (arc)','PC','PT']],body:[[f(r.T,2),f(r.L,2),f(r.E,2),f(r.M,2),f(r.LC,2),dms(r.Dc).replace('°',' deg '),sta(r.pc),sta(r.pt)]]},right:[0,1,2,3,4]},
+    {h:'Sight distance results',kv:[['Inside-lane radius / curve length',`${f(r.Rv,1)} ft / ${f(r.Lv,1)} ft`],['SSD on grade (computed)',Number.isFinite(r.SgC)?`${f(r.SgC,1)} ft`:'no stop possible'],['SSD level (design, rounded)',`${f(r.Sl,0)} ft`],['SSD used',`${f(r.SSD,1)} ft (${r.caseSL})`],['Required HSO',`${f(r.hreq,2)} ft`],['Available HSO',`${f(r.havail,2)} ft`],['Clearance needed from edge of travelled way',`${f(Math.max(0,r.clrReq),2)} ft`],['Sight distance provided',Number.isFinite(r.Savail)?`${f(r.Savail,1)} ft`:'unlimited'],['Speed supported',Number.isFinite(r.Vmax)?`${f(r.Vmax,1)} mph`:'any']]},
+    fig&&{h:'Plan view',image:fig,caption:'Plan to scale. Shaded: clear zone between the inside-lane sight path and the sight line of length SSD placed symmetrically about the curve midpoint. Brown: obstruction line at the available offset.',maxH:250},
+    {pagebreak:true},
+    {h:'Computation',lines:[`1. T = R tan(D/2) = ${f(S.R,2)} tan(${f(S.delta/2,4)}) = ${f(r.T,3)} ft`,`2. L = pi R Delta/180 = ${f(r.L,3)} ft;  E = ${f(r.E,3)};  M = ${f(r.M,3)};  LC = ${f(r.LC,3)} ft;  D = 5729.58/R = ${f(r.Dc,4)} deg`,`3. PC = PI - T = ${sta(r.pc)};  PT = PC + L = ${sta(r.pt)}`,
+     `4. Rv = R - c = ${f(r.Rv,2)} ft;  Lv = Rv Delta = ${f(r.Lv,2)} ft`,`5. SSD = 1.47(${S.V})(${S.t}) + ${S.V}^2/(30(${S.a}/32.2 ${r.G>=0?'+':'-'} ${f(Math.abs(r.G),3)})) = ${f(r.SgC,2)} ft;  level design ${f(r.Sl,0)} ft;  used ${f(r.SSD,2)} ft`,
+     r.SSD<=r.Lv?`6. S <= Lv: HSO = Rv(1 - cos(28.65 S/Rv)) = ${f(r.Rv,2)}(1 - cos(${f(28.6479*r.SSD/r.Rv,4)} deg)) = ${f(r.hreq,3)} ft`:`6. S > Lv: HSO = Rv(1 - cos(Delta/2)) + (S - Lv)/2 sin(Delta/2) = ${f(r.hreq,3)} ft`,
+     `7. Available HSO = ${f(S.clr,2)} + ${f(S.w,2)}/2 = ${f(r.havail,3)} ft -> ${r.ok?'meets':'does not meet'}`,`8. Sight distance provided = ${Number.isFinite(r.Savail)?f(r.Savail,2)+' ft':'unlimited'};  speed supported = ${Number.isFinite(r.Vmax)?f(r.Vmax,2)+' mph':'any'}`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    h&&{h:'Sightline offset against radius',image:{url:h,w:640,h:280},maxH:220},sd&&{h:'Stopping sight distance against grade',image:{url:sd,w:640,h:280},maxH:220}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.'}}
+});
+}
+</script>
+</body>
+</html>

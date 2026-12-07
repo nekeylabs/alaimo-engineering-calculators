@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NRCS Curve Number Runoff (TR-55) | Alaimo Engineering Calculators</title>
+<meta name="description" content="Runoff depth and volume by the NRCS (SCS) curve number method of TR-55: composite CN from land cover and hydrologic soil group, runoff per cover, design storms and the full derivation.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+<style>
+.rw{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0;background:var(--soft)}
+.rw .r1{display:grid;grid-template-columns:minmax(0,1fr) 36px;gap:6px;align-items:center}
+.rw .r2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
+.rw label{display:block;font-size:12px;color:var(--mute);font-weight:600}
+.rw input,.rw select{width:100%;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--card);font-size:15px;min-height:40px}
+.rw input{text-align:right}
+.rw .x{min-height:36px;min-width:36px;border:1px solid var(--line);background:transparent;border-radius:6px;color:var(--mute);font-size:18px;line-height:1}
+.rw .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.rw input.ov{border-color:var(--gold)}
+.stm{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+.stm th{font-size:12px;color:var(--mute);font-weight:600;text-align:left;padding:4px}
+.stm td{padding:3px 4px}
+.stm input{width:100%;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--soft);font-size:15px;min-height:40px;text-align:right}
+.stm input[type=radio]{width:20px;height:20px;min-height:0;accent-color:var(--navy)}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Stormwater &amp; Drainage</a><span class="sep">/</span><span>Curve number runoff</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Stormwater &amp; Drainage</div>
+  <h1>NRCS curve number runoff (TR-55)</h1>
+  <p>Direct runoff depth and volume for 24-hour design storms by the NRCS curve number method (TR-55), with composite-CN and separate-cover runoff.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="Q=\frac{(P-I_a)^2}{P-I_a+S},\ \ S=\frac{1000}{CN}-10" data-inline></span><small>US customary: P, Q, S, I<sub>a</sub> = 0.2S in inches; CN dimensionless</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Land cover <span>One row per cover and hydrologic soil group (TR-55 Tables 2-2a and 2-2c). CN fills from the table and can be overwritten.</span></h2>
+   <div id="rows"></div>
+   <div class="row" style="margin-top:8px"><button class="btn alt mini" id="addRow" type="button">+ Add cover</button></div>
+   <div class="tot"><span>Total area</span><b id="totA">-</b></div>
+  </div>
+  <div class="sec"><h2>Design storms <span>24-hour rainfall depths. Select the storm for the headline.</span></h2>
+   <table class="stm"><thead><tr><th>Use</th><th>Return period</th><th>P<sub>24</sub> (in)</th></tr></thead><tbody id="storms"></tbody></table>
+   <p class="note">Sample values: NRCS New Jersey EFH Ch. 2 supplement, Mercer County average from NOAA Atlas 14 Vol. 2. Replace with NOAA Atlas 14 point values for the site, adjusted as N.J.A.C. 7:8-5.7 requires.</p>
+   <div id="inStorm"></div>
+  </div>
+  <div class="sec"><h2>Method <span>How the headline runoff is computed</span></h2><div id="inMeth"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="sec" viewBox="0 0 800 520" role="img" aria-label="Stylised watershed with land-cover patches proportional to area and a rainfall-runoff split bar"></svg>
+   <div class="qbox"><div class="k" id="rk">Runoff volume</div><div class="q"><span id="rv">-</span><small id="ru">cf</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>How the answer responds</h2>
+ <p>Q(P) family for several curve numbers, and runoff depth by return period for both methods.</p>
+ <div class="charts">
+  <div class="card"><h3>Runoff against rainfall</h3><p class="sub">Q(P) for a family of curve numbers. The bold line is your composite CN; dots are your design storms (composite), rings are the separate-cover results.</p><div class="cfig"><canvas id="cQP"></canvas></div></div>
+  <div class="card"><h3>Runoff depth by return period</h3><p class="sub">Composite-CN runoff against runoff computed for each cover and area-weighted, for every storm in the table.</p><div class="cfig"><canvas id="cRP"></canvas></div></div>
+ </div>
+ <div class="card" style="margin-top:20px"><h3>Storm summary</h3><p class="sub">Runoff depth and volume for each design storm, both methods.</p><div class="scroll" id="stTbl"></div></div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Save the current inputs to compare alternatives (pre- and post-development, cover mixes, storms). Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. Post-development, 1/4 ac lots" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1 substitutes your current inputs into every equation. The logic section explains how the calculator gets from inputs to answer. Part 2 derives the curve number equation from a water balance and states where it stops being valid.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>How the calculator works</h3>
+ <div class="logic">
+  <div><b>1. Table lookup</b>Each row's CN is read from TR-55 Table 2-2a (urban) or 2-2c (woods, meadow) for the chosen cover and hydrologic soil group, antecedent runoff condition II. Typing a CN overrides the table; the field turns gold and the override is kept until you change the cover or soil group.</div>
+  <div><b>2. Composite CN</b>CN<sub>c</sub> = &Sigma;A<sub>i</sub>CN<sub>i</sub>/&Sigma;A<sub>i</sub>, an area-weighted mean. Rows with zero area or a CN outside 1 to 100 are ignored.</div>
+  <div><b>3. Runoff</b>The CN equation is explicit, so no iterative solver, bracket or tolerance is needed. S = 1000/CN &minus; 10, I<sub>a</sub> = 0.2S, and Q = (P &minus; I<sub>a</sub>)&sup2;/(P &minus; I<sub>a</sub> + S) for P &gt; I<sub>a</sub>, else 0. CN = 100 gives S = 0 and Q = P.</div>
+  <div><b>4. Separate covers</b>The same equation is applied to each row with its own CN, and the depths are area-weighted: Q<sub>sep</sub> = &Sigma;A<sub>i</sub>Q<sub>i</sub>/&Sigma;A<sub>i</sub>. The headline uses the method you select.</div>
+  <div><b>5. Volume</b>V = Q &times; A: 1 acre-inch = 43,560/12 = 3,630 ft&sup3;, and acre-feet = Q(in)/12 &times; A(ac).</div>
+  <div><b>6. Checks</b>Composite CN below 40 and runoff below 0.5 in are flagged (TR-55 Chapter 2 limitations). A composite-versus-separate difference above 5% is flagged, as are custom CNs, CNs outside the table range and a rainfall adjustment factor other than 1.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) The storm is a single event of total depth P; timing within the storm does not affect the runoff depth. (2) Before runoff starts, an initial abstraction I<sub>a</sub> (interception, depression storage, early infiltration) is satisfied completely. (3) After that, actual retention F and actual runoff Q are in the same ratio as their potential maxima. (4) The watershed's response is summarised by one parameter S, mapped to the index CN for average antecedent moisture (condition II). (5) Impervious areas are directly connected to the drainage system.</p>
+
+ <div class="thm"><b>1. Water balance and the proportionality hypothesis.</b> Rainfall is split into initial abstraction, continuing retention and direct runoff:
+  <div class="eq" data-tex="P=I_a+F+Q"></div>
+  The NRCS hypothesis (Mockus) is that the ratio of actual to potential retention equals the ratio of actual to potential runoff once runoff has begun:
+  <div class="eq" data-tex="\frac{F}{S}=\frac{Q}{P-I_a}"></div>
+  Substituting F = P &minus; I<sub>a</sub> &minus; Q and solving for Q:
+  <div class="eq" data-tex="\frac{P-I_a-Q}{S}=\frac{Q}{P-I_a}\ \Longrightarrow\ (P-I_a)^2-Q(P-I_a)=QS\ \Longrightarrow\ Q=\frac{(P-I_a)^2}{P-I_a+S}"></div>
+  The equation applies for P &gt; I<sub>a</sub>; for P &le; I<sub>a</sub> all rainfall is abstracted and Q = 0.</div>
+
+ <div class="thm"><b>2. The curve number and the constants 1000 and 10.</b> S ranges from 0 (pavement) to infinity, which is awkward to tabulate, so NRCS maps it to a dimensionless index 0 &lt; CN &le; 100:
+  <div class="eq" data-tex="CN=\frac{1000}{10+S}\ \Longleftrightarrow\ S=\frac{1000}{CN}-10\quad(S\ \text{in inches})"></div>
+  Both constants carry units of inches: 1000 in and 10 in. CN = 100 gives S = 0 (all rain runs off), and CN &rarr; 0 gives S &rarr; &infin;. In SI the same definition is S = 25,400/CN &minus; 254 mm, since 1000 in &times; 25.4 mm/in = 25,400 mm and 10 in &times; 25.4 = 254 mm. The initial abstraction I<sub>a</sub> = 0.2S is an empirical fit to small agricultural watersheds (NEH 630 Ch. 10); with it,
+  <div class="eq" data-tex="Q=\frac{(P-0.2S)^2}{P+0.8S},\qquad P>0.2S"></div></div>
+
+ <div class="thm"><b>3. Theorem: runoff is increasing in P with a slope below 1, and retention never exceeds S.</b> For P &gt; I<sub>a</sub> let x = P &minus; I<sub>a</sub> &gt; 0. Then Q = x&sup2;/(x + S) and
+  <div class="eq" data-tex="\frac{dQ}{dP}=\frac{2x(x+S)-x^2}{(x+S)^2}=1-\left(\frac{S}{x+S}\right)^2\in[0,1)"></div>
+  and F = x &minus; Q = Sx/(x + S) &lt; S, with F &rarr; S as P &rarr; &infin;. So every additional inch of rain produces less than an inch of runoff, and the curve approaches the 45&deg; line Q = P &minus; I<sub>a</sub> &minus; S from below.&ensp;&#8718;</div>
+
+ <div class="thm"><b>4. Theorem: Q is convex in S, and why composite and separate runoff differ.</b> With I<sub>a</sub> = 0.2S put t = P + 0.8S, so P &minus; 0.2S = (5P &minus; t)/4. Then
+  <div class="eq" data-tex="Q=\frac{(5P-t)^2}{16\,t}=\frac{1}{16}\left(\frac{25P^2}{t}-10P+t\right),\qquad \frac{d^2Q}{dt^2}=\frac{50P^2}{16\,t^3}>0"></div>
+  Because t is linear in S, Q is convex in S on 0 &le; S &lt; 5P; beyond 5P, Q = 0 and the join is convex (a kink upward). By Jensen's inequality the area-weighted runoff of separate covers is at least the runoff of their mean retention:
+  <div class="eq" data-tex="\sum_i w_iQ(S_i)\ \ge\ Q\Big(\sum_i w_iS_i\Big),\qquad w_i=\frac{A_i}{A}.\qquad\blacksquare"></div>
+  The composite method instead averages CN, and S = 1000/CN &minus; 10 is convex in CN, so the mean S is larger than the S of the mean CN. The two effects act in opposite directions. For the 24-hour depths used in New Jersey design (up to about 8 in) the first dominates: Q(CN) is convex for every CN from 30 to 98 when P &le; 8.25 in (checked numerically at 0.01 CN steps), so a composite CN under-predicts runoff. The error is largest when pavement (CN 98, I<sub>a</sub> = 0.04 in) is averaged with woods or lawn whose I<sub>a</sub> exceeds the storm: the pavement runs off almost all of P, but the composite CN may produce little or none. At very large depths the order can reverse for high CNs.</div>
+
+ <div class="thm"><b>5. Volume.</b> A depth Q (in) over area A (ac) is a volume. With 1 ac = 43,560 ft&sup2; and 1 in = 1/12 ft:
+  <div class="eq" data-tex="V\,[\text{ft}^3]=\frac{Q}{12}\times 43{,}560\,A=3{,}630\,Q\,A,\qquad V\,[\text{ac-ft}]=\frac{Q\,A}{12}"></div></div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>TR-55 Chapter 2: the CN procedure is less accurate when runoff is less than 0.5 in; check with another procedure. When the weighted CN is below 40, use another procedure.</li>
+  <li>CNs describe average antecedent moisture (condition II). Frozen ground, snowmelt and rain on saturated soil are outside the method.</li>
+  <li>All impervious area is treated as directly connected. Unconnected impervious area (roof leaders to lawn) needs the TR-55 Figure 2-4 adjustment, which this page does not apply.</li>
+  <li>This is runoff depth and volume only. Peak flow needs a time of concentration and a unit hydrograph or the TR-55 graphical method; detention design needs routing.</li>
+  <li>I<sub>a</sub> = 0.2S is the TR-55 standard. Research (Woodward et al., 2003) supports about 0.05S, which needs re-fitted CNs; do not mix the two.</li>
+  <li>Sample rainfall depths are county averages. N.J.A.C. 7:8-5.7 requires NOAA Atlas 14 depths for the drainage area location, adjusted with the Department's precipitation factors; enter the adjusted depth or the factor above.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>USDA Soil Conservation Service (1986). Urban Hydrology for Small Watersheds, Technical Release 55 (TR-55), 2nd ed., 210-VI-TR-55. Chapter 2, Tables 2-2a and 2-2c.</li>
+  <li>USDA NRCS (2004). National Engineering Handbook, Part 630 Hydrology, Chapter 10: Estimation of Direct Runoff from Storm Rainfall.</li>
+  <li>Hawkins, R. H., Ward, T. J., Woodward, D. E. and Van Mullem, J. A. (2009). Curve Number Hydrology: State of the Practice. ASCE.</li>
+  <li>Bonnin, G. M. et al. (2004, rev. 2006). NOAA Atlas 14, Precipitation-Frequency Atlas of the United States, Volume 2. NOAA National Weather Service. <a href="https://hdsc.nws.noaa.gov/pfds/">hdsc.nws.noaa.gov</a></li>
+  <li>USDA NRCS New Jersey. Engineering Field Handbook Part 650, Chapter 2 NJ supplement: New Jersey 24-hour rainfall data by county (from NOAA Atlas 14 Vol. 2). <a href="https://www.nrcs.usda.gov/sites/default/files/2022-09/NJ%2024%20Hour%20Rainfall%20Data.pdf">nrcs.usda.gov</a></li>
+  <li>N.J.A.C. 7:8-5.7, Calculation of stormwater runoff and groundwater recharge. <a href="https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-7-8-5-7">law.cornell.edu</a></li>
+  <li>NJDEP (January 2026). New Jersey Stormwater Best Management Practices Manual, Chapter 5: Stormwater Management Quantity and Quality Standards and Computations. <a href="https://dep.nj.gov/wp-content/uploads/stormwater/bmp/njswbmp-chapter-5-stormwater-calculations-january-2026.pdf">dep.nj.gov</a></li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,$$,f,tf,sig,svg,pal,esc}=AK;
+/* TR-55 (1986) Table 2-2a / 2-2c, CN for HSG A,B,C,D (ARC II). imp = average % impervious where the table gives it. */
+const COV=[
+ ['Impervious: paved parking, roofs, driveways',[98,98,98,98],100,'imp'],
+ ['Streets: paved, curbs and storm sewers',[98,98,98,98],100,'imp'],
+ ['Streets: gravel (incl. right-of-way)',[76,85,89,91],null,'grv'],
+ ['Streets: dirt (incl. right-of-way)',[72,82,87,89],null,'grv'],
+ ['Open space: poor (grass < 50%)',[68,79,86,89],0,'lawn'],
+ ['Open space: fair (grass 50 to 75%)',[49,69,79,84],0,'lawn'],
+ ['Open space: good (grass > 75%)',[39,61,74,80],0,'lawn'],
+ ['Woods: poor',[45,66,77,83],0,'wood'],
+ ['Woods: fair',[36,60,73,79],0,'wood'],
+ ['Woods: good',[30,55,70,77],0,'wood'],
+ ['Meadow (continuous grass, mowed for hay)',[30,58,71,78],0,'mead'],
+ ['Residential, 1/8 ac or less (65% imp.)',[77,85,90,92],65,'res'],
+ ['Residential, 1/4 ac (38% imp.)',[61,75,83,87],38,'res'],
+ ['Residential, 1/3 ac (30% imp.)',[57,72,81,86],30,'res'],
+ ['Residential, 1/2 ac (25% imp.)',[54,70,80,85],25,'res'],
+ ['Residential, 1 ac (20% imp.)',[51,68,79,84],20,'res'],
+ ['Residential, 2 ac (12% imp.)',[46,65,77,82],12,'res'],
+ ['Commercial and business (85% imp.)',[89,92,94,95],85,'com'],
+ ['Industrial (72% imp.)',[81,88,91,93],72,'com'],
+ ['Custom cover (enter CN)',null,null,'cus']];
+const HSG=['A','B','C','D'];
+const KCOL={imp:'#8a9099',grv:'#c2ae86',lawn:'#86b46e',wood:'#3f7a4a',mead:'#bccb72',res:'#d9a96b',com:'#b9705d',cus:'#9b8fc0'};
+const tabCN=(c,h)=>COV[c]&&COV[c][1]?COV[c][1][h]:NaN;
+
+/* ---------- pure calculation ---------- */
+function runoff(P,CN){if(!(CN>0)||!(P>=0))return{S:NaN,Ia:NaN,Q:NaN,F:NaN};if(CN>=100)return{S:0,Ia:0,Q:P,F:0};
+ const S=1000/CN-10,Ia=0.2*S,Q=P>Ia?(P-Ia)**2/(P-Ia+S):0;return{S,Ia,Q,F:Math.max(0,P-Math.min(P,Ia)-Q)}}
+function calc(S){
+ const rows=(S.rows||[]).map((r,i)=>({i,c:r.c,h:r.h,a:+r.a,cn:+r.cn,k:COV[r.c]?COV[r.c][3]:'cus',imp:COV[r.c]?COV[r.c][2]:null,ov:!!r.ov,name:COV[r.c]?COV[r.c][0]:'Cover'}));
+ const ok=rows.filter(r=>r.a>0&&r.cn>0&&r.cn<=100),A=ok.reduce((s,r)=>s+r.a,0);
+ const CNc=A>0?ok.reduce((s,r)=>s+r.a*r.cn,0)/A:NaN;
+ const impA=ok.reduce((s,r)=>s+(r.imp!=null?r.a*r.imp/100:0),0),impKnown=ok.every(r=>r.imp!=null);
+ const fac=S.paf>0?S.paf:1;
+ const storms=(S.storms||[]).map((s,j)=>{const P=(+s.P)*fac,c=runoff(P,CNc);
+  const per=ok.map(r=>Object.assign({r},runoff(P,r.cn)));const Qs=A>0?per.reduce((t,p)=>t+p.r.a*p.Q,0)/A:NaN;
+  const IaS=A>0?per.reduce((t,p)=>t+p.r.a*Math.min(P,p.Ia),0)/A:NaN;
+  return{j,rp:s.rp,P0:+s.P,P,comp:c,per,Qc:c.Q,Qs,IaS,FS:P-IaS-Qs,diff:c.Q>0?(Qs-c.Q)/c.Q:(Qs>0?Infinity:0)}});
+ const d=storms[Math.min(Math.max(0,S.ds|0),storms.length-1)]||null;
+ const sep=S.meth==='sep',Q=d?(sep?d.Qs:d.Qc):NaN;
+ const vol=q=>q/12*A*43560,acft=q=>q/12*A;
+ return{rows,ok,A,CNc,impA,impKnown,fac,storms,d,sep,Q,V:vol(Q),AF:acft(Q),vol,acft,
+  Ia:d?(sep?d.IaS:d.comp.Ia):NaN,F:d?(sep?d.FS:d.comp.F):NaN,P:d?d.P:NaN}}
+
+/* ---------- watershed geometry (fixed shape, precomputed once) ---------- */
+const WC={cx:585,cy:192,rx:190,ry:152};
+const BLOB=(()=>{const p=[];for(let k=0;k<180;k++){const t=2*Math.PI*k/180,w=1+0.07*Math.sin(3*t+0.6)+0.05*Math.cos(5*t)+0.03*Math.sin(7*t+1.3);
+ p.push([WC.cx+WC.rx*w*Math.cos(t),WC.cy+WC.ry*w*Math.sin(t)*(t>Math.PI*0.15&&t<Math.PI*0.85?1.04:1)])}return p})();
+const BX=(()=>{const xs=BLOB.map(p=>p[0]),x0=Math.floor(Math.min(...xs)),x1=Math.ceil(Math.max(...xs)),cum=[0];
+ for(let x=x0;x<x1;x++){const xm=x+0.5,ys=[];for(let k=0;k<BLOB.length;k++){const a=BLOB[k],b=BLOB[(k+1)%BLOB.length];if((a[0]<=xm)!==(b[0]<=xm))ys.push(a[1]+(xm-a[0])*(b[1]-a[1])/(b[0]-a[0]))}
+  ys.sort((u,v)=>u-v);let h=0;for(let i=0;i+1<ys.length;i+=2)h+=ys[i+1]-ys[i];cum.push(cum[cum.length-1]+h)}
+ return{x0,x1,cum,tot:cum[cum.length-1]}})();
+function xAt(frac){const t=frac*BX.tot,c=BX.cum;let lo=0,hi=c.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(c[m]<t)lo=m;else hi=m}
+ const seg=c[hi]-c[lo];return BX.x0+lo+(seg>0?(t-c[lo])/seg:0)}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#sec');s.innerHTML='';
+ svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const defs=svg('defs',{},s);const cp=svg('clipPath',{id:'ws'},defs);svg('polygon',{points:BLOB.map(p=>p.join(',')).join(' ')},cp);
+ const pt=svg('pattern',{id:'tr',width:22,height:22,patternUnits:'userSpaceOnUse'},defs);svg('circle',{cx:6,cy:6,r:4.5,fill:'#2c5a35'},pt);svg('circle',{cx:17,cy:16,r:4.5,fill:'#2c5a35'},pt);
+ const ph=svg('pattern',{id:'hx',width:10,height:10,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'},defs);svg('line',{x1:0,y1:0,x2:0,y2:10,stroke:'#5f6670','stroke-width':2.5},ph);
+ const pr=svg('pattern',{id:'rf',width:26,height:20,patternUnits:'userSpaceOnUse'},defs);svg('rect',{x:4,y:5,width:10,height:8,fill:'#8b5e3c','fill-opacity':.55},pr);
+ const ar=svg('marker',{id:'ar',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:'#3f7cac'},ar);
+ svg('polygon',{points:BLOB.map(p=>p.join(',')).join(' '),fill:P.card},s);
+ const g=svg('g',{'clip-path':'url(#ws)'},s);let acc=0;const labels=[];
+ if(r.A>0)r.ok.forEach(row=>{const xa=xAt(acc/r.A);acc+=row.a;const xb=xAt(acc/r.A),col=KCOL[row.k]||KCOL.cus;
+  svg('rect',{x:xa,y:20,width:Math.max(0,xb-xa),height:360,fill:col},g);
+  if(row.k==='wood')svg('rect',{x:xa,y:20,width:Math.max(0,xb-xa),height:360,fill:'url(#tr)','fill-opacity':.7},g);
+  if(row.k==='imp'||row.k==='com')svg('rect',{x:xa,y:20,width:Math.max(0,xb-xa),height:360,fill:'url(#hx)','fill-opacity':.35},g);
+  if(row.k==='res')svg('rect',{x:xa,y:20,width:Math.max(0,xb-xa),height:360,fill:'url(#rf)'},g);
+  svg('line',{x1:xb,y1:20,x2:xb,y2:380,stroke:P.card,'stroke-width':2},g);
+  labels.push({x:(xa+xb)/2,w:xb-xa,row})});
+ // stream to outlet
+ const oy=Math.max(...BLOB.map(p=>p[1]))-4;
+ svg('path',{d:`M${WC.cx-120},${WC.cy-70} C${WC.cx-60},${WC.cy-10} ${WC.cx-10},${WC.cy+10} ${WC.cx},${oy}`,fill:'none',stroke:'#3f7cac','stroke-width':4,'stroke-linecap':'round','clip-path':'url(#ws)'},s);
+ svg('path',{d:`M${WC.cx+130},${WC.cy-60} C${WC.cx+70},${WC.cy-10} ${WC.cx+20},${WC.cy+30} ${WC.cx},${oy-30}`,fill:'none',stroke:'#3f7cac','stroke-width':3,'stroke-linecap':'round','clip-path':'url(#ws)'},s);
+ svg('polygon',{points:BLOB.map(p=>p.join(',')).join(' '),fill:'none',stroke:P.ink,'stroke-width':2,'stroke-dasharray':'9 5'},s);
+ svg('line',{x1:WC.cx,y1:oy,x2:WC.cx,y2:oy+22,stroke:'#3f7cac','stroke-width':3,'marker-end':'url(#ar)'},s);
+ svg('text',{x:WC.cx+12,y:oy+20,'font-size':13,fill:P.ink,'font-weight':600,text:'Outlet'},s);
+ // patch labels
+ let lastX=-1e9,tier=0;labels.forEach(l=>{if(l.w<14)return;tier=(l.x-lastX<60)?(tier+1)%3:0;lastX=l.x;const y0=WC.cy+20+tier*46;svg('rect',{x:l.x-27,y:y0-17,width:54,height:40,rx:6,fill:P.dark?'#10213a':'#ffffff','fill-opacity':.85},s);
+  svg('text',{x:l.x,y:y0,'text-anchor':'middle','font-size':14,'font-weight':700,fill:P.ink,text:`CN ${f(l.row.cn,0)}`},s);
+  svg('text',{x:l.x,y:y0+16,'text-anchor':'middle','font-size':11.5,fill:P.mute,text:`${sig(l.row.a,3)} ac`},s)});
+ // rain
+ for(let k=0;k<16;k++){const x=WC.cx-170+k*23,y=34+((k*37)%40);svg('line',{x1:x,y1:y,x2:x-5,y2:y+14,stroke:'#3f7cac','stroke-width':2,'stroke-opacity':.55,'stroke-linecap':'round'},s)}
+ svg('text',{x:WC.cx+WC.rx+2,y:28,'text-anchor':'end','font-size':14,fill:P.ink,'font-weight':600,text:`Drainage area ${f(r.A,2)} ac · CN = ${f(r.CNc,1)}`},s);
+ // rain/runoff split bar
+ const bx=40,bw=720,by=432,bh=30;
+ if(r.d&&r.P>0){const sc=bw/r.P,ia=Math.max(0,Math.min(r.Ia,r.P)),q=Math.max(0,r.Q),fF=Math.max(0,r.P-ia-q);
+  const parts=[[ia,'#c9b27c','Initial abstraction Ia'],[fF,'#86b46e','Retention F'],[q,'#3f7cac','Runoff Q']];let x=bx;
+  svg('text',{x:bx,y:by-10,'font-size':14,fill:P.ink,'font-weight':600,text:`${r.d.rp} storm: P = ${f(r.P,2)} in (${r.sep?'separate covers':'composite CN'})`},s);
+  parts.forEach(([v,c,t])=>{const w=v*sc;if(w>0)svg('rect',{x,y:by,width:w,height:bh,fill:c},s);
+   if(w>70)svg('text',{x:x+w/2,y:by+20,'text-anchor':'middle','font-size':13,'font-weight':600,fill:c==='#3f7cac'?'#fff':'#13233a',text:`${f(v,2)} in`},s);x+=w});
+  svg('rect',{x:bx,y:by,width:bw,height:bh,fill:'none',stroke:P.ink,'stroke-width':1.2},s);
+  let lx=bx;parts.forEach(([v,c,t])=>{svg('rect',{x:lx,y:by+bh+12,width:12,height:12,fill:c},s);const tx=svg('text',{x:lx+17,y:by+bh+22,'font-size':12.5,fill:P.mute,text:`${t} ${f(v,2)} in (${f(r.P>0?v/r.P*100:0,0)}%)`},s);lx+=235})}
+ AK.legend($('#legend'),[...new Set(r.ok.map(x=>x.k))].map(k=>[KCOL[k],{imp:'Impervious',grv:'Gravel / dirt road',lawn:'Open space',wood:'Woods',mead:'Meadow',res:'Residential',com:'Commercial / industrial',cus:'Custom'}[k]]).concat([['#3f7cac','Runoff']]));
+}
+
+/* ---------- custom inputs: cover rows and storms ---------- */
+let UPD=()=>{};
+function buildRows(S){const host=$('#rows');host.innerHTML='';
+ S.rows.forEach((r,i)=>{const d=document.createElement('div');d.className='rw';const id='cv'+i;
+  d.innerHTML=`<div class="r1"><div><label for="${id}c"><span class="sw" style="background:${KCOL[COV[r.c]?COV[r.c][3]:'cus']}"></span>Cover ${i+1}</label><select id="${id}c">${COV.map((c,k)=>`<option value="${k}">${esc(c[0])}</option>`).join('')}</select></div>
+   <button class="x" type="button" aria-label="Remove cover ${i+1}" ${S.rows.length<2?'disabled':''}>&times;</button></div>
+   <div class="r2"><div><label for="${id}h">Soil group</label><select id="${id}h">${HSG.map((h,k)=>`<option value="${k}">${h}</option>`).join('')}</select></div>
+   <div><label for="${id}a">Area (ac)</label><input id="${id}a" type="number" inputmode="decimal" min="0" step="0.01"></div>
+   <div><label for="${id}n">CN</label><input id="${id}n" type="number" inputmode="decimal" min="1" max="100" step="1"></div></div>`;
+  host.appendChild(d);const sc=$('#'+id+'c',d),sh=$('#'+id+'h',d),ia=$('#'+id+'a',d),inn=$('#'+id+'n',d);
+  sc.value=r.c;sh.value=r.h;ia.value=r.a;inn.value=r.cn;inn.classList.toggle('ov',!!r.ov);
+  const relook=()=>{const t=tabCN(r.c,r.h);if(Number.isFinite(t)){r.cn=t;r.ov=false;inn.value=t;inn.classList.remove('ov')}};
+  sc.addEventListener('change',()=>{r.c=+sc.value;relook();$('.sw',d).style.background=KCOL[COV[r.c][3]];UPD()});
+  sh.addEventListener('change',()=>{r.h=+sh.value;relook();UPD()});
+  ia.addEventListener('input',()=>{const v=parseFloat(ia.value);const g=Number.isFinite(v)&&v>=0;ia.setAttribute('aria-invalid',!g);if(g){r.a=v;UPD()}});
+  inn.addEventListener('input',()=>{const v=parseFloat(inn.value);const g=Number.isFinite(v)&&v>0&&v<=100;inn.setAttribute('aria-invalid',!g);if(g){r.cn=v;r.ov=v!==tabCN(r.c,r.h);inn.classList.toggle('ov',r.ov);UPD()}});
+  $('.x',d).addEventListener('click',()=>{if(S.rows.length<2)return;S.rows.splice(i,1);buildRows(S);UPD()})});
+ const ab=$('#addRow');ab.disabled=S.rows.length>=10}
+function buildStorms(S){const tb=$('#storms');tb.innerHTML='';
+ S.storms.forEach((s,j)=>{const tr=document.createElement('tr');tr.innerHTML=`<td><input type="radio" name="ds" aria-label="Use ${esc(s.rp)} for headline" ${S.ds===j?'checked':''}></td><td>${esc(s.rp)}</td><td><input type="number" inputmode="decimal" min="0" max="40" step="0.01" aria-label="${esc(s.rp)} 24-hour rainfall, inches"></td>`;
+  tb.appendChild(tr);const rb=$('input[type=radio]',tr),pi=$('input[type=number]',tr);pi.value=s.P;
+  rb.addEventListener('change',()=>{if(rb.checked){S.ds=j;UPD()}});
+  pi.addEventListener('input',()=>{const v=parseFloat(pi.value);const g=Number.isFinite(v)&&v>=0&&v<=40;pi.setAttribute('aria-invalid',!g);if(g){s.P=v;UPD()}})})}
+
+/* ---------- live proof (Part 1) ---------- */
+function live(S,r){const st=[],d=r.d;if(!d||!(r.A>0)){AK.steps($('#live'),[{t:'No valid land cover',x:'Enter at least one cover with an area above zero.'}]);return}
+ const terms=r.ok.slice(0,6).map(x=>`(${tf(x.a,2)})(${tf(x.cn,0)})`).join('+')+(r.ok.length>6?'+\\cdots':'');
+ st.push({t:'Total area and composite curve number',tex:`A=\\sum A_i=${tf(r.A,2)}\\ \\text{ac},\\quad CN_c=\\frac{\\sum A_iCN_i}{A}=\\frac{${terms}}{${tf(r.A,2)}}=${tf(r.CNc,2)}`,x:'Area-weighted mean of the row curve numbers (TR-55 Tables 2-2a and 2-2c, ARC II).'});
+ st.push({t:`Design rainfall (${esc(d.rp)})`,tex:`P=P_{24}\\times f=${tf(d.P0,2)}\\times${tf(r.fac,3)}=${tf(d.P,3)}\\ \\text{in}`,x:r.fac!==1?'Adjustment factor applied to the tabulated depth.':'No adjustment factor applied (f = 1).'});
+ const c=d.comp;
+ st.push({t:'Potential maximum retention, composite',tex:`S=\\frac{1000}{CN_c}-10=\\frac{1000}{${tf(r.CNc,2)}}-10=${tf(c.S,3)}\\ \\text{in}`});
+ st.push({t:'Initial abstraction, composite',tex:`I_a=0.2S=0.2\\times${tf(c.S,3)}=${tf(c.Ia,3)}\\ \\text{in}`,x:d.P>c.Ia?`P = ${f(d.P,2)} in exceeds I<sub>a</sub>, so runoff occurs.`:`P ≤ I<sub>a</sub>: all rainfall is abstracted and Q = 0.`});
+ st.push({t:'Runoff depth, composite CN',tex:d.P>c.Ia?`Q_c=\\frac{(P-I_a)^2}{P-I_a+S}=\\frac{(${tf(d.P,3)}-${tf(c.Ia,3)})^2}{${tf(d.P,3)}-${tf(c.Ia,3)}+${tf(c.S,3)}}=${tf(d.Qc,3)}\\ \\text{in}`:`P\\le I_a\\ \\Rightarrow\\ Q_c=0`});
+ d.per.slice(0,8).forEach((p,k)=>st.push({t:`Cover ${r.ok.indexOf(p.r)+1}: ${p.r.name}, HSG ${HSG[p.r.h]||'-'}`,tex:`S=\\tfrac{1000}{${tf(p.r.cn,0)}}-10=${tf(p.S,3)},\\ I_a=${tf(p.Ia,3)},\\ Q_i=${p.Q>0?`\\frac{(${tf(d.P,3)}-${tf(p.Ia,3)})^2}{${tf(d.P,3)}-${tf(p.Ia,3)}+${tf(p.S,3)}}=`:''}${tf(p.Q,3)}\\ \\text{in}`}));
+ if(d.per.length>8)st.push({t:'Remaining covers',x:`${d.per.length-8} more rows are computed the same way.`});
+ st.push({t:'Area-weighted runoff, separate covers',tex:`Q_{sep}=\\frac{\\sum A_iQ_i}{A}=\\frac{${d.per.slice(0,6).map(p=>`(${tf(p.r.a,2)})(${tf(p.Q,3)})`).join('+')}${d.per.length>6?'+\\cdots':''}}{${tf(r.A,2)}}=${tf(d.Qs,3)}\\ \\text{in}`});
+ st.push({t:'Composite against separate',tex:`\\frac{Q_{sep}-Q_c}{Q_c}=${Number.isFinite(d.diff)?tf(d.diff*100,1)+'\\%':'\\text{undefined }(Q_c=0)'}`,x:'Positive means the composite CN under-predicts runoff (Part 2, Theorem 4).'});
+ st.push({t:`Runoff volume (${r.sep?'separate covers':'composite CN'})`,tex:`V=\\frac{Q}{12}\\times43{,}560\\,A=\\frac{${tf(r.Q,3)}}{12}\\times43{,}560\\times${tf(r.A,2)}=${tf(r.V,0)}\\ \\text{ft}^3=${tf(r.AF,3)}\\ \\text{ac-ft}`});
+ st.push({t:'Water balance check',tex:`P=I_a+F+Q:\\ ${tf(d.P,3)}=${tf(r.Ia,3)}+${tf(r.F,3)}+${tf(r.Q,3)}`,x:'F is the continuing retention after runoff begins; F < S always (Theorem 3).'});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgQP(P){const r=APP.R,Pm=Math.max(10,...r.storms.map(s=>s.P*1.15).filter(Number.isFinite)),xs=[];for(let k=0;k<=120;k++)xs.push(Pm*k/120);
+ const fam=[55,65,75,85,98],cols=[P.series[3],P.series[2],P.series[5],P.series[4],P.mute];
+ const ds=fam.map((cn,j)=>({label:`CN ${cn}`,data:xs.map(x=>({x,y:runoff(x,cn).Q})),borderColor:cols[j],borderWidth:1.5,pointRadius:0,borderDash:[5,4]}));
+ if(Number.isFinite(r.CNc))ds.push({label:`Composite CN ${f(r.CNc,1)}`,data:xs.map(x=>({x,y:runoff(x,r.CNc).Q})),borderColor:P.series[0],borderWidth:3,pointRadius:0});
+ ds.push({label:'Storms, composite',type:'scatter',data:r.storms.map(s=>({x:s.P,y:s.Qc})),backgroundColor:P.gold,pointRadius:6});
+ ds.push({label:'Storms, separate',type:'scatter',data:r.storms.map(s=>({x:s.P,y:s.Qs})),backgroundColor:'transparent',borderColor:P.bad,borderWidth:2,pointRadius:7});
+ const o=AK.chartBase(P,'24-hour rainfall P (in)','Runoff depth Q (in)');o.scales.x.min=0;o.scales.x.max=Math.ceil(Pm);o.scales.y.min=0;return{type:'line',data:{datasets:ds},options:o}}
+function cfgRP(P){const r=APP.R,o=AK.chartBase(P,'Design storm','Runoff depth (in)');o.scales.x.type='category';o.scales.y.min=0;
+ return{type:'bar',data:{labels:r.storms.map(s=>`${s.rp} (P ${f(s.P,2)} in)`),datasets:[{label:'Composite CN',data:r.storms.map(s=>s.Qc),backgroundColor:P.series[0]},{label:'Separate covers',data:r.storms.map(s=>s.Qs),backgroundColor:P.gold}]},options:o}}
+function storTable(r){return `<table class="tbl"><thead><tr><th>Storm</th><th class="r">P (in)</th><th class="r">Q composite (in)</th><th class="r">Q separate (in)</th><th class="r">Difference</th><th class="r">V composite (cf)</th><th class="r">V separate (cf)</th><th class="r">V separate (ac-ft)</th></tr></thead><tbody>${r.storms.map(s=>`<tr class="${s===r.d?'hi':''}"><td>${esc(s.rp)}</td><td class="r">${f(s.P,2)}</td><td class="r">${f(s.Qc,3)}</td><td class="r">${f(s.Qs,3)}</td><td class="r">${Number.isFinite(s.diff)?f(s.diff*100,1)+' %':'-'}</td><td class="r">${f(r.vol(s.Qc),0)}</td><td class="r">${f(r.vol(s.Qs),0)}</td><td class="r">${f(r.acft(s.Qs),3)}</td></tr>`).join('')}</tbody></table>`}
+
+/* ---------- app ---------- */
+const DEF_ROWS=[{c:12,h:1,a:6.0,cn:75,ov:false},{c:1,h:1,a:1.5,cn:98,ov:false},{c:6,h:2,a:2.5,cn:74,ov:false},{c:9,h:2,a:2.5,cn:70,ov:false}];
+const DEF_ST=[{rp:'2-yr',P:3.31},{rp:'10-yr',P:5.01},{rp:'25-yr',P:6.19},{rp:'100-yr',P:8.33}];
+const APP=AK.app({key:'stormwater.curve-number',
+ defaults:{proj:'Sample subdivision, Mercer County NJ: post-development',by:'',rows:DEF_ROWS,storms:DEF_ST,ds:1,paf:1,meth:'sep',qMin:0.5},
+ forms:{
+  '#inStorm':[{k:'paf',label:'Rainfall adjustment factor f',type:'number',min:0.5,max:2,step:0.01,hint:'Multiplies every depth above. Use 1.00 if you entered adjusted depths; otherwise the N.J.A.C. 7:8-5.7 county factor (confirm the current table).'}],
+  '#inMeth':[{k:'meth',label:'Headline runoff from',type:'seg',options:[['sep','Separate covers'],['comp','Composite CN']]},
+   {html:'<p class="note">Use the method accepted by the reviewing agency; the other is reported for comparison.</p>'}]},
+ calc,
+ setup(S,update){UPD=update;buildRows(S);buildStorms(S);
+  $('#addRow').addEventListener('click',()=>{if(S.rows.length>=10)return;S.rows.push({c:6,h:1,a:1,cn:61,ov:false});buildRows(S);update()})},
+ onSync(S){buildRows(S);buildStorms(S)},
+ render(S,r){const d=r.d,has=d&&r.A>0;
+  $('#rk').textContent=has?`Runoff volume, ${d.rp} storm`:'Runoff volume';
+  $('#rv').textContent=has?f(r.V,0):'-';$('#ru').textContent='cf';
+  $('#rs').textContent=has?`Q = ${f(r.Q,2)} in over ${f(r.A,2)} ac (${r.sep?'separate covers':'composite CN'}), ${f(r.AF,3)} ac-ft`:'Enter land cover areas';
+  $('#totA').textContent=`${f(r.A,2)} ac`;
+  const W=[];let bad=false,warn=false;
+  if(!(r.A>0)){W.push({t:'Total area is zero. Enter an area for at least one cover.',cls:'bad'});bad=true}
+  else{
+   if(r.CNc<40){W.push({t:`Composite CN ${f(r.CNc,1)} is below 40. TR-55 directs that another procedure be used to determine runoff.`,cls:'bad'});bad=true}
+   if(has&&r.Q<S.qMin){W.push(`Runoff ${f(r.Q,2)} in for the ${d.rp} storm is below 0.5 in, where TR-55 says the CN method is less accurate. Verify by another procedure.`);warn=true}
+   if(has&&Number.isFinite(d.diff)&&Math.abs(d.diff)>0.05)W.push(`Separate-cover runoff is ${f(d.diff*100,0)}% ${d.diff>0?'higher':'lower'} than composite-CN runoff (${d.rp}). ${d.diff>0?'Composite CN under-predicts runoff.':''}`);
+   if(has&&!Number.isFinite(d.diff)&&d.Qs>0)W.push(`The composite CN gives no runoff for the ${d.rp} storm, but the impervious covers produce ${f(d.Qs,2)} in on average. `);
+   const ov=r.ok.filter(x=>x.ov||x.k==='cus');if(ov.length)W.push(`${ov.length} row${ov.length>1?'s use':' uses'} a CN that is not from TR-55 Tables 2-2a/2-2c (gold field). Document the source.`);
+   if(r.fac!==1)W.push(`Rainfall depths are multiplied by ${f(r.fac,2)}. Confirm the factor against the current N.J.A.C. 7:8-5.7 table for the county.`);
+   const st=S.storms.filter(s=>!(s.P>0));if(st.length)W.push(`${st.map(s=>s.rp).join(', ')} rainfall depth is zero.`);
+   if(r.ok.length<r.rows.length)W.push(`${r.rows.length-r.ok.length} row(s) with zero area or invalid CN are ignored.`)}
+  if(!W.length||(!bad&&!warn))W.push({t:'Inputs are within the TR-55 curve number limits (CN ≥ 40, Q ≥ 0.5 in).',cls:'ok'});
+  AK.warns($('#warns'),W);const stc=$('#rst');stc.hidden=false;stc.className='status '+(bad?'bad':warn?'warn':'ok');stc.textContent=bad?'Outside TR-55 limits':warn?'Check: low runoff, method less accurate':'Within TR-55 limits';
+  AK.kpis($('#kpis'),[{l:'Composite CN',v:f(r.CNc,1)},{l:`Rainfall P (${has?d.rp:'-'})`,v:f(r.P,2),u:'in'},{l:'Runoff, composite',v:has?f(d.Qc,3):'-',u:'in'},{l:'Runoff, separate',v:has?f(d.Qs,3):'-',u:'in'},
+   {l:'Runoff coefficient Q/P',v:has&&r.P>0?f(r.Q/r.P,2):'-'},{l:'Volume',v:f(r.AF,3),u:'ac-ft'},{l:'Impervious (table)',v:r.A>0?f(r.impA/r.A*100,0):'-',u:r.impKnown?'%':'% (partial)'},{l:'S / Ia (composite)',v:has?`${f(d.comp.S,2)} / ${f(d.comp.Ia,2)}`:'-',u:'in'}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cQP',cfgQP);AK.chart('cRP',cfgRP);$('#stTbl').innerHTML=storTable(r)},
+ scenarios:{cols:[['Area (ac)',(S,r)=>f(r.A,2)],['Composite CN',(S,r)=>f(r.CNc,1)],['Storm',(S,r)=>r.d?r.d.rp:'-'],['P (in)',(S,r)=>f(r.P,2)],['Q comp (in)',(S,r)=>r.d?f(r.d.Qc,2):'-'],['Q sep (in)',(S,r)=>r.d?f(r.d.Qs,2):'-'],['Volume (cf)',(S,r)=>f(r.V,0)],['Method',(S,r)=>r.sep?'Separate':'Composite']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#sec'),1200);const d=r.d;
+  const c1=await AK.chartPNG(cfgQP,640,280),c2=await AK.chartPNG(cfgRP,640,280);
+  return{title:'NRCS Curve Number Runoff (TR-55)',short:'Curve number runoff | TR-55',filename:`Curve number ${S.proj||''}`,
+   headline:{label:`Runoff volume, ${d?d.rp:''} storm (${r.sep?'separate covers':'composite CN'})`,value:`V = ${f(r.V,0)} cf  (${f(r.AF,3)} ac-ft)`,side:[`Area ${f(r.A,2)} ac, composite CN ${f(r.CNc,1)}`,`P = ${f(r.P,2)} in`,d?`Q composite ${f(d.Qc,3)} in, separate ${f(d.Qs,3)} in`:'']},
+   sections:[{h:'Land cover',table:{head:[['#','Cover (TR-55 Table 2-2a / 2-2c)','HSG','Area (ac)','CN','Source']],body:r.rows.map((x,i)=>[i+1,x.name,HSG[x.h]||'-',f(x.a,2),f(x.cn,0),x.ov||x.k==='cus'?'User override':'TR-55 table']),foot:[['','Total / composite','',f(r.A,2),f(r.CNc,1),'']]},right:[3,4]},
+    fig&&{h:'Watershed and rainfall split',image:fig,caption:'Cover patches drawn proportional to area. Bar: split of the design rainfall into initial abstraction, continuing retention and runoff.',maxH:215},
+    {h:'Design storms',table:{head:[['Storm','P24 entered (in)','P used (in)','Q comp (in)','Q sep (in)','V comp (cf)','V sep (cf)','V sep (ac-ft)']],body:r.storms.map(s=>[s.rp,f(s.P0,2),f(s.P,2),f(s.Qc,3),f(s.Qs,3),f(r.vol(s.Qc),0),f(r.vol(s.Qs),0),f(r.acft(s.Qs),3)])},right:[1,2,3,4,5,6,7]},
+    {h:'Basis',kv:[['Rainfall adjustment factor',f(r.fac,3)],['Headline method',r.sep?'Separate covers, area-weighted':'Composite (area-weighted) CN'],['Initial abstraction','Ia = 0.2 S (TR-55)'],['Antecedent runoff condition','II (average)']]},
+    {pagebreak:true},
+    d&&{h:'Computation',lines:[`1. CNc = sum(Ai CNi)/A = ${f(r.CNc,3)}  (A = ${f(r.A,3)} ac)`,`2. P = ${f(d.P0,3)} x ${f(r.fac,3)} = ${f(d.P,3)} in`,`3. S = 1000/CNc - 10 = ${f(d.comp.S,4)} in;  Ia = 0.2 S = ${f(d.comp.Ia,4)} in`,`4. Qc = (P - Ia)^2/(P - Ia + S) = ${f(d.Qc,4)} in`,
+     ...d.per.map((p,k)=>`   cover ${k+1}: CN ${f(p.r.cn,0)}, S = ${f(p.S,3)}, Ia = ${f(p.Ia,3)}, Q = ${f(p.Q,4)} in, A = ${f(p.r.a,2)} ac`),
+     `5. Qsep = sum(Ai Qi)/A = ${f(d.Qs,4)} in  (difference ${Number.isFinite(d.diff)?f(d.diff*100,1)+' %':'-'})`,`6. V = Q/12 x 43,560 x A = ${f(r.V,0)} cf = ${f(r.AF,4)} ac-ft`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Runoff against rainfall',image:{url:c1,w:640,h:280},maxH:220},c2&&{h:'Runoff depth by return period',image:{url:c2,w:640,h:280},maxH:220}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.'}}
+});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flexible Pavement Design (AASHTO 1993) | Alaimo Engineering Calculators</title>
+<meta name="description" content="AASHTO 1993 flexible pavement design: required structural number by bisection, layered design of HMA, base and subbase thicknesses with drainage coefficients and minimum thicknesses, with the full derivation.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+<style>
+.ptab{padding:4px 16px 0}
+.ptab .tbl{font-size:14px}
+.ptab .tbl td,.ptab .tbl th{padding:7px 8px}
+.ptab .tbl td.bad{color:var(--bad);font-weight:600}
+.mtab{font-size:13px;margin-top:8px}
+.mtab td.r{white-space:normal}
+.eqhero{max-width:100%;overflow-x:auto}
+.eqhero .katex{font-size:.66em}
+.mtab td,.mtab th{padding:4px 6px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Transportation &amp; Traffic</a><span class="sep">/</span><span>Flexible pavement design</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Transportation &amp; Traffic</div>
+  <h1>Flexible pavement design (AASHTO 1993)</h1>
+  <p>Required structural number by the AASHTO 1993 flexible pavement equation, and HMA, aggregate base and subbase thicknesses by the AASHTO layered procedure with drainage coefficients, rounding and minimum thicknesses.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="\log W_{18}=Z_RS_0+9.36\log(SN+1)-0.20+\frac{\log\frac{\Delta PSI}{4.2-1.5}}{0.40+\frac{1094}{(SN+1)^{5.19}}}+2.32\log M_R-8.07" data-inline></span><small>W<sub>18</sub> in 18-kip ESALs, SN in inches, M<sub>R</sub> in psi, logs base 10</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Traffic and reliability <span>Design lane, design period</span></h2><div id="inTr"></div></div>
+  <div class="sec"><h2>Serviceability and subgrade <span>Loss of PSI and roadbed resilient modulus</span></h2><div id="inSg"></div></div>
+  <div class="sec"><h2>Layers <span>Materials, coefficients and drainage</span></h2><div id="inLay"></div></div>
+  <div class="sec"><h2>Thickness rules <span>Rounding and minimums</span></h2><div id="inRule"></div>
+   <table class="tbl mtab" aria-label="AASHTO 1993 minimum thicknesses"><thead><tr><th>Traffic, ESALs</th><th class="r">HMA (in)</th><th class="r">Agg. base (in)</th></tr></thead><tbody id="minRows"></tbody></table>
+   <p class="note">AASHTO 1993 minimum thicknesses (Part II, flexible design). The row for your W<sub>18</sub> is highlighted.</p></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="sec" viewBox="0 0 800 520" role="img" aria-label="Pavement section drawn to scale with layer thicknesses, and structural number provided against required"></svg>
+   <div class="qbox"><div class="k" id="rk">Required structural number</div><div class="q"><span id="rv">-</span><small id="ru">in</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="ptab scroll" id="ptab"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>How the answer responds</h2>
+ <p>How the required structural number grows with traffic and reliability, and how strongly it depends on the subgrade modulus.</p>
+ <div class="charts">
+  <div class="card"><h3>Required SN against design traffic</h3><p class="sub">SN over the subgrade for a family of reliability levels, with your S<sub>0</sub>, &Delta;PSI and M<sub>R</sub>. The dot is your design; the dashed line is the SN your section provides.</p><div class="cfig"><canvas id="cW"></canvas></div></div>
+  <div class="card"><h3>Sensitivity to subgrade modulus</h3><p class="sub">Required SN against roadbed M<sub>R</sub> for your traffic, half and double it. The dot is your design; the dashed line is the SN provided.</p><div class="cfig"><canvas id="cM"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Save the current inputs to compare alternatives (traffic growth, reliability, subgrade improvement, base type). Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. 20-yr ESALs, R 90%" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1 substitutes your current inputs into every equation. The logic section explains how the calculator gets from inputs to answer. Part 2 derives the design equation from the AASHO Road Test and states where it stops being valid.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>How the calculator works</h3>
+ <div class="logic">
+  <div><b>1. Reliability</b>Z<sub>R</sub> is the standard normal deviate for the reliability level, Z<sub>R</sub> = &Phi;<sup>-1</sup>(1 &minus; R), computed with a rational approximation accurate to about 10<sup>-9</sup>. It reproduces the AASHTO values (85% &rarr; &minus;1.036, 95% &rarr; &minus;1.645) to three decimals.</div>
+  <div><b>2. Structural numbers</b>The equation is solved three times, with M<sub>R</sub> of the base, of the subbase and of the roadbed, giving SN<sub>1</sub>, SN<sub>2</sub> and SN<sub>3</sub>. Each solve is bisection on 0 &le; SN &le; 25 for log W(SN) = log W<sub>18</sub>, 100 halvings, to better than 10<sup>-10</sup>. The root is unique because log W increases with SN (theorem 3).</div>
+  <div><b>3. Layered design</b>D<sub>1</sub> &ge; SN<sub>1</sub>/a<sub>1</sub>, rounded up to your HMA increment and raised to the AASHTO minimum. Its actual contribution SN<sub>1</sub>* = a<sub>1</sub>D<sub>1</sub> is then used: D<sub>2</sub> &ge; (SN<sub>2</sub> &minus; SN<sub>1</sub>*)/(a<sub>2</sub>m<sub>2</sub>), and D<sub>3</sub> &ge; (SN<sub>3</sub> &minus; SN<sub>1</sub>* &minus; SN<sub>2</sub>*)/(a<sub>3</sub>m<sub>3</sub>), each rounded up. Without a subbase the base carries SN<sub>3</sub> &minus; SN<sub>1</sub>*.</div>
+  <div><b>4. Checks</b>Each layer must protect the one below (SN<sub>1</sub>* &ge; SN<sub>1</sub>, SN<sub>1</sub>* + SN<sub>2</sub>* &ge; SN<sub>2</sub>, total &ge; SN<sub>3</sub>), thicknesses must meet the minimums, &Delta;PSI must be in the valid range, and the section's ESAL capacity is reported as a multiple of W<sub>18</sub>.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) The AASHO Road Test (Ottawa, Illinois, 1958 to 1960) relationships between axle load, layer thickness and loss of serviceability apply, extended to other climates and soils through the roadbed resilient modulus M<sub>R</sub>. (2) Mixed traffic is converted to equivalent 18-kip single-axle loads (ESALs). (3) The layers are a linear elastic system whose strength adds as &Sigma; a<sub>i</sub>D<sub>i</sub>m<sub>i</sub>. (4) Prediction error is normally distributed in log W with standard deviation S<sub>0</sub>.</p>
+
+ <div class="thm"><b>1. The Road Test equation.</b> Serviceability falls from p<sub>0</sub> as loads accumulate. Writing G = log[(p<sub>0</sub> &minus; p<sub>t</sub>)/(p<sub>0</sub> &minus; 1.5)] (G = 0 at the end of the test, p<sub>t</sub> = 1.5), the Road Test fitted
+  <div class="eq" data-tex="\log W=\log\rho+\frac{G}{\beta},\quad \beta=0.40+\frac{0.081(L_1+L_2)^{3.23}}{(SN+1)^{5.19}L_2^{3.23}},\quad \log\rho=5.93+9.36\log(SN+1)-4.79\log(L_1+L_2)+4.33\log L_2"></div>
+  where L<sub>1</sub> is the axle load in kips and L<sub>2</sub> = 1 for a single axle. For the 18-kip single axle, L<sub>1</sub> + L<sub>2</sub> = 19:
+  <div class="eq" data-tex="0.081\times19^{3.23}=0.081\times13{,}493=1094,\qquad 5.93-4.79\log 19=5.93-6.125=-0.20"></div>
+  and the Road Test's average initial serviceability p<sub>0</sub> = 4.2 gives the denominator 4.2 &minus; 1.5 = 2.7. This is the middle of the design equation.</div>
+
+ <div class="thm"><b>2. Units of the constants (M<sub>R</sub> and SN).</b> The roadbed at the Road Test had M<sub>R</sub> of about 3,000 psi, and the soil term was calibrated to vanish there:
+  <div class="eq" data-tex="2.32\log M_R-8.07=0\ \Longrightarrow\ M_R=10^{8.07/2.32}=3{,}009\ \text{psi}"></div>
+  The constant 8.07 therefore carries the unit psi. With M<sub>R</sub> in MPa (1 MPa = 145.04 psi) it becomes 8.07 &minus; 2.32 log 145.04 = 8.07 &minus; 5.01 = 3.06. SN is in inches (a<sub>i</sub> per inch times D<sub>i</sub> in inches); the &ldquo;+1&rdquo; in log(SN + 1) is 1 inch, so SN in millimetres must be divided by 25.4 first. The 1.4667 in other calculators has no counterpart here: every constant is dimensionless once SN is in inches and M<sub>R</sub> in psi.</div>
+
+ <div class="thm"><b>3. Theorem: the required SN is unique whenever &Delta;PSI &gt; 0.151.</b> Let u = SN + 1, c = log(&Delta;PSI/2.7) and v = 1094u<sup>-5.19</sup>. Differentiating log W with respect to u:
+  <div class="eq" data-tex="\frac{d\log W}{du}=\frac{9.36}{u\ln 10}+\frac{c\cdot5.19\,v}{u\,(0.40+v)^2}"></div>
+  If c &ge; 0 both terms are positive. If c &lt; 0, use v/(0.40 + v)<sup>2</sup> &le; 1/(4&times;0.40) = 1/1.6 (maximum at v = 0.40):
+  <div class="eq" data-tex="\frac{d\log W}{du}\ \ge\ \frac{1}{u}\Big(4.065-3.244\,|c|\Big)>0\quad\text{whenever}\quad |c|<1.253\iff \Delta PSI>\frac{2.7}{10^{1.253}}=0.151"></div>
+  So log W is strictly increasing in SN, the equation log W(SN) = log W<sub>18</sub> has exactly one root, and bisection converges to it. &#8718;</div>
+
+ <div class="thm"><b>4. Reliability.</b> If the predicted log W has normally distributed error with standard deviation S<sub>0</sub>, designing for log W<sub>18</sub> + |Z<sub>R</sub>|S<sub>0</sub> means the pavement survives W<sub>18</sub> loads with probability R. Each 0.1 of Z<sub>R</sub>S<sub>0</sub> multiplies the design traffic by 10<sup>0.1</sup> = 1.26, which is why the chart curves are parallel shifts on a log axis.</div>
+
+ <div class="thm"><b>5. Layered design.</b> A layer is adequate if the structure above it has the SN required on its own modulus. With layer coefficients a<sub>i</sub> (strength per inch) and drainage coefficients m<sub>i</sub>:
+  <div class="eq" data-tex="SN=a_1D_1+a_2m_2D_2+a_3m_3D_3,\quad D_1\ge\frac{SN_1}{a_1},\quad D_2\ge\frac{SN_2-a_1D_1^*}{a_2m_2},\quad D_3\ge\frac{SN_3-a_1D_1^*-a_2m_2D_2^*}{a_3m_3}"></div>
+  Using the rounded thicknesses D* at each step carries any surplus down to the next layer, so the total never falls short of SN<sub>3</sub>.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>The equation is an extrapolation of one test site, one climate and a limited range of materials and traffic (about 1.1 million axle loads over two years). Use agency-calibrated inputs, and consider AASHTOWare Pavement ME for heavy-traffic designs.</li>
+  <li>W<sub>18</sub> must be design-lane ESALs over the design period, including growth, directional and lane distribution, with load equivalency factors consistent with the assumed SN and p<sub>t</sub>.</li>
+  <li>Layer coefficients a<sub>i</sub> and drainage coefficients m<sub>i</sub> are agency- and material-specific; the defaults are AASHO Road Test values. AASHTO Table 2.4 drainage coefficients range from about 0.40 (very poor drainage, saturated much of the time) to about 1.40 (excellent); confirm against the Guide and your agency.</li>
+  <li>Not valid for &Delta;PSI below about 0.15 (theorem 3), for frost-susceptible subgrades without a frost check, for swelling soils, or for stabilised and full-depth asphalt sections without suitable coefficients.</li>
+  <li>The layered procedure is not applied above layers with a modulus greater than about 40,000 psi in some agency practice; treat SN<sub>1</sub> from very stiff bases with care.</li>
+  <li>N.J. municipal and county projects often follow NJDOT or county standard sections; check that the design meets the governing minimum section as well as the AASHTO result.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>AASHTO (1993). Guide for Design of Pavement Structures. American Association of State Highway and Transportation Officials, Washington, DC. Part I Ch. 2 and 4 (design variables, reliability) and Part II Ch. 3 (flexible design, layered analysis, minimum thicknesses).</li>
+  <li>Highway Research Board (1962). The AASHO Road Test, Report 5: Pavement Research. Special Report 61E, National Academy of Sciences, Washington, DC.</li>
+  <li>Huang, Y. H. (2004). Pavement Analysis and Design, 2nd ed. Pearson Prentice Hall. Ch. 11 (AASHTO design methods).</li>
+  <li>FHWA (2006). Geotechnical Aspects of Pavements Reference Manual, FHWA-NHI-05-037. Ch. 5 and 6 (AASHTO 1993 inputs and design examples). <a href="https://www.fhwa.dot.gov/engineering/geotech/pubs/05037/">fhwa.dot.gov</a></li>
+  <li>Acklam, P. J. (2003). An algorithm for computing the inverse normal cumulative distribution function (rational approximation used for Z<sub>R</sub>).</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,$$,f,tf,sig,svg,pal}=AK;
+const RLEV=[50,60,70,75,80,85,90,91,92,93,94,95,96,97,98,99,99.9];
+// AASHTO 1993 minimum thickness (in): [upper ESAL bound, HMA, aggregate base]. Lowest band: 1.0 in HMA or a surface treatment.
+const MINT=[[50000,1.0,4,'Less than 50,000'],[150000,2.0,4,'50,001 to 150,000'],[500000,2.5,4,'150,001 to 500,000'],[2000000,3.0,6,'500,001 to 2,000,000'],[7000000,3.5,6,'2,000,001 to 7,000,000'],[Infinity,4.0,6,'Greater than 7,000,000']];
+const up=(x,d)=>Number.isFinite(x)?(d>0?Math.ceil(x/d-1e-9)*d:x):NaN;
+
+/* ---------- pure calculation ---------- */
+function invNorm(p){// Acklam rational approximation
+ if(!(p>0&&p<1))return NaN;const a=[-39.69683028665376,220.9460984245205,-275.9285104469687,138.357751867269,-30.66479806614716,2.506628277459239],
+ b=[-54.47609879822406,161.5858368580409,-155.6989798598866,66.80131188771972,-13.28068155288572],c=[-0.007784894002430293,-0.3223964580411365,-2.400758277161838,-2.549671010115749,4.374664141464968,2.938163982698783],
+ d=[0.007784695709041462,0.3224671290700398,2.445134137142996,3.754408661907416],pl=0.02425;let q,r;
+ if(p<pl){q=Math.sqrt(-2*Math.log(p));return(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}
+ if(p>1-pl){q=Math.sqrt(-2*Math.log(1-p));return-(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}
+ q=p-0.5;r=q*q;return(((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1)}
+const zr=R=>R===50?0:invNorm(1-R/100);
+function logW(SN,ZR,S0,dP,MR){return ZR*S0+9.36*Math.log10(SN+1)-0.20+Math.log10(dP/2.7)/(0.40+1094/Math.pow(SN+1,5.19))+2.32*Math.log10(MR)-8.07}
+function solveSN(W18,ZR,S0,dP,MR){if(!(W18>0&&MR>0&&dP>0))return NaN;const t=Math.log10(W18),fn=s=>logW(s,ZR,S0,dP,MR)-t;
+ let lo=0,hi=25;if(fn(lo)>=0)return 0;if(fn(hi)<0)return NaN;for(let i=0;i<100;i++){const m=(lo+hi)/2;if(fn(m)<0)lo=m;else hi=m;if(hi-lo<1e-11)break}return(lo+hi)/2}
+function minFor(W){return MINT.find(r=>W<=r[0])||MINT[MINT.length-1]}
+function calc(S){
+ const ZR=zr(S.R),dP=S.p0-S.pt,okP=dP>0.151,W=S.W18;
+ const SN3=okP?solveSN(W,ZR,S.S0,dP,S.MR):NaN,SN1u=okP?solveSN(W,ZR,S.S0,dP,S.MRb):NaN,SN2u=okP&&S.sub?solveSN(W,ZR,S.S0,dP,S.MRs):NaN;
+ // a layer stiffer than the roadbed never needs more cover than the full section: cap at SN3
+ const SN1=Math.min(SN1u,SN3),SN2=S.sub?Math.min(SN2u,SN3):NaN;
+ const mt=minFor(W),minA=S.useMin?mt[1]:0,minB=S.useMin?mt[2]:0;
+ const D1=Math.max(up(SN1/S.a1,S.incA),minA),SN1s=S.a1*D1;
+ let D2,SN2s,D3=0,SN3s=0;
+ if(S.sub){D2=Math.max(up(Math.max(0,(SN2-SN1s)/(S.a2*S.m2)),S.incB),minB);SN2s=S.a2*S.m2*D2;
+  const raw=Math.max(0,(SN3-SN1s-SN2s)/(S.a3*S.m3));D3=raw>1e-9?Math.max(up(raw,S.incB),S.minSub):0;SN3s=S.a3*S.m3*D3}
+ else{D2=Math.max(up(Math.max(0,(SN3-SN1s)/(S.a2*S.m2)),S.incB),minB);SN2s=S.a2*S.m2*D2}
+ const SNp=SN1s+SN2s+SN3s,capLog=okP?logW(SNp,ZR,S.S0,dP,S.MR):NaN,cap=Math.pow(10,capLog);
+ const r={ZR,dP,okP,SN1,SN2,SN3,capd:SN1u>SN3+1e-9||SN2u>SN3+1e-9,mt,minA,minB,D1,D2,D3,SN1s,SN2s,SN3s,SNp,cap,capRatio:cap/W,total:D1+D2+D3,
+  raw1:SN1/S.a1,raw2:S.sub?(SN2-SN1s)/(S.a2*S.m2):(SN3-SN1s)/(S.a2*S.m2),raw3:S.sub?(SN3-SN1s-SN2s)/(S.a3*S.m3):0};
+ r.p1=SN1s>=SN1-1e-9;r.p2=!S.sub||SN1s+SN2s>=SN2-1e-9;r.p3=SNp>=SN3-1e-9;r.ok=okP&&Number.isFinite(SN3)&&r.p1&&r.p2&&r.p3;
+ return r}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#sec');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const defs=svg('defs',{},s),m=svg('marker',{id:'ar',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:P.ink},m);
+ const pt=svg('pattern',{id:'agg',width:12,height:12,patternUnits:'userSpaceOnUse'},defs);svg('rect',{width:12,height:12,fill:P.dark?'#8a7650':'#d8c79f'},pt);svg('circle',{cx:3,cy:3,r:1.6,fill:P.dark?'#5e4f33':'#a8915f'},pt);svg('circle',{cx:9,cy:8,r:1.2,fill:P.dark?'#5e4f33':'#a8915f'},pt);
+ const ps=svg('pattern',{id:'sub',width:16,height:16,patternUnits:'userSpaceOnUse'},defs);svg('rect',{width:16,height:16,fill:P.dark?'#6f6a5c':'#e6dfcd'},ps);svg('circle',{cx:4,cy:5,r:2,fill:P.dark?'#4c483e':'#bdb39a'},ps);svg('circle',{cx:12,cy:12,r:1.4,fill:P.dark?'#4c483e':'#bdb39a'},ps);
+ const pg=svg('pattern',{id:'sg',width:14,height:14,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'},defs);svg('rect',{width:14,height:14,fill:P.dark?'#5a4330':'#b58f68'},pg);svg('line',{x1:0,y1:0,x2:0,y2:14,stroke:P.dark?'#3e2e21':'#93704d','stroke-width':3},pg);
+ const HMA=P.dark?'#45505f':'#2f353d';
+ const D=[r.D1,r.D2,r.D3].map(x=>Number.isFinite(x)?x:0),T=D[0]+D[1]+D[2],x0=420,x1=590,top=60,avail=400,sc=Math.min(22,avail/Math.max(T+6,8));
+ let y=top;const lay=[['HMA',D[0],HMA,r.SN1s,`a₁ = ${f(S.a1,2)}`],['Aggregate base',D[1],'url(#agg)',r.SN2s,`a₂ = ${f(S.a2,2)}, m₂ = ${f(S.m2,2)}`],['Granular subbase',D[2],'url(#sub)',r.SN3s,`a₃ = ${f(S.a3,2)}, m₃ = ${f(S.m3,2)}`]];
+ svg('text',{x:x0,y:top-14,'font-size':14,fill:P.ink,'font-weight':600,text:`Section to scale · total ${f(T,1)} in`},s);
+ lay.forEach(([nm,d,fill,sn,co],i)=>{if(!(d>0))return;const h=d*sc;svg('rect',{x:x0,y,width:x1-x0,height:h,fill,stroke:P.card,'stroke-width':1},s);
+  // dimension
+  const dx=x1+14;svg('line',{x1:dx,y1:y+1,x2:dx,y2:y+h-1,stroke:P.ink,'stroke-width':1.3,'marker-start':h>16?'url(#ar)':null,'marker-end':h>16?'url(#ar)':null},s);
+  svg('line',{x1:x1,y1:y,x2:dx+6,y2:y,stroke:P.mute,'stroke-width':1,'stroke-dasharray':'3 3'},s);
+  const ty=y+h/2;svg('text',{x:dx+10,y:ty-2,'font-size':15,fill:P.ink,'font-weight':600,text:`D${i+1} = ${f(d,1)} in`},s);
+  svg('text',{x:dx+10,y:ty+15,'font-size':12,fill:P.mute,text:`${co} · SN ${f(sn,2)}`},s);
+  if(h>22)svg('text',{x:(x0+x1)/2,y:ty+5,'text-anchor':'middle','font-size':13,fill:i===0?'#fff':(P.dark?'#fff':'#2b2418'),'font-weight':600,text:nm},s);
+  y+=h});
+ svg('line',{x1:x1,y1:y,x2:x1+22,y2:y,stroke:P.mute,'stroke-width':1,'stroke-dasharray':'3 3'},s);
+ const hs=Math.min(6*sc,top+avail+40-y);svg('rect',{x:x0,y,width:x1-x0,height:Math.max(20,hs),fill:'url(#sg)'},s);
+ svg('text',{x:(x0+x1)/2,y:y+Math.max(20,hs)/2+5,'text-anchor':'middle','font-size':13,fill:'#fff','font-weight':600,text:`Subgrade, MR = ${f(S.MR,0)} psi`},s);
+ // SN bar (bottom left, clear of the result card)
+ const bx=70,bw=56,by0=480,bh=200,smax=Math.max(r.SNp||0,r.SN3||0,1)*1.12,sy=v=>by0-bh*v/smax;
+ svg('text',{x:40,y:by0-bh-34,'font-size':14,fill:P.ink,'font-weight':600,text:'Structural number'},s);
+ let acc=0;[[r.SN1s,HMA],[r.SN2s,'url(#agg)'],[r.SN3s,'url(#sub)']].forEach(([v,c])=>{if(!(v>0))return;svg('rect',{x:bx,y:sy(acc+v),width:bw,height:sy(acc)-sy(acc+v),fill:c,stroke:P.card},s);acc+=v});
+ svg('line',{x1:bx-10,y1:by0,x2:bx+bw+10,y2:by0,stroke:P.mute},s);
+ svg('text',{x:bx+bw/2,y:by0+18,'text-anchor':'middle','font-size':12,fill:P.mute,text:`provided ${f(r.SNp,2)}`},s);
+ [[r.SN1,'SN₁ req'],[r.SN2,'SN₂ req'],[r.SN3,'SN₃ req']].forEach(([v,lab],i)=>{if(!Number.isFinite(v))return;const yy=sy(v);svg('line',{x1:bx-8,y1:yy,x2:bx+bw+8,y2:yy,stroke:i===2?P.bad:P.gold,'stroke-width':2,'stroke-dasharray':'6 4'},s);
+  svg('text',{x:bx+bw+14,y:yy+4+(i===1&&Math.abs(sy(r.SN1)-yy)<14?8:0)+(i===2&&Math.abs(sy(r.SN2)-yy)<14?8:0),'font-size':12,fill:i===2?P.bad:P.goldT,text:`${lab} ${f(v,2)}`},s)});
+ AK.legend($('#legend'),[[HMA,'HMA'],[P.dark?'#8a7650':'#d8c79f','Aggregate base'],[P.dark?'#6f6a5c':'#e6dfcd','Subbase'],[P.gold,'Required SN₁, SN₂',true],[P.bad,'Required SN₃ (subgrade)',true]]);
+}
+
+/* ---------- live proof (Part 1) ---------- */
+function eqTex(SN,MRv,S,r){return`${tf(r.ZR,3)}(${tf(S.S0,2)})+9.36\\log(${tf(SN,3)}+1)-0.20+\\frac{\\log(${tf(r.dP,2)}/2.7)}{0.40+1094/(${tf(SN,3)}+1)^{5.19}}+2.32\\log(${tf(MRv,0)})-8.07=${tf(logW(SN,r.ZR,S.S0,r.dP,MRv),4)}`}
+function live(S,r){const t=Math.log10(S.W18),st=[
+ {t:'Reliability and serviceability loss',tex:`Z_R=\\Phi^{-1}(1-${tf(S.R/100,3)})=${tf(r.ZR,3)},\\qquad \\Delta PSI=p_0-p_t=${tf(S.p0,1)}-${tf(S.pt,1)}=${tf(r.dP,2)}`},
+ {t:'Design traffic',tex:`\\log W_{18}=\\log(${tf(S.W18,0)})=${tf(t,4)}`}];
+ if(!r.okP){st.push({t:'ΔPSI out of range',tex:`\\Delta PSI=${tf(r.dP,2)}\\le0.151`,x:'Theorem 3 does not hold, so the required SN is not unique. Lower the terminal serviceability.'});AK.steps($('#live'),st);return}
+ st.push({t:'SN₃ over the subgrade (bisection)',tex:`${eqTex(r.SN3,S.MR,S,r)}\\ \\Rightarrow\\ SN_3=${tf(r.SN3,2)}`,x:`Root of log W(SN) = ${f(t,4)} with M<sub>R</sub> = ${f(S.MR,0)} psi.`});
+ st.push({t:'SN₁ over the base',tex:`M_R=${tf(S.MRb,0)}\\ \\text{psi}:\\ ${eqTex(r.SN1,S.MRb,S,r)}\\Rightarrow SN_1=${tf(r.SN1,2)}`});
+ if(S.sub)st.push({t:'SN₂ over the subbase',tex:`M_R=${tf(S.MRs,0)}\\ \\text{psi}:\\ ${eqTex(r.SN2,S.MRs,S,r)}\\Rightarrow SN_2=${tf(r.SN2,2)}`});
+ st.push({t:'HMA thickness',tex:`D_1\\ge\\frac{SN_1}{a_1}=\\frac{${tf(r.SN1,2)}}{${tf(S.a1,2)}}=${tf(r.raw1,2)}\\ \\text{in}\\ \\rightarrow\\ D_1^*=${tf(r.D1,1)}\\ \\text{in},\\quad SN_1^*=${tf(S.a1,2)}(${tf(r.D1,1)})=${tf(r.SN1s,2)}`,x:`Rounded up to ${f(S.incA,1)} in${S.useMin?`; AASHTO minimum ${f(r.minA,1)} in`:''}.`});
+ if(S.sub){st.push({t:'Aggregate base thickness',tex:`D_2\\ge\\frac{SN_2-SN_1^*}{a_2m_2}=\\frac{${tf(r.SN2,2)}-${tf(r.SN1s,2)}}{${tf(S.a2,2)}(${tf(S.m2,2)})}=${tf(r.raw2,2)}\\rightarrow D_2^*=${tf(r.D2,1)}\\ \\text{in},\\ SN_2^*=${tf(r.SN2s,2)}`,x:`Rounded up to ${f(S.incB,1)} in${S.useMin?`; AASHTO minimum ${f(r.minB,0)} in`:''}.`});
+  st.push({t:'Subbase thickness',tex:`D_3\\ge\\frac{SN_3-SN_1^*-SN_2^*}{a_3m_3}=\\frac{${tf(r.SN3,2)}-${tf(r.SN1s,2)}-${tf(r.SN2s,2)}}{${tf(S.a3,2)}(${tf(S.m3,2)})}=${tf(r.raw3,2)}\\rightarrow D_3^*=${tf(r.D3,1)}\\ \\text{in}`,x:r.raw3>0?`Rounded up to ${f(S.incB,1)} in, not less than the ${f(S.minSub,0)} in practical minimum.`:'Base and HMA already provide SN₃; no subbase is needed structurally.'})}
+ else st.push({t:'Aggregate base thickness (no subbase)',tex:`D_2\\ge\\frac{SN_3-SN_1^*}{a_2m_2}=\\frac{${tf(r.SN3,2)}-${tf(r.SN1s,2)}}{${tf(S.a2,2)}(${tf(S.m2,2)})}=${tf(r.raw2,2)}\\rightarrow D_2^*=${tf(r.D2,1)}\\ \\text{in}`});
+ st.push({t:'Structural number provided',tex:`SN=a_1D_1+a_2m_2D_2+a_3m_3D_3=${tf(r.SN1s,2)}+${tf(r.SN2s,2)}+${tf(r.SN3s,2)}=${tf(r.SNp,2)}\\ ${r.p3?'\\ge':'<'}\\ SN_3=${tf(r.SN3,2)}`});
+ st.push({t:'ESAL capacity of the section',tex:`W_{cap}=10^{\\log W(${tf(r.SNp,2)})}=${tf(r.cap,0)}=${tf(r.capRatio,2)}\\,W_{18}`,x:'At the same reliability, S₀, ΔPSI and subgrade modulus.'});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgW(P){const S=APP.S,r=APP.R,levels=[50,75,90,95,99],cols=[P.series[2],P.series[3],P.series[0],P.gold,P.bad];const xs=[];for(let k=0;k<=60;k++)xs.push(Math.pow(10,4+4*k/60));
+ const ds=levels.map((R,j)=>({label:`R = ${R}%`,data:xs.map(x=>({x,y:solveSN(x,zr(R),S.S0,r.dP,S.MR)})),borderColor:cols[j],borderWidth:R===S.R?3:1.8,pointRadius:0}));
+ if(!levels.includes(S.R))ds.push({label:`R = ${S.R}% (yours)`,data:xs.map(x=>({x,y:solveSN(x,r.ZR,S.S0,r.dP,S.MR)})),borderColor:P.navyT,borderWidth:3,pointRadius:0});
+ ds.push({label:'SN provided',data:[{x:1e4,y:r.SNp},{x:1e8,y:r.SNp}],borderColor:P.mute,borderDash:[6,5],borderWidth:1.8,pointRadius:0});
+ ds.push({label:'Design',type:'scatter',data:[{x:S.W18,y:r.SN3}],backgroundColor:P.bad,pointRadius:7});
+ const o=AK.chartBase(P,'Design traffic W18 (ESALs, log scale)','Required SN over subgrade (in)');o.scales.x.type='logarithmic';o.scales.x.min=1e4;o.scales.x.max=1e8;
+ o.scales.x.ticks.maxRotation=0;o.scales.x.ticks.autoSkip=false;o.scales.x.ticks.callback=v=>{const l=Math.log10(v);return Math.abs(l-Math.round(l))<1e-9?(v>=1e6?v/1e6+'M':v/1e3+'k'):''};return{type:'line',data:{datasets:ds},options:o}}
+function cfgM(P){const S=APP.S,r=APP.R,xs=[];for(let k=0;k<=56;k++)xs.push(2000+k*500);
+ const mk=(W,lab,c,w,dash)=>({label:lab,data:xs.map(x=>({x,y:solveSN(W,r.ZR,S.S0,r.dP,x)})),borderColor:c,borderWidth:w,borderDash:dash,pointRadius:0});
+ const ds=[mk(S.W18*2,'2 × W18',P.series[2],1.8),mk(S.W18,'W18',P.series[0],3),mk(S.W18/2,'0.5 × W18',P.series[3],1.8)];
+ ds.push({label:'SN provided',data:[{x:2000,y:r.SNp},{x:30000,y:r.SNp}],borderColor:P.mute,borderDash:[6,5],borderWidth:1.8,pointRadius:0});
+ ds.push({label:'Design',type:'scatter',data:[{x:S.MR,y:r.SN3}],backgroundColor:P.bad,pointRadius:7});
+ const o=AK.chartBase(P,'Subgrade resilient modulus MR (psi)','Required SN (in)');o.scales.x.min=2000;o.scales.x.max=30000;return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- results table ---------- */
+function ltab(S,r){const rows=[['HMA surface + base',S.a1,1,r.SN1,r.raw1,r.D1,r.SN1s,r.minA],['Aggregate base',S.a2,S.m2,S.sub?r.SN2:r.SN3,r.raw2,r.D2,r.SN2s,r.minB]];if(S.sub)rows.push(['Granular subbase',S.a3,S.m3,r.SN3,r.raw3,r.D3,r.SN3s,S.minSub]);
+ return`<table class="tbl stack"><thead><tr><th>Layer</th><th class="r">a</th><th class="r">m</th><th class="r">SN req. below</th><th class="r">D calc (in)</th><th class="r">D used (in)</th><th class="r">a·m·D</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${x[0]}</td><td class="r">${f(x[1],2)}</td><td class="r">${f(x[2],2)}</td><td class="r">${f(x[3],2)}</td><td class="r">${f(Math.max(0,x[4]),2)}</td><td class="r">${f(x[5],1)}</td><td class="r">${f(x[6],2)}</td></tr>`).join('')}
+ <tr class="hi"><td>Total</td><td></td><td></td><td class="r">${f(r.SN3,2)}</td><td></td><td class="r">${f(r.total,1)}</td><td class="r ${r.p3?'':'bad'}">${f(r.SNp,2)}</td></tr></tbody></table>`}
+
+const asc=t=>String(t).replace(/Φ/g,'Ph').replace(/τ/g,'tau ').replace(/γ/g,'gamma').replace(/₀/g,'0').replace(/₁/g,'1').replace(/₂/g,'2').replace(/₃/g,'3').replace(/ₙ/g,'n').replace(/λ/g,'lambda');
+/* ---------- app ---------- */
+const APP=AK.app({key:'transportation.flexible-pavement',
+ defaults:{proj:'Sample: municipal collector reconstruction',by:'',W18:1000000,R:85,S0:0.45,p0:4.2,pt:2.5,MR:7500,a1:0.44,a2:0.14,m2:1.0,MRb:30000,sub:true,a3:0.11,m3:1.0,MRs:15000,incA:0.5,incB:1,useMin:true,minSub:4},
+ forms:{
+  '#inTr':[{k:'W18',label:'Design ESALs W<sub>18</sub>',type:'range',min:1000,max:1e9,smin:50000,smax:10000000,step:10000,hint:'Design-lane 18-kip ESALs, design period.'},
+   {k:'R',label:'Reliability R',type:'select',options:RLEV.map(R=>[R,`${R}%  (Z<sub>R</sub> = ${f(zr(R),3)})`])},
+   {k:'S0',label:'Overall standard deviation S<sub>0</sub>',type:'range',min:0.3,max:0.6,step:0.01,hint:'Typical 0.40 to 0.50 for flexible pavement (confirm).'}],
+  '#inSg':[{grid:2,fields:[{k:'p0',label:'Initial p<sub>0</sub>',type:'number',min:3,max:5,step:0.1},{k:'pt',label:'Terminal p<sub>t</sub>',type:'number',min:1.5,max:3.5,step:0.1}]},
+   {html:'<p class="note">p<sub>0</sub> = 4.2 was the AASHO Road Test average for new flexible pavements. p<sub>t</sub> of 2.5 or more is usual for major roads and 2.0 for lower-volume roads (typical; confirm).</p>'},
+   {k:'MR',label:'Roadbed resilient modulus M<sub>R</sub>',unit:'psi',type:'range',min:1000,max:40000,smin:2000,smax:20000,step:100,hint:'Effective (seasonally weighted) value. M<sub>R</sub> &asymp; 1500 &times; CBR is a common correlation for fine-grained soils (sample).'}],
+  '#inLay':[{html:'<p class="note" style="margin-top:0"><b>Defaults are the AASHO Road Test coefficients</b> (a<sub>1</sub> 0.44 HMA, a<sub>2</sub> 0.14 crushed stone base, a<sub>3</sub> 0.11 sandy-gravel subbase). Replace with your agency\'s values.</p>'},
+   {grid:2,fields:[{k:'a1',label:'HMA a<sub>1</sub>',unit:'/in',type:'number',min:0.2,max:0.6,step:0.01},{k:'incA',label:'HMA round up to',unit:'in',type:'number',min:0.25,max:2,step:0.25}]},
+   {grid:3,fields:[{k:'a2',label:'Base a<sub>2</sub>',type:'number',min:0.05,max:0.4,step:0.01},{k:'m2',label:'Drainage m<sub>2</sub>',type:'number',min:0.4,max:1.4,step:0.05},{k:'MRb',label:'Base M<sub>R</sub>',unit:'psi',type:'number',min:5000,max:100000,step:1000}]},
+   {k:'sub',label:'Include a granular subbase',type:'check'},
+   {grid:3,show:S=>S.sub,fields:[{k:'a3',label:'Subbase a<sub>3</sub>',type:'number',min:0.05,max:0.3,step:0.01},{k:'m3',label:'Drainage m<sub>3</sub>',type:'number',min:0.4,max:1.4,step:0.05},{k:'MRs',label:'Subbase M<sub>R</sub>',unit:'psi',type:'number',min:3000,max:60000,step:500}]},
+   {html:'<p class="note">Drainage coefficient m: AASHTO 1993 Table 2.4, from about 0.40 (very poor drainage, often saturated) to 1.40 (excellent). 1.0 is a common default; confirm for your drainage quality and moisture exposure.</p>'}],
+  '#inRule':[{grid:2,fields:[{k:'incB',label:'Base/subbase round up to',unit:'in',type:'number',min:0.5,max:2,step:0.5},{k:'minSub',label:'Min practical subbase',unit:'in',type:'number',min:0,max:12,step:1}]},
+   {k:'useMin',label:'Apply AASHTO minimum HMA and base thicknesses',type:'check'}]},
+ calc,
+ render(S,r){
+  $('#rk').textContent='Required structural number SN₃';$('#rv').textContent=f(r.SN3,2);$('#ru').textContent='in';
+  $('#rs').textContent=Number.isFinite(r.SN3)?`${f(r.D1,1)} / ${f(r.D2,0)}${S.sub?` / ${f(r.D3,0)}`:''} in section: SN ${f(r.SNp,2)}`:'Cannot solve with these inputs';
+  const W=[];let bad=false;
+  if(!r.okP){W.push({t:`ΔPSI = ${f(r.dP,2)} must exceed 0.151 (theorem 3). Check p<sub>0</sub> and p<sub>t</sub>.`,cls:'bad'});bad=true}
+  else if(!Number.isFinite(r.SN3)){W.push({t:'No SN ≤ 25 in satisfies the equation. Check W18, MR and reliability.',cls:'bad'});bad=true}
+  else{
+   if(!r.p3){W.push({t:`Section SN ${f(r.SNp,2)} is below the required ${f(r.SN3,2)}.`,cls:'bad'});bad=true}
+   if(!r.p1){W.push({t:`HMA does not protect the base: a₁D₁ = ${f(r.SN1s,2)} < SN₁ = ${f(r.SN1,2)}.`,cls:'bad'});bad=true}
+   if(!r.p2){W.push({t:`HMA + base do not protect the subbase: ${f(r.SN1s+r.SN2s,2)} < SN₂ = ${f(r.SN2,2)}.`,cls:'bad'});bad=true}
+   if(S.useMin&&r.raw1<r.minA)W.push(`HMA governed by AASHTO minimum ${f(r.minA,1)} in (${r.mt[3]} ESALs); structural need ${f(r.raw1,2)} in.`);
+   if(S.useMin&&r.raw2<r.minB)W.push(`Base governed by AASHTO minimum ${f(r.minB,0)} in; structural need ${f(Math.max(0,r.raw2),2)} in.`);
+   if(r.SNp>r.SN3*1.15)W.push(`SN provided exceeds required by ${f((r.SNp/r.SN3-1)*100,0)}% (minimums and rounding govern).`);
+   if(S.sub&&S.MRs<=S.MR)W.push('Subbase M<sub>R</sub> ≤ subgrade M<sub>R</sub>; layered check on subbase is not meaningful.');
+   if(S.MRb<S.MRs)W.push('Base M<sub>R</sub> < subbase M<sub>R</sub>; check layer moduli.');
+   if(r.capd)W.push('SN over base or subbase exceeds SN₃ (layer M<sub>R</sub> ≤ roadbed M<sub>R</sub>); capped at SN₃.');
+   if(S.W18>1e8)W.push('W18 > 100 million ESALs is far outside the AASHO Road Test range; use a mechanistic-empirical design.');
+   if(S.MRb>40000)W.push('Base M<sub>R</sub> > 40,000 psi; confirm agency limit for the SN₁ check.');
+   if(S.W18<50000&&S.useMin)W.push('W18 < 50,000: AASHTO minimum is 1.0 in HMA or surface treatment; check municipal standard section.');
+   if(S.MR<3000)W.push(`Subgrade M<sub>R</sub> ${f(S.MR,0)} psi < 3,000 psi; consider stabilisation or undercut.`);
+   if(S.m2<0.8||S.m3<0.8)W.push('m < 0.8 (poor drainage); consider underdrains or a permeable base.');
+   if(!bad)W.push({t:`SN ${f(r.SNp,2)} ≥ ${f(r.SN3,2)} required; capacity ${f(r.capRatio,2)} × W18.`,cls:'ok'})}
+  AK.warns($('#warns'),W);const st=$('#rst');st.hidden=false;st.className='status '+(bad?'bad':'ok');st.textContent=bad?'Does not meet criteria':'Meets criteria';
+  AK.kpis($('#kpis'),[{l:'SN provided',v:f(r.SNp,2),u:'in',cls:r.p3?'ok':'bad'},{l:'SN₁ / SN₂ required',v:`${f(r.SN1,2)} / ${S.sub?f(r.SN2,2):'-'}`},{l:'Total thickness',v:f(r.total,1),u:'in'},
+   {l:'Z_R × S₀',v:f(r.ZR*S.S0,3)},{l:'ESAL capacity',v:f(r.capRatio,2),u:'× W18'},{l:'ΔPSI',v:f(r.dP,2)}]);
+  $('#ptab').innerHTML=ltab(S,r);
+  $('#minRows').innerHTML=MINT.map(m=>`<tr class="${m===r.mt?'hi':''}"><td>${m[3]}</td><td class="r">${m[1]===1?'1.0 (or surface treatment)':f(m[1],1)}</td><td class="r">${m[2]}</td></tr>`).join('');
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cW',cfgW);AK.chart('cM',cfgM)},
+ scenarios:{cols:[['W18',S=>f(S.W18,0)],['R (%)',S=>S.R],['MR (psi)',S=>f(S.MR,0)],['SN req',(S,r)=>f(r.SN3,2)],['D1 / D2 / D3 (in)',(S,r)=>`${f(r.D1,1)} / ${f(r.D2,0)} / ${f(r.D3,0)}`],['SN prov',(S,r)=>f(r.SNp,2)],['Total (in)',(S,r)=>f(r.total,1)]]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#sec'),1200);const cw=await AK.chartPNG(cfgW,640,280),cm=await AK.chartPNG(cfgM,640,280);
+  return{title:'Flexible Pavement Design (AASHTO 1993)',short:'Flexible pavement | AASHTO 1993',filename:`Flexible pavement ${S.proj||''}`,
+   headline:{label:'Required structural number over subgrade',value:`SN3 = ${f(r.SN3,2)} in`,side:[`Provided SN = ${f(r.SNp,2)} in`,`${f(r.D1,1)} HMA / ${f(r.D2,0)} base / ${f(r.D3,0)} subbase (in)`,`Capacity ${f(r.capRatio,2)} x W18`]},
+   sections:[{h:'Inputs',kv:[['Design ESALs W18',f(S.W18,0)],['Reliability R / ZR',`${S.R} % / ${f(r.ZR,3)}`],['Overall standard deviation S0',f(S.S0,2)],['Serviceability p0 / pt / Delta PSI',`${f(S.p0,1)} / ${f(S.pt,1)} / ${f(r.dP,2)}`],['Roadbed MR',`${f(S.MR,0)} psi`],
+     ['HMA a1',f(S.a1,2)],['Base a2 / m2 / MR',`${f(S.a2,2)} / ${f(S.m2,2)} / ${f(S.MRb,0)} psi`],['Subbase a3 / m3 / MR',S.sub?`${f(S.a3,2)} / ${f(S.m3,2)} / ${f(S.MRs,0)} psi`:'None'],['Rounding / minimums',`HMA ${f(S.incA,2)} in, unbound ${f(S.incB,1)} in; AASHTO minimums ${S.useMin?'applied':'not applied'}; min subbase ${f(S.minSub,0)} in`]]},
+    fig&&{h:'Pavement section',image:fig,caption:'Section drawn to scale. Bar: structural number provided by each layer against SN1, SN2 and SN3 required.',maxH:220},
+    {h:'Layer design',table:{head:[['Layer','a','m','SN req. below','D calc (in)','D used (in)','a m D']],body:[['HMA surface + base',f(S.a1,2),'1.00',f(r.SN1,2),f(r.raw1,2),f(r.D1,1),f(r.SN1s,2)],['Aggregate base',f(S.a2,2),f(S.m2,2),f(S.sub?r.SN2:r.SN3,2),f(Math.max(0,r.raw2),2),f(r.D2,1),f(r.SN2s,2)],...(S.sub?[['Granular subbase',f(S.a3,2),f(S.m3,2),f(r.SN3,2),f(Math.max(0,r.raw3),2),f(r.D3,1),f(r.SN3s,2)]]:[])],
+     foot:[['Total','','',f(r.SN3,2),'',f(r.total,1),f(r.SNp,2)]]},right:[1,2,3,4,5,6]},
+    {h:'Computation',lines:[`1. ZR = inverse normal(1 - ${S.R/100}) = ${f(r.ZR,4)};  Delta PSI = ${f(S.p0,1)} - ${f(S.pt,1)} = ${f(r.dP,2)};  log W18 = ${f(Math.log10(S.W18),4)}`,
+     `2. log W = ZR S0 + 9.36 log(SN+1) - 0.20 + log(dPSI/2.7)/(0.40 + 1094/(SN+1)^5.19) + 2.32 log MR - 8.07, solved by bisection on [0, 25]`,
+     `3. SN3 (MR ${f(S.MR,0)} psi) = ${f(r.SN3,3)};  SN1 (MR ${f(S.MRb,0)}) = ${f(r.SN1,3)}${S.sub?`;  SN2 (MR ${f(S.MRs,0)}) = ${f(r.SN2,3)}`:''}`,
+     `4. D1 >= SN1/a1 = ${f(r.SN1,3)}/${f(S.a1,2)} = ${f(r.raw1,2)} in -> ${f(r.D1,1)} in;  SN1* = ${f(r.SN1s,3)}`,
+     S.sub?`5. D2 >= (SN2 - SN1*)/(a2 m2) = ${f(r.raw2,2)} in -> ${f(r.D2,1)} in;  SN2* = ${f(r.SN2s,3)}`:`5. D2 >= (SN3 - SN1*)/(a2 m2) = ${f(r.raw2,2)} in -> ${f(r.D2,1)} in;  SN2* = ${f(r.SN2s,3)}`,
+     S.sub&&`6. D3 >= (SN3 - SN1* - SN2*)/(a3 m3) = ${f(Math.max(0,r.raw3),2)} in -> ${f(r.D3,1)} in;  SN3* = ${f(r.SN3s,3)}`,
+     `7. SN provided = ${f(r.SNp,3)} ${r.p3?'>=':'<'} SN3 = ${f(r.SN3,3)};  ESAL capacity = ${f(r.cap,0)} = ${f(r.capRatio,2)} x W18`,
+     `   AASHTO minimums for ${r.mt[3]} ESALs: HMA ${f(r.mt[1],1)} in, aggregate base ${r.mt[2]} in`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>asc(p.textContent))},
+    cw&&{h:'Required SN against design traffic',image:{url:cw,w:640,h:280},maxH:220},cm&&{h:'Sensitivity to subgrade modulus',image:{url:cm,w:640,h:280},maxH:220}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.'}}
+});
+}
+</script>
+</body>
+</html>

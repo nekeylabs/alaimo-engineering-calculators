@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Outlet Structure Rating: Orifices and Weirs | Alaimo Engineering Calculators</title>
+<meta name="description" content="Stage-discharge rating of a multi-stage riser or outlet structure: circular and rectangular orifices, sharp-crested and V-notch weirs, overflow grate and broad-crested spillway, with the full derivation.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+<style>
+.rw{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0;background:var(--soft)}
+.rw .r1{display:grid;grid-template-columns:minmax(0,1fr) 36px;gap:6px;align-items:end}
+.rw .r2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
+.rw label{display:block;font-size:12px;color:var(--mute);font-weight:600}
+.rw input,.rw select{width:100%;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--card);font-size:15px;min-height:40px}
+.rw input{text-align:right}
+.rw .x{min-height:36px;min-width:36px;border:1px solid var(--line);background:transparent;border-radius:6px;color:var(--mute);font-size:18px;line-height:1}
+.rw .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.rw .out{font-size:12.5px;color:var(--mute);margin-top:6px}
+#rtTbl{max-height:460px;overflow:auto}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Stormwater &amp; Drainage</a><span class="sep">/</span><span>Outlet structure rating</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Stormwater &amp; Drainage</div>
+  <h1>Outlet structure rating</h1>
+  <p>Stage-discharge rating of a multi-stage riser by the orifice, sharp-crested weir (Francis), V-notch and broad-crested weir equations, summed by component from the basin bottom to the top of berm. Free discharge; tailwater is ignored.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="Q=C_dA\sqrt{2gh},\ \ Q=C_wL_eH^{3/2}" data-inline></span><small>US customary: Q in cfs, A in ft&sup2;, h and H in ft, g = 32.174 ft/s&sup2;</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Basin <span>Elevations and rating-table increment</span></h2><div id="inBasin"></div></div>
+  <div class="sec"><h2>Openings <span>Up to 5 stages. Elevation is the invert (orifice), crest (weir, grate) or vertex (V-notch).</span></h2>
+   <div id="ops"></div>
+   <div class="row" style="margin-top:8px"><button class="btn alt mini" id="addOp" type="button">+ Add opening</button></div>
+  </div>
+  <div class="sec"><h2>Stage <span>Water surface for the figure and the check</span></h2><div id="inStage"></div></div>
+  <div class="sec"><h2>Design criteria <span>Checks at the stage above</span></h2><div id="inCrit"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="sec" viewBox="0 0 800 520" role="img" aria-label="Riser front elevation with openings and the current water level"></svg>
+   <div class="qbox"><div class="k" id="rk">Discharge at stage</div><div class="q"><span id="rv">-</span><small id="ru">cfs</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>How the answer responds</h2>
+ <p>Stage-discharge by component, and each opening's discharge against its own head.</p>
+ <div class="charts">
+  <div class="card"><h3>Stage-discharge, stacked by component</h3><p class="sub">Discharge of each opening stacked against water surface elevation. Dashed: allowable discharge; dot: current stage.</p><div class="cfig"><canvas id="cStack"></canvas></div></div>
+  <div class="card"><h3>Discharge against head, per opening</h3><p class="sub">Log-log. Slopes: 0.5 for orifice flow, 1.5 for weir flow, 2.5 for the V-notch. Dots: current stage.</p><div class="cfig"><canvas id="cHead"></canvas></div></div>
+ </div>
+ <div class="card" style="margin-top:20px"><h3>Rating table</h3><p class="sub">Discharge by component at the chosen increment. Mode: W = weir (partly submerged or crest flow), O = orifice.</p><div class="scroll" id="rtTbl"></div></div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Save the current inputs to compare outlet configurations. Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. 6 in orifice, 1.5 ft weir" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1 evaluates every opening at the current stage. The logic section describes how the rating is built. Part 2 derives the orifice and weir equations and their coefficients.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>How the calculator works</h3>
+ <div class="logic">
+  <div><b>1. Heads</b>For each opening the head is measured from the water surface to the invert (h), the crest (H) or the vertex. Tailwater is ignored: every opening discharges freely. Openings with zero or negative head discharge nothing.</div>
+  <div><b>2. Orifices</b>Partly submerged (h &lt; opening height): weir behaviour, Q = C<sub>d</sub>&int;w(y)&radic;(2g(h&minus;y))dy over the wetted part; closed form for a rectangle, 100-panel Simpson integration for a circle (after y = h &minus; u&sup2;, which removes the square-root endpoint). Fully submerged: Q = C<sub>d</sub>A&radic;(2g h<sub>c</sub>) with h<sub>c</sub> the head on the centroid.</div>
+  <div><b>3. Weirs</b>Sharp-crested rectangular: Francis, Q = C<sub>w</sub>(L &minus; 0.1nH)H<sup>1.5</sup> for n end contractions. V-notch: Q = C<sub>v</sub>tan(&theta;/2)H<sup>2.5</sup>. Broad-crested: Q = CLH<sup>1.5</sup>.</div>
+  <div><b>4. Overflow grate</b>Weir flow over the perimeter at low head and orifice flow through the open area at high head: Q = min(C<sub>w</sub>PH<sup>1.5</sup>, C<sub>d</sub>A<sub>o</sub>&radic;(2gH)). The transition head is where the two are equal.</div>
+  <div><b>5. Rating</b>Stages run from the basin bottom to the top of berm at your increment (up to 400 rows); components are multiplied by the number of identical openings and summed. All equations are explicit; no iterative solver is used.</div>
+  <div><b>6. Checks</b>Discharge at the stage against the allowable rate, freeboard to the top of berm, stage above the berm, effective weir length &le; 0 or H &gt; L/3 for Francis contractions, and coefficients outside the usual ranges.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Steady flow; the basin is large, so approach velocity is negligible. (2) Free discharge to atmosphere downstream of every opening (no tailwater, no barrel control). (3) Sharp-edged openings in a thin plate; the jet contracts and the losses are lumped into a discharge coefficient. (4) Pressure is hydrostatic in the basin. (5) Openings act independently.</p>
+
+ <div class="thm"><b>1. Orifice: Torricelli and the discharge coefficient.</b> Bernoulli from the still basin surface to the vena contracta, a depth h below it, at atmospheric pressure:
+  <div class="eq" data-tex="z_s=z_s-h+\frac{V^2}{2g}\ \Longrightarrow\ V=\sqrt{2gh},\qquad Q=C_cA\cdot C_v\sqrt{2gh}=C_dA\sqrt{2gh}"></div>
+  C<sub>c</sub> &asymp; 0.61 to 0.62 (jet contraction) and C<sub>v</sub> &asymp; 0.98 (friction) give C<sub>d</sub> &asymp; 0.60 for a sharp-edged orifice. For a finite opening the head varies over its height; using the head on the centroid is the standard approximation. Units: &radic;(2g) = &radic;64.348 = 8.022 ft<sup>1/2</sup>/s, so Q [ft&sup2; &middot; ft<sup>1/2</sup>/s &middot; ft<sup>1/2</sup>] = cfs.</div>
+
+ <div class="thm"><b>2. Theorem: the centroid formula never under-estimates the exact orifice discharge.</b> Integrating strips of width w(y) at depth h &minus; y over a submerged opening of area A,
+  <div class="eq" data-tex="Q_{exact}=C_d\sqrt{2g}\int_A\sqrt{h-y}\,dA=C_dA\sqrt{2g}\ \overline{\sqrt{h-y}}\ \le\ C_dA\sqrt{2g}\sqrt{\overline{h-y}}=C_dA\sqrt{2gh_c}"></div>
+  because &radic; is concave (Jensen), with equality only as the opening height becomes small relative to the head. For a rectangle of height H with its top at the surface the ratio is (&radic;2/2)/(2/3) = 1.061, the largest it can be; at h = 2H it is 1.005. So the jump at the weir-to-orifice transition is at most about 6% and decays quickly with submergence.&ensp;&#8718;</div>
+
+ <div class="thm"><b>3. Weir from orifice strips; the constants 3.33 and 2.50.</b> Over a crest, a strip at depth y below the surface discharges C<sub>d</sub>w(y)&radic;(2gy)dy. For a rectangular crest of length L:
+  <div class="eq" data-tex="Q=C_d\sqrt{2g}\,L\int_0^H y^{1/2}dy=\tfrac23C_d\sqrt{2g}\,L\,H^{3/2}=C_wLH^{3/2},\qquad C_w=\tfrac23(8.022)C_d=5.348\,C_d"></div>
+  Francis' C<sub>w</sub> = 3.33 ft<sup>1/2</sup>/s corresponds to C<sub>d</sub> = 0.623. For a V-notch of half-angle &theta;/2, w(y) = 2(H &minus; y)tan(&theta;/2), and
+  <div class="eq" data-tex="Q=C_d\sqrt{2g}\,2\tan\tfrac{\theta}{2}\int_0^H(H-y)y^{1/2}dy=\tfrac{8}{15}C_d\sqrt{2g}\tan\tfrac{\theta}{2}H^{5/2}=C_v\tan\tfrac{\theta}{2}H^{5/2}"></div>
+  so C<sub>v</sub> = 4.278C<sub>d</sub>; C<sub>v</sub> = 2.50 for a 90&deg; notch corresponds to C<sub>d</sub> = 0.584. The coefficients carry units of ft<sup>1/2</sup>/s because they contain &radic;(2g); they change in SI.</div>
+
+ <div class="thm"><b>4. End contractions (Francis, 1883).</b> At each end of a contracted weir the nappe draws in from the sides and the effective length is reduced. Francis' experiments gave a reduction of 0.1H per contraction:
+  <div class="eq" data-tex="L_e=L-0.1\,n\,H,\qquad Q=3.33\,(L-0.1nH)\,H^{3/2}"></div>
+  The correction is empirical and intended for L well above H; for short weirs at high head it becomes unreliable, and the calculator flags H &gt; L/3.</div>
+
+ <div class="thm"><b>5. Broad-crested weir and overflow grate.</b> On a broad crest the flow passes through critical depth y<sub>c</sub> = 2E/3 with E &asymp; H, so q = &radic;(g y<sub>c</sub><sup>3</sup>):
+  <div class="eq" data-tex="Q=L\sqrt{g}\left(\tfrac23H\right)^{3/2}=\left(\tfrac23\right)^{3/2}\sqrt{32.174}\,LH^{3/2}=3.087\,LH^{3/2}\ \ (\text{ideal; }\sqrt{g}\ \text{in ft}^{1/2}/\text{s})"></div>
+  Friction and the entrance reduce this to the tabulated 2.6 to 3.1 (HEC-22). A grate on top of a riser behaves as a weir along its perimeter until the head is high enough that the open area controls as an orifice; the calculator uses the smaller of the two, which is continuous at the transition.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Tailwater is ignored. If the outfall pipe or receiving water submerges an opening, use the head difference across it, and check the outlet barrel's own capacity (inlet and outlet control); the barrel may govern at high stage.</li>
+  <li>Coefficients assume sharp-edged, clean openings. Rounded or thick walls, trash racks and debris change C<sub>d</sub>; small orifices clog and agencies set minimum sizes.</li>
+  <li>The Francis contraction correction is empirical; for H/L above about 1/3 use a coefficient from Brater and King for the actual geometry.</li>
+  <li>Broad-crested C depends on head and breadth; pick it from Brater and King or HEC-22 tables.</li>
+  <li>Interaction between openings (vortices, approach velocity in small risers, the riser filling and submerging lower openings from inside) is not modelled.</li>
+  <li>This is a rating only. Peak outflow comes from routing the inflow hydrograph through storage with this rating.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>FHWA (2024). Urban Drainage Design Manual, Hydraulic Engineering Circular No. 22 (HEC-22), 4th ed., FHWA-HIF-24-006. Storage facilities: outlet hydraulics. <a href="https://www.fhwa.dot.gov/engineering/hydraulics/pubs/hif24006.pdf">fhwa.dot.gov</a></li>
+  <li>FHWA (2009, rev. 2013). Urban Drainage Design Manual, HEC-22, 3rd ed., FHWA-NHI-10-009. <a href="https://www.fhwa.dot.gov/engineering/hydraulics/pubs/10009/10009.pdf">fhwa.dot.gov</a></li>
+  <li>Brater, E. F., King, H. W., Lindell, J. E. and Wei, C. Y. (1996). Handbook of Hydraulics, 7th ed. McGraw-Hill. Ch. 3 (orifices) and Ch. 5 (weirs).</li>
+  <li>Francis, J. B. (1883). Lowell Hydraulic Experiments, 4th ed. D. Van Nostrand, New York.</li>
+  <li>U.S. Bureau of Reclamation (2001). Water Measurement Manual, 3rd ed., revised reprint. Ch. 7 (weirs).</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,sig,svg,pal,esc}=AK;
+const G=32.174,R2G=Math.sqrt(2*G);
+const TYP={co:'Circular orifice',ro:'Rectangular orifice',sw:'Sharp-crested weir',vn:'V-notch weir',gr:'Overflow grate (riser top)',bc:'Broad-crested weir (spillway)'};
+const OCOL=['#3f7cac','#B6985B','#6a9a5b','#a4553f','#7a6aa8'];
+const NEWOP={co:{D:6,Cd:0.60,N:1},ro:{b:12,H:6,Cd:0.60,N:1},sw:{L:1.5,nc:2,Cw:3.33,N:1},vn:{th:90,Cv:2.50,N:1},gr:{P:16,Ao:8,Cw:3.0,Cd:0.60,N:1},bc:{L:10,C:3.0,N:1}};
+
+/* ---------- pure calculation ---------- */
+function simpson(fn,a,b,n=100){if(!(b>a))return 0;const h=(b-a)/n;let s=fn(a)+fn(b);for(let i=1;i<n;i++)s+=(i%2?4:2)*fn(a+i*h);return s*h/3}
+/* integral of w(y) sqrt(h-y) dy over 0..h for a circle of diameter D (y from invert), via y = h - u^2 */
+function circInt(D,h){const w=y=>2*Math.sqrt(Math.max(0,y*(D-y)));return simpson(u=>2*u*u*w(h-u*u),0,Math.sqrt(h))}
+function opQ(o,ws){const z=+o.z,N=Math.max(0,Math.round(+o.N||1)),h=ws-z,r={h,Q:0,mode:'',N,valid:true};
+ if(!(h>0))return r;
+ if(o.t==='co'){const D=o.D/12,Cd=+o.Cd;if(!(D>0&&Cd>0)){r.valid=false;return r}r.A=Math.PI*D*D/4;
+  if(h<D){r.mode='W';r.I=circInt(D,h);r.q=Cd*R2G*r.I}else{r.mode='O';r.hc=h-D/2;r.q=Cd*r.A*Math.sqrt(2*G*r.hc)}}
+ else if(o.t==='ro'){const b=o.b/12,H=o.H/12,Cd=+o.Cd;if(!(b>0&&H>0&&Cd>0)){r.valid=false;return r}r.A=b*H;
+  if(h<H){r.mode='W';r.q=Cd*(2/3)*R2G*b*Math.pow(h,1.5)}else{r.mode='O';r.hc=h-H/2;r.q=Cd*r.A*Math.sqrt(2*G*r.hc)}}
+ else if(o.t==='sw'){const L=+o.L,nc=+o.nc||0,Cw=+o.Cw;if(!(L>0&&Cw>0)){r.valid=false;return r}r.Le=L-0.1*nc*h;r.mode='W';r.q=r.Le>0?Cw*r.Le*Math.pow(h,1.5):0;r.short=r.Le<=0;r.hl=h/L}
+ else if(o.t==='vn'){const th=+o.th,Cv=+o.Cv;if(!(th>0&&th<180&&Cv>0)){r.valid=false;return r}r.mode='W';r.tn=Math.tan(th*Math.PI/360);r.q=Cv*r.tn*Math.pow(h,2.5)}
+ else if(o.t==='gr'){const P=+o.P,Ao=+o.Ao,Cw=+o.Cw,Cd=+o.Cd;if(!(P>0&&Ao>0&&Cw>0&&Cd>0)){r.valid=false;return r}r.qw=Cw*P*Math.pow(h,1.5);r.qo=Cd*Ao*Math.sqrt(2*G*h);r.mode=r.qw<=r.qo?'W':'O';r.q=Math.min(r.qw,r.qo);r.ht=Math.pow(Cd*Ao*R2G/(Cw*P),2)}
+ else if(o.t==='bc'){const L=+o.L,C=+o.C;if(!(L>0&&C>0)){r.valid=false;return r}r.mode='W';r.q=C*L*Math.pow(h,1.5)}
+ r.Q=(Number.isFinite(r.q)?r.q:0)*N;return r}
+function totalQ(ops,ws){return ops.reduce((t,o)=>t+opQ(o,ws).Q,0)}
+function calc(S){const ops=(S.ops||[]).slice(0,5),zb=+S.zb,zt=+S.zt,ws=+S.ws;
+ const at=ops.map(o=>opQ(o,ws)),Q=at.reduce((t,a)=>t+a.Q,0);
+ let dz=+S.dz;if(!(dz>0))dz=0.25;const span=zt-zb,n=span>0?Math.min(400,Math.floor(span/dz+1e-9)+1):0,rows=[];
+ for(let i=0;i<n;i++){const e=zb+i*dz,c=ops.map(o=>opQ(o,e));rows.push({e,c,Q:c.reduce((t,a)=>t+a.Q,0)})}
+ if(n&&rows[n-1].e<zt-1e-9){const c=ops.map(o=>opQ(o,zt));rows.push({e:zt,c,Q:c.reduce((t,a)=>t+a.Q,0)})}
+ const Qtop=span>0?totalQ(ops,zt):NaN,fb=zt-ws;
+ const gr=ops.find(o=>o.t==='gr'),rTop=gr?+gr.z:Math.min(zt,Math.max(zb+1,...ops.filter(o=>o.t!=='bc').map(o=>+o.z+(o.t==='co'?o.D/12:o.t==='ro'?o.H/12:0.5)+0.5)));
+ return{ops,zb,zt,ws,at,Q,rows,Qtop,fb,span,rTop,dz,trunc:span/dz+1>400,invalid:at.some(a=>!a.valid),over:ws>zt+1e-9}}
+
+/* ---------- figure: riser front elevation ---------- */
+function draw(S,r){const P=pal(),s=$('#sec');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ if(!(r.span>0))return;const lo=r.zb-0.25,hi=r.zt+0.35,Yb=470,Yt=70,sc=(Yb-Yt)/(hi-lo),Y=z=>Yb-(z-lo)*sc;
+ const rwPx=Math.max(110,Math.min(180,(+S.rw||4)*sc)),RX0=440,RX1=RX0+rwPx,cx=(RX0+RX1)/2,ftPx=rwPx/(+S.rw||4);
+ // ground and berm line
+ svg('rect',{x:380,y:Y(r.zb),width:420,height:520-Y(r.zb),fill:P.dark?'#3a3326':'#dccfb4'},s);
+ for(let x=386;x<800;x+=16)svg('line',{x1:x,y1:Y(r.zb),x2:x-8,y2:Y(r.zb)+8,stroke:P.line,'stroke-width':1.2},s);
+ svg('line',{x1:RX0,y1:Y(r.zt),x2:800,y2:Y(r.zt),stroke:P.ink,'stroke-width':2,'stroke-dasharray':'10 6'},s);
+ svg('text',{x:796,y:Y(r.zt)-7,'text-anchor':'end','font-size':13,fill:P.ink,'font-weight':600,text:`Top of berm ${f(r.zt,2)}`},s);
+ // riser
+ const rTop=Math.min(r.rTop,r.zt);svg('rect',{x:RX0,y:Y(rTop),width:rwPx,height:Y(r.zb)-Y(rTop)+18,fill:P.dark?'#5b6577':'#c9c4b8',stroke:P.ink,'stroke-width':1.5},s);
+ const voidC=P.dark?'#0b1626':'#2a3442';
+ const lab=[];
+ r.ops.forEach((o,i)=>{const z=+o.z,col=OCOL[i%5],N=Math.max(1,Math.round(+o.N||1)),a=r.at[i];
+  if(o.t==='co'||o.t==='ro'){const w=(o.t==='co'?o.D:o.b)/12*ftPx,hh=(o.t==='co'?o.D:o.H)/12*sc,gap=Math.max(6,w*0.4),tot=N*w+(N-1)*gap;
+   for(let k=0;k<N;k++){const x=cx-tot/2+k*(w+gap);if(o.t==='co')svg('ellipse',{cx:x+w/2,cy:Y(z)-hh/2,rx:Math.max(2,w/2),ry:Math.max(2,hh/2),fill:voidC,stroke:col,'stroke-width':2.5},s);
+    else svg('rect',{x,y:Y(z)-hh,width:Math.max(3,w),height:Math.max(3,hh),fill:voidC,stroke:col,'stroke-width':2.5},s)}
+   lab.push({y:Y(z)-hh/2,i})}
+  else if(o.t==='sw'){const w=Math.min(rwPx-10,o.L*ftPx);if(z<rTop){svg('rect',{x:cx-w/2,y:Y(rTop)-1,width:w,height:Y(z)-Y(rTop)+1,fill:voidC,stroke:col,'stroke-width':2.5},s)}
+   lab.push({y:Y(z),i})}
+  else if(o.t==='vn'){const ht=Math.max(0,rTop-z),half=Math.tan((+o.th||90)*Math.PI/360)*ht*ftPx;const hw=Math.min(rwPx/2-4,half);
+   svg('path',{d:`M${cx-hw},${Y(rTop)} L${cx},${Y(z)} L${cx+hw},${Y(rTop)} Z`,fill:voidC,stroke:col,'stroke-width':2.5},s);lab.push({y:Y(z),i})}
+  else if(o.t==='gr'){svg('rect',{x:RX0-6,y:Y(z)-7,width:rwPx+12,height:7,fill:col},s);for(let x=RX0;x<RX1;x+=9)svg('line',{x1:x,y1:Y(z)-7,x2:x+5,y2:Y(z),stroke:P.card,'stroke-width':1.5},s);lab.push({y:Y(z)-4,i})}
+  else if(o.t==='bc'){svg('line',{x1:690,y1:Y(z),x2:800,y2:Y(z),stroke:col,'stroke-width':5},s);svg('text',{x:796,y:Y(z)+16,'text-anchor':'end','font-size':11.5,fill:P.mute,text:'Spillway crest'},s);lab.push({y:Y(z),i,x:688})}});
+ // water
+ if(r.ws>r.zb){const wy=Y(Math.min(r.ws,hi));svg('rect',{x:380,y:wy,width:420,height:Y(r.zb)-wy,fill:'#3f7cac','fill-opacity':.28},s);
+  svg('line',{x1:380,y1:wy,x2:800,y2:wy,stroke:'#3f7cac','stroke-width':2.5},s);
+  svg('path',{d:`M${408},${wy-14} l10,0 l-5,9 z`,fill:'#3f7cac'},s);
+  svg('text',{x:424,y:wy-5,'font-size':13,'font-weight':700,fill:P.ink,text:`WS ${f(r.ws,2)}`},s)}
+ // elevation ticks (left of riser)
+ const step=r.span>8?2:r.span>4?1:0.5;for(let e=Math.ceil(lo/step)*step;e<=hi;e+=step){svg('line',{x1:RX0-10,y1:Y(e),x2:RX0-2,y2:Y(e),stroke:P.mute,'stroke-width':1},s);svg('text',{x:RX0-14,y:Y(e)+4,'text-anchor':'end','font-size':11,fill:P.mute,text:f(e,step<1?1:0)},s)}
+ // labels to the right, de-overlapped
+ lab.sort((a,b)=>b.y-a.y);let last=1e9;lab.forEach(l=>{let ly=Math.min(l.y,last-30);last=ly;const o=r.ops[l.i],a=r.at[l.i],col=OCOL[l.i%5];
+  const x0=l.x||RX1+4;svg('line',{x1:x0,y1:l.y,x2:RX1+24,y2:ly,stroke:col,'stroke-width':1.2},s);
+  const dim=o.t==='co'?`Ø${f(+o.D,1)} in`:o.t==='ro'?`${f(+o.b,1)}×${f(+o.H,1)} in`:o.t==='sw'?`${f(+o.L,2)} ft weir`:o.t==='vn'?`${f(+o.th,0)}° V-notch`:o.t==='gr'?'Grate':`${f(+o.L,1)} ft spillway`;
+  svg('text',{x:RX1+28,y:ly-2,'font-size':12.5,'font-weight':700,fill:P.ink,text:`${l.i+1}. ${dim}${(+o.N||1)>1?' ×'+Math.round(+o.N):''} @ ${f(+o.z,2)}`},s);
+  svg('text',{x:RX1+28,y:ly+12,'font-size':11.5,fill:P.mute,text:a.Q>0?`${f(a.Q,2)} cfs (${a.mode==='O'?'orifice':'weir'})`:'dry'},s)});
+ svg('text',{x:RX0,y:Y(r.zb)+34,'font-size':12,fill:P.mute,text:`Riser ${f(+S.rw||4,1)} ft wide · bottom ${f(r.zb,2)}`},s);
+ AK.legend($('#legend'),r.ops.map((o,i)=>[OCOL[i%5],`${i+1}. ${TYP[o.t]}`]).concat([['#3f7cac','Water surface']]));
+}
+
+/* ---------- custom inputs: opening rows ---------- */
+let UPD=()=>{};
+const fld=(id,lab,val,attrs)=>`<div><label for="${id}">${lab}</label><input id="${id}" type="number" inputmode="decimal" ${attrs} value="${val}"></div>`;
+const FIELDS={co:[['D','Diameter (in)','min="0.5" max="120" step="0.5"'],['Cd','C<sub>d</sub>','min="0.3" max="1" step="0.01"'],['N','Number','min="1" max="10" step="1"']],
+ ro:[['b','Width (in)','min="0.5" max="240" step="0.5"'],['H','Height (in)','min="0.5" max="240" step="0.5"'],['Cd','C<sub>d</sub>','min="0.3" max="1" step="0.01"'],['N','Number','min="1" max="10" step="1"']],
+ sw:[['L','Crest length (ft)','min="0.1" max="100" step="0.05"'],['nc','End contractions','sel'],['Cw','C<sub>w</sub>','min="2" max="4" step="0.01"'],['N','Number','min="1" max="10" step="1"']],
+ vn:[['th','Notch angle (deg)','min="10" max="150" step="1"'],['Cv','C<sub>v</sub>','min="1.5" max="3.5" step="0.01"'],['N','Number','min="1" max="10" step="1"']],
+ gr:[['P','Weir perimeter (ft)','min="0.5" max="200" step="0.1"'],['Ao','Open area (ft²)','min="0.1" max="500" step="0.1"'],['Cw','Weir C<sub>w</sub>','min="2" max="4" step="0.01"'],['Cd','Orifice C<sub>d</sub>','min="0.3" max="1" step="0.01"']],
+ bc:[['L','Crest length (ft)','min="0.5" max="500" step="0.5"'],['C','C (2.6 to 3.1)','min="2" max="3.5" step="0.01"']]};
+function buildOps(S){const host=$('#ops');host.innerHTML='';
+ S.ops.forEach((o,i)=>{const d=document.createElement('div');d.className='rw';const id='op'+i;
+  const fs=FIELDS[o.t]||[];let r2=fld(id+'z',o.t==='co'||o.t==='ro'?'Invert elev. (ft)':o.t==='vn'?'Vertex elev. (ft)':'Crest elev. (ft)',o.z,'min="-1000" max="20000" step="0.01"');
+  fs.forEach(([k,l,a])=>{r2+=a==='sel'?`<div><label for="${id}${k}">${l}</label><select id="${id}${k}"><option value="0">0</option><option value="1">1</option><option value="2">2</option></select></div>`:fld(id+k,l,o[k],a)});
+  d.innerHTML=`<div class="r1"><div><label for="${id}t"><span class="sw" style="background:${OCOL[i%5]}"></span>Opening ${i+1}</label><select id="${id}t">${Object.entries(TYP).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div>
+   <button class="x" type="button" aria-label="Remove opening ${i+1}" ${S.ops.length<2?'disabled':''}>&times;</button></div><div class="r2">${r2}</div><div class="out" id="${id}o"></div>`;
+  host.appendChild(d);const q=k=>$('#'+id+k,d);q('t').value=o.t;
+  q('t').addEventListener('change',()=>{const t=q('t').value;S.ops[i]=Object.assign({t,z:o.z},JSON.parse(JSON.stringify(NEWOP[t])));buildOps(S);UPD()});
+  ['z',...fs.map(x=>x[0])].forEach(k=>{const e=q(k);if(!e)return;if(e.tagName==='SELECT'){e.value=o[k];e.addEventListener('change',()=>{o[k]=+e.value;UPD()});return}
+   e.addEventListener('input',()=>{const v=parseFloat(e.value);const mn=parseFloat(e.min),mx=parseFloat(e.max);const good=Number.isFinite(v)&&(isNaN(mn)||v>=mn)&&(isNaN(mx)||v<=mx);e.setAttribute('aria-invalid',!good);if(good){o[k]=v;UPD()}})});
+  $('.x',d).addEventListener('click',()=>{if(S.ops.length<2)return;S.ops.splice(i,1);buildOps(S);UPD()})});
+ $('#addOp').disabled=S.ops.length>=5}
+function opOut(r){r.ops.forEach((o,i)=>{const e=$('#op'+i+'o');if(!e)return;const a=r.at[i];
+ e.textContent=!a.valid?'Invalid dimensions or coefficient.':a.h>0?`h = ${f(a.h,2)} ft · Q = ${f(a.Q,2)} cfs (${a.mode==='O'?'orifice':'weir'})${o.t==='gr'?` · orifice control above H = ${f(a.ht,2)} ft`:''}`:'Dry at this stage.'})}
+
+/* ---------- live proof (Part 1) ---------- */
+function live(S,r){const st=[];
+ r.ops.forEach((o,i)=>{const a=r.at[i],T=`Opening ${i+1}, ${TYP[o.t].toLowerCase()}: `,N=a.N>1?`\\times${a.N}`:'';
+  if(!a.valid){st.push({t:T+'invalid input',x:'Check dimensions and coefficients.'});return}
+  if(!(a.h>0)){st.push({t:T+'dry',tex:`h=${tf(r.ws,2)}-${tf(+o.z,2)}=${tf(a.h,2)}\\ \\text{ft}\\le0\\ \\Rightarrow\\ Q=0`});return}
+  if(o.t==='co'){const D=o.D/12;st.push(a.mode==='O'?{t:T+'orifice flow',tex:`h_c=h-\\tfrac{D}{2}=${tf(a.h,3)}-${tf(D/2,3)}=${tf(a.hc,3)}\\ \\text{ft},\\ Q=C_dA\\sqrt{2gh_c}${N}=${tf(+o.Cd,2)}(${tf(a.A,4)})\\sqrt{2(32.174)(${tf(a.hc,3)})}${N}=${tf(a.Q,3)}\\ \\text{cfs}`}
+   :{t:T+'partly submerged, weir behaviour',tex:`h=${tf(a.h,3)}<D=${tf(D,3)}:\\ Q=C_d\\sqrt{2g}\\int_0^h 2\\sqrt{y(D-y)}\\sqrt{h-y}\\,dy${N}=${tf(+o.Cd,2)}(8.022)(${tf(a.I,5)})${N}=${tf(a.Q,3)}\\ \\text{cfs}`,x:'Integral by Simpson\'s rule, 100 panels.'})}
+  else if(o.t==='ro'){const H=o.H/12,b=o.b/12;st.push(a.mode==='O'?{t:T+'orifice flow',tex:`h_c=${tf(a.h,3)}-${tf(H/2,3)}=${tf(a.hc,3)}\\ \\text{ft},\\ Q=${tf(+o.Cd,2)}(${tf(a.A,4)})\\sqrt{2(32.174)(${tf(a.hc,3)})}${N}=${tf(a.Q,3)}\\ \\text{cfs}`}
+   :{t:T+'partly submerged, weir behaviour',tex:`Q=\\tfrac23C_d\\sqrt{2g}\\,b\\,h^{3/2}${N}=\\tfrac23(${tf(+o.Cd,2)})(8.022)(${tf(b,3)})(${tf(a.h,3)})^{1.5}${N}=${tf(a.Q,3)}\\ \\text{cfs}`})}
+  else if(o.t==='sw')st.push({t:T+'Francis',tex:`L_e=L-0.1nH=${tf(+o.L,2)}-0.1(${o.nc})(${tf(a.h,3)})=${tf(a.Le,3)}\\ \\text{ft},\\ Q=${tf(+o.Cw,2)}(${tf(Math.max(0,a.Le),3)})(${tf(a.h,3)})^{1.5}${N}=${tf(a.Q,3)}\\ \\text{cfs}`,x:a.hl>1/3?`H/L = ${f(a.hl,2)} &gt; 1/3: contraction correction outside its usual range.`:''});
+  else if(o.t==='vn')st.push({t:T+'V-notch',tex:`Q=C_v\\tan\\tfrac{\\theta}{2}H^{5/2}${N}=${tf(+o.Cv,2)}\\tan(${tf(+o.th/2,1)}^\\circ)(${tf(a.h,3)})^{2.5}${N}=${tf(a.Q,3)}\\ \\text{cfs}`});
+  else if(o.t==='gr')st.push({t:T+'weir or orifice control',tex:`Q=\\min\\big(C_wPH^{1.5},\\ C_dA_o\\sqrt{2gH}\\big)=\\min(${tf(a.qw,2)},\\ ${tf(a.qo,2)})${N}=${tf(a.Q,3)}\\ \\text{cfs}`,x:`${a.mode==='O'?'Orifice':'Weir'} control. Transition at H = (C<sub>d</sub>A<sub>o</sub>&radic;(2g)/(C<sub>w</sub>P))&sup2; = ${f(a.ht,2)} ft.`});
+  else st.push({t:T+'broad-crested',tex:`Q=CLH^{1.5}${N}=${tf(+o.C,2)}(${tf(+o.L,2)})(${tf(a.h,3)})^{1.5}${N}=${tf(a.Q,3)}\\ \\text{cfs}`})});
+ st.push({t:'Total discharge at stage',tex:`Q=\\sum Q_i=${r.at.map(a=>tf(a.Q,3)).join('+')}=${tf(r.Q,3)}\\ \\text{cfs}`,x:+S.Qa>0?`Allowable ${f(+S.Qa,2)} cfs.`:''});
+ st.push({t:'Freeboard',tex:`z_{berm}-WS=${tf(r.zt,2)}-${tf(r.ws,2)}=${tf(r.fb,2)}\\ \\text{ft}`,x:`Required ${f(+S.fbr,2)} ft.`});
+ AK.steps($('#live'),st)}
+
+function compLines(S,r){const L=[`Water surface WS = ${f(r.ws,2)} ft; g = ${G} ft/s2; sqrt(2g) = ${f(R2G,4)}`];
+ r.ops.forEach((o,i)=>{const a=r.at[i],n=`${i+1}. ${TYP[o.t]} @ ${f(+o.z,2)}: `,N=a.N>1?` x ${a.N}`:'';
+  if(!a.valid){L.push(n+'invalid input');return}if(!(a.h>0)){L.push(n+`h = ${f(a.h,3)} ft <= 0, Q = 0`);return}
+  if(o.t==='co')L.push(n+(a.mode==='O'?`hc = ${f(a.hc,4)} ft; Q = ${o.Cd} x ${f(a.A,5)} x sqrt(2g x ${f(a.hc,4)})${N} = ${f(a.Q,4)} cfs`:`h = ${f(a.h,4)} < D; Q = Cd sqrt(2g) int(w sqrt(h-y)) = ${o.Cd} x ${f(R2G,4)} x ${f(a.I,6)}${N} = ${f(a.Q,4)} cfs`));
+  else if(o.t==='ro')L.push(n+(a.mode==='O'?`hc = ${f(a.hc,4)} ft; Q = ${o.Cd} x ${f(a.A,5)} x sqrt(2g x ${f(a.hc,4)})${N} = ${f(a.Q,4)} cfs`:`Q = 2/3 Cd sqrt(2g) b h^1.5 = 2/3 x ${o.Cd} x ${f(R2G,4)} x ${f(o.b/12,4)} x ${f(a.h,4)}^1.5${N} = ${f(a.Q,4)} cfs`));
+  else if(o.t==='sw')L.push(n+`Le = ${o.L} - 0.1 x ${o.nc} x ${f(a.h,4)} = ${f(a.Le,4)} ft; Q = ${o.Cw} x ${f(Math.max(0,a.Le),4)} x ${f(a.h,4)}^1.5${N} = ${f(a.Q,4)} cfs`);
+  else if(o.t==='vn')L.push(n+`Q = ${o.Cv} x tan(${f(o.th/2,2)} deg) x ${f(a.h,4)}^2.5${N} = ${f(a.Q,4)} cfs`);
+  else if(o.t==='gr')L.push(n+`weir ${o.Cw} x ${o.P} x ${f(a.h,4)}^1.5 = ${f(a.qw,4)}; orifice ${o.Cd} x ${o.Ao} x sqrt(2g x ${f(a.h,4)}) = ${f(a.qo,4)}; Q = min${N} = ${f(a.Q,4)} cfs`);
+  else L.push(n+`Q = ${o.C} x ${o.L} x ${f(a.h,4)}^1.5${N} = ${f(a.Q,4)} cfs`)});
+ L.push(`Total Q = ${f(r.Q,4)} cfs; freeboard = ${f(r.zt,2)} - ${f(r.ws,2)} = ${f(r.fb,2)} ft`);return L}
+
+/* ---------- charts ---------- */
+function cfgStack(P){const r=APP.R,S=APP.S,n=120,es=[];for(let k=0;k<=n;k++)es.push(r.zb+(r.zt-r.zb)*k/n);
+ const ds=r.ops.map((o,i)=>({label:`${i+1}. ${TYP[o.t]}`,data:es.map(e=>({x:e,y:opQ(o,e).Q})),borderColor:OCOL[i%5],backgroundColor:OCOL[i%5]+'99',fill:i?'-1':'origin',borderWidth:1.5,pointRadius:0,stack:'q'}));
+ if(+S.Qa>0)ds.push({label:'Allowable',data:[{x:r.zb,y:+S.Qa},{x:r.zt,y:+S.Qa}],borderColor:P.bad,borderDash:[6,5],borderWidth:2,pointRadius:0,fill:false,stack:'a'});
+ ds.push({label:'Current stage',type:'scatter',data:[{x:r.ws,y:r.Q}],backgroundColor:P.ink,pointRadius:6,stack:'m'});
+ const o=AK.chartBase(P,'Water surface elevation (ft)','Discharge (cfs)');o.scales.y.stacked=true;o.scales.y.min=0;o.scales.x.min=r.zb;o.scales.x.max=r.zt;
+ return{type:'line',data:{datasets:ds},options:o}}
+function cfgHead(P){const r=APP.R,ds=[];
+ r.ops.forEach((o,i)=>{const hmax=Math.max(0.2,r.zt-(+o.z)),pts=[];for(let k=0;k<=80;k++){const h=0.02*Math.pow(hmax/0.02,k/80),q=opQ(o,+o.z+h).Q;if(q>0)pts.push({x:h,y:q})}
+  ds.push({label:`${i+1}. ${TYP[o.t]}`,data:pts,borderColor:OCOL[i%5],borderWidth:2,pointRadius:0});
+  const a=r.at[i];if(a.h>0&&a.Q>0)ds.push({label:`${i+1} at stage`,type:'scatter',data:[{x:a.h,y:a.Q}],backgroundColor:OCOL[i%5],borderColor:P.ink,pointRadius:6})});
+ const o=AK.chartBase(P,'Head above invert or crest (ft)','Discharge (cfs)');o.scales.x.type='logarithmic';o.scales.y.type='logarithmic';const lt=v=>{const m=v/Math.pow(10,Math.floor(Math.log10(v)+1e-9));return[1,2,5].some(k=>Math.abs(m-k)<1e-6)?String(+v.toPrecision(3)):''};o.scales.x.ticks.callback=lt;o.scales.y.ticks.callback=v=>{const l=Math.log10(v);return Math.abs(l-Math.round(l))<1e-6?String(+v.toPrecision(3)):''};o.scales.x.ticks.maxRotation=0;o.scales.x.ticks.autoSkip=false;
+ o.plugins.legend.labels.filter=it=>!/at stage$/.test(it.text);return{type:'line',data:{datasets:ds},options:o}}
+function rateTable(r){return`<table class="tbl"><thead><tr><th class="r">Elev. (ft)</th><th class="r">Depth (ft)</th>${r.ops.map((o,i)=>`<th class="r">${i+1}. ${TYP[o.t].split(' (')[0]} (cfs)</th>`).join('')}<th class="r">Total (cfs)</th></tr></thead><tbody>${r.rows.map(w=>`<tr${Math.abs(w.e-r.ws)<r.dz/2?' class="hi"':''}><td class="r">${f(w.e,2)}</td><td class="r">${f(w.e-r.zb,2)}</td>${w.c.map(c=>`<td class="r">${c.Q>0?f(c.Q,3)+' '+c.mode:'-'}</td>`).join('')}<td class="r"><b>${f(w.Q,3)}</b></td></tr>`).join('')}</tbody></table>`}
+
+/* ---------- app ---------- */
+const DEF_OPS=[{t:'co',z:100.00,D:3,Cd:0.60,N:1},{t:'co',z:101.20,D:6,Cd:0.60,N:1},{t:'sw',z:103.40,L:3.75,nc:2,Cw:3.33,N:1},{t:'gr',z:104.00,P:20,Ao:12.5,Cw:3.0,Cd:0.60,N:1}];
+const APP=AK.app({key:'stormwater.orifice-weir',
+ defaults:{proj:'Sample detention basin outlet, Mercer County NJ',by:'',zb:100,zt:106,dz:0.25,rw:5,ops:DEF_OPS,ws:104.6,Qa:50,fbr:1.0},
+ forms:{
+  '#inBasin':[{grid:2,fields:[{k:'zb',label:'Basin bottom',unit:'ft',type:'number',min:-1000,max:20000,step:0.01},{k:'zt',label:'Top of berm',unit:'ft',type:'number',min:-1000,max:20000,step:0.01}]},
+   {grid:2,fields:[{k:'dz',label:'Table increment',unit:'ft',type:'number',min:0.01,max:5,step:0.05},{k:'rw',label:'Riser width',unit:'ft',type:'number',min:1,max:20,step:0.5}]},
+   {html:'<p class="note">Coefficients are typical values for sharp-edged openings: C<sub>d</sub> 0.60 (HEC-22), C<sub>w</sub> 3.33 (Francis), C<sub>v</sub> 2.50 for 90&deg; (8/15 &middot; C<sub>d</sub> &middot; &radic;2g with C<sub>d</sub> 0.58), grate C<sub>w</sub> 3.0, broad-crested 2.6 to 3.1 (HEC-22). Confirm with the reviewing agency.</p>'}],
+  '#inStage':[{k:'ws',label:'Water surface elevation',unit:'ft',type:'range',min:-1000,max:20000,smin:100,smax:106,step:0.01,hint:'Drag to move the water level in the figure.'}],
+  '#inCrit':[{grid:2,fields:[{k:'Qa',label:'Allowable Q',unit:'cfs',type:'number',min:0,max:100000,step:0.1},{k:'fbr',label:'Required freeboard',unit:'ft',type:'number',min:0,max:10,step:0.1}]},
+   {html:'<p class="note">Allowable Q: 0 = no check. Freeboard 1.0 ft is a typical sample; use the ordinance or dam-safety value that applies.</p>'}]},
+ calc,
+ setup(S,update){UPD=update;buildOps(S);$('#addOp').addEventListener('click',()=>{if(S.ops.length>=5)return;S.ops.push(Object.assign({t:'bc',z:+S.zt-1},JSON.parse(JSON.stringify(NEWOP.bc))));buildOps(S);update()})},
+ onSync(S){buildOps(S)},
+ render(S,r){
+  const rg=$('#inStage input[type=range]');if(rg&&r.span>0){rg.min=r.zb;rg.max=r.zt+0.5}
+  $('#rk').textContent='Discharge at stage';$('#rv').textContent=f(r.Q,2);$('#ru').textContent='cfs';
+  $('#rs').textContent=`WS ${f(r.ws,2)} ft, ${f(r.ws-r.zb,2)} ft deep; freeboard ${f(r.fb,2)} ft`;opOut(r);
+  const W=[];let bad=false;
+  if(!(r.span>0)){W.push({t:'Top of berm must be above the basin bottom.',cls:'bad'});bad=true}
+  if(r.invalid){W.push({t:'An opening has invalid dimensions or coefficients and is excluded.',cls:'bad'});bad=true}
+  if(r.over){W.push({t:`Stage ${f(r.ws,2)} is above the top of berm ${f(r.zt,2)}: berm overtops.`,cls:'bad'});bad=true}
+  else if(r.fb<+S.fbr-1e-9){W.push({t:`Freeboard ${f(r.fb,2)} ft is less than the required ${f(+S.fbr,2)} ft.`,cls:'bad'});bad=true}
+  if(+S.Qa>0&&r.Q>+S.Qa+1e-9){W.push({t:`Q ${f(r.Q,2)} cfs exceeds the allowable ${f(+S.Qa,2)} cfs at this stage by ${f(r.Q-S.Qa,2)} cfs.`,cls:'bad'});bad=true}
+  r.ops.forEach((o,i)=>{const a=r.at[i];
+   if(+o.z<r.zb-1e-9)W.push(`Opening ${i+1} invert ${f(+o.z,2)} is below the basin bottom.`);
+   if(+o.z>r.zt+1e-9)W.push(`Opening ${i+1} is above the top of berm and never flows.`);
+   if(o.t==='sw'&&a.short)W.push(`Opening ${i+1}: effective weir length L − 0.1nH ≤ 0 at this stage; Q set to 0.`);
+   else if(o.t==='sw'&&a.hl>1/3)W.push(`Opening ${i+1}: H/L = ${f(a.hl,2)} > 1/3; Francis contraction correction outside its usual range.`);
+   if((o.t==='co'||o.t==='ro'||o.t==='gr')&&(o.Cd<0.55||o.Cd>0.65))W.push(`Opening ${i+1}: C<sub>d</sub> ${f(+o.Cd,2)} is outside 0.55 to 0.65 for sharp-edged openings.`);
+   if(o.t==='co'&&o.D<3)W.push(`Opening ${i+1}: ${f(+o.D,1)} in orifice is small; check the agency minimum orifice size and clogging protection.`);
+   if(o.t==='bc'&&(o.C<2.6||o.C>3.1))W.push(`Opening ${i+1}: broad-crested C ${f(+o.C,2)} is outside the 2.6 to 3.1 range.`)});
+  if(r.trunc)W.push('Rating table truncated at 400 rows; increase the increment.');
+  if(!bad)W.push({t:`${+S.Qa>0?`Q ≤ allowable ${f(+S.Qa,2)} cfs; `:''}freeboard ${f(r.fb,2)} ft ≥ ${f(+S.fbr,2)} ft.`,cls:'ok'});
+  AK.warns($('#warns'),W);const st=$('#rst');st.hidden=false;st.className='status '+(bad?'bad':'ok');st.textContent=bad?'Does not meet criteria':'Meets criteria';
+  const dom=r.at.reduce((b,a,i)=>a.Q>(r.at[b]?r.at[b].Q:-1)?i:b,0);
+  AK.kpis($('#kpis'),[{l:'Freeboard',v:f(r.fb,2),u:'ft',cls:r.fb<+S.fbr?'bad':''},{l:'Q at top of berm',v:f(r.Qtop,2),u:'cfs'},{l:'Depth at stage',v:f(r.ws-r.zb,2),u:'ft'},
+   {l:'Largest component',v:r.Q>0?`#${dom+1}`:'-',u:r.Q>0?`${f(r.at[dom].Q/r.Q*100,0)}% of Q`:''},{l:'Allowable Q',v:+S.Qa>0?f(+S.Qa,2):'-',u:'cfs',cls:+S.Qa>0&&r.Q>+S.Qa?'bad':''},{l:'Openings flowing',v:`${r.at.filter(a=>a.Q>0).length} / ${r.ops.length}`}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cStack',cfgStack);AK.chart('cHead',cfgHead);$('#rtTbl').innerHTML=rateTable(r)},
+ scenarios:{cols:[['Openings',(S,r)=>r.ops.map(o=>({co:'Ø'+o.D,ro:o.b+'×'+o.H,sw:'W'+o.L,vn:'V'+o.th,gr:'G',bc:'B'+o.L})[o.t]).join(' / ')],['Stage (ft)',(S,r)=>f(r.ws,2)],['Q at stage (cfs)',(S,r)=>f(r.Q,2)],['Q at berm (cfs)',(S,r)=>f(r.Qtop,2)],['Freeboard (ft)',(S,r)=>f(r.fb,2)]]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#sec'),1200);const c1=await AK.chartPNG(cfgStack,640,280),c2=await AK.chartPNG(cfgHead,640,280);
+  const desc=o=>o.t==='co'?`D ${o.D} in, Cd ${o.Cd}`:o.t==='ro'?`${o.b} x ${o.H} in, Cd ${o.Cd}`:o.t==='sw'?`L ${o.L} ft, ${o.nc} contr., Cw ${o.Cw}`:o.t==='vn'?`${o.th} deg, Cv ${o.Cv}`:o.t==='gr'?`P ${o.P} ft, Ao ${o.Ao} ft2, Cw ${o.Cw}, Cd ${o.Cd}`:`L ${o.L} ft, C ${o.C}`;
+  const pdfRows=r.rows.length>60?r.rows.filter((w,i)=>i%Math.ceil(r.rows.length/60)===0||i===r.rows.length-1):r.rows;
+  return{title:'Outlet Structure Rating: Orifices and Weirs',short:'Outlet structure rating',filename:`Outlet rating ${S.proj||''}`,
+   headline:{label:`Discharge at WS ${f(r.ws,2)} ft`,value:`Q = ${f(r.Q,2)} cfs`,side:[`Freeboard ${f(r.fb,2)} ft (req. ${f(+S.fbr,2)} ft)`,+S.Qa>0?`Allowable ${f(+S.Qa,2)} cfs`:'No allowable Q set',`Q at top of berm ${f(r.Qtop,2)} cfs`]},
+   sections:[{h:'Openings',table:{head:[['#','Type','Elev. (ft)','Dimensions and coefficients','N','h at stage (ft)','Q at stage (cfs)']],body:r.ops.map((o,i)=>[i+1,TYP[o.t],f(+o.z,2),desc(o),Math.round(+o.N||1),f(r.at[i].h,2),f(r.at[i].Q,3)+(r.at[i].mode?' '+r.at[i].mode:'')]),foot:[['','Total','','','','',f(r.Q,3)]]},right:[2,4,5,6]},
+    {h:'Basis',kv:[['Basin bottom / top of berm',`${f(r.zb,2)} / ${f(r.zt,2)} ft`],['Tailwater','Ignored (free discharge)'],['Orifice head','To centroid when fully submerged; weir integral when partly submerged'],['Weir','Francis, Le = L - 0.1 n H'],['g',`${G} ft/s2`]]},
+    fig&&{h:'Riser elevation',image:fig,caption:'Front elevation at the current stage; openings drawn to scale relative to the riser width.',maxH:230},
+    {pagebreak:true},
+    {h:'Rating table',table:{head:[['Elev. (ft)',...r.ops.map((o,i)=>`${i+1}. ${TYP[o.t].split(' (')[0]}`),'Total (cfs)']],body:pdfRows.map(w=>[f(w.e,2),...w.c.map(c=>c.Q>0?f(c.Q,3)+' '+c.mode:'-'),f(w.Q,3)])},right:[...r.ops.map((o,i)=>i+1),r.ops.length+1]},
+    {h:'Computation at stage',lines:compLines(S,r)},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Stage-discharge by component',image:{url:c1,w:640,h:280},maxH:220},c2&&{h:'Discharge against head',image:{url:c2,w:640,h:280},maxH:220}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.'}}
+});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Intersection Sight Distance | Alaimo Engineering Calculators</title>
+<meta name="description" content="Departure sight triangles for stop-controlled minor-road approaches, AASHTO 2018 Green Book Cases B1, B2 and B3: ISD = 1.47 V t_g with lane and grade adjustments, both legs, and a check against measured sight distance.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Transportation &amp; Traffic</a><span class="sep">/</span><span>Intersection sight distance</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Transportation &amp; Traffic</div>
+  <h1>Intersection sight distance</h1>
+  <p>Departure sight triangles for a stop-controlled minor-road approach, AASHTO 2018 Green Book Ch. 9 Cases B1 (left turn), B2 (right turn) and B3 (crossing), by the gap-acceptance method with lane and approach-grade adjustments, checked against measured sight distance.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="ISD=1.47\,V_{major}\,t_g" data-inline></span><small>US customary: ISD in ft, V<sub>major</sub> in mph, t<sub>g</sub> = time gap in s</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Major road <span>Design speed and cross-section</span></h2><div id="inMaj"></div></div>
+  <div class="sec"><h2>Minor-road approach <span>Stop control, design vehicle and maneuvers</span></h2><div id="inMin"></div></div>
+  <div class="sec"><h2>Available sight distance <span>Measured along the major road from the decision point</span></h2><div id="inAv"></div></div>
+  <div class="sec"><h2>Time-gap adjustments <span>Green Book rules, editable</span></h2><div id="inAdj"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="plan" viewBox="0 0 800 520" role="img" aria-label="Plan of the intersection with the departure sight triangles to the left and right"></svg>
+   <div class="qbox"><div class="k" id="rk">Required ISD, left / right</div><div class="q"><span id="rv">-</span><small id="ru">ft</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>How the answer responds</h2>
+ <p>Required ISD by major-road speed, design vehicle and case, and its sensitivity to approach grade.</p>
+ <div class="charts">
+  <div class="card"><h3>ISD against major-road speed</h3><p class="sub">Design ISD with this approach's lane and grade adjustments. Solid: Case B1; dashed: Cases B2/B3. Horizontal lines: measured sight distance left and right.</p><div class="cfig"><canvas id="cV"></canvas></div></div>
+  <div class="card"><h3>ISD against approach grade</h3><p class="sub">Governing left and right ISD for the selected vehicle at this speed as the minor-road upgrade increases; adjustments start above 3%.</p><div class="cfig"><canvas id="cG"></canvas></div></div>
+ </div>
+ <div class="card" style="margin-top:18px"><h3>Time gaps and ISD for this approach</h3><p class="sub" id="tgSub">Adjusted time gap and design ISD (rounded up to 5 ft) for each case and design vehicle at the major-road speed.</p><div class="scroll" id="tgTab"></div></div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Save the current inputs to compare alternatives. Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. Main St at Elm, SU, 35 mph" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1 substitutes the current inputs into each equation. The logic section describes the algorithm. Part 2 gives the basis of each equation and the limits of validity.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>How the calculator works</h3>
+ <div class="logic">
+  <div><b>1. Base time gap</b>By case and design vehicle: B1 (left turn) 7.5 / 9.5 / 11.5 s; B2 (right turn) and B3 (crossing) 6.5 / 8.5 / 10.5 s for passenger car / single-unit truck / combination truck, stop control, two-lane major road, approach grade 3% or less.</div>
+  <div><b>2. Lane adjustment</b>Added per additional lane: 0.5 s (passenger car) or 0.7 s (trucks). B1: lanes approaching from the left in excess of one. B3: lanes crossed in excess of two. A median that cannot store the design vehicle is counted as median width &divide; lane width equivalent lanes. B2: none.</div>
+  <div><b>3. Grade adjustment</b>If the minor-road approach is an upgrade exceeding 3%, the rate (default 0.2 s per % for B1, 0.1 s per % for B2/B3) is multiplied by the full grade in percent and added.</div>
+  <div><b>4. ISD and legs</b>ISD = 1.47V t<sub>g</sub>, rounded up to 5 ft. Left leg: max of the selected cases among B1, B2, B3. Right leg: max of B1 and B3 (a right turn needs no view to the right). Minor-road legs run from the decision point to the centre of the nearest lane carrying traffic from that direction.</div>
+  <div><b>5. Checks</b>Measured sight distance &ge; required, each side. The inverse V = S/(1.47t<sub>g</sub>) gives the major-road speed the measured sight distance supports.</div>
+  <div><b>6. Figure</b>Main plan at true scale; the inset enlarges the area around the decision point. Triangles are shaded green where the measured distance meets the requirement, red where it does not.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Stop control on the minor road; the major road is uncontrolled. (2) Major-road vehicles approach at the design speed and do not slow for the entering vehicle. (3) The minor-road driver needs a gap in major-road traffic of at least t<sub>g</sub> seconds, measured as the time for the approaching vehicle to reach the conflict point. (4) Driver eye 3.5 ft and approaching vehicle (object) 3.5 ft above the roadway. (5) The sight triangle must be clear of obstructions above the line joining eye and object.</p>
+
+ <div class="thm"><b>1. Gap-acceptance basis.</b> A major-road vehicle at speed V covers 1.4667V ft/s. If the minor-road driver accepts a gap of t<sub>g</sub> seconds, the approaching vehicle must be visible at
+  <div class="eq" data-tex="ISD=v\,t_g=\left(V\,\frac{5280\ \text{ft/mi}}{3600\ \text{s/h}}\right)t_g=1.4667\,V\,t_g\approx1.47\,V\,t_g"></div>
+  The constant 1.47 carries units ft&middot;h/(mi&middot;s). The time gaps are field-based values for the gap accepted by most drivers (NCHRP Report 383), larger for longer, slower-accelerating vehicles.</div>
+
+ <div class="thm"><b>2. Adjusted time gap.</b> With n<sub>x</sub> the extra lanes for the case and G the approach grade in percent:
+  <div class="eq" data-tex="t_g=t_{g,0}+\delta_{lane}\,n_x+\begin{cases}\delta_G\,G,&G>3\\0,&G\le 3\end{cases},\qquad n_x=\begin{cases}n_L+n_m-1&\text{B1}\\0&\text{B2}\\n_L+n_R+n_m-2&\text{B3}\end{cases}"></div>
+  n<sub>m</sub> = median width / lane width when the median cannot store the design vehicle, otherwise 0 (two-stage maneuver; check each stage separately).</div>
+
+ <div class="thm"><b>3. Sight triangle geometry.</b> The vertex is the driver's eye at the decision point, a = 14.5 ft (up to 18 ft) back from the edge of the major-road travelled way, in the centre of the approach lane. For traffic from the left, the triangle's legs are the minor-road leg a<sub>L</sub> to the centre of the nearest lane carrying traffic from the left and the major-road leg b = ISD along that lane. For traffic from the right, a<sub>R</sub> extends to the centre of the nearest lane carrying traffic from the right:
+  <div class="eq" data-tex="a_L=a+\frac{w}{2},\qquad a_R=a+n_Lw+w_m+\frac{w}{2}"></div>
+  The hypotenuse is the line of sight; any obstruction above the eye-to-object line inside the triangle reduces the available ISD.</div>
+
+ <div class="thm"><b>4. Theorem: the clear-zone offset along the hypotenuse is linear.</b> At distance x along the major road from the minor-road vertex line (0 &le; x &le; b), the line of sight is a<sub>s</sub>(1 &minus; x/b) from the major-road lane centre, where a<sub>s</sub> is the minor-road leg. By similar triangles the triangle at x is a scaled copy of the whole:
+  <div class="eq" data-tex="\frac{d(x)}{a_s}=\frac{b-x}{b}\ \Longrightarrow\ d(x)=a_s\left(1-\frac{x}{b}\right),\qquad A_{\triangle}=\frac{a_s\,b}{2}"></div>
+  So an obstruction at lateral distance d from the lane centre is clear if it is at least b(1 &minus; d/a<sub>s</sub>) along the major road from the vertex line. Halving t<sub>g</sub> halves b and the clear area. &#8718;</div>
+
+ <div class="thm"><b>5. Inverse: speed supported.</b> For a measured sight distance S along the major road, the highest major-road speed for which the gap is available is V = S/(1.47t<sub>g</sub>). Because ISD is linear in both V and t<sub>g</sub>, a 10% error in either gives a 10% error in ISD.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Stop control on the minor road only (Case B). Yield control (Case C), signals (Case D), all-way stop (Case E) and left turns from the major road (Case F) use different criteria.</li>
+  <li>The time gaps assume level or near-level approaches and a two-lane major road; adjustments for additional lanes, medians and grades are linear approximations.</li>
+  <li>Major-road speed: use the design speed, or the 85th-percentile speed where it is higher.</li>
+  <li>Vertical profile: available sight distance must be measured with eye and object at 3.5 ft; crest curves on the major road can govern.</li>
+  <li>Where ISD cannot be provided, SSD on the major road is the minimum the Green Book treats as essential; consider speed reduction, warning signs, turn restrictions or relocation.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>AASHTO (2018). A Policy on Geometric Design of Highways and Streets, 7th ed. Washington, DC. Ch. 9, Intersection sight distance, Case B (stop control on the minor road). <a href="https://store.transportation.org/">store.transportation.org</a></li>
+  <li>Harwood, D. W., Mason, J. M., Brydia, R. E., Pietrucha, M. T. and Gittings, G. L. (1996). Intersection Sight Distance. NCHRP Report 383, Transportation Research Board.</li>
+  <li>FHWA (2003). IHSDM Intersection Diagnostic Review Model, FHWA-RD-02-045 (Case B1-B3 models and grade adjustment). <a href="https://www.fhwa.dot.gov/publications/research/safety/ihsdm/02045/3.cfm">fhwa.dot.gov</a></li>
+  <li>Michigan DOT (2018 update). Sight Distance Guidelines, according to the 2018 AASHTO Green Book. <a href="https://mdotjboss.state.mi.us/TSSD/getTSDocument.htm?docGuid=7608e140-5def-4ad2-90c9-40e4abb822a5&amp;fileName=mdot_sight_distance_guidelines.pdf">mdotjboss.state.mi.us</a></li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,svg,pal,esc}=AK;
+/* AASHTO 2018 Green Book Ch. 9 base time gaps (s): stop control, two-lane major road, approach grade <= 3%. */
+const VEH={P:'Passenger car',SU:'Single-unit truck',CT:'Combination truck'};
+const TG={B1:{P:7.5,SU:9.5,CT:11.5},B2:{P:6.5,SU:8.5,CT:10.5},B3:{P:6.5,SU:8.5,CT:10.5}};
+const CASE={B1:'B1 left turn',B2:'B2 right turn',B3:'B3 crossing'};
+const ceil5=x=>Math.ceil(x/5-1e-9)*5;
+
+/* ---------- pure calculation ---------- */
+function gap(S,cs,veh,grade){const add=veh==='P'?S.laneP:S.laneT,nm=S.medStore?0:(S.w>0?S.med/S.w:0);
+ const nx=cs==='B1'?Math.max(0,S.nL+nm-1):cs==='B3'?Math.max(0,S.nL+S.nR+nm-2):0;
+ const g=grade==null?S.grade:grade,rate=cs==='B1'?S.grB1:S.grB23,gAdd=g>3?rate*g:0;
+ return{t0:TG[cs][veh],nx,lane:add*nx,gAdd,t:TG[cs][veh]+add*nx+gAdd}}
+function isdOf(V,t,round){const c=1.47*V*t;return round?ceil5(c):c}
+function calc(S){const V=S.V,sel=['B1','B2','B3'].filter(c=>S[c.toLowerCase()]);
+ const r={V,sel,cases:{}};
+ for(const c of ['B1','B2','B3']){const g=gap(S,c,S.veh);r.cases[c]=Object.assign(g,{calc:1.47*V*g.t,isd:isdOf(V,g.t,S.round)})}
+ const left=sel.filter(c=>c!=='none'),right=sel.filter(c=>c!=='B2');
+ const gov=list=>list.reduce((m,c)=>(!m||r.cases[c].isd>r.cases[m].isd)?c:m,null);
+ r.govL=gov(left);r.govR=gov(right);
+ r.needL=r.govL?r.cases[r.govL].isd:0;r.needR=r.govR?r.cases[r.govR].isd:0;
+ r.tL=r.govL?r.cases[r.govL].t:NaN;r.tR=r.govR?r.cases[r.govR].t:NaN;
+ r.aL=S.dp+S.w/2;r.aR=S.dp+S.nL*S.w+S.med+S.w/2;
+ r.okL=!r.govL||S.availL>=r.needL-1e-9;r.okR=!r.govR||S.availR>=r.needR-1e-9;r.ok=r.okL&&r.okR&&sel.length>0;
+ r.vL=r.govL?S.availL/(1.47*r.tL):NaN;r.vR=r.govR?S.availR/(1.47*r.tR):NaN;
+ r.nm=S.medStore?0:(S.w>0?S.med/S.w:0);r.width=S.nL*S.w+S.med+S.nR*S.w;
+ return r}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#plan');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const defs=svg('defs',{},s),mk=svg('marker',{id:'isar',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:6,markerHeight:6,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:P.ink},mk);
+ const cp=svg('clipPath',{id:'isclip'},defs);svg('rect',{x:214,y:318,width:372,height:192,rx:8},cp);
+ if(!r.sel.length){svg('text',{x:540,y:280,'text-anchor':'middle','font-size':18,fill:P.bad,text:'Select at least one maneuver (B1, B2 or B3)'},s);return}
+ const W=r.width,yL=S.w/2,yR=S.nL*S.w+S.med+S.w/2,xd=S.w/2;
+ const bL=r.govL?r.needL:0,bR=r.govR?r.needR:0,mL=Math.max(bL,r.govL?S.availL:0,60)*1.06,mR=Math.max(bR,r.govR?S.availR:0,60)*1.06;
+ const okL=r.okL?P.ok:P.bad,okR=r.okR?P.ok:P.bad,pave=P.dark?'#3a4658':'#cfcabe',edge=P.ink,ob=P.dark?'#c9a46a':'#7a5a2c';
+ // scene drawer for a given transform
+ function scene(X,Y,sc,g,detail){const xl=-1e5,xr=1e5;
+  svg('rect',{x:X(-mL-50),y:Y(W),width:X(mR+50)-X(-mL-50),height:Y(0)-Y(W),fill:pave},g);
+  svg('rect',{x:X(-S.w),y:Y(0),width:X(S.w)-X(-S.w),height:Math.max(0,Y(-Math.max(S.dp+40,60))-Y(0)),fill:pave},g);
+  if(S.med>0)svg('rect',{x:X(-mL-50),y:Y(S.nL*S.w+S.med),width:X(mR+50)-X(-mL-50),height:Y(S.nL*S.w)-Y(S.nL*S.w+S.med),fill:P.dark?'#2c3a2e':'#c9d3b8'},g);
+  [0,W].forEach(y=>svg('line',{x1:X(-mL-50),y1:Y(y),x2:X(mR+50),y2:Y(y),stroke:edge,'stroke-width':1.4},g));
+  if(detail){for(let i=1;i<S.nL;i++)svg('line',{x1:X(-mL),y1:Y(i*S.w),x2:X(mR),y2:Y(i*S.w),stroke:P.card,'stroke-width':1.5,'stroke-dasharray':'8 8'},g);
+   for(let i=1;i<S.nR;i++)svg('line',{x1:X(-mL),y1:Y(S.nL*S.w+S.med+i*S.w),x2:X(mR),y2:Y(S.nL*S.w+S.med+i*S.w),stroke:P.card,'stroke-width':1.5,'stroke-dasharray':'8 8'},g);
+   if(!S.med)svg('line',{x1:X(-mL),y1:Y(S.nL*S.w),x2:X(mR),y2:Y(S.nL*S.w),stroke:P.gold,'stroke-width':2},g);
+   svg('line',{x1:X(0),y1:Y(0),x2:X(0),y2:Y(-200),stroke:P.gold,'stroke-width':2},g);
+   svg('line',{x1:X(0),y1:Y(-2),x2:X(S.w),y2:Y(-2),stroke:P.card,'stroke-width':3},g)}
+  [-S.w,S.w].forEach(x=>svg('line',{x1:X(x),y1:Y(0),x2:X(x),y2:Y(-Math.max(S.dp+40,60)),stroke:edge,'stroke-width':1.4},g));
+  // triangles
+  if(r.govL){svg('polygon',{points:`${X(xd)},${Y(-S.dp)} ${X(xd)},${Y(yL)} ${X(xd-bL)},${Y(yL)}`,fill:okL,'fill-opacity':.25,stroke:okL,'stroke-width':2},g)}
+  if(r.govR){svg('polygon',{points:`${X(xd)},${Y(-S.dp)} ${X(xd)},${Y(yR)} ${X(xd+bR)},${Y(yR)}`,fill:okR,'fill-opacity':.25,stroke:okR,'stroke-width':2},g)}
+  // approaching vehicles at the available distance
+  const car=(x,y,dir,col)=>{const L=19,Wd=7;svg('rect',{x:Math.min(X(x),X(x+dir*L)),y:Y(y+Wd/2),width:Math.max(4,Math.abs(X(x+dir*L)-X(x))),height:Math.max(3,Y(y-Wd/2)-Y(y+Wd/2)),rx:2,fill:col},g)};
+  if(r.govL){svg('line',{x1:X(xd-S.availL),y1:Y(yL)-(detail?0:12),x2:X(xd-S.availL),y2:Y(yL)+(detail?0:12),stroke:ob,'stroke-width':3},g);car(xd-bL,yL,-1,P.navyT)}
+  if(r.govR){svg('line',{x1:X(xd+S.availR),y1:Y(yR)-(detail?0:12),x2:X(xd+S.availR),y2:Y(yR)+(detail?0:12),stroke:ob,'stroke-width':3},g);car(xd+bR,yR,1,P.navyT)}
+  // stopped minor-road vehicle and eye
+  svg('rect',{x:X(xd-3.5),y:Y(-S.dp+6.5),width:X(xd+3.5)-X(xd-3.5),height:Y(-S.dp-12.5)-Y(-S.dp+6.5),rx:2,fill:P.gold,'fill-opacity':.85},g);
+  svg('circle',{cx:X(xd),cy:Y(-S.dp),r:detail?5:3.5,fill:P.bad},g)}
+ // main plan, true scale
+ const sc=Math.min(740/(mL+mR),2.2),x0=30+sc*mL,y0=262,X=x=>x0+x*sc,Y=y=>y0-y*sc;
+ const gm=svg('g',{},s);scene(X,Y,sc,gm,false);
+ if(r.govL){svg('text',{x:X(xd-bL/2),y:Y(W)-12,'text-anchor':'middle','font-size':14,'font-weight':700,fill:okL,text:`b = ${f(bL,0)} ft (${r.govL})`},s);
+  svg('text',{x:X(xd-S.availL),y:Y(0)+30,'text-anchor':S.availL>mL*0.85?'start':'middle','font-size':12,fill:P.ink,text:`available ${f(S.availL,0)} ft`},s)}
+ if(r.govR){svg('text',{x:X(xd+bR/2),y:Y(W)-12,'text-anchor':'middle','font-size':14,'font-weight':700,fill:okR,text:`b = ${f(bR,0)} ft (${r.govR})`},s);
+  svg('text',{x:X(xd+S.availR),y:Y(0)+30,'text-anchor':S.availR>mR*0.85?'end':'middle','font-size':12,fill:P.ink,text:`available ${f(S.availR,0)} ft`},s)}
+ // scale bar
+ const nice=[25,50,100,200,250,500],bl=nice.find(v=>v*sc>=70)||500;svg('line',{x1:770-bl*sc,y1:500,x2:770,y2:500,stroke:P.ink,'stroke-width':3},s);svg('text',{x:770-bl*sc/2,y:492,'text-anchor':'middle','font-size':12,fill:P.ink,text:`${bl} ft (main plan)`},s);
+ svg('text',{x:20,y:484,'font-size':12,fill:P.mute,text:'Main plan to scale.'},s);svg('text',{x:20,y:500,'font-size':12,fill:P.mute,text:'Inset: decision point enlarged.'},s);
+ // inset detail
+ svg('rect',{x:214,y:318,width:372,height:192,rx:8,fill:P.fig,stroke:P.line,'stroke-width':1.5},s);
+ const span=Math.max(W+S.dp+26,70),s2=Math.min(170/span,330/(4*S.w+60)),cx2=400,y02=330+ (W+10)*s2,X2=x=>cx2+x*s2,Y2=y=>y02-y*s2;
+ const gi=svg('g',{'clip-path':'url(#isclip)'},s);scene(X2,Y2,s2,gi,true);
+ const dimx=X2(xd)+(r.govR?26:-26);
+ svg('line',{x1:X2(S.w)+16,y1:Y2(0),x2:X2(S.w)+16,y2:Y2(-S.dp),stroke:P.ink,'stroke-width':1.3,'marker-start':'url(#isar)','marker-end':'url(#isar)'},gi);
+ svg('text',{x:X2(S.w)+22,y:(Y2(0)+Y2(-S.dp))/2+4,'font-size':12,'font-weight':600,fill:P.ink,text:`${f(S.dp,1)} ft to edge`},gi);
+ const dimA=(x,y,col,t,right)=>{svg('line',{x1:x,y1:Y2(-S.dp),x2:x,y2:Y2(y),stroke:col,'stroke-width':1.5,'marker-start':'url(#isar)','marker-end':'url(#isar)'},gi);svg('line',{x1:x-4,y1:Y2(-S.dp),x2:X2(xd),y2:Y2(-S.dp),stroke:P.mute,'stroke-width':1,'stroke-dasharray':'3 3'},gi);
+  svg('text',{x:right?x+6:x-6,y:right?Y2(y)+16:(Y2(-S.dp)+Y2(y))/2+4,'text-anchor':right?'start':'end','font-size':12,'font-weight':700,fill:col,text:t},gi)};
+ if(r.govL)dimA(X2(-S.w)-14,yL,okL,`aL ${f(r.aL,1)} ft`,false);if(r.govR)dimA(X2(-S.w)-110,yR,okR,`aR ${f(r.aR,1)} ft`,true);
+ svg('text',{x:226,y:500,'font-size':11,fill:P.mute,text:'Red dot: driver eye'},gi);
+ // header
+ svg('text',{x:790,y:24,'text-anchor':'end','font-size':15,'font-weight':700,fill:P.ink,text:`${S.V} mph major road  ·  ${VEH[S.veh]}  ·  ${r.sel.join(', ')}`},s);
+ svg('text',{x:790,y:44,'text-anchor':'end','font-size':13,fill:P.mute,text:`${S.nL} lane${S.nL>1?'s':''} from left, ${S.nR} from right${S.med>0?`, ${f(S.med,0)} ft median`:''}, approach grade ${f(S.grade,1)} %`},s);
+ AK.legend($('#legend'),[[P.ok,'Sight triangle (meets)'],[P.bad,'Sight triangle (does not meet)'],[ob,'Measured sight distance'],[P.navyT,'Major-road vehicle at ISD'],[P.gold,'Stopped minor-road vehicle']])}
+
+/* ---------- time-gap table ---------- */
+function tgRows(S){return['B1','B2','B3'].flatMap(c=>['P','SU','CT'].map(v=>{const g=gap(S,c,v);return{c,v,g,calc:1.47*S.V*g.t,isd:isdOf(S.V,g.t,S.round)}}))}
+function tgTable(S,r){const R=tgRows(S);$('#tgTab').innerHTML=`<table class="tbl stack"><thead><tr><th>Case</th><th>Design vehicle</th><th class="r">Base t<sub>g</sub> (s)</th><th class="r">Lanes (s)</th><th class="r">Grade (s)</th><th class="r">t<sub>g</sub> (s)</th><th class="r">Calculated (ft)</th><th class="r">Design ISD (ft)</th></tr></thead><tbody>${R.map(q=>`<tr${q.v===S.veh&&r.sel.includes(q.c)?' class="hi"':''}><td>${CASE[q.c]}</td><td>${VEH[q.v]}</td><td class="r">${f(q.g.t0,1)}</td><td class="r">${f(q.g.lane,2)}</td><td class="r">${f(q.g.gAdd,2)}</td><td class="r">${f(q.g.t,2)}</td><td class="r">${f(q.calc,1)}</td><td class="r">${f(q.isd,0)}</td></tr>`).join('')}</tbody></table>`;
+ $('#tgSub').textContent=`V = ${S.V} mph. Highlighted: selected vehicle and cases. Design ISD ${S.round?'rounded up to 5 ft':'not rounded'}.`}
+
+/* ---------- live proof (Part 1) ---------- */
+function live(S,r){const st=[],veh=S.veh,add=veh==='P'?S.laneP:S.laneT;
+ if(S.med>0)st.push({t:'Median as equivalent lanes',tex:S.medStore?'n_m=0\\ \\text{(median stores the design vehicle)}':`n_m=\\frac{w_m}{w}=\\frac{${tf(S.med,1)}}{${tf(S.w,1)}}=${tf(r.nm,2)}`});
+ for(const c of r.sel){const g=r.cases[c];
+  st.push({t:`${CASE[c]}: adjusted time gap`,tex:`t_g=${tf(g.t0,1)}+${tf(add,1)}(${tf(g.nx,2)})+${g.gAdd>0?`${tf(c==='B1'?S.grB1:S.grB23,2)}(${tf(S.grade,1)})`:'0'}=${tf(g.t,2)}\\ \\text{s}`,x:`${VEH[veh]}; ${c==='B1'?`n_x = n_L + n_m − 1 = ${f(g.nx,2)}`:c==='B3'?`n_x = n_L + n_R + n_m − 2 = ${f(g.nx,2)}`:'no lane adjustment for right turns'}; grade ${S.grade>3?'adjustment applies (G > 3%)':'≤ 3%, no adjustment'}.`},
+   {t:`${CASE[c]}: ISD`,tex:`ISD=1.47(${S.V})(${tf(g.t,2)})=${tf(g.calc,1)}\\ \\text{ft}${S.round?`\\ \\rightarrow\\ ${tf(g.isd,0)}\\ \\text{ft}`:''}`})}
+ st.push({t:'Minor-road legs',tex:`a_L=a+\\frac{w}{2}=${tf(S.dp,1)}+${tf(S.w/2,1)}=${tf(r.aL,1)}\\ \\text{ft},\\quad a_R=a+n_Lw+w_m+\\frac{w}{2}=${tf(r.aR,1)}\\ \\text{ft}`});
+ if(r.govL)st.push({t:'Left: required vs measured',tex:`b_L=${tf(r.needL,0)}\\ \\text{ft (${r.govL})}\\ ${r.okL?'\\le':'>'}\\ S_L=${tf(S.availL,0)}\\ \\text{ft},\\qquad V_{sup}=\\frac{${tf(S.availL,0)}}{1.47(${tf(r.tL,2)})}=${tf(r.vL,1)}\\ \\text{mph}`});
+ if(r.govR)st.push({t:'Right: required vs measured',tex:`b_R=${tf(r.needR,0)}\\ \\text{ft (${r.govR})}\\ ${r.okR?'\\le':'>'}\\ S_R=${tf(S.availR,0)}\\ \\text{ft},\\qquad V_{sup}=\\frac{${tf(S.availR,0)}}{1.47(${tf(r.tR,2)})}=${tf(r.vR,1)}\\ \\text{mph}`});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgV(P){const S=APP.S,r=APP.R,cols={P:P.series[0],SU:P.series[2],CT:P.series[3]},ds=[];
+ ['P','SU','CT'].forEach(v=>{[['B1',[]],['B2',[5,4]],['B3',[2,3]]].forEach(([c,dash])=>{if(!r.sel.includes(c))return;const g=gap(S,c,v),d=[];for(let V=15;V<=80;V+=5)d.push({x:V,y:isdOf(V,g.t,S.round)});
+  ds.push({label:`${v} ${c}`,data:d,borderColor:cols[v],borderDash:dash,borderWidth:v===S.veh?3:1.6,pointRadius:0})})});
+ if(r.govL)ds.push({label:'Measured left',data:[{x:15,y:S.availL},{x:80,y:S.availL}],borderColor:P.bad,borderDash:[8,4],borderWidth:1.6,pointRadius:0});
+ if(r.govR)ds.push({label:'Measured right',data:[{x:15,y:S.availR},{x:80,y:S.availR}],borderColor:P.gold,borderDash:[8,4],borderWidth:1.6,pointRadius:0});
+ const pts=[];if(r.govL)pts.push({x:S.V,y:r.needL});if(r.govR)pts.push({x:S.V,y:r.needR});ds.push({label:'Design (L, R)',type:'scatter',data:pts,backgroundColor:P.gold,borderColor:P.ink,pointRadius:7});
+ const o=AK.chartBase(P,'Major-road speed (mph)','Design ISD (ft)');o.scales.x.min=15;o.scales.x.max=80;o.scales.y.min=0;return{type:'line',data:{datasets:ds},options:o}}
+function cfgG(P){const S=APP.S,r=APP.R,ds=[],L=[],R=[];for(let g=0;g<=10;g+=0.1){const G=Math.round(g*10)/10;
+  const need=list=>Math.max(0,...list.map(c=>isdOf(S.V,gap(S,c,S.veh,G).t,S.round)));const l=r.sel,rr=r.sel.filter(c=>c!=='B2');if(l.length)L.push({x:G,y:need(l)});if(rr.length)R.push({x:G,y:need(rr)})}
+ if(L.length)ds.push({label:'Left leg',data:L,borderColor:P.series[0],borderWidth:2.5,pointRadius:0,stepped:false});if(R.length)ds.push({label:'Right leg',data:R,borderColor:P.series[2],borderWidth:2.5,pointRadius:0});
+ const pts=[];if(r.govL)pts.push({x:S.grade,y:r.needL});if(r.govR)pts.push({x:S.grade,y:r.needR});ds.push({label:'This approach',type:'scatter',data:pts.filter(p=>p.x>=0),backgroundColor:P.gold,borderColor:P.ink,pointRadius:7});
+ const o=AK.chartBase(P,'Minor-road approach upgrade (%)','Design ISD (ft)');o.scales.x.min=0;o.scales.x.max=10;return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'transportation.intersection-sight',
+ defaults:{proj:'Sample: Elm St (stop) at Main St',by:'',V:35,nL:1,nR:1,w:12,med:0,medStore:false,veh:'P',b1:true,b2:true,b3:false,grade:2,dp:14.5,availL:450,availR:350,round:true,laneP:0.5,laneT:0.7,grB1:0.2,grB23:0.1},
+ forms:{
+  '#inMaj':[{k:'V',label:'Major-road design speed',unit:'mph',type:'range',min:15,max:80,smin:15,smax:80,step:5},
+   {grid:2,fields:[{k:'nL',label:'Lanes, traffic from left',type:'number',min:1,max:4,step:1},{k:'nR',label:'Lanes, traffic from right',type:'number',min:1,max:4,step:1}]},
+   {grid:2,fields:[{k:'w',label:'Lane width',unit:'ft',type:'number',min:9,max:16,step:0.5},{k:'med',label:'Median width',unit:'ft',type:'number',min:0,max:100,step:1}]},
+   {k:'medStore',label:'Median stores the design vehicle (two-stage maneuver)',type:'check',show:S=>S.med>0},
+   {html:'<p class="note">Count through and turn lanes on each side. Traffic from the left uses the near lanes.</p>'}],
+  '#inMin':[{k:'veh',label:'Design vehicle',type:'seg',options:[['P','Passenger car'],['SU','SU truck'],['CT','Comb. truck']]},
+   {grid:3,fields:[{k:'b1',label:'B1 left',type:'check'},{k:'b2',label:'B2 right',type:'check'},{k:'b3',label:'B3 crossing',type:'check'}]},
+   {k:'grade',label:'Minor-road approach grade',unit:'%',type:'range',min:-15,max:15,smin:-8,smax:10,step:0.1,hint:'+ upgrade toward the major road. Adjustment applies above 3%.'},
+   {k:'dp',label:'Decision point from edge of travelled way',unit:'ft',type:'range',min:14.5,max:18,smin:14.5,smax:18,step:0.5,hint:'Green Book: 14.5 ft typical, up to 18 ft.'}],
+  '#inAv':[{grid:2,fields:[{k:'availL',label:'Measured, to the left',unit:'ft',type:'number',min:0,max:5000,step:5},{k:'availR',label:'Measured, to the right',unit:'ft',type:'number',min:0,max:5000,step:5}]},
+   {html:'<p class="note">Eye 3.5 ft at the decision point to object 3.5 ft in the lane centre, along the major road.</p>'}],
+  '#inAdj':[{grid:2,fields:[{k:'laneP',label:'Per lane, car',unit:'s',type:'number',min:0,max:2,step:0.1},{k:'laneT',label:'Per lane, trucks',unit:'s',type:'number',min:0,max:2,step:0.1}]},
+   {grid:2,fields:[{k:'grB1',label:'Grade, B1',unit:'s/%',type:'number',min:0,max:1,step:0.05},{k:'grB23',label:'Grade, B2/B3',unit:'s/%',type:'number',min:0,max:1,step:0.05}]},
+   {k:'round',label:'Round design ISD up to 5 ft',type:'check'},
+   {html:'<p class="note">Grade rates are typical values (0.2 s/% left turn, 0.1 s/% right turn and crossing, upgrades over 3%); confirm with the governing agency.</p>'}]},
+ calc,
+ render(S,r){
+  const has=r.sel.length>0;
+  $('#rv').textContent=has?`${r.govL?f(r.needL,0):'-'} / ${r.govR?f(r.needR,0):'-'}`:'-';$('#ru').textContent='ft';
+  $('#rs').textContent=has?`Measured ${f(S.availL,0)} / ${r.govR?f(S.availR,0):'-'} ft; ${VEH[S.veh]}, ${S.V} mph`:'Select a maneuver';
+  const W=[];
+  if(!has)W.push({t:'No maneuver selected.',cls:'bad'});
+  else{
+   if(r.govL)W.push(r.okL?{t:`Left: ${f(S.availL,0)} ft ≥ ${f(r.needL,0)} ft (${r.govL}).`,cls:'ok'}:{t:`Left: ${f(S.availL,0)} ft < ${f(r.needL,0)} ft required (${r.govL}, t<sub>g</sub> ${f(r.tL,2)} s). Clear the triangle to ${f(r.needL,0)} ft, or the approach is adequate to ${f(r.vL,1)} mph.`,cls:'bad'});
+   if(r.govR)W.push(r.okR?{t:`Right: ${f(S.availR,0)} ft ≥ ${f(r.needR,0)} ft (${r.govR}).`,cls:'ok'}:{t:`Right: ${f(S.availR,0)} ft < ${f(r.needR,0)} ft required (${r.govR}, t<sub>g</sub> ${f(r.tR,2)} s). Clear the triangle to ${f(r.needR,0)} ft, or the approach is adequate to ${f(r.vR,1)} mph.`,cls:'bad'});
+   if(!r.govR)W.push('Right-turn only: no right-side triangle required. B1 or B3 governs if those movements are permitted.');
+   if(S.grade>3)W.push(`Approach upgrade ${f(S.grade,1)}% > 3%: grade adjustment applied (${f(r.cases.B1.gAdd,2)} s B1, ${f(r.cases.B2.gAdd,2)} s B2/B3).`);
+   if(S.grade<-3)W.push(`Approach downgrade ${f(-S.grade,1)}%: no time-gap adjustment; confirm stopping on the minor approach.`);
+   if(S.med>0&&S.medStore)W.push('Median stores the design vehicle: check each stage of the two-stage maneuver separately.');
+   if(S.dp>14.5)W.push(`Decision point ${f(S.dp,1)} ft from edge of travelled way (14.5 ft typical).`)}
+  AK.warns($('#warns'),W);const st=$('#rst');st.hidden=!has;st.style.display=has?'':'none';st.className='status '+(r.ok?'ok':'bad');st.textContent=r.ok?(r.govR?'Meets ISD both sides':'Meets ISD (left)'):'Does not meet ISD';
+  AK.kpis($('#kpis'),[r.cases.B1&&S.b1&&{l:'t_g B1 left turn',v:f(r.cases.B1.t,2),u:'s'},S.b2&&{l:'t_g B2 right turn',v:f(r.cases.B2.t,2),u:'s'},S.b3&&{l:'t_g B3 crossing',v:f(r.cases.B3.t,2),u:'s'},
+   {l:'ISD left ('+(r.govL||'-')+')',v:r.govL?f(r.needL,0):'-',u:'ft',cls:r.okL?'':'bad'},{l:'ISD right ('+(r.govR||'-')+')',v:r.govR?f(r.needR,0):'-',u:'ft',cls:r.okR?'':'bad'},
+   {l:'Minor leg aL / aR',v:f(r.aL,1)+' / '+f(r.aR,1),u:'ft'},{l:'Speed supported, left',v:r.govL?f(r.vL,1):'-',u:'mph'},{l:'Speed supported, right',v:r.govR?f(r.vR,1):'-',u:'mph'}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);tgTable(S,r);AK.chart('cV',cfgV);AK.chart('cG',cfgG)},
+ scenarios:{cols:[['V (mph)',S=>S.V],['Vehicle',S=>S.veh],['Cases',(S,r)=>r.sel.join(' ')],['Lanes L/R',S=>S.nL+'/'+S.nR],['Grade (%)',S=>f(S.grade,1)],['ISD L (ft)',(S,r)=>r.govL?f(r.needL,0):'-'],['ISD R (ft)',(S,r)=>r.govR?f(r.needR,0):'-'],['Meas. L/R (ft)',S=>f(S.availL,0)+'/'+f(S.availR,0)],['Check',(S,r)=>r.ok?'Meets':'Fails']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#plan'),1200);const cv=await AK.chartPNG(cfgV,640,280),cg=await AK.chartPNG(cfgG,640,280);const T=tgRows(S);
+  return{title:'Intersection Sight Distance (Case B, Stop Control)',short:'Intersection sight distance | AASHTO 2018 Case B',filename:`ISD ${S.proj||''} ${S.V}mph ${S.veh}`,
+   headline:{label:`Required ISD left / right, ${VEH[S.veh]}, ${S.V} mph`,value:`${r.govL?f(r.needL,0):'-'} / ${r.govR?f(r.needR,0):'-'} ft`,side:[`Measured ${f(S.availL,0)} / ${r.govR?f(S.availR,0):'-'} ft`,`Cases ${r.sel.join(', ')}`,`aL ${f(r.aL,1)} ft, aR ${f(r.aR,1)} ft`,r.ok?'Meets ISD both sides':'Does NOT meet ISD']},
+   sections:[{h:'Inputs',kv:[['Major-road design speed',`${S.V} mph`],['Lanes from left / right',`${S.nL} / ${S.nR}`],['Lane width / median',`${S.w} ft / ${S.med} ft${S.med>0?(S.medStore?' (stores vehicle)':' (does not store vehicle)'):''}`],['Design vehicle',VEH[S.veh]],['Maneuvers',r.sel.map(c=>CASE[c]).join(', ')],['Approach grade',`${f(S.grade,1)} %`],['Decision point from edge',`${f(S.dp,1)} ft`],['Measured sight distance left / right',`${f(S.availL,0)} / ${f(S.availR,0)} ft`],['Adjustments',`${S.laneP} s/lane car, ${S.laneT} s/lane truck; grade ${S.grB1} s/% (B1), ${S.grB23} s/% (B2/B3) above 3%`]]},
+    {h:'Results',kv:[['Left leg',r.govL?`${f(r.needL,0)} ft required (${r.govL}, tg ${f(r.tL,2)} s); measured ${f(S.availL,0)} ft: ${r.okL?'meets':'does not meet'}`:'not required'],['Right leg',r.govR?`${f(r.needR,0)} ft required (${r.govR}, tg ${f(r.tR,2)} s); measured ${f(S.availR,0)} ft: ${r.okR?'meets':'does not meet'}`:'not required'],['Minor-road legs aL / aR',`${f(r.aL,1)} / ${f(r.aR,1)} ft`],['Speed supported left / right',`${r.govL?f(r.vL,1):'-'} / ${r.govR?f(r.vR,1):'-'} mph`]]},
+    fig&&{h:'Sight triangles',image:fig,caption:'Main plan to scale; inset enlarged at the decision point. Brown ticks: measured sight distance. Dark vehicles at the required ISD.',maxH:250},
+    {pagebreak:true},
+    {h:'Time gaps and ISD',table:{head:[['Case','Vehicle','Base tg','Lanes','Grade','tg (s)','Calc (ft)','Design (ft)']],body:T.map(q=>[CASE[q.c],VEH[q.v],f(q.g.t0,1),f(q.g.lane,2),f(q.g.gAdd,2),f(q.g.t,2),f(q.calc,1),f(q.isd,0)])},right:[2,3,4,5,6,7]},
+    {h:'Computation',lines:[...r.sel.map((c,i)=>{const g=r.cases[c];return`${i+1}. ${CASE[c]}: tg = ${g.t0} + ${S.veh==='P'?S.laneP:S.laneT} x ${f(g.nx,2)} + ${f(g.gAdd,2)} = ${f(g.t,2)} s;  ISD = 1.47 x ${S.V} x ${f(g.t,2)} = ${f(g.calc,1)} ft -> ${f(g.isd,0)} ft`}),
+     `${r.sel.length+1}. aL = ${S.dp} + ${S.w}/2 = ${f(r.aL,2)} ft;  aR = ${S.dp} + ${S.nL} x ${S.w} + ${S.med} + ${S.w}/2 = ${f(r.aR,2)} ft`,
+     `${r.sel.length+2}. Speed supported = S/(1.47 tg): left ${r.govL?f(r.vL,2):'-'} mph, right ${r.govR?f(r.vR,2):'-'} mph`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    cv&&{h:'ISD against major-road speed',image:{url:cv,w:640,h:280},maxH:220},cg&&{h:'ISD against approach grade',image:{url:cg,w:640,h:280},maxH:220}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.'}}
+});
+}
+</script>
+</body>
+</html>
