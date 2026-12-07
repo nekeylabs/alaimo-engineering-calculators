@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stream Mixing &amp; Dilution | Alaimo Engineering Calculators</title>
+<meta name="description" content="Fully mixed mass balance of an effluent and a stream at design low flow (7Q10): downstream concentration, allowable effluent concentration, dilution, assimilative capacity used and first-order decay downstream.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Environmental</a><span class="sep">/</span><span>Stream mixing &amp; dilution</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Environmental</div>
+  <h1>Stream mixing &amp; dilution</h1>
+  <p>Fully mixed concentration downstream of a discharge at the design low flow, the allowable effluent concentration for a downstream standard, dilution and assimilative capacity used, with optional first-order decay and temperature correction downstream.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="C=\frac{Q_uC_u+Q_eC_e}{Q_u+Q_e}" data-inline></span><small>Q in any consistent flow unit, C in mg/L. Decay: C(x) = C<sub>0</sub>e<sup>&minus;k x/u</sup>, k<sub>T</sub> = k<sub>20</sub>&theta;<sup>T&minus;20</sup></small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Units and parameter</h2><div id="inUnits"></div></div>
+  <div class="sec"><h2>Stream at design low flow <span>Upstream of the outfall</span></h2><div id="inStream"></div></div>
+  <div class="sec"><h2>Effluent <span>Discharge flow and concentration</span></h2><div id="inEff"></div></div>
+  <div class="sec"><h2>Downstream standard <span>Criterion or TMDL target</span></h2><div id="inStd"></div></div>
+  <div class="sec"><h2>Decay downstream <span>First-order, plug flow</span></h2><div id="inDec"></div></div>
+  <div class="sec"><h2>Mixing length estimate <span>Typical coefficients</span></h2><div id="inMix"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="mfig" viewBox="0 0 800 520" role="img" aria-label="Plan view of the outfall and stream with the mixing zone shaded"></svg>
+   <div class="qbox"><div class="k" id="rk">Fully mixed downstream concentration</div><div class="q"><span id="rv">-</span><small id="ru">mg/L</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>How the answer responds</h2>
+ <p>Sensitivity of the mixed concentration to effluent flow and stream low flow, and the concentration profile downstream with and without decay.</p>
+ <div class="charts">
+  <div class="card"><h3>Downstream concentration against effluent flow</h3><p class="sub">Fully mixed C at the current effluent concentration for half, one and two times the design low flow. Dashed: the standard. Dot: design point.</p><div class="cfig"><canvas id="cQe"></canvas></div></div>
+  <div class="card"><h3>Concentration against distance</h3><p class="sub">C(x) below the outfall: first-order decay at the water temperature, at 20 &deg;C, and conservative (no decay). Dashed: the standard. Dot: point of interest.</p><div class="cfig"><canvas id="cX"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Save the current inputs to compare discharge flows, effluent limits and design low flows. Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. 1.5 MGD expansion" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1 substitutes the current inputs. Part 2 derives the mass balance, the allowable concentration, the decay profile and the temperature correction, and proves that the design low flow is the critical condition.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>How the calculator works</h3>
+ <div class="logic">
+  <div><b>1. Units</b>Inputs are converted to cfs, ft and s internally: 1 MGD = 1.547229 cfs, 1 m&sup3;/s = 35.31467 cfs, 1 ft = 0.3048 m, 1 mi = 5,280 ft. Results are shown in the selected system.</div>
+  <div><b>2. Mass balance</b>Steady, complete mixing of the upstream design low flow and the effluent gives C. Inverting it for C<sub>e</sub> with C = C<sub>s</sub> gives the allowable effluent concentration; dilution = (Q<sub>u</sub> + Q<sub>e</sub>)/Q<sub>e</sub>.</div>
+  <div><b>3. Capacity</b>Assimilative capacity is the load the mixed flow can carry between background and the standard, (C<sub>s</sub> &minus; C<sub>u</sub>)(Q<sub>u</sub> + Q<sub>e</sub>). The share used is the effluent's increment, Q<sub>e</sub>(C<sub>e</sub> &minus; C<sub>u</sub>), over that capacity.</div>
+  <div><b>4. Decay</b>Velocity u = (Q<sub>u</sub> + Q<sub>e</sub>)/(W d); travel time x/u; C(x) = C e<sup>&minus;k<sub>T</sub>x/u</sup> with k<sub>T</sub> = k<sub>20</sub>&theta;<sup>T&minus;20</sup>. The distance to reach the standard is closed-form, x* = (u/k<sub>T</sub>) ln(C/C<sub>s</sub>); no iterative solver is used.</div>
+  <div><b>5. Checks</b>Mixed C against the standard at the fully mixed point (pass or fail, no credit for decay); effluent against the allowable value; background at or above the standard (no capacity); mixing length against the distance to the point of interest; decay rate and temperature ranges.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Steady state: flows and concentrations constant over the averaging period of the design low flow. (2) Complete lateral and vertical mixing at the point of evaluation. (3) Mass is conserved at the confluence; downstream, the only loss is first-order decay in plug flow (no longitudinal dispersion, no further inflow, withdrawal, settling or resuspension). (4) Concentrations are total and in consistent units.</p>
+
+ <div class="thm"><b>1. Mass balance at the outfall.</b> Mass flux in equals mass flux out for a control volume around the confluence, with flux = QC (any consistent units):
+  <div class="eq" data-tex="Q_uC_u+Q_eC_e=(Q_u+Q_e)\,C\quad\Rightarrow\quad C=\frac{Q_uC_u+Q_eC_e}{Q_u+Q_e}"></div>
+  C is a flow-weighted mean of C<sub>u</sub> and C<sub>e</sub>, so it always lies between them.</div>
+
+ <div class="thm"><b>2. Allowable effluent concentration and dilution.</b> Set C = C<sub>s</sub> and solve for C<sub>e</sub>:
+  <div class="eq" data-tex="C_{e,allow}=\frac{C_s(Q_u+Q_e)-Q_uC_u}{Q_e}=C_s+\frac{Q_u}{Q_e}(C_s-C_u),\qquad D=\frac{Q_u+Q_e}{Q_e}"></div>
+  The second form shows the allowance is the standard plus the dilution credit Q<sub>u</sub>/Q<sub>e</sub> times the background's headroom. If C<sub>u</sub> &ge; C<sub>s</sub> there is no headroom and C<sub>e,allow</sub> &le; C<sub>s</sub>: the effluent must itself meet the standard or better.</div>
+
+ <div class="thm"><b>3. Assimilative capacity used.</b> Define the capacity as A = (C<sub>s</sub> &minus; C<sub>u</sub>)(Q<sub>u</sub> + Q<sub>e</sub>) and the effluent's use as U = Q<sub>e</sub>(C<sub>e</sub> &minus; C<sub>u</sub>). From the mass balance, C &minus; C<sub>u</sub> = Q<sub>e</sub>(C<sub>e</sub> &minus; C<sub>u</sub>)/(Q<sub>u</sub> + Q<sub>e</sub>), so
+  <div class="eq" data-tex="\frac{U}{A}=\frac{Q_e(C_e-C_u)}{(C_s-C_u)(Q_u+Q_e)}=\frac{C-C_u}{C_s-C_u}"></div>
+  The share used is simply how far the mixed concentration has moved from background towards the standard; 100% means C = C<sub>s</sub>.</div>
+
+ <div class="thm"><b>4. Theorem: the design low flow is the critical condition.</b> Differentiate C with respect to the stream flow:
+  <div class="eq" data-tex="\frac{\partial C}{\partial Q_u}=\frac{C_u(Q_u+Q_e)-(Q_uC_u+Q_eC_e)}{(Q_u+Q_e)^2}=\frac{Q_e\,(C_u-C_e)}{(Q_u+Q_e)^2}"></div>
+  When the effluent is stronger than the stream (C<sub>e</sub> &gt; C<sub>u</sub>) the derivative is negative for every Q<sub>u</sub> &ge; 0, so C is largest at the smallest stream flow considered. Evaluating the standard at a statistically rare low flow, such as the 7Q10, therefore protects every higher flow with the same concentrations. &#8718;</div>
+
+ <div class="thm"><b>5. The 7Q10.</b> The 7Q10 is the lowest 7-day average flow that occurs, on average, once every 10 years: fit a frequency distribution (commonly log-Pearson Type III) to the annual series of minimum 7-day average flows and take the value with a 10% annual non-exceedance probability. It is a recurrence statistic, not a schedule. Values come from USGS gage records or regional regression (StreamStats). New Jersey's Surface Water Quality Standards use the term MA7CD10 (minimum average 7 consecutive day flow with a 10-year recurrence) and set the design flow for each criterion type in N.J.A.C. 7:9B-1.5; some criteria use other statistics. Enter the flow your agency assigns.</div>
+
+ <div class="thm"><b>6. First-order decay in plug flow.</b> A parcel moving at velocity u loses mass at a rate proportional to its concentration, dC/dt = &minus;kC. With t = x/u:
+  <div class="eq" data-tex="\frac{dC}{dx}=-\frac{k}{u}C\ \Rightarrow\ C(x)=C_0\,e^{-kx/u},\qquad x^*=\frac{u}{k}\ln\frac{C_0}{C_s}"></div>
+  Units: k in 1/day, x/u in seconds, so the exponent uses (x/u)/86,400 s/d. Background and effluent decay together because the mixed parcel is treated as one fluid.</div>
+
+ <div class="thm"><b>7. Temperature correction.</b> The Arrhenius law k = A e<sup>&minus;E/(RT)</sup> gives k<sub>T</sub>/k<sub>20</sub> = exp[E(T &minus; 20)/(R T T<sub>20</sub>)]. Over the narrow range of natural waters T&middot;T<sub>20</sub> is nearly constant, so the ratio is a constant raised to the temperature difference:
+  <div class="eq" data-tex="k_T=k_{20}\,\theta^{\,T-20},\qquad \theta=\exp\!\Big(\frac{E}{R\,T\,T_{20}}\Big)\approx\text{const}"></div>
+  &theta; = 1.047 is a typical value for carbonaceous BOD decay in the water-quality literature; other processes use other values (1.024 is commonly used for reaeration). Use the value specified for your model or TMDL.</div>
+
+ <div class="thm"><b>8. Units derivation of the constants.</b>
+  <div class="eq" data-tex="1\ \text{MGD}=\frac{10^6\ \text{gal}\times\frac{231}{1728}\ \tfrac{\text{ft}^3}{\text{gal}}}{86{,}400\ \text{s}}=1.547229\ \text{cfs},\qquad 1\ \text{cfs}\cdot\tfrac{\text{mg}}{\text{L}}=\frac{28.316847\ \tfrac{\text{L}}{\text{s}}\times86{,}400\ \tfrac{\text{s}}{\text{d}}}{453{,}592.37\ \tfrac{\text{mg}}{\text{lb}}}=5.3937\ \tfrac{\text{lb}}{\text{d}}"></div>
+  The U.S. gallon is exactly 231 in&sup3; and the foot exactly 0.3048 m (so 1 ft&sup3; = 28.316847 L); 1 m&sup3;/s &times; 1 mg/L = 86.4 kg/d.</div>
+
+ <div class="thm"><b>9. Length to complete mixing (estimate).</b> For a discharge at one bank, the distance for the plume to spread across the channel scales with the transverse mixing coefficient &epsilon;<sub>t</sub>, which is proportional to depth and shear velocity:
+  <div class="eq" data-tex="u_*=\sqrt{g\,d\,S},\qquad \varepsilon_t=\alpha\,d\,u_*,\qquad L_m\approx\beta\,\frac{u\,W^2}{\varepsilon_t}"></div>
+  The calculator uses &alpha; and &beta; as editable inputs with commonly quoted values (&alpha; about 0.6 for natural channels, &beta; about 0.4 for a bank discharge, after Fischer et al., 1979). Field values of &alpha; vary by a factor of several; treat L<sub>m</sub> as an order of magnitude.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Complete mixing is assumed at the point of evaluation. Within the mixing length the plume is more concentrated along the discharge bank; acute criteria and regulatory mixing zones are evaluated separately under the state's rules.</li>
+  <li>Not for tidal, estuarine or lake receiving waters, or for streams where the effluent dominates the flow at low flow (dilution near 1).</li>
+  <li>Decay is first-order plug flow only. Dissolved oxygen sag (Streeter-Phelps), nitrification, sediment oxygen demand, settling and photosynthesis are not modelled; use QUAL2K or the TMDL model for wasteload allocation.</li>
+  <li>Ammonia, metals and other criteria depend on pH, temperature or hardness and on the averaging period; check which design flow and criterion apply.</li>
+  <li>Other discharges, tributaries and withdrawals between the outfall and the point of interest are ignored.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>U.S. EPA (1991). Technical Support Document for Water Quality-based Toxics Control, EPA/505/2-90-001. Office of Water.</li>
+  <li>U.S. EPA (2023). Low Flow Statistics Tools: A How-To Handbook for NPDES Permit Writers. <a href="https://www.epa.gov/system/files/documents/2023-01/low-flow-stats-tools-handbook-jan2023.pdf">epa.gov</a></li>
+  <li>Chapra, S. C. (1997). Surface Water-Quality Modeling. McGraw-Hill.</li>
+  <li>Thomann, R. V., and Mueller, J. A. (1987). Principles of Surface Water Quality Modeling and Control. Harper &amp; Row.</li>
+  <li>Bowie, G. L., et al. (1985). Rates, Constants, and Kinetics Formulations in Surface Water Quality Modeling, 2nd ed., EPA/600/3-85/040. U.S. EPA.</li>
+  <li>Fischer, H. B., List, E. J., Koh, R. C. Y., Imberger, J., and Brooks, N. H. (1979). Mixing in Inland and Coastal Waters. Academic Press.</li>
+  <li>N.J.A.C. 7:9B, Surface Water Quality Standards. New Jersey Department of Environmental Protection.</li>
+  <li>U.S. Geological Survey. StreamStats (low-flow statistics). <a href="https://streamstats.usgs.gov/">streamstats.usgs.gov</a></li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,sig,svg,pal,esc}=AK;
+const FT3_L=28.316846592,CFS_M3S=0.028316846592,MGD_CFS=1e6*231/1728/86400,M3D_MGD=3785.411784,FT_M=0.3048,MI_FT=5280,MI_KM=1.609344,LB_MG=453592.37,G=32.174;
+const LBD=FT3_L*86400/LB_MG; // lb/d per cfs.mg/L
+const fl=x=>!Number.isFinite(x)?'-':Math.abs(x)>=1000?f(x,0):Math.abs(x)>=100?f(x,1):Math.abs(x)>=1||x===0?f(x,2):f(x,3);
+
+/* ---------- pure calculation ---------- */
+function calc(S){const si=S.units==='si',n=x=>{const v=+x;return Number.isFinite(v)?v:NaN};
+ const Qu=si?n(S.Qu)/CFS_M3S:n(S.Qu),Qe=si?n(S.Qe)/M3D_MGD*MGD_CFS:n(S.Qe)*MGD_CFS,W=n(S.W)/(si?FT_M:1),d=n(S.d)/(si?FT_M:1);
+ const xP=si?n(S.xP)*1000/FT_M:n(S.xP)*MI_FT,Lx=si?n(S.Lx)*1000/FT_M:n(S.Lx)*MI_FT,Cu=n(S.Cu),Ce=n(S.Ce),Cs=n(S.Cs);
+ const Qt=Qu+Qe,r={si,Qu,Qe,Qt,W,d,xP,Lx,Cu,Ce,Cs};
+ r.C=Qt>0?(Qu*Cu+Qe*Ce)/Qt:NaN;
+ r.Ceal=Qe>0?(Cs*Qt-Qu*Cu)/Qe:NaN;r.noCap=Cu>=Cs;r.D=Qe>0?Qt/Qe:NaN;r.QuQe=Qe>0?Qu/Qe:NaN;
+ r.cap=(Cs-Cu)*Qt*LBD;r.use=Qe*(Ce-Cu)*LBD;r.pct=Cs>Cu?(r.C-Cu)/(Cs-Cu):NaN;
+ r.Le=Qe*Ce*LBD;r.Lu=Qu*Cu*LBD;r.Lt=Qt*r.C*LBD;r.Lal=Qe*r.Ceal*LBD;
+ r.ok=r.C<=Cs+1e-12;r.effOk=Ce<=r.Ceal+1e-12;
+ // decay
+ r.dec=!!S.dec;r.kT=n(S.k20)*Math.pow(n(S.th),n(S.T)-20);r.u=W>0&&d>0?Qt/(W*d):NaN;
+ r.Cx=x=>r.C*Math.exp(-(r.dec?r.kT:0)*x/r.u/86400);r.Cx20=x=>r.C*Math.exp(-n(S.k20)*x/r.u/86400);
+ r.tP=r.u>0?xP/r.u/86400:NaN;r.CP=r.Cx(xP);
+ r.xs=r.dec&&r.kT>0&&r.u>0&&r.C>Cs&&Cs>0?r.u/r.kT*Math.log(r.C/Cs)*86400:NaN;
+ // mixing length
+ r.us=Math.sqrt(G*d*n(S.Sl));r.et=n(S.al)*d*r.us;r.Lm=r.et>0?n(S.be)*r.u*W*W/r.et:NaN;
+ return r}
+const Q=(r,cfs)=>r.si?cfs*CFS_M3S:cfs,QU=r=>r.si?'m³/s':'cfs',QE=(r,cfs)=>r.si?cfs/MGD_CFS*M3D_MGD:cfs/MGD_CFS,QEU=r=>r.si?'m³/d':'MGD';
+const DX=(r,ft)=>r.si?ft*FT_M/1000:ft/MI_FT,DXU=r=>r.si?'km':'mi',DS=(r,ft)=>r.si?ft*FT_M:ft,DSU=r=>r.si?'m':'ft',LD=(r,lb)=>r.si?lb*0.45359237:lb,LDU=r=>r.si?'kg/d':'lb/d',VU=r=>r.si?'m/s':'ft/s';
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#mfig');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const water=P.dark?'#24507a':'#9cc3e0',bank=P.dark?'#3d5a3a':'#a9c49a',plumeC=P.dark?'#c98a4b':'#b8742f',T=(x,y,t,o={})=>svg('text',Object.assign({x,y,'font-size':13,fill:P.ink,text:t},o),s);
+ const yT=262,yB=412,xo=250,xR=790;
+ // banks (land)
+ svg('rect',{x:0,y:yT-40,width:800,height:40,fill:bank,'fill-opacity':.55},s);svg('rect',{x:0,y:yB,width:800,height:116,fill:bank,'fill-opacity':.55},s);
+ svg('rect',{x:0,y:yT,width:800,height:yB-yT,fill:water},s);
+ // horizontal scale: outfall at xo; show max(1.25 Lm, xP) up to Lx
+ const Lm=r.Lm,show=Math.max(Number.isFinite(Lm)?Lm*1.6:0,100),sc=(xR-xo)/show,X=x=>xo+x*sc;
+ // plume / mixing zone shading
+ const xm=Number.isFinite(Lm)?Math.min(X(Lm),xR):xR,full=Number.isFinite(Lm)&&X(Lm)<=xR;
+ const defs=svg('defs',{},s),gr=svg('linearGradient',{id:'pl',x1:0,y1:0,x2:1,y2:0},defs);
+ svg('stop',{offset:'0','stop-color':plumeC,'stop-opacity':.85},gr);svg('stop',{offset:'1','stop-color':plumeC,'stop-opacity':.35},gr);
+ const mk=svg('marker',{id:'ar',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:P.ink},mk);
+ if(r.Qe>0){svg('path',{d:`M${xo},${yB} C${xo+(xm-xo)*0.25},${yB-(yB-yT)*0.35} ${xo+(xm-xo)*0.6},${yT+(yB-yT)*0.08} ${xm},${full?yT:yT+(yB-yT)*0.05} L${xm},${yB} Z`,fill:'url(#pl)'},s);
+  if(full)svg('rect',{x:xm,y:yT,width:xR-xm+10,height:yB-yT,fill:plumeC,'fill-opacity':.14},s)}
+ // flow arrows
+ [[60,300],[60,380],[150,340]].forEach(([x,y])=>svg('line',{x1:x,y1:y,x2:x+55,y2:y,stroke:P.dark?'#cfe3f5':'#1f4e79','stroke-width':2.5,'marker-end':'url(#ar)'},s));
+ // outfall pipe from the bank
+ svg('rect',{x:xo-9,y:yB,width:18,height:70,fill:P.dark?'#596579':'#8c877c'},s);svg('rect',{x:xo-14,y:yB+66,width:28,height:10,fill:P.dark?'#596579':'#8c877c'},s);
+ T(xo+18,yB+28,`Outfall  Qe = ${fl(QE(r,r.Qe))} ${QEU(r)} (${fl(Q(r,r.Qe))} ${QU(r)})`,{'font-weight':600});
+ T(xo+18,yB+47,`Ce = ${fl(r.Ce)} mg/L   allowable ${Number.isFinite(r.Ceal)?fl(r.Ceal):'-'} mg/L`,{fill:r.effOk?P.ink:P.bad});
+ // upstream label (left, below the result card)
+ T(12,yT-14,`Upstream design low flow (7Q10)  Qu = ${fl(Q(r,r.Qu))} ${QU(r)},  Cu = ${fl(r.Cu)} mg/L`,{'font-weight':600});
+ // mixing length dimension
+ if(Number.isFinite(Lm)){const xe=Math.min(X(Lm),xR);svg('line',{x1:xo,y1:yB+74,x2:xe,y2:yB+74,stroke:P.ink,'stroke-width':1.5,'marker-start':'url(#ar)','marker-end':full?'url(#ar)':null},s);
+  svg('line',{x1:xe,y1:yB,x2:xe,y2:yB+80,stroke:P.mute,'stroke-dasharray':'3 3'},s);
+  T(Math.max(xo+130,(xo+xe)/2),yB+94,`Mixing length ≈ ${fl(DS(r,Lm))} ${DSU(r)}${full?'':' (beyond view)'}`,{'text-anchor':'middle','font-size':12})}
+ // point of interest
+ if(r.xP>0&&X(r.xP)<=xR){const xp=X(r.xP);svg('line',{x1:xp,y1:yT-6,x2:xp,y2:yB,stroke:P.gold,'stroke-width':2.5,'stroke-dasharray':'6 4'},s);
+  T(xp,yT-24,`x = ${fl(DX(r,r.xP))} ${DXU(r)}: ${fl(r.CP)} mg/L`,{'text-anchor':xp>640?'end':'middle','font-size':12,fill:P.goldT,'font-weight':600})}
+ else if(r.xP>0)T(xR-6,yB-12,`Point of interest at ${fl(DX(r,r.xP))} ${DXU(r)}: ${fl(r.CP)} mg/L`,{'text-anchor':'end','font-size':12,fill:P.goldT,'font-weight':600});
+ // fully mixed label inside stream (right)
+ svg('rect',{x:560,y:yT+58,width:222,height:52,rx:8,fill:P.card,'fill-opacity':.92,stroke:r.ok?P.ok:P.bad,'stroke-width':1.5},s);
+ T(572,yT+79,'Fully mixed',{'font-size':12,fill:P.mute});T(572,yT+100,`C = ${fl(r.C)} mg/L (std ${fl(r.Cs)})`,{'font-weight':700,fill:r.ok?P.ok:P.bad});
+ // mass balance box (top right)
+ svg('rect',{x:494,y:12,width:296,height:146,rx:10,fill:P.card,stroke:P.line},s);
+ T(506,33,`Mass balance (${S.par||'parameter'})`,{'font-size':13,'font-weight':700});
+ const L=[[`Upstream load`,`${fl(LD(r,r.Lu))} ${LDU(r)}`],[`Effluent load`,`${fl(LD(r,r.Le))} ${LDU(r)}`],[`Downstream load`,`${fl(LD(r,r.Lt))} ${LDU(r)}`],[`Dilution (Qu+Qe)/Qe`,`${fl(r.D)} : 1`],[`Capacity used`,`${Number.isFinite(r.pct)?f(r.pct*100,0)+' %':'-'}`]];
+ L.forEach(([a,b],i)=>{T(506,56+i*21,a,{'font-size':13,fill:P.mute});T(778,56+i*21,b,{'font-size':13,'text-anchor':'end','font-weight':600})});
+ // scale bar
+ const sb=nice(show/5),wpx=sb*sc;svg('line',{x1:20,y1:506,x2:20+wpx,y2:506,stroke:P.ink,'stroke-width':3},s);T(20,496,`${fl(DS(r,sb))} ${DSU(r)}`,{'font-size':11});
+ AK.legend($('#legend'),[[water,'Stream at design low flow'],[plumeC,'Plume / mixing zone (estimated)'],[P.gold,'Point of interest',true]]);
+}
+function nice(x){if(!(x>0))return 1;const e=Math.pow(10,Math.floor(Math.log10(x))),m=x/e;return(m<1.5?1:m<3.5?2:m<7.5?5:10)*e}
+
+/* ---------- live proof (Part 1) ---------- */
+function live(S,r){const st=[],qe=r.si?`\\frac{${tf(+S.Qe,1)}}{${tf(M3D_MGD,3)}}\\times1.547229`:`${tf(+S.Qe,3)}\\times1.547229`;
+ st.push({t:'Flows in cfs',tex:`Q_u=${tf(r.Qu,3)}\\ \\text{cfs},\\quad Q_e=${qe}=${tf(r.Qe,3)}\\ \\text{cfs},\\quad Q_u+Q_e=${tf(r.Qt,3)}\\ \\text{cfs}`,x:r.si?`Q<sub>u</sub> = ${fl(+S.Qu)} m³/s ÷ 0.0283168.`:'Q<sub>u</sub> is the design low flow (7Q10) entered.'},
+ {t:'Fully mixed concentration',tex:`C=\\frac{(${tf(r.Qu,3)})(${tf(r.Cu,3)})+(${tf(r.Qe,3)})(${tf(r.Ce,3)})}{${tf(r.Qt,3)}}=${tf(r.C,3)}\\ \\text{mg/L}`,x:`Standard ${fl(r.Cs)} mg/L: ${r.ok?'met':'<b>exceeded</b>'}.`},
+ {t:'Allowable effluent concentration',tex:`C_{e,allow}=\\frac{C_s(Q_u+Q_e)-Q_uC_u}{Q_e}=\\frac{(${tf(r.Cs,3)})(${tf(r.Qt,3)})-(${tf(r.Qu,3)})(${tf(r.Cu,3)})}{${tf(r.Qe,3)}}=${tf(r.Ceal,3)}\\ \\text{mg/L}`},
+ {t:'Dilution',tex:`D=\\frac{Q_u+Q_e}{Q_e}=\\frac{${tf(r.Qt,3)}}{${tf(r.Qe,3)}}=${tf(r.D,2)},\\qquad \\frac{Q_u}{Q_e}=${tf(r.QuQe,2)}`},
+ {t:'Assimilative capacity used',tex:`\\frac{C-C_u}{C_s-C_u}=\\frac{${tf(r.C,3)}-${tf(r.Cu,3)}}{${tf(r.Cs,3)}-${tf(r.Cu,3)}}=${tf(r.pct*100,1)}\\%`,x:`Capacity (C<sub>s</sub> − C<sub>u</sub>)(Q<sub>u</sub> + Q<sub>e</sub>) × 5.3937 = ${fl(r.cap)} lb/d; effluent use Q<sub>e</sub>(C<sub>e</sub> − C<sub>u</sub>) × 5.3937 = ${fl(r.use)} lb/d.`},
+ {t:'Loads',tex:`L_e=5.3937\\,Q_eC_e=5.3937(${tf(r.Qe,3)})(${tf(r.Ce,3)})=${tf(r.Le,2)}\\ \\text{lb/d}`,x:r.si?`= ${fl(LD(r,r.Le))} kg/d.`:''});
+ if(r.dec){st.push({t:'Temperature-corrected decay rate',tex:`k_T=k_{20}\\theta^{T-20}=${tf(+S.k20,3)}\\times${tf(+S.th,3)}^{${tf(+S.T,1)}-20}=${tf(r.kT,4)}\\ \\text{d}^{-1}`},
+  {t:'Velocity and travel time',tex:`u=\\frac{Q_u+Q_e}{W d}=\\frac{${tf(r.Qt,3)}}{(${tf(r.W,2)})(${tf(r.d,2)})}=${tf(r.u,3)}\\ \\text{ft/s},\\quad t=\\frac{x}{u}=\\frac{${tf(r.xP,0)}}{${tf(r.u,3)}\\times86{,}400}=${tf(r.tP,3)}\\ \\text{d}`},
+  {t:'Concentration at the point of interest',tex:`C(x)=C\\,e^{-k_Tt}=${tf(r.C,3)}\\,e^{-(${tf(r.kT,4)})(${tf(r.tP,3)})}=${tf(r.CP,3)}\\ \\text{mg/L}`,x:Number.isFinite(r.xs)?`Distance to reach the standard x* = (u/k<sub>T</sub>) ln(C/C<sub>s</sub>) = ${fl(DX(r,r.xs))} ${DXU(r)}.`:r.C<=r.Cs?'Already at or below the standard at the fully mixed point.':'Standard not reached by decay.'})}
+ st.push({t:'Mixing length estimate',tex:`u_*=\\sqrt{g d S}=${tf(r.us,4)}\\ \\text{ft/s},\\ \\varepsilon_t=${tf(+S.al,2)}\\,d\\,u_*=${tf(r.et,4)}\\ \\text{ft}^2\\text{/s},\\ L_m=${tf(+S.be,2)}\\frac{u W^2}{\\varepsilon_t}=${tf(r.Lm,0)}\\ \\text{ft}`,x:'Order-of-magnitude estimate with typical coefficients.'});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgQe(P){const S=APP.S,r=APP.R;const xmax=Math.max(r.Qe*3,1e-3),ds=[];
+ [[0.5,P.series[2],[4,3]],[1,P.series[0],[]],[2,P.series[3],[4,3]]].forEach(([m,c,dash])=>{const qu=r.Qu*m,d=[];for(let i=0;i<=50;i++){const qe=xmax*i/50,t=qu+qe;d.push({x:QE(r,qe),y:t>0?(qu*r.Cu+qe*r.Ce)/t:r.Ce})}
+  ds.push({label:`${m===1?'':m+' × '}design low flow`,data:d,borderColor:c,borderWidth:m===1?3:2,borderDash:dash,pointRadius:0})});
+ ds.push({label:'Standard',data:[{x:0,y:r.Cs},{x:QE(r,xmax),y:r.Cs}],borderColor:P.bad,borderDash:[6,5],borderWidth:2,pointRadius:0});
+ ds.push({label:'Design point',type:'scatter',data:[{x:QE(r,r.Qe),y:r.C}],backgroundColor:P.gold,pointRadius:7});
+ const o=AK.chartBase(P,`Effluent flow Qe (${QEU(r)})`,'Fully mixed C (mg/L)');o.scales.x.min=0;o.scales.y.min=0;return{type:'line',data:{datasets:ds},options:o}}
+function cfgX(P){const r=APP.R,L=Math.max(r.Lx||0,r.xP||0,1),d1=[],d2=[],d3=[];for(let i=0;i<=60;i++){const x=L*i/60,xx=DX(r,x);d1.push({x:xx,y:r.Cx(x)});d2.push({x:xx,y:r.Cx20(x)});d3.push({x:xx,y:r.C})}
+ const ds=[{label:r.dec?`Decay at ${f(+APP.S.T,1)} °C`:'Decay off',data:d1,borderColor:P.series[0],borderWidth:3,pointRadius:0},{label:'Decay at 20 °C',data:d2,borderColor:P.series[2],borderWidth:2,borderDash:[4,3],pointRadius:0},
+  {label:'Conservative (no decay)',data:d3,borderColor:P.mute,borderWidth:1.5,pointRadius:0},{label:'Standard',data:[{x:0,y:r.Cs},{x:DX(r,L),y:r.Cs}],borderColor:P.bad,borderDash:[6,5],borderWidth:2,pointRadius:0}];
+ if(r.xP>0)ds.push({label:'Point of interest',type:'scatter',data:[{x:DX(r,r.xP),y:r.CP}],backgroundColor:P.gold,pointRadius:7});
+ const o=AK.chartBase(P,`Distance below outfall (${DXU(r)})`,'Concentration (mg/L)');o.scales.x.min=0;o.scales.y.min=0;return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- forms ---------- */
+const U=(u,us,si)=>u==='us'?us:si;
+const uf=(k,label,uus,usi,o={})=>['us','si'].map(u=>Object.assign({k,label,unit:U(u,uus,usi),type:'number',min:0,max:1e7,step:'any',show:S=>S.units===u&&(!o.show||o.show(S))},o.extra||{}));
+const APP=AK.app({key:'environmental.stream-mixing',
+ defaults:{proj:'Sample outfall to a NJ freshwater stream',by:'',units:'us',par:'CBOD5',Qu:6.0,Cu:2.0,Qe:1.0,Ce:10,Cs:5.0,dec:true,k20:0.3,th:1.047,T:24,W:20,d:1.2,xP:2.0,Lx:10,Sl:0.001,al:0.6,be:0.4},
+ forms:{
+  '#inUnits':[{k:'units',label:'Units',type:'seg',options:[['us','US (cfs, MGD, ft, mi)'],['si','SI (m³/s, m³/d, m, km)']],hint:'Switching converts the flows and lengths already entered.'},{k:'par',label:'Parameter name (for labels)',type:'text'}],
+  '#inStream':[...uf('Qu','Design low flow Q<sub>u</sub> (7Q10)','cfs','m³/s'),{html:'<p class="note">The 7Q10 is the lowest 7-day average flow with a 10-year recurrence interval. Use the value assigned by the permitting agency, a USGS gage analysis or StreamStats; New Jersey design flows are set in N.J.A.C. 7:9B-1.5 (MA7CD10 and other statistics by criterion). The default is a sample.</p>'},
+   {k:'Cu',label:'Upstream (background) concentration C<sub>u</sub>',unit:'mg/L',type:'number',min:0,max:1e5,step:0.01}],
+  '#inEff':[...uf('Qe','Effluent flow Q<sub>e</sub>','MGD','m³/d'),{k:'Ce',label:'Effluent concentration C<sub>e</sub>',unit:'mg/L',type:'number',min:0,max:1e5,step:0.01}],
+  '#inStd':[{k:'Cs',label:'Downstream standard C<sub>s</sub>',unit:'mg/L',type:'number',min:0,max:1e5,step:0.01,hint:'Sample value. Use the applicable criterion in N.J.A.C. 7:9B, the TMDL target or the permit\'s water-quality-based limit.'}],
+  '#inDec':[{k:'dec',label:'Apply first-order decay downstream',type:'check'},
+   {grid:3,show:S=>S.dec,fields:[{k:'k20',label:'k<sub>20</sub>',unit:'1/d',type:'number',min:0,max:10,step:0.01},{k:'th',label:'&theta;',type:'number',min:1,max:1.2,step:0.001},{k:'T',label:'Water temp.',unit:'°C',type:'number',min:0,max:40,step:0.5}]},
+   {html:'<p class="note">k<sub>20</sub> = 0.3 /d (base e) and &theta; = 1.047 are typical values for carbonaceous BOD; confirm with your model, TMDL or agency. Set k<sub>20</sub> = 0 for a conservative substance.</p>',show:S=>S.dec},
+   ...uf('W','Stream width W at low flow','ft','m'),...uf('d','Mean depth d at low flow','ft','m'),
+   ...uf('xP','Point of interest below outfall','mi','km'),...uf('Lx','Plot length','mi','km')],
+  '#inMix':[{k:'Sl',label:'Water-surface slope S',unit:'ft/ft',type:'number',min:0,max:0.2,step:0.0001},
+   {grid:2,fields:[{k:'al',label:'&alpha; in &epsilon;<sub>t</sub> = &alpha; d u<sub>*</sub>',type:'number',min:0.05,max:3,step:0.05},{k:'be',label:'&beta; in L<sub>m</sub>',type:'number',min:0.05,max:2,step:0.05}]},
+   {html:'<p class="note">Typical coefficients (Fischer et al., 1979): &alpha; about 0.6 for natural channels, &beta; about 0.4 for a bank discharge. Estimate only; not a regulatory mixing zone.</p>'}]},
+ setup(S,update){$('#inUnits').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b||b.dataset.v===S.units)return;const si=b.dataset.v==='si',rd=x=>Number.isFinite(+x)?+(+x).toPrecision(5):x,c=(k,fac)=>S[k]=rd(si?S[k]*fac:S[k]/fac);
+  c('Qu',CFS_M3S);c('Qe',M3D_MGD);c('W',FT_M);c('d',FT_M);c('xP',MI_KM);c('Lx',MI_KM)},true)},
+ calc,
+ render(S,r){const st=$('#rst');$('#rv').textContent=fl(r.C);
+  $('#rs').textContent=`Standard ${fl(r.Cs)} · allowable Ce ${fl(r.Ceal)} mg/L`;
+  st.hidden=!Number.isFinite(r.C);st.className='status '+(r.ok?'ok':'bad');st.textContent=r.ok?'Meets standard':'Exceeds standard';
+  const W=[];
+  if(!(r.Qt>0))W.push({t:'Total flow is zero; enter the design low flow and the effluent flow.',cls:'bad'});
+  if(r.noCap)W.push({t:`Background ${fl(r.Cu)} mg/L is at or above the standard ${fl(r.Cs)} mg/L: no assimilative capacity. Effluent limit is the standard or lower (${fl(r.Ceal)} mg/L).`,cls:'bad'});
+  else if(!r.ok)W.push({t:`Mixed concentration ${fl(r.C)} mg/L exceeds the standard ${fl(r.Cs)} mg/L. Reduce Ce to ${fl(r.Ceal)} mg/L or less at Qe = ${fl(QE(r,r.Qe))} ${QEU(r)}.`,cls:'bad'});
+  if(r.Ceal<0)W.push({t:'Allowable effluent concentration is negative: the standard cannot be met at this effluent flow.',cls:'bad'});
+  if(r.D<2&&r.Qe>0)W.push(`Dilution ${fl(r.D)}:1 is low; the effluent dominates the stream at design low flow and effluent quality controls.`);
+  if(Number.isFinite(r.pct)&&r.pct>0.8&&r.ok)W.push(`${f(r.pct*100,0)} % of the assimilative capacity is used; little remains for other discharges.`);
+  if(r.dec&&Number.isFinite(r.Lm)&&r.xP>0&&r.Lm>r.xP)W.push(`Estimated mixing length ${fl(DS(r,r.Lm))} ${DSU(r)} exceeds the distance to the point of interest; the plume is not fully mixed there.`);
+  if(r.dec&&Number.isFinite(r.xs))W.push(`With decay the standard is reached ${fl(DX(r,r.xs))} ${DXU(r)} below the outfall; the check above gives no credit for decay.`);
+  if(r.dec&&(+S.T<4||+S.T>30))W.push(`Water temperature ${f(+S.T,1)} °C is outside the usual range for the θ correction.`);
+  if(r.dec&&!(r.u>0))W.push('Enter width and depth to compute velocity and decay.');
+  if(r.Qu===0)W.push('Design low flow is zero: no dilution; the stream below the outfall is effluent.');
+  if(!W.some(w=>w.cls==='bad'))W.unshift({t:`Fully mixed ${fl(r.C)} mg/L meets the standard ${fl(r.Cs)} mg/L; effluent ${fl(r.Ce)} mg/L is within the allowable ${fl(r.Ceal)} mg/L.`,cls:'ok'});
+  AK.warns($('#warns'),W);
+  AK.kpis($('#kpis'),[{l:'Allowable Ce',v:fl(r.Ceal),u:'mg/L',cls:r.effOk?'ok':'bad'},{l:'Dilution (Qu+Qe)/Qe',v:fl(r.D),u:': 1'},{l:'Capacity used',v:Number.isFinite(r.pct)?f(r.pct*100,0):'-',u:'%',cls:r.ok?'':'bad'},
+   {l:'Effluent load',v:fl(LD(r,r.Le)),u:LDU(r)},{l:'Allowable load',v:fl(LD(r,r.Lal)),u:LDU(r)},r.dec&&{l:'k at T',v:f(r.kT,3),u:'1/d'},r.dec&&{l:'Velocity',v:f(r.si?r.u*FT_M:r.u,2),u:VU(r)},r.dec&&{l:`C at ${fl(DX(r,r.xP))} ${DXU(r)}`,v:fl(r.CP),u:'mg/L'},{l:'Mixing length',v:fl(DS(r,r.Lm)),u:DSU(r)}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cQe',cfgQe);AK.chart('cX',cfgX)},
+ scenarios:{cols:[['Qu (7Q10)',(S,r)=>`${fl(Q(r,r.Qu))} ${QU(r)}`],['Qe',(S,r)=>`${fl(QE(r,r.Qe))} ${QEU(r)}`],['Cu / Ce (mg/L)',(S,r)=>`${fl(r.Cu)} / ${fl(r.Ce)}`],['Standard',(S,r)=>fl(r.Cs)],['Mixed C',(S,r)=>fl(r.C)],['Allowable Ce',(S,r)=>fl(r.Ceal)],['Dilution',(S,r)=>fl(r.D)],['Capacity used',(S,r)=>Number.isFinite(r.pct)?f(r.pct*100,0)+' %':'-']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#mfig'),1200);const c1=await AK.chartPNG(cfgQe,640,280),c2=await AK.chartPNG(cfgX,640,280);
+  return{title:'Stream Mixing and Dilution',short:'Stream mixing & dilution',filename:`Stream mixing ${S.proj||''}`,
+   headline:{label:`Fully mixed ${S.par||''} at design low flow`,value:`C = ${fl(r.C)} mg/L  (${r.ok?'meets':'exceeds'} ${fl(r.Cs)})`,side:[`Allowable Ce = ${fl(r.Ceal)} mg/L`,`Dilution = ${fl(r.D)} : 1`,`Capacity used = ${Number.isFinite(r.pct)?f(r.pct*100,0):'-'} %`]},
+   sections:[{h:'Inputs',kv:[['Parameter',S.par||'-'],['Design low flow Qu (7Q10)',`${fl(Q(r,r.Qu))} ${QU(r)} (${fl(r.Qu)} cfs)`],['Background Cu',`${fl(r.Cu)} mg/L`],['Effluent Qe',`${fl(QE(r,r.Qe))} ${QEU(r)} (${fl(r.Qe)} cfs)`],['Effluent Ce',`${fl(r.Ce)} mg/L`],['Standard Cs',`${fl(r.Cs)} mg/L`],
+     ['Decay',r.dec?`k20 = ${S.k20} /d, theta = ${S.th}, T = ${S.T} C`:'Off'],['Width / depth',`${fl(+S.W)} / ${fl(+S.d)} ${DSU(r)}`],['Point of interest',`${fl(+S.xP)} ${DXU(r)}`],['Mixing coefficients',`S = ${S.Sl}, alpha = ${S.al}, beta = ${S.be} (typical)`]]},
+    {h:'Results',kv:[['Fully mixed C',`${fl(r.C)} mg/L`],['Allowable effluent Ce',`${fl(r.Ceal)} mg/L`],['Dilution (Qu+Qe)/Qe',`${fl(r.D)} : 1`],['Assimilative capacity used',`${Number.isFinite(r.pct)?f(r.pct*100,1):'-'} %`],['Effluent / allowable load',`${fl(LD(r,r.Le))} / ${fl(LD(r,r.Lal))} ${LDU(r)}`],
+     ...(r.dec?[['kT',`${f(r.kT,4)} /d`],['Velocity',`${f(r.si?r.u*FT_M:r.u,3)} ${VU(r)}`],['C at point of interest',`${fl(r.CP)} mg/L`],['Distance to standard',Number.isFinite(r.xs)?`${fl(DX(r,r.xs))} ${DXU(r)}`:'-']]:[]),['Mixing length (estimate)',`${fl(DS(r,r.Lm))} ${DSU(r)}`]]},
+    fig&&{h:'Plan of the outfall',image:fig,caption:'Plan view (schematic width, horizontal scale per scale bar). Shading: estimated plume to complete mixing. Dashed gold: point of interest.',maxH:270},
+    {pagebreak:true},
+    {h:'Computation',lines:[`1. Qe = ${r.si?`${fl(+S.Qe)} m3/d / 3785.41 x 1.547229`:`${fl(+S.Qe)} MGD x 1.547229`} = ${f(r.Qe,4)} cfs;  Qu = ${f(r.Qu,4)} cfs;  Qu+Qe = ${f(r.Qt,4)} cfs`,
+     `2. C = (Qu Cu + Qe Ce)/(Qu + Qe) = (${f(r.Qu,4)} x ${fl(r.Cu)} + ${f(r.Qe,4)} x ${fl(r.Ce)})/${f(r.Qt,4)} = ${f(r.C,4)} mg/L`,
+     `3. Ce,allow = [Cs(Qu+Qe) - Qu Cu]/Qe = [${fl(r.Cs)} x ${f(r.Qt,4)} - ${f(r.Qu,4)} x ${fl(r.Cu)}]/${f(r.Qe,4)} = ${f(r.Ceal,4)} mg/L`,
+     `4. D = (Qu+Qe)/Qe = ${f(r.D,3)};  capacity used = (C - Cu)/(Cs - Cu) = ${f(r.pct*100,2)} %`,
+     `5. Loads (5.3937 lb/d per cfs.mg/L): effluent ${f(r.Le,2)} lb/d, capacity ${f(r.cap,2)} lb/d, used ${f(r.use,2)} lb/d`,
+     r.dec&&`6. kT = ${S.k20} x ${S.th}^(${S.T}-20) = ${f(r.kT,5)} /d;  u = ${f(r.Qt,4)}/(${f(r.W,3)} x ${f(r.d,3)}) = ${f(r.u,4)} ft/s`,
+     r.dec&&`7. t = ${f(r.xP,0)} ft / (${f(r.u,4)} x 86400) = ${f(r.tP,4)} d;  C(x) = ${f(r.C,4)} exp(-${f(r.kT,5)} x ${f(r.tP,4)}) = ${f(r.CP,4)} mg/L`,
+     r.dec&&Number.isFinite(r.xs)&&`8. x* = (u/kT) ln(C/Cs) = ${fl(DX(r,r.xs))} ${DXU(r)}`,
+     `9. u* = sqrt(g d S) = ${f(r.us,5)} ft/s; et = ${S.al} d u* = ${f(r.et,5)} ft2/s; Lm = ${S.be} u W^2/et = ${f(r.Lm,0)} ft (estimate)`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Downstream concentration against effluent flow',image:{url:c1,w:640,h:280},maxH:210},c2&&{h:'Concentration against distance',image:{url:c2,w:640,h:280},maxH:210}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.'}}
+});
+}
+</script>
+</body>
+</html>

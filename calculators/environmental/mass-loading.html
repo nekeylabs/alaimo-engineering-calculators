@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pollutant Mass Loading | Alaimo Engineering Calculators</title>
+<meta name="description" content="Pollutant mass loading for BOD5, TSS, NH3-N and TP: Q x C x 8.34 with the constant derived, removal efficiency, load removed and monthly and weekly permit limit checks, with the full derivation.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Environmental</a><span class="sep">/</span><span>Pollutant mass loading</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Environmental</div>
+  <h1>Pollutant mass loading</h1>
+  <p>Influent, effluent and removed mass loads for BOD<sub>5</sub>, TSS, NH<sub>3</sub>-N and TP from L = Q&middot;C&middot;k, with percent removal and checks against monthly and weekly concentration and mass limits.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="L=Q\,C\times 8.34" data-inline></span><small>US customary: L in lb/day, Q in MGD, C in mg/L. SI: L (kg/d) = Q (m&sup3;/d) &times; C (mg/L) &times; 10<sup>&minus;3</sup></small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Units <span>Flow and mass units for inputs and results</span></h2><div id="inUnits"></div></div>
+  <div class="sec"><h2>Flows <span>Reporting-period flows and the permitted flow</span></h2><div id="inFlow"></div></div>
+  <div class="sec"><h2>Concentrations <span>Influent and effluent, by parameter</span></h2><div id="inPar"></div></div>
+  <div class="sec"><h2>Permit limits <span id="limHead">Sample values, replace with your permit</span></h2><div id="inLim"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="pfig" viewBox="0 0 800 520" role="img" aria-label="Plant flow schematic with influent, effluent and removed loads"></svg>
+   <div class="qbox"><div class="k" id="rk">Governing permit check</div><div class="q"><span id="rv">-</span><small id="ru">% of limit</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>How the answer responds</h2>
+ <p>The loading table for every parameter, how close each effluent load sits to its mass limit, and the flow at which each limit would be reached at today's effluent quality.</p>
+ <div class="card" style="margin:14px 0"><h3>Loading table</h3><p class="sub" id="ltSub">Loads at the monthly average flow (influent, effluent, removed) and at the maximum weekly average flow (weekly effluent).</p><div class="scroll" id="ltab"></div></div>
+ <div class="charts">
+  <div class="card"><h3>Effluent load against the mass limit</h3><p class="sub">Monthly and weekly effluent loads as a percentage of each mass limit. Bars above the dashed 100% line exceed the permit.</p><div class="cfig"><canvas id="cLim"></canvas></div></div>
+  <div class="card"><h3>Load against flow</h3><p class="sub">Monthly effluent load as a percentage of its mass limit if the flow changes and the effluent concentration stays the same. Vertical lines: this month's flow and the permitted flow.</p><div class="cfig"><canvas id="cFlow"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Save the current inputs to compare months, design flows or treatment alternatives. Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. August DMR, 1.45 MGD" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1 substitutes your flows and concentrations into every equation. The logic section explains the checks. Part 2 derives the 8.34 constant from the definitions of the gallon and the pound, proves when the concentration or the mass limit governs, and shows why the average of daily loads is not the product of the averages.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>How the calculator works</h3>
+ <div class="logic">
+  <div><b>1. Conversion factor</b>US loads use L = Q C k with k = 8.34 (the conventional value used on discharge monitoring reports) or the exact 8.345404; SI loads use k = 10<sup>&minus;3</sup> with Q in m&sup3;/d, which is exact. Switching units converts every flow and mass limit you have entered.</div>
+  <div><b>2. Loads</b>Influent, effluent and removed loads use the monthly average flow and monthly average concentrations. The weekly effluent load uses the maximum weekly average flow and the maximum weekly average concentration.</div>
+  <div><b>3. Removal</b>Percent removal = (C<sub>in</sub> &minus; C<sub>eff</sub>)/C<sub>in</sub> from the monthly averages, the way 40 CFR 133.102 states the 85% requirement for BOD<sub>5</sub> and TSS. Load removed = L<sub>in</sub> &minus; L<sub>eff</sub>.</div>
+  <div><b>4. Mass limits</b>Enter the permit's mass limit, or leave it at 0 to derive it as permitted flow &times; concentration limit &times; k, the usual way mass limits are written. A concentration limit of 0 means no limit for that statistic.</div>
+  <div><b>5. Checks</b>For each included parameter: monthly and weekly concentration, monthly and weekly mass, and minimum percent removal. The headline is the check with the highest use of its limit. No iteration is needed: every check is closed-form, and the flow at which a mass limit is reached is Q = M/(C k).</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Concentration is uniform over the cross-section of the pipe or channel where it is sampled, and the sample represents the flow (flow-proportional composite). (2) Mass flux equals flow times concentration, with no density correction: mg/L is mass per volume of water. (3) Influent and effluent flows are equal for the removal calculation (sidestreams and solids wasting are small or returned upstream of the sampling point). (4) The reporting-period averages are formed as your permit defines them.</p>
+
+ <div class="thm"><b>1. Mass flux.</b> In time dt a volume Q dt passes the sampling point carrying mass C Q dt. So the mass rate, or load, is
+  <div class="eq" data-tex="\dot m=\frac{dm}{dt}=Q\,C\qquad[\text{volume/time}]\times[\text{mass/volume}]=[\text{mass/time}]"></div>
+  Everything else is unit conversion.</div>
+
+ <div class="thm"><b>2. Units derivation of 8.34.</b> The U.S. gallon is defined as exactly 231 in&sup3; = 3.785411784 L, and the international avoirdupois pound as exactly 0.45359237 kg. One MGD carrying 1 mg/L therefore delivers
+  <div class="eq" data-tex="1\ \tfrac{\text{Mgal}}{\text{d}}\times\frac{10^6\ \text{gal}}{\text{Mgal}}\times\frac{3.785411784\ \text{L}}{\text{gal}}\times\frac{1\ \text{mg}}{\text{L}}=3.785411784\times10^{6}\ \tfrac{\text{mg}}{\text{d}}=3.785411784\ \tfrac{\text{kg}}{\text{d}}"></div>
+  <div class="eq" data-tex="\frac{3.785411784\ \text{kg/d}}{0.45359237\ \text{kg/lb}}=8.345404\ \tfrac{\text{lb}}{\text{d}}\quad\Rightarrow\quad k=8.3454\ \frac{\text{lb/d}}{\text{MGD}\cdot\text{mg/L}}"></div>
+  The conventional 8.34 is the same number truncated (&minus;0.065%). It is often described as the weight of a gallon of water, because 1 L of water is close to 1 kg: 3.785 kg = 8.345 lb. In SI, m&sup3;/d &times; mg/L = 10<sup>3</sup> L/d &times; mg/L = g/d, so k = 10<sup>&minus;3</sup> kg/d exactly, and 1 MGD = 3,785.411784 m&sup3;/d.</div>
+
+ <div class="thm"><b>3. Removal by load equals removal by concentration.</b> With the same flow Q in and out,
+  <div class="eq" data-tex="\frac{L_{in}-L_{eff}}{L_{in}}=\frac{kQC_{in}-kQC_{eff}}{kQC_{in}}=\frac{C_{in}-C_{eff}}{C_{in}}"></div>
+  so the removal percentage does not depend on the flow or on the conversion factor. It does if the flows differ, for example where recycle streams join between the sampling points.</div>
+
+ <div class="thm"><b>4. Theorem: below the permitted flow the concentration limit governs; above it, the mass limit governs.</b> Let the mass limit be written from the permitted flow, M = k Q<sub>d</sub> C<sub>lim</sub>. At an actual flow Q the mass check L = kQC &le; M is
+  <div class="eq" data-tex="kQC\le kQ_dC_{lim}\iff C\le C_{lim}\,\frac{Q_d}{Q}"></div>
+  If Q &lt; Q<sub>d</sub> then C<sub>lim</sub>Q<sub>d</sub>/Q &gt; C<sub>lim</sub>, so any effluent meeting the concentration limit also meets the mass limit: the concentration limit binds. If Q &gt; Q<sub>d</sub> the mass limit is the tighter one and the plant must produce C &le; C<sub>lim</sub>Q<sub>d</sub>/Q. At Q = Q<sub>d</sub> the two coincide. &#8718; This is why the calculator reports the flow at which each mass limit would be reached, Q = M/(kC).</div>
+
+ <div class="thm"><b>5. The average load is not the product of the averages.</b> For N daily values the mean load is (k/N)&Sigma;Q<sub>i</sub>C<sub>i</sub>. Writing Q<sub>i</sub> = Q&#772; + q<sub>i</sub> and C<sub>i</sub> = C&#772; + c<sub>i</sub> with &Sigma;q<sub>i</sub> = &Sigma;c<sub>i</sub> = 0:
+  <div class="eq" data-tex="\frac{1}{N}\sum Q_iC_i=\bar Q\bar C+\frac{1}{N}\sum q_ic_i=\bar Q\bar C+\operatorname{cov}(Q,C)"></div>
+  The cross terms Q&#772;&Sigma;c<sub>i</sub> and C&#772;&Sigma;q<sub>i</sub> vanish. When high flows dilute the wastewater (wet weather, inflow and infiltration) the covariance is negative and Q&#772;C&#772;&middot;k overstates the true average load; when high flows carry high concentrations it understates it. Permits generally require the reported average load to be the average of the daily loads, so use this calculator for planning and screening, and the permit's own procedure for the DMR.</div>
+
+ <div class="thm"><b>6. Monthly and weekly averages.</b> 40 CFR 133.101 defines the 30-day (7-day) average as the arithmetic mean of the values for samples collected in a period of 30 (7) consecutive days. The secondary treatment standard (40 CFR 133.102) sets BOD<sub>5</sub> and TSS at 30 mg/L as a 30-day average and 45 mg/L as a 7-day average, with at least 85% removal as a 30-day average. The weekly limit is checked against the highest weekly average in the month, which is why the calculator takes a separate maximum weekly flow and concentration. State permits (NJPDES under N.J.A.C. 7:14A in New Jersey) are often stricter and add NH<sub>3</sub>-N and TP limits; use the values in your permit.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Screening and planning only. DMR values must be computed exactly as the permit and the state DMR instructions require (daily loads averaged, sample type, detection-limit rules).</li>
+  <li>Default limits other than the federal secondary standard for BOD<sub>5</sub> and TSS are samples. NH<sub>3</sub>-N and TP limits are water-quality based and vary by permit, season and receiving water.</li>
+  <li>If the permit uses CBOD<sub>5</sub> instead of BOD<sub>5</sub>, or a percent-removal waiver for dilute influent, enter those limits; the calculator does not apply 40 CFR 133.103 or 133.105 adjustments automatically.</li>
+  <li>Removal assumes equal influent and effluent flow and no sidestreams between the sampling points.</li>
+  <li>Concentrations below the method detection limit need the permit's reporting convention (zero, half the MDL, or the MDL), which changes the load.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>40 CFR Part 133, Secondary Treatment Regulation, &sect;133.101 Definitions and &sect;133.102 Secondary treatment. <a href="https://www.ecfr.gov/current/title-40/chapter-I/subchapter-D/part-133">ecfr.gov</a></li>
+  <li>U.S. EPA (2010). NPDES Permit Writers' Manual, EPA-833-K-10-001. Office of Wastewater Management. <a href="https://www.epa.gov/npdes/npdes-permit-writers-manual">epa.gov</a></li>
+  <li>NIST (2008). Guide for the Use of the International System of Units (SI), Special Publication 811, Appendix B (gallon and pound conversion factors). <a href="https://www.nist.gov/pml/special-publication-811">nist.gov</a></li>
+  <li>Metcalf &amp; Eddy / AECOM (2014). Wastewater Engineering: Treatment and Resource Recovery, 5th ed. McGraw-Hill.</li>
+  <li>N.J.A.C. 7:14A, New Jersey Pollutant Discharge Elimination System. New Jersey Department of Environmental Protection.</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,$$,f,tf,sig,svg,pal,esc}=AK;
+const GAL_L=3.785411784,LB_KG=0.45359237,K_EXACT=GAL_L/LB_KG,M3D_MGD=GAL_L*1000;
+const PAR=[{k:'bod',n:'BOD5',h:'BOD<sub>5</sub>',tx:'BOD_5',in:210,e30:8,e7:14,L30:30,L7:45,rem:85},{k:'tss',n:'TSS',h:'TSS',tx:'TSS',in:230,e30:9,e7:15,L30:30,L7:45,rem:85},
+ {k:'nh3',n:'NH3-N',h:'NH<sub>3</sub>-N',tx:'NH_3\\text{-}N',in:28,e30:1.2,e7:2.5,L30:2,L7:3,rem:0},{k:'tp',n:'TP',h:'TP',tx:'TP',in:5.5,e30:0.6,e7:0.9,L30:1,L7:0,rem:0}];
+const D={proj:'Sample municipal WWTP, monthly permit check',by:'',units:'us',fac:'8.34',Q30:1.45,Q7:1.9,Qd:2.0,ed:'bod'};
+PAR.forEach(p=>Object.assign(D,{[p.k+'_on']:true,[p.k+'_in']:p.in,[p.k+'_e30']:p.e30,[p.k+'_e7']:p.e7,[p.k+'_L30']:p.L30,[p.k+'_L7']:p.L7,[p.k+'_M30']:0,[p.k+'_M7']:0,[p.k+'_rem']:p.rem}));
+const fl=x=>!Number.isFinite(x)?'-':Math.abs(x)>=100?f(x,0):Math.abs(x)>=10?f(x,1):f(x,2);
+const nz=x=>Number.isFinite(x)&&x>0;
+
+/* ---------- pure calculation ---------- */
+function calc(S){const si=S.units==='si',k=si?1e-3:(S.fac==='exact'?K_EXACT:8.34),mu=si?'kg/d':'lb/d',qu=si?'m³/d':'MGD';
+ const Q30=+S.Q30,Q7=+S.Q7,Qd=+S.Qd,toKg=si?1:LB_KG,toMGD=si?1/M3D_MGD:1;
+ const r={si,k,mu,qu,Q30,Q7,Qd,toKg,toMGD,ps:[],checks:[]};
+ PAR.forEach(p=>{const g=x=>{const v=+S[p.k+'_'+x];return Number.isFinite(v)?v:NaN};const o={p,on:!!S[p.k+'_on'],Cin:g('in'),C30:g('e30'),C7:g('e7'),L30:g('L30'),L7:g('L7'),Mu30:g('M30'),Mu7:g('M7'),rem:g('rem')};
+  o.Lin=k*Q30*o.Cin;o.Le30=k*Q30*o.C30;o.Le7=k*Q7*o.C7;o.Lrem=o.Lin-o.Le30;o.R=o.Cin>0?(o.Cin-o.C30)/o.Cin:NaN;
+  o.der30=!nz(o.Mu30)&&nz(o.L30);o.der7=!nz(o.Mu7)&&nz(o.L7);
+  o.M30=nz(o.Mu30)?o.Mu30:nz(o.L30)?k*Qd*o.L30:NaN;o.M7=nz(o.Mu7)?o.Mu7:nz(o.L7)?k*Qd*o.L7:NaN;
+  o.Qlim30=nz(o.M30)&&o.C30>0?o.M30/(k*o.C30):NaN;o.Clim30Q=nz(o.M30)&&Q30>0?o.M30/(k*Q30):NaN;
+  o.ck=[];const add=(nm,val,lim,u,low)=>{if(!nz(lim)||!Number.isFinite(val))return;const ratio=low?(val>0?lim/val:Infinity):val/lim;o.ck.push({p:p.n,nm,val,lim,u,ratio,ok:low?val>=lim-1e-12:val<=lim+1e-12,low})};
+  add('monthly avg concentration',o.C30,o.L30,'mg/L');add('weekly avg concentration',o.C7,o.L7,'mg/L');add('monthly avg mass',o.Le30,o.M30,mu);add('weekly avg mass',o.Le7,o.M7,mu);
+  if(nz(o.rem))add('percent removal',o.R*100,o.rem,'%',true);
+  o.ok=o.ck.every(c=>c.ok);o.worst=o.ck.reduce((a,c)=>!a||c.ratio>a.ratio?c:a,null);
+  r.ps.push(o);if(o.on)r.checks.push(...o.ck)});
+ r.on=r.ps.filter(o=>o.on);r.gov=r.checks.filter(c=>!c.low||!c.ok).reduce((a,c)=>!a||c.ratio>a.ratio?c:a,null);r.ok=r.checks.every(c=>c.ok);r.nChecks=r.checks.length;r.nFail=r.checks.filter(c=>!c.ok).length;
+ r.flowUse=Qd>0?Q30/Qd:NaN;r.flowUse7=Qd>0?Q7/Qd:NaN;
+ return r}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#pfig');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const water=P.dark?'#4f8fc4':'#3f7cac',pipe=P.dark?'#3a4658':'#b9b3a6',T=(x,y,t,o={})=>svg('text',Object.assign({x,y,'font-size':13,fill:P.ink,text:t},o),s);
+ const defs=svg('defs',{},s),mk=svg('marker',{id:'arw',viewBox:'0 0 10 10',refX:8,refY:5,markerWidth:7,markerHeight:7,orient:'auto'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:water},mk);
+ const mk2=svg('marker',{id:'arg',viewBox:'0 0 10 10',refX:8,refY:5,markerWidth:7,markerHeight:7,orient:'auto'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:P.goldT},mk2);
+ // receiving stream on the right
+ svg('path',{d:'M712,190 C735,260 700,330 728,400 C745,450 718,490 730,520 L800,520 L800,190 Z',fill:water,'fill-opacity':.28},s);
+ T(760,214,'Receiving',{'text-anchor':'middle','font-size':12,fill:P.mute});T(760,229,'water',{'text-anchor':'middle','font-size':12,fill:P.mute});
+ // pipes
+ svg('rect',{x:8,y:318,width:246,height:20,fill:pipe},s);svg('rect',{x:8,y:322,width:246,height:12,fill:water,'fill-opacity':.7},s);
+ svg('rect',{x:556,y:318,width:166,height:20,fill:pipe},s);svg('rect',{x:556,y:322,width:166,height:12,fill:water,'fill-opacity':.45},s);
+ svg('line',{x1:150,y1:328,x2:236,y2:328,stroke:'#fff','stroke-width':2,'marker-end':'url(#arw)'},s);svg('line',{x1:600,y1:328,x2:700,y2:328,stroke:'#fff','stroke-width':2,'marker-end':'url(#arw)'},s);
+ T(14,306,`Influent  Q = ${fl(r.Q30)} ${r.qu}`,{'font-weight':700});T(560,306,'Effluent',{'font-weight':700});
+ // plant
+ svg('rect',{x:254,y:236,width:302,height:178,rx:12,fill:P.card,stroke:P.navyT,'stroke-width':2},s);T(405,258,'Treatment plant',{'text-anchor':'middle','font-weight':700,fill:P.navyT});
+ T(405,274,`permitted ${fl(r.Qd)} ${r.qu} · using ${Number.isFinite(r.flowUse)?f(r.flowUse*100,0):'-'}%`,{'text-anchor':'middle','font-size':11,fill:P.mute});
+ // unit processes: screen, primary, aeration, secondary
+ for(let i=0;i<5;i++)svg('line',{x1:272+i*5,y1:300,x2:272+i*5,y2:356,stroke:P.mute,'stroke-width':2},s);T(282,372,'Screen',{'text-anchor':'middle','font-size':10,fill:P.mute});
+ svg('circle',{cx:330,cy:328,r:26,fill:water,'fill-opacity':.25,stroke:P.mute,'stroke-width':1.5},s);T(330,372,'Primary',{'text-anchor':'middle','font-size':10,fill:P.mute});
+ svg('rect',{x:368,y:304,width:92,height:48,fill:water,'fill-opacity':.3,stroke:P.mute,'stroke-width':1.5},s);
+ for(let i=0;i<9;i++)svg('circle',{cx:378+i*10,cy:340-(i%3)*9,r:2.6,fill:'#fff','fill-opacity':.85},s);T(414,372,'Aeration',{'text-anchor':'middle','font-size':10,fill:P.mute});
+ svg('circle',{cx:506,cy:328,r:26,fill:water,'fill-opacity':.2,stroke:P.mute,'stroke-width':1.5},s);T(506,372,'Secondary',{'text-anchor':'middle','font-size':10,fill:P.mute});
+ [[298,304],[356,368],[460,480]].forEach(([a,b])=>svg('line',{x1:a,y1:328,x2:b,y2:328,stroke:water,'stroke-width':2},s));
+ // influent load list (bottom left)
+ const rows=r.on;const box=(x,y,w,title,items)=>{const h=24+items.length*19+8;svg('rect',{x,y,width:w,height:h,rx:8,fill:P.card,stroke:P.line},s);T(x+10,y+17,title,{'font-size':12,'font-weight':700,fill:P.mute});
+  items.forEach((it,i)=>{T(x+10,y+38+i*19,it[0],{'font-size':13});T(x+w-10,y+38+i*19,it[1],{'font-size':13,'text-anchor':'end','font-weight':600,fill:it[2]||P.ink})});return h};
+ box(10,352,236,`Influent load (${r.mu})`,rows.map(o=>[o.p.n,fl(o.Lin)]));
+ // effluent load list (top right, clear of the result card)
+ const eh=box(476,14,316,`Effluent, monthly avg (${r.mu}) vs limit`,rows.map(o=>{const c=o.ck.find(c=>c.nm==='monthly avg mass');return[o.p.n,`${fl(o.Le30)} / ${Number.isFinite(o.M30)?fl(o.M30):'none'}  ${c?(c.ok?'OK':'OVER'):''}`,c&&!c.ok?P.bad:c?P.ok:P.ink]}));
+ svg('line',{x1:640,y1:316,x2:640,y2:14+eh+4,stroke:P.mute,'stroke-width':1,'stroke-dasharray':'3 4'},s);
+ // removed load (bottom centre)
+ svg('line',{x1:405,y1:414,x2:405,y2:442,stroke:P.goldT,'stroke-width':3,'marker-end':'url(#arg)'},s);
+ box(282,446,246,`Removed to solids (${r.mu})`,rows.slice(0,2).map(o=>[`${o.p.n}  ${Number.isFinite(o.R)?f(o.R*100,1)+'%':''}`,fl(o.Lrem)]));
+ // weekly note
+ T(560,372,`Max week: Q = ${fl(r.Q7)} ${r.qu}`,{'font-size':12,fill:P.mute});
+ AK.legend($('#legend'),[[water,'Wastewater flow'],[P.goldT,'Load removed (solids, gases)'],[P.ok,'Within monthly mass limit'],[P.bad,'Over limit']]);
+}
+
+/* ---------- live proof (Part 1) ---------- */
+function live(S,r){const ku=r.si?'10^{-3}':tf(r.k,r.k===8.34?2:6),st=[];
+ if(r.si)st.push({t:'Conversion factor (SI)',tex:`\\frac{\\text{m}^3}{\\text{d}}\\times\\frac{\\text{mg}}{\\text{L}}=\\frac{10^3\\ \\text{L}}{\\text{d}}\\times\\frac{\\text{mg}}{\\text{L}}=10^3\\ \\tfrac{\\text{mg}}{\\text{d}}=10^{-3}\\ \\tfrac{\\text{kg}}{\\text{d}}`,x:'Exact by definition of the litre and the kilogram.'});
+ else st.push({t:'Conversion factor (US)',tex:`k=\\frac{10^6\\times3.785411784\\ \\text{L}\\times1\\ \\text{mg/L}}{10^6\\ \\text{mg/kg}\\times0.45359237\\ \\text{kg/lb}}=8.345404\\ \\to\\ k=${ku}`,x:S.fac==='exact'?'Exact value used.':'Conventional 8.34 used, as on discharge monitoring reports (0.065% below the exact value).'});
+ r.on.forEach(o=>{const n=o.p.tx;
+  st.push({t:`${o.p.n}: loads at the monthly average flow`,tex:`L_{in}=${ku}(${tf(r.Q30,3)})(${tf(o.Cin,2)})=${tf(o.Lin,1)},\\quad L_{eff}=${ku}(${tf(r.Q30,3)})(${tf(o.C30,2)})=${tf(o.Le30,2)}\\ \\text{${r.mu}}`},
+   {t:`${o.p.n}: removal and load removed`,tex:`R=\\frac{${tf(o.Cin,2)}-${tf(o.C30,2)}}{${tf(o.Cin,2)}}=${tf(o.R*100,1)}\\%,\\qquad L_{in}-L_{eff}=${tf(o.Lrem,1)}\\ \\text{${r.mu}}`,x:nz(o.rem)?`Minimum removal ${f(o.rem,0)} %.`:'No percent-removal requirement entered.'},
+   {t:`${o.p.n}: weekly load and mass limits`,tex:`L_{7}=${ku}(${tf(r.Q7,3)})(${tf(o.C7,2)})=${tf(o.Le7,2)};\\quad M_{30}=${Number.isFinite(o.M30)?(o.der30?`${ku}(${tf(r.Qd,3)})(${tf(o.L30,2)})=`:'')+tf(o.M30,2):'\\text{none}'},\\ M_{7}=${Number.isFinite(o.M7)?(o.der7?`${ku}(${tf(r.Qd,3)})(${tf(o.L7,2)})=`:'')+tf(o.M7,2):'\\text{none}'}\\ \\text{${r.mu}}`,
+    x:o.ck.length?o.ck.map(c=>`${c.nm}: ${fl(c.val)} ${c.low?'≥':'≤'} ${fl(c.lim)} ${c.u}? <b>${c.ok?'yes':'no'}</b>`).join('; ')+'.':'No limits entered.'})});
+ if(r.gov)st.push({t:'Governing check',tex:`\\max_i\\frac{\\text{value}_i}{\\text{limit}_i}=${tf(r.gov.ratio*100,1)}\\%`,x:`${esc(r.gov.p)} ${r.gov.nm}${r.gov.low?' (ratio is required ÷ achieved)':''}. ${r.nFail?r.nFail+' of '+r.nChecks+' checks fail.':'All '+r.nChecks+' checks pass.'}`});
+ AK.steps($('#live'),st)}
+
+/* ---------- loading table ---------- */
+function ltab(S,r){const el=$('#ltab'),mu=r.mu;if(!r.on.length){el.innerHTML='<p class="empty">No parameters included.</p>';return}
+ const st=(o,nm)=>{const c=o.ck.find(c=>c.nm===nm);return c?` <span style="color:var(--${c.ok?'ok':'bad'})">${c.ok?'OK':'OVER'}</span>`:''};
+ el.innerHTML=`<table class="tbl stack"><thead><tr><th>Parameter</th><th class="r">Influent (mg/L)</th><th class="r">Influent load (${mu})</th><th class="r">Effluent 30-d (mg/L)</th><th class="r">Effluent load 30-d (${mu})</th><th class="r">Removal</th><th class="r">Load removed (${mu})</th><th class="r">Mass limit 30-d (${mu})</th><th class="r">Effluent load 7-d (${mu})</th><th class="r">Mass limit 7-d (${mu})</th></tr></thead><tbody>${r.on.map(o=>`<tr${o.ok?'':' class="hi"'}><td>${o.p.h}</td><td class="r">${fl(o.Cin)}</td><td class="r">${fl(o.Lin)}</td><td class="r">${fl(o.C30)}${st(o,'monthly avg concentration')}</td><td class="r">${fl(o.Le30)}${st(o,'monthly avg mass')}</td><td class="r">${f(o.R*100,1)} %${st(o,'percent removal')}</td><td class="r">${fl(o.Lrem)}</td><td class="r">${Number.isFinite(o.M30)?fl(o.M30)+(o.der30?'*':''):'none'}</td><td class="r">${fl(o.Le7)}${st(o,'weekly avg mass')}</td><td class="r">${Number.isFinite(o.M7)?fl(o.M7)+(o.der7?'*':''):'none'}</td></tr>`).join('')}</tbody></table><p class="note" style="margin-top:8px">* Mass limit derived as permitted flow &times; concentration limit &times; k. In ${r.si?'SI':'US units'} k = ${r.si?'0.001':f(r.k,r.k===8.34?2:6)}. Loads in kg/d ${r.si?'are primary':'equal lb/d &times; 0.45359237 only when the exact factor is selected'}.</p>`}
+
+/* ---------- charts ---------- */
+function cfgLim(P){const r=APP.R,on=r?r.on:[];const pc=(v,l)=>nz(l)?v/l*100:null;const o=AK.chartBase(P,'Parameter','Percent of mass limit (%)');
+ o.scales.x={type:'category',ticks:{color:P.mute},grid:{display:false},border:{color:P.line}};o.scales.y.min=0;
+ o.plugins.tooltip.callbacks={label:c=>{const p=on[c.dataIndex];if(!p||c.dataset.type==='line')return c.dataset.label;const w=c.datasetIndex===1;return`${c.dataset.label}: ${f(c.parsed.y,1)} % (${fl(w?p.Le7:p.Le30)} of ${fl(w?p.M7:p.M30)} ${r.mu})`}};
+ return{type:'bar',data:{labels:on.map(p=>p.p.n),datasets:[{label:'Monthly avg load',data:on.map(p=>pc(p.Le30,p.M30)),backgroundColor:P.series[0]},{label:'Weekly avg load',data:on.map(p=>pc(p.Le7,p.M7)),backgroundColor:P.gold},
+  {label:'Limit (100 %)',type:'line',data:on.map(()=>100),borderColor:P.bad,borderDash:[6,5],borderWidth:2,pointRadius:0}]},options:o}}
+function cfgFlow(P){const r=APP.R,on=r?r.on.filter(o=>nz(o.M30)):[];const qmax=Math.max(r?r.Qd*1.6:1,r?r.Q30*1.2:1,1e-6),xs=[];for(let i=0;i<=40;i++)xs.push(qmax*i/40);
+ const ds=on.map((o,j)=>({label:o.p.n,data:xs.map(q=>({x:q,y:r.k*q*o.C30/o.M30*100})),borderColor:P.series[[0,2,3,4][j%4]],borderWidth:2.4,pointRadius:0}));
+ const top=Math.max(150,...on.map(o=>r.k*qmax*o.C30/o.M30*100).filter(Number.isFinite));
+ ds.push({label:'Limit (100 %)',data:[{x:0,y:100},{x:qmax,y:100}],borderColor:P.bad,borderDash:[6,5],borderWidth:2,pointRadius:0});
+ if(r){ds.push({label:'This month Q',data:[{x:r.Q30,y:0},{x:r.Q30,y:top}],borderColor:P.gold,borderWidth:2,pointRadius:0});ds.push({label:'Permitted Q',data:[{x:r.Qd,y:0},{x:r.Qd,y:top}],borderColor:P.mute,borderDash:[3,4],borderWidth:2,pointRadius:0})}
+ const o=AK.chartBase(P,`Flow (${r?r.qu:''})`,'Monthly load, % of mass limit');o.scales.y.min=0;o.scales.y.max=Math.min(top,400);o.scales.x.min=0;o.scales.x.max=qmax;return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- form definitions ---------- */
+const flowDefs=u=>({grid:3,show:S=>S.units===u,fields:[{k:'Q30',label:'Monthly avg',unit:u==='us'?'MGD':'m³/d',type:'number',min:0,max:u==='us'?2000:8e6,step:u==='us'?0.01:10},{k:'Q7',label:'Max weekly avg',unit:u==='us'?'MGD':'m³/d',type:'number',min:0,max:u==='us'?2000:8e6,step:u==='us'?0.01:10},{k:'Qd',label:'Permitted',unit:u==='us'?'MGD':'m³/d',type:'number',min:0,max:u==='us'?2000:8e6,step:u==='us'?0.01:10}]});
+const parDefs=[{k:'ed',label:'Parameter to edit',type:'seg',options:PAR.map(p=>[p.k,p.h])}];
+const limDefs=[{html:'<p class="note">Defaults: BOD<sub>5</sub> and TSS use the federal secondary treatment standard of 40 CFR 133.102 (30 mg/L monthly, 45 mg/L weekly, 85% removal). NH<sub>3</sub>-N and TP limits are <b>samples</b>: replace them with your NJPDES or SPDES permit values. Enter 0 for "no limit". A mass limit of 0 is derived from the permitted flow.</p>'}];
+PAR.forEach(p=>{const sh=S=>S.ed===p.k;
+ parDefs.push({k:p.k+'_on',label:`Include ${p.h} in the checks`,type:'check',show:sh},{grid:3,show:sh,fields:[{k:p.k+'_in',label:'Influent, 30-d',unit:'mg/L',type:'number',min:0,max:1e5,step:0.1},{k:p.k+'_e30',label:'Effluent, 30-d',unit:'mg/L',type:'number',min:0,max:1e5,step:0.1},{k:p.k+'_e7',label:'Effluent, max 7-d',unit:'mg/L',type:'number',min:0,max:1e5,step:0.1}]});
+ limDefs.push({html:`<p class="hint" style="margin-top:4px"><b>${p.h}</b> limits</p>`,show:sh},{grid:3,show:sh,fields:[{k:p.k+'_L30',label:'Conc. 30-d',unit:'mg/L',type:'number',min:0,max:1e5,step:0.1},{k:p.k+'_L7',label:'Conc. 7-d',unit:'mg/L',type:'number',min:0,max:1e5,step:0.1},{k:p.k+'_rem',label:'Min removal',unit:'%',type:'number',min:0,max:100,step:1}]},
+  ...['us','si'].map(u=>({grid:2,show:S=>sh(S)&&S.units===u,fields:[{k:p.k+'_M30',label:'Mass 30-d',unit:u==='us'?'lb/d':'kg/d',type:'number',min:0,max:1e7,step:0.1},{k:p.k+'_M7',label:'Mass 7-d',unit:u==='us'?'lb/d':'kg/d',type:'number',min:0,max:1e7,step:0.1}]})))});
+limDefs.push({html:'<p class="note">Monthly (30-day) average limits apply to the mean of the month; weekly (7-day) average limits apply to the highest 7-day mean in the month (40 CFR 133.101). Check your permit for its exact averaging periods.</p>'});
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'environmental.mass-loading',defaults:D,
+ forms:{'#inUnits':[{k:'units',label:'Units',type:'seg',options:[['us','US (MGD, lb/d)'],['si','SI (m³/d, kg/d)']],hint:'Switching converts the flows and mass limits already entered.'},
+   {k:'fac',label:'US conversion factor',type:'select',options:[['8.34','8.34, conventional (DMR practice)'],['exact','8.345404, exact']],show:S=>S.units==='us'}],
+  '#inFlow':[flowDefs('us'),flowDefs('si'),{html:'<p class="note">Monthly average flow for the month being checked, the highest 7-day average flow in that month, and the permitted (design) flow used to derive mass limits.</p>'}],
+  '#inPar':parDefs,'#inLim':limDefs},
+ setup(S,update){$('#inUnits').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b||b.dataset.v===S.units)return;const to=b.dataset.v,fq=to==='si'?M3D_MGD:1/M3D_MGD,fm=to==='si'?LB_KG:1/LB_KG,rd=x=>Number.isFinite(+x)?+(+x).toPrecision(6):x;
+  ['Q30','Q7','Qd'].forEach(q=>S[q]=rd(S[q]*fq));PAR.forEach(p=>['_M30','_M7'].forEach(m=>S[p.k+m]=rd(S[p.k+m]*fm)))},true)},
+ calc,
+ render(S,r){const st=$('#rst'),g=r.gov;
+  if(g){$('#rk').textContent=`Governing check: ${g.p} ${g.nm}`;$('#rv').textContent=f(g.ratio*100,0);$('#ru').textContent=g.low?'% of required':'% of limit';
+   $('#rs').textContent=g.low?`${f(g.val,1)} % removal vs ${f(g.lim,0)} % minimum`:`${fl(g.val)} vs ${fl(g.lim)} ${g.u}`;st.hidden=false;st.className='status '+(r.ok?'ok':'bad');st.textContent=r.ok?'Meets permit limits':`Exceeds ${r.nFail} limit${r.nFail>1?'s':''}`}
+  else{$('#rk').textContent='Governing permit check';$('#rv').textContent='-';$('#ru').textContent='';$('#rs').textContent='Enter at least one limit';st.hidden=true}
+  const W=[];r.on.forEach(o=>o.ck.filter(c=>!c.ok).forEach(c=>{
+   if(c.low)W.push({t:`${o.p.n} removal ${f(c.val,1)} % is below the ${f(c.lim,0)} % minimum. Effluent must be at or below ${fl(o.Cin*(1-c.lim/100))} mg/L for this influent.`,cls:'bad'});
+   else if(c.nm.includes('mass'))W.push({t:`${o.p.n} ${c.nm} load ${fl(c.val)} ${r.mu} exceeds the ${fl(c.lim)} ${r.mu} limit by ${f((c.ratio-1)*100,1)} %. At this flow the effluent must average ${fl(c.lim/(r.k*(c.nm.startsWith('weekly')?r.Q7:r.Q30)))} mg/L or less.`,cls:'bad'});
+   else W.push({t:`${o.p.n} ${c.nm} ${fl(c.val)} mg/L exceeds the ${fl(c.lim)} mg/L limit.`,cls:'bad'})}));
+  r.on.forEach(o=>{if(o.C7<o.C30)W.push(`${o.p.n}: the maximum weekly average (${fl(o.C7)} mg/L) is below the monthly average (${fl(o.C30)} mg/L). The highest week cannot be below the month's mean; check the entries.`);
+   if(nz(o.rem)&&!(o.Cin>0))W.push({t:`${o.p.n}: influent concentration is zero or blank; percent removal cannot be checked.`,cls:'bad'});
+   if(o.C30>o.Cin)W.push(`${o.p.n}: effluent exceeds influent, so removal is negative. Check for a sampling or units error.`);
+   if(nz(o.M30)&&o.ck.every(c=>c.ok)&&o.Qlim30<r.Qd)W.push(`${o.p.n}: at ${fl(o.C30)} mg/L the monthly mass limit is reached at ${fl(o.Qlim30)} ${r.qu}, below the permitted flow ${fl(r.Qd)} ${r.qu}. Effluent quality must improve before the plant reaches its rated flow.`)});
+  if(r.Q7<r.Q30)W.push('Maximum weekly average flow is below the monthly average flow; the highest week cannot be below the month\'s mean.');
+  if(r.flowUse>1)W.push({t:`Monthly flow is ${f(r.flowUse*100,0)} % of the permitted flow; mass limits govern above the permitted flow (Theorem 4).`,cls:'bad'});
+  else if(r.flowUse>=0.8)W.push(`Monthly flow is ${f(r.flowUse*100,0)} % of the permitted flow. Check the permit's capacity-assurance trigger.`);
+  if(!r.on.length)W.push({t:'No parameters are included. Tick "Include" for at least one parameter.',cls:'bad'});
+  if(!W.some(w=>w.cls==='bad')&&r.nChecks)W.push({t:`All ${r.nChecks} concentration, mass and removal checks pass for the entered limits.`,cls:'ok'});
+  AK.warns($('#warns'),W);
+  const b=r.ps.find(o=>o.p.k==='bod'),t=r.ps.find(o=>o.p.k==='tss');
+  AK.kpis($('#kpis'),[b.on&&{l:'BOD5 influent load',v:fl(b.Lin),u:r.mu},b.on&&{l:'BOD5 effluent load',v:fl(b.Le30),u:r.mu,cls:b.ok?'':'bad'},b.on&&{l:'BOD5 removal',v:f(b.R*100,1),u:'%'},
+   t.on&&{l:'TSS effluent load',v:fl(t.Le30),u:r.mu,cls:t.ok?'':'bad'},t.on&&{l:'TSS removal',v:f(t.R*100,1),u:'%'},{l:'Flow / permitted',v:f(r.flowUse*100,0),u:'%',cls:r.flowUse>1?'bad':''},
+   {l:r.si?'Factor k, kg/d per (m³/d × mg/L)':'Factor k, lb/d per (MGD × mg/L)',v:r.si?'0.001':f(r.k,r.k===8.34?2:4)},{l:'Checks passing',v:`${r.nChecks-r.nFail}/${r.nChecks}`,cls:r.ok?'ok':'bad'}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);ltab(S,r);AK.chart('cLim',cfgLim);AK.chart('cFlow',cfgFlow)},
+ scenarios:{cols:[['Units',S=>S.units==='si'?'SI':'US'],['Q 30-d',(S,r)=>`${fl(r.Q30)} ${r.qu}`],['BOD5 eff',(S,r)=>fl(r.ps[0].Le30)+' '+r.mu],['TSS eff',(S,r)=>fl(r.ps[1].Le30)+' '+r.mu],['NH3-N eff',(S,r)=>fl(r.ps[2].Le30)+' '+r.mu],['TP eff',(S,r)=>fl(r.ps[3].Le30)+' '+r.mu],['Governing',(S,r)=>r.gov?`${esc(r.gov.p)} ${f(r.gov.ratio*100,0)} %`:'-'],['Status',(S,r)=>r.ok?'Meets':'Exceeds']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#pfig'),1200);const c1=await AK.chartPNG(cfgLim,640,280),c2=await AK.chartPNG(cfgFlow,640,280);const ku=r.si?'0.001':f(r.k,r.k===8.34?2:6),g=r.gov;
+  return{title:'Pollutant Mass Loading',short:'Pollutant mass loading',filename:`Mass loading ${S.proj||''}`,
+   headline:{label:g?`Governing check: ${g.p} ${g.nm}`:'Governing check',value:g?`${f(g.ratio*100,0)} % of ${g.low?'required':'limit'}  ${r.ok?'(meets)':'(exceeds)'}`:'-',side:[`Q 30-d = ${fl(r.Q30)} ${r.qu}`,`Q 7-d = ${fl(r.Q7)} ${r.qu}`,`Permitted = ${fl(r.Qd)} ${r.qu}`,`k = ${ku}`]},
+   sections:[{h:'Inputs',kv:[['Units',r.si?'SI: m3/d, mg/L, kg/d':'US: MGD, mg/L, lb/d'],['Conversion factor k',r.si?'0.001 kg/d per (m3/d x mg/L), exact':`${ku} lb/d per (MGD x mg/L)`],['Flows: monthly / max weekly / permitted',`${fl(r.Q30)} / ${fl(r.Q7)} / ${fl(r.Qd)} ${r.qu}`],
+     ...r.on.map(o=>[`${o.p.n}: influent / effluent 30-d / 7-d`,`${fl(o.Cin)} / ${fl(o.C30)} / ${fl(o.C7)} mg/L`]),...r.on.map(o=>[`${o.p.n} limits`,`conc ${nz(o.L30)?fl(o.L30):'-'} / ${nz(o.L7)?fl(o.L7):'-'} mg/L; mass ${fl(o.M30)}${o.der30?'*':''} / ${fl(o.M7)}${o.der7?'*':''} ${r.mu}; removal ${nz(o.rem)?f(o.rem,0)+' %':'-'}`])]},
+    {h:`Loading table (${r.mu})`,table:{head:[['Parameter','Influent load','Effluent 30-d','Removal','Removed','Limit 30-d','Effluent 7-d','Limit 7-d','Status']],body:r.on.map(o=>[o.p.n,fl(o.Lin),fl(o.Le30),`${f(o.R*100,1)} %`,fl(o.Lrem),Number.isFinite(o.M30)?fl(o.M30):'-',fl(o.Le7),Number.isFinite(o.M7)?fl(o.M7):'-',o.ok?'Meets':'Exceeds'])},right:[1,2,3,4,5,6,7]},
+    fig&&{h:'Plant schematic',image:fig,caption:'Influent and effluent loads at the monthly average flow, load removed to solids, and the effluent load against the monthly mass limit (* derived from the permitted flow).',maxH:280},
+    {pagebreak:true},
+    {h:'Computation',lines:[r.si?'k: m3/d x mg/L = 1000 L/d x mg/L = 1000 mg/d = 0.001 kg/d':'k = 10^6 gal x 3.785411784 L/gal x 1 mg/L / (10^6 mg/kg x 0.45359237 kg/lb) = 8.345404 lb/d per MGD.mg/L'+(S.fac==='exact'?'':'; conventional 8.34 used'),
+     ...r.on.flatMap((o,i)=>[`${i+1}a. ${o.p.n}: Lin = ${ku} x ${fl(r.Q30)} x ${fl(o.Cin)} = ${fl(o.Lin)} ${r.mu};  Leff = ${ku} x ${fl(r.Q30)} x ${fl(o.C30)} = ${fl(o.Le30)} ${r.mu}`,
+      `${i+1}b. R = (${fl(o.Cin)} - ${fl(o.C30)})/${fl(o.Cin)} = ${f(o.R*100,2)} %;  removed = ${fl(o.Lrem)} ${r.mu};  L7 = ${ku} x ${fl(r.Q7)} x ${fl(o.C7)} = ${fl(o.Le7)} ${r.mu}`,
+      `${i+1}c. Mass limits: M30 = ${o.der30?`${ku} x ${fl(r.Qd)} x ${fl(o.L30)} = `:''}${fl(o.M30)}; M7 = ${o.der7?`${ku} x ${fl(r.Qd)} x ${fl(o.L7)} = `:''}${fl(o.M7)} ${r.mu}; checks: ${o.ck.map(c=>`${c.nm} ${c.ok?'OK':'FAIL'} (${f(c.ratio*100,0)} %)`).join(', ')||'none'}`]),
+     g&&`Governing: ${g.p} ${g.nm} at ${f(g.ratio*100,1)} %; ${r.nChecks-r.nFail} of ${r.nChecks} checks pass`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Effluent load against mass limit',image:{url:c1,w:640,h:280},maxH:210},c2&&{h:'Load against flow',image:{url:c2,w:640,h:280},maxH:210}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.'}}
+});
+}
+</script>
+</body>
+</html>

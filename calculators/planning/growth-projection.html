@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Population &amp; Growth Projection | Alaimo Engineering Calculators</title>
+<meta name="description" content="Project municipal population to a design year by the arithmetic, geometric, exponential, least-squares and three-point logistic methods, with the comparison, range and full derivations.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+<style>.rows input{min-height:40px}.rows .x{min-height:40px;min-width:40px}.cen-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.cen-acts .btn{min-height:40px}</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Planning &amp; Zoning</a><span class="sep">/</span><span>Population &amp; growth projection</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Planning &amp; Zoning</div>
+  <h1>Population &amp; growth projection</h1>
+  <p>Design-year population from a census record by the arithmetic, geometric, exponential (log-linear regression), least-squares linear and three-point logistic methods, with the range across methods and a planned-capacity check.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="P(t)=\frac{P_s}{1+m\,e^{\,b\,(t-t_0)}}" data-inline></span><small>Logistic shown; also P = P<sub>n</sub> + K<sub>a</sub>&Delta;t, P = P<sub>n</sub>(1+r)<sup>&Delta;t</sup>, P = e<sup>a+kt</sup> and P = a + bt. Population in persons, t in years.</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Census record <span>SAMPLE data, replace with your municipality's counts</span></h2>
+   <div id="rowsHost"></div>
+   <p class="note">The default table is <b>illustrative sample data</b> for a growing New Jersey township, not any real municipality. Enter decennial counts from the U.S. Census Bureau (data.census.gov). Rows with a blank year, a non-positive population or a repeated year are ignored.</p>
+  </div>
+  <div class="sec"><h2>Target years <span>Design year and reporting years</span></h2><div id="inYears"></div></div>
+  <div class="sec"><h2>Logistic method <span>Three equally spaced censuses</span></h2><div id="inLog"></div></div>
+  <div class="sec"><h2>Adopted value and checks <span>What the headline reports</span></h2><div id="inAdopt"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="gfig" viewBox="0 0 800 520" role="img" aria-label="Census population and projected curves by method, with a growth-rate-per-decade bar graphic"></svg>
+   <div class="qbox"><div class="k" id="rk">Design-year population</div><div class="q"><span id="rv">-</span><small id="ru">persons</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>How the answer responds</h2>
+ <p>The five methods side by side at each target year, how far they diverge as the horizon lengthens, and the growth rate in each census period that drives them.</p>
+ <div class="card" style="margin:14px 0"><h3>Projection comparison</h3><p class="sub">Population by method at each target year. The adopted value and the range across valid methods are in the footer.</p><div class="scroll" id="ptab"></div></div>
+ <div class="charts">
+  <div class="card"><h3>Projections by method</h3><p class="sub">Census counts (dots) and each method carried to the last target year. The vertical dashed line is the design year; the bar is the spread of the methods.</p><div class="cfig"><canvas id="cProj"></canvas></div></div>
+  <div class="card"><h3>Growth rate per census period</h3><p class="sub">Bars: compound growth per decade in each period. Line: average absolute increase in persons per year. A falling bar height is what makes the logistic fit valid.</p><div class="cfig"><canvas id="cRate"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Save the current inputs to compare census records, design years and adopted methods. Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. 2045 design year, mean of methods" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1 substitutes your census record into every method. The logic section explains how the calculator gets from the table to the adopted value. Part 2 derives each growth law from its differential equation, proves when the three-point logistic exists, and states where the methods stop being valid.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>How the calculator works</h3>
+ <div class="logic">
+  <div><b>1. Clean the record</b>Rows are kept only if the year is a whole year between 1000 and 3000 and the population is positive. Repeated years keep the last entry. The rest are sorted by year; at least two censuses are needed, three for the logistic.</div>
+  <div><b>2. Two-point methods</b>Arithmetic and geometric use the first and last census only: K<sub>a</sub> = (P<sub>n</sub> &minus; P<sub>0</sub>)/(t<sub>n</sub> &minus; t<sub>0</sub>) and 1 + r = (P<sub>n</sub>/P<sub>0</sub>)<sup>1/(t<sub>n</sub>&minus;t<sub>0</sub>)</sup>, the geometric mean of every period's growth ratio. Both are projected forward from the last census.</div>
+  <div><b>3. Regression methods</b>Least-squares linear fits P = a + bt to every census. Exponential fits ln P = a + kt by least squares (a log-linear regression), so it uses every census and differs from the geometric method; Part 2 shows why a two-point exponential would be identical to it.</div>
+  <div><b>4. Logistic</b>Three censuses t<sub>0</sub>, t<sub>1</sub>, t<sub>2</sub> with equal spacing &Delta; are taken: in Auto, the widest spacing that ends at the latest census. P<sub>s</sub>, m and b are closed-form. The fit is rejected, with the reason shown, unless P<sub>0</sub> &lt; P<sub>1</sub> &lt; P<sub>2</sub> and P<sub>1</sub>&sup2; &gt; P<sub>0</sub>P<sub>2</sub>.</div>
+  <div><b>5. No iteration for the fits</b>Every method has a closed-form solution, so there is no solver error in the projections. The only iteration is the capacity year: the adopted curve is scanned in 1-year steps from the last census to find the first crossing of the capacity, then refined by bisection to 0.001 yr (search limit 300 years).</div>
+  <div><b>6. Checks</b>Spread across valid methods at the design year against your tolerance; adopted population against the planned capacity (pass or fail chip); horizon length against the length of the census record; non-positive projections from declining data; logistic validity.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) The census counts are accurate and refer to the same geographic boundary throughout. (2) The growth mechanism of the record continues unchanged to the design year: each method encodes one assumed law for dP/dt. (3) Time is measured in calendar years; censuses need not be equally spaced except for the three logistic points. (4) No migration shock, annexation, large development or zoning change outside the trend. These methods extrapolate a trend; they do not model births, deaths, migration or land capacity.</p>
+
+ <div class="thm"><b>1. Arithmetic (uniform) growth.</b> Assume a constant absolute rate of increase, dP/dt = K<sub>a</sub>. Integrating between two censuses gives the rate, and integrating forward from the last census gives the projection:
+  <div class="eq" data-tex="\frac{dP}{dt}=K_a\ \Rightarrow\ K_a=\frac{P_n-P_0}{t_n-t_0},\qquad P(t)=P_n+K_a\,(t-t_n)"></div>
+  For equally spaced censuses K<sub>a</sub> equals the mean of the per-period increases divided by the period, because the sum of the increases telescopes to P<sub>n</sub> &minus; P<sub>0</sub>. Typical of mature, slowly growing communities.</div>
+
+ <div class="thm"><b>2. Geometric (constant percentage) growth.</b> Assume each year's increase is a fixed fraction r of the population at the start of the year, P<sub>t+1</sub> = (1 + r)P<sub>t</sub>. Then P(t) = P<sub>0</sub>(1 + r)<sup>t&minus;t<sub>0</sub></sup>, so
+  <div class="eq" data-tex="1+r=\Big(\frac{P_n}{P_0}\Big)^{1/(t_n-t_0)}=\Big(\prod_{i=1}^{n}\frac{P_i}{P_{i-1}}\Big)^{1/(t_n-t_0)},\qquad P(t)=P_n(1+r)^{\,t-t_n}"></div>
+  The product of the period ratios telescopes to P<sub>n</sub>/P<sub>0</sub>, so the endpoint rate is exactly the geometric-mean rate recommended in the textbooks. The constant 10 in the per-decade rate is a unit change only: (1 + r<sub>dec</sub>) = (1 + r)<sup>10</sup> because one decade is ten one-year compounding steps.</div>
+
+ <div class="thm"><b>3. Theorem: a two-point continuous exponential is the geometric method.</b> Continuous growth at rate k, dP/dt = kP, integrates to P(t) = P<sub>0</sub>e<sup>k(t&minus;t<sub>0</sub>)</sup>. Fitting it through the same two censuses gives k = ln(P<sub>n</sub>/P<sub>0</sub>)/(t<sub>n</sub> &minus; t<sub>0</sub>). Then
+  <div class="eq" data-tex="e^{k}=\Big(\frac{P_n}{P_0}\Big)^{1/(t_n-t_0)}=1+r\ \Rightarrow\ P_n e^{k(t-t_n)}=P_n(1+r)^{t-t_n}\ \text{ for every } t,\quad k=\ln(1+r)\qquad\blacksquare"></div>
+  The two methods differ only in how the rate is quoted (continuous k versus annual compound r; k &lt; r for r &gt; 0). To make the exponential method add information, the calculator fits ln P = a + kt by least squares through <em>all</em> censuses, which weights the whole record rather than only its endpoints.</div>
+
+ <div class="thm"><b>4. Least-squares line.</b> Minimise the sum of squared residuals E(a,b) = &Sigma;(P<sub>i</sub> &minus; a &minus; bt<sub>i</sub>)&sup2;. Setting &part;E/&part;a = 0 and &part;E/&part;b = 0 gives the normal equations, whose solution is
+  <div class="eq" data-tex="b=\frac{\sum (t_i-\bar t)(P_i-\bar P)}{\sum (t_i-\bar t)^2},\qquad a=\bar P-b\,\bar t\qquad\Rightarrow\qquad \hat P(\bar t)=\bar P"></div>
+  The first normal equation is &Sigma;(P<sub>i</sub> &minus; a &minus; bt<sub>i</sub>) = 0, so the fitted line always passes through the centroid (t&#772;, P&#772;) of the record. The same algebra on ln P gives the exponential regression, which passes through (t&#772;, mean ln P), i.e. through the geometric mean of the counts.</div>
+
+ <div class="thm"><b>5. Logistic growth and the three-point fit.</b> Verhulst's law slows growth as the population approaches a saturation value P<sub>s</sub>: dP/dt = &kappa;P(1 &minus; P/P<sub>s</sub>). Separating variables with partial fractions, 1/[P(1 &minus; P/P<sub>s</sub>)] = 1/P + 1/(P<sub>s</sub> &minus; P), gives
+  <div class="eq" data-tex="\ln\frac{P}{P_s-P}=\kappa t+c\ \Rightarrow\ P(t)=\frac{P_s}{1+m\,e^{\,b(t-t_0)}},\quad m=\frac{P_s-P_0}{P_0},\ b=-\kappa"></div>
+  Write y = P<sub>s</sub>/P &minus; 1 = m e<sup>b(t&minus;t<sub>0</sub>)</sup>. At three equally spaced times y is a geometric sequence, so y<sub>1</sub>&sup2; = y<sub>0</sub>y<sub>2</sub>. Substituting and solving the resulting linear equation for P<sub>s</sub>:
+  <div class="eq" data-tex="\Big(\frac{P_s}{P_1}-1\Big)^2=\Big(\frac{P_s}{P_0}-1\Big)\Big(\frac{P_s}{P_2}-1\Big)\ \Rightarrow\ P_s=\frac{2P_0P_1P_2-P_1^2(P_0+P_2)}{P_0P_2-P_1^2},\qquad b=\frac{1}{\Delta}\ln\frac{P_0(P_s-P_1)}{P_1(P_s-P_0)}"></div></div>
+
+ <div class="thm"><b>6. Theorem: the three-point logistic exists if and only if P<sub>1</sub>&sup2; &gt; P<sub>0</sub>P<sub>2</sub>.</b> Take increasing counts P<sub>0</sub> &lt; P<sub>1</sub> &lt; P<sub>2</sub>. A logistic through them needs a saturation above the last count, P<sub>s</sub> &gt; P<sub>2</sub>. Subtract P<sub>2</sub> from the formula above and collect terms over the common denominator:
+  <div class="eq" data-tex="P_s-P_2=\frac{2P_0P_1P_2-P_0P_1^2-P_1^2P_2-P_0P_2^2+P_1^2P_2}{P_0P_2-P_1^2}=\frac{P_0\,(P_2-P_1)^2}{P_1^2-P_0P_2}"></div>
+  The numerator is positive, so P<sub>s</sub> &gt; P<sub>2</sub> exactly when P<sub>1</sub>&sup2; &gt; P<sub>0</sub>P<sub>2</sub>, that is P<sub>1</sub>/P<sub>0</sub> &gt; P<sub>2</sub>/P<sub>1</sub>: the growth ratio of the second period must be smaller than the first. Then y<sub>0</sub> &gt; y<sub>1</sub> &gt; y<sub>2</sub> &gt; 0, so the ratio y<sub>1</sub>/y<sub>0</sub> lies in (0, 1) and b &lt; 0, a growth curve rising towards P<sub>s</sub>. If P<sub>1</sub>&sup2; = P<sub>0</sub>P<sub>2</sub> the growth is exactly geometric and P<sub>s</sub> is infinite; if P<sub>1</sub>&sup2; &lt; P<sub>0</sub>P<sub>2</sub> growth is accelerating and no saturating curve fits. &#8718;</div>
+
+ <div class="thm"><b>7. Comparing the methods.</b> For a growing record, the methods usually rank geometric &ge; exponential regression &ge; arithmetic &ge; logistic at long horizons, because constant-percentage growth compounds while the logistic decelerates towards P<sub>s</sub>. Least squares sits near the arithmetic line but uses every census, so it is less sensitive to an unusual first or last count. The spread between them is a direct measure of how much the answer depends on the assumed growth law, which is why the calculator reports it and checks it against a tolerance.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>All five are trend extrapolations. They cannot see a planned redevelopment area, an affordable housing obligation, a sewer service area change or a zoning build-out limit; compare the adopted value with a build-out analysis and with the regional MPO forecast (NJTPA in north and central New Jersey, DVRPC in the Philadelphia region, SJTPO in south Jersey).</li>
+  <li>Uncertainty grows quickly with horizon. Horizons longer than the census record, or beyond about 20 to 30 years, should be treated as scenarios, not forecasts.</li>
+  <li>The logistic is sensitive to its three points: a small error in P<sub>1</sub> moves P<sub>s</sub> a lot when P<sub>1</sub>&sup2; is close to P<sub>0</sub>P<sub>2</sub>. Do not adopt P<sub>s</sub> as a land capacity.</li>
+  <li>Boundary changes, group-quarters populations (colleges, prisons, institutions) and census undercounts distort the record; adjust the counts before fitting.</li>
+  <li>Population is not demand. Convert to flow with per-capita rates from the governing standard and add commercial, institutional and seasonal components separately.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>Verhulst, P.-F. (1838). Notice sur la loi que la population suit dans son accroissement. Correspondance math&eacute;matique et physique, 10, 113-121.</li>
+  <li>Pearl, R., and Reed, L. J. (1920). On the rate of growth of the population of the United States since 1790 and its mathematical representation. Proceedings of the National Academy of Sciences, 6(6), 275-288.</li>
+  <li>Viessman, W., Hammer, M. J., Perez, E. M., and Chadik, P. A. (2009). Water Supply and Pollution Control, 8th ed. Pearson Prentice Hall.</li>
+  <li>Davis, M. L. (2010). Water and Wastewater Engineering: Design Principles and Practice. McGraw-Hill.</li>
+  <li>U.S. Census Bureau. Decennial Census of Population and Housing, counts by municipality. <a href="https://data.census.gov/">data.census.gov</a></li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,$$,f,tf,sig,svg,pal,esc}=AK;
+const SAMPLE=[{y:1970,p:18240},{y:1980,p:21530},{y:1990,p:24110},{y:2000,p:26320},{y:2010,p:27950},{y:2020,p:29130}];
+const MET=[['ar','Arithmetic'],['geo','Geometric'],['exp','Exponential (regression)'],['ls','Least-squares linear'],['lg','Logistic (3-point)']];
+const MNAME=Object.fromEntries(MET);
+const yr=x=>Number.isFinite(x)?String(Math.round(x)):'-';
+
+/* ---------- pure calculation ---------- */
+function clean(rows){const m=new Map();let bad=0;(Array.isArray(rows)?rows:[]).forEach(r=>{const y=Number(r&&r.y),p=Number(r&&r.p);
+ if(Number.isFinite(y)&&Number.isFinite(p)&&p>0&&y>=1000&&y<=3000&&Math.abs(y-Math.round(y))<1e-9){if(m.has(y))bad++;m.set(y,p)}else bad++});
+ return{pts:[...m.entries()].sort((a,b)=>a[0]-b[0]).map(([y,p])=>({y,p})),bad}}
+function regress(xs,ys){const n=xs.length,xm=xs.reduce((a,b)=>a+b,0)/n,ym=ys.reduce((a,b)=>a+b,0)/n;let sxx=0,sxy=0,syy=0;
+ for(let i=0;i<n;i++){sxx+=(xs[i]-xm)**2;sxy+=(xs[i]-xm)*(ys[i]-ym);syy+=(ys[i]-ym)**2}
+ const b=sxx>0?sxy/sxx:NaN,a=ym-b*xm;let sse=0;for(let i=0;i<n;i++)sse+=(ys[i]-a-b*xs[i])**2;return{a,b,xm,ym,r2:syy>0?1-sse/syy:NaN}}
+function triplet(pts,S){const ys=pts.map(p=>p.y),has=new Set(ys),P=y=>pts.find(p=>p.y===y).p;
+ if(S.lgMode==='custom'){const a=[S.l0,S.l1,S.l2].map(Number);
+  if(!a.every(y=>has.has(y)))return{err:`Years ${a.join(', ')} must all be in the census table.`};
+  if(!(a[0]<a[1]&&a[1]<a[2]))return{err:'Logistic years must increase: t0 < t1 < t2.'};
+  if(Math.abs((a[1]-a[0])-(a[2]-a[1]))>1e-9)return{err:`Logistic years must be equally spaced (${a[1]-a[0]} vs ${a[2]-a[1]} yr).`};
+  return{t:a,P:a.map(P)}}
+ let best=null;const tn=ys[ys.length-1];
+ for(let i=0;i<ys.length;i++)for(let k=i+2;k<ys.length;k++){const mid=(ys[i]+ys[k])/2;if(!has.has(mid))continue;const c={t:[ys[i],mid,ys[k]],d:(ys[k]-ys[i])/2,end:ys[k]===tn};
+  if(!best||(c.end&&!best.end)||(c.end===best.end&&(c.d>best.d||(c.d===best.d&&c.t[2]>best.t[2]))))best=c}
+ if(!best)return{err:'No three equally spaced census years in the table.'};return{t:best.t,P:best.t.map(P)}}
+function logistic(tr){if(tr.err)return{ok:false,why:tr.err};const[P0,P1,P2]=tr.P,[t0,t1]=tr.t,D=t1-t0;
+ const den=P0*P2-P1*P1,o={ok:false,P0,P1,P2,t0,D,den,t:tr.t};
+ if(!(P0<P1&&P1<P2)){o.why=`Logistic needs increasing counts at ${tr.t.join(', ')}; this record is not increasing.`;return o}
+ if(!(den<0)){o.why=`P1² ≤ P0·P2 (${f(P1*P1,0)} ≤ ${f(P0*P2,0)}): growth is not slowing between ${tr.t.join(', ')}, so no saturation value exists.`;return o}
+ const Ps=(2*P0*P1*P2-P1*P1*(P0+P2))/den,m=(Ps-P0)/P0,n=Math.log(P0*(Ps-P1)/(P1*(Ps-P0))),b=n/D;
+ Object.assign(o,{Ps,m,n,b,num:2*P0*P1*P2-P1*P1*(P0+P2)});
+ if(!(Number.isFinite(Ps)&&Ps>P2&&Number.isFinite(b)&&b<0)){o.why='Logistic parameters are not finite for these points.';return o}
+ o.ok=true;return o}
+function calc(S){
+ const {pts,bad}=clean(S.rows),n=pts.length,r={pts,bad,n,ok:n>=2};
+ const targets=[...new Set([S.ty1,S.dy,S.ty2].map(Number).filter(y=>Number.isFinite(y)&&y>=1000&&y<=3000))].sort((a,b)=>a-b);r.targets=targets;
+ if(!r.ok)return r;
+ const t0=pts[0].y,tn=pts[n-1].y,P0=pts[0].p,Pn=pts[n-1].p,span=tn-t0;Object.assign(r,{t0,tn,P0,Pn,span});
+ r.Ka=(Pn-P0)/span;r.r=Math.pow(Pn/P0,1/span)-1;r.rDec=Math.pow(1+r.r,10)-1;
+ const T=pts.map(p=>p.y),Pv=pts.map(p=>p.p);r.ls=regress(T,Pv);r.ex=regress(T,Pv.map(Math.log));r.ex.k=r.ex.b;
+ r.lg=n>=3?logistic(triplet(pts,S)):{ok:false,why:'Logistic needs at least three census years.'};
+ const pos=v=>v>0&&Number.isFinite(v)?v:NaN;
+ const fn={ar:t=>pos(Pn+r.Ka*(t-tn)),geo:t=>Pn*Math.pow(1+r.r,t-tn),exp:t=>Math.exp(r.ex.ym+r.ex.k*(t-r.ex.xm)),ls:t=>pos(r.ls.ym+r.ls.b*(t-r.ls.xm)),
+  lg:t=>r.lg.ok?r.lg.Ps/(1+r.lg.m*Math.exp(r.lg.b*(t-r.lg.t0))):NaN};
+ r.fn=fn;r.valid=MET.map(m=>m[0]).filter(k=>Number.isFinite(fn[k](S.dy)));
+ // per-period rates
+ r.per=[];for(let i=1;i<n;i++){const a=pts[i-1],b=pts[i],dt=b.y-a.y;r.per.push({t0:a.y,t1:b.y,dt,dP:b.p-a.p,perYr:(b.p-a.p)/dt,pct:(b.p/a.p-1)*100,dec:(Math.pow(b.p/a.p,10/dt)-1)*100,ann:(Math.pow(b.p/a.p,1/dt)-1)*100})}
+ // projections at targets
+ const agg=t=>{const v=r.valid.map(k=>fn[k](t)).filter(Number.isFinite);if(!v.length)return{min:NaN,max:NaN,mean:NaN};const mn=Math.min(...v),mx=Math.max(...v),me=v.reduce((a,b)=>a+b,0)/v.length;return{min:mn,max:mx,mean:me}};
+ let adopt=S.adopt,fell=false;if(!['mean','max'].includes(adopt)&&!r.valid.includes(adopt)){fell=true;adopt='mean'}
+ r.adoptKey=adopt;r.adoptFell=fell;r.adoptName=adopt==='mean'?'Mean of valid methods':adopt==='max'?'Highest valid method':MNAME[adopt];
+ r.adoptFn=t=>adopt==='mean'?agg(t).mean:adopt==='max'?agg(t).max:fn[adopt](t);
+ r.table=targets.map(t=>({t,vals:Object.fromEntries(MET.map(([k])=>[k,fn[k](t)])),...agg(t),adopted:r.adoptFn(t)}));
+ const d=agg(S.dy);Object.assign(r,{dMin:d.min,dMax:d.max,dMean:d.mean,adopted:r.adoptFn(S.dy)});
+ r.spread=d.mean>0?(d.max-d.min)/d.mean:NaN;r.spreadOk=!(r.spread*100>S.tol);
+ r.horizon=S.dy-tn;r.growth=r.adopted/Pn-1;
+ // capacity check and year reached: annual scan, then bisection to 0.001 yr
+ r.hasCap=S.cap>0;
+ if(r.hasCap){r.capUse=r.adopted/S.cap;r.capOk=r.adopted<=S.cap;const g=t=>r.adoptFn(t)-S.cap;
+  if(g(tn)>=0)r.capYear=tn;else{let lo=tn,hi=NaN;for(let t=tn+1;t<=tn+300;t++){if(g(t)>=0){hi=t;lo=t-1;break}}
+   if(Number.isFinite(hi)){for(let i=0;i<60&&hi-lo>1e-3;i++){const m=(lo+hi)/2;if(g(m)>=0)hi=m;else lo=m}r.capYear=hi}else r.capYear=NaN}}
+ return r}
+
+/* ---------- figure ---------- */
+const COL=P=>({ar:P.series[0],geo:P.series[1],exp:P.series[2],ls:P.series[3],lg:P.series[4]});
+function nice(x){const e=Math.pow(10,Math.floor(Math.log10(x))),m=x/e;return(m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*e}
+function draw(S,r){const P=pal(),s=$('#gfig'),C=COL(P);s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ if(!r.ok){svg('text',{x:560,y:300,'text-anchor':'middle','font-size':18,fill:P.mute,text:'Enter at least two census years'},s);AK.legend($('#legend'),[]);return}
+ // ---- inset: growth per decade bars (top right, clear of the result card) ----
+ const bx0=470,bx1=780,by0=34,by1=150,per=r.per;
+ svg('rect',{x:bx0-12,y:8,width:bx1-bx0+24,height:178,rx:10,fill:P.card,stroke:P.line},s);
+ svg('text',{x:bx0,y:26,'font-size':13,'font-weight':600,fill:P.ink,text:'Growth per decade, by census period (%)'},s);
+ const vmax=Math.max(1,...per.map(p=>Math.abs(p.dec))),hasNeg=per.some(p=>p.dec<0),zero=hasNeg?(by0+by1)/2:by1,sc=(hasNeg?(by1-by0)/2:by1-by0-14)/vmax;
+ svg('line',{x1:bx0,y1:zero,x2:bx1,y2:zero,stroke:P.mute,'stroke-width':1},s);
+ const bw=(bx1-bx0)/Math.max(1,per.length),fs=per.length>7?9:11;
+ per.forEach((p,i)=>{const h=p.dec*sc,x=bx0+i*bw+bw*0.18,w=bw*0.64;
+  svg('rect',{x,y:h>=0?zero-h:zero,width:w,height:Math.max(1,Math.abs(h)),fill:p.dec>=0?P.navyT:P.bad,'fill-opacity':.85,rx:2},s);
+  svg('text',{x:x+w/2,y:h>=0?zero-h-4:zero-h+12,'text-anchor':'middle','font-size':fs,fill:P.ink,text:f(p.dec,1)},s);
+  svg('text',{x:x+w/2,y:by1+18,'text-anchor':'middle','font-size':fs,fill:P.mute,text:`${String(p.t0).slice(2)}–${String(p.t1).slice(2)}`},s)});
+ // ---- main plot ----
+ const X0=86,X1=770,Y0=474,Y1=250,tmax=Math.max(r.tn,...r.targets,S.dy),tmin=r.t0;
+ const allV=[...r.pts.map(p=>p.p)];r.valid.forEach(k=>{for(let t=r.tn;t<=tmax;t+=Math.max(1,(tmax-r.tn)/20))allV.push(r.fn[k](t));allV.push(r.fn[k](tmax))});
+ const fin=allV.filter(Number.isFinite),vlo=Math.min(...fin),vhi=Math.max(...fin),st=nice(Math.max(1,(vhi-vlo)/4)),lo=Math.max(0,Math.floor(vlo/st)*st),hi=Math.ceil(vhi*1.02/st)*st||lo+st;
+ const X=t=>X0+(t-tmin)/Math.max(1,tmax-tmin)*(X1-X0),Y=v=>Y0-(v-lo)/Math.max(1e-9,hi-lo)*(Y0-Y1);
+ svg('rect',{x:X(r.tn),y:Y1,width:X1-X(r.tn),height:Y0-Y1,fill:P.gold,'fill-opacity':.08},s);
+ for(let v=lo;v<=hi+1e-6;v+=st){svg('line',{x1:X0,y1:Y(v),x2:X1,y2:Y(v),stroke:P.line,'stroke-width':1},s);svg('text',{x:X0-8,y:Y(v)+4,'text-anchor':'end','font-size':12,fill:P.mute,text:sig(v,3).length>8?f(v,0):f(v,0)},s)}
+ const ystep=(tmax-tmin)>80?20:10;for(let t=Math.ceil(tmin/ystep)*ystep;t<=tmax;t+=ystep){svg('line',{x1:X(t),y1:Y0,x2:X(t),y2:Y0+5,stroke:P.mute},s);svg('text',{x:X(t),y:Y0+20,'text-anchor':'middle','font-size':12,fill:P.mute,text:t},s)}
+ svg('line',{x1:X0,y1:Y0,x2:X1,y2:Y0,stroke:P.ink,'stroke-width':1.5},s);svg('line',{x1:X0,y1:Y0,x2:X0,y2:Y1,stroke:P.ink,'stroke-width':1.5},s);
+ svg('text',{x:X0+6,y:Y1-8,'font-size':13,'font-weight':600,fill:P.ink,text:'Population (persons)'},s);
+ svg('text',{x:X(r.tn)+6,y:Y0-8,'font-size':12,fill:P.goldT,text:'Projected'},s);
+ // fitted regression lines over the record (thin dotted) and projections from last census
+ r.valid.forEach(k=>{const pts=[],a=(k==='ls'||k==='exp'||k==='lg')?tmin:r.tn,stp=Math.max(0.5,(tmax-a)/80);for(let t=a;t<=tmax+1e-9;t+=stp){const v=r.fn[k](t);if(Number.isFinite(v))pts.push(`${X(t).toFixed(1)},${Y(Math.min(Math.max(v,lo),hi)).toFixed(1)}`)}
+  const v=r.fn[k](tmax);if(Number.isFinite(v))pts.push(`${X(tmax).toFixed(1)},${Y(Math.min(Math.max(v,lo),hi)).toFixed(1)}`);
+  svg('polyline',{points:pts.join(' '),fill:'none',stroke:C[k],'stroke-width':k===r.adoptKey?3.5:2.2,'stroke-dasharray':k==='lg'?'7 4':k==='exp'?'2 3':null},s)});
+ // census record
+ svg('polyline',{points:r.pts.map(p=>`${X(p.y)},${Y(p.p)}`).join(' '),fill:'none',stroke:P.ink,'stroke-width':1.5},s);
+ r.pts.forEach(p=>svg('circle',{cx:X(p.y),cy:Y(p.p),r:5,fill:P.card,stroke:P.ink,'stroke-width':2},s));
+ // design year, range and adopted value
+ if(S.dy>=tmin&&S.dy<=tmax){const xd=X(S.dy);svg('line',{x1:xd,y1:Y0,x2:xd,y2:Y1,stroke:P.gold,'stroke-width':2,'stroke-dasharray':'7 5'},s);
+  if(Number.isFinite(r.dMin)){svg('rect',{x:xd-6,y:Y(r.dMax),width:12,height:Math.max(2,Y(r.dMin)-Y(r.dMax)),fill:P.gold,'fill-opacity':.35,stroke:P.gold},s)}
+  if(Number.isFinite(r.adopted)){svg('circle',{cx:xd,cy:Y(r.adopted),r:7,fill:P.bad,stroke:P.card,'stroke-width':2},s);
+   const right=xd<X1-170,lab=`${S.dy}: ${f(r.adopted,0)}`,lw=lab.length*8.6+10;svg('rect',{x:right?xd+6:xd-6-lw,y:Y(r.adopted)-29,width:lw,height:24,rx:5,fill:P.card,'fill-opacity':.9},s);svg('text',{x:right?xd+12:xd-12,y:Y(r.adopted)-10,'text-anchor':right?'start':'end','font-size':15,'font-weight':700,fill:P.ink,text:`${S.dy}: ${f(r.adopted,0)}`},s)}}
+ if(r.hasCap&&S.cap>=lo&&S.cap<=hi){svg('line',{x1:X0,y1:Y(S.cap),x2:X1,y2:Y(S.cap),stroke:P.bad,'stroke-width':1.5,'stroke-dasharray':'3 4'},s);svg('text',{x:X0+8,y:Y(S.cap)-6,'font-size':12,fill:P.bad,text:`Planned capacity ${f(S.cap,0)}`},s)}
+ if(r.lg.ok&&r.lg.Ps<=hi)svg('text',{x:X1-4,y:Y(r.lg.Ps)-6,'text-anchor':'end','font-size':12,fill:C.lg,text:`Ps = ${f(r.lg.Ps,0)}`},s);
+ AK.legend($('#legend'),[[P.ink,'Census (sample unless replaced)'],...MET.filter(([k])=>r.valid.includes(k)).map(([k,nm])=>[C[k],nm+(k===r.adoptKey?' (adopted)':''),k==='lg'||k==='exp']),[P.gold,'Design year and method range',true]]);
+}
+
+/* ---------- census table editor ---------- */
+function rowsUI(S,update){const host=$('#rowsHost');
+ host.innerHTML=`<table class="rows"><thead><tr><th scope="col">Census year</th><th scope="col">Population</th><th><span class="sr">Delete</span></th></tr></thead><tbody>${S.rows.map((r,i)=>`<tr><td><input type="number" inputmode="numeric" step="1" data-i="${i}" data-k="y" value="${esc(r.y)}" aria-label="Census year, row ${i+1}"></td><td><input type="number" inputmode="numeric" step="1" min="0" data-i="${i}" data-k="p" value="${esc(r.p)}" aria-label="Population, row ${i+1}"></td><td><button type="button" class="x" data-del="${i}" aria-label="Delete row ${i+1}">&times;</button></td></tr>`).join('')}</tbody></table>
+ <div class="cen-acts"><button class="btn alt mini" type="button" id="addRow">Add census year</button><button class="btn alt mini" type="button" id="sampRows">Restore sample data</button></div>`;
+ $$('input',host).forEach(inp=>inp.addEventListener('input',()=>{const v=inp.value===''?NaN:parseFloat(inp.value);S.rows[+inp.dataset.i][inp.dataset.k]=Number.isFinite(v)?v:'';update()}));
+ $$('[data-del]',host).forEach(b=>b.addEventListener('click',()=>{S.rows.splice(+b.dataset.del,1);rowsUI(S,update);update()}));
+ $('#addRow').addEventListener('click',()=>{const l=S.rows[S.rows.length-1];S.rows.push({y:l&&Number.isFinite(+l.y)?+l.y+10:2020,p:l?l.p:''});rowsUI(S,update);update();const ins=$$('input[data-k="p"]',host);ins[ins.length-1].focus()});
+ $('#sampRows').addEventListener('click',()=>{S.rows=AK.clone(SAMPLE);rowsUI(S,update);update()})}
+let UPD=null;
+
+/* ---------- live proof (Part 1) ---------- */
+function live(S,r){if(!r.ok){AK.steps($('#live'),[{t:'Not enough data',x:'Enter at least two census years with positive populations.'}]);return}
+ const dt=S.dy-r.tn,L=r.lg,st=[
+ {t:'Census record used',tex:`t_0=${r.t0},\\ P_0=${tf(r.P0,0)};\\qquad t_n=${r.tn},\\ P_n=${tf(r.Pn,0)};\\qquad n=${r.n}\\ \\text{censuses}`,x:r.bad?`${r.bad} row(s) ignored (blank, non-positive or repeated year).`:'All rows used.'},
+ {t:'Arithmetic rate and projection',tex:`K_a=\\frac{${tf(r.Pn,0)}-${tf(r.P0,0)}}{${r.tn}-${r.t0}}=${tf(r.Ka,2)}\\ \\tfrac{\\text{persons}}{\\text{yr}},\\quad P_{${S.dy}}=${tf(r.Pn,0)}+${tf(r.Ka,2)}(${dt})=${tf(r.fn.ar(S.dy),0)}`},
+ {t:'Geometric rate and projection',tex:`1+r=\\Big(\\frac{${tf(r.Pn,0)}}{${tf(r.P0,0)}}\\Big)^{1/${r.span}}=${tf(1+r.r,6)},\\quad P_{${S.dy}}=${tf(r.Pn,0)}(${tf(1+r.r,6)})^{${dt}}=${tf(r.fn.geo(S.dy),0)}`,x:`r = ${f(r.r*100,3)} % per year = ${f(r.rDec*100,2)} % per decade.`},
+ {t:'Exponential by log-linear least squares',tex:`k=\\frac{\\sum(t_i-\\bar t)(\\ln P_i-\\overline{\\ln P})}{\\sum(t_i-\\bar t)^2}=${tf(r.ex.k,6)}\\ \\text{yr}^{-1},\\quad P_{${S.dy}}=e^{${tf(r.ex.ym,5)}+${tf(r.ex.k,6)}(${S.dy}-${tf(r.ex.xm,1)})}=${tf(r.fn.exp(S.dy),0)}`,x:`Equivalent annual rate e<sup>k</sup> − 1 = ${f((Math.exp(r.ex.k)-1)*100,3)} %; R² of ln P = ${f(r.ex.r2,4)}.`},
+ {t:'Least-squares line',tex:`b=${tf(r.ls.b,3)}\\ \\tfrac{\\text{persons}}{\\text{yr}},\\quad \\hat P=\\bar P+b(t-\\bar t)=${tf(r.ls.ym,1)}+${tf(r.ls.b,3)}(${S.dy}-${tf(r.ls.xm,1)})=${tf(r.fn.ls(S.dy),0)}`,x:`R² = ${f(r.ls.r2,4)}.`}];
+ if(L.t)st.push({t:`Logistic points (${S.lgMode==='custom'?'custom':'auto'})`,tex:`t=${L.t.join(',\\,')},\\ \\Delta=${L.D}\\ \\text{yr};\\quad P_0=${tf(L.P0,0)},\\ P_1=${tf(L.P1,0)},\\ P_2=${tf(L.P2,0)};\\quad P_1^2-P_0P_2=${tf(-L.den,0)}`,x:L.den<0?'Positive, so growth is slowing and a logistic exists (Theorem 6).':'Not positive, so no saturating logistic exists (Theorem 6).'});
+ if(L.ok)st.push({t:'Saturation population',tex:`P_s=\\frac{2P_0P_1P_2-P_1^2(P_0+P_2)}{P_0P_2-P_1^2}=\\frac{${tf(L.num/1e12,4)}\\times10^{12}}{${tf(L.den/1e6,3)}\\times10^{6}}=${tf(L.Ps,0)}`},
+  {t:'Logistic constants and projection',tex:`m=\\frac{P_s-P_0}{P_0}=${tf(L.m,5)},\\ b=\\frac{1}{${L.D}}\\ln\\frac{P_0(P_s-P_1)}{P_1(P_s-P_0)}=${tf(L.b,6)},\\ P_{${S.dy}}=\\frac{${tf(L.Ps,0)}}{1+${tf(L.m,5)}e^{${tf(L.b,6)}(${S.dy-L.t0})}}=${tf(r.fn.lg(S.dy),0)}`});
+ else st.push({t:'Logistic not used',x:esc(L.why||'')});
+ st.push({t:`Comparison at the design year ${S.dy}`,tex:`P_{min}=${tf(r.dMin,0)},\\ P_{max}=${tf(r.dMax,0)},\\ \\bar P=${tf(r.dMean,0)},\\quad \\frac{P_{max}-P_{min}}{\\bar P}=${tf(r.spread*100,1)}\\%`,x:`Tolerance ${f(S.tol,0)} %: ${r.spreadOk?'methods agree.':'methods disagree.'}`},
+  {t:'Adopted value',tex:`P_{${S.dy}}=${tf(r.adopted,0)}\\ \\text{persons}\\quad(${tf(r.growth*100,1)}\\%\\ \\text{above}\\ P_{${r.tn}})`,x:`${esc(r.adoptName)}${r.adoptFell?' (the selected method is not valid for this record, so the mean is used)':''}.`});
+ if(r.hasCap)st.push({t:'Planned capacity check',tex:`\\frac{P_{${S.dy}}}{P_{cap}}=\\frac{${tf(r.adopted,0)}}{${tf(S.cap,0)}}=${tf(r.capUse*100,1)}\\%`,x:Number.isFinite(r.capYear)?`The adopted curve reaches the capacity in ${r.capYear.toFixed(1)} (annual scan then bisection to 0.001 yr).`:'The adopted curve does not reach the capacity within 300 years.'});
+ AK.steps($('#live'),st)}
+
+/* ---------- projection table ---------- */
+function ptab(S,r){const el=$('#ptab');if(!r.ok||!r.table.length){el.innerHTML='<p class="empty">Enter at least two census years and one target year.</p>';return}
+ el.innerHTML=`<table class="tbl stack"><thead><tr><th>Method</th><th class="r">Rate / parameter</th>${r.table.map(c=>`<th class="r">${c.t}${c.t===S.dy?' (design)':''}</th>`).join('')}</tr></thead><tbody>${MET.map(([k,nm])=>`<tr${k===r.adoptKey?' class="hi"':''}><td>${nm}</td><td class="r">${param(k,r)}</td>${r.table.map(c=>`<td class="r">${f(c.vals[k],0)}</td>`).join('')}</tr>`).join('')}
+ <tr><td>Range (min to max)</td><td class="r">valid methods</td>${r.table.map(c=>`<td class="r">${f(c.min,0)} to ${f(c.max,0)}</td>`).join('')}</tr>
+ <tr class="hi"><td>Adopted: ${esc(r.adoptName)}</td><td class="r"></td>${r.table.map(c=>`<td class="r">${f(c.adopted,0)}</td>`).join('')}</tr></tbody></table>`}
+function param(k,r){return k==='ar'?`K<sub>a</sub> = ${f(r.Ka,1)} /yr`:k==='geo'?`r = ${f(r.r*100,3)} %/yr`:k==='exp'?`k = ${f(r.ex.k*100,3)} %/yr`:k==='ls'?`b = ${f(r.ls.b,1)} /yr`:r.lg.ok?`P<sub>s</sub> = ${f(r.lg.Ps,0)}`:'not valid'}
+
+/* ---------- charts ---------- */
+function cfgProj(P){const S=APP.S,r=APP.R,C=COL(P);if(!r||!r.ok)return{type:'line',data:{datasets:[]},options:AK.chartBase(P,'Year','Population')};
+ const tmax=Math.max(r.tn,...r.targets,S.dy),ds=[{label:'Census',type:'scatter',data:r.pts.map(p=>({x:p.y,y:p.p})),backgroundColor:P.ink,pointRadius:5}];
+ MET.forEach(([k,nm])=>{if(!r.valid.includes(k))return;const a=(k==='ls'||k==='exp'||k==='lg')?r.t0:r.tn,d=[];for(let i=0;i<=60;i++){const t=a+(tmax-a)*i/60,v=r.fn[k](t);if(Number.isFinite(v))d.push({x:t,y:v})}
+  ds.push({label:nm,data:d,borderColor:C[k],borderWidth:k===r.adoptKey?3.2:2,pointRadius:0,borderDash:k==='lg'?[7,4]:k==='exp'?[2,3]:[]})});
+ if(Number.isFinite(r.dMin))ds.push({label:`Design year ${S.dy} range`,data:[{x:S.dy,y:r.dMin},{x:S.dy,y:r.dMax}],borderColor:P.gold,borderWidth:6,pointRadius:0});
+ if(Number.isFinite(r.adopted))ds.push({label:'Adopted',type:'scatter',data:[{x:S.dy,y:r.adopted}],backgroundColor:P.bad,pointRadius:7});
+ const o=AK.chartBase(P,'Year','Population (persons)');o.scales.x.ticks.callback=v=>String(v);return{type:'line',data:{datasets:ds},options:o}}
+function cfgRate(P){const r=APP.R;const per=r&&r.ok?r.per:[];const o=AK.chartBase(P,'Census period','Growth per decade (%)');
+ o.scales.x={type:'category',ticks:{color:P.mute},grid:{display:false},border:{color:P.line},title:{display:true,text:'Census period',color:P.mute}};
+ o.scales.y2={position:'right',ticks:{color:P.mute},grid:{display:false},border:{color:P.line},title:{display:true,text:'Increase (persons/yr)',color:P.mute}};
+ return{type:'bar',data:{labels:per.map(p=>`${p.t0}–${p.t1}`),datasets:[{label:'Growth per decade (%)',data:per.map(p=>p.dec),backgroundColor:per.map(p=>p.dec>=0?P.series[0]:P.bad),yAxisID:'y',order:2},
+  {label:'Increase per year (persons/yr)',type:'line',data:per.map(p=>p.perYr),borderColor:P.gold,backgroundColor:P.gold,pointRadius:4,borderWidth:2.5,yAxisID:'y2',order:1}]},options:o}}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'planning.growth-projection',
+ defaults:{proj:'Sample township wastewater facilities plan',by:'',rows:AK.clone(SAMPLE),dy:2045,ty1:2030,ty2:2060,lgMode:'auto',l0:1980,l1:2000,l2:2020,adopt:'mean',tol:15,cap:36000},
+ forms:{
+  '#inYears':[{k:'dy',label:'Design year',type:'range',min:1900,max:2200,smin:2025,smax:2080,step:1,hint:'Planning period of the facility, commonly 20 to 25 years for treatment plants and longer for pipes. Use the period your agency or funding program requires.'},
+   {grid:2,fields:[{k:'ty1',label:'Report year A',type:'number',min:1900,max:2200,step:1},{k:'ty2',label:'Report year B',type:'number',min:1900,max:2200,step:1}]}],
+  '#inLog':[{k:'lgMode',label:'Choose the three censuses',type:'seg',options:[['auto','Auto'],['custom','Custom']],hint:'Auto takes the widest equal spacing that ends at the latest census.'},
+   {grid:3,show:S=>S.lgMode==='custom',fields:[{k:'l0',label:'t<sub>0</sub>',type:'number',min:1000,max:3000,step:1},{k:'l1',label:'t<sub>1</sub>',type:'number',min:1000,max:3000,step:1},{k:'l2',label:'t<sub>2</sub>',type:'number',min:1000,max:3000,step:1}]}],
+  '#inAdopt':[{k:'adopt',label:'Adopted value',type:'select',options:[['mean','Mean of valid methods'],['max','Highest valid method (conservative for capacity)'],...MET]},
+   {k:'tol',label:'Spread tolerance between methods',unit:'%',type:'number',min:1,max:100,step:1,hint:'Project choice, not a code value: flags when the highest and lowest methods differ by more than this share of their mean.'},
+   {k:'cap',label:'Planned capacity (population served)',unit:'persons',type:'number',min:0,max:1e8,step:100,hint:'Sample value. The population the existing or proposed facility can serve; 0 skips the check and the chip reports method agreement instead.'}]},
+ setup(S,update){UPD=update;if(!Array.isArray(S.rows))S.rows=AK.clone(SAMPLE);rowsUI(S,update)},
+ onSync(S){if(!Array.isArray(S.rows))S.rows=AK.clone(SAMPLE);if(UPD)rowsUI(S,UPD)},
+ calc,
+ render(S,r){const st=$('#rst');
+  if(!r.ok){$('#rv').textContent='-';$('#rs').textContent='Enter at least two census years';st.hidden=true;AK.kpis($('#kpis'),[]);AK.warns($('#warns'),[{t:'At least two census years with positive populations are needed.',cls:'bad'}]);draw(S,r);return}
+  $('#rk').textContent=`Design-year population, ${S.dy}`;$('#rv').textContent=f(r.adopted,0);
+  $('#rs').textContent=`${r.adoptName}; range ${f(r.dMin,0)} to ${f(r.dMax,0)}`;
+  const W=[];let bad=false;
+  if(r.hasCap){bad=!r.capOk;st.textContent=r.capOk?'Within planned capacity':'Exceeds planned capacity'}else{bad=!r.spreadOk;st.textContent=r.spreadOk?'Methods agree':'Methods disagree'}
+  st.hidden=!Number.isFinite(r.adopted);st.className='status '+(bad?'bad':'ok');
+  if(r.hasCap&&!r.capOk)W.push({t:`Adopted ${S.dy} population ${f(r.adopted,0)} exceeds the planned capacity ${f(S.cap,0)} by ${f(r.adopted-S.cap,0)} (${f((r.capUse-1)*100,1)} %). On this curve capacity is reached in ${yr(r.capYear)}.`,cls:'bad'});
+  else if(r.hasCap&&Number.isFinite(r.capYear))W.push(`Capacity ${f(S.cap,0)} is reached in about ${yr(r.capYear)} on the adopted curve, ${f(r.capYear-S.dy,0)} years after the design year.`);
+  if(!r.spreadOk)W.push(`Methods differ by ${f(r.spread*100,1)} % at ${S.dy} (${f(r.dMin,0)} to ${f(r.dMax,0)}), exceeding the ${f(S.tol,0)} % tolerance. Compare with the MPO forecast and a build-out analysis.`);
+  if(!r.lg.ok)W.push(`Logistic not used: ${esc(r.lg.why)}`);
+  if(r.adoptFell)W.push('The selected method is not valid for this record, so the mean of the valid methods is reported.');
+  if(r.horizon<=0)W.push({t:`Design year ${S.dy} is not after the last census (${r.tn}); the result is a fit, not a projection.`,cls:'bad'});
+  else if(r.horizon>r.span)W.push(`Horizon (${r.horizon} yr) exceeds the census record (${r.span} yr); treat as a scenario.`);
+  if(r.Pn<r.P0)W.push('Population declines over the record; trend methods project continued decline.');
+  if(['ar','ls'].some(k=>!Number.isFinite(r.fn[k](S.dy))))W.push('A linear method falls to zero or below at the design year and is excluded from the range.');
+  if(r.bad)W.push(`${r.bad} census row(s) ignored (blank, repeated or non-positive).`);
+  if(r.n===2)W.push('Two censuses only: least squares equals arithmetic; logistic not fitted.');
+  if(!W.length)W.push({t:`All valid methods agree within ${f(S.tol,0)} % at ${S.dy}${r.hasCap?' and the adopted population is within the planned capacity':''}.`,cls:'ok'});
+  AK.warns($('#warns'),W);
+  AK.kpis($('#kpis'),[{l:'Last census',v:f(r.Pn,0),u:String(r.tn)},{l:'Arithmetic Ka',v:f(r.Ka,0),u:'persons/yr'},{l:'Geometric r',v:f(r.r*100,2),u:'%/yr'},{l:'Exponential k',v:f(r.ex.k*100,2),u:'%/yr'},
+   {l:'Logistic Ps',v:r.lg.ok?f(r.lg.Ps,0):'-',u:'persons'},{l:'Method spread',v:f(r.spread*100,1),u:'%',cls:r.spreadOk?'':'bad'},{l:'Growth to design year',v:f(r.growth*100,1),u:'%'},
+   r.hasCap&&{l:'Capacity used',v:f(r.capUse*100,0),u:'%',cls:r.capOk?'ok':'bad'}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);ptab(S,r);AK.chart('cProj',cfgProj);AK.chart('cRate',cfgRate)},
+ scenarios:{cols:[['Censuses',(S,r)=>r.n],['Last census',(S,r)=>r.ok?`${r.tn}: ${f(r.Pn,0)}`:'-'],['Design year',S=>S.dy],['Adopted',(S,r)=>esc(r.adoptName||'-')],['Population',(S,r)=>f(r.adopted,0)],['Range',(S,r)=>`${f(r.dMin,0)} to ${f(r.dMax,0)}`],['Spread (%)',(S,r)=>f(r.spread*100,1)],['Logistic Ps',(S,r)=>r.lg&&r.lg.ok?f(r.lg.Ps,0):'-']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#gfig'),1200);const c1=await AK.chartPNG(cfgProj,640,300),c2=await AK.chartPNG(cfgRate,640,280);
+  if(!r.ok)return{title:'Population and Growth Projection',sections:[{h:'Inputs',lines:['Fewer than two valid census years.']}]};
+  const L=r.lg,dt=S.dy-r.tn;
+  return{title:'Population and Growth Projection',short:'Population & growth projection',filename:`Growth projection ${S.proj||''} ${S.dy}`,
+   headline:{label:`Design-year population ${S.dy} (${r.adoptName})`,value:`${f(r.adopted,0)} persons`,side:[`Range ${f(r.dMin,0)} to ${f(r.dMax,0)}`,`Spread ${f(r.spread*100,1)} %`,r.hasCap?`Capacity ${f(S.cap,0)}: ${r.capOk?'within':'exceeded'}`:'']},
+   sections:[{h:'Census record',table:{head:[['Year','Population','Period','Increase /yr','Growth per decade']],body:r.pts.map((p,i)=>[String(p.y),f(p.p,0),i?`${r.per[i-1].t0}-${p.y}`:'',i?f(r.per[i-1].perYr,1):'',i?`${f(r.per[i-1].dec,2)} %`:''])},right:[1,3,4]},
+    {h:'Inputs',kv:[['Data','Census table above (sample data unless replaced by the user)'],['Design year / report years',`${S.dy} / ${r.targets.join(', ')}`],['Logistic points',L.t?`${L.t.join(', ')} (${S.lgMode})`:'n/a'],['Adopted value',r.adoptName],['Spread tolerance',`${f(S.tol,0)} %`],['Planned capacity',S.cap>0?`${f(S.cap,0)} persons`:'Not checked']]},
+    {h:'Projections',table:{head:[['Method','Parameter',...r.table.map(c=>String(c.t))]],body:MET.map(([k,nm])=>[nm,param(k,r).replace(/<\/?sub>/g,''),...r.table.map(c=>f(c.vals[k],0))]),foot:[['Range','valid methods',...r.table.map(c=>`${f(c.min,0)}-${f(c.max,0)}`)],['Adopted',r.adoptName,...r.table.map(c=>f(c.adopted,0))]]},right:[2,3,4]},
+    fig&&{h:'Figure',image:fig,caption:'Census counts, projected curves by method from the last census (regression and logistic shown over the record), design-year range bar and adopted value; inset: compound growth per decade in each census period.',maxH:300},
+    {pagebreak:true},
+    {h:'Computation',lines:[`1. Record: t0 = ${r.t0}, P0 = ${f(r.P0,0)}; tn = ${r.tn}, Pn = ${f(r.Pn,0)}; ${r.n} censuses`,
+     `2. Arithmetic: Ka = (Pn - P0)/(tn - t0) = ${f(r.Ka,3)} /yr;  P(${S.dy}) = Pn + Ka(${dt}) = ${f(r.fn.ar(S.dy),0)}`,
+     `3. Geometric: 1 + r = (Pn/P0)^(1/${r.span}) = ${f(1+r.r,6)};  P(${S.dy}) = Pn (1+r)^${dt} = ${f(r.fn.geo(S.dy),0)}`,
+     `4. Exponential (LS on ln P): k = ${f(r.ex.k,6)} /yr, mean ln P = ${f(r.ex.ym,5)} at t = ${f(r.ex.xm,2)};  P(${S.dy}) = ${f(r.fn.exp(S.dy),0)}  (R2 = ${f(r.ex.r2,4)})`,
+     `5. Least squares: b = ${f(r.ls.b,3)} /yr, Pbar = ${f(r.ls.ym,1)} at tbar = ${f(r.ls.xm,2)};  P(${S.dy}) = ${f(r.fn.ls(S.dy),0)}  (R2 = ${f(r.ls.r2,4)})`,
+     L.ok?`6. Logistic at ${L.t.join(', ')}: Ps = [2P0P1P2 - P1^2(P0+P2)]/(P0P2 - P1^2) = ${f(L.Ps,0)}; m = ${f(L.m,5)}; b = ${f(L.b,6)} /yr; P(${S.dy}) = ${f(r.fn.lg(S.dy),0)}`:`6. Logistic not used: ${L.why}`,
+     `7. At ${S.dy}: min ${f(r.dMin,0)}, max ${f(r.dMax,0)}, mean ${f(r.dMean,0)}, spread ${f(r.spread*100,1)} %; adopted (${r.adoptName}) = ${f(r.adopted,0)}`,
+     r.hasCap&&`8. Capacity ${f(S.cap,0)}: used ${f(r.capUse*100,1)} %; reached in ${Number.isFinite(r.capYear)?r.capYear.toFixed(1):'not within 300 yr'}`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Projections by method',image:{url:c1,w:640,h:300},maxH:230},c2&&{h:'Growth rate per census period',image:{url:c2,w:640,h:280},maxH:210}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.'}}
+});
+}
+</script>
+</body>
+</html>
