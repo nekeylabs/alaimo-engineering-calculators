@@ -8,7 +8,7 @@ Engineering calculators for Alaimo Group disciplines. Each calculator includes:
 - The computation, with the inputs substituted into each equation, followed by the derivation, assumptions, limits of applicability and references.
 - PDF output (inputs, results, computation listing, figures), saved scenarios, and links that reproduce a set of inputs.
 
-<!-- COUNTS -->**69 calculators ready** across 9 disciplines, with 39 more on the roadmap.<!-- /COUNTS -->
+<!-- COUNTS -->**72 calculators ready** across 9 disciplines, with 36 more on the roadmap.<!-- /COUNTS -->
 
 ## Calculators
 
@@ -43,7 +43,7 @@ Engineering calculators for Alaimo Group disciplines. Each calculator includes:
 | [NJ water quality storm](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/stormwater/water-quality-storm.html) | Water quality design storm volume and peak (1.25 in / 2 hr). | N.J.A.C. 7:8 |
 | [Infiltration basin drain time](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/stormwater/infiltration-drain.html) | Drain time and footprint from design permeability. | NJ BMP Manual |
 
-### Water & Wastewater (9 ready)
+### Water & Wastewater (12 ready)
 
 | Calculator | What it does | Basis |
 |---|---|---|
@@ -54,6 +54,9 @@ Engineering calculators for Alaimo Group disciplines. Each calculator includes:
 | [Wet well sizing](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/water/wet-well.html) | Active storage for allowable pump cycle time and float settings. | Ten States |
 | [Thrust block sizing](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/water/thrust-block.html) | Thrust at bends, tees and dead ends and the bearing area required. | AWWA M9, DIPRA |
 | [Water hammer surge](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/water/water-hammer.html) | Joukowsky surge pressure and wave speed for valve closure. | AWWA M11 |
+| [Chemical dose & feed](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/water/chemical-dose.html) | Chlorine and chemical feed rates in lb/day from dose and flow. | Operator |
+| [CT disinfection](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/water/ct-disinfection.html) | Contact time and log inactivation credit. | SWTR |
+| [Storage tank sizing](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/water/storage-tank.html) | Equalisation, fire and emergency storage. | AWWA M32 |
 | [Force main sizing](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/water/force-main.html) | Velocity, scour and friction for force mains. | Ten States |
 | [Sewer capacity check](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/water/sewer-capacity.html) | d/D and capacity of existing sewers against peak flow. | ASCE MOP 60 |
 

@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CT Disinfection | Alaimo Engineering Calculators</title>
+<meta name="description" content="CT = C x T10 for a clearwell or tank and a contact pipe at peak hourly flow, with log inactivation credit for Giardia and viruses by free chlorine, baffling factors and the full derivation.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+<style>.bft{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}.bft th,.bft td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.bft td.r,.bft th.r{text-align:right}</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Water &amp; Wastewater</a><span class="sep">/</span><span>CT disinfection</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Water &amp; Wastewater</div>
+  <h1>CT disinfection</h1>
+  <p>Contact time T<sub>10</sub> at peak hourly flow for a tank and a contact pipe in series, and the log inactivation of Giardia and viruses by free chlorine against the required credit.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="CT=C\,T_{10},\qquad T_{10}=\text{BF}\,\frac{V}{Q_{peak}}" data-inline></span><small>C in mg/L, T<sub>10</sub> in min, V in gal at minimum operating level, Q in gpm</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Requirement <span>Source type and log credit needed from disinfection</span></h2><div id="inReq"></div></div>
+  <div class="sec"><h2>Conditions <span>At peak hourly flow, worst month</span></h2><div id="inCond"></div></div>
+  <div class="sec"><h2>Segment 1: tank or clearwell <span id="t1Out">Volume at minimum operating level</span></h2><div id="inTank"></div></div>
+  <div class="sec"><h2>Segment 2: contact pipe <span id="t2Out">Pipeline upstream or downstream of the tank</span></h2><div id="inPipe"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="sec" viewBox="0 0 800 520" role="img" aria-label="Contact pipe and tank in series with minimum water level and baffles"></svg>
+   <div class="qbox"><div class="k" id="rk">Giardia log inactivation</div><div class="q"><span id="rv">-</span><small id="ru">log</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>Required virus CT against temperature, and log inactivation against peak hourly flow.</p>
+ <div class="charts">
+  <div class="card"><h3>Virus CT required against temperature</h3><p class="sub">Free chlorine, EPA virus table, for 2, 3 and 4 log at your pH band. The dashed line is the CT you provide (C&times;T<sub>10</sub>, all segments). The dot is your target at your temperature.</p><div class="cfig"><canvas id="cV"></canvas></div></div>
+  <div class="card"><h3>Log inactivation against peak flow</h3><p class="sub">Same volumes, baffling, residuals and CT<sub>99.9</sub>. Dashed lines are the required credits. Dots are the design flow.</p><div class="cfig"><canvas id="cQ"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. January peak hour 0.5 °C" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Contact time</b>Each segment's volume at minimum operating level is divided by peak hourly flow to give the theoretical detention time T, and multiplied by its baffling factor to give T<sub>10</sub>, the time by which 10% of the water has passed.</div>
+  <div><b>2. Giardia</b>CT<sub>99.9</sub> (3 log) is read by the user from the EPA free chlorine table at each segment's C, pH and temperature. Each segment earns 3 CT/CT<sub>99.9</sub> log, and segment credits are added (the EPA inactivation-ratio method).</div>
+  <div><b>3. Viruses</b>Required CT comes from the EPA free chlorine virus table (pH 6 to 9, or pH 10 for 9 &lt; pH &le; 10), linearly interpolated in temperature or taken at the lower table temperature. The table does not depend on C, so the segment CTs add. Achieved log is found by bisection on the piecewise-linear CT(log) curve over 0 to 4 log, tolerance 10<sup>-9</sup> log.</div>
+  <div><b>4. Checks</b>Achieved Giardia and virus log against the required credits; maximum peak flow for compliance; table range of temperature and pH; plausibility of the baffling factor for the segment type.</div>
+ </div>
+
+ <h3>Baffling factors</h3>
+ <div class="scroll"><table class="tbl"><thead><tr><th>Baffling condition</th><th class="r">T<sub>10</sub>/T</th><th>Description</th></tr></thead><tbody>
+  <tr><td>Unbaffled (mixed flow)</td><td class="r">0.1</td><td>None; agitated basin, very low length-to-width ratio, high inlet and outlet velocities.</td></tr>
+  <tr><td>Poor</td><td class="r">0.3</td><td>Single or multiple unbaffled inlets and outlets, no intra-basin baffles.</td></tr>
+  <tr><td>Average</td><td class="r">0.5</td><td>Baffled inlet or outlet with some intra-basin baffles.</td></tr>
+  <tr><td>Superior</td><td class="r">0.7</td><td>Perforated inlet baffle, serpentine or perforated intra-basin baffles, outlet weir or perforated launders.</td></tr>
+  <tr><td>Perfect (plug flow)</td><td class="r">1.0</td><td>Very high length-to-width ratio (pipeline flow), perforated inlet, outlet and intra-basin baffles.</td></tr>
+ </tbody></table></div>
+ <p class="sub" style="color:var(--mute)">From the EPA SWTR and disinfection profiling guidance manuals. Theoretical factors are less reliable than a tracer study; most agencies accept a tracer-derived T<sub>10</sub>/T in their place.</p>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Inactivation follows first-order (Chick&ndash;Watson) kinetics with concentration exponent 1, so the log kill depends on the product C&middot;t. (2) C is the free chlorine residual measured at each segment's outlet, held through the segment (conservative, since C decays). (3) T<sub>10</sub> is taken at peak hourly flow and minimum operating level, which gives the shortest contact time. (4) Flow is steady during the peak hour.</p>
+
+ <div class="thm"><b>1. Chick&ndash;Watson kinetics give a log kill proportional to CT.</b> With rate dN/dt = &minus;k C N and C constant over the contact time t:
+  <div class="eq" data-tex="\ln\frac{N}{N_0}=-k\,C\,t\quad\Longrightarrow\quad L=\log_{10}\frac{N_0}{N}=\frac{k}{\ln 10}\,C\,t"></div>
+  So the CT for L logs is proportional to L at a given temperature and pH. The EPA Giardia tables follow this (the 1.5-log table is half the 3-log table), so a segment with CT<sub>calc</sub> earns
+  <div class="eq" data-tex="L_G=3\times\frac{CT_{calc}}{CT_{99.9}}"></div>
+  The virus table is not exactly proportional, so the calculator interpolates it directly.</div>
+
+ <div class="thm"><b>2. Theorem: an ideally mixed tank has T<sub>10</sub>/T = ln(10/9) &asymp; 0.1.</b> For a continuously stirred tank of mean residence time &tau; = V/Q, a tracer pulse leaves with exit-age density E(t) = e<sup>&minus;t/&tau;</sup>/&tau;. The fraction that has left by time t is
+  <div class="eq" data-tex="F(t)=\int_0^t\frac{e^{-s/\tau}}{\tau}\,ds=1-e^{-t/\tau}"></div>
+  Setting F(T<sub>10</sub>) = 0.10:
+  <div class="eq" data-tex="e^{-T_{10}/\tau}=0.9\ \Longrightarrow\ T_{10}=\tau\ln\frac{10}{9}=0.1054\,\tau\qquad\blacksquare"></div>
+  In plug flow every element stays exactly &tau;, so T<sub>10</sub> = &tau; and BF = 1. Real basins lie between these limits, which is the range of the baffling factor table.</div>
+
+ <div class="thm"><b>3. Segments in series: log credits add.</b> If segment i passes a surviving fraction N<sub>i</sub>/N<sub>i&minus;1</sub>, the overall survival is the product, and the logarithm of a product is the sum:
+  <div class="eq" data-tex="\log_{10}\frac{N_0}{N_n}=\sum_{i=1}^{n}\log_{10}\frac{N_{i-1}}{N_i}=\sum_i L_i\quad\Longrightarrow\quad \frac{L_{total}}{L_{req}}=\sum_i\frac{CT_i}{CT_{req,i}}"></div>
+  This is the EPA total inactivation ratio. For viruses, CT<sub>req</sub> does not depend on C, so the CTs themselves add.</div>
+
+ <div class="thm"><b>4. Maximum peak flow.</b> At fixed volumes, baffling and residuals, every T<sub>10</sub> and therefore every CT scales with 1/Q. The Giardia log is linear in CT, so
+  <div class="eq" data-tex="L_G(Q)=L_G(Q_0)\,\frac{Q_0}{Q}\quad\Longrightarrow\quad Q_{max,G}=Q_0\,\frac{L_G(Q_0)}{L_{req}},\qquad Q_{max,V}=Q_0\,\frac{\sum CT_i}{CT_{V,req}}"></div></div>
+
+ <div class="thm"><b>5. Units.</b> Volume in gallons from feet, and detention time in minutes:
+  <div class="eq" data-tex="1\ \text{ft}^3=\frac{(0.3048\ \text{m})^3}{0.003785411784\ \text{m}^3/\text{gal}}=7.48052\ \text{gal},\qquad T\ [\text{min}]=\frac{V\ [\text{gal}]}{Q\ [\text{gal/min}]}"></div>
+  CT is in mg&middot;min/L, the units of the EPA tables. Temperature interpolation in the virus table: CT(T) = CT<sub>a</sub> + (CT<sub>b</sub> &minus; CT<sub>a</sub>)(T &minus; T<sub>a</sub>)/(T<sub>b</sub> &minus; T<sub>a</sub>).</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Free chlorine only. Chloramine, chlorine dioxide, ozone and UV have their own tables. Free chlorine gives no practical Cryptosporidium credit.</li>
+  <li>CT<sub>99.9</sub> for Giardia must be read from the EPA table at each segment's measured C, pH and temperature; it is not computed here. Re-read it whenever you change C, pH or temperature.</li>
+  <li>The virus table covers 0.5 to 25 &deg;C and pH 6 to 9 or pH 10, up to 4 log. Values below 2 log are taken proportional to the 2-log CT (theorem 1); values outside the table are flagged.</li>
+  <li>Theoretical baffling factors are estimates. A tracer study at several flows governs where one exists. Volume must be at the lowest level the tank actually reaches during peak hour.</li>
+  <li>Required log credits depend on the source, the filtration credit granted and the State. Confirm with NJDEP (N.J.A.C. 7:10) before using the results for compliance.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>US EPA (1991). Guidance Manual for Compliance with the Filtration and Disinfection Requirements for Public Water Systems Using Surface Water Sources (SWTR Guidance Manual). Appendix C (baffling and T<sub>10</sub>) and Appendix E (CT tables).</li>
+  <li>US EPA (2020). Disinfection Profiling and Benchmarking Technical Guidance Manual. <a href="https://www.epa.gov/system/files/documents/2022-02/disprof_bench_3rules_final_508.pdf">epa.gov</a></li>
+  <li>40 CFR 141.709, disinfection profile and total inactivation ratio; 40 CFR 141.403, treatment technique requirements for ground water systems (4-log virus). <a href="https://www.ecfr.gov/current/title-40/chapter-I/subchapter-D/part-141">ecfr.gov</a></li>
+  <li>Health Canada (2019). Guidelines for Canadian Drinking Water Quality: Guideline Technical Document, Enteric Viruses. CT values for virus inactivation by free chlorine (from US EPA).</li>
+  <li>Pennsylvania DEP, Bureau of Safe Drinking Water. Theoretical Baffling Factors. <a href="https://files.dep.state.pa.us/Water/BSDW/BSDWEpermitting/Theoretical_Baffling_Factors.pdf">dep.state.pa.us</a></li>
+  <li>Chick, H. (1908). An investigation of the laws of disinfection. Journal of Hygiene, 8(1), 92-158. Watson, H. E. (1908). A note on the variation of the rate of disinfection with change in the concentration of the disinfectant. Journal of Hygiene, 8(4), 536-542.</li>
+  <li>Levenspiel, O. (1999). Chemical Reaction Engineering, 3rd ed. Wiley. Ch. 11, residence time distribution.</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,sig,svg,pal}=AK;
+const FT3=7.48052;
+/* EPA SWTR guidance, CT (mg·min/L) for virus inactivation by free chlorine. Rows: log 2, 3, 4. Verified against Health Canada enteric virus document and CA Water Boards copy. */
+const VT=[0.5,5,10,15,20,25];
+const VTAB={69:{2:[6,4,3,2,1,1],3:[9,6,4,3,2,1],4:[12,8,6,4,3,2]},10:{2:[45,30,22,15,11,7],3:[66,44,33,22,16,11],4:[90,60,45,30,22,15]}};
+const BF=[[0.1,'Unbaffled (mixed flow), 0.1'],[0.3,'Poor, 0.3'],[0.5,'Average, 0.5'],[0.7,'Superior, 0.7'],[1,'Perfect (plug flow), 1.0'],[0,'Tracer study, enter T10/T']];
+const bfName=b=>({0.1:'unbaffled',0.3:'poor',0.5:'average',0.7:'superior',1:'plug flow'}[b]||'tracer');
+
+/* ---------- pure calculation ---------- */
+function vCol(pH){return pH>9?10:69}
+function vAtT(log,T,pH,mode){const row=VTAB[vCol(pH)][log],t=Math.min(25,Math.max(0.5,T));let i=0;while(i<VT.length-2&&t>VT[i+1])i++;
+ if(mode==='low'){let j=0;for(let k=0;k<VT.length;k++)if(VT[k]<=t+1e-12)j=k;return row[j]}
+ return row[i]+(row[i+1]-row[i])*(t-VT[i])/(VT[i+1]-VT[i])}
+function vCT(L,T,pH,mode){const c2=vAtT(2,T,pH,mode),c3=vAtT(3,T,pH,mode),c4=vAtT(4,T,pH,mode);
+ if(L<=2)return c2*L/2;if(L<=3)return c2+(c3-c2)*(L-2);return c3+(c4-c3)*(L-3)}
+function vLog(CT,T,pH,mode){if(!(CT>0))return 0;if(CT>=vCT(4,T,pH,mode))return 4;let lo=0,hi=4;for(let i=0;i<80;i++){const m=(lo+hi)/2;if(vCT(m,T,pH,mode)<=CT)lo=m;else hi=m;if(hi-lo<1e-9)break}return lo}
+function seg(V,Q,bf,C,ct99){const T=Q>0?V/Q:NaN,T10=bf*T,CT=C*T10;return{V,T,T10,CT,LG:ct99>0?3*CT/ct99:NaN}}
+function calc(S){
+ const sw=S.src==='sw',bf1=S.bf1>0?S.bf1:S.bf1c,bf2=S.bf2>0?S.bf2:S.bf2c;
+ let V1;if(S.shape==='cyl')V1=Math.PI/4*S.tD*S.tD*S.tH*FT3;else if(S.shape==='rect')V1=S.tL*S.tW*S.tH*FT3;else V1=S.tV;
+ const s1=seg(V1,S.Q,bf1,S.C1,S.ct1),s2=S.pOn?seg(Math.PI/4*(S.pD/12)**2*S.pL*FT3,S.Q,bf2,S.C2,S.ct2):null;
+ const CTt=s1.CT+(s2?s2.CT:0),LG=s1.LG+(s2?s2.LG:0);
+ const vReq=vCT(S.LvReq,S.T,S.pH,S.interp),LV=vLog(CTt,S.T,S.pH,S.interp),vAt4=vCT(4,S.T,S.pH,S.interp);
+ const okG=!sw||LG>=S.LgReq-1e-9,okV=CTt>=vReq-1e-9;
+ const qG=sw&&S.LgReq>0?S.Q*LG/S.LgReq:Infinity,qV=vReq>0?S.Q*CTt/vReq:Infinity;
+ return{sw,bf1,bf2,s1,s2,CTt,LG,LV,vReq,vAt4,vRatio:vReq>0?CTt/vReq:Infinity,gRatio:S.LgReq>0?LG/S.LgReq:Infinity,okG,okV,ok:okG&&okV,qMax:Math.min(qG,qV),qG,qV,
+  T10t:s1.T10+(s2?s2.T10:0),vCol:vCol(S.pH),Cmin:Number.isFinite(vReq)&&(s1.T10+(s2?s2.T10:0))>0?vReq/(s1.T10+(s2?s2.T10:0)):NaN,
+  valid:S.Q>0&&s1.V>0&&Number.isFinite(CTt)}}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#sec');s.innerHTML='';const W='#3f7cac',wall=P.dark?'#3a4658':'#c9c4b8';
+ svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const defs=svg('defs',{},s),m=svg('marker',{id:'aw',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:6,markerHeight:6,orient:'auto'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:'#fff'},m);
+ const m2=svg('marker',{id:'ai',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:P.ink},m2);
+ const gy=440;svg('line',{x1:10,y1:gy,x2:790,y2:gy,stroke:P.line,'stroke-width':2},s);for(let x=20;x<790;x+=18)svg('line',{x1:x,y1:gy,x2:x-10,y2:gy+10,stroke:P.line,'stroke-width':1.2},s);
+ // tank
+ const tx=450,tw=300,tt=170,tb=gy-6,lvl=tt+(tb-tt)*0.42;
+ svg('rect',{x:tx-8,y:tt-8,width:tw+16,height:tb-tt+14,fill:wall},s);svg('rect',{x:tx,y:tt,width:tw,height:tb-tt,fill:P.card},s);
+ svg('rect',{x:tx,y:lvl,width:tw,height:tb-lvl,fill:W,'fill-opacity':.5},s);svg('line',{x1:tx,y1:lvl,x2:tx+tw,y2:lvl,stroke:W,'stroke-width':3},s);
+ svg('text',{x:tx+tw-8,y:lvl-8,'text-anchor':'end','font-size':13,fill:P.mute,text:'Minimum operating level'},s);
+ // baffles by class
+ const nb=r.bf1>=0.95?7:r.bf1>=0.65?5:r.bf1>=0.45?2:0;
+ for(let k=1;k<=nb;k++){const x=tx+tw*k/(nb+1),up=k%2===1;svg('line',{x1:x,y1:up?lvl-16:tb,x2:x,y2:up?tb-34:lvl+30,stroke:P.ink,'stroke-width':4},s)}
+ if(r.bf1<0.2){const cx=tx+tw/2,cy=(lvl+tb)/2;svg('path',{d:`M${cx-30},${cy} a30,18 0 1,1 60,0 a30,18 0 1,1 -60,0`,fill:'none',stroke:'#fff','stroke-width':2.5,'stroke-dasharray':'8 6'},s)}
+ // inlet and outlet
+ const py=tb-22,ph=20;
+ svg('rect',{x:tx+tw+8,y:py-ph/2,width:40,height:ph,fill:W,'fill-opacity':.55},s);svg('path',{d:`M${tx+tw+12},${py} l22,0`,stroke:'#fff','stroke-width':2.5,'marker-end':'url(#aw)'},s);
+ svg('text',{x:tx+tw+30,y:py+32,'text-anchor':'middle','font-size':12,fill:P.mute,text:'To system'},s);
+ svg('circle',{cx:tx+tw+30,cy:py-ph/2-10,r:6,fill:P.gold},s);
+ svg('text',{x:790,y:gy+40,'text-anchor':'end','font-size':14,fill:P.ink,'font-weight':600,text:`C\u2081 = ${f(S.C1,2)} mg/L at outlet`},s);
+ const pxs=30;svg('rect',{x:pxs,y:py-ph/2,width:tx-8-pxs,height:ph,fill:W,'fill-opacity':S.pOn?.55:.25},s);
+ svg('rect',{x:pxs,y:py-ph/2-4,width:tx-8-pxs,height:4,fill:wall},s);svg('rect',{x:pxs,y:py+ph/2,width:tx-8-pxs,height:4,fill:wall},s);
+ [70,230].forEach(x=>svg('path',{d:`M${x},${py} l30,0`,stroke:'#fff','stroke-width':2.5,'marker-end':'url(#aw)'},s));
+ // dimension for tank
+ const dy=tt-22;svg('line',{x1:tx,y1:dy,x2:tx+tw,y2:dy,stroke:P.ink,'stroke-width':1.5,'marker-start':'url(#ai)','marker-end':'url(#ai)'},s);
+ const dimT=S.shape==='cyl'?`\u00d8 ${f(S.tD,1)} ft, min depth ${f(S.tH,1)} ft`:S.shape==='rect'?`${f(S.tL,1)} \u00d7 ${f(S.tW,1)} ft, min depth ${f(S.tH,1)} ft`:`${f(S.tV,0)} gal at minimum level`;
+ svg('text',{x:tx+tw/2,y:dy-10,'text-anchor':'middle','font-size':15,fill:P.ink,'font-weight':600,text:dimT},s);
+ svg('text',{x:tx+tw/2,y:dy-58,'text-anchor':'middle','font-size':14,fill:P.ink,text:`V = ${f(r.s1.V,0)} gal \u00b7 T = ${f(r.s1.T,1)} min`},s);
+ svg('text',{x:tx+tw/2,y:dy-38,'text-anchor':'middle','font-size':14,fill:P.mute,text:`BF ${f(r.bf1,2)} (${bfName(S.bf1)}) \u2192 T\u2081\u2080 = ${f(r.s1.T10,1)} min, CT = ${f(r.s1.CT,1)}`},s);
+ // vertical depth dim
+ const vx=tx-26;svg('line',{x1:vx,y1:tb,x2:vx,y2:lvl,stroke:P.ink,'stroke-width':1.5,'marker-start':'url(#ai)','marker-end':'url(#ai)'},s);
+ if(S.shape!=='vol')svg('text',{x:vx-8,y:lvl+22,'text-anchor':'end','font-size':14,fill:P.ink,'font-weight':600,text:`h = ${f(S.tH,1)} ft`},s);
+ // pipe labels
+ if(S.pOn){svg('text',{x:pxs+4,y:py-ph/2-40,'font-size':14,fill:P.ink,'font-weight':600,text:`Contact pipe ${f(S.pD,0)} in \u00d7 ${f(S.pL,0)} ft`},s);
+  svg('text',{x:pxs+4,y:py-ph/2-20,'font-size':13,fill:P.mute,text:`V = ${f(r.s2.V,0)} gal \u00b7 T\u2081\u2080 = ${f(r.s2.T10,1)} min \u00b7 CT = ${f(r.s2.CT,1)}`},s);
+  svg('circle',{cx:tx-40,cy:py+ph/2+16,r:6,fill:P.gold},s);svg('text',{x:tx-52,y:py+ph/2+38,'text-anchor':'end','font-size':13,fill:P.ink,'font-weight':600,text:`C\u2082 = ${f(S.C2,2)} mg/L`},s)}
+ else svg('text',{x:pxs+4,y:py-ph/2-14,'font-size':13,fill:P.mute,text:'Inlet (no contact pipe credit)'},s);
+ svg('text',{x:pxs+4,y:gy+40,'font-size':15,fill:P.ink,'font-weight':600,text:`Peak hourly flow ${f(S.Q,0)} gpm \u00b7 ${f(S.T,1)} \u00b0C \u00b7 pH ${f(S.pH,1)}`},s);
+ svg('text',{x:pxs+4,y:gy+62,'font-size':14,fill:P.mute,text:`Total CT ${f(r.CTt,1)} mg\u00b7min/L`},s);
+ AK.legend($('#legend'),[[W,'Water at minimum level'],[P.gold,'Residual sampling point'],[P.ink,'Baffles (schematic)']]);
+}
+
+/* ---------- live proof ---------- */
+function live(S,r){const st=[],s1=r.s1,s2=r.s2,col=r.vCol===10?'pH 10':'pH 6 to 9';
+ st.push(S.shape==='cyl'?{t:'Tank volume at minimum level',tex:`V_1=\\frac{\\pi D^2}{4}h\\times7.48052=\\frac{\\pi(${tf(S.tD,1)})^2}{4}(${tf(S.tH,2)})\\times7.48052=${tf(s1.V,0)}\\ \\text{gal}`}
+  :S.shape==='rect'?{t:'Tank volume at minimum level',tex:`V_1=L\\,W\\,h\\times7.48052=${tf(S.tL,1)}\\times${tf(S.tW,1)}\\times${tf(S.tH,2)}\\times7.48052=${tf(s1.V,0)}\\ \\text{gal}`}
+  :{t:'Tank volume at minimum level',tex:`V_1=${tf(s1.V,0)}\\ \\text{gal}`,x:'Entered directly.'},
+  {t:'Detention time and T10, segment 1',tex:`T_1=\\frac{V_1}{Q}=\\frac{${tf(s1.V,0)}}{${tf(S.Q,0)}}=${tf(s1.T,2)}\\ \\text{min},\\quad T_{10}=${tf(r.bf1,2)}\\times${tf(s1.T,2)}=${tf(s1.T10,2)}\\ \\text{min}`},
+  {t:'CT, segment 1',tex:`CT_1=C_1T_{10}=${tf(S.C1,2)}\\times${tf(s1.T10,2)}=${tf(s1.CT,2)}\\ \\text{mg·min/L}`});
+ if(s2)st.push({t:'Contact pipe',tex:`V_2=\\frac{\\pi(${tf(S.pD/12,3)})^2}{4}(${tf(S.pL,0)})\\times7.48052=${tf(s2.V,0)}\\ \\text{gal},\\ T_{10}=${tf(r.bf2,2)}\\times\\frac{${tf(s2.V,0)}}{${tf(S.Q,0)}}=${tf(s2.T10,2)}\\ \\text{min}`},
+  {t:'CT, segment 2',tex:`CT_2=${tf(S.C2,2)}\\times${tf(s2.T10,2)}=${tf(s2.CT,2)}\\ \\text{mg·min/L}`});
+ if(r.sw)st.push({t:'Giardia log inactivation',tex:`L_G=3\\frac{CT_1}{CT_{99.9,1}}${s2?'+3\\frac{CT_2}{CT_{99.9,2}}':''}=3\\frac{${tf(s1.CT,2)}}{${tf(S.ct1,0)}}${s2?`+3\\frac{${tf(s2.CT,2)}}{${tf(S.ct2,0)}}`:''}=${tf(r.LG,2)}\\ \\text{log}`,x:`Required ${f(S.LgReq,2)} log; ratio ${f(r.gRatio,2)}. CT<sub>99.9</sub> values are your table entries.`});
+ const T=Math.min(25,Math.max(0.5,S.T));let i=0;while(i<VT.length-2&&T>VT[i+1])i++;
+ const L=S.LvReq,lo=L<=2?2:L<=3?3:4,row=VTAB[r.vCol][lo];
+ st.push({t:'Virus CT required',tex:S.interp==='low'?`CT_{V,req}(${tf(L,1)}\\ \\text{log},\\ ${tf(S.T,1)}^\\circ\\text{C})=${tf(r.vReq,2)}\\ \\text{mg·min/L}`:`CT_{${lo}\\text{-log}}(${tf(T,1)}^\\circ\\text{C})=${row[i]}+(${row[i+1]}-${row[i]})\\frac{${tf(T,1)}-${VT[i]}}{${VT[i+1]}-${VT[i]}}=${tf(vAtT(lo,S.T,S.pH,'lin'),2)}`,
+  x:`Free chlorine, ${col}${S.interp==='low'?', lower table temperature':', linear in temperature'}; interpolated in log between table rows: CT for ${f(L,1)} log = ${f(r.vReq,2)} mg·min/L.`},
+  {t:'Virus log inactivation',tex:`CT_{total}=${tf(r.CTt,2)}\\ \\Rightarrow\\ L_V${r.LV>=4?'\\ge 4.0':'='+tf(r.LV,2)}\\ \\text{log},\\quad \\frac{CT_{total}}{CT_{V,req}}=${tf(r.vRatio,2)}`,x:`Required ${f(S.LvReq,1)} log.`},
+  {t:'Maximum peak hourly flow for compliance',tex:`Q_{max}=Q\\,\\min\\Big(${r.sw?`\\frac{L_G}{L_{G,req}},\\ `:''}\\frac{CT_{total}}{CT_{V,req}}\\Big)=${tf(S.Q,0)}\\times${tf(Math.min(r.sw?r.gRatio:Infinity,r.vRatio),3)}=${tf(r.qMax,0)}\\ \\text{gpm}`});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgV(P){const S=APP.S,r=APP.R,xs=[];for(let k=0;k<=49;k++)xs.push(0.5+k*0.5);const cols=[P.series[2],P.series[0],P.series[3]];
+ const ds=[2,3,4].map((L,j)=>({label:`${L} log`,data:xs.map(x=>({x,y:vCT(L,x,S.pH,S.interp)})),borderColor:cols[j],borderWidth:L===Math.round(S.LvReq)?3:1.8,pointRadius:0,stepped:S.interp==='low'?'before':false}));
+ ds.push({label:'CT provided',data:[{x:0.5,y:r.CTt},{x:25,y:r.CTt}],borderColor:P.gold,borderDash:[6,5],borderWidth:2,pointRadius:0},
+  {label:'Your target',type:'scatter',data:[{x:S.T,y:r.vReq}],backgroundColor:P.bad,pointRadius:7});
+ const o=AK.chartBase(P,'Water temperature (°C)',`Virus CT required, ${r.vCol===10?'pH 10':'pH 6-9'} (mg·min/L)`);o.scales.x.min=0;o.scales.x.max=25;o.scales.y.min=0;
+ const ymax=Math.max(vCT(4,0.5,S.pH,S.interp),r.vReq)*1.15;if(r.CTt<ymax*3)o.scales.y.max=Math.max(ymax,r.CTt*1.1);
+ return{type:'line',data:{datasets:ds},options:o}}
+function cfgQ(P){const S=APP.S,r=APP.R,xs=[];for(let k=0;k<=50;k++)xs.push(S.Q*(0.25+1.75*k/50));
+ const ds=[];if(r.sw)ds.push({label:'Giardia',data:xs.map(x=>({x,y:r.LG*S.Q/x})),borderColor:P.series[0],borderWidth:2.5,pointRadius:0},{label:'Giardia required',data:[{x:xs[0],y:S.LgReq},{x:xs[50],y:S.LgReq}],borderColor:P.series[0],borderDash:[6,5],borderWidth:1.5,pointRadius:0});
+ ds.push({label:'Viruses',data:xs.map(x=>({x,y:vLog(r.CTt*S.Q/x,S.T,S.pH,S.interp)})),borderColor:P.gold,borderWidth:2.5,pointRadius:0},{label:'Virus required',data:[{x:xs[0],y:S.LvReq},{x:xs[50],y:S.LvReq}],borderColor:P.gold,borderDash:[6,5],borderWidth:1.5,pointRadius:0},
+  {label:'Design flow',type:'scatter',data:[r.sw&&{x:S.Q,y:r.LG},{x:S.Q,y:r.LV}].filter(Boolean),backgroundColor:P.bad,pointRadius:6});
+ const o=AK.chartBase(P,'Peak hourly flow (gpm)','Log inactivation');o.scales.y.min=0;o.scales.y.max=Math.max(4.5,Math.min(8,(r.sw?r.LG*4:0)));
+ return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'water.ct-disinfection',
+ defaults:{proj:'Sample WTP clearwell, winter peak hour',by:'',src:'sw',LgReq:0.5,LvReq:2,Q:1400,T:5,pH:7.5,interp:'lin',
+  shape:'cyl',tD:50,tH:12,tL:80,tW:30,tV:150000,bf1:0.3,bf1c:0.3,C1:1.0,ct1:180,pOn:true,pD:24,pL:500,bf2:1,bf2c:1,C2:1.0,ct2:180},
+ forms:{
+  '#inReq':[{k:'src',type:'seg',options:[['sw','Surface water / GWUDI'],['gw','Ground water (GWR)']]},
+   {grid:2,fields:[{k:'LgReq',label:'Giardia required',unit:'log',type:'number',min:0,max:3,step:0.1,show:S=>S.src==='sw'},{k:'LvReq',label:'Virus required',unit:'log',type:'number',min:0.5,max:4,step:0.5}]},
+   {html:'<p class="note">Typical: surface water needs 3 log Giardia and 4 log virus in total, less the filtration credit granted (often 2.5 and 2.0 for conventional filtration), leaving 0.5 and 2.0 for disinfection. Ground water under the GWR: 4 log virus. Confirm with NJDEP.</p>'}],
+  '#inCond':[{k:'Q',label:'Peak hourly flow',unit:'gpm',type:'range',min:1,max:100000,smin:50,smax:7000,step:10,hint:'Through the contact segments, not the plant average.'},
+   {grid:2,fields:[{k:'T',label:'Temp.',unit:'°C',type:'number',min:0,max:35,step:0.5},{k:'pH',label:'pH',type:'number',min:5,max:11,step:0.1}]},
+   {k:'interp',label:'Virus table between temperatures',type:'seg',options:[['lin','Interpolate'],['low','Lower table temp.']]}],
+  '#inTank':[{k:'shape',type:'seg',options:[['cyl','Circular'],['rect','Rectangular'],['vol','Volume']]},
+   {grid:2,show:S=>S.shape==='cyl',fields:[{k:'tD',label:'Diameter',unit:'ft',type:'number',min:1,max:500,step:1},{k:'tH',label:'Min water depth',unit:'ft',type:'number',min:0.1,max:200,step:0.5}]},
+   {grid:3,show:S=>S.shape==='rect',fields:[{k:'tL',label:'Length',unit:'ft',type:'number',min:1,max:1000,step:1},{k:'tW',label:'Width',unit:'ft',type:'number',min:1,max:1000,step:1},{k:'tH',label:'Min depth',unit:'ft',type:'number',min:0.1,max:200,step:0.5}]},
+   {k:'tV',label:'Volume at minimum level',unit:'gal',type:'number',min:1,max:1e8,step:100,show:S=>S.shape==='vol'},
+   {k:'bf1',label:'Baffling factor T10/T',type:'select',options:BF},
+   {k:'bf1c',label:'Tracer T10/T',type:'number',min:0.01,max:1,step:0.01,show:S=>!(S.bf1>0)},
+   {grid:2,fields:[{k:'C1',label:'Free Cl\u2082 at outlet',unit:'mg/L',type:'number',min:0,max:5,step:0.05},{k:'ct1',label:'CT99.9 Giardia',unit:'mg·min/L',type:'number',min:1,max:2000,step:1,show:S=>S.src==='sw'}]},
+   {html:'<p class="note" id="ctNote">Read CT<sub>99.9</sub> (3 log) from the EPA free chlorine Giardia table at this C, pH and temperature. The default 180 is the table value at 5 &deg;C, pH 7.5, C = 1.0 mg/L; re-read it whenever you change C, pH or temperature.</p>',show:S=>S.src==='sw'}],
+  '#inPipe':[{k:'pOn',label:'Include a contact pipe',type:'check'},
+   {grid:2,show:S=>S.pOn,fields:[{k:'pD',label:'Inside diameter',unit:'in',type:'number',min:2,max:144,step:1},{k:'pL',label:'Length',unit:'ft',type:'number',min:1,max:1e5,step:10}]},
+   {k:'bf2',label:'Baffling factor T10/T',type:'select',options:BF,show:S=>S.pOn},
+   {k:'bf2c',label:'Tracer T10/T',type:'number',min:0.01,max:1,step:0.01,show:S=>S.pOn&&!(S.bf2>0)},
+   {grid:2,show:S=>S.pOn,fields:[{k:'C2',label:'Free Cl\u2082 at end',unit:'mg/L',type:'number',min:0,max:5,step:0.05},{k:'ct2',label:'CT99.9 Giardia',unit:'mg·min/L',type:'number',min:1,max:2000,step:1,show:S=>S.src==='sw'}]}]},
+ calc,
+ render(S,r){const ok=r.valid;
+  $('#rk').textContent=r.sw?'Giardia log inactivation':'Virus log inactivation';
+  $('#rv').textContent=ok?(r.sw?f(r.LG,2):(r.LV>=4?'\u2265 4.0':f(r.LV,2))):'-';$('#ru').textContent='log';
+  $('#rs').textContent=ok?(r.sw?`Required ${f(S.LgReq,2)} · viruses ${r.LV>=4?'\u2265 4.0':f(r.LV,2)} of ${f(S.LvReq,1)} log`:`Required ${f(S.LvReq,1)} log · CT ${f(r.CTt,1)} of ${f(r.vReq,1)} mg·min/L`):'Enter flow and volume';
+  $('#t1Out').textContent=`V = ${f(r.s1.V,0)} gal, T10 = ${f(r.s1.T10,1)} min`;$('#t2Out').textContent=r.s2?`V = ${f(r.s2.V,0)} gal, T10 = ${f(r.s2.T10,1)} min`:'Pipeline upstream or downstream of the tank';
+  const W=[];let bad=!ok;
+  if(!ok)W.push({t:'Enter a peak flow and a tank volume greater than zero.',cls:'bad'});
+  else{
+   if(r.sw&&!r.okG){W.push({t:`Giardia ${f(r.LG,2)} log is below the ${f(S.LgReq,2)} log required. Raise the residual, the minimum level or the baffling${r.qG>0?`, or limit peak flow to ${f(r.qG,0)} gpm`:''}.`,cls:'bad'});bad=true}
+   if(!r.okV){W.push({t:`Virus CT ${f(r.CTt,1)} is below the ${f(r.vReq,1)} mg·min/L needed for ${f(S.LvReq,1)} log. Raise C to ${f(r.Cmin,2)} mg/L in all segments${r.qV>0?` or limit peak flow to ${f(r.qV,0)} gpm`:''}.`,cls:'bad'});bad=true}
+   if(S.T<0.5||S.T>25)W.push(`Temperature ${f(S.T,1)} °C is outside the 0.5 to 25 °C table range; the nearest table temperature is used.`);
+   if(S.pH<6){W.push({t:`pH ${f(S.pH,1)} is below the table range (6 to 9). Results are not supported.`,cls:'bad'});bad=true}
+   if(S.pH>10)W.push({t:`pH ${f(S.pH,1)} is above 10; the free chlorine tables do not apply.`,cls:'bad'}),bad=true;
+   else if(S.pH>9)W.push(`pH ${f(S.pH,1)} is above 9, so the pH 10 virus column is used (conservative).`);
+   if(r.sw&&S.pH>9)W.push('The EPA Giardia free chlorine tables stop at pH 9; check the CT99.9 entry.');
+   if(r.sw&&(S.C1>3||(r.s2&&S.C2>3)))W.push('The EPA Giardia free chlorine tables stop at C = 3.0 mg/L.');
+   if(S.pOn&&r.bf2<0.9)W.push(`Contact pipe baffling factor ${f(r.bf2,2)}: pipelines are normally credited at 1.0.`);
+   if(r.bf1>=0.95&&S.shape!=='vol')W.push('A baffling factor of 1.0 for a tank is plug flow; it needs a tracer study to support it.');
+   if(r.LV>=4&&S.LvReq<=4)W.push({t:'Virus inactivation is 4 log or more, the top of the EPA table.',cls:'ok'});
+   if(!bad)W.push({t:`Meets the required credits. Peak flow can rise to ${f(r.qMax,0)} gpm before ${r.sw&&r.qG<r.qV?'Giardia':'virus'} credit governs.`,cls:'ok'})}
+  AK.warns($('#warns'),W);const st=$('#rst');st.hidden=!ok;st.className='status '+(bad?'bad':'ok');st.textContent=bad?'Does not meet required log':'Meets required log';
+  AK.kpis($('#kpis'),[{l:'Tank T / T10',v:`${f(r.s1.T,1)} / ${f(r.s1.T10,1)}`,u:'min'},r.s2&&{l:'Pipe T10',v:f(r.s2.T10,1),u:'min'},{l:'CT provided',v:f(r.CTt,1),u:'mg·min/L'},
+   r.sw&&{l:'Giardia',v:`${f(r.LG,2)} / ${f(S.LgReq,2)}`,u:'log',cls:r.okG?'ok':'bad'},{l:'Viruses',v:`${r.LV>=4?'\u22654':f(r.LV,2)} / ${f(S.LvReq,1)}`,u:'log',cls:r.okV?'ok':'bad'},
+   {l:'Virus CT required',v:f(r.vReq,2),u:'mg·min/L'},{l:'Max peak flow',v:f(r.qMax,0),u:'gpm'},{l:'C for virus target',v:f(r.Cmin,2),u:'mg/L'}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cV',cfgV);AK.chart('cQ',cfgQ)},
+ scenarios:{cols:[['Q (gpm)',S=>f(S.Q,0)],['T (°C) / pH',S=>`${f(S.T,1)} / ${f(S.pH,1)}`],['T10 total (min)',(S,r)=>f(r.T10t,1)],['CT',(S,r)=>f(r.CTt,1)],['Giardia (log)',(S,r)=>r.sw?f(r.LG,2):'-'],['Virus (log)',(S,r)=>r.LV>=4?'\u22654':f(r.LV,2)],['Q max (gpm)',(S,r)=>f(r.qMax,0)]]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#sec'),1200),c1=await AK.chartPNG(cfgV,640,280),c2=await AK.chartPNG(cfgQ,640,280),s1=r.s1,s2=r.s2,LVs=r.LV>=4?'>= 4.0':f(r.LV,2);
+  const tankTxt=S.shape==='cyl'?`Circular, D ${f(S.tD,1)} ft, min depth ${f(S.tH,2)} ft`:S.shape==='rect'?`Rectangular ${f(S.tL,1)} x ${f(S.tW,1)} ft, min depth ${f(S.tH,2)} ft`:`${f(S.tV,0)} gal entered`;
+  return{title:'CT Disinfection',short:'CT disinfection | free chlorine',filename:`CT disinfection ${S.proj||''}`,
+   headline:{label:r.sw?'Giardia log inactivation':'Virus log inactivation',value:r.sw?`${f(r.LG,2)} log (required ${f(S.LgReq,2)})`:`${LVs} log (required ${f(S.LvReq,1)})`,side:[`CT provided ${f(r.CTt,1)} mg-min/L`,`Viruses ${LVs} log (required ${f(S.LvReq,1)})`,`Max peak flow ${f(r.qMax,0)} gpm`]},
+   sections:[fig&&{h:'Contact segments',image:fig,caption:'Schematic, not to scale. Volumes at minimum operating level; residuals at segment outlets.',maxH:200},
+    {h:'Inputs',kv:[['Source / required credit',r.sw?`Surface water: Giardia ${f(S.LgReq,2)} log, virus ${f(S.LvReq,1)} log`:`Ground water: virus ${f(S.LvReq,1)} log`],['Peak hourly flow',`${f(S.Q,0)} gpm`],['Temperature / pH',`${f(S.T,1)} C / ${f(S.pH,2)}`],
+     ['Virus table',`${r.vCol===10?'pH 10':'pH 6-9'}, ${S.interp==='low'?'lower table temperature':'linear in temperature'}`],['Segment 1',`${tankTxt}; BF ${f(r.bf1,2)}; C ${f(S.C1,2)} mg/L${r.sw?`; CT99.9 ${f(S.ct1,0)}`:''}`],
+     ['Segment 2',s2?`Pipe ${f(S.pD,0)} in x ${f(S.pL,0)} ft; BF ${f(r.bf2,2)}; C ${f(S.C2,2)} mg/L${r.sw?`; CT99.9 ${f(S.ct2,0)}`:''}`:'None']]},
+    {h:'Results by segment',table:{head:[['Segment','V (gal)','T (min)','T10 (min)','C (mg/L)','CT','Giardia (log)']],body:[
+     ['1 Tank',f(s1.V,0),f(s1.T,2),f(s1.T10,2),f(S.C1,2),f(s1.CT,2),r.sw?f(s1.LG,3):'-'],...(s2?[['2 Pipe',f(s2.V,0),f(s2.T,2),f(s2.T10,2),f(S.C2,2),f(s2.CT,2),r.sw?f(s2.LG,3):'-']]:[])],
+     foot:[['Total','','',f(r.T10t,2),'',f(r.CTt,2),r.sw?f(r.LG,3):'-']]},right:[1,2,3,4,5,6]},
+    {h:'Virus credit',kv:[[`CT required for ${f(S.LvReq,1)} log`,`${f(r.vReq,2)} mg-min/L`],['CT provided / required',f(r.vRatio,2)],['Virus log achieved',LVs],['Residual for virus target (all segments)',`${f(r.Cmin,2)} mg/L`],['Maximum peak flow for compliance',`${f(r.qMax,0)} gpm`]]},
+    {h:'Computation',lines:[`1. V1 = ${S.shape==='cyl'?`pi/4 x ${f(S.tD,2)}^2 x ${f(S.tH,2)} x 7.48052`:S.shape==='rect'?`${f(S.tL,2)} x ${f(S.tW,2)} x ${f(S.tH,2)} x 7.48052`:'entered'} = ${f(s1.V,0)} gal`,
+     `2. T1 = V1/Q = ${f(s1.V,0)}/${f(S.Q,0)} = ${f(s1.T,3)} min; T10 = ${f(r.bf1,2)} x ${f(s1.T,3)} = ${f(s1.T10,3)} min; CT1 = ${f(S.C1,2)} x ${f(s1.T10,3)} = ${f(s1.CT,3)}`,
+     s2&&`3. V2 = pi/4 x (${f(S.pD,0)}/12)^2 x ${f(S.pL,0)} x 7.48052 = ${f(s2.V,0)} gal; T10 = ${f(r.bf2,2)} x ${f(s2.T,3)} = ${f(s2.T10,3)} min; CT2 = ${f(s2.CT,3)}`,
+     r.sw&&`4. LG = 3 x ${f(s1.CT,3)}/${f(S.ct1,0)}${s2?` + 3 x ${f(s2.CT,3)}/${f(S.ct2,0)}`:''} = ${f(r.LG,3)} log`,
+     `5. Virus CT for ${f(S.LvReq,1)} log at ${f(S.T,1)} C (${r.vCol===10?'pH 10':'pH 6-9'}) = ${f(r.vReq,3)}; CT total ${f(r.CTt,3)} -> ${LVs} log`,
+     `6. Qmax = ${f(S.Q,0)} x min(${r.sw?f(r.gRatio,3)+', ':''}${f(r.vRatio,3)}) = ${f(r.qMax,0)} gpm`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Virus CT required against temperature',image:{url:c1,w:640,h:280},maxH:220},c2&&{h:'Log inactivation against peak flow',image:{url:c2,w:640,h:280},maxH:220}],
+   footer:'Preliminary design calculation. Giardia CT99.9 values are user entries from the EPA tables. Confirm required credits and baffling with NJDEP.'}}
+});
+}
+</script>
+</body>
+</html>

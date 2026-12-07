@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chemical Dose &amp; Feed | Alaimo Engineering Calculators</title>
+<meta name="description" content="Chemical feed in lb/day from dose and flow (8.34 formula), product strength and specific gravity, metering pump gal/day and mL/min, and days of storage, with the full derivation.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Water &amp; Wastewater</a><span class="sep">/</span><span>Chemical dose &amp; feed</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Water &amp; Wastewater</div>
+  <h1>Chemical dose &amp; feed</h1>
+  <p>Active chemical in lb/day from dose and flow, converted to product mass and volume, metering pump rate and setting, and days of bulk storage.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="W=8.34\,Q\,C,\qquad V_p=\frac{W}{8.34\,\text{SG}\,w}" data-inline></span><small>W in lb/day, Q in MGD, C in mg/L, V<sub>p</sub> in gal/day, w = weight fraction of active chemical</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Flow <span>Treated flow at the application point</span></h2><div id="inFlow"></div></div>
+  <div class="sec"><h2>Dose <span id="doseOut">Concentration of active chemical added</span></h2><div id="inDose"></div></div>
+  <div class="sec"><h2>Product <span>Strength and density as delivered</span></h2><div id="inChem"></div></div>
+  <div class="sec" id="secPump"><h2>Metering pump <span>Capacity and usable range</span></h2><div id="inPump"></div></div>
+  <div class="sec"><h2>Storage <span>Usable bulk storage</span></h2><div id="inStor"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="sec" viewBox="0 0 800 520" role="img" aria-label="Chemical feed schematic: bulk tank, metering pump and injection point on the main"></svg>
+   <div class="qbox"><div class="k" id="rk">Product feed at design flow</div><div class="q"><span id="rv">-</span><small id="ru">gal/day</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>Feed rate across the flow range against the pump's usable range, and the effect of product strength on feed rate and storage.</p>
+ <div class="charts">
+  <div class="card"><h3>Feed rate against flow</h3><p class="sub">Product feed for your dose and &plusmn;50%. Dashed lines are the pump's minimum and maximum usable settings. The dot is the design point.</p><div class="cfig"><canvas id="cFeed"></canvas></div></div>
+  <div class="card"><h3>Product strength</h3><p class="sub">Feed at design flow and days of storage at average flow as the delivered strength varies (hypochlorite loses strength in storage). The dot is the nominal strength.</p><div class="cfig"><canvas id="cStr"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. Well 3 at 2.0 mg/L" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Dose</b>The dose is entered directly, or as chlorine demand plus the target free residual. It is expressed as the active ingredient (available chlorine as Cl<sub>2</sub>, NaOH as NaOH).</div>
+  <div><b>2. Active chemical</b>Mass rate W = 8.34 Q C at design, minimum and average flow. No solver is needed; every step is closed form.</div>
+  <div><b>3. Product</b>Trade percent (g per 100 mL) is converted to weight fraction w = trade% / (100 SG). Product mass is W / w; product volume is W divided by the active lb per gallon, 8.34 SG w.</div>
+  <div><b>4. Checks</b>Pump setting at minimum flow must be at or above your minimum usable setting, and at design flow at or below your maximum. Storage at average flow must fall between your minimum and maximum days.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) The chemical mixes completely into the full flow at the application point. (2) Dose and strength refer to the same active species. (3) Strength is the value at time of use, not the value on the delivery ticket. (4) Water weighs 8.34 lb/gal; product weighs 8.34 SG lb/gal. (5) The pump delivers its rated volume at the setting shown (calibrate with a drawdown test).</p>
+
+ <div class="thm"><b>1. Mass balance at the application point.</b> In steady flow the mass of chemical added per day equals the increase in concentration times the volume treated per day:
+  <div class="eq" data-tex="\dot m=C\,Q\quad\Longrightarrow\quad W\ [\text{lb/day}]=k\,Q\ [\text{MGD}]\times C\ [\text{mg/L}]"></div>
+  The constant k is the mass of chemical, in pounds, that raises one million gallons by one milligram per litre:
+  <div class="eq" data-tex="k=\frac{10^6\ \text{gal}\times3.785411784\ \tfrac{\text{L}}{\text{gal}}\times1\ \tfrac{\text{mg}}{\text{L}}}{453{,}592.37\ \tfrac{\text{mg}}{\text{lb}}}=8.3454\ \frac{\text{lb}}{\text{MG}\cdot\text{mg/L}}"></div>
+  Practice rounds k to 8.34; the 0.07% difference is far below the uncertainty in dose and product strength.</div>
+
+ <div class="thm"><b>2. Theorem: the two 8.34s are the same constant.</b> One US gallon of water at its maximum density (1.000 kg/L) weighs
+  <div class="eq" data-tex="\frac{3.785411784\ \text{L}\times1.000\ \text{kg/L}}{0.45359237\ \text{kg/lb}}=8.3454\ \text{lb/gal}"></div>
+  Because water weighs 1 kg/L, 1 mg/L is a mass fraction of 10<sup>-6</sup>, so k = 10<sup>6</sup> gal/MG &times; 8.3454 lb/gal &times; 10<sup>-6</sup> = 8.3454, the quotient in theorem 1. Equivalently, 1 mg/L is 1 part per million by mass only because water weighs 1 kg/L, and W is just Q expressed in pounds of water times the mass fraction C/10<sup>6</sup>. &#8718;</div>
+
+ <div class="thm"><b>3. Product strength bases.</b> Weight percent is mass of active per mass of product; trade percent (used for hypochlorite) is grams of available chlorine per 100 mL. A litre of product of specific gravity SG has mass 1000 SG g, so
+  <div class="eq" data-tex="\text{trade}\,\%=\text{wt}\,\%\times\text{SG},\qquad w=\frac{\text{wt}\,\%}{100}=\frac{\text{trade}\,\%}{100\,\text{SG}}"></div>
+  Active chemical per gallon of product, and the product feed rates:
+  <div class="eq" data-tex="a=8.34\,\text{SG}\,w\ \ \tfrac{\text{lb}}{\text{gal}},\qquad W_p=\frac{W}{w}\ \ \tfrac{\text{lb}}{\text{day}},\qquad V_p=\frac{W}{a}\ \ \tfrac{\text{gal}}{\text{day}}"></div></div>
+
+ <div class="thm"><b>4. Theorem: with a mass-per-volume strength, the volume feed does not depend on SG.</b> Substitute w = trade%/(100 SG) into V<sub>p</sub>:
+  <div class="eq" data-tex="V_p=\frac{8.34\,Q\,C}{8.34\,\text{SG}\cdot\frac{\text{trade}\%}{100\,\text{SG}}}=\frac{Q\,C}{\text{trade}\%/100}=\frac{Q\ [\text{gal/day}]\times C\ [\text{mg/L}]}{C_p\ [\text{mg/L}]},\quad C_p=10^4\times\text{trade}\%"></div>
+  SG cancels, so V<sub>p</sub> is the dilution relation C<sub>p</sub>V<sub>p</sub> = CQ. SG matters only when strength is given by weight, and for converting the volume to product pounds. &#8718;</div>
+
+ <div class="thm"><b>5. Pump and storage units.</b> Metering pumps are rated in gal/h or mL/min:
+  <div class="eq" data-tex="\text{mL/min}=V_p\ \tfrac{\text{gal}}{\text{day}}\times\frac{3785.41\ \text{mL/gal}}{1440\ \text{min/day}}=2.6288\,V_p,\qquad \text{gph}=\frac{V_p}{24}"></div>
+  Pump setting is the required rate as a percentage of rated capacity. Days of storage is usable volume divided by the product used per day at average flow and dose, D = V<sub>tank</sub>/V<sub>p,avg</sub>. Flow conversion: 1 MGD = 10<sup>6</sup>/1440 = 694.44 gpm.</div>
+
+ <div class="thm"><b>6. Sensitivity.</b> V<sub>p</sub> &prop; Q C / trade%, so
+  <div class="eq" data-tex="\frac{\delta V_p}{V_p}=\frac{\delta Q}{Q}+\frac{\delta C}{C}-\frac{\delta s}{s}"></div>
+  Hypochlorite delivered at 12.5 trade % that has decayed to 10% needs 25% more volume for the same dose, and the bulk tank lasts 20% fewer days. Size the pump for the weakest strength you expect to use.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>The dose is what is added, not what remains. Chlorine demand, decay in storage and reaction with the main reduce the residual; set the dose from demand testing and confirm the residual downstream.</li>
+  <li>Sodium hypochlorite loses strength with time, heat and light and forms chlorate. Use the measured strength, keep storage short and cool, and see AWWA B300 handling guidance.</li>
+  <li>Default strengths and specific gravities are typical. Use the supplier's certificate of analysis or SDS; SG varies with strength and temperature.</li>
+  <li>Pump capacity at a setting depends on discharge pressure, suction conditions and calibration. Verify with a calibration column; provide a standby pump per your agency's standards.</li>
+  <li>Storage minimums and maximums are agency-specific. The defaults here are typical values, not a code requirement for your project.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>Great Lakes&ndash;Upper Mississippi River Board of State and Provincial Public Health and Environmental Managers (2018). Recommended Standards for Water Works (Ten States Standards), 2018 ed. Part 5, Chemical application.</li>
+  <li>AWWA (2018). ANSI/AWWA B300-18, Hypochlorites. American Water Works Association, Denver.</li>
+  <li>Black &amp; Veatch Corporation (2010). White's Handbook of Chlorination and Alternative Disinfectants, 5th ed. Wiley.</li>
+  <li>AWWA and ASCE (2012). Water Treatment Plant Design, 5th ed. McGraw-Hill. Chemical storage and feed.</li>
+  <li>NIST (2008). Guide for the Use of the International System of Units (SI), Special Publication 811, Appendix B (gallon = 3.785411784 L; pound = 0.45359237 kg). <a href="https://www.nist.gov/pml/special-publication-811">nist.gov</a></li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,sig,svg,pal}=AK;
+const K=8.34,ML_GAL=3785.411784,GPM=1e6/1440;
+/* Product presets: strengths and SG are typical values only; they fill editable fields. */
+const PRE=[
+ {n:'Sodium hypochlorite, 12.5 trade % (as Cl\u2082)',form:'liq',basis:'trade',pct:12.5,sg:1.20,as:'Cl\u2082'},
+ {n:'Sodium hypochlorite, on-site generated 0.8 % (as Cl\u2082)',form:'liq',basis:'wt',pct:0.8,sg:1.01,as:'Cl\u2082'},
+ {n:'Calcium hypochlorite, 65 % available Cl\u2082 (dry)',form:'dry',pct:65,as:'Cl\u2082'},
+ {n:'Sodium hydroxide, 25 % (as NaOH)',form:'liq',basis:'wt',pct:25,sg:1.27,as:'NaOH'},
+ {n:'Sodium hydroxide, 50 % (as NaOH)',form:'liq',basis:'wt',pct:50,sg:1.52,as:'NaOH'},
+ {n:'Custom liquid',form:'liq'},{n:'Custom dry',form:'dry'}];
+
+/* ---------- pure calculation ---------- */
+function calc(S){
+ const liq=S.form!=='dry',dose=S.mode==='dem'?S.dem+S.res:S.dose;
+ const trade=liq&&S.basis==='trade';
+ const w=S.pct>0?(trade?S.pct/100/S.sg:S.pct/100):NaN;
+ const a=liq&&S.sg>0?K*S.sg*w:NaN;          // lb active per gal product
+ const W=K*S.Q*dose,Wmin=K*S.Qmin*dose,Wavg=K*S.Qa*dose;
+ const r={liq,dose,trade,w,a,W,Wmin,Wavg,wtPct:w*100,Qg:S.Q*GPM,
+  Wp:W/w,Wpa:Wavg/w,dens:liq?K*S.sg:NaN};
+ if(liq){r.V=W/a;r.Vmin=Wmin/a;r.Vavg=Wavg/a;r.gph=r.V/24;r.ml=r.V*ML_GAL/1440;r.gphMin=r.Vmin/24;r.mlMin=r.Vmin*ML_GAL/1440;
+  r.set=S.cap>0?r.gph/S.cap*100:NaN;r.setMin=S.cap>0?r.gphMin/S.cap*100:NaN;
+  r.days=r.Vavg>0?S.tank/r.Vavg:Infinity;r.daysD=r.V>0?S.tank/r.V:Infinity;
+  r.pumpOk=S.cap>0&&(S.Qmin<=0||r.setMin>=S.pMin-1e-9)&&r.set<=S.pMax+1e-9}
+ else{r.days=r.Wpa>0?S.lbs/r.Wpa:Infinity;r.daysD=r.Wp>0?S.lbs/r.Wp:Infinity;r.pumpOk=true}
+ r.noUse=!(Number.isFinite(r.days));r.storOk=r.noUse||(r.days>=S.dMin-1e-9&&r.days<=S.dMax+1e-9);
+ r.valid=Number.isFinite(r.w)&&r.w>0&&r.w<=1&&(!liq||Number.isFinite(r.a))&&dose>=0;
+ return r}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#sec');s.innerHTML='';
+ svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const defs=svg('defs',{},s),m=svg('marker',{id:'ar',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:P.ink},m);
+ const m2=svg('marker',{id:'arc',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:6,markerHeight:6,orient:'auto'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:P.gold},m2);
+ const m3=svg('marker',{id:'arw',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:6,markerHeight:6,orient:'auto'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:'#fff'},m3);
+ const W='#3f7cac',chem=P.gold,wall=P.dark?'#3a4658':'#c9c4b8';
+ // floor
+ const fy=420;svg('line',{x1:330,y1:fy,x2:790,y2:fy,stroke:P.line,'stroke-width':2},s);
+ for(let x=340;x<790;x+=18)svg('line',{x1:x,y1:fy,x2:x-10,y2:fy+10,stroke:P.line,'stroke-width':1.2},s);
+ // main
+ const py=470,ph=26,ix=230;
+ svg('rect',{x:20,y:py-ph/2-5,width:770,height:ph+10,fill:wall},s);svg('rect',{x:20,y:py-ph/2,width:770,height:ph,fill:W,'fill-opacity':.55},s);
+ [90,420,640].forEach(x=>svg('path',{d:`M${x},${py} l40,0`,stroke:'#fff','stroke-width':2.5,'marker-end':'url(#arw)'},s));
+ svg('text',{x:30,y:py+40,'font-size':15,fill:P.ink,'font-weight':600,text:`Q = ${f(S.Q,3)} MGD (${f(r.Qg,0)} gpm) design`},s);
+ svg('text',{x:420,y:py+40,'font-size':14,fill:P.mute,text:`Dose ${f(r.dose,2)} mg/L = ${f(r.W,2)} lb/day as ${PRE[S.chem]?.as||'active'}`},s);
+ // injection quill
+ svg('line',{x1:ix,y1:py-ph/2-5,x2:ix,y2:py+2,stroke:chem,'stroke-width':4},s);svg('circle',{cx:ix,cy:py+2,r:4,fill:chem},s);
+ svg('text',{x:ix-10,y:py-ph/2-14,'text-anchor':'end','font-size':13,fill:P.mute,text:'Injection quill'},s);
+ if(r.liq){
+  // tank
+  const tx=600,tw=150,tt=170,tb=fy;
+  svg('rect',{x:tx,y:tt,width:tw,height:tb-tt,rx:10,fill:P.card,stroke:P.ink,'stroke-width':2},s);
+  const ly=tb-8-(tb-tt-24)*0.85;
+  svg('rect',{x:tx+3,y:ly,width:tw-6,height:tb-ly-3,rx:7,fill:chem,'fill-opacity':.45},s);
+  svg('line',{x1:tx+3,y1:ly,x2:tx+tw-3,y2:ly,stroke:chem,'stroke-width':2.5},s);
+  svg('text',{x:tx+tw/2,y:tt-30,'text-anchor':'middle','font-size':15,fill:P.ink,'font-weight':600,text:`Bulk tank ${f(S.tank,0)} gal usable`},s);
+  svg('text',{x:tx+tw/2,y:tt-12,'text-anchor':'middle','font-size':14,fill:r.storOk?P.mute:P.bad,text:`${f(r.days,1)} days at average flow`},s);
+  svg('text',{x:tx+tw/2,y:ly+30,'text-anchor':'middle','font-size':13,fill:P.ink,text:`${f(S.pct,S.pct<2?2:1)} ${r.trade?'trade %':'wt %'}`},s);
+  svg('text',{x:tx+tw/2,y:ly+48,'text-anchor':'middle','font-size':13,fill:P.ink,text:`SG ${f(S.sg,2)}`},s);
+  // suction line to pump
+  const pxc=440,pyc=360;
+  svg('path',{d:`M${tx},${fy-14} L${pxc+34},${fy-14} L${pxc+34},${pyc}`,fill:'none',stroke:chem,'stroke-width':3},s);
+  svg('rect',{x:pxc-34,y:pyc-24,width:68,height:48,rx:8,fill:P.card,stroke:P.ink,'stroke-width':2},s);
+  svg('circle',{cx:pxc,cy:pyc,r:15,fill:'none',stroke:P.ink,'stroke-width':2},s);svg('path',{d:`M${pxc-8},${pyc+6} L${pxc},${pyc-9} L${pxc+8},${pyc+6}`,fill:'none',stroke:P.ink,'stroke-width':2},s);
+  svg('path',{d:`M${pxc-34},${pyc} L${ix},${pyc} L${ix},${py-ph/2-8}`,fill:'none',stroke:chem,'stroke-width':3,'marker-end':'url(#arc)'},s);
+  const bad=!r.pumpOk;
+  svg('text',{x:pxc,y:pyc-62,'text-anchor':'middle','font-size':15,fill:P.ink,'font-weight':600,text:`Metering pump ${f(S.cap,2)} gph`},s);
+  svg('text',{x:pxc,y:pyc-44,'text-anchor':'middle','font-size':14,fill:bad?P.bad:P.mute,text:`${f(r.gph,3)} gph = ${f(r.ml,1)} mL/min, ${f(r.set,0)}% setting`},s);
+  svg('text',{x:(ix+pxc)/2-10,y:pyc+22,'text-anchor':'middle','font-size':13,fill:P.mute,text:`${f(r.V,2)} gal/day`},s);
+ }else{
+  // hopper and dry feeder
+  const hx=560,hw=180,ht=180,hb=330;
+  svg('path',{d:`M${hx},${ht} L${hx+hw},${ht} L${hx+hw},${hb-40} L${hx+hw/2+20},${hb} L${hx+hw/2-20},${hb} L${hx},${hb-40} Z`,fill:chem,'fill-opacity':.35,stroke:P.ink,'stroke-width':2},s);
+  svg('text',{x:hx+hw/2,y:ht-30,'text-anchor':'middle','font-size':15,fill:P.ink,'font-weight':600,text:`Dry storage ${f(S.lbs,0)} lb`},s);
+  svg('text',{x:hx+hw/2,y:ht-12,'text-anchor':'middle','font-size':14,fill:r.storOk?P.mute:P.bad,text:`${f(r.days,1)} days at average flow`},s);
+  [hx+8,hx+hw-8].forEach(x=>svg('line',{x1:x,y1:hb-40,x2:x,y2:fy,stroke:P.ink,'stroke-width':3},s));
+  svg('rect',{x:hx+hw/2-40,y:hb,width:80,height:40,rx:6,fill:P.card,stroke:P.ink,'stroke-width':2},s);
+  svg('text',{x:hx+hw/2,y:hb+25,'text-anchor':'middle','font-size':13,fill:P.ink,text:'Feeder'},s);
+  svg('path',{d:`M${hx+hw/2-40},${hb+20} L${ix},${hb+20} L${ix},${py-ph/2-8}`,fill:'none',stroke:chem,'stroke-width':3,'marker-end':'url(#arc)'},s);
+  svg('text',{x:(ix+hx+hw/2-40)/2,y:hb+10,'text-anchor':'middle','font-size':14,fill:P.ink,text:`${f(r.Wp,2)} lb/day product`},s);
+ }
+ AK.legend($('#legend'),[[W,'Treated flow'],[chem,'Chemical feed'],[P.bad,'Outside criteria (text)']]);
+}
+
+/* ---------- live proof ---------- */
+function live(S,r){const as=PRE[S.chem]?.as||'active',st=[];
+ if(S.mode==='dem')st.push({t:'Dose',tex:`C=\\text{demand}+\\text{residual}=${tf(S.dem,2)}+${tf(S.res,2)}=${tf(r.dose,2)}\\ \\text{mg/L}`});
+ st.push({t:'Active chemical at design flow',tex:`W=8.34\\,Q\\,C=8.34\\times${tf(S.Q,3)}\\times${tf(r.dose,2)}=${tf(r.W,2)}\\ \\text{lb/day}`,x:`As ${as}. Q = ${f(S.Q,3)} MGD = ${f(r.Qg,0)} gpm.`},
+  {t:'At minimum and average flow',tex:`W_{min}=8.34\\times${tf(S.Qmin,3)}\\times${tf(r.dose,2)}=${tf(r.Wmin,2)},\\quad W_{avg}=8.34\\times${tf(S.Qa,3)}\\times${tf(r.dose,2)}=${tf(r.Wavg,2)}\\ \\text{lb/day}`});
+ if(r.liq){
+  st.push(r.trade?{t:'Weight fraction from trade percent',tex:`w=\\frac{\\text{trade}\\%}{100\\,\\text{SG}}=\\frac{${tf(S.pct,2)}}{100\\times${tf(S.sg,2)}}=${tf(r.w,4)}`,x:`${f(r.w*100,2)} % by weight.`}:{t:'Weight fraction',tex:`w=\\frac{${tf(S.pct,2)}}{100}=${tf(r.w,4)}`},
+   {t:'Active chemical per gallon of product',tex:`a=8.34\\,\\text{SG}\\,w=8.34\\times${tf(S.sg,2)}\\times${tf(r.w,4)}=${tf(r.a,4)}\\ \\text{lb/gal}`,x:`Product weighs ${f(r.dens,2)} lb/gal.`},
+   {t:'Product mass',tex:`W_p=\\frac{W}{w}=\\frac{${tf(r.W,2)}}{${tf(r.w,4)}}=${tf(r.Wp,1)}\\ \\text{lb/day}`},
+   {t:'Product volume',tex:`V_p=\\frac{W}{a}=\\frac{${tf(r.W,2)}}{${tf(r.a,4)}}=${tf(r.V,2)}\\ \\text{gal/day}`},
+   {t:'Pump rate',tex:`\\frac{${tf(r.V,2)}}{24}=${tf(r.gph,3)}\\ \\text{gph},\\quad ${tf(r.V,2)}\\times\\frac{3785.41}{1440}=${tf(r.ml,1)}\\ \\text{mL/min}`},
+   {t:'Pump setting',tex:`\\frac{${tf(r.gph,3)}}{${tf(S.cap,2)}}=${tf(r.set,1)}\\%\\ \\text{(design)},\\quad \\frac{${tf(r.gphMin,3)}}{${tf(S.cap,2)}}=${tf(r.setMin,1)}\\%\\ \\text{(minimum flow)}`,x:`Usable range ${f(S.pMin,0)} to ${f(S.pMax,0)} %.`},
+   {t:'Days of storage',tex:`D=\\frac{V_{tank}}{V_{p,avg}}=\\frac{${tf(S.tank,0)}}{${tf(r.Vavg,2)}}=${tf(r.days,1)}\\ \\text{days}`,x:`Target ${f(S.dMin,0)} to ${f(S.dMax,0)} days at average flow. At design flow: ${f(r.daysD,1)} days.`})}
+ else st.push({t:'Product mass',tex:`W_p=\\frac{W}{w}=\\frac{${tf(r.W,2)}}{${tf(r.w,4)}}=${tf(r.Wp,2)}\\ \\text{lb/day}`},
+   {t:'Days of storage',tex:`D=\\frac{${tf(S.lbs,0)}}{W/w\\ \\text{at average flow}}=\\frac{${tf(S.lbs,0)}}{${tf(r.Wpa,2)}}=${tf(r.days,1)}\\ \\text{days}`,x:`Target ${f(S.dMin,0)} to ${f(S.dMax,0)} days.`});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function feedAt(S,Q,dose,pct){const r=calc(Object.assign({},S,{Q,dose,mode:'dose',pct:pct??S.pct}));return r.liq?r.gph:r.Wp}
+function cfgFeed(P){const S=APP.S,r=APP.R,qx=Math.max(S.Q,S.Qmin,S.Qa)*1.5||1,xs=[];for(let k=0;k<=40;k++)xs.push(qx*k/40);
+ const fac=[0.5,1,1.5],cols=[P.series[2],P.series[0],P.series[3]];
+ const ds=fac.map((m,j)=>({label:`${f(r.dose*m,2)} mg/L`,data:xs.map(x=>({x,y:feedAt(S,x,r.dose*m)})),borderColor:cols[j],borderWidth:m===1?3:1.8,pointRadius:0}));
+ if(r.liq&&S.cap>0){[[S.pMin,'Pump min'],[S.pMax,'Pump max']].forEach(([p,l])=>ds.push({label:`${l} ${f(p,0)}%`,data:[{x:0,y:S.cap*p/100},{x:qx,y:S.cap*p/100}],borderColor:P.bad,borderDash:[6,5],borderWidth:1.8,pointRadius:0}))}
+ ds.push({label:'Design',type:'scatter',data:[{x:S.Q,y:r.liq?r.gph:r.Wp}],backgroundColor:P.gold,pointRadius:7},{label:'Minimum flow',type:'scatter',data:[{x:S.Qmin,y:r.liq?r.gphMin:r.Wmin/r.w}],backgroundColor:P.ink,pointRadius:5});
+ const o=AK.chartBase(P,'Flow (MGD)',r.liq?'Product feed (gal/h)':'Product feed (lb/day)');o.scales.x.min=0;o.scales.y.min=0;
+ return{type:'line',data:{datasets:ds},options:o}}
+function cfgStr(P){const S=APP.S,r=APP.R,xs=[];for(let k=0;k<=40;k++)xs.push(S.pct*(0.5+0.6*k/40));
+ const feed=xs.map(p=>{const q=calc(Object.assign({},S,{pct:p}));return{x:p,y:q.liq?q.V:q.Wp}}),days=xs.map(p=>({x:p,y:calc(Object.assign({},S,{pct:p})).days}));
+ const o=AK.chartBase(P,`Product strength (${r.liq&&r.trade?'trade %':'wt %'})`,r.liq?'Feed at design (gal/day)':'Feed at design (lb/day)');
+ o.scales.y2={position:'right',ticks:{color:P.mute},grid:{drawOnChartArea:false},border:{color:P.line},title:{display:true,text:'Storage at average flow (days)',color:P.mute}};
+ return{type:'line',data:{datasets:[{label:'Feed at design flow',data:feed,borderColor:P.series[0],borderWidth:2.5,pointRadius:0},
+  {label:'Days of storage',data:days,yAxisID:'y2',borderColor:P.gold,borderDash:[6,4],borderWidth:2.5,pointRadius:0},
+  {label:'Min days',data:[{x:xs[0],y:S.dMin},{x:xs[40],y:S.dMin}],yAxisID:'y2',borderColor:P.bad,borderDash:[3,4],borderWidth:1.5,pointRadius:0},
+  {label:'Nominal',type:'scatter',data:[{x:S.pct,y:r.liq?r.V:r.Wp}],backgroundColor:P.bad,pointRadius:7}]},options:o}}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'water.chemical-dose',
+ defaults:{proj:'Sample Well No. 3 hypochlorite feed',by:'',Q:1.0,Qmin:0.5,Qa:0.55,mode:'dose',dose:1.5,dem:0.8,res:0.7,
+  chem:0,form:'liq',basis:'trade',pct:12.5,sg:1.20,cap:1.0,pMin:10,pMax:90,tank:250,lbs:500,dMin:30,dMax:45},
+ forms:{
+  '#inFlow':[{k:'Q',label:'Design (maximum) flow',unit:'MGD',type:'range',min:0,max:500,smin:0.05,smax:10,step:0.01,hint:'1 MGD = 694.4 gpm. Use the rate the feed must follow at its highest.'},
+   {grid:2,fields:[{k:'Qmin',label:'Minimum flow',unit:'MGD',type:'number',min:0,max:500,step:0.01},{k:'Qa',label:'Average flow',unit:'MGD',type:'number',min:0,max:500,step:0.01}]},
+   {html:'<p class="note">Minimum flow sets the lowest pump setting; average flow sets days of storage.</p>'}],
+  '#inDose':[{k:'mode',type:'seg',options:[['dose','Enter dose'],['dem','Demand + residual']]},
+   {k:'dose',label:'Dose (as active)',unit:'mg/L',type:'range',min:0,max:500,smin:0,smax:10,step:0.05,show:S=>S.mode==='dose'},
+   {grid:2,show:S=>S.mode==='dem',fields:[{k:'dem',label:'Demand',unit:'mg/L',type:'number',min:0,max:500,step:0.05},{k:'res',label:'Target residual',unit:'mg/L',type:'number',min:0,max:50,step:0.05}]}],
+  '#inChem':[{k:'chem',label:'Product',type:'select',options:PRE.map((p,i)=>[i,p.n])},
+   {k:'form',type:'seg',options:[['liq','Liquid (metering pump)'],['dry','Dry (feeder)']]},
+   {k:'basis',label:'Strength basis',type:'seg',show:S=>S.form!=='dry',options:[['trade','Trade % (g/100 mL)'],['wt','Weight %']]},
+   {grid:2,fields:[{k:'pct',label:'Strength',unit:'%',type:'number',min:0.01,max:100,step:0.1},{k:'sg',label:'Specific gravity',type:'number',min:0.5,max:2.5,step:0.01,show:S=>S.form!=='dry'}]},
+   {html:'<p class="note">Preset strengths and SG are typical values only. Enter the supplier\'s certificate of analysis or measured strength.</p>'}],
+  '#inPump':[{k:'cap',label:'Rated capacity',unit:'gph',type:'number',min:0.001,max:1000,step:0.05,hint:'1 gph = 63.1 mL/min.'},
+   {grid:2,fields:[{k:'pMin',label:'Min usable setting',unit:'%',type:'number',min:0,max:100,step:1},{k:'pMax',label:'Max usable setting',unit:'%',type:'number',min:1,max:100,step:1}]},
+   {html:'<p class="note">Typical usable range is 10 to 90 % of capacity; confirm the turndown of the selected pump.</p>'}],
+  '#inStor':[{k:'tank',label:'Usable bulk volume',unit:'gal',type:'number',min:0,max:1e6,step:5,show:S=>S.form!=='dry'},
+   {k:'lbs',label:'Usable dry storage',unit:'lb',type:'number',min:0,max:1e7,step:10,show:S=>S.form==='dry'},
+   {grid:2,fields:[{k:'dMin',label:'Minimum',unit:'days',type:'number',min:0,max:365,step:1},{k:'dMax',label:'Maximum',unit:'days',type:'number',min:1,max:999,step:1}]},
+   {html:'<p class="note">Typical: at least 30 days of supply at average use. Several states cap hypochlorite storage (for example at 15 to 45 days) because of decay. Confirm with NJDEP or your agency.</p>'}]},
+ setup(S,update){const sel=$('#inChem select');if(sel)sel.addEventListener('change',()=>{const p=PRE[S.chem];if(!p)return;S.form=p.form;
+   ['basis','pct','sg'].forEach(k=>{if(p[k]!=null)S[k]=p[k]});update()})},
+ calc,
+ render(S,r){const liq=r.liq,ok=r.valid;
+  $('#secPump').hidden=!liq;
+  $('#rk').textContent=liq?'Product feed at design flow':'Dry product feed at design flow';
+  $('#rv').textContent=ok?(liq?f(r.V,2):f(r.Wp,2)):'-';$('#ru').textContent=liq?'gal/day':'lb/day';
+  $('#rs').textContent=ok?(liq?`${f(r.ml,1)} mL/min · ${f(r.W,2)} lb/day active · ${f(r.set,0)}% of pump`:`${f(r.W,2)} lb/day active · ${f(r.days,1)} days storage`):'Check product strength and SG';
+  $('#doseOut').textContent=`C = ${f(r.dose,2)} mg/L`;
+  const W=[];let bad=!ok;
+  if(!ok)W.push({t:'Strength must be greater than zero and give a weight fraction of 100 % or less (trade % / SG). Check the strength basis and SG.',cls:'bad'});
+  else{
+   if(liq&&r.set>S.pMax+1e-9){W.push({t:`Pump setting at design flow is ${f(r.set,0)}%, above the ${f(S.pMax,0)}% maximum. Use a pump of at least ${f(r.gph/(S.pMax/100),2)} gph.`,cls:'bad'});bad=true}
+   if(liq&&!(S.cap>0)){W.push({t:'Enter the pump rated capacity.',cls:'bad'});bad=true}
+   if(liq&&S.Qmin>0&&r.setMin<S.pMin-1e-9){W.push({t:`Pump setting at minimum flow is ${f(r.setMin,1)}%, below the ${f(S.pMin,0)}% minimum. Use a pump of at most ${f(r.gphMin/(S.pMin/100),2)} gph, a weaker product or a second smaller pump.`,cls:'bad'});bad=true}
+   if(liq&&!r.pumpOk&&S.pMin>0&&r.gph/(S.pMax/100)>r.gphMin/(S.pMin/100)+1e-12)W.push(`No single pump spans ${f(S.Qmin,2)} to ${f(S.Q,2)} MGD within ${f(S.pMin,0)} to ${f(S.pMax,0)} %; use a pump with wider turndown or two pumps.`);
+   if(r.noUse)W.push('Average use is zero, so days of storage is undefined. Enter the average flow and dose.');
+   else if(r.days<S.dMin-1e-9){W.push({t:`Storage is ${f(r.days,1)} days at average flow, below the ${f(S.dMin,0)}-day minimum. Provide at least ${f(S.dMin*(liq?r.Vavg:r.Wpa),0)} ${liq?'gal':'lb'} usable.`,cls:'bad'});bad=true}
+   if(!r.noUse&&r.days>S.dMax+1e-9){W.push({t:`Storage is ${f(r.days,1)} days, above the ${f(S.dMax,0)}-day maximum. Product will lose strength; order smaller deliveries or reduce usable volume to ${f(S.dMax*(liq?r.Vavg:r.Wpa),0)} ${liq?'gal':'lb'}.`,cls:'bad'});bad=true}
+   if(S.dMin>S.dMax)W.push('Minimum days exceeds maximum days.');
+   if(r.dose>10&&(PRE[S.chem]?.as==='Cl\u2082'))W.push(`Chlorine dose ${f(r.dose,1)} mg/L is unusually high for routine disinfection; confirm demand testing.`);
+   if(r.trade&&S.sg<1.05)W.push('SG below 1.05 is unusual for hypochlorite above 5 trade %; check the SG.');
+   if(S.Qmin>S.Q||S.Qa>S.Q)W.push('Minimum or average flow exceeds the design flow.');
+   if(!(S.Q>0))W.push('Enter a design flow greater than zero.');
+   else if(!bad)W.push({t:liq?'Pump range and storage meet the criteria entered.':'Storage meets the criteria entered.',cls:'ok'})}
+  AK.warns($('#warns'),W);const st=$('#rst');st.hidden=!(S.Q>0);st.className='status '+(bad?'bad':'ok');st.textContent=bad?'Does not meet criteria':'Meets criteria';
+  AK.kpis($('#kpis'),[{l:'Active chemical',v:f(r.W,2),u:'lb/day'},{l:'Product mass',v:f(r.Wp,1),u:'lb/day'},
+   liq&&{l:'Pump rate',v:f(r.gph,3),u:'gph'},liq&&{l:'Pump rate',v:f(r.ml,1),u:'mL/min'},
+   liq&&{l:'Setting, design / min',v:`${f(r.set,0)} / ${f(r.setMin,0)}`,u:'%',cls:r.pumpOk?'':'bad'},
+   {l:'Storage at avg flow',v:f(r.days,1),u:'days',cls:r.storOk?'':'bad'},
+   liq&&{l:'Active per gallon',v:f(r.a,3),u:'lb/gal'},{l:'Weight fraction',v:f(r.w*100,2),u:'%'}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cFeed',cfgFeed);AK.chart('cStr',cfgStr)},
+ scenarios:{cols:[['Q (MGD)',S=>f(S.Q,3)],['Dose (mg/L)',(S,r)=>f(r.dose,2)],['Strength',(S,r)=>`${f(S.pct,1)} ${r.liq?(r.trade?'tr%':'wt%'):'%'}`],['Active (lb/d)',(S,r)=>f(r.W,2)],['Feed',(S,r)=>r.liq?`${f(r.V,2)} gpd`:`${f(r.Wp,1)} lb/d`],['Pump (%)',(S,r)=>r.liq?`${f(r.set,0)} / ${f(r.setMin,0)}`:'-'],['Storage (d)',(S,r)=>f(r.days,1)]]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#sec'),1200),c1=await AK.chartPNG(cfgFeed,640,280),c2=await AK.chartPNG(cfgStr,640,280),liq=r.liq,as=PRE[S.chem]?.as||'active';
+  return{title:'Chemical Dose & Feed',short:'Chemical dose & feed',filename:`Chemical dose ${S.proj||''}`,
+   headline:{label:liq?'Product feed at design flow':'Dry product feed at design flow',value:liq?`${f(r.V,2)} gal/day  (${f(r.ml,1)} mL/min)`:`${f(r.Wp,2)} lb/day`,side:[`Active ${f(r.W,2)} lb/day as ${as}`,liq?`Pump ${f(r.set,0)}% design, ${f(r.setMin,0)}% min`:'',`Storage ${f(r.days,1)} days at avg flow`]},
+   sections:[fig&&{h:'Feed schematic',image:fig,caption:'Schematic, not to scale. Feed values at design flow.',maxH:200},{h:'Inputs',kv:[['Design / minimum / average flow',`${f(S.Q,3)} / ${f(S.Qmin,3)} / ${f(S.Qa,3)} MGD`],['Dose',S.mode==='dem'?`${f(S.dem,2)} demand + ${f(S.res,2)} residual = ${f(r.dose,2)} mg/L`:`${f(r.dose,2)} mg/L`],
+     ['Product',PRE[S.chem]?.n||'-'],['Strength',liq?`${f(S.pct,2)} ${r.trade?'trade %':'wt %'}, SG ${f(S.sg,2)}`:`${f(S.pct,1)} %`],
+     ...(liq?[['Pump capacity / usable range',`${f(S.cap,2)} gph, ${f(S.pMin,0)} to ${f(S.pMax,0)} %`],['Usable bulk volume',`${f(S.tank,0)} gal`]]:[['Usable dry storage',`${f(S.lbs,0)} lb`]]),['Storage target',`${f(S.dMin,0)} to ${f(S.dMax,0)} days`]]},
+    {h:'Results',table:{head:[['Quantity','Minimum flow','Average flow','Design flow']],body:[
+     ['Flow (MGD)',f(S.Qmin,3),f(S.Qa,3),f(S.Q,3)],[`Active chemical as ${as} (lb/day)`,f(r.Wmin,2),f(r.Wavg,2),f(r.W,2)],['Product mass (lb/day)',f(r.Wmin/r.w,2),f(r.Wpa,2),f(r.Wp,2)],
+     ...(liq?[['Product volume (gal/day)',f(r.Vmin,2),f(r.Vavg,2),f(r.V,2)],['Pump rate (mL/min)',f(r.mlMin,1),f(r.Vavg*ML_GAL/1440,1),f(r.ml,1)],['Pump setting (%)',f(r.setMin,1),f(r.Vavg/24/S.cap*100,1),f(r.set,1)]]:[]),
+     ['Days of storage','-',f(r.days,1),f(r.daysD,1)]]},right:[1,2,3]},
+    {h:'Computation',lines:[`1. W = 8.34 Q C = 8.34 x ${f(S.Q,3)} x ${f(r.dose,3)} = ${f(r.W,3)} lb/day (as ${as})`,
+     liq&&(r.trade?`2. w = trade% / (100 SG) = ${f(S.pct,2)} / (100 x ${f(S.sg,3)}) = ${f(r.w,5)}`:`2. w = ${f(S.pct,2)} / 100 = ${f(r.w,5)}`),
+     liq&&`3. a = 8.34 SG w = 8.34 x ${f(S.sg,3)} x ${f(r.w,5)} = ${f(r.a,4)} lb active per gal`,`${liq?4:2}. Wp = W / w = ${f(r.Wp,3)} lb/day product`,
+     liq&&`5. Vp = W / a = ${f(r.V,3)} gal/day = ${f(r.gph,4)} gph = ${f(r.ml,2)} mL/min`,liq&&`6. Setting = ${f(r.gph,4)} / ${f(S.cap,3)} = ${f(r.set,1)} % (design); ${f(r.gphMin,4)} / ${f(S.cap,3)} = ${f(r.setMin,1)} % (minimum flow)`,
+     `${liq?7:3}. Days = ${liq?f(S.tank,0)+' gal / '+f(r.Vavg,3)+' gal/day':f(S.lbs,0)+' lb / '+f(r.Wpa,3)+' lb/day'} = ${f(r.days,2)} days at average flow`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Feed rate against flow',image:{url:c1,w:640,h:280},maxH:220},c2&&{h:'Product strength',image:{url:c2,w:640,h:280},maxH:220}],
+   footer:'Preliminary design calculation. Confirm product strength, SG, pump calibration and storage limits with the supplier and the reviewing agency.'}}
+});
+}
+</script>
+</body>
+</html>

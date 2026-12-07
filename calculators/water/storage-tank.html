@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Storage Tank Sizing | Alaimo Engineering Calculators</title>
+<meta name="description" content="Distribution storage sizing: equalisation from a fraction of max-day demand or a diurnal curve, fire flow times duration and emergency storage, checked against a cylindrical tank's usable volume and pressure levels.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+<style>.pat{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}.pat label{display:block;font-size:12px;color:var(--mute);text-align:center}.pat input{width:100%;min-height:40px;text-align:center;padding:4px 2px}</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Water &amp; Wastewater</a><span class="sep">/</span><span>Storage tank sizing</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Water &amp; Wastewater</div>
+  <h1>Storage tank sizing</h1>
+  <p>Equalisation, fire and emergency storage for a pressure zone, checked against the usable volume of a cylindrical tank between its overflow and the levels that hold minimum pressure at the highest customer.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="V_{req}=V_{eq}+V_{fire}+V_{em}\le\frac{\pi D^2}{4}\,h_{usable}" data-inline></span><small>V in gal (7.48052 gal/ft&sup3;), D and h in ft; V<sub>fire</sub> = fire flow (gpm) &times; duration (min)</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Demand <span id="mddOut">Average and maximum day for the zone</span></h2><div id="inDem"></div></div>
+  <div class="sec"><h2>Equalisation <span id="eqOut">Daily peaks above the supply rate</span></h2><div id="inEq"></div><div id="patWrap"><div class="pat" id="pat"></div><p class="note" style="margin-top:8px">Sample residential pattern (multiples of the average hour). Replace with metered or SCADA data. Supply is taken as constant at max-day rate.</p></div></div>
+  <div class="sec"><h2>Fire and emergency <span>Reserve below the equalisation band</span></h2><div id="inFire"></div></div>
+  <div class="sec"><h2>Tank and pressure <span id="tkOut">Cylindrical tank, elevations in ft</span></h2><div id="inTank"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="sec" viewBox="0 0 800 520" role="img" aria-label="Tank elevation with storage layers and pressure levels"></svg>
+   <div class="qbox"><div class="k" id="rk">Required storage</div><div class="q"><span id="rv">-</span><small id="ru">MG</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>Diurnal mass balance, tank proportions, and required storage against fire flow.</p>
+ <div class="charts">
+  <div class="card"><h3>Diurnal demand and equalising volume</h3><p class="sub">Hourly demand on the max day against constant supply, and the volume drawn from the equalisation band. The range of that curve is the equalisation storage from the pattern.</p><div class="cfig"><canvas id="cD"></canvas></div></div>
+  <div class="card"><h3>Diameter against usable depth</h3><p class="sub">Diameter needed for the required storage as the usable depth (overflow to the 20 psi level or floor) varies. The dot is your tank.</p><div class="cfig"><canvas id="cG"></canvas></div></div>
+  <div class="card"><h3>Required storage against fire flow</h3><p class="sub">Total required storage for fire durations of 1 to 4 hours, against the tank's usable volume (dashed). The dot is your design.</p><div class="cfig"><canvas id="cF"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. 2045 demand, 3,500 gpm fire" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Components</b>Equalisation is a fraction of max-day demand, or the range of the cumulative surplus of a constant max-day supply over the 24 hourly demands. Fire is flow &times; duration. Emergency is hours of average-day demand. They are added, or equalisation is added to the larger of fire and emergency.</div>
+  <div><b>2. Tank geometry</b>A vertical cylinder holds &pi;D&sup2;/4 &times; 7.48052 gal per foot of depth. Equalisation occupies the top band below the overflow; fire and emergency sit below it.</div>
+  <div><b>3. Pressure levels</b>The water levels that give the normal and fire minimum pressures at the highest customer are the customer elevation plus 2.3077 ft/psi times each pressure (static head, no friction loss).</div>
+  <div><b>4. Checks</b>The bottom of the equalisation band must be at or above the normal-pressure level and the floor. The bottom of all storage must be at or above the fire-pressure level and the floor. Minimum diameter and minimum overflow are solved in closed form from those two conditions; no iteration is needed.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Supply to the zone is constant at the max-day rate; the tank meets demand above that rate. (2) The demand pattern repeats daily. (3) The tank is a vertical cylinder of constant diameter. (4) Pressure at the customer is static head from the tank water level; friction loss in the mains is ignored. (5) Water unit weight is 62.4 lb/ft&sup3;.</p>
+
+ <div class="thm"><b>1. Tank mass balance.</b> With supply s(t) and demand q(t), the tank volume changes as dV/dt = s(t) &minus; q(t). Over one day, with hourly steps,
+  <div class="eq" data-tex="S_k=\sum_{h=1}^{k}\big(s-q_h\big)\,\Delta t,\qquad k=0,1,\dots,24,\quad S_0=0"></div>
+  S<sub>k</sub> is the cumulative surplus: positive when the tank is filling, negative when it is draining.</div>
+
+ <div class="thm"><b>2. Theorem: the equalisation volume is max S &minus; min S, whatever the starting hour.</b> The tank must hold the largest drawdown measured from the highest level that precedes it. Start the tank full at the hour where S is largest; the level then falls by at most max S &minus; min S before recovering. With s equal to the mean demand, the daily sum is zero:
+  <div class="eq" data-tex="S_{24}=\sum_{h=1}^{24}(s-q_h)\Delta t=24\,s\,\Delta t-\sum q_h\Delta t=0"></div>
+  so S is periodic, and shifting the start hour adds the same constant to every S<sub>k</sub>, which leaves max S &minus; min S unchanged. No smaller volume works, because the tank must pass between the levels at the hours of max S and min S. &#8718;</div>
+
+ <div class="thm"><b>3. Pressure head.</b> Hydrostatic pressure is p = &gamma;h. With p in psi and h in ft:
+  <div class="eq" data-tex="h=\frac{144\ \text{in}^2/\text{ft}^2}{62.4\ \text{lb/ft}^3}\,p=2.3077\ \tfrac{\text{ft}}{\text{psi}}\times p,\qquad L_p=z_{cust}+2.3077\,p"></div></div>
+
+ <div class="thm"><b>4. Cylinder volume and minimum size.</b> Gallons per foot of depth, with 1 ft&sup3; = (0.3048 m)&sup3; / 0.003785411784 m&sup3;/gal = 7.48052 gal:
+  <div class="eq" data-tex="g=\frac{\pi D^2}{4}\times7.48052,\qquad h_{eq}=\frac{V_{eq}}{g},\qquad h_{tot}=\frac{V_{req}}{g}"></div>
+  The two pressure conditions give, with z<sub>b</sub> = max(floor, L<sub>20</sub>) and z<sub>e</sub> = max(floor, L<sub>35</sub>),
+  <div class="eq" data-tex="D_{min}=\max\left(\sqrt{\frac{4V_{req}}{7.48052\,\pi\,(z_{OF}-z_b)}},\ \sqrt{\frac{4V_{eq}}{7.48052\,\pi\,(z_{OF}-z_e)}}\right),\quad z_{OF,min}=\max\Big(z_b+\frac{V_{req}}{g},\ z_e+\frac{V_{eq}}{g}\Big)"></div>
+  At fixed volume D &prop; h<sup>&minus;1/2</sup>: halving the usable depth needs 41% more diameter.</div>
+
+ <div class="thm"><b>5. Units of the components.</b> Fire storage V<sub>f</sub> = Q<sub>f</sub> [gpm] &times; 60 t [h] gal. Emergency storage V<sub>e</sub> = ADD [MGD] &times; 10<sup>6</sup> &times; t<sub>e</sub>/24 gal. Equalisation by fraction V<sub>eq</sub> = p &times; MDD &times; 10<sup>6</sup> gal. 1 MGD = 694.44 gpm.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Fraction-of-max-day equalisation is a planning rule. Use metered diurnal data or an extended-period model for design; the pattern here is a sample.</li>
+  <li>Fire flow and duration are set by the fire official, ISO needed fire flow or IFC Appendix B for the largest risk in the zone. Values entered are typical only.</li>
+  <li>Pressure levels use static head. During fire flow, friction loss between the tank and the customer lowers the residual pressure; confirm with a hydraulic model.</li>
+  <li>Cylinder only. For elevated tanks with a bowl, use the manufacturer's level-volume table.</li>
+  <li>Storage can be reduced where firm source and pumping capacity with standby power exceed max-day demand, if the agency allows. Excess storage raises water age; check turnover.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>Great Lakes&ndash;Upper Mississippi River Board of State and Provincial Public Health and Environmental Managers (2018). Recommended Standards for Water Works (Ten States Standards), 2018 ed. Part 7, Finished water storage; Part 8, Distribution systems.</li>
+  <li>US EPA (2021). Distribution System Toolbox fact sheet: Pressure management. <a href="https://www.epa.gov/system/files/documents/2021-12/ds-toolbox-fact-sheets_pressure-management.pdf">epa.gov</a></li>
+  <li>Connecticut Department of Public Health, Drinking Water Section. Storage Tank Design and Construction Guidelines. <a href="https://portal.ct.gov/-/media/departments-and-agencies/dph/dph/drinking_water/pdf/storagetankdesignandconstructionguidelinespdf.pdf">portal.ct.gov</a></li>
+  <li>AWWA (2017). Computer Modeling of Water Distribution Systems, Manual M32, 4th ed. American Water Works Association.</li>
+  <li>Walski, T. M., Chase, D. V., Savic, D. A., Grayman, W., Beckwith, S. and Koelle, E. (2003). Advanced Water Distribution Modeling and Management. Haestad Press. Storage sizing.</li>
+  <li>International Code Council (2021). International Fire Code, Appendix B, Fire-Flow Requirements for Buildings.</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,sig,svg,pal}=AK;
+const FT3=7.48052,FTPSI=144/62.4,GPM=1e6/1440;
+const PAT0=[0.60,0.50,0.45,0.45,0.50,0.70,1.10,1.40,1.40,1.30,1.20,1.15,1.10,1.05,1.00,1.00,1.10,1.30,1.45,1.40,1.20,1.00,0.80,0.70];
+
+/* ---------- pure calculation ---------- */
+function diurnal(pat,MDD){const p=(Array.isArray(pat)&&pat.length===24?pat:PAT0).map(x=>Number.isFinite(+x)&&+x>=0?+x:0),mean=p.reduce((a,b)=>a+b,0)/24;
+ const s=MDD*1e6/24,q=p.map(x=>mean>0?s*x/mean:0),S=[0];let c=0;q.forEach(v=>{c+=s-v;S.push(c)});
+ const mx=Math.max(...S),mn=Math.min(...S);return{p,mean,s,q,S,V:mean>0?mx-mn:NaN,iMax:S.indexOf(mx),iMin:S.indexOf(mn),peak:mean>0?Math.max(...p)/mean:NaN}}
+function calc(S){
+ const MDD=S.ADD*S.pf,d=diurnal(S.pat,MDD);
+ const Veq=S.eqM==='diu'?d.V:S.eqF/100*MDD*1e6,Vf=S.ff*S.fd*60,Ve=S.ADD*1e6*S.eh/24;
+ const Vres=S.comb==='max'?Math.max(Vf,Ve):Vf+Ve,Vreq=Veq+Vres;
+ const g=Math.PI/4*S.D*S.D*FT3,L35=S.svc+FTPSI*S.pN,L20=S.svc+FTPSI*S.pF;
+ const zb=Math.max(S.floor,L20),ze=Math.max(S.floor,L35);
+ const usable=g*Math.max(0,S.of-zb),total=g*Math.max(0,S.of-S.floor);
+ const hEq=g>0?Veq/g:NaN,hTot=g>0?Vreq/g:NaN,bEq=S.of-hEq,bTot=S.of-hTot;
+ const okEq=bEq>=ze-1e-9,okTot=bTot>=zb-1e-9;
+ const dA=S.of>zb?Math.sqrt(4*Vreq/(FT3*Math.PI*(S.of-zb))):Infinity,dB=S.of>ze?Math.sqrt(4*Veq/(FT3*Math.PI*(S.of-ze))):(Veq>0?Infinity:0);
+ const ofMin=g>0?Math.max(zb+Vreq/g,ze+Veq/g):NaN;
+ return{MDD,d,Veq,Vf,Ve,Vres,Vreq,g,L35,L20,zb,ze,usable,total,hEq,hTot,bEq,bTot,okEq,okTot,ok:okEq&&okTot,util:usable>0?Vreq/usable:Infinity,
+  Dmin:Math.max(dA,dB),ofMin,eqPct:MDD>0?Veq/(MDD*1e6)*100:NaN,valid:S.D>0&&S.of>S.floor&&S.ADD>0&&Number.isFinite(Vreq)}}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#sec');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const cEq='#3f7cac',cF=P.bad,cE=P.gold,wall=P.dark?'#3a4658':'#c9c4b8',soil=P.dark?'#2c3646':'#ddd6c6';
+ const top=Math.max(S.of,r.L35,r.L20)+0.06*(S.of-S.floor||10),bot=Math.min(S.svc,S.floor,S.gnd)-0.08*(S.of-Math.min(S.svc,S.floor,S.gnd)||10);
+ const Y=e=>470-(e-bot)/(top-bot||1)*390,tx=490,tw=230;
+ // ground from customer to tank site
+ const hx=340,gy0=Y(S.svc),gy1=Y(S.gnd);
+ svg('path',{d:`M10,${gy0} L${hx+40},${gy0} L${tx-40},${gy1} L790,${gy1} L790,520 L10,520 Z`,fill:soil},s);
+ svg('path',{d:`M10,${gy0} L${hx+40},${gy0} L${tx-40},${gy1} L790,${gy1}`,fill:'none',stroke:P.line,'stroke-width':2},s);
+ // house
+ svg('path',{d:`M${hx-16},${gy0} L${hx-16},${gy0-18} L${hx},${gy0-30} L${hx+16},${gy0-18} L${hx+16},${gy0} Z`,fill:P.card,stroke:P.ink,'stroke-width':2},s);
+ svg('text',{x:hx,y:gy0+20,'text-anchor':'middle','font-size':13,fill:P.ink,text:`Highest customer El. ${f(S.svc,1)}`},s);
+ // pedestal if elevated
+ if(S.floor>S.gnd+0.5){svg('rect',{x:tx+tw/2-22,y:Y(S.floor),width:44,height:gy1-Y(S.floor),fill:wall},s)}
+ // tank shell
+ const yOF=Y(Math.max(S.of,S.floor)),yFl=Y(S.floor);svg('rect',{x:tx-6,y:yOF-16,width:tw+12,height:yFl-yOF+22,fill:wall,rx:3},s);svg('rect',{x:tx,y:yOF-10,width:tw,height:yFl-yOF+10,fill:P.card},s);
+ // layers
+ const lay=(e1,e2,c,label)=>{e1=Math.max(e1,S.floor);if(!(e2>e1)||!Number.isFinite(e1))return;const y1=Y(e2),y2=Y(e1);svg('rect',{x:tx,y:y1,width:tw,height:y2-y1,fill:c,'fill-opacity':.5},s);svg('line',{x1:tx,y1,x2:tx+tw,y2:y1,stroke:c,'stroke-width':2},s);
+  if(y2-y1>=17)svg('text',{x:tx+tw/2,y:(y1+y2)/2+5,'text-anchor':'middle','font-size':13,fill:P.ink,'font-weight':600,text:label},s)};
+ const emTop=r.bEq,fireOrder=S.comb==='max'?[[r.Vres,r.Vf>=r.Ve?cF:cE,r.Vf>=r.Ve?'Fire':'Emergency']]:[[r.Vf,cF,'Fire'],[r.Ve,cE,'Emergency']];
+ lay(r.bEq,S.of,cEq,`Equalisation ${f(r.Veq/1e6,3)} MG`);let z=emTop;fireOrder.forEach(([v,c,l])=>{const h=r.g>0?v/r.g:0;lay(z-h,z,c,`${l} ${f(v/1e6,3)} MG`);z-=h});
+ if(z>S.floor)svg('rect',{x:tx,y:Y(z),width:tw,height:yFl-Y(z),fill:P.mute,'fill-opacity':.12},s);
+ // pressure lines
+ [[r.L35,`${f(S.pN,0)} psi at customer, El. ${f(r.L35,1)}`,P.series[0],r.okEq],[r.L20,`${f(S.pF,0)} psi at customer, El. ${f(r.L20,1)}`,P.bad,r.okTot]].forEach(([e,t,c,ok])=>{if(e<bot||e>top)return;const y=Y(e);
+  svg('line',{x1:hx+20,y1:y,x2:tx-8,y2:y,stroke:c,'stroke-width':1.8,'stroke-dasharray':'8 6'},s);svg('line',{x1:tx+tw+6,y1:y,x2:tx+tw+40,y2:y,stroke:c,'stroke-width':1.8,'stroke-dasharray':'8 6'},s);svg('text',{x:hx+20,y:y-6,'font-size':12.5,fill:ok?P.ink:P.bad,'font-weight':ok?400:600,text:t},s)});
+ // elevations
+ [[S.of,'OF'],[S.floor,'Floor']].forEach(([e,l])=>{svg('text',{x:tx+tw+10,y:Y(e)+(l==='OF'?-4:14),'font-size':12,fill:P.mute,text:`${l} ${f(e,1)}`},s)});
+ if(r.bEq>S.floor&&r.bEq<S.of)svg('text',{x:tx+tw+10,y:Y(r.bEq)+4,'font-size':12,fill:P.mute,text:`${f(r.bEq,1)}`},s);
+ svg('text',{x:tx+tw/2,y:yOF-26,'text-anchor':'middle','font-size':15,fill:P.ink,'font-weight':600,text:`D = ${f(S.D,1)} ft \u00b7 ${f(r.g,0)} gal/ft \u00b7 usable ${f(r.usable/1e6,3)} MG`},s);
+ AK.legend($('#legend'),[[cEq,'Equalisation'],[cF,'Fire'],[cE,'Emergency'],[P.series[0],`${f(S.pN,0)} psi level`,true],[P.bad,`${f(S.pF,0)} psi level`,true]]);
+}
+
+/* ---------- live proof ---------- */
+function live(S,r){const st=[{t:'Maximum day demand',tex:`MDD=${tf(S.pf,2)}\\times${tf(S.ADD,3)}=${tf(r.MDD,3)}\\ \\text{MGD}`}];
+ if(S.eqM==='diu')st.push({t:'Equalisation from the diurnal curve',tex:`s=\\frac{${tf(r.MDD,3)}\\times10^6}{24}=${tf(r.d.s,0)}\\ \\text{gal/h},\\quad V_{eq}=\\max S-\\min S=${tf(r.d.S[r.d.iMax],0)}-(${tf(r.d.S[r.d.iMin],0)})=${tf(r.Veq,0)}\\ \\text{gal}`,x:`Cumulative surplus highest after hour ${r.d.iMax}, lowest after hour ${r.d.iMin}. Equals ${f(r.eqPct,1)} % of MDD; peak hour factor ${f(r.d.peak,2)}.`});
+ else st.push({t:'Equalisation as a fraction of MDD',tex:`V_{eq}=${tf(S.eqF/100,3)}\\times${tf(r.MDD,3)}\\times10^6=${tf(r.Veq,0)}\\ \\text{gal}`});
+ st.push({t:'Fire storage',tex:`V_f=${tf(S.ff,0)}\\ \\text{gpm}\\times${tf(S.fd,2)}\\ \\text{h}\\times60=${tf(r.Vf,0)}\\ \\text{gal}`},
+  {t:'Emergency storage',tex:`V_e=${tf(S.ADD,3)}\\times10^6\\times\\frac{${tf(S.eh,1)}}{24}=${tf(r.Ve,0)}\\ \\text{gal}`},
+  {t:'Total required',tex:S.comb==='max'?`V_{req}=V_{eq}+\\max(V_f,V_e)=${tf(r.Veq,0)}+${tf(r.Vres,0)}=${tf(r.Vreq,0)}\\ \\text{gal}`:`V_{req}=${tf(r.Veq,0)}+${tf(r.Vf,0)}+${tf(r.Ve,0)}=${tf(r.Vreq,0)}\\ \\text{gal}`},
+  {t:'Gallons per foot of depth',tex:`g=\\frac{\\pi(${tf(S.D,1)})^2}{4}\\times7.48052=${tf(r.g,0)}\\ \\text{gal/ft}`},
+  {t:'Pressure levels at the highest customer',tex:`L_{${tf(S.pN,0)}}=${tf(S.svc,1)}+2.3077\\times${tf(S.pN,0)}=${tf(r.L35,1)},\\quad L_{${tf(S.pF,0)}}=${tf(S.svc,1)}+2.3077\\times${tf(S.pF,0)}=${tf(r.L20,1)}`},
+  {t:'Usable volume',tex:`V_{use}=g\\,(z_{OF}-\\max(z_{fl},L_{${tf(S.pF,0)}}))=${tf(r.g,0)}\\times(${tf(S.of,1)}-${tf(r.zb,1)})=${tf(r.usable,0)}\\ \\text{gal}`,x:`Total to floor ${f(r.total,0)} gal. Required is ${f(r.util*100,0)} % of usable.`},
+  {t:'Bottom of equalisation band',tex:`z_{OF}-\\frac{V_{eq}}{g}=${tf(S.of,1)}-${tf(r.hEq,2)}=${tf(r.bEq,2)}\\ ${r.okEq?'\\ge':'<'}\\ ${tf(r.ze,2)}`,x:r.okEq?'Normal pressure held through the daily cycle.':'Customer pressure drops below the normal minimum before equalisation is used.'},
+  {t:'Bottom of all storage',tex:`z_{OF}-\\frac{V_{req}}{g}=${tf(S.of,1)}-${tf(r.hTot,2)}=${tf(r.bTot,2)}\\ ${r.okTot?'\\ge':'<'}\\ ${tf(r.zb,2)}`,x:r.okTot?'Fire and emergency volume available above the fire-pressure level and floor.':'Not enough volume above the fire-pressure level and floor.'},
+  {t:'Minimum size',tex:`D_{min}=${tf(r.Dmin,1)}\\ \\text{ft at OF }${tf(S.of,1)},\\qquad z_{OF,min}=${tf(r.ofMin,1)}\\ \\text{at }D=${tf(S.D,1)}\\ \\text{ft}`});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgD(P){const S=APP.S,r=APP.R,d=r.d,xs=[...Array(25).keys()];
+ const o=AK.chartBase(P,'Hour of day','Flow (gpm)');o.scales.x.min=0;o.scales.x.max=24;o.scales.x.ticks.stepSize=3;o.scales.y.min=0;
+ o.scales.y2={position:'right',ticks:{color:P.mute},grid:{drawOnChartArea:false},border:{color:P.line},title:{display:true,text:'Volume drawn from equalisation (gal)',color:P.mute}};
+ const draw=d.S.map((v,i)=>({x:i,y:Math.max(...d.S)-v}));
+ return{type:'line',data:{datasets:[{label:'Demand (max day)',data:d.q.map((v,i)=>({x:i,y:v/60})).concat([{x:24,y:d.q[23]/60}]),borderColor:P.series[0],borderWidth:2.5,pointRadius:0,stepped:'after'},
+  {label:'Supply',data:[{x:0,y:d.s/60},{x:24,y:d.s/60}],borderColor:P.ink,borderDash:[6,5],borderWidth:1.8,pointRadius:0},
+  {label:'Drawn from tank',data:draw,yAxisID:'y2',borderColor:P.gold,borderWidth:2.5,pointRadius:0,fill:false},
+  ...(S.eqM==='frac'?[{label:`Fraction method ${f(S.eqF,0)}%`,data:[{x:0,y:r.Veq},{x:24,y:r.Veq}],yAxisID:'y2',borderColor:P.bad,borderDash:[3,4],borderWidth:1.5,pointRadius:0}]:[])]},options:o}}
+function cfgG(P){const S=APP.S,r=APP.R,hu=S.of-r.zb,hmax=Math.max(10,hu*2.2),xs=[];for(let k=1;k<=50;k++)xs.push(hmax*k/50);
+ const curve=v=>xs.map(h=>({x:h,y:Math.sqrt(4*v/(FT3*Math.PI*h))})).filter(p=>p.y<400);
+ const o=AK.chartBase(P,'Usable depth, overflow to 20 psi level or floor (ft)','Diameter (ft)');o.scales.x.min=0;o.scales.y.min=0;
+ return{type:'line',data:{datasets:[{label:'Required storage',data:curve(r.Vreq),borderColor:P.series[0],borderWidth:2.5,pointRadius:0},
+  {label:'Required + 25%',data:curve(r.Vreq*1.25),borderColor:P.series[2],borderWidth:1.6,pointRadius:0,borderDash:[5,4]},
+  {label:'Your tank',type:'scatter',data:hu>0?[{x:hu,y:S.D}]:[],backgroundColor:r.ok?P.gold:P.bad,pointRadius:7}]},options:o}}
+function cfgF(P){const S=APP.S,r=APP.R,fx=Math.max(5000,S.ff*1.5),xs=[];for(let k=0;k<=40;k++)xs.push(fx*k/40);const cols=[P.series[2],P.series[0],P.series[3],P.series[4]||P.mute];
+ const V=(ff,fd)=>{const q=calc(Object.assign({},S,{ff,fd}));return q.Vreq/1e6};
+ const ds=[1,2,3,4].map((h,j)=>({label:`${h} h`,data:xs.map(x=>({x,y:V(x,h)})),borderColor:cols[j],borderWidth:Math.abs(h-S.fd)<0.01?3:1.6,pointRadius:0}));
+ ds.push({label:'Usable volume',data:[{x:0,y:r.usable/1e6},{x:fx,y:r.usable/1e6}],borderColor:P.bad,borderDash:[6,5],borderWidth:2,pointRadius:0},{label:'Design',type:'scatter',data:[{x:S.ff,y:r.Vreq/1e6}],backgroundColor:P.gold,pointRadius:7});
+ const o=AK.chartBase(P,'Fire flow (gpm)','Required storage (MG)');o.scales.x.min=0;o.scales.y.min=0;return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- pattern editor ---------- */
+function setup(S,update){const host=$('#pat');host.innerHTML=PAT0.map((_,i)=>`<div><label for="pat${i}">${String(i).padStart(2,'0')}:00</label><input type="number" id="pat${i}" min="0" max="5" step="0.05" inputmode="decimal"></div>`).join('');
+ PAT0.forEach((_,i)=>{const el=$('#pat'+i);el.addEventListener('input',()=>{const v=parseFloat(el.value);if(Number.isFinite(v)&&v>=0&&v<=5){if(!Array.isArray(S.pat)||S.pat.length!==24)S.pat=PAT0.slice();S.pat[i]=v;el.setAttribute('aria-invalid',false);update()}else el.setAttribute('aria-invalid',true)});
+  el.addEventListener('change',()=>{const v=parseFloat(el.value);if(!(Number.isFinite(v)&&v>=0&&v<=5))el.value=S.pat[i];el.setAttribute('aria-invalid',false)})});onSync(S)}
+function onSync(S){if(!Array.isArray(S.pat)||S.pat.length!==24)S.pat=PAT0.slice();S.pat.forEach((v,i)=>{const el=$('#pat'+i);if(el&&document.activeElement!==el)el.value=v})}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'water.storage-tank',
+ defaults:{proj:'Sample Hilltop Road ground storage tank',by:'',ADD:0.8,pf:2.0,eqM:'frac',eqF:25,pat:PAT0.slice(),ff:2500,fd:2,eh:8,comb:'sum',
+  D:70,floor:450,of:490,gnd:450,svc:380,pN:35,pF:20},
+ forms:{
+  '#inDem':[{k:'ADD',label:'Average day demand',unit:'MGD',type:'range',min:0.001,max:200,smin:0.05,smax:10,step:0.01},
+   {k:'pf',label:'Max day / average day',type:'number',min:1,max:5,step:0.05,hint:'Typical 1.5 to 2.5; use the zone\'s own records.'}],
+  '#inEq':[{k:'eqM',type:'seg',options:[['frac','Fraction of max day'],['diu','Diurnal curve']]},
+   {k:'eqF',label:'Equalisation',unit:'% of MDD',type:'number',min:0,max:100,step:1,show:S=>S.eqM==='frac',hint:'Typical planning value 15 to 25 %; confirm against the zone\'s diurnal data.'}],
+  '#inFire':[{grid:2,fields:[{k:'ff',label:'Fire flow',unit:'gpm',type:'number',min:0,max:20000,step:50},{k:'fd',label:'Duration',unit:'h',type:'number',min:0,max:12,step:0.5}]},
+   {html:'<p class="note">From the fire official, ISO needed fire flow or IFC Appendix B for the largest risk in the zone. Defaults are typical only.</p>'},
+   {k:'eh',label:'Emergency storage',unit:'h of ADD',type:'number',min:0,max:72,step:1,hint:'Typical, agency-specific. Covers main breaks and power or source outages.'},
+   {k:'comb',label:'Combine reserves',type:'seg',options:[['sum','Fire + emergency'],['max','Larger of the two']]}],
+  '#inTank':[{grid:2,fields:[{k:'D',label:'Diameter',unit:'ft',type:'number',min:1,max:500,step:1},{k:'gnd',label:'Ground at tank',unit:'ft',type:'number',min:-500,max:20000,step:1}]},
+   {grid:2,fields:[{k:'floor',label:'Floor elevation',unit:'ft',type:'number',min:-500,max:20000,step:0.5},{k:'of',label:'Overflow elevation',unit:'ft',type:'number',min:-500,max:20000,step:0.5}]},
+   {k:'svc',label:'Highest customer elevation',unit:'ft',type:'number',min:-500,max:20000,step:1,hint:'Ground or first-floor elevation of the highest service in the zone.'},
+   {grid:2,fields:[{k:'pN',label:'Normal min',unit:'psi',type:'number',min:0,max:150,step:1},{k:'pF',label:'Fire-flow min',unit:'psi',type:'number',min:0,max:150,step:1}]},
+   {html:'<p class="note">Typical: 35 psi normal and 20 psi under all conditions including fire flow (Ten States Standards practice). Confirm with NJDEP and the water purveyor.</p>'}]},
+ setup,onSync,calc,
+ render(S,r){const ok=r.valid;$('#patWrap').hidden=S.eqM!=='diu';
+  $('#rv').textContent=ok?f(r.Vreq/1e6,3):'-';
+  $('#rs').textContent=ok?`Usable ${f(r.usable/1e6,3)} MG (${f(r.util*100,0)} % used) · min D ${f(r.Dmin,1)} ft`:'Enter demand and a tank with overflow above floor';
+  $('#mddOut').textContent=`MDD = ${f(r.MDD,3)} MGD (${f(r.MDD*GPM,0)} gpm)`;$('#eqOut').textContent=`Veq = ${f(r.Veq,0)} gal (${f(r.eqPct,1)} % of MDD)`;
+  $('#tkOut').textContent=`${f(r.g,0)} gal per ft, ${f(r.total/1e6,3)} MG to floor`;
+  const W=[];let bad=!ok;
+  if(!ok)W.push({t:S.eqM==='diu'&&!(r.d.mean>0)?'Diurnal pattern is all zero; enter hourly multipliers.':'Enter an average day demand above zero and an overflow above the floor.',cls:'bad'});
+  else{
+   if(!r.okTot){W.push({t:`Required storage ${f(r.Vreq/1e6,3)} MG exceeds the ${f(r.usable/1e6,3)} MG usable above El. ${f(r.zb,1)}. ${Number.isFinite(r.Dmin)?`Increase the diameter to ${f(r.Dmin,1)} ft or raise`:'Raise'} the overflow to El. ${f(r.ofMin,1)}.`,cls:'bad'});bad=true}
+   if(!r.okEq){W.push({t:`Equalisation band bottoms at El. ${f(r.bEq,1)}, below the ${f(S.pN,0)} psi level El. ${f(r.ze,1)}. Customers drop below ${f(S.pN,0)} psi in the daily cycle; ${Number.isFinite(r.Dmin)?`increase the diameter to ${f(r.Dmin,1)} ft, raise`:'raise'} the overflow or serve the high area by booster.`,cls:'bad'});bad=true}
+   if(r.L20>S.of)W.push({t:`The ${f(S.pF,0)} psi level El. ${f(r.L20,1)} is above the overflow; this tank cannot serve the highest customer by gravity.`,cls:'bad'});
+   if(r.L35<S.floor-30)W.push(`Floor is ${f(S.floor-r.L35,0)} ft above the ${f(S.pN,0)} psi level; a lower tank or less height may serve the zone.`);
+   if(r.util<0.5)W.push(`Required storage is only ${f(r.util*100,0)} % of usable volume. Check water age and turnover, or size down.`);
+   if(S.of-S.svc>FTPSI*100)W.push(`Static pressure at the highest customer would be ${f((S.of-S.svc)/FTPSI,0)} psi at overflow; lower areas will exceed 100 psi and need pressure reducing valves.`);
+   if(S.ff===0&&r.Vreq<S.ADD*1e6)W.push(`No fire storage: a typical minimum for systems without fire protection is the average day demand (${f(S.ADD,3)} MG).`);
+   if(S.eqM==='diu'&&!(r.d.mean>0))W.push({t:'Diurnal pattern is all zero.',cls:'bad'});
+   if(!bad)W.push({t:`Tank holds the required ${f(r.Vreq/1e6,3)} MG with ${f(S.of-r.bTot,1)} ft of the ${f(S.of-r.zb,1)} ft usable depth.`,cls:'ok'})}
+  AK.warns($('#warns'),W);const st=$('#rst');st.hidden=!ok;st.className='status '+(bad?'bad':'ok');st.textContent=bad?'Tank does not meet requirement':'Tank meets requirement';
+  AK.kpis($('#kpis'),[{l:'Equalisation',v:f(r.Veq/1e6,3),u:'MG'},{l:'Fire',v:f(r.Vf/1e6,3),u:'MG'},{l:'Emergency',v:f(r.Ve/1e6,3),u:'MG'},
+   {l:'Usable volume',v:f(r.usable/1e6,3),u:'MG',cls:r.okTot?'ok':'bad'},{l:'Utilisation',v:f(r.util*100,0),u:'%'},{l:'Minimum diameter',v:f(r.Dmin,1),u:'ft'},{l:'Minimum overflow',v:f(r.ofMin,1),u:'ft'},
+   {l:`${f(S.pN,0)} psi / ${f(S.pF,0)} psi level`,v:`${f(r.L35,1)} / ${f(r.L20,1)}`,u:'ft'}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cD',cfgD);AK.chart('cG',cfgG);AK.chart('cF',cfgF)},
+ scenarios:{cols:[['ADD (MGD)',S=>f(S.ADD,3)],['Eq (MG)',(S,r)=>f(r.Veq/1e6,3)],['Fire (MG)',(S,r)=>f(r.Vf/1e6,3)],['Emerg. (MG)',(S,r)=>f(r.Ve/1e6,3)],['Required (MG)',(S,r)=>f(r.Vreq/1e6,3)],['Tank',S=>`${f(S.D,0)} ft, OF ${f(S.of,0)}`],['Usable (MG)',(S,r)=>f(r.usable/1e6,3)],['Min D (ft)',(S,r)=>f(r.Dmin,1)]]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#sec'),1200),c1=await AK.chartPNG(cfgD,640,280),c2=await AK.chartPNG(cfgG,640,280),c3=await AK.chartPNG(cfgF,640,280);
+  return{title:'Storage Tank Sizing',short:'Storage tank sizing',filename:`Storage tank ${S.proj||''}`,
+   headline:{label:'Required storage',value:`${f(r.Vreq/1e6,3)} MG  (usable ${f(r.usable/1e6,3)} MG)`,side:[`Utilisation ${f(r.util*100,0)} %`,`Minimum diameter ${f(r.Dmin,1)} ft`,`Minimum overflow El. ${f(r.ofMin,1)}`]},
+   sections:[fig&&{h:'Tank elevation',image:fig,caption:'Elevations to vertical scale; tank width schematic. Storage layers stacked from the overflow down; dashed lines are pressure levels at the highest customer.',maxH:220},
+    {h:'Inputs',kv:[['Average day demand / peaking',`${f(S.ADD,3)} MGD x ${f(S.pf,2)} = ${f(r.MDD,3)} MGD max day`],['Equalisation method',S.eqM==='diu'?'Diurnal curve, supply constant at MDD':`${f(S.eqF,1)} % of MDD`],['Fire flow',`${f(S.ff,0)} gpm for ${f(S.fd,2)} h`],
+     ['Emergency',`${f(S.eh,1)} h of ADD; ${S.comb==='max'?'larger of fire or emergency':'fire + emergency'}`],['Tank',`D ${f(S.D,1)} ft; floor El. ${f(S.floor,1)}; overflow El. ${f(S.of,1)}; ground El. ${f(S.gnd,1)}`],['Highest customer / pressures',`El. ${f(S.svc,1)}; ${f(S.pN,0)} psi normal, ${f(S.pF,0)} psi fire`]]},
+    {h:'Storage required',table:{head:[['Component','Volume (gal)','Volume (MG)','Depth in tank (ft)']],body:[['Equalisation',f(r.Veq,0),f(r.Veq/1e6,3),f(r.hEq,2)],['Fire',f(r.Vf,0),f(r.Vf/1e6,3),f(r.Vf/r.g,2)],['Emergency',f(r.Ve,0),f(r.Ve/1e6,3),f(r.Ve/r.g,2)]],
+     foot:[['Total required'+(S.comb==='max'?' (eq + larger reserve)':''),f(r.Vreq,0),f(r.Vreq/1e6,3),f(r.hTot,2)]]},right:[1,2,3]},
+    {h:'Tank check',kv:[['Gallons per foot',`${f(r.g,0)} gal/ft`],[`${f(S.pN,0)} psi / ${f(S.pF,0)} psi levels`,`El. ${f(r.L35,1)} / El. ${f(r.L20,1)}`],['Usable volume (overflow to max(floor, fire level))',`${f(r.usable,0)} gal`],
+     ['Bottom of equalisation band',`El. ${f(r.bEq,2)} ${r.okEq?'>=':'<'} ${f(r.ze,2)}  ${r.okEq?'OK':'FAILS'}`],['Bottom of all storage',`El. ${f(r.bTot,2)} ${r.okTot?'>=':'<'} ${f(r.zb,2)}  ${r.okTot?'OK':'FAILS'}`],['Minimum diameter / overflow',`${f(r.Dmin,1)} ft / El. ${f(r.ofMin,1)}`]]},
+    {h:'Computation',lines:[`1. MDD = ${f(S.pf,2)} x ${f(S.ADD,3)} = ${f(r.MDD,4)} MGD`,S.eqM==='diu'?`2. Diurnal: supply ${f(r.d.s,0)} gal/h; Veq = max S - min S = ${f(r.d.S[r.d.iMax],0)} - (${f(r.d.S[r.d.iMin],0)}) = ${f(r.Veq,0)} gal`:`2. Veq = ${f(S.eqF/100,3)} x ${f(r.MDD,4)} x 10^6 = ${f(r.Veq,0)} gal`,
+     `3. Vf = ${f(S.ff,0)} x ${f(S.fd,2)} x 60 = ${f(r.Vf,0)} gal;  Ve = ${f(S.ADD,3)} x 10^6 x ${f(S.eh,2)}/24 = ${f(r.Ve,0)} gal`,`4. Vreq = ${f(r.Vreq,0)} gal`,
+     `5. g = pi/4 x ${f(S.D,2)}^2 x 7.48052 = ${f(r.g,1)} gal/ft`,`6. L${f(S.pN,0)} = ${f(S.svc,2)} + 2.3077 x ${f(S.pN,0)} = ${f(r.L35,2)};  L${f(S.pF,0)} = ${f(S.svc,2)} + 2.3077 x ${f(S.pF,0)} = ${f(r.L20,2)}`,
+     `7. Bottom of eq band = ${f(S.of,2)} - ${f(r.hEq,2)} = ${f(r.bEq,2)};  bottom of storage = ${f(S.of,2)} - ${f(r.hTot,2)} = ${f(r.bTot,2)}`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Diurnal demand and equalising volume',image:{url:c1,w:640,h:280},maxH:210},c2&&{h:'Diameter against usable depth',image:{url:c2,w:640,h:280},maxH:210},c3&&{h:'Required storage against fire flow',image:{url:c3,w:640,h:280},maxH:210}],
+   footer:'Preliminary design calculation. Confirm fire flow, emergency storage and pressure criteria with the fire official, NJDEP and the purveyor; static pressures only.'}}
+});
+}
+</script>
+</body>
+</html>
