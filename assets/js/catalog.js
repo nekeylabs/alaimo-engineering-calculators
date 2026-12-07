@@ -125,9 +125,9 @@ disciplines:[
  {slug:'earned-value',title:'Earned value & performance',desc:'CPI, SPI, estimate at completion and variance.',tags:['PMI','AACE'],tex:'CPI=\\frac{EV}{AC}',status:'ready'},
  {slug:'rebar-takeoff',title:'Rebar takeoff',desc:'Bar weights, lengths and laps from a bar schedule.',tags:['CRSI'],status:'planned'},
  {slug:'aggregate-quantities',title:'Aggregate & stone quantities',desc:'Tons and cubic yards of base, bedding and backfill.',tags:['Quantities'],status:'planned'},
- {slug:'change-order',title:'Change order pricing',desc:'Labor, equipment, materials and markups.',tags:['NJ Local Public Contracts'],status:'planned'},
- {slug:'liquidated-damages',title:'Liquidated damages & time',desc:'Contract time, extensions and LDs owed.',tags:['Contracts'],status:'planned'},
+ {slug:'change-order',title:'Change order pricing',desc:'Labor, equipment, materials and markups.',tags:['NJ Local Public Contracts'],tex:'P=\\Big[D_{GC}(1+o)(1+p)+D_{S}(1+o_s)(1+p_s)(1+g)\\Big](1+b)',status:'ready'},
+ {slug:'liquidated-damages',title:'Liquidated damages & time',desc:'Contract time, extensions and LDs owed.',tags:['Contracts'],tex:'LD=\\sum_k r_k\\,\\big(\\min(d,\\,n_k)-n_{k-1}\\big)^+,\\quad d=t_{SC}-t_{req}',status:'ready'},
  {slug:'production-rate',title:'Production rate & crew sizing',desc:'Duration from quantity, productivity and crew.',tags:['Scheduling'],status:'planned'},
  {slug:'pipe-bedding',title:'Pipe bedding quantities',desc:'Stone bedding and backfill per foot of trench.',tags:['Quantities'],status:'planned'},
- {slug:'pay-estimate',title:'Pay estimate & retainage',desc:'Progress payment, retainage and balance to finish.',tags:['N.J.S.A. 40A:11-16.3'],status:'planned'}]}
+ {slug:'pay-estimate',title:'Pay estimate & retainage',desc:'Progress payment, retainage and balance to finish.',tags:['N.J.S.A. 40A:11-16.3'],tex:'\\text{Due}=\\underbrace{\\textstyle\\sum SV_i\\,p_i+M}_{E}-\\,R(E)-\\text{Prev}',status:'ready'}]}
 ]};

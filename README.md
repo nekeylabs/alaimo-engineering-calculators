@@ -8,7 +8,7 @@ Engineering calculators for Alaimo Group disciplines. Each calculator includes:
 - The computation, with the inputs substituted into each equation, followed by the derivation, assumptions, limits of applicability and references.
 - PDF output (inputs, results, computation listing, figures), saved scenarios, and links that reproduce a set of inputs.
 
-<!-- COUNTS -->**57 calculators ready** across 9 disciplines, with 51 more on the roadmap.<!-- /COUNTS -->
+<!-- COUNTS -->**60 calculators ready** across 9 disciplines, with 48 more on the roadmap.<!-- /COUNTS -->
 
 ## Calculators
 
@@ -107,7 +107,7 @@ Engineering calculators for Alaimo Group disciplines. Each calculator includes:
 | [Groundwater velocity & travel time](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/environmental/groundwater-velocity.html) | Darcy flux, seepage velocity and plume travel time. | Darcy's law |
 | [Noise propagation](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/environmental/noise.html) | Point and line source attenuation and decibel addition. | FHWA TNM |
 
-### Construction Management & Inspection (5 ready)
+### Construction Management & Inspection (8 ready)
 
 | Calculator | What it does | Basis |
 |---|---|---|
@@ -116,6 +116,9 @@ Engineering calculators for Alaimo Group disciplines. Each calculator includes:
 | [Field density & compaction](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/construction/compaction.html) | Percent compaction, moisture window and pass/fail against Proctor. | ASTM D698, D1557 |
 | [OSHA trench sloping](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/construction/trench-sloping.html) | Maximum allowable slopes, benching and top width by soil type. | 29 CFR 1926 Subpart P |
 | [Earned value & performance](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/construction/earned-value.html) | CPI, SPI, estimate at completion and variance. | PMI, AACE |
+| [Change order pricing](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/construction/change-order.html) | Labor, equipment, materials and markups. | NJ Local Public Contracts |
+| [Liquidated damages & time](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/construction/liquidated-damages.html) | Contract time, extensions and LDs owed. | Contracts |
+| [Pay estimate & retainage](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/construction/pay-estimate.html) | Progress payment, retainage and balance to finish. | N.J.S.A. 40A:11-16.3 |
 <!-- /CALCS -->
 
 Planned calculators are listed in [docs/ROADMAP.md](docs/ROADMAP.md).

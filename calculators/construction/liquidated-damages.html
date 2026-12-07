@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Liquidated Damages and Contract Time | Alaimo Engineering Calculators</title>
+<meta name="description" content="Contract time in calendar or working days from the notice to proceed, approved extensions, required against actual substantial completion, and liquidated damages at a flat or tiered daily rate, using real date arithmetic and an editable holiday list.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+<style>
+.dt{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}
+.dt label{font-size:14px;font-weight:500}
+.dt input{width:100%;margin-top:6px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--soft);font-size:15px;min-height:42px;color:inherit}
+#hol{width:100%;min-height:150px;margin-top:6px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--soft);font:14px/1.45 ui-monospace,Menlo,Consolas,monospace;color:inherit}
+.rows .x{min-height:40px;min-width:40px}
+.rows td:first-child input{text-align:left}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Construction Management &amp; Inspection</a><span class="sep">/</span><span>Liquidated damages</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Construction Management &amp; Inspection</div>
+  <h1>Liquidated damages and time</h1>
+  <p>Required substantial completion date from the notice to proceed, contract time in calendar or working days and approved extensions, compared with the actual date, and liquidated damages at a flat or tiered daily rate.</p>
+  <div class="proj">
+   <div><label for="proj">Project / contract</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="LD=\sum_k r_k\,\big(\min(d,\,n_k)-n_{k-1}\big)^+,\quad d=t_{SC}-t_{req}" data-inline></span><small>d = days late (calendar or working); r<sub>k</sub> in $/day for days n<sub>k&minus;1</sub>+1 to n<sub>k</sub></small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Contract time <span>From the notice to proceed</span></h2>
+   <div class="dt"><div><label for="ntpIn">Notice to proceed date</label><input type="date" id="ntpIn"></div><div><label for="actIn">Actual (or forecast) substantial completion</label><input type="date" id="actIn"></div></div>
+   <div id="inTime"></div></div>
+  <div class="sec"><h2>Approved extensions <span>Days, in the contract time basis</span></h2>
+   <div class="scroll"><table class="rows" id="extT"></table></div>
+   <div class="row" style="margin-top:10px"><button class="btn alt mini" id="addExt" type="button">Add extension</button></div>
+   <div class="tot" id="extTot"></div></div>
+  <div class="sec"><h2>Working days <span>Non-working days for working-day counts</span></h2><div id="inWork"></div>
+   <label for="hol" style="display:block;margin-top:10px;font-size:14px;font-weight:500">Holidays and shutdowns</label>
+   <textarea id="hol" spellcheck="false" aria-describedby="holHint"></textarea>
+   <p class="hint" id="holHint">One per line: <code>YYYY-MM-DD name</code>, or a range <code>YYYY-MM-DD to YYYY-MM-DD name</code>. Sample list: US federal holidays as observed. Edit to match your contract's definition of a working day.</p>
+   <div class="row" style="margin-top:8px"><button class="btn alt mini" id="fedHol" type="button">Insert federal holidays for project years</button></div></div>
+  <div class="sec"><h2>Liquidated damages <span>Contract rate; sample values</span></h2><div id="inLD"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="tl" viewBox="0 0 800 520" role="img" aria-label="Timeline from notice to proceed through original and extended contract time to required and actual substantial completion"></svg>
+   <div class="qbox"><div class="k" id="rk">Liquidated damages</div><div class="q"><span id="rv">-</span><small id="ru"></small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>Damages against days late, and how the counting basis stretches the calendar.</p>
+ <div class="charts">
+  <div class="card"><h3>Damages against days late</h3><p class="sub">Liquidated damages for 0 to well past your delay, at the tiered schedule and at the first-tier rate flat, with the cap if set. The dot is your design point.</p><div class="cfig"><canvas id="cLD"></canvas></div></div>
+  <div class="card"><h3>Calendar span of the contract time</h3><p class="sub">Calendar days from the start of the count to the required completion, against contract time, on a calendar-day and a working-day basis with your holiday list. The dot is your contract.</p><div class="cfig"><canvas id="cSp"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. with pending weather request" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Dates as day numbers</b>Every date is converted to an integer day number n = Date.UTC(y, m, d)/86,400,000, days since 1 January 1970. Differences of day numbers are exact calendar-day counts, including leap years, with no time zone or daylight saving error.</div>
+  <div><b>2. Contract time</b>The count starts on the NTP date (day 1) or the day after, per your contract. Total time is the original time plus approved extensions. Calendar basis: required date = start + T &minus; 1. Working-day basis: a forward scan from the start counts working days (not a weekend day, not in the holiday list) until the count reaches T. The scan is exact and finite; it stops after 40,000 days.</div>
+  <div><b>3. Days late and damages</b>Days late are counted after the required date up to and including the actual date, in calendar or working days as selected. Damages sum each tier's rate times the days that fall in that tier, then the cap (if any) is applied.</div>
+  <div><b>4. Checks</b>Flags a late finish, damages at the cap, an NTP or actual date on a non-working day, holiday lines that cannot be read, and extensions that are large relative to the original time.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Gregorian calendar, whole days; time of day is ignored. (2) Contract time is counted inclusively: if day 1 is the start date, day T is the last day allowed. (3) Approved extensions are expressed in the same basis as the contract time and simply add to it. (4) A working day is any day that is not a weekend day of the chosen work week and is not listed as a holiday or shutdown. Weather days, if excluded by the contract, must be granted as extensions.</p>
+
+ <div class="thm"><b>1. Day numbers.</b> One day is 24 h &times; 60 min/h &times; 60 s/min &times; 1000 ms/s = 86,400,000 ms. JavaScript's Date.UTC returns milliseconds since 1970-01-01 00:00 UTC on the proleptic Gregorian calendar, so for midnight UTC dates
+  <div class="eq" data-tex="n=\frac{\text{Date.UTC}(y,m,d)}{86{,}400{,}000\ \text{ms/day}}\in\mathbb{Z},\qquad \text{dow}=(n+4)\bmod 7"></div>
+  is an integer day count. 1 January 1970 was a Thursday, so the constant 4 maps n = 0 to Thursday with 0 = Sunday.</div>
+
+ <div class="thm"><b>2. Calendar-day completion.</b> If the count starts on day number s and day s is day 1, day k falls on s + k &minus; 1. With original time T<sub>0</sub> and extensions E<sub>i</sub>,
+  <div class="eq" data-tex="T=T_0+\sum_i E_i,\qquad t_{req}=s+T-1,\qquad d_{late}=\max(0,\ t_{SC}-t_{req})"></div></div>
+
+ <div class="thm"><b>3. Working-day completion.</b> Let w(x) = 1 if day x is a working day and 0 otherwise, and W(a, b) = &Sigma;<sub>x=a..b</sub> w(x). The required date is the smallest t with W(s, t) = T. Days late on a working-day count are W(t<sub>req</sub> + 1, t<sub>SC</sub>).
+  <div class="eq" data-tex="t_{req}=\min\{t\ge s:\ W(s,t)=T\},\qquad t_{req}-s+1=T+\#\{\text{non-working days in }[s,t_{req}]\}"></div></div>
+
+ <div class="thm"><b>4. Theorem: with a 5-day week and no holidays, T working days span 7&lfloor;(T&minus;1)/5&rfloor; + r calendar days, where r is between 1 and 7.</b> Any 7 consecutive days contain exactly one Saturday and one Sunday, so exactly 5 working days. After q = &lfloor;(T &minus; 1)/5&rfloor; full weeks, 5q working days have elapsed in 7q calendar days, and the remaining T &minus; 5q working days (1 to 5) are reached within the next 7 calendar days. Hence
+  <div class="eq" data-tex="7\Big\lfloor\frac{T-1}{5}\Big\rfloor+1\ \le\ t_{req}-s+1\ \le\ 7\Big\lfloor\frac{T-1}{5}\Big\rfloor+7\qquad\blacksquare"></div>
+  So a working-day contract runs about 7/5 = 1.4 times its length in calendar days, plus one calendar day per holiday that falls on a weekday.</div>
+
+ <div class="thm"><b>5. Tiered damages.</b> With tier limits 0 = n<sub>0</sub> &lt; n<sub>1</sub> &lt; n<sub>2</sub> &lt; n<sub>3</sub> = &infin; and rates r<sub>k</sub> in $/day, the days late d fall in tier k for the overlap of (n<sub>k&minus;1</sub>, n<sub>k</sub>] with (0, d]:
+  <div class="eq" data-tex="LD(d)=\sum_{k=1}^{3} r_k\,\max\!\big(0,\ \min(d,n_k)-n_{k-1}\big),\qquad LD_{final}=\min\big(LD(d),\ c\cdot C\big)"></div>
+  Units: $/day &times; day = $. LD(d) is continuous and piecewise linear with slope r<sub>k</sub> in tier k, so it is non-decreasing in d whenever every r<sub>k</sub> &ge; 0. A flat rate is the case r<sub>1</sub> = r<sub>2</sub> = r<sub>3</sub>.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>The contract governs: how time is counted, what counts as a working day (weekends, holidays, seasonal or winter shutdowns, weather), and whether damages run in calendar or working days. Check the supplementary conditions.</li>
+  <li>Extensions must be approved in writing (change order or time extension). Pending requests, concurrent delay and owner-caused delay are not analysed here; use the CPM schedule.</li>
+  <li>Damages stop at substantial completion as defined in the contract, not at final acceptance, unless the contract says otherwise. Interim milestones need separate calculations.</li>
+  <li>Liquidated damages must be a reasonable forecast of the owner's actual damages to be enforceable. The daily rate is set in the contract documents; this calculator does not set or validate it. Not legal advice.</li>
+  <li>The federal holiday list follows 5 U.S.C. 6103 with Saturday holidays observed on Friday and Sunday holidays on Monday. State and contract holiday lists differ.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>23 CFR 635.127, Agreement provisions regarding overruns in contract time (federal-aid highway contracts). <a href="https://www.ecfr.gov/current/title-23/chapter-I/subchapter-G/part-635/subpart-A/section-635.127">ecfr.gov</a></li>
+  <li>5 U.S.C. 6103, Holidays. <a href="https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title5-section6103&amp;num=0&amp;edition=prelim">uscode.house.gov</a></li>
+  <li>New Jersey Department of Transportation (2019). Standard Specifications for Road and Bridge Construction, Section 108, Prosecution and Progress.</li>
+  <li>Engineers Joint Contract Documents Committee (2018). EJCDC C-700, Standard General Conditions of the Construction Contract (Contract Times, substantial completion and liquidated damages).</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,$$,f,tf,svg,pal,esc}=AK;
+const fin=x=>typeof x==='number'&&Number.isFinite(x);
+const num=x=>{const v=+x;return Number.isFinite(v)?v:0};
+const money=(x,d=0)=>fin(x)?(x<0?'−':'')+'$'+f(Math.abs(x),d):'-';
+const tm=(x,d=0)=>fin(x)?'\\$'+tf(x,d):'\\text{-}';
+const DAY=86400000,WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+/* ---------- dates as integer day numbers ---------- */
+const dn=(y,m,d)=>Date.UTC(y,m-1,d)/DAY;
+function parse(s){const m=/^\s*(\d{4})-(\d{1,2})-(\d{1,2})/.exec(String(s||''));if(!m)return NaN;const y=+m[1],mo=+m[2],d=+m[3];const n=dn(y,mo,d);const t=new Date(n*DAY);
+ return t.getUTCFullYear()===y&&t.getUTCMonth()===mo-1&&t.getUTCDate()===d?n:NaN}
+const ymd=n=>{if(!fin(n))return null;const t=new Date(n*DAY);return{y:t.getUTCFullYear(),m:t.getUTCMonth()+1,d:t.getUTCDate()}};
+const iso=n=>{const a=ymd(n);return a?`${a.y}-${String(a.m).padStart(2,'0')}-${String(a.d).padStart(2,'0')}`:'-'};
+const dow=n=>((n+4)%7+7)%7;
+const fd=n=>{const a=ymd(n);return a?`${WD[dow(n)]} ${MO[a.m-1]} ${a.d}, ${a.y}`:'-'};
+const sd=n=>{const a=ymd(n);return a?`${MO[a.m-1]} ${a.d}, ${a.y}`:'-'};
+
+/* US federal holidays, 5 U.S.C. 6103, observed (Sat -> Fri, Sun -> Mon) */
+function nthDow(y,m,wd,k){const first=dn(y,m,1),off=(wd-dow(first)+7)%7;return first+off+7*(k-1)}
+function lastDow(y,m,wd){const last=dn(y,m+1,1)-1;return last-((dow(last)-wd+7)%7)}
+function fedHol(y){const obs=n=>dow(n)===6?n-1:dow(n)===0?n+1:n;
+ return[[obs(dn(y,1,1)),"New Year's Day"],[nthDow(y,1,1,3),'Martin Luther King Jr. Day'],[nthDow(y,2,1,3),"Washington's Birthday"],[lastDow(y,5,1),'Memorial Day'],[obs(dn(y,6,19)),'Juneteenth'],
+  [obs(dn(y,7,4)),'Independence Day'],[nthDow(y,9,1,1),'Labor Day'],[nthDow(y,10,1,2),'Columbus Day'],[obs(dn(y,11,11)),'Veterans Day'],[nthDow(y,11,4,4),'Thanksgiving Day'],[obs(dn(y,12,25)),'Christmas Day']]}
+const holText=ys=>ys.flatMap(y=>fedHol(y)).sort((a,b)=>a[0]-b[0]).map(([n,t])=>`${iso(n)} ${t}`).join('\n');
+function parseHol(txt){const set=new Map(),bad=[];String(txt||'').split(/\r?\n/).forEach((ln,i)=>{const l=ln.trim();if(!l||l[0]==='#')return;
+  const m=/^(\d{4}-\d{1,2}-\d{1,2})(?:\s*(?:to|–|-{1,2})\s*(\d{4}-\d{1,2}-\d{1,2}))?\s*(.*)$/.exec(l);if(!m){bad.push(i+1);return}
+  const a=parse(m[1]),b=m[2]?parse(m[2]):a;if(!fin(a)||!fin(b)||b<a||b-a>3660){bad.push(i+1);return}for(let n=a;n<=b;n++)if(!set.has(n))set.set(n,m[3]||'Holiday')});return{set,bad}}
+
+/* ---------- pure calculation ---------- */
+const MAXSCAN=40000;
+function calc(S){
+ const H=parseHol(S.hol),wk=num(S.wk)===6?6:5;
+ const isWork=n=>!H.set.has(n)&&dow(n)!==0&&(wk===6||dow(n)!==6);
+ const ntp=parse(S.ntp),act=parse(S.act),s=fin(ntp)?(S.day1==='next'?ntp+1:ntp):NaN;
+ const exts=(Array.isArray(S.ext)?S.ext:[]).map(e=>({d:e.d||'',n:Math.round(num(e.n))}));
+ const T0=Math.max(0,Math.round(num(S.T))),E=exts.reduce((a,e)=>a+e.n,0),T=T0+E,work=S.basis==='work';
+ const r={H,wk,isWork,ntp,act,s,exts,T0,E,T,work,bad:H.bad};
+ // nth working day from s (W(s,t)=k), exact forward scan
+ const nth=k=>{if(!fin(s)||k<1)return NaN;let c=0;for(let n=s;n<s+MAXSCAN;n++){if(isWork(n)&&++c===k)return n}return NaN};
+ const W=(a,b)=>{let c=0;if(!fin(a)||!fin(b))return NaN;for(let n=a;n<=b&&n<a+MAXSCAN;n++)if(isWork(n))c++;return c};
+ r.W=W;
+ const end=k=>work?nth(k):(fin(s)&&k>=1?s+k-1:NaN);
+ r.orig=end(T0);r.req=end(T);
+ // cumulative extension end dates for the figure
+ let acc=T0;r.extEnds=exts.map(e=>{const a=acc;acc+=e.n;return{from:end(a),to:end(acc),n:e.n,d:e.d}});
+ r.nonwork=fin(r.req)&&fin(s)?(r.req-s+1)-W(s,r.req):NaN;
+ r.calSpan=fin(r.req)&&fin(s)?r.req-s+1:NaN;
+ // days late
+ r.ldWork=S.ldDays==='work';
+ r.calLate=fin(act)&&fin(r.req)?act-r.req:NaN;
+ r.late=!fin(r.calLate)?NaN:r.calLate<=0?0:(r.ldWork?W(r.req+1,act):r.calLate);
+ r.early=fin(r.calLate)&&r.calLate<0?-r.calLate:0;
+ r.used=fin(act)&&fin(s)?(work?W(s,act):act-s+1):NaN;r.usedPct=T>0?r.used/T:NaN;
+ // tiers
+ const r1=num(S.r1),tiered=!!S.tiered,n1=Math.max(0,num(S.n1)),n2=Math.max(n1,num(S.n2)),r2=tiered?num(S.r2):r1,r3=tiered?num(S.r3):r1;
+ r.tiers=tiered?[[0,n1,r1],[n1,n2,r2],[n2,Infinity,r3]]:[[0,Infinity,r1]];r.tiered=tiered;
+ r.ldOf=d=>r.tiers.reduce((a,[lo,hi,rt])=>a+rt*Math.max(0,Math.min(d,hi)-lo),0);
+ r.parts=r.tiers.map(([lo,hi,rt])=>({lo,hi,rt,d:fin(r.late)?Math.max(0,Math.min(r.late,hi)-lo):NaN})).filter(p=>p.d>0||r.tiers.length===1);
+ r.ldRaw=fin(r.late)?r.ldOf(r.late):NaN;
+ r.capPct=num(S.cap)/100;r.amt=num(S.amt);r.cap=r.capPct>0&&r.amt>0?r.capPct*r.amt:Infinity;
+ r.LD=fin(r.ldRaw)?Math.min(r.ldRaw,r.cap):NaN;r.capped=fin(r.ldRaw)&&r.ldRaw>r.cap;
+ r.ntpNW=fin(ntp)&&!isWork(ntp);r.actNW=fin(act)&&!isWork(act);
+ r.holIn=fin(s)&&fin(r.req)?[...H.set.entries()].filter(([n])=>n>=s&&n<=Math.max(r.req,fin(act)?act:r.req)).sort((a,b)=>a[0]-b[0]):[];
+ r.ok=fin(r.req)&&fin(act);
+ return r}
+
+/* ---------- figure: timeline ---------- */
+function draw(S,r){const P=pal(),s=$('#tl');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const cO=P.series[0],cE=P.gold,cA=P.series[2],cL=P.bad;
+ if(!fin(r.s)||!fin(r.req)){svg('text',{x:560,y:300,'text-anchor':'middle','font-size':16,fill:P.mute,text:'Enter a valid NTP date and contract time'},s);AK.legend($('#legend'),[]);return}
+ const lo=r.ntp,hi=Math.max(r.req,fin(r.act)?r.act:r.req,r.orig||lo)+1,span=Math.max(14,hi-lo),pad=span*0.03,x0=40,x1=fin(r.act)&&r.act>r.req?620:720;
+ const X=n=>x0+(n-(lo-pad))/(span+2*pad)*(x1-x0);
+ const yAx=414,rows=[[256,'Original contract time'],[312,'Approved extensions'],[368,'Actual / forecast']];
+ // month grid
+ const a=ymd(lo);let y=a.y,m=a.m;for(let k=0;k<240;k++){const n=dn(y,m,1);if(n>hi+pad)break;if(n>=lo-pad){svg('line',{x1:X(n),y1:226,x2:X(n),y2:yAx,stroke:P.line,'stroke-width':1},s);
+   const nx=dn(m===12?y+1:y,m===12?1:m+1,1),wM=X(Math.min(nx,hi+pad))-X(n);if(wM>22)svg('text',{x:X(n)+4,y:yAx+19,'font-size':12,fill:P.mute,text:MO[m-1]+(m===1||(k===0&&wM>60)?` ${y}`:'')},s)}
+  m++;if(m>12){m=1;y++}}
+ // non-working days strip
+ const sy=yAx-16;svg('text',{x:x1,y:sy-6,'text-anchor':'end','font-size':11.5,fill:P.mute,text:r.work||r.ldWork?'Non-working days (weekends light, holidays gold)':'Holidays in the list (calendar-day contract: not excluded)'},s);
+ for(let n=Math.ceil(lo-pad);n<=hi+pad;n++){const hol=r.H.set.has(n),we=!hol&&(r.work||r.ldWork)&&!r.isWork(n);if(hol||(we&&span<500))svg('rect',{x:X(n)-0.6,y:sy,width:Math.max(1.2,X(n+1)-X(n)-0.4),height:12,fill:hol?P.gold:(P.dark?'#3a4a62':'#cfd6df')},s)}
+ svg('line',{x1:x0,y1:yAx,x2:x1,y2:yAx,stroke:P.ink,'stroke-width':1.5},s);
+ rows.forEach(([yy,l])=>svg('text',{x:x0,y:yy-24,'font-size':13,'font-weight':600,fill:P.ink,text:l},s));
+ const bar=(a,b,yy,c,op=1)=>{if(!fin(a)||!fin(b)||b<a)return;svg('rect',{x:X(a),y:yy-16,width:Math.max(2,X(b+1)-X(a)),height:28,rx:3,fill:c,opacity:op},s)};
+ const unit=r.work?'working days':'calendar days';
+ bar(r.s,r.orig,rows[0][0],cO);svg('text',{x:X(r.s)+8,y:rows[0][0]+3,'font-size':13,fill:P.dark?'#0b1a2e':'#fff','font-weight':600,text:`${r.T0} ${unit}`},s);
+ let e0=r.orig;r.extEnds.forEach((e,i)=>{if(e.n>0&&fin(e.to)){bar(e0+1,e.to,rows[1][0],cE,i%2?0.7:1);const w=X(e.to+1)-X(e0+1);if(w>26)svg('text',{x:(X(e0+1)+X(e.to+1))/2,y:rows[1][0]+4,'text-anchor':'middle','font-size':12.5,'font-weight':600,fill:'#1b1b1b',text:`+${e.n}`},s);e0=e.to}});
+ if(r.E===0)svg('text',{x:X(r.orig)+6,y:rows[1][0]+4,'font-size':12.5,fill:P.mute,text:'none'},s);
+ if(fin(r.act)){const late=r.act>r.req;bar(r.s,late?r.req:r.act,rows[2][0],cA);
+  if(late){const yy=rows[2][0];svg('rect',{x:X(r.req+1),y:yy-16,width:Math.max(2,X(r.act+1)-X(r.req+1)),height:28,rx:3,fill:cL,opacity:0.85},s);
+   const pid='hatch';const d=svg('defs',{},s),pt=svg('pattern',{id:pid,width:8,height:8,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'},d);svg('line',{x1:0,y1:0,x2:0,y2:8,stroke:'#fff','stroke-width':2,opacity:0.45},pt);
+   svg('rect',{x:X(r.req+1),y:yy-16,width:Math.max(2,X(r.act+1)-X(r.req+1)),height:28,rx:3,fill:`url(#${pid})`},s);
+   svg('text',{x:X(r.act+1)+6,y:yy+4,'font-size':13,'font-weight':700,fill:cL,text:`${r.late} ${r.ldWork?'working':'calendar'} days late`},s)}
+  else svg('text',{x:X(r.act+1)+6,y:rows[2][0]+4,'font-size':13,'font-weight':600,fill:P.ok,text:r.early?`${r.early} days early`:'on the required date'},s)}
+ // markers
+ const mark=(n,c,lab,yy,anc)=>{svg('line',{x1:X(n),y1:226,x2:X(n),y2:yAx+30,stroke:c,'stroke-width':2,'stroke-dasharray':'5 4'},s);svg('text',{x:X(n),y:yy,'text-anchor':anc,'font-size':12.5,'font-weight':600,fill:c,text:lab},s)};
+ const LY=yAx+44;mark(r.ntp,P.ink,`NTP ${sd(r.ntp)}`,LY,'start');mark(r.req+1,cO,`Required ${sd(r.req)}`,LY,fin(r.act)&&r.act>r.req?'end':'start');
+ if(fin(r.act)&&r.act!==r.req)mark(r.act+1,r.act>r.req?cL:P.ok,`Actual ${sd(r.act)}`,LY,r.act>r.req?'start':'end');
+ // summary, top right
+ [[`Contract time ${r.T0} + ${r.E} = ${r.T} ${unit}`,P.ink,600],[`Required substantial completion ${fd(r.req)}`,P.mute,400],[fin(r.act)?`Actual ${fd(r.act)}`:'',P.mute,400]].forEach(([t,c,w],i)=>svg('text',{x:786,y:30+i*21,'text-anchor':'end','font-size':13.5,'font-weight':w,fill:c,text:t},s));
+ svg('text',{x:400,y:502,'text-anchor':'middle','font-size':14,fill:P.ink,'font-weight':700,text:fin(r.LD)?(r.late>0?`LD = ${r.parts.map(p=>`${p.d} × ${money(p.rt)}`).join(' + ')} = ${money(r.ldRaw)}${r.capped?`, capped at ${money(r.cap)}`:''}`:'No liquidated damages'):''},s);
+ AK.legend($('#legend'),[[cO,'Original contract time'],[cE,'Approved extensions'],[cA,'Time used'],[cL,'Late: damages assessed'],[P.gold,'Holiday or shutdown']])}
+
+/* ---------- live proof (Part 1) ---------- */
+function live(S,r){const st=[];const unit=r.work?'working days':'calendar days';
+ st.push({t:'Dates as day numbers',tex:`n_{NTP}=\\frac{\\text{Date.UTC}(${ymd(r.ntp)?ymd(r.ntp).y:'-'},${ymd(r.ntp)?ymd(r.ntp).m:'-'},${ymd(r.ntp)?ymd(r.ntp).d:'-'})}{86{,}400{,}000}=${fin(r.ntp)?r.ntp:'\\text{-}'},\\qquad n_{SC}=${fin(r.act)?r.act:'\\text{-}'}`,x:`NTP ${fd(r.ntp)}; actual ${fd(r.act)}. Day of week = (n + 4) mod 7.`});
+ st.push({t:'Start of the count',tex:`s=n_{NTP}${S.day1==='next'?'+1':''}=${fin(r.s)?r.s:'\\text{-}'}`,x:`Day 1 is ${fd(r.s)}.`});
+ st.push({t:'Total contract time',tex:`T=T_0+\\sum E_i=${r.T0}${r.exts.map(e=>(e.n<0?'-':'+')+Math.abs(e.n)).join('')}=${r.T}\\ \\text{${unit}}`});
+ if(r.work){st.push({t:'Required completion, working-day scan',tex:`t_{req}=\\min\\{t:\\ W(s,t)=${r.T}\\}=${fin(r.req)?r.req:'\\text{-}'},\\qquad t_{req}-s+1=${r.T}+${fin(r.nonwork)?r.nonwork:'-'}=${fin(r.calSpan)?r.calSpan:'-'}`,x:`${fin(r.nonwork)?r.nonwork:'-'} non-working days (weekends and listed holidays) fall in the period. Required date ${fd(r.req)}; original time alone ends ${fd(r.orig)}.`})}
+ else st.push({t:'Required completion, calendar days',tex:`t_{req}=s+T-1=${r.s}+${r.T}-1=${fin(r.req)?r.req:'\\text{-}'}`,x:`${fd(r.req)}. Original time alone ends ${fd(r.orig)}.`});
+ st.push({t:'Days late',tex:r.ldWork?`d=W(t_{req}+1,\\,t_{SC})=W(${fin(r.req)?r.req+1:'-'},\\,${fin(r.act)?r.act:'-'})=${fin(r.late)?r.late:'\\text{-}'}\\ \\text{working days}`:`d=\\max(0,\\ t_{SC}-t_{req})=\\max(0,\\ ${fin(r.act)?r.act:'-'}-${fin(r.req)?r.req:'-'})=${fin(r.late)?r.late:'\\text{-}'}\\ \\text{calendar days}`,
+  x:r.early?`Finished ${r.early} calendar days before the required date.`:''});
+ st.push({t:'Liquidated damages',tex:fin(r.late)&&r.late>0?`LD=${r.parts.map(p=>`${p.d}\\times${tm(p.rt)}`).join('+')}=${tm(r.ldRaw)}`:`LD=0`,x:r.tiered?`Tiers: days 1 to ${f(num(S.n1),0)} at ${money(num(S.r1))}/day, to ${f(Math.max(num(S.n1),num(S.n2)),0)} at ${money(num(S.r2))}/day, then ${money(num(S.r3))}/day.`:`Flat rate ${money(num(S.r1))}/day.`});
+ if(fin(r.cap))st.push({t:'Cap',tex:`LD=\\min(${tm(r.ldRaw)},\\ ${tf(r.capPct*100,1)}\\%\\times${tm(r.amt)})=\\min(${tm(r.ldRaw)},\\ ${tm(r.cap)})=${tm(r.LD)}`});
+ st.push({t:'Time used',tex:`\\frac{${fin(r.used)?r.used:'-'}}{${r.T}}=${fin(r.usedPct)?tf(r.usedPct*100,1):'\\text{-}'}\\%`,x:`${r.work?'Working':'Calendar'} days from the start of the count to the actual date, inclusive.`});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgLD(P){const r=APP.R,mx=Math.max(30,Math.ceil(((r.late||0)*2+10)/10)*10,r.tiered?Math.min(400,Math.max(num(APP.S.n2)*1.3,0)):0),xs=[];for(let i=0;i<=120;i++)xs.push(mx*i/120);
+ const capd=x=>Math.min(r.ldOf(x),r.cap),r1=r.tiers[0][2];
+ const ds=[{label:r.tiered?'Tiered schedule':'Flat rate',data:xs.map(x=>({x,y:capd(x)})),borderColor:P.series[0],borderWidth:2.5,pointRadius:0}];
+ if(r.tiered)ds.push({label:'First-tier rate, flat',data:xs.map(x=>({x,y:Math.min(r1*x,r.cap)})),borderColor:P.gold,borderWidth:2,borderDash:[6,4],pointRadius:0});
+ if(fin(r.cap))ds.push({label:'Cap',data:[{x:0,y:r.cap},{x:mx,y:r.cap}],borderColor:P.bad,borderWidth:1.5,borderDash:[3,3],pointRadius:0});
+ if(fin(r.late))ds.push({label:'Design point',type:'scatter',data:[{x:r.late,y:r.LD}],backgroundColor:P.bad,pointRadius:7});
+ const o=AK.chartBase(P,'Days late','Liquidated damages ($)');o.scales.x.min=0;o.scales.x.max=mx;o.scales.y.min=0;o.scales.y.ticks=Object.assign({},o.scales.y.ticks,{callback:v=>'$'+f(v,0)});
+ return{type:'line',data:{datasets:ds},options:o}}
+function cfgSp(P){const r=APP.R,mx=Math.max(60,Math.ceil(r.T*1.6/10)*10);const cal=[],wk=[];
+ if(fin(r.s)){let c=0,n=r.s;wk.push({x:0,y:0});for(let k=1;k<=mx&&n<r.s+MAXSCAN;n++){if(r.isWork(n)){c++;if(c===k){wk.push({x:k,y:n-r.s+1});k++}}}}
+ for(let k=0;k<=mx;k+=Math.max(1,Math.round(mx/60)))cal.push({x:k,y:k});
+ const ds=[{label:'Calendar-day basis',data:cal,borderColor:P.gold,borderWidth:2.5,borderDash:[6,4],pointRadius:0},{label:`Working-day basis (${r.wk}-day week)`,data:wk,borderColor:P.series[0],borderWidth:2,pointRadius:0,stepped:true}];
+ if(fin(r.calSpan))ds.push({label:'Your contract',type:'scatter',data:[{x:r.T,y:r.calSpan}],backgroundColor:P.bad,pointRadius:7});
+ const o=AK.chartBase(P,'Contract time T (days)','Calendar days from start to required date');o.scales.x.min=0;o.scales.x.max=mx;o.scales.y.min=0;
+ return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- custom inputs ---------- */
+let UPD=null;
+function buildExt(S){const t=$('#extT');
+ t.innerHTML=`<colgroup><col><col style="width:26%"><col style="width:48px"></colgroup><thead><tr><th>Basis of extension</th><th class="r" style="text-align:right">Days</th><th></th></tr></thead><tbody>${S.ext.map((e,i)=>`<tr><td><input type="text" data-i="${i}" data-k="d" aria-label="Extension ${i+1} description" value="${esc(e.d)}"></td><td><input type="number" inputmode="numeric" step="1" data-i="${i}" data-k="n" aria-label="Extension ${i+1} days" value="${e.n}"></td><td><button class="x" type="button" data-del="${i}" aria-label="Remove extension ${i+1}">✕</button></td></tr>`).join('')}</tbody>`;
+ $$('input',t).forEach(el=>el.addEventListener('input',()=>{const i=+el.dataset.i;if(el.dataset.k==='d')S.ext[i].d=el.value;else{const v=parseFloat(el.value);if(!fin(v))return;S.ext[i].n=Math.round(v)}UPD&&UPD()}));
+ $$('[data-del]',t).forEach(b=>b.addEventListener('click',()=>{S.ext.splice(+b.dataset.del,1);buildExt(S);UPD&&UPD()}))}
+function syncDates(S){const a=$('#ntpIn'),b=$('#actIn'),h=$('#hol');if(document.activeElement!==a)a.value=S.ntp||'';if(document.activeElement!==b)b.value=S.act||'';if(document.activeElement!==h)h.value=S.hol||''}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'construction.liquidated-damages',
+ defaults:{proj:'Sample: Maple Avenue roadway and drainage improvements, Contract 2026-04',by:'',ntp:'2026-04-06',act:'2026-11-13',basis:'cal',day1:'ntp',T:180,
+  ext:[{d:'CO No. 2, added drainage on Elm Street',n:14},{d:'Unforeseen utility conflict (approved)',n:7}],wk:5,hol:holText([2026,2027]),ldDays:'cal',r1:1000,tiered:false,n1:30,r2:1500,n2:60,r3:2000,cap:0,amt:2450000},
+ forms:{
+  '#inTime':[{k:'basis',label:'Contract time basis',type:'seg',options:[['cal','Calendar days'],['work','Working days']]},
+   {k:'T',label:'Original contract time',unit:'days',type:'number',min:0,max:5000,step:1},
+   {k:'day1',label:'Day 1 of the count',type:'seg',options:[['ntp','NTP date'],['next','Day after NTP']],hint:'Most general conditions start contract time on the date stated in the NTP. Check yours.'}],
+  '#inWork':[{k:'wk',label:'Work week',type:'seg',options:[[5,'Mon to Fri'],[6,'Mon to Sat']]}],
+  '#inLD':[{k:'ldDays',label:'Count days late in',type:'seg',options:[['cal','Calendar days'],['work','Working days']]},
+   {k:'r1',label:'Daily rate',unit:'$/day',type:'number',min:0,max:1e6,step:50,hint:'Set by the contract documents. Sample value.'},
+   {k:'tiered',label:'Tiered rate schedule',type:'check'},
+   {grid:2,show:S=>!!S.tiered,fields:[{k:'n1',label:'First rate through day',type:'number',min:0,max:5000,step:1},{k:'r2',label:'Then',unit:'$/day',type:'number',min:0,max:1e6,step:50},{k:'n2',label:'Through day',type:'number',min:0,max:5000,step:1},{k:'r3',label:'Thereafter',unit:'$/day',type:'number',min:0,max:1e6,step:50}]},
+   {k:'amt',label:'Contract amount',unit:'$',type:'number',min:0,max:1e10,step:1000},{k:'cap',label:'Cap on damages, 0 = none',unit:'% of contract',type:'number',min:0,max:100,step:0.5}]},
+ calc,
+ setup(S,update){UPD=update;if(!Array.isArray(S.ext))S.ext=[];buildExt(S);syncDates(S);
+  $('#ntpIn').addEventListener('change',e=>{S.ntp=e.target.value;update()});$('#actIn').addEventListener('change',e=>{S.act=e.target.value;update()});
+  $('#hol').addEventListener('input',e=>{S.hol=e.target.value;update()});
+  $('#addExt').addEventListener('click',()=>{S.ext.push({d:'',n:0});buildExt(S);update()});
+  $('#fedHol').addEventListener('click',()=>{const r=calc(S);const a=ymd(r.ntp),b=ymd(Math.max(r.req||r.ntp,r.act||r.ntp));if(!a){AK.toast('Enter the NTP date first');return}
+   const ys=[];for(let y=a.y;y<=Math.min(b.y+1,a.y+15);y++)ys.push(y);const H=parseHol(S.hol);const add=ys.flatMap(y=>fedHol(y)).filter(([n])=>!H.set.has(n)).map(([n,t])=>`${iso(n)} ${t}`);
+   S.hol=(String(S.hol||'').trim()+'\n'+add.join('\n')).trim();syncDates(S);update();AK.toast(`Added ${add.length} holidays`)})},
+ onSync(S){if(!Array.isArray(S.ext))S.ext=[];buildExt(S);syncDates(S)},
+ render(S,r){
+  const late=fin(r.late)&&r.late>0;
+  $('#rk').textContent='Liquidated damages';$('#rv').textContent=fin(r.LD)?money(r.LD):'-';$('#ru').textContent='';
+  $('#rs').textContent=!r.ok||!fin(r.req)?'Check the NTP date, completion date and contract time':late?`${r.late} ${r.ldWork?'working':'calendar'} days late; required ${sd(r.req)}`:`On time; required ${sd(r.req)}`;
+  const W=[];
+  if(!fin(r.ntp))W.push({t:'Enter a valid notice to proceed date.',cls:'bad'});
+  if(!fin(r.act))W.push({t:'Enter the actual or forecast substantial completion date.',cls:'bad'});
+  if(r.T<1)W.push({t:'Total contract time must be at least 1 day.',cls:'bad'});
+  if(r.ok&&r.T>=1&&!fin(r.req))W.push({t:'No completion date found within 40,000 days. Check the holiday list for an over-long shutdown range.',cls:'bad'});
+  if(late)W.push({t:`Substantial completion is ${r.late} ${r.ldWork?'working':'calendar'} days after the required date of ${fd(r.req)}. Damages of ${money(r.LD)} apply unless further time is approved.`,cls:'bad'});
+  if(r.capped)W.push(`Damages reach the cap of ${money(r.cap)} (${f(r.capPct*100,1)}% of the contract amount).`);
+  if(r.bad.length)W.push(`Holiday list lines ${r.bad.join(', ')} could not be read and were ignored. Use YYYY-MM-DD.`);
+  if(r.work&&r.ntpNW)W.push(`The NTP date ${fd(r.ntp)} is not a working day; the count starts on the next working day.`);
+  if((r.work||r.ldWork)&&r.actNW&&late)W.push(`The completion date ${fd(r.act)} is a non-working day; confirm the date substantial completion was certified.`);
+  if(r.T0>0&&r.E>0.25*r.T0)W.push(`Extensions total ${r.E} days, ${f(r.E/r.T0*100,0)}% of the original time. Confirm each is approved in writing.`);
+  if(r.work&&fin(r.req)&&r.holIn.length===0)W.push('No holidays fall in the contract period. Check the holiday list covers the project years.');
+  if(r.ok&&!late)W.push({t:r.early?`Completed ${r.early} calendar days before the required date. No damages.`:'Completed on the required date. No damages.',cls:'ok'});
+  AK.warns($('#warns'),W);
+  const st=$('#rst');st.hidden=!r.ok||!fin(r.req);st.className='status '+(late?'bad':'ok');st.textContent=late?'Late: damages owed':'Within contract time';
+  AK.kpis($('#kpis'),[{l:'Contract time',v:`${r.T}`,u:r.work?'work days':'cal days'},{l:'Original completion',v:sd(r.orig)},{l:'Required completion',v:sd(r.req)},{l:'Actual completion',v:sd(r.act)},
+   {l:'Days late',v:fin(r.late)?f(r.late,0):'-',u:r.ldWork?'work':'cal',cls:late?'bad':''},{l:'Time used',v:fin(r.usedPct)?f(r.usedPct*100,1):'-',u:'%',cls:r.usedPct>1?'bad':''},{l:'Calendar span',v:fin(r.calSpan)?f(r.calSpan,0):'-',u:'days'},r.work&&{l:'Non-working days',v:fin(r.nonwork)?f(r.nonwork,0):'-',u:'in period'}]);
+  $('#extTot').innerHTML=`<span>Extensions</span><b>${r.E} days</b><span>Total ${r.T} ${r.work?'working':'calendar'} days</span>`;
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cLD',cfgLD);AK.chart('cSp',cfgSp)},
+ scenarios:{cols:[['Basis',(S,r)=>r.work?'Working':'Calendar'],['Time (days)',(S,r)=>`${r.T0} + ${r.E}`],['Required',(S,r)=>sd(r.req)],['Actual',(S,r)=>sd(r.act)],['Days late',(S,r)=>fin(r.late)?f(r.late,0):'-'],['LD',(S,r)=>money(r.LD)]]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#tl'),1200);const c1=await AK.chartPNG(cfgLD,640,280),c2=await AK.chartPNG(cfgSp,640,280);const late=fin(r.late)&&r.late>0;
+  return{title:'Liquidated Damages and Contract Time',short:'Liquidated damages and time',filename:`Liquidated damages ${S.proj||''}`,
+   headline:{label:'Liquidated damages',value:fin(r.LD)?money(r.LD):'-',side:[`Required SC ${fd(r.req)}`,`Actual SC ${fd(r.act)}`,fin(r.late)?`${r.late} ${r.ldWork?'working':'calendar'} days late`:'']},
+   sections:[{h:'Contract time',kv:[['Notice to proceed',fd(r.ntp)],['Day 1 of the count',fd(r.s)],['Basis',r.work?`Working days, ${r.wk}-day week, ${r.H.set.size} listed non-working days`:'Calendar days'],['Original contract time',`${r.T0} days, ends ${fd(r.orig)}`],['Approved extensions',`${r.E} days`],['Total contract time',`${r.T} days`],['Required substantial completion',fd(r.req)],['Actual / forecast substantial completion',fd(r.act)],['Time used',fin(r.usedPct)?`${r.used} of ${r.T} days (${f(r.usedPct*100,1)}%)`:'-']]},
+    r.exts.length&&{h:'Extensions',table:{head:[['#','Basis','Days','Contract time ends']],body:r.exts.map((e,i)=>[i+1,e.d,e.n,fd(r.extEnds[i].to)]),foot:[['','Total',r.E,fd(r.req)]]},right:[2]},
+    {h:'Liquidated damages',kv:[['Days late counted in',r.ldWork?'Working days':'Calendar days'],['Days late',fin(r.late)?String(r.late):'-'],['Rate schedule',r.tiered?`${money(num(S.r1))}/day to day ${f(num(S.n1),0)}; ${money(num(S.r2))}/day to day ${f(Math.max(num(S.n1),num(S.n2)),0)}; ${money(num(S.r3))}/day thereafter`:`${money(num(S.r1))}/day flat`],
+     ['Computation',late?r.parts.map(p=>`${p.d} x ${money(p.rt)}`).join(' + ')+` = ${money(r.ldRaw)}`:'0'],['Cap',fin(r.cap)?`${f(r.capPct*100,1)}% of ${money(r.amt)} = ${money(r.cap)}`:'None'],['Liquidated damages',money(r.LD)]]},
+    fig&&{h:'Timeline',image:fig,caption:'Original time, extensions and actual time to scale. Hatched red: days late. Gold ticks: listed holidays.',maxH:280},
+    {pagebreak:true},
+    {h:'Computation',lines:[`1. n = Date.UTC(y,m,d)/86,400,000:  NTP ${iso(r.ntp)} -> ${r.ntp};  actual ${iso(r.act)} -> ${r.act}`,`2. Start of count s = ${r.s} (${iso(r.s)})`,`3. T = ${r.T0} + ${r.E} = ${r.T} ${r.work?'working':'calendar'} days`,
+     r.work?`4. Required date: smallest t with W(s,t) = ${r.T} -> ${r.req} (${iso(r.req)}); span ${r.calSpan} calendar days incl. ${r.nonwork} non-working`:`4. Required date t = s + T - 1 = ${r.s} + ${r.T} - 1 = ${r.req} (${iso(r.req)})`,
+     r.ldWork?`5. Days late = W(${r.req+1}, ${r.act}) = ${r.late} working days`:`5. Days late = max(0, ${r.act} - ${r.req}) = ${r.late} calendar days`,`6. LD = ${late?r.parts.map(p=>`${p.d} x ${p.rt}`).join(' + '):'0'} = ${f(r.ldRaw,2)}${fin(r.cap)?`; cap ${f(r.cap,2)} -> ${f(r.LD,2)}`:''}`]},
+    r.holIn.length&&{h:'Listed non-working days in the period',table:{head:[['Date','Description']],body:r.holIn.slice(0,40).map(([n,t])=>[fd(n),t])}},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Damages against days late',image:{url:c1,w:640,h:280},maxH:220},c2&&{h:'Calendar span of the contract time',image:{url:c2,w:640,h:280},maxH:220}],
+   footer:'Contract time and liquidated damages per the inputs shown. Confirm time counting, holidays, approved extensions and rates against the contract documents.'}}
+});
+}
+</script>
+</body>
+</html>

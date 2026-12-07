@@ -66,8 +66,5 @@ Shown as "Planned" on the site. To build one, follow [BUILDING-A-CALCULATOR.md](
 
 - **Rebar takeoff**: Bar weights, lengths and laps from a bar schedule. (CRSI)
 - **Aggregate & stone quantities**: Tons and cubic yards of base, bedding and backfill. (Quantities)
-- **Change order pricing**: Labor, equipment, materials and markups. (NJ Local Public Contracts)
-- **Liquidated damages & time**: Contract time, extensions and LDs owed. (Contracts)
 - **Production rate & crew sizing**: Duration from quantity, productivity and crew. (Scheduling)
 - **Pipe bedding quantities**: Stone bedding and backfill per foot of trench. (Quantities)
-- **Pay estimate & retainage**: Progress payment, retainage and balance to finish. (N.J.S.A. 40A:11-16.3)

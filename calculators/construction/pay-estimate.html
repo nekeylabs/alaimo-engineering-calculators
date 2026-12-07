@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pay Estimate and Retainage | Alaimo Engineering Calculators</title>
+<meta name="description" content="Progress payment from a schedule of values: work completed to date, stored materials, retainage at a set rate with an optional reduction after a completion threshold, less previous payments, giving the payment due and the balance to finish.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+<style>
+.ci{border:1px solid var(--line);border-radius:9px;padding:8px;margin-top:8px;background:var(--card)}
+.ci.bad{border-color:var(--bad)}
+.ci .r1{display:flex;gap:6px;align-items:center}
+.ci .r1 input{flex:1 1 auto;min-width:0}
+.ci .r2{display:grid;grid-template-columns:1.35fr .8fr .8fr 1.05fr;gap:6px;margin-top:6px}
+.ci input{width:100%;padding:6px 5px;border:1px solid var(--line);border-radius:6px;background:var(--soft);font-size:15px;min-height:40px;color:inherit}
+.ci input[type=number]{text-align:right}
+.ci .x{min-height:40px;min-width:40px;border:1px solid var(--line);background:transparent;border-radius:6px;color:var(--mute);flex:0 0 auto}
+.ci .ext{font-size:13px;color:var(--mute);text-align:right;margin-top:4px;font-variant-numeric:tabular-nums}
+.ci .lb{font-size:11px;color:var(--mute);display:block;margin-bottom:2px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Construction Management &amp; Inspection</a><span class="sep">/</span><span>Pay estimate</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Construction Management &amp; Inspection</div>
+  <h1>Pay estimate and retainage</h1>
+  <p>Progress payment from a schedule of values: work completed and stored to date, retainage, previous payments, payment due and balance to finish.</p>
+  <div class="proj">
+   <div><label for="proj">Project / estimate</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="\text{Due}=\underbrace{\textstyle\sum SV_i\,p_i+M}_{E}-\,R(E)-\text{Prev}" data-inline></span><small>SV = scheduled value ($), p = fraction complete to date, M = stored materials ($), R = retainage ($)</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Schedule of values <span>Percent complete to date, not this period. Include approved change orders as lines.</span></h2>
+   <div id="items"></div>
+   <div class="row" style="margin-top:10px"><button class="btn alt mini" id="addItem" type="button">Add line</button></div>
+   <div class="tot" id="itemTot"></div>
+  </div>
+  <div class="sec"><h2>Retainage <span>Withheld from each payment</span></h2><div id="inRet"></div></div>
+  <div class="sec"><h2>Previous payments <span>Total of earlier certified estimates</span></h2><div id="inPrev"></div>
+   <div class="row" style="margin-top:8px"><button class="btn alt mini" id="calcPrev" type="button">Estimate from previous % and retainage</button></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="pe" viewBox="0 0 800 520" role="img" aria-label="Contract sum split into previous payments, this payment, retainage and balance to finish, with progress bars for each schedule of values line"></svg>
+   <div class="qbox"><div class="k" id="rk">Payment due this estimate</div><div class="q"><span id="rv">-</span><small id="ru"></small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>Retainage held and amounts payable as the project moves from 0 to 100% complete, contract sum held.</p>
+ <div class="charts">
+  <div class="card"><h3>Retainage held against percent complete</h3><p class="sub">Your retainage rule, the same rate with no reduction, and flat 5% and 10% for comparison. The dot is this estimate.</p><div class="cfig"><canvas id="cRet"></canvas></div></div>
+  <div class="card"><h3>Earned, net and balance against percent complete</h3><p class="sub">Total earned, earned less retainage, and balance to finish. The vertical lines are the previous and current percent complete; the gap in net earned between them is roughly this payment.</p><div class="cfig"><canvas id="cAmt"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. Estimate 4 as submitted" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Schedule of values</b>Each line's work completed to date is its scheduled value times its percent complete to date. Work this period is that amount less the previous percent times the scheduled value. Stored materials are materials delivered and suitably stored but not yet installed.</div>
+  <div><b>2. Retainage</b>Retainage is the rate times the retainable amount (work completed, plus stored materials if they are subject to retainage). With the reduction option, the first rate applies up to the threshold share of the contract sum and the second rate to the amount above it. Closed form; no iteration.</div>
+  <div><b>3. Payment</b>Earned less retainage, less previous payments, is the payment due. Balance to finish is the contract sum less total completed and stored; adding retainage gives the amount still to be paid.</div>
+  <div><b>4. Checks</b>Flags any line over 100% complete or billed over its scheduled value, percent complete lower than last estimate, a negative payment due (overpayment), and previous payments that do not match the previous percent complete.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) The schedule of values allocates the full contract sum, including approved change orders, to lines that are measured independently. (2) Percent complete is measured to date (cumulative), by quantities in place or an agreed method. (3) Retainage is a percentage withheld from each payment, not a fixed sum. (4) Previous payments are the total certified and paid on earlier estimates, net of their retainage.</p>
+
+ <div class="thm"><b>1. Work completed and stored.</b> For lines i with scheduled value SV<sub>i</sub>, fraction complete to date p<sub>i</sub>, previous fraction q<sub>i</sub> and stored materials M<sub>i</sub>:
+  <div class="eq" data-tex="C=\sum_i SV_i,\quad W=\sum_i SV_i\,p_i,\quad W_{prev}=\sum_i SV_i\,q_i,\quad \Delta W=W-W_{prev},\quad E=W+\sum_i M_i"></div>
+  Units: $ &times; (dimensionless fraction) = $. Overall percent complete is E/C, a value-weighted average of the line percentages, since E/C = &Sigma;(SV<sub>i</sub>/C)p<sub>i</sub> + M/C.</div>
+
+ <div class="thm"><b>2. Retainage.</b> With retainable base B (B = E if stored materials are retained, otherwise B = W), rate r, and optionally a reduced rate r<sub>2</sub> above a threshold t of the contract sum:
+  <div class="eq" data-tex="R=r\,B\quad\text{or}\quad R=r\,\min(B,\,tC)+r_2\,\max(0,\,B-tC)"></div>
+  The amount payable to date is E &minus; R, and the payment due is
+  <div class="eq" data-tex="\text{Due}=(E-R)-\text{Prev}"></div></div>
+
+ <div class="thm"><b>3. Theorem: the four parts of the contract sum always add back to C.</b> Previous payments, this payment, retainage held and balance to finish partition the contract sum:
+  <div class="eq" data-tex="\text{Prev}+\text{Due}+R+(C-E)=\text{Prev}+(E-R-\text{Prev})+R+C-E=C\qquad\blacksquare"></div>
+  So any error in one part shows up in another: if previous payments are overstated, the payment due falls by the same amount, and if Due &lt; 0 the contractor has been overpaid relative to work in place.</div>
+
+ <div class="thm"><b>4. Theorem: with a reduction, retainage stops growing at a known cap when r<sub>2</sub> = 0.</b> For B &ge; tC, R = r&thinsp;tC + r<sub>2</sub>(B &minus; tC), whose derivative with respect to B is r<sub>2</sub>. With r<sub>2</sub> = 0, R is constant at r&thinsp;tC for all later progress: for t = 50% and r = 5%, retainage is held at 2.5% of the contract sum. R(B) is continuous at B = tC (both forms give r&thinsp;tC) and non-decreasing for r, r<sub>2</sub> &ge; 0. &#8718;</div>
+
+ <div class="thm"><b>5. Balance to finish.</b> Balance to finish is C &minus; E, the value of work not yet completed or stored. The amount the owner still has to pay is larger by the retainage held:
+  <div class="eq" data-tex="\text{Remaining to pay}=C-(E-R)=(C-E)+R"></div>
+  At final completion E = C and the remaining payment is exactly the retainage, released under the contract's final payment terms.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Retainage law depends on owner type. For NJ local public contracts the Local Public Contracts Law (N.J.S.A. 40A:11-16.1 to 16.3) governs withholding and its release; boards of education, the State and private owners have their own rules. Confirm the current statute and your contract before certifying.</li>
+  <li>The reduction after a completion threshold is a contract option, not a provision of N.J.S.A. 40A:11-16.3. Use it only if your contract provides for it.</li>
+  <li>Payment timing (approval and payment deadlines, interest on late payment) is set by the contract and the New Jersey Prompt Payment Act, N.J.S.A. 2A:30A-1 et seq.; it is not calculated here.</li>
+  <li>Stored materials should be paid only with the documentation the contract requires (invoices, bills of sale, insurance, storage on site or in a bonded location).</li>
+  <li>Percent complete by line is the engineer's measurement. Unit-price contracts are usually paid on measured quantities times unit prices; enter each item's quantity ratio as its percent.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>N.J.S.A. 40A:11-16.1 to 16.3, Local Public Contracts Law: payment, withholding (retainage) and release on local public construction contracts.</li>
+  <li>N.J.S.A. 2A:30A-1 et seq., New Jersey Prompt Payment Act.</li>
+  <li>American Institute of Architects (2017). G702-1992 Application and Certificate for Payment and G703-1992 Continuation Sheet (column structure for scheduled value, work completed, stored materials, retainage and balance to finish).</li>
+  <li>American Institute of Architects (2017). A201-2017 General Conditions of the Contract for Construction, Article 9, Payments and Completion.</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,$$,f,tf,svg,pal,esc}=AK;
+const fin=x=>typeof x==='number'&&Number.isFinite(x);
+const num=x=>{const v=+x;return Number.isFinite(v)?v:0};
+const money=(x,d=2)=>fin(x)?(x<0?'−':'')+'$'+f(Math.abs(x),d):'-';
+const mk=x=>{if(!fin(x))return'-';const a=Math.abs(x);return(x<0?'−':'')+'$'+(a>=1e6?f(a/1e6,2)+'M':a>=1e4?f(a/1e3,1)+'k':f(a,0))};
+const tm=(x,d=2)=>fin(x)?(x<0?'-':'')+'\\$'+tf(Math.abs(x),d):'\\text{-}';
+const pc=(x,d=1)=>fin(x)?f(x*100,d)+'%':'-';
+
+/* ---------- pure calculation ---------- */
+function retOf(B,C,o){const t=o.red?o.t*C:Infinity;return o.r*Math.min(B,t)+(o.red?o.r2*Math.max(0,B-t):0)}
+function calc(S){
+ const rows=(Array.isArray(S.items)?S.items:[]).map(it=>{const pos=x=>Math.max(0,num(x)),sv=pos(it.sv),pp=pos(it.pp)/100,p=pos(it.pc)/100,m=pos(it.sm);
+  const prev=sv*pp,td=sv*p,tot=td+m;return{d:it.d||'',sv,pp,p,m,prev,td,thisP:td-prev,tot,pct:sv>0?tot/sv:NaN,bal:sv-tot}});
+ const C=rows.reduce((a,x)=>a+x.sv,0),W=rows.reduce((a,x)=>a+x.td,0),Wp=rows.reduce((a,x)=>a+x.prev,0),M=rows.reduce((a,x)=>a+x.m,0);
+ const o={r:Math.max(0,num(S.ret))/100,red:!!S.red,t:Math.max(0,num(S.redAt))/100,r2:Math.max(0,num(S.ret2))/100,sm:S.retSM!==false};
+ const E=W+M,B=o.sm?E:W,R=retOf(B,C,o),net=E-R,prev=num(S.prevPaid),due=net-prev;
+ const r={rows,C,W,Wp,dW:W-Wp,M,E,B,R,net,prev,due,o,n:rows.length,pct:C>0?E/C:NaN,pctW:C>0?W/C:NaN,pctPrev:C>0?Wp/C:NaN,bal:C-E,balRet:C-net};
+ r.retPrevEst=retOf(Wp,C,o);r.prevEst=Wp-r.retPrevEst;r.retEff=B>0?R/B:NaN;r.atCap=o.red&&B>o.t*C;
+ r.over=rows.map((x,i)=>({i,x})).filter(({x})=>x.p>1+1e-9||x.tot>x.sv+0.005);
+ r.back=rows.map((x,i)=>({i,x})).filter(({x})=>x.p<x.pp-1e-9);
+ r.ok=r.n>0&&C>0&&!r.over.length&&due>=-0.005;
+ return r}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#pe');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const cPrev=P.series[0],cThis=P.gold,cSt=P.series[2],cRet=P.bad,cRem=P.dark?'#2c3d57':'#d9dee5';
+ // contract sum bar (top right)
+ const bx=430,bw=355,by=84,bh=28,C=r.C>0?r.C:1;
+ svg('text',{x:785,y:30,'text-anchor':'end','font-size':15,'font-weight':700,fill:P.ink,text:`Contract sum ${money(r.C,0)}`},s);
+ svg('text',{x:785,y:52,'text-anchor':'end','font-size':13,fill:P.mute,text:`${pc(r.pct)} completed and stored  ·  retainage ${pc(r.o.r,2)}${r.o.red?` to ${f(r.o.t*100,0)}%, then ${pc(r.o.r2,2)}`:''}`},s);
+ const seg=[[Math.max(0,r.prev),cPrev,'Previous payments'],[Math.max(0,r.due),cThis,'This payment'],[Math.max(0,r.R),cRet,'Retainage held'],[Math.max(0,r.bal),cRem,'Balance to finish']];
+ const tot=seg.reduce((a,x)=>a+x[0],0)||1;let x=bx;
+ seg.forEach(([v,c])=>{const w=v/tot*bw;if(w>0)svg('rect',{x,y:by,width:w,height:bh,fill:c},s);x+=w});
+ svg('rect',{x:bx,y:by,width:bw,height:bh,fill:'none',stroke:P.line,'stroke-width':1},s);
+ seg.forEach(([v,c,l],i)=>{const lx=bx+(i%2)*182,ly=by+bh+21+Math.floor(i/2)*19;svg('rect',{x:lx,y:ly-10,width:11,height:11,fill:c,stroke:P.line,'stroke-width':0.5},s);svg('text',{x:lx+16,y:ly,'font-size':12,fill:P.ink,text:`${l} ${mk(v)}`},s)});
+ // item bars
+ const n=r.rows.length,top=232,bot=490,rh=n?Math.min(34,(bot-top)/n):34,lx=20,x0=262,x1=690,W=x1-x0;
+ svg('text',{x:lx,y:top-12,'font-size':12,'font-weight':700,fill:P.mute,text:'Schedule of values line'},s);svg('text',{x:x0,y:top-12,'font-size':12,'font-weight':700,fill:P.mute,text:'0%'},s);
+ svg('text',{x:x1,y:top-12,'text-anchor':'end','font-size':12,'font-weight':700,fill:P.mute,text:'100%'},s);svg('text',{x:785,y:top-12,'text-anchor':'end','font-size':12,'font-weight':700,fill:P.mute,text:'To date'},s);
+ [0.25,0.5,0.75].forEach(q=>svg('line',{x1:x0+q*W,y1:top-6,x2:x0+q*W,y2:top+n*rh,stroke:P.line,'stroke-width':1,'stroke-dasharray':'3 3'},s));
+ r.rows.forEach((it,i)=>{const y=top+i*rh,h=Math.max(6,rh*0.62),yc=y+rh/2,sv=it.sv>0?it.sv:1;
+  const nm=it.d.length>34?it.d.slice(0,33)+'…':it.d;svg('text',{x:lx,y:yc+4,'font-size':Math.min(13,rh*0.42),fill:P.ink,text:nm||`Line ${i+1}`},s);
+  svg('rect',{x:x0,y:yc-h/2,width:W,height:h,fill:cRem,rx:2},s);
+  let xx=x0;[[Math.min(it.prev,it.td),cPrev],[Math.max(0,it.thisP),cThis],[it.m,cSt]].forEach(([v,c])=>{const w=Math.max(0,Math.min(v/sv*W,x0+W*1.08-xx));if(w>0)svg('rect',{x:xx,y:yc-h/2,width:w,height:h,fill:c},s);xx+=w});
+  if(it.thisP<-0.005){const w=Math.min(W,-it.thisP/sv*W);svg('rect',{x:x0+it.td/sv*W,y:yc-h/2,width:w,height:h,fill:'none',stroke:cRet,'stroke-width':2,'stroke-dasharray':'4 2'},s)}
+  const bad=it.p>1+1e-9||it.tot>it.sv+0.005;svg('text',{x:785,y:yc+4,'text-anchor':'end','font-size':Math.min(13,rh*0.42),'font-weight':600,fill:bad?cRet:P.ink,text:`${pc(it.pct,0)}  ${mk(it.tot)}`},s)});
+ svg('line',{x1:x0+W,y1:top-6,x2:x0+W,y2:top+n*rh,stroke:P.ink,'stroke-width':1.2},s);
+ AK.legend($('#legend'),[[cPrev,'Previous / previous payments'],[cThis,'This period / this payment'],[cSt,'Stored materials'],[cRet,'Retainage held'],[cRem,'Remaining']])}
+
+/* ---------- live proof (Part 1) ---------- */
+function live(S,r){const st=[],o=r.o;const sh=r.rows.slice(0,4).map(x=>`${tm(x.sv,0)}(${tf(x.p,3)})`).join('+')+(r.n>4?'+\\cdots':'');
+ st.push({t:'Contract sum',tex:`C=\\sum SV_i=${tm(r.C)}`,x:`${r.n} lines, including approved change orders.`});
+ st.push({t:'Work completed to date',tex:`W=\\sum SV_i\\,p_i=${sh}=${tm(r.W)}`,x:`Value-weighted percent complete W/C = ${pc(r.pctW,2)}.`});
+ st.push({t:'Work this period',tex:`\\Delta W=W-\\sum SV_i\\,q_i=${tm(r.W)}-${tm(r.Wp)}=${tm(r.dW)}`});
+ st.push({t:'Total completed and stored',tex:`E=W+M=${tm(r.W)}+${tm(r.M)}=${tm(r.E)}`,x:`E/C = ${pc(r.pct,2)}.`});
+ st.push(o.red?{t:'Retainage with reduction',tex:`R=${tf(o.r,4)}\\min(${tm(r.B)},\\ ${tf(o.t,3)}\\times${tm(r.C)})+${tf(o.r2,4)}\\max(0,\\ ${tm(r.B)}-${tm(o.t*r.C)})=${tm(r.R)}`,x:`Retainable base ${o.sm?'includes':'excludes'} stored materials. Effective rate ${pc(r.retEff,3)}.`}
+  :{t:'Retainage',tex:`R=r\\,B=${tf(o.r,4)}\\times${tm(r.B)}=${tm(r.R)}`,x:`Retainable base B ${o.sm?'= W + M (stored materials retained)':'= W (stored materials not retained)'}.`});
+ st.push({t:'Earned less retainage',tex:`E-R=${tm(r.E)}-${tm(r.R)}=${tm(r.net)}`});
+ st.push({t:'Payment due',tex:`\\text{Due}=(E-R)-\\text{Prev}=${tm(r.net)}-${tm(r.prev)}=${tm(r.due)}`,x:r.due<0?'Negative: previous payments exceed the amount earned less retainage.':''});
+ st.push({t:'Balance to finish',tex:`C-E=${tm(r.C)}-${tm(r.E)}=${tm(r.bal)},\\qquad (C-E)+R=${tm(r.balRet)}`,x:'The second figure is what remains to be paid, including retainage.'});
+ st.push({t:'Check: parts add to the contract sum',tex:`${tm(r.prev)}+${tm(r.due)}+${tm(r.R)}+${tm(r.bal)}=${tm(r.prev+r.due+r.R+r.bal)}`});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgRet(P){const r=APP.R,C=r.C>0?r.C:1,xs=[];for(let i=0;i<=100;i++)xs.push(i);
+ const line=(o2,lab,col,dash,w)=>({label:lab,data:xs.map(x=>({x,y:retOf(x/100*C,C,o2)})),borderColor:col,borderWidth:w,borderDash:dash,pointRadius:0});
+ const ds=[line(r.o,r.o.red?'Your rule (with reduction)':`Your rate, ${pc(r.o.r,2)}`,P.series[0],[],2.8)];
+ if(r.o.red)ds.push(line(Object.assign({},r.o,{red:false}),`${pc(r.o.r,2)}, no reduction`,P.series[0],[6,4],1.8));
+ [0.05,0.10].filter(v=>Math.abs(v-r.o.r)>1e-9).forEach((v,i)=>ds.push(line({r:v,red:false},`Flat ${f(v*100,0)}%`,i?P.mute:P.gold,[3,3],1.5)));
+ ds.push({label:'This estimate',type:'scatter',data:[{x:r.B/C*100,y:r.R}],backgroundColor:P.bad,pointRadius:7});
+ const o=AK.chartBase(P,'Retainable amount as % of contract sum','Retainage held ($)');o.scales.x.min=0;o.scales.x.max=100;o.scales.y.min=0;o.scales.y.ticks=Object.assign({},o.scales.y.ticks,{callback:v=>mk(v)});
+ return{type:'line',data:{datasets:ds},options:o}}
+function cfgAmt(P){const r=APP.R,C=r.C>0?r.C:1,xs=[];for(let i=0;i<=100;i+=2)xs.push(i);
+ const Rof=x=>retOf(r.o.sm?x/100*C:Math.max(0,x/100*C-r.M),C,r.o);
+ const o=AK.chartBase(P,'Completed and stored, % of contract sum','Amount ($)');o.scales.x.min=0;o.scales.x.max=100;o.scales.y.min=0;o.scales.y.ticks=Object.assign({},o.scales.y.ticks,{callback:v=>mk(v)});
+ const vl=(x,lab,col)=>({label:lab,data:[{x,y:0},{x,y:C}],borderColor:col,borderWidth:1.5,borderDash:[4,4],pointRadius:0});
+ return{type:'line',data:{datasets:[{label:'Earned E',data:xs.map(x=>({x,y:x/100*C})),borderColor:P.series[0],borderWidth:2.2,pointRadius:0},
+  {label:'Earned less retainage',data:xs.map(x=>({x,y:x/100*C-Rof(x)})),borderColor:P.gold,borderWidth:2.5,pointRadius:0},
+  {label:'Balance to finish',data:xs.map(x=>({x,y:C-x/100*C})),borderColor:P.series[2],borderWidth:2,borderDash:[6,4],pointRadius:0},
+  vl(r.pctPrev*100,'Previous %',P.mute),vl(r.pct*100,'Current %',P.bad),
+  {label:'This estimate',type:'scatter',data:[{x:r.pct*100,y:r.net},{x:r.pct*100,y:r.bal}],backgroundColor:P.bad,pointRadius:6}]},options:o}}
+
+/* ---------- editable schedule of values ---------- */
+let UPD=null;
+function buildItems(S){const h=$('#items');
+ h.innerHTML=S.items.map((it,i)=>`<div class="ci" data-i="${i}"><div class="r1"><input type="text" data-k="d" aria-label="Line ${i+1} description" value="${esc(it.d)}" placeholder="Description"><button class="x" type="button" data-del="${i}" aria-label="Remove line ${i+1}">✕</button></div>
+  <div class="r2"><label><span class="lb">Scheduled value $</span><input type="number" inputmode="decimal" min="0" step="any" data-k="sv" aria-label="Line ${i+1} scheduled value" value="${it.sv}"></label>
+  <label><span class="lb">Prev. %</span><input type="number" inputmode="decimal" min="0" max="200" step="any" data-k="pp" aria-label="Line ${i+1} previous percent complete" value="${it.pp}"></label>
+  <label><span class="lb">To date %</span><input type="number" inputmode="decimal" min="0" max="200" step="any" data-k="pc" aria-label="Line ${i+1} percent complete to date" value="${it.pc}"></label>
+  <label><span class="lb">Stored $</span><input type="number" inputmode="decimal" min="0" step="any" data-k="sm" aria-label="Line ${i+1} stored materials" value="${it.sm}"></label></div><div class="ext"></div></div>`).join('')||'<p class="note">No lines. Add one below.</p>';
+ $$('.ci',h).forEach(el=>{const i=+el.dataset.i;$$('[data-k]',el).forEach(inp=>{const k=inp.dataset.k;
+   inp.addEventListener('input',()=>{if(k==='d')S.items[i].d=inp.value;else{const v=parseFloat(inp.value);if(!fin(v)||v<0)return;S.items[i][k]=v}UPD&&UPD()})})});
+ $$('[data-del]',h).forEach(b=>b.addEventListener('click',()=>{S.items.splice(+b.dataset.del,1);buildItems(S);UPD&&UPD()}))}
+function itemTot(r){$$('#items .ci').forEach((el,i)=>{const x=r.rows[i];if(!x)return;el.classList.toggle('bad',x.p>1+1e-9||x.tot>x.sv+0.005);
+  $('.ext',el).textContent=`To date ${money(x.td,0)} · this period ${money(x.thisP,0)}${x.m>0?` · stored ${money(x.m,0)}`:''} · balance ${money(x.bal,0)}`});
+ $('#itemTot').innerHTML=`<span>Contract sum</span><b>${money(r.C)}</b><span>${pc(r.pct)} complete and stored</span>`}
+
+/* ---------- app ---------- */
+const SOV=[{d:'Mobilization and demobilization',sv:45000,pp:100,pc:100,sm:0},{d:'Traffic control and maintenance',sv:60000,pp:50,pc:70,sm:0},{d:'Excavation and roadway box-out',sv:180000,pp:60,pc:85,sm:0},
+ {d:'Storm drainage, RCP and inlets',sv:310000,pp:40,pc:75,sm:18500},{d:'Concrete curb and sidewalk',sv:220000,pp:0,pc:35,sm:0},{d:'HMA base and surface course',sv:395000,pp:0,pc:20,sm:0},
+ {d:'Restoration and landscaping',sv:40000,pp:0,pc:0,sm:0},{d:'CO No. 1, added inlet at Sta 12+40',sv:26000,pp:0,pc:100,sm:0}];
+const APP=AK.app({key:'construction.pay-estimate',
+ defaults:{proj:'Sample: Elm Street road reconstruction, Pay Estimate No. 4',by:'',items:SOV,ret:2,retSM:true,red:false,redAt:50,ret2:0,prevPaid:300860},
+ forms:{
+  '#inRet':[{k:'ret',label:'Retainage rate',unit:'%',type:'number',min:0,max:20,step:0.5,hint:'2% is the rate in N.J.S.A. 40A:11-16.3 for NJ local public contracts where withholding applies. Confirm the current statute and your contract; other owners differ.'},
+   {k:'retSM',label:'Retain on stored materials',type:'check'},
+   {k:'red',label:'Reduce retainage above a completion threshold',type:'check',hint:'Contract-specific option; not a provision of N.J.S.A. 40A:11-16.3.'},
+   {grid:2,show:S=>!!S.red,fields:[{k:'redAt',label:'Threshold, % of contract',type:'number',min:0,max:100,step:5},{k:'ret2',label:'Rate above threshold',unit:'%',type:'number',min:0,max:20,step:0.5}]}],
+  '#inPrev':[{k:'prevPaid',label:'Less previous payments',unit:'$',type:'number',min:0,max:1e10,step:0.01,hint:'Sum of amounts certified on earlier estimates (net of retainage).'}]},
+ calc,
+ setup(S,update){UPD=update;if(!Array.isArray(S.items))S.items=[];buildItems(S);
+  $('#addItem').addEventListener('click',()=>{S.items.push({d:'',sv:0,pp:0,pc:0,sm:0});buildItems(S);update()});
+  $('#calcPrev').addEventListener('click',()=>{const r=calc(S);S.prevPaid=Math.round(r.prevEst*100)/100;APP.sync();update();AK.toast(`Previous payments set to ${money(S.prevPaid)}`)})},
+ onSync(S){if(!Array.isArray(S.items))S.items=[];buildItems(S)},
+ render(S,r){
+  $('#rv').textContent=money(r.due,2);$('#ru').textContent='';
+  $('#rs').textContent=`${pc(r.pct)} complete · retainage ${money(r.R,0)}`;
+  const W=[];
+  if(!r.n||r.C<=0)W.push({t:'Enter schedule of values lines with scheduled values.',cls:'bad'});
+  r.over.forEach(({i,x})=>W.push({t:`Line ${i+1} (${esc(x.d||'unnamed')}) is billed at ${pc(x.pct,1)} of its scheduled value. Reduce the percent or stored materials, or process a change order.`,cls:'bad'}));
+  if(r.due<-0.005)W.push({t:`Payment due is negative (${money(r.due)}): previous payments exceed earned less retainage. Check previous payments or recover the overpayment.`,cls:'bad'});
+  r.back.forEach(({i,x})=>W.push(`Line ${i+1} (${esc(x.d||'unnamed')}) is at ${pc(x.p,1)}, below last estimate's ${pc(x.pp,1)}. Confirm this is a correction.`));
+  r.rows.forEach((x,i)=>{if(x.m>0&&x.p>=1-1e-9)W.push(`Line ${i+1} is 100% complete but still shows ${money(x.m,0)} stored. Stored materials should move into work completed once installed.`)});
+  if(Math.abs(r.prev-r.prevEst)>Math.max(1,0.005*r.C))W.push(`Previous payments ${money(r.prev,0)} differ from previous percent complete less retainage (${money(r.prevEst,0)}) by ${money(r.prev-r.prevEst,0)}. Expected if earlier estimates included stored materials; otherwise reconcile.`);
+  if(r.atCap&&r.o.r2===0)W.push({t:`Above the ${f(r.o.t*100,0)}% threshold no further retainage is withheld; ${money(r.R,0)} is held.`,cls:'warn'});
+  if(r.M>0)W.push({t:`${money(r.M,0)} of stored materials is included. Confirm invoices, insurance and storage meet the contract before paying.`,cls:'warn'});
+  if(r.ok)W.push({t:`Estimate checks pass: no line over 100%, payment due ${money(r.due,0)}.`,cls:'ok'});
+  AK.warns($('#warns'),W);
+  const st=$('#rst');st.hidden=!(r.n&&r.C>0);st.className='status '+(r.ok?'ok':'bad');st.textContent=r.ok?'Estimate checks pass':'Estimate needs correction';
+  AK.kpis($('#kpis'),[{l:'Contract sum',v:money(r.C,0)},{l:'Work completed to date',v:money(r.W,0)},{l:'Work this period',v:money(r.dW,0)},{l:'Stored materials',v:money(r.M,0)},
+   {l:'Completed and stored',v:pc(r.pct),u:money(r.E,0)},{l:'Retainage held',v:money(r.R,0),u:pc(r.retEff,2)},{l:'Balance to finish',v:money(r.bal,0)},{l:'Balance incl. retainage',v:money(r.balRet,0)}]);
+  itemTot(r);draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cRet',cfgRet);AK.chart('cAmt',cfgAmt)},
+ scenarios:{cols:[['Contract ($)',(S,r)=>money(r.C,0)],['Complete',(S,r)=>pc(r.pct)],['Retainage rule',(S,r)=>pc(r.o.r,2)+(r.o.red?` / ${pc(r.o.r2,2)} > ${f(r.o.t*100,0)}%`:'')],['Retainage ($)',(S,r)=>money(r.R,0)],['Previous ($)',(S,r)=>money(r.prev,0)],['Due ($)',(S,r)=>money(r.due,0)],['Balance ($)',(S,r)=>money(r.bal,0)]]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#pe'),1200);const c1=await AK.chartPNG(cfgRet,640,280),c2=await AK.chartPNG(cfgAmt,640,280);
+  return{title:'Pay Estimate and Retainage',short:'Pay estimate and retainage',filename:`Pay estimate ${S.proj||''}`,
+   headline:{label:'Payment due this estimate',value:money(r.due,2),side:[`Completed and stored ${money(r.E,2)} (${pc(r.pct)})`,`Retainage held ${money(r.R,2)}`,`Balance to finish ${money(r.bal,2)}`]},
+   sections:[{h:'Summary',kv:[['1. Contract sum (incl. approved change orders)',money(r.C)],['2. Work completed to date',money(r.W)],['3. Stored materials',money(r.M)],['4. Total completed and stored (2 + 3)',money(r.E)],
+     ['5. Retainage',r.o.red?`${pc(r.o.r,2)} to ${f(r.o.t*100,0)}% of contract, ${pc(r.o.r2,2)} above, on ${r.o.sm?'work + stored':'work only'}: ${money(r.R)}`:`${pc(r.o.r,2)} of ${r.o.sm?'work + stored':'work only'} ${money(r.B)}: ${money(r.R)}`],
+     ['6. Total earned less retainage (4 - 5)',money(r.net)],['7. Less previous payments',money(r.prev)],['8. Current payment due (6 - 7)',money(r.due)],['9. Balance to finish (1 - 4)',money(r.bal)],['10. Balance to finish incl. retainage (1 - 6)',money(r.balRet)]]},
+    {h:'Schedule of values',table:{head:[['Line','Scheduled','Previous','This period','Stored','Total to date','%','Balance']],body:r.rows.map((x,i)=>[`${i+1}. ${x.d}`,f(x.sv,2),f(x.prev,2),f(x.thisP,2),f(x.m,2),f(x.tot,2),pc(x.pct,1),f(x.bal,2)]),
+     foot:[['Totals',f(r.C,2),f(r.Wp,2),f(r.dW,2),f(r.M,2),f(r.E,2),pc(r.pct,1),f(r.bal,2)]]},right:[1,2,3,4,5,6,7]},
+    fig&&{h:'Progress',image:fig,caption:'Top: contract sum split into previous payments, this payment, retainage and balance. Bars: each line, previous (navy), this period (gold), stored (blue).',maxH:270},
+    {pagebreak:true},
+    {h:'Computation',lines:[`1. C = sum SV = ${f(r.C,2)}`,`2. W = sum SV x p = ${f(r.W,2)} (${f(r.pctW*100,2)} %);  previous sum SV x q = ${f(r.Wp,2)};  this period ${f(r.dW,2)}`,`3. E = W + M = ${f(r.W,2)} + ${f(r.M,2)} = ${f(r.E,2)} (${f(r.pct*100,2)} % of C)`,
+     r.o.red?`4. R = ${f(r.o.r,4)} x min(${f(r.B,2)}, ${f(r.o.t,3)} x ${f(r.C,2)}) + ${f(r.o.r2,4)} x max(0, ${f(r.B,2)} - ${f(r.o.t*r.C,2)}) = ${f(r.R,2)}`:`4. R = ${f(r.o.r,4)} x ${f(r.B,2)} = ${f(r.R,2)}`,
+     `5. E - R = ${f(r.net,2)}`,`6. Due = ${f(r.net,2)} - ${f(r.prev,2)} = ${f(r.due,2)}`,`7. Balance to finish C - E = ${f(r.bal,2)};  incl. retainage ${f(r.balRet,2)}`,`8. Check: ${f(r.prev,2)} + ${f(r.due,2)} + ${f(r.R,2)} + ${f(r.bal,2)} = ${f(r.prev+r.due+r.R+r.bal,2)} = C`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Retainage held against percent complete',image:{url:c1,w:640,h:280},maxH:220},c2&&{h:'Earned, net and balance against percent complete',image:{url:c2,w:640,h:280},maxH:220}],
+   footer:'Progress payment computation. Measured quantities, stored material documentation, retainage terms and payment timing must be confirmed against the contract and governing law.'}}
+});
+}
+</script>
+</body>
+</html>
