@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Superelevation Calculator</title>
+<title>Superelevation &amp; Curve Design | Alaimo Engineering Calculators</title>
 <link rel="icon" href="../../assets/img/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
@@ -94,13 +94,13 @@ footer{border-top:3px solid var(--gold);color:var(--mute);font-size:14px}
   <a class="home" href="../../index.html" aria-label="All Alaimo calculators"><span class="plate"><img id="logo" alt="Alaimo Group" src="../../assets/img/alaimo-logo.png"></span></a>
   <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">← All calculators</a><span aria-hidden="true">/</span><a href="./index.html">Transportation &amp; Traffic</a></nav>
   </div>
-  <small>Highway design aid · AASHTO Green Book, Method 5 distribution</small>
+  <small>AASHTO Green Book, Method 5 distribution</small>
 </header>
 
 <section class="band hero">
  <div class="wrap">
-  <h1>Superelevation calculator</h1>
-  <p class="lead">Enter design speed, curve radius and maximum superelevation. The design rate, side friction demand, minimum radius and transition lengths update instantly.</p>
+  <h1>Superelevation &amp; curve design</h1>
+  <p class="lead">Design superelevation and side friction by AASHTO Method 5, with minimum radius, runoff and tangent runout.</p>
   <div class="grid">
    <form class="panel" id="f" onsubmit="return false">
     <div><span class="lbl">Units</span>
@@ -148,7 +148,7 @@ footer{border-top:3px solid var(--gold);color:var(--mute);font-size:14px}
    </div>
    <div class="sheet">
     <div class="serif" style="font-size:18px">Method 5: e and f versus radius</div>
-    <p>How the selected speed and e<sub>max</sub> share the lateral demand between banking and tire friction.</p>
+    <p>Distribution of lateral demand between e and f for the selected speed and e<sub>max</sub>.</p>
     <div class="legend"><span><i style="background:var(--gold)"></i>e, superelevation</span><span><i style="background:var(--mute)"></i>f, side friction</span></div>
     <div class="fig"><svg id="dc" role="img" aria-label="Superelevation and friction distribution chart"></svg></div>
    </div>
@@ -166,8 +166,8 @@ footer{border-top:3px solid var(--gold);color:var(--mute);font-size:14px}
 
 <section class="band math" id="math">
  <div class="wrap">
-  <h2>Mathematics and proof</h2>
-  <p class="notes" style="margin:8px 0 0">Every formula the calculator uses, derived from first principles, with your current inputs substituted alongside. The checks on the right are recomputed live, so each identity is verified for the exact case on screen.</p>
+  <h2>Mathematical proof and breakdown</h2>
+  <p class="notes" style="margin:8px 0 0">Each equation derived, with the current inputs substituted. The checks on the right are recomputed for the case on screen.</p>
 
   <div class="step"><div>
    <h3>1. A vehicle on a banked curve balances weight, friction and banking</h3>
@@ -264,9 +264,9 @@ footer{border-top:3px solid var(--gold);color:var(--mute);font-size:14px}
       <li>f<sub>max</sub>, average running speeds and maximum relative gradients follow the AASHTO Green Book tables for high-speed open roadways. Design e is distributed by Method 5 and rounded to the nearest 0.2%; published table values can differ by one rounding step.</li>
    <li>Runoff L<sub>r</sub> = (w · n<sub>1</sub> · e<sub>d</sub> / Δ) · b<sub>w</sub>; tangent runout L<sub>t</sub> = (e<sub>NC</sub> / e<sub>d</sub>) · L<sub>r</sub>. Lengths are shown unrounded to whole units.</li>
    <li>Normal crown (NC) is retained when computed e is below 75% of the normal cross slope; between that and the cross slope the adverse crown is removed (RC) to a plane section at the cross slope. Confirm thresholds against agency criteria.</li>
-   <li>A design aid only. Verify against the current AASHTO Green Book, the governing agency manual (for example the NJDOT Roadway Design Manual) and the engineer of record's judgment. Low-speed urban streets use different f<sub>max</sub> values and distribution.</li>
+   <li>Verify against the current AASHTO Green Book and the governing agency manual (for example the NJDOT Roadway Design Manual). Low-speed urban streets use different f<sub>max</sub> values and distribution.</li>
   </ul>
-  <p style="margin-top:18px">Alaimo Group · Consulting Engineers</p>
+  <p style="margin-top:18px">Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions. <a href="../../index.html">All Alaimo calculators</a></p>
  </div>
 </footer>
 

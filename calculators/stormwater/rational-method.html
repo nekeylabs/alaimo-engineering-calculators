@@ -52,7 +52,7 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:24px}
 <section class="band hero"><div class="wrap">
  <div>
   <h1>Rational Method peak runoff</h1>
-  <p>Size inlets, pipes and swales for small drainage areas. Adjust land cover, time of concentration and design storm; the catchment, charts and full derivation update as you go. Inputs are remembered in this browser.</p>
+  <p>Peak runoff for small drainage areas from composite C, time of concentration, IDF intensity and frequency factor.</p>
   <div class="proj">
    <div><label for="proj">Project / design point</label><input id="proj" autocomplete="off"></div>
    <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
@@ -172,8 +172,8 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;margin:2px 0 0
 .bkey{display:flex;gap:16px;font-size:13px;color:var(--mute);margin-top:12px;flex-wrap:wrap}
 </style>
 <section class="band sect" style="padding-top:0"><div class="wrap">
- <h2>How the answer responds</h2>
- <p>IDF curves for every return period with the design point at t<sub>c</sub>, the triangular runoff hydrograph, peak flow across storms, and what each land cover contributes.</p>
+ <h2>Sensitivity</h2>
+ 
  <div class="charts">
   <div class="card"><h3>Intensity-duration-frequency</h3><p class="sub">Design intensity is read at the storm duration equal to t<sub>c</sub>.</p><div class="cfig"><canvas id="cIDF"></canvas></div></div>
   <div class="card"><h3>Runoff hydrograph</h3><p class="sub">Modified rational triangle: rises over t<sub>c</sub>, recedes over t<sub>c</sub>.</p><div class="cfig"><canvas id="cHyd"></canvas></div></div>
@@ -196,7 +196,7 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 <section class="band sect" id="scen" style="padding-top:0"><div class="wrap">
  <div class="card">
   <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
-  <p class="sub" style="color:var(--mute);margin:6px 0 0">Save the current inputs to compare alternatives (pre vs post development, different storms). Stored in this browser only.</p>
+  <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
   <div class="save"><input id="scName" placeholder="Scenario name, e.g. Post-development 25-yr" aria-label="Scenario name"><button class="btn" id="scSave">Save current inputs</button></div>
   <div id="scList"></div>
  </div>
@@ -218,7 +218,7 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 </style>
 <section class="band sect" id="proof" style="background:var(--soft);border-top:1px solid var(--line)"><div class="wrap proof">
  <h2>Mathematical proof and breakdown</h2>
- <p style="color:var(--mute)">Part 1 substitutes your current inputs into every equation. Part 2 derives each equation from first principles and states where it stops being valid.</p>
+ <p style="color:var(--mute)">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
 
  <h3>Part 1: this calculation, step by step</h3>
  <div class="steps" id="live"></div>
@@ -290,7 +290,7 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .toast{visibility:hidden;position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(120px);background:var(--navy);color:#fff;padding:12px 18px;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.25);transition:transform .25s;z-index:9;max-width:calc(100% - 32px);font-size:15px}
 .toast.on{visibility:visible;transform:translateX(-50%) translateY(0)}
 </style>
-<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Rational Method peak runoff calculator. Results are for preliminary design and must be checked by a licensed professional engineer against the governing agency criteria.</span><span>IDF coefficients shown are samples until replaced.</span></div></footer>
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span>IDF coefficients shown are samples until replaced.</span></div></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
