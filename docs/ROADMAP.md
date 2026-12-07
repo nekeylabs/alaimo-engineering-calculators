@@ -50,12 +50,8 @@ Shown as "Planned" on the site. To build one, follow [BUILDING-A-CALCULATOR.md](
 - **Vertical curve stakeout**: Grade-stake elevations at stations along a vertical curve. (Layout)
 ### Planning & Zoning
 
-- **Affordable housing set-aside**: Set-aside units and income/bedroom distribution. (UHAC)
-- **School-age children**: Projected public school children from housing mix. (Rutgers CUPR)
 - **Sign area compliance**: Sign area by geometry against ordinance limits. (Ordinance)
 - **Tree replacement**: Replacement trees by DBH removed. (Ordinance)
-- **Fiscal impact**: Per-capita multiplier revenue and cost estimate. (Rutgers CUPR)
-- **Open space ratio**: Open space and recreation area requirements. (Ordinance)
 - **Lot averaging**: Average lot size for clustered subdivisions. (MLUL)
 ### Environmental
 

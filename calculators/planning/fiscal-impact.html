@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fiscal Impact: Per-Capita Multiplier | Alaimo Engineering Calculators</title>
+<meta name="description" content="Fiscal impact of a development by the per-capita multiplier method: municipal and school costs against property tax and other revenue, net impact and breakeven assessed value.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Planning &amp; Zoning</a><span class="sep">/</span><span>Fiscal impact</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Planning &amp; Zoning</div>
+  <h1>Fiscal impact</h1>
+  <p>Annual municipal and school costs of a development by the per-capita multiplier method, against the property tax and other revenue it generates, with the breakeven assessed value.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="\Delta=\frac{AV\,(t_m+t_s)}{100}+O-c_pP-c_eE-c_kK" data-inline></span><small>AV assessed value ($); t tax rates ($ per $100 AV); O other municipal revenue; P residents, E employees, K pupils; c unit costs ($/yr)</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Development <span>Population, pupils and value added</span></h2><div id="inDev"></div></div>
+  <div class="sec"><h2>Municipal costs <span>Budget allocated by proportional valuation</span></h2><div id="inMun"></div></div>
+  <div class="sec"><h2>School costs <span>Local share per pupil</span></h2><div id="inSch"></div></div>
+  <div class="sec"><h2>Revenue <span>Equalization ratio and tax rates</span></h2><div id="inRev"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="ffig" viewBox="0 0 800 520" role="img" aria-label="Annual revenue against cost for the municipality and the school district, with the breakeven value per unit"></svg>
+   <div class="qbox"><div class="k" id="rk">Net annual fiscal impact</div><div class="q"><span id="rv">-</span><small id="ru">$/yr</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>Net impact against value per unit and against the number of public school children.</p>
+ <div class="charts">
+  <div class="card"><h3>Net impact against value per unit</h3><p class="sub">Municipal, school and combined net as the average market value of the residential units changes. Lines cross zero at the breakeven values; dots are this development.</p><div class="cfig"><canvas id="cV"></canvas></div></div>
+  <div class="card"><h3>Net impact against school children</h3><p class="sub">School and combined net from zero to twice the projected public school children. The dot is the projection entered.</p><div class="cfig"><canvas id="cK"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. 150 apartments, $300k per unit" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Unit costs</b>The municipal budget is split between residential and non-residential uses by their shares of equalized valuation (proportional valuation). The residential part divided by population is the per-capita cost; the rest divided by local employment is the per-employee cost. Non-property-tax revenue is split the same way.</div>
+  <div><b>2. Costs</b>Municipal cost = per-capita cost &times; new residents + per-employee cost &times; new employees. School cost = local cost per pupil &times; new public school children.</div>
+  <div><b>3. Revenue</b>Assessed value = market value &times; equalization ratio. Each tax = AV &times; rate / 100. The county tax is reported but not counted in the municipal or school balance, since county costs are not estimated.</div>
+  <div><b>4. Net and breakeven</b>Net = revenue &minus; cost for the municipality, the school district and both together. Net is linear in AV, so the breakeven AV is solved in closed form (no iteration) and converted back to market value per unit.</div>
+  <div><b>5. Checks</b>Net &ge; 0 for the combined municipal and school balance; separate flags when either side is negative, when the equalization ratio or tax rates look out of range, and when inputs give zero population or employment.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Average costing: a new resident costs the municipality what an existing resident costs today, and a new pupil costs the district the current local share per pupil. (2) Service levels, tax rates and state aid stay at current values. (3) The development is complete, occupied and assessed at its full value. (4) The residential share of municipal costs follows the residential share of equalized valuation. (5) All amounts are in current dollars per year; capital costs and debt service are included only to the extent they are in the budget used.</p>
+
+ <div class="thm"><b>1. Per-capita and per-employee costs.</b> With municipal expenditure B, residential share of valuation &rho;, population P<sub>0</sub> and employment E<sub>0</sub>:
+  <div class="eq" data-tex="c_p=\frac{\rho B}{P_0}\ \Big[\frac{\$/\text{yr}}{\text{person}}\Big],\qquad c_e=\frac{(1-\rho)B}{E_0}\ \Big[\frac{\$/\text{yr}}{\text{employee}}\Big]"></div>
+  <b>Property (conservation of the budget).</b> Applying the unit costs to the existing community returns the whole budget: c<sub>p</sub>P<sub>0</sub> + c<sub>e</sub>E<sub>0</sub> = &rho;B + (1 &minus; &rho;)B = B. So the method neither invents nor loses cost; it only distributes it. &#8718;</div>
+
+ <div class="thm"><b>2. Property tax revenue and its constants.</b> NJ tax rates are stated in dollars per $100 of assessed value, and assessments are a fraction r (the equalization or Director's ratio) of market value V:
+  <div class="eq" data-tex="AV=r\,V,\qquad T=AV\,[\$]\times\frac{t\,[\$]}{100\,[\$]}=\frac{r\,V\,t}{100}\ [\$/\text{yr}]"></div>
+  The 100 converts "per $100 of AV" to "per $1". Equalized (true value) rates are r&middot;t, so revenue depends on r&middot;t, not on r or t alone.</div>
+
+ <div class="thm"><b>3. Theorem: the breakeven assessed value is unique.</b> Net combined impact is an affine function of AV:
+  <div class="eq" data-tex="\Delta(AV)=\frac{t_m+t_s}{100}\,AV+O-C_m-C_s,\qquad \frac{d\Delta}{dAV}=\frac{t_m+t_s}{100}>0"></div>
+  A strictly increasing affine function has exactly one root, so for t<sub>m</sub> + t<sub>s</sub> &gt; 0
+  <div class="eq" data-tex="AV^{*}=\frac{100\,(C_m+C_s-O)}{t_m+t_s},\qquad \Delta\ge0\iff AV\ge AV^{*}\qquad\blacksquare"></div>
+  The same argument gives separate municipal and school breakevens with t<sub>m</sub> or t<sub>s</sub> alone. The residential breakeven value per unit holds the non-residential value fixed and divides the residential part of AV* by r times the number of units.</div>
+
+ <div class="thm"><b>4. Sensitivity to school children.</b> &part;&Delta;/&part;K = &minus;c<sub>k</sub>: every additional pupil lowers the combined net by the full local cost per pupil, which is usually several times the per-capita municipal cost. This is why the pupil multiplier dominates the result for family housing.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Average-cost methods ignore excess or deficient capacity. Where schools, police or utilities have spare capacity the marginal cost is lower; where a threshold is crossed (a new classroom, a new fire company) it is much higher. Use a case-study or marginal-cost method for large projects.</li>
+  <li>Projects under a PILOT or long-term tax exemption (N.J.S.A. 40A:20) pay a service charge instead of the property tax modelled here, and much of it may not reach the school district. Enter the PILOT revenue directly, or set the school rate to the share the district actually receives.</li>
+  <li>State school aid formulas respond to enrolment and wealth; the local share per pupil may change with the project. Regional and consolidated districts allocate the levy among members by formula.</li>
+  <li>Valuation share is a proxy for the non-residential share of municipal costs. Ratios of non-residential to residential service demand vary widely by municipality.</li>
+  <li>All rates and budget figures shown are sample inputs. Use the current certified tax rates, Director's ratio, adopted budgets and district data.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>Burchell, R. W. and Listokin, D. (1978). The Fiscal Impact Handbook: Estimating Local Costs and Revenues of Land Development. Rutgers University, Center for Urban Policy Research, New Brunswick, NJ.</li>
+  <li>Burchell, R. W., Listokin, D. and Dolphin, W. R. (1985). The New Practitioner's Guide to Fiscal Impact Analysis. Rutgers CUPR, New Brunswick, NJ.</li>
+  <li>Listokin, D., Voicu, A. et al. (2018). Who Lives in New Jersey Housing? Updated New Jersey Demographic Multipliers. Rutgers CUPR. <a href="https://cupr.rutgers.edu/products/new-jersey-demographic-multipliers/">cupr.rutgers.edu</a></li>
+  <li>NJ Department of the Treasury, Division of Taxation. Table of Equalized Valuations (Director's ratios), annual.</li>
+  <li>NJ Department of Community Affairs, Division of Local Government Services. General and effective tax rates by county and municipality, annual.</li>
+  <li>Long Term Tax Exemption Law, N.J.S.A. 40A:20-1 et seq.</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,svg,pal}=AK;
+const num=x=>Number.isFinite(+x)?+x:0,pos=x=>Math.max(0,num(x));
+const $f=(x,d=0)=>Number.isFinite(x)?(x<0?'−$':'$')+f(Math.abs(x),d):'-';
+const tm=(x,d=0)=>Number.isFinite(x)?(x<0?'-\\$':'\\$')+tf(Math.abs(x),d):'\\text{-}';
+const k$=x=>Number.isFinite(x)?(x<0?'−$':'$')+(Math.abs(x)>=1e6?f(Math.abs(x)/1e6,2)+'M':f(Math.abs(x)/1e3,0)+'k'):'-';
+
+/* ---------- pure calculation ---------- */
+function calc(S,ov){S=Object.assign({},S,ov||{});
+ const nu=Math.floor(pos(S.units)),P=pos(S.res),K=pos(S.kids),E=pos(S.emp),V=pos(S.val),Vn=pos(S.nrVal),r=pos(S.ratio)/100;
+ const B=pos(S.budget),Ob=pos(S.other),rho=Math.min(1,pos(S.resShare)/100),P0=pos(S.pop0),E0=pos(S.emp0);
+ const cp=P0>0?rho*B/P0:NaN,ce=E0>0?(1-rho)*B/E0:NaN,op=P0>0?rho*Ob/P0:NaN,oe=E0>0?(1-rho)*Ob/E0:NaN;
+ const ck=pos(S.ppc),tmR=pos(S.tm),tsR=pos(S.ts),tcR=pos(S.tc);
+ const AVr=nu*V*r,AVn=Vn*r,AV=AVr+AVn;
+ const z=x=>Number.isFinite(x)?x:0;
+ const Cm=z(cp)*P+z(ce)*E,Cs=ck*K,O=z(op)*P+z(oe)*E;
+ const Rm=AV*tmR/100,Rs=AV*tsR/100,Rc=AV*tcR/100;
+ const Nm=Rm+O-Cm,Ns=Rs-Cs,N=Nm+Ns;
+ const tt=tmR+tsR,AVbe=tt>0?100*(Cm+Cs-O)/tt:NaN,AVbm=tmR>0?100*(Cm-O)/tmR:NaN,AVbs=tsR>0?100*Cs/tsR:NaN;
+ const be=x=>nu>0&&r>0&&Number.isFinite(x)?(x-AVn)/(r*nu):NaN; // market value per unit at breakeven
+ return{nu,P,K,E,V,Vn,r,B,Ob,rho,P0,E0,cp,ce,op,oe,ck,tmR,tsR,tcR,AVr,AVn,AV,Cm,Cs,O,Rm,Rs,Rc,Nm,Ns,N,AVbe,AVbm,AVbs,Vbe:be(AVbe),Vbm:be(AVbm),Vbs:be(AVbs),
+  perUnit:nu>0?N/nu:NaN,ratioRC:(Cm+Cs)>0?(Rm+Rs+O)/(Cm+Cs):NaN,ok:N>=0&&Number.isFinite(cp)&&(E===0||Number.isFinite(ce))}}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#ffig');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const CR=P.ok,CC=P.bad,CO=P.series[2],CN=P.series[0];
+ // right: revenue vs cost columns
+ const groups=[{n:'Municipal',rev:[[r.Rm,'Tax',CR],[r.O,'Other',CO]],cost:[[r.P*(Number.isFinite(r.cp)?r.cp:0),'Residents',CC],[r.E*(Number.isFinite(r.ce)?r.ce:0),'Employees',P.warn]],net:r.Nm},
+  {n:'School',rev:[[r.Rs,'Tax',CR]],cost:[[r.Cs,'Pupils',CC]],net:r.Ns},{n:'County',rev:[[r.Rc,'Tax',P.mute]],cost:[],net:NaN}];
+ const mx=Math.max(1,...groups.map(g=>Math.max(g.rev.reduce((a,x)=>a+x[0],0),g.cost.reduce((a,x)=>a+x[0],0))));
+ const X0=400,base=410,top=40,H=base-top,gw=128;
+ svg('line',{x1:X0-6,y1:base,x2:790,y2:base,stroke:P.line,'stroke-width':1.5},s);
+ groups.forEach((g,j)=>{const gx=X0+j*gw+8,bw=48;
+  const col=(items,x,lab)=>{let y=base;items.forEach(([v,_n,c])=>{const h=H*v/mx;if(h>0){svg('rect',{x,y:y-h,width:bw,height:h,fill:c,'fill-opacity':.85},s)}y-=h});
+   const tot=items.reduce((a,x)=>a+x[0],0);svg('text',{x:x+bw/2,y:y-6,'text-anchor':'middle','font-size':13,'font-weight':600,fill:P.ink,text:items.length?k$(tot):''},s);
+   svg('text',{x:x+bw/2,y:base+18,'text-anchor':'middle','font-size':13,fill:P.mute,text:lab},s)};
+  col(g.rev,gx,'Rev.');if(g.cost.length)col(g.cost,gx+bw+8,'Cost');
+  svg('text',{x:gx+bw+4,y:base+42,'text-anchor':'middle','font-size':16,'font-weight':700,fill:P.ink,text:g.n},s);
+  if(Number.isFinite(g.net))svg('text',{x:gx+bw+4,y:base+64,'text-anchor':'middle','font-size':15,'font-weight':600,fill:g.net>=0?P.ok:P.bad,text:`net ${k$(g.net)}`},s);
+  else svg('text',{x:gx+bw+4,y:base+64,'text-anchor':'middle','font-size':13,fill:P.mute,text:'cost not estimated'},s)});
+ // left: breakeven scale for value per unit
+ const y0=262;svg('text',{x:22,y:y0,'font-size':16,'font-weight':700,fill:P.ink,text:'Value per unit against breakeven'},s);
+ const vals=[r.V,r.Vbe,r.Vbm,r.Vbs].filter(Number.isFinite),vmax=Math.max(1,...vals.map(Math.abs))*1.15,sx=22,sw=320,ax=v=>sx+sw*Math.max(0,Math.min(1,v/vmax));
+ const ay=y0+60;svg('line',{x1:sx,y1:ay,x2:sx+sw,y2:ay,stroke:P.ink,'stroke-width':2},s);
+ for(let i=0;i<=4;i++){const v=vmax*i/4,x=ax(v);svg('line',{x1:x,y1:ay,x2:x,y2:ay+6,stroke:P.ink},s);svg('text',{x,y:ay+22,'text-anchor':'middle','font-size':12,fill:P.mute,text:k$(v)},s)}
+ if(Number.isFinite(r.Vbe)){const x=ax(r.Vbe);svg('rect',{x:sx,y:ay-12,width:Math.max(0,x-sx),height:12,fill:P.bad,'fill-opacity':.18},s);svg('rect',{x,y:ay-12,width:Math.max(0,sx+sw-x),height:12,fill:P.ok,'fill-opacity':.2},s);
+  svg('line',{x1:x,y1:ay-28,x2:x,y2:ay+4,stroke:P.bad,'stroke-width':2.5,'stroke-dasharray':'5 3'},s);svg('text',{x,y:ay-32,'text-anchor':x>sx+sw*0.6?'end':'start','font-size':13,fill:P.bad,text:`breakeven ${k$(r.Vbe)}`},s)}
+ if(r.nu>0){const x=ax(r.V);svg('path',{d:`M${x},${ay+2} l-8,22 l16,0 z`,fill:P.navyT||P.ink},s);svg('text',{x,y:ay+44,'text-anchor':'middle','font-size':13,'font-weight':700,fill:P.ink,text:`this project ${k$(r.V)}`},s)}
+ svg('text',{x:22,y:ay+76,'font-size':13,fill:P.mute,text:`Municipal breakeven ${k$(r.Vbm)} · school ${k$(r.Vbs)} per unit`},s);
+ svg('text',{x:22,y:ay+96,'font-size':13,fill:P.mute,text:`AV ${k$(r.AV)} (ratio ${f(r.r*100,1)}%) · ${f(r.P,0)} residents · ${f(r.K,1)} pupils`},s);
+ AK.legend($('#legend'),[[CR,'Property tax revenue'],[CO,'Other municipal revenue'],[CC,'Cost: residents / pupils'],[P.warn,'Cost: employees'],[P.bad,'Breakeven value per unit',true]]);
+}
+
+/* ---------- live proof (Part 1) ---------- */
+function live(S,r){const st=[
+ {t:'Per-capita and per-employee municipal cost',tex:`c_p=\\frac{\\rho B}{P_0}=\\frac{${tf(r.rho,3)}\\times${tm(r.B)}}{${tf(r.P0,0)}}=${tm(r.cp,2)},\\qquad c_e=\\frac{(1-\\rho)B}{E_0}=${tm(r.ce,2)}`,x:'Proportional valuation: residential share of equalized valuation ρ.'},
+ {t:'Other municipal revenue per person and employee',tex:`o_p=\\frac{\\rho O_b}{P_0}=${tm(r.op,2)},\\qquad o_e=\\frac{(1-\\rho)O_b}{E_0}=${tm(r.oe,2)}`},
+ {t:'Municipal cost of the development',tex:`C_m=c_pP+c_eE=${tm(r.cp,2)}(${tf(r.P,0)})+${tm(r.ce,2)}(${tf(r.E,0)})=${tm(r.Cm)}`},
+ {t:'School cost',tex:`C_s=c_kK=${tm(r.ck)}\\times${tf(r.K,1)}=${tm(r.Cs)}`},
+ {t:'Assessed value',tex:`AV=r\\,(n\\,V+V_{nr})=${tf(r.r,3)}\\,(${r.nu}\\times${tm(r.V)}+${tm(r.Vn)})=${tm(r.AV)}`},
+ {t:'Property tax revenue',tex:`R_m=\\frac{AV\\,t_m}{100}=${tm(r.Rm)},\\quad R_s=\\frac{AV\\,t_s}{100}=${tm(r.Rs)},\\quad R_c=${tm(r.Rc)}`,x:`Rates per $100 AV: municipal ${f(r.tmR,3)}, school ${f(r.tsR,3)}, county ${f(r.tcR,3)} (county not in the balance).`},
+ {t:'Other municipal revenue',tex:`O=o_pP+o_eE=${tm(r.O)}`},
+ {t:'Net impact',tex:`\\Delta_m=${tm(r.Rm)}+${tm(r.O)}-${tm(r.Cm)}=${tm(r.Nm)},\\quad \\Delta_s=${tm(r.Rs)}-${tm(r.Cs)}=${tm(r.Ns)},\\quad \\Delta=${tm(r.N)}`},
+ {t:'Breakeven assessed value',tex:`AV^*=\\frac{100\\,(C_m+C_s-O)}{t_m+t_s}=\\frac{100\\,(${tm(r.Cm+r.Cs-r.O)})}{${tf(r.tmR+r.tsR,3)}}=${tm(r.AVbe)}`},
+ {t:'Breakeven market value per unit',tex:`V^*=\\frac{AV^*-r\\,V_{nr}}{r\\,n}=${tm(r.Vbe)}\\quad\\text{vs}\\quad V=${tm(r.V)}`,x:r.ok?'Above breakeven: revenue covers municipal and school cost.':'Below breakeven: net cost to the municipality and district.'}];
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgV(P){const S=APP.S,r=APP.R,hi=Math.max(100000,2*Math.max(r.V,Number.isFinite(r.Vbe)?r.Vbe:0)),xs=[];for(let i=0;i<=40;i++)xs.push(hi*i/40);
+ const run=v=>calc(S,{val:v});const pts=xs.map(v=>({v,c:run(v)}));
+ const ln=(lab,key,c,w,d)=>({label:lab,data:pts.map(p=>({x:p.v/1000,y:p.c[key]/1000})),borderColor:c,borderWidth:w,borderDash:d,pointRadius:0});
+ const o=AK.chartBase(P,'Average market value per unit ($ thousand)','Net impact ($ thousand per year)');o.plugins.legend.labels.filter=it=>it.text!=='Zero';o.scales.x.min=0;o.scales.x.max=hi/1000;
+ return{type:'line',data:{datasets:[ln('Combined','N',P.series[0],3),ln('Municipal','Nm',P.gold,2,[6,4]),ln('School','Ns',P.series[2],2,[2,3]),
+  {label:'Zero',data:[{x:0,y:0},{x:hi/1000,y:0}],borderColor:P.mute,borderWidth:1,pointRadius:0},
+  {label:'This development',type:'scatter',data:[{x:r.V/1000,y:r.N/1000},{x:r.V/1000,y:r.Nm/1000},{x:r.V/1000,y:r.Ns/1000}],backgroundColor:P.bad,pointRadius:6}]},options:o}}
+function cfgK(P){const S=APP.S,r=APP.R,hi=Math.max(10,2*r.K),xs=[];for(let i=0;i<=40;i++)xs.push(hi*i/40);
+ const pts=xs.map(k=>({k,c:calc(S,{kids:k})}));
+ const o=AK.chartBase(P,'Public school children','Net impact ($ thousand per year)');o.plugins.legend.labels.filter=it=>it.text!=='Zero';o.scales.x.min=0;o.scales.x.max=hi;
+ return{type:'line',data:{datasets:[{label:'Combined',data:pts.map(p=>({x:p.k,y:p.c.N/1000})),borderColor:P.series[0],borderWidth:3,pointRadius:0},
+  {label:'School',data:pts.map(p=>({x:p.k,y:p.c.Ns/1000})),borderColor:P.series[2],borderWidth:2,borderDash:[2,3],pointRadius:0},
+  {label:'Zero',data:[{x:0,y:0},{x:hi,y:0}],borderColor:P.mute,borderWidth:1,pointRadius:0},
+  {label:'This projection',type:'scatter',data:[{x:r.K,y:r.N/1000},{x:r.K,y:r.Ns/1000}],backgroundColor:P.bad,pointRadius:6}]},options:o}}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'planning.fiscal-impact',
+ defaults:{proj:'Sample 150-unit apartment and townhouse development with ground-floor retail',by:'',units:150,res:324,kids:41.6,val:300000,emp:30,nrVal:3000000,
+  budget:32000000,other:9000000,resShare:78,pop0:27500,emp0:11000,ppc:13500,ratio:92,tm:0.72,ts:1.65,tc:0.48},
+ forms:{
+  '#inDev':[{grid:2,fields:[{k:'units',label:'Residential units',unit:'du',type:'number',min:0,max:100000,step:1},{k:'val',label:'Market value per unit',unit:'$',type:'number',min:0,max:1e8,step:1000}]},
+   {grid:2,fields:[{k:'res',label:'New residents',unit:'persons',type:'number',min:0,max:1e6,step:1},{k:'kids',label:'Public school children',unit:'pupils',type:'number',min:0,max:1e6,step:0.1}]},
+   {html:'<p class="note">Residents and children from the <a href="./school-children.html">School-age children</a> calculator or the CUPR multipliers.</p>'},
+   {grid:2,fields:[{k:'emp',label:'Non-residential employees',unit:'jobs',type:'number',min:0,max:1e6,step:1},{k:'nrVal',label:'Non-residential market value',unit:'$',type:'number',min:0,max:1e10,step:10000}]}],
+  '#inMun':[{grid:2,fields:[{k:'budget',label:'Municipal expenditures',unit:'$/yr',type:'number',min:0,max:1e11,step:1000},{k:'other',label:'Non-property-tax revenue',unit:'$/yr',type:'number',min:0,max:1e11,step:1000}]},
+   {grid:2,fields:[{k:'pop0',label:'Existing population',unit:'persons',type:'number',min:0,max:1e8,step:1},{k:'emp0',label:'Existing employment',unit:'jobs',type:'number',min:0,max:1e8,step:1}]},
+   {k:'resShare',label:'Residential share of equalized valuation',unit:'%',type:'range',min:0,max:100,step:0.5,hint:'From the county abstract of ratables: residential (Class 2) and apartments (4C) as a share of the total.'},
+   {html:'<p class="note">Sample values. Use the adopted municipal budget and current population and employment.</p>'}],
+  '#inSch':[{k:'ppc',label:'Local cost per pupil',unit:'$/yr',type:'number',min:0,max:1e6,step:100,hint:'Local school tax levy ÷ resident public enrolment, or the district\'s cost per pupil less state and federal aid. Sample value.'}],
+  '#inRev':[{k:'ratio',label:'Equalization (Director\'s) ratio',unit:'%',type:'number',min:1,max:200,step:0.01},
+   {grid:3,fields:[{k:'tm',label:'Municipal rate',unit:'/$100',type:'number',min:0,max:20,step:0.001},{k:'ts',label:'School rate',unit:'/$100',type:'number',min:0,max:20,step:0.001},{k:'tc',label:'County rate',unit:'/$100',type:'number',min:0,max:20,step:0.001}]},
+   {html:'<p class="note">Sample rates. Use the current certified general tax rate split for the municipality. Put a regional school rate in the school rate.</p>'}]},
+ calc:S=>calc(S),
+ render(S,r){
+  $('#rv').textContent=(r.N<0?'−':'')+'$'+f(Math.abs(r.N),0);$('#ru').textContent='per year';
+  $('#rs').textContent=`Municipal ${k$(r.Nm)} · school ${k$(r.Ns)} · ${$f(r.perUnit)} per unit`;
+  const W=[];
+  if(!(r.P0>0)||!(r.E0>0))W.push({t:'Enter existing population and employment; unit costs cannot be computed without them.',cls:'bad'});
+  if(r.N<0)W.push({t:`Net cost ${$f(-r.N)} per year. Average value ${$f(r.V)} per unit is below the breakeven ${$f(r.Vbe)}.`,cls:'bad'});
+  if(r.Nm<0)W.push(`Municipal side runs a deficit of ${$f(-r.Nm)} per year; municipal breakeven ${$f(r.Vbm)} per unit.`);
+  if(r.Ns<0)W.push(`School side runs a deficit of ${$f(-r.Ns)} per year (${f(r.K,1)} pupils × ${$f(r.ck)}); school breakeven ${$f(r.Vbs)} per unit.`);
+  if(r.r<0.6||r.r>1.3)W.push(`Equalization ratio ${f(r.r*100,1)}% is unusual. Check the current Director's ratio.`);
+  if(r.tmR+r.tsR+r.tcR>8)W.push('Combined tax rate above $8 per $100 is unusual. Check the rates and the ratio.');
+  if(r.P>0&&r.nu>0&&(r.P/r.nu<1||r.P/r.nu>5))W.push(`${f(r.P/r.nu,2)} residents per unit is outside the usual 1 to 5 range.`);
+  if(r.ok)W.push({t:`Revenue covers municipal and school cost: net ${$f(r.N)} per year, revenue/cost ${f(r.ratioRC,2)}.`,cls:'ok'});
+  W.push('County tax is shown but county costs are not estimated. PILOT or tax-abated projects need the PILOT revenue entered instead.');
+  AK.warns($('#warns'),W);
+  const st=$('#rst');st.hidden=false;st.className='status '+(r.ok?'ok':'bad');st.textContent=r.ok?'Revenue positive':'Net cost';
+  AK.kpis($('#kpis'),[{l:'Per-capita cost',v:$f(r.cp,0),u:'/person'},{l:'Per-employee cost',v:$f(r.ce,0),u:'/job'},{l:'Municipal cost',v:k$(r.Cm)},{l:'School cost',v:k$(r.Cs)},
+   {l:'Tax revenue (mun + sch)',v:k$(r.Rm+r.Rs)},{l:'Assessed value',v:k$(r.AV)},{l:'Breakeven AV',v:k$(r.AVbe)},{l:'Breakeven value / unit',v:$f(r.Vbe,0),cls:r.ok?'ok':'bad'}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cV',cfgV);AK.chart('cK',cfgK)},
+ scenarios:{cols:[['Units',(S,r)=>r.nu],['Value/unit',(S,r)=>$f(r.V)],['Pupils',(S,r)=>f(r.K,1)],['Municipal net',(S,r)=>$f(r.Nm)],['School net',(S,r)=>$f(r.Ns)],['Net',(S,r)=>$f(r.N)],['Breakeven/unit',(S,r)=>$f(r.Vbe)]]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#ffig'),1200);const a=await AK.chartPNG(cfgV,640,280),b=await AK.chartPNG(cfgK,640,280);
+  return{title:'Fiscal Impact: Per-Capita Multiplier Method',short:'Fiscal impact | per-capita multiplier',filename:`Fiscal impact ${S.proj||''}`,
+   headline:{label:'Net annual fiscal impact (municipal + school)',value:`${$f(r.N)} per year`,side:[`Municipal ${$f(r.Nm)}`,`School ${$f(r.Ns)}`,`Breakeven value ${$f(r.Vbe)} per unit`]},
+   sections:[{h:'Inputs',kv:[['Residential units / value per unit',`${r.nu} du at ${$f(r.V)}`],['New residents / pupils',`${f(r.P,0)} / ${f(r.K,1)}`],['Non-residential employees / value',`${f(r.E,0)} / ${$f(r.Vn)}`],
+     ['Municipal expenditures / other revenue',`${$f(r.B)} / ${$f(r.Ob)} per year`],['Existing population / employment',`${f(r.P0,0)} / ${f(r.E0,0)}`],['Residential share of valuation',`${f(r.rho*100,1)}%`],
+     ['Local cost per pupil',$f(r.ck)],['Equalization ratio',`${f(r.r*100,2)}%`],['Tax rates per $100 AV',`municipal ${f(r.tmR,3)}, school ${f(r.tsR,3)}, county ${f(r.tcR,3)}`]]},
+    {h:'Annual revenue and cost',table:{head:[['Item','Municipal','School','County']],body:[['Property tax revenue',$f(r.Rm),$f(r.Rs),$f(r.Rc)],['Other revenue',$f(r.O),'-','-'],['Cost of residents / pupils',$f(r.cp*r.P),$f(r.Cs),'not estimated'],['Cost of employees',$f(r.ce*r.E),'-','-']],
+     foot:[['Net',$f(r.Nm),$f(r.Ns),'-'],['Breakeven value per unit',$f(r.Vbm),$f(r.Vbs),'']]},right:[1,2,3]},
+    fig&&{h:'Revenue and cost',image:fig,caption:'Annual revenue and cost by jurisdiction, and the average value per unit against the breakeven value.',maxH:240},
+    {h:'Computation',lines:[`1. cp = rho B / P0 = ${f(r.rho,3)} x ${$f(r.B)} / ${f(r.P0,0)} = ${$f(r.cp,2)}; ce = (1 - rho) B / E0 = ${$f(r.ce,2)}`,`2. op = ${$f(r.op,2)}; oe = ${$f(r.oe,2)}`,`3. Cm = cp P + ce E = ${$f(r.Cm,0)}; Cs = ck K = ${$f(r.ck)} x ${f(r.K,2)} = ${$f(r.Cs,0)}`,
+     `4. AV = r (n V + Vnr) = ${f(r.r,4)} x (${r.nu} x ${$f(r.V)} + ${$f(r.Vn)}) = ${$f(r.AV)}`,`5. Rm = AV tm/100 = ${$f(r.Rm)}; Rs = ${$f(r.Rs)}; Rc = ${$f(r.Rc)}; O = ${$f(r.O)}`,
+     `6. Net municipal = ${$f(r.Nm)}; net school = ${$f(r.Ns)}; combined = ${$f(r.N)}`,`7. AV* = 100 (Cm + Cs - O)/(tm + ts) = ${$f(r.AVbe)}; V* = (AV* - r Vnr)/(r n) = ${$f(r.Vbe)} per unit`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    a&&{h:'Net impact against value per unit',image:{url:a,w:640,h:280},maxH:220},b&&{h:'Net impact against school children',image:{url:b,w:640,h:280},maxH:220}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.'}}
+});
+}
+</script>
+</body>
+</html>

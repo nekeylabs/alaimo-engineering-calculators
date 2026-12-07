@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Open Space Ratio | Alaimo Engineering Calculators</title>
+<meta name="description" content="Open space and active recreation requirements from an ordinance-style ratio (percent of tract, acres per 1,000 population or square feet per dwelling unit), with partial credit for wetlands and other constrained land, compared with the open space provided.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+<style>
+ .osr{table-layout:fixed}.osr th{text-align:center!important}.osr th:first-child{text-align:left!important}.osr td:first-child{font-size:13px;line-height:1.25}
+ .osr td:first-child small{display:block;color:var(--mute);font-size:11px}.osr input{padding:6px 4px!important}.osr td.cr{text-align:right;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Planning &amp; Zoning</a><span class="sep">/</span><span>Open space ratio</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Planning &amp; Zoning</div>
+  <h1>Open space ratio</h1>
+  <p>Required open space and active recreation area from an ordinance ratio, with partial credit for wetlands, buffers, steep slopes and basins, compared with the open space provided on the plan.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="R=\max\Big(\tfrac{p}{100}T,\ \tfrac{a\,n\,h}{1000},\ \tfrac{s\,n}{43{,}560}\Big),\quad Q=\sum_{u}c_iA_i+\min\Big(\sum_{k}c_iA_i,\ \kappa R\Big)" data-inline></span><small>T tract (ac); n dwelling units; h persons/du; c<sub>i</sub> credit factors; u unconstrained, k constrained land; &kappa; cap</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Tract <span>Gross area and dwelling units</span></h2><div id="inTract"></div></div>
+  <div class="sec"><h2>Requirement <span>Ordinance ratios; the greatest applied governs</span></h2><div id="inReq"></div></div>
+  <div class="sec"><h2>Open space provided <span>Area and credit factor by land type</span></h2><div id="inProv"></div>
+   <p class="note">Credit factors are sample values (wetlands and buffers at 50%, basins at 0%). Use the factors in the governing ordinance.</p></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="ofig" viewBox="0 0 800 520" role="img" aria-label="Tract diagram with open space areas by land type, and a gauge of credited open space against the requirement"></svg>
+   <div class="qbox"><div class="k" id="rk">Credited open space</div><div class="q"><span id="rv">-</span><small id="ru">ac</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>Which ratio governs as the unit count changes, and how much the wetland credit factor matters.</p>
+ <div class="charts">
+  <div class="card"><h3>Requirement against dwelling units</h3><p class="sub">Each applied ratio and the governing requirement (the greatest), with the credited open space provided. The dot is this plan.</p><div class="cfig"><canvas id="cN"></canvas></div></div>
+  <div class="card"><h3>Surplus against wetland credit factor</h3><p class="sub">Credited open space minus the requirement as the wetland credit factor changes from 0 to 100%. Where the constrained-land cap binds, the line goes flat.</p><div class="cfig"><canvas id="cW"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. 64 lots, basin outside open space" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Candidate requirements</b>Percent of gross tract, acres per 1,000 projected residents (units &times; persons per unit) and square feet per dwelling unit. Each can be switched on or off; the greatest of those applied governs, as most ordinances state.</div>
+  <div><b>2. Credit</b>Each land type's area is multiplied by its credit factor. Unconstrained land (usable upland, active recreation) counts in full by default. Constrained land (wetlands, transition areas, steep slopes, basins, flood hazard areas) counts at its factor, and its total credit is capped at a share &kappa; of the requirement.</div>
+  <div><b>3. Active recreation</b>The credited area of land marked active recreation is compared with the required share of the open space requirement.</div>
+  <div><b>4. Checks</b>Credited open space &ge; requirement; active recreation &ge; its minimum; open space provided not larger than the tract. No iterative solver is used: every step is a closed-form sum, minimum or maximum.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Areas are measured on the plan in acres, without overlap between land types (a wetland inside a basin is counted once, in the type the ordinance assigns). (2) Population is projected as units times persons per unit. (3) The cap on constrained land applies to its credited, not gross, area unless the ordinance says otherwise. (4) Ownership, access and maintenance requirements are met separately.</p>
+
+ <div class="thm"><b>1. The three ratios and their constants.</b> Percent of tract: R<sub>1</sub> = pT/100, where 100 converts percent to a fraction. Population ratio: a acres per 1,000 persons applied to n&middot;h persons,
+  <div class="eq" data-tex="R_2=a\,\Big[\tfrac{\text{ac}}{1000\ \text{persons}}\Big]\times n\,[\text{du}]\times h\,\Big[\tfrac{\text{persons}}{\text{du}}\Big]=\frac{a\,n\,h}{1000}\ [\text{ac}]"></div>
+  Unit ratio: s square feet per dwelling unit, converted with 1 ac = 43,560 ft&sup2;. The constant is exact: an acre is one chain by one furlong, 66 ft &times; 660 ft = 43,560 ft&sup2;.
+  <div class="eq" data-tex="R_3=\frac{s\,[\text{ft}^2/\text{du}]\times n\,[\text{du}]}{43{,}560\ [\text{ft}^2/\text{ac}]}\ [\text{ac}],\qquad R=\max_{j\ \text{applied}}R_j"></div></div>
+
+ <div class="thm"><b>2. Credited open space with a cap on constrained land.</b> With unconstrained types u and constrained types k,
+  <div class="eq" data-tex="Q=\underbrace{\sum_{i\in u}c_iA_i}_{U}+\min\Big(\underbrace{\sum_{i\in k}c_iA_i}_{K},\ \kappa R\Big)"></div>
+  The credit factor converts land that is less usable into an equivalent area of usable open space; 50% means two acres of wetland count as one.</div>
+
+ <div class="thm"><b>3. Theorem: once the cap binds, more constrained land adds nothing.</b> Q is non-decreasing in every area A<sub>i</sub>. For a constrained type,
+  <div class="eq" data-tex="\frac{\partial Q}{\partial A_i}=\begin{cases}c_i & K<\kappa R\\ 0 & K>\kappa R\end{cases}\qquad\blacksquare"></div>
+  So when the cap binds, the only ways to close a deficit are more unconstrained land (one acre of credit per acre at c = 1) or a lower requirement. The shortfall in acres of usable upland is exactly max(0, R &minus; Q). The surplus curve against the wetland factor therefore rises with slope A<sub>w</sub> until K reaches &kappa;R and is flat after.</div>
+
+ <div class="thm"><b>4. The governing ratio switches at a unit count.</b> R<sub>1</sub> does not depend on n while R<sub>2</sub> and R<sub>3</sub> grow linearly in n. The population ratio governs above n* = 1000pT/(100ah) = 10pT/(ah) units; below it the tract percentage governs. The chart of requirement against units shows the switch.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Ratios, credit factors, the cap and the active recreation share are set by each municipal ordinance (cluster, planned development or subdivision provisions) and differ widely. All defaults are samples.</li>
+  <li>Whether wetlands, transition areas, riparian zones and basins may count at all, and at what factor, is an ordinance matter. NJDEP rules (N.J.A.C. 7:7A, 7:13) restrict what can be built in them, so they rarely serve active recreation.</li>
+  <li>Planned developments under the MLUL need an open space organization or dedication to the municipality (N.J.S.A. 40:55D-43); configuration, minimum widths, access and contiguity are not checked here.</li>
+  <li>The population ratio depends on the persons-per-unit assumption; use the CUPR multiplier for the housing type, or the ordinance value if one is fixed.</li>
+  <li>NRPA's 1983 guideline of 6.25 to 10.5 acres of local parkland per 1,000 residents is a planning benchmark for a community, not a site standard; NRPA has since moved to locally derived levels of service.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>Municipal Land Use Law, N.J.S.A. 40:55D-1 et seq.; N.J.S.A. 40:55D-43 (common open space in planned developments).</li>
+  <li>Lancaster, R. A. (ed.) (1983). Recreation, Park and Open Space Standards and Guidelines. National Recreation and Park Association, Alexandria, VA.</li>
+  <li>Mertes, J. D. and Hall, J. R. (1996). Park, Recreation, Open Space and Greenway Guidelines. National Recreation and Park Association, Ashburn, VA.</li>
+  <li>N.J.A.C. 7:7A, Freshwater Wetlands Protection Act Rules (transition areas), NJ Department of Environmental Protection.</li>
+  <li>N.J.A.C. 7:13, Flood Hazard Area Control Act Rules (riparian zones), NJ Department of Environmental Protection.</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,$$,f,tf,svg,pal}=AK;
+const num=x=>Number.isFinite(+x)?+x:0,pos=x=>Math.max(0,num(x)),SFAC=43560;
+/* land types: constrained flag k, active flag act */
+const LT=[{id:'up',name:'Usable upland',sub:'lawn, woods, passive',k:false,act:false},{id:'ar',name:'Active recreation',sub:'fields, courts, playgrounds',k:false,act:true},
+ {id:'wl',name:'Freshwater wetlands',sub:'constrained',k:true,act:false},{id:'ta',name:'Wetland transition areas',sub:'constrained',k:true,act:false},
+ {id:'ss',name:'Steep slopes > 15%',sub:'constrained',k:true,act:false},{id:'fh',name:'Flood hazard / riparian zone',sub:'constrained',k:true,act:false},
+ {id:'sb',name:'Stormwater basins',sub:'constrained',k:true,act:false}];
+
+/* ---------- pure calculation ---------- */
+function calc(S,ov){S=Object.assign({},S,ov||{});
+ const T=pos(S.tract),n=Math.floor(pos(S.du)),h=pos(S.pp),pop=n*h;
+ const R1=T*pos(S.pct)/100,R2=pos(S.a1000)*pop/1000,R3=pos(S.sfdu)*n/SFAC;
+ const C=[[S.use1,R1,'Percent of tract'],[S.use2,R2,'Acres per 1,000 residents'],[S.use3,R3,'Area per dwelling unit']].filter(c=>c[0]);
+ let R=0,gov='None applied';C.forEach((c,i)=>{if(i===0||c[1]>R){R=c[1];gov=c[2]}});
+ const rows=LT.map(t=>{const A=pos(S['a_'+t.id]),c=Math.min(100,pos(S['c_'+t.id]))/100;return{t,A,c,Q:A*c}});
+ const U=rows.filter(r=>!r.t.k).reduce((a,r)=>a+r.Q,0),K=rows.filter(r=>r.t.k).reduce((a,r)=>a+r.Q,0),kap=pos(S.cap)/100,capA=kap*R,Kc=Math.min(K,capA),Q=U+Kc;
+ const gross=rows.reduce((a,r)=>a+r.A,0),actP=rows.filter(r=>r.t.act).reduce((a,r)=>a+r.Q,0),actR=R*pos(S.act)/100;
+ const sur=Q-R,meetsOS=sur>=-1e-9,meetsAct=actP>=actR-1e-9;
+ return{T,n,h,pop,R1,R2,R3,R,gov,nApplied:C.length,rows,U,K,kap,capA,Kc,capBinds:K>capA+1e-9,Q,gross,actP,actR,sur,meetsOS,meetsAct,ok:C.length>0&&meetsOS&&meetsAct&&gross<=T+1e-9,
+  osr:T>0?Q/T:NaN,gr:T>0?gross/T:NaN,over:gross>T+1e-9}}
+
+/* ---------- provided-area table (custom inputs) ---------- */
+function setup(S,update){const h=$('#inProv');
+ h.insertAdjacentHTML('afterbegin',`<div class="scroll"><table class="rows osr"><colgroup><col style="width:38%"><col style="width:22%"><col style="width:22%"><col style="width:18%"></colgroup>
+  <thead><tr><th>Land type</th><th>Area (ac)</th><th>Credit (%)</th><th style="text-align:right!important">Credited</th></tr></thead><tbody>${LT.map(t=>`<tr><td>${t.name}<small>${t.sub}</small></td>
+  <td><input type="number" min="0" step="0.01" inputmode="decimal" data-k="a_${t.id}" aria-label="${t.name} area, acres"></td>
+  <td><input type="number" min="0" max="100" step="5" inputmode="decimal" data-k="c_${t.id}" aria-label="${t.name} credit factor, percent"></td><td class="cr" data-q="${t.id}">-</td></tr>`).join('')}</tbody></table></div>`);
+ $$('input',h).forEach(i=>i.addEventListener('input',()=>{const v=parseFloat(i.value);const mx=i.dataset.k[0]==='c'?100:1e7;const good=i.value===''||(Number.isFinite(v)&&v>=0&&v<=mx);i.setAttribute('aria-invalid',!good);if(good){S[i.dataset.k]=i.value===''?0:v;update()}}))}
+function onSync(S){$$('#inProv input').forEach(i=>{if(document.activeElement!==i)i.value=S[i.dataset.k]??0})}
+
+/* ---------- figure ---------- */
+function fills(P){return{up:P.dark?'#4f8a5b':'#8cc08f',ar:P.dark?'#2f7a3e':'#3f9a52',wl:P.dark?'#3d6f8f':'#7fb3cf',ta:P.dark?'#56807a':'#a9cfc4',ss:P.dark?'#8a7550':'#cdb68a',fh:P.dark?'#4d6b9a':'#9db7dd',sb:P.dark?'#2e5c88':'#4f88bf'}}
+function draw(S,r){const P=pal(),s=$('#ofig');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);const F=fills(P);
+ const defs=svg('defs',{},s);const pt=svg('pattern',{id:'hat',width:8,height:8,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'},defs);svg('line',{x1:0,y1:0,x2:0,y2:8,stroke:P.dark?'#cfe3f0':'#2d5f80','stroke-width':1.4},pt);
+ const pd=svg('pattern',{id:'dev',width:14,height:14,patternUnits:'userSpaceOnUse'},defs);svg('rect',{x:0,y:0,width:14,height:14,fill:P.dark?'#2b3546':'#e6e1d6'},pd);svg('path',{d:'M0,0 L14,0 M0,0 L0,14',stroke:P.dark?'#3a4658':'#d2ccbf','stroke-width':1},pd);
+ // tract
+ const X=420,Y=16,W=368,H=454,T=Math.max(r.T,r.gross,1e-9);
+ svg('rect',{x:X,y:Y,width:W,height:H,fill:'url(#dev)'},s);
+ let y=Y+H;r.rows.forEach(w=>{const hh=H*w.A/T;if(hh<=0)return;y-=hh;svg('rect',{x:X,y,width:W,height:hh,fill:F[w.t.id]},s);if(w.t.k&&w.c<1)svg('rect',{x:X,y,width:W,height:hh,fill:'url(#hat)','fill-opacity':0.45*(1-w.c)+0.1},s);
+  svg('line',{x1:X,y1:y,x2:X+W,y2:y,stroke:P.fig,'stroke-width':1.5},s);
+  if(hh>=17)svg('text',{x:X+10,y:y+hh/2+5,'font-size':Math.min(14,hh-3),fill:P.dark?'#fff':'#10213a','font-weight':600,text:`${w.t.name} ${f(w.A,2)} ac @ ${f(w.c*100,0)}%`},s)});
+ svg('rect',{x:X,y:Y,width:W,height:H,fill:'none',stroke:P.ink,'stroke-width':2.5},s);
+ if(y-Y>24)svg('text',{x:X+W/2,y:Y+(y-Y)/2+6,'text-anchor':'middle','font-size':16,'font-weight':600,fill:P.mute,text:`Development area ${f(Math.max(0,r.T-r.gross),2)} ac`},s);
+ svg('text',{x:X+W/2,y:Y+H+28,'text-anchor':'middle','font-size':15,fill:P.mute,text:`Tract ${f(r.T,2)} ac (bands to scale by area)`},s);
+ // gauge (horizontal, bottom left): credited vs required
+ const gx=22,gw=356,gy0=436,gh=24,M=Math.max(r.R,r.Q,r.U+r.K,1e-9)*1.12,gxv=v=>gx+gw*v/M;
+ svg('text',{x:gx,y:gy0-40,'font-size':16,'font-weight':700,fill:P.ink,text:'Credited against required'},s);
+ svg('rect',{x:gx,y:gy0,width:gw,height:gh,fill:P.dark?'#1c2738':'#fff',stroke:P.line},s);
+ let v0=0;r.rows.filter(w=>!w.t.k).forEach(w=>{svg('rect',{x:gxv(v0),y:gy0,width:Math.max(0,gxv(v0+w.Q)-gxv(v0)),height:gh,fill:F[w.t.id]},s);v0+=w.Q});
+ svg('rect',{x:gxv(v0),y:gy0,width:Math.max(0,gxv(v0+r.Kc)-gxv(v0)),height:gh,fill:F.wl},s);svg('rect',{x:gxv(v0),y:gy0,width:Math.max(0,gxv(v0+r.Kc)-gxv(v0)),height:gh,fill:'url(#hat)','fill-opacity':.35},s);
+ if(r.K>r.Kc+1e-9)svg('rect',{x:gxv(v0+r.Kc),y:gy0,width:Math.max(0,gxv(v0+r.K)-gxv(v0+r.Kc)),height:gh,fill:'none',stroke:P.bad,'stroke-dasharray':'4 3','stroke-width':1.5},s);
+ if(r.actR>0){const ax=gxv(r.actR);svg('line',{x1:ax,y1:gy0-6,x2:ax,y2:gy0+gh+6,stroke:P.gold,'stroke-width':2,'stroke-dasharray':'4 3'},s)}
+ const rx=gxv(r.R),qx=gxv(r.Q),rc=r.meetsOS?P.ok:P.bad;svg('line',{x1:rx,y1:gy0-12,x2:rx,y2:gy0+gh+12,stroke:rc,'stroke-width':3},s);
+ svg('text',{x:Math.min(rx,gx+gw),y:gy0-16,'text-anchor':rx>gx+gw*0.55?'end':'start','font-size':14,'font-weight':700,fill:rc,text:`required ${f(r.R,2)} ac`},s);
+ svg('text',{x:Math.min(qx,gx+gw),y:gy0+gh+28,'text-anchor':qx>gx+gw*0.55?'end':'start','font-size':14,fill:P.ink,text:`credited ${f(r.Q,2)} ac`},s);
+ // left: candidates
+ let ly=242;svg('text',{x:22,y:ly,'font-size':16,'font-weight':700,fill:P.ink,text:'Requirement candidates'},s);
+ [[S.use1,r.R1,`${f(S.pct,1)}% of ${f(r.T,2)} ac`],[S.use2,r.R2,`${f(S.a1000,2)} ac/1,000 × ${f(r.pop,0)} res.`],[S.use3,r.R3,`${f(S.sfdu,0)} sf/du × ${r.n} du`]].forEach(([u,v,lab])=>{ly+=24;
+  const g=u&&Math.abs(v-r.R)<1e-9&&r.nApplied;svg('text',{x:22,y:ly,'font-size':14,'font-weight':g?700:400,fill:u?(g?P.ink:P.mute):P.mute,'text-decoration':u?null:'line-through',text:`${lab} = ${f(v,2)} ac${g?'  ← governs':''}`},s)});
+ ly+=28;svg('text',{x:22,y:ly,'font-size':14,fill:P.ink,text:`Active recreation ${f(r.actP,2)} of ${f(r.actR,2)} ac required`},s);
+ ly+=22;svg('text',{x:22,y:ly,'font-size':14,fill:r.capBinds?P.bad:P.mute,text:`Constrained credit ${f(r.K,2)} ac, cap ${f(r.capA,2)} ac${r.capBinds?' (cap binds)':''}`},s);
+ AK.legend($('#legend'),[[F.up,'Usable upland'],[F.ar,'Active recreation'],[F.wl,'Wetlands / constrained (hatched)'],[F.sb,'Stormwater basin'],[P.gold,'Active recreation minimum',true],[P.ok,'Requirement (red if not met)']]);
+}
+
+/* ---------- live proof (Part 1) ---------- */
+function live(S,r){const st=[
+ {t:'Projected residents',tex:`n\\,h=${r.n}\\times${tf(r.h,2)}=${tf(r.pop,1)}\\ \\text{persons}`},
+ {t:'Percent of tract',tex:`R_1=\\frac{p\\,T}{100}=\\frac{${tf(S.pct,1)}\\times${tf(r.T,2)}}{100}=${tf(r.R1,3)}\\ \\text{ac}`,x:S.use1?'Applied.':'Not applied.'},
+ {t:'Acres per 1,000 residents',tex:`R_2=\\frac{a\\,n\\,h}{1000}=\\frac{${tf(S.a1000,2)}\\times${tf(r.pop,1)}}{1000}=${tf(r.R2,3)}\\ \\text{ac}`,x:S.use2?'Applied.':'Not applied.'},
+ {t:'Area per dwelling unit',tex:`R_3=\\frac{s\\,n}{43{,}560}=\\frac{${tf(S.sfdu,0)}\\times${r.n}}{43{,}560}=${tf(r.R3,3)}\\ \\text{ac}`,x:S.use3?'Applied.':'Not applied.'},
+ {t:'Governing requirement',tex:`R=\\max(\\text{applied})=${tf(r.R,3)}\\ \\text{ac}`,x:`${r.gov}.`},
+ {t:'Unconstrained credit',tex:`U=${r.rows.filter(w=>!w.t.k).map(w=>`${tf(w.c,2)}(${tf(w.A,2)})`).join('+')}=${tf(r.U,3)}\\ \\text{ac}`},
+ {t:'Constrained credit and cap',tex:`K=${r.rows.filter(w=>w.t.k).map(w=>`${tf(w.c,2)}(${tf(w.A,2)})`).join('+')}=${tf(r.K,3)},\\quad \\kappa R=${tf(r.kap,2)}\\times${tf(r.R,3)}=${tf(r.capA,3)}\\ \\Rightarrow\\ ${tf(r.Kc,3)}\\ \\text{ac}`,x:r.capBinds?'The cap binds; the excess constrained land earns no credit.':'Below the cap.'},
+ {t:'Credited open space',tex:`Q=U+\\min(K,\\kappa R)=${tf(r.U,3)}+${tf(r.Kc,3)}=${tf(r.Q,3)}\\ \\text{ac}\\ ${r.meetsOS?'\\ge':'<'}\\ R=${tf(r.R,3)}`},
+ {t:'Active recreation',tex:`Q_{act}=${tf(r.actP,3)}\\ ${r.meetsAct?'\\ge':'<'}\\ \\tfrac{${tf(S.act,1)}}{100}R=${tf(r.actR,3)}\\ \\text{ac}`},
+ {t:'Open space ratios',tex:`\\frac{Q}{T}=\\frac{${tf(r.Q,3)}}{${tf(r.T,2)}}=${tf(r.osr*100,1)}\\%,\\qquad \\frac{\\sum A_i}{T}=${tf(r.gr*100,1)}\\%`}];
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgN(P){const S=APP.S,r=APP.R,hi=Math.max(20,Math.ceil(2*r.n/10)*10),xs=[];for(let i=0;i<=50;i++)xs.push(hi*i/50);
+ const pts=xs.map(x=>({x,c:calc(S,{du:x})}));const ds=[];
+ if(S.use1)ds.push({label:'% of tract',data:pts.map(p=>({x:p.x,y:p.c.R1})),borderColor:P.series[2],borderWidth:1.8,borderDash:[6,4],pointRadius:0});
+ if(S.use2)ds.push({label:'ac per 1,000 residents',data:pts.map(p=>({x:p.x,y:p.c.R2})),borderColor:P.gold,borderWidth:1.8,borderDash:[6,4],pointRadius:0});
+ if(S.use3)ds.push({label:'sf per du',data:pts.map(p=>({x:p.x,y:p.c.R3})),borderColor:P.series[3],borderWidth:1.8,borderDash:[2,3],pointRadius:0});
+ ds.push({label:'Governing requirement',data:pts.map(p=>({x:p.x,y:p.c.R})),borderColor:P.series[0],borderWidth:3,pointRadius:0});
+ ds.push({label:'Credited provided',data:pts.map(p=>({x:p.x,y:p.c.Q})),borderColor:P.ok,borderWidth:2,pointRadius:0});
+ ds.push({label:'This plan',type:'scatter',data:[{x:r.n,y:r.R}],backgroundColor:P.bad,pointRadius:7});
+ const o=AK.chartBase(P,'Dwelling units','Open space (ac)');o.scales.x.min=0;o.scales.x.max=hi;o.scales.y.min=0;return{type:'line',data:{datasets:ds},options:o}}
+function cfgW(P){const S=APP.S,r=APP.R,xs=[];for(let c=0;c<=100;c+=2)xs.push(c);
+ const pts=xs.map(c=>({x:c,y:calc(S,{c_wl:c}).sur}));
+ const o=AK.chartBase(P,'Wetland credit factor (%)','Surplus (+) or deficit (−) (ac)');o.scales.x.min=0;o.scales.x.max=100;
+ return{type:'line',data:{datasets:[{label:'Surplus',data:pts,borderColor:P.series[0],borderWidth:3,pointRadius:0},{label:'Zero',data:[{x:0,y:0},{x:100,y:0}],borderColor:P.mute,borderWidth:1,pointRadius:0},
+  {label:'This plan',type:'scatter',data:[{x:pos(S.c_wl),y:r.sur}],backgroundColor:P.bad,pointRadius:7}]},options:Object.assign(o,{plugins:Object.assign(o.plugins,{legend:Object.assign(o.plugins.legend,{labels:Object.assign(o.plugins.legend.labels,{filter:it=>it.text!=='Zero'})})})})}}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'planning.open-space',
+ defaults:{proj:'Sample 42.5 ac cluster subdivision, R-20 zone',by:'',tract:42.5,du:64,pp:3.0,use1:true,pct:25,use2:true,a1000:10,use3:false,sfdu:1000,act:20,cap:50,
+  a_up:5.6,c_up:100,a_ar:2.4,c_ar:100,a_wl:4.1,c_wl:50,a_ta:2.0,c_ta:50,a_ss:0,c_ss:50,a_fh:0,c_fh:50,a_sb:1.3,c_sb:0},
+ forms:{
+  '#inTract':[{k:'tract',label:'Gross tract area T',unit:'ac',type:'range',min:0,max:100000,smin:1,smax:200,step:0.01},
+   {grid:2,fields:[{k:'du',label:'Dwelling units n',unit:'du',type:'number',min:0,max:100000,step:1},{k:'pp',label:'Persons per unit h',unit:'p/du',type:'number',min:0,max:10,step:0.01}]}],
+  '#inReq':[{k:'use1',label:'Percent of gross tract',type:'check'},{k:'pct',label:'Open space share p',unit:'%',type:'number',min:0,max:100,step:0.5,show:S=>S.use1},
+   {k:'use2',label:'Acres per 1,000 residents',type:'check'},{k:'a1000',label:'Ratio a',unit:'ac/1,000',type:'number',min:0,max:100,step:0.25,show:S=>S.use2,hint:'NRPA 1983 benchmark: 6.25 to 10.5 ac per 1,000 residents (community-wide).'},
+   {k:'use3',label:'Area per dwelling unit',type:'check'},{k:'sfdu',label:'Ratio s',unit:'sf/du',type:'number',min:0,max:100000,step:50,show:S=>S.use3},
+   {grid:2,fields:[{k:'act',label:'Active recreation share',unit:'% of R',type:'number',min:0,max:100,step:1},{k:'cap',label:'Constrained land cap κ',unit:'% of R',type:'number',min:0,max:1000,step:5}]},
+   {html:'<p class="note">Sample ordinance values. Use the governing cluster, planned development or subdivision ordinance.</p>'}]},
+ setup,onSync,calc:S=>calc(S),
+ render(S,r){
+  $('#rv').textContent=f(r.Q,2);$('#ru').textContent='ac';
+  $('#rs').textContent=r.nApplied?`Required ${f(r.R,2)} ac · ${r.sur>=0?'surplus':'deficit'} ${f(Math.abs(r.sur),2)} ac · ${f(r.osr*100,1)}% of tract`:'No requirement applied';
+  r.rows.forEach(w=>{const e=$(`[data-q="${w.t.id}"]`);if(e)e.textContent=f(w.Q,2)});
+  const W=[];
+  if(!r.nApplied)W.push('No requirement ratio is switched on. Select at least one.');
+  if(r.T<=0)W.push({t:'Enter the gross tract area.',cls:'bad'});
+  if(r.over)W.push({t:`Open space entered (${f(r.gross,2)} ac) exceeds the tract (${f(r.T,2)} ac). Check for double counting.`,cls:'bad'});
+  if(r.nApplied&&!r.meetsOS)W.push({t:`Credited open space ${f(r.Q,2)} ac is ${f(-r.sur,2)} ac short of ${f(r.R,2)} ac. Add ${f(-r.sur,2)} ac of usable upland${r.capBinds?' (more constrained land earns no credit: the cap binds)':''}.`,cls:'bad'});
+  if(r.nApplied&&!r.meetsAct)W.push({t:`Active recreation ${f(r.actP,2)} ac is below the ${f(r.actR,2)} ac minimum (${f(S.act,0)}% of R). Add ${f(r.actR-r.actP,2)} ac of fields, courts or play areas.`,cls:'bad'});
+  if(r.capBinds)W.push(`Constrained land credit ${f(r.K,2)} ac is capped at ${f(r.capA,2)} ac (${f(r.kap*100,0)}% of R); ${f(r.K-r.Kc,2)} ac earns no credit.`);
+  if(r.rows.find(w=>w.t.id==='sb').A>0&&r.rows.find(w=>w.t.id==='sb').c>0)W.push('Stormwater basins are credited. Confirm the ordinance allows basins as open space, and the factor.');
+  if(r.meetsOS&&r.sur<0.05*r.R&&r.nApplied)W.push(`Surplus is only ${f(r.sur,2)} ac (${f(r.R>0?r.sur/r.R*100:0,1)}% of R). Small plan changes can create a deficit.`);
+  if(r.ok)W.push({t:`Credited open space ${f(r.Q,2)} ac meets the ${f(r.R,2)} ac requirement (${r.gov.toLowerCase()}) and the active recreation minimum.`,cls:'ok'});
+  AK.warns($('#warns'),W);
+  const st=$('#rst');st.hidden=!r.nApplied;st.className='status '+(r.ok?'ok':'bad');st.textContent=r.ok?'Meets requirement':'Does not meet';
+  AK.kpis($('#kpis'),[{l:'Required R',v:f(r.R,2),u:'ac'},{l:'Governing ratio',v:r.gov.replace('Acres per 1,000 residents','ac/1,000').replace('Percent of tract','% of tract').replace('Area per dwelling unit','sf/du').replace('None applied','-')},
+   {l:'Gross open space',v:f(r.gross,2),u:'ac'},{l:'Surplus / deficit',v:(r.sur>=0?'+':'')+f(r.sur,2),u:'ac',cls:r.nApplied?(r.meetsOS?'ok':'bad'):''},{l:'Active recreation',v:f(r.actP,2),u:`/ ${f(r.actR,2)} ac`,cls:r.meetsAct?'ok':'bad'},
+   {l:'Constrained credit',v:f(r.Kc,2),u:'ac'},{l:'Credited OS ratio',v:f(r.osr*100,1),u:'%'},{l:'Residents',v:f(r.pop,0)}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cN',cfgN);AK.chart('cW',cfgW)},
+ scenarios:{cols:[['Tract (ac)',(S,r)=>f(r.T,2)],['Units',(S,r)=>r.n],['Required (ac)',(S,r)=>f(r.R,2)],['Credited (ac)',(S,r)=>f(r.Q,2)],['Surplus (ac)',(S,r)=>f(r.sur,2)],['Active (ac)',(S,r)=>f(r.actP,2)],['Status',(S,r)=>r.ok?'Meets':'Fails']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#ofig'),1200);const a=await AK.chartPNG(cfgN,640,280),b=await AK.chartPNG(cfgW,640,280);
+  return{title:'Open Space Ratio',short:'Open space ratio | ordinance check',filename:`Open space ${S.proj||''}`,
+   headline:{label:'Credited open space against requirement',value:`${f(r.Q,2)} ac vs ${f(r.R,2)} ac`,side:[`${r.gov}`,`Surplus ${f(r.sur,2)} ac; active ${f(r.actP,2)} / ${f(r.actR,2)} ac`,r.ok?'Meets requirement':'Does not meet']},
+   sections:[{h:'Inputs',kv:[['Gross tract',`${f(r.T,2)} ac`],['Dwelling units / persons per unit',`${r.n} du / ${f(r.h,2)} (${f(r.pop,1)} residents)`],
+     ['Percent of tract',S.use1?`${f(S.pct,1)}% (applied)`:'Not applied'],['Acres per 1,000 residents',S.use2?`${f(S.a1000,2)} (applied)`:'Not applied'],['Area per dwelling unit',S.use3?`${f(S.sfdu,0)} sf/du (applied)`:'Not applied'],
+     ['Active recreation share',`${f(S.act,1)}% of R`],['Constrained land cap',`${f(S.cap,1)}% of R`]]},
+    {h:'Open space provided and credited',table:{head:[['Land type','Constrained','Area (ac)','Credit','Credited (ac)']],body:r.rows.map(w=>[w.t.name,w.t.k?'Yes':'No',f(w.A,2),f(w.c*100,0)+'%',f(w.Q,3)]),
+     foot:[['Total before cap','',f(r.gross,2),'',f(r.U+r.K,3)],['Credited after cap','','','',f(r.Q,3)]]},right:[2,3,4]},
+    fig&&{h:'Tract diagram',image:fig,caption:'Open space bands drawn to scale by area within the tract; gauge shows credited open space against the requirement (dashed red: constrained credit lost to the cap).',maxH:240},
+    {h:'Computation',lines:[`1. Residents = ${r.n} x ${f(r.h,2)} = ${f(r.pop,2)}`,`2. R1 = p T/100 = ${f(S.pct,2)} x ${f(r.T,3)}/100 = ${f(r.R1,3)} ac${S.use1?'':' (not applied)'}`,`3. R2 = a n h/1000 = ${f(S.a1000,2)} x ${f(r.pop,2)}/1000 = ${f(r.R2,3)} ac${S.use2?'':' (not applied)'}`,
+     `4. R3 = s n/43,560 = ${f(S.sfdu,0)} x ${r.n}/43,560 = ${f(r.R3,3)} ac${S.use3?'':' (not applied)'}`,`5. R = max(applied) = ${f(r.R,3)} ac (${r.gov})`,`6. U = ${f(r.U,3)} ac; K = ${f(r.K,3)} ac; cap = ${f(r.kap,2)} x ${f(r.R,3)} = ${f(r.capA,3)} ac`,
+     `7. Q = U + min(K, cap) = ${f(r.Q,3)} ac; surplus ${f(r.sur,3)} ac`,`8. Active ${f(r.actP,3)} ac vs ${f(r.actR,3)} ac required`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    a&&{h:'Requirement against dwelling units',image:{url:a,w:640,h:280},maxH:220},b&&{h:'Surplus against wetland credit factor',image:{url:b,w:640,h:280},maxH:220}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.'}}
+});
+}
+</script>
+</body>
+</html>

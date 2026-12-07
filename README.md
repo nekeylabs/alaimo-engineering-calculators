@@ -8,7 +8,7 @@ Engineering calculators for Alaimo Group disciplines. Each calculator includes:
 - The computation, with the inputs substituted into each equation, followed by the derivation, assumptions, limits of applicability and references.
 - PDF output (inputs, results, computation listing, figures), saved scenarios, and links that reproduce a set of inputs.
 
-<!-- COUNTS -->**53 calculators ready** across 9 disciplines, with 55 more on the roadmap.<!-- /COUNTS -->
+<!-- COUNTS -->**57 calculators ready** across 9 disciplines, with 51 more on the roadmap.<!-- /COUNTS -->
 
 ## Calculators
 
@@ -83,7 +83,7 @@ Engineering calculators for Alaimo Group disciplines. Each calculator includes:
 | [NJ State Plane scale factor](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/survey/scale-factor.html) | Grid, elevation and combined factors for grid-to-ground conversion. | NAD83 NJ 2900 |
 | [Slope reduction & trig heights](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/survey/slope-reduction.html) | Horizontal distance and elevation difference with curvature and refraction. | Geodesy |
 
-### Planning & Zoning (5 ready)
+### Planning & Zoning (9 ready)
 
 | Calculator | What it does | Basis |
 |---|---|---|
@@ -92,6 +92,10 @@ Engineering calculators for Alaimo Group disciplines. Each calculator includes:
 | [Parking lot layout](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/planning/parking-layout.html) | Module widths, stall counts and efficiency by parking angle. | ITE, ULI |
 | [Density & lot yield](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/planning/density-yield.html) | Net developable area, units per acre and lot yield. | Planning |
 | [Population & growth projection](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/planning/growth-projection.html) | Linear, geometric and logistic projections from census counts. | Census |
+| [Affordable housing set-aside](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/planning/affordable-setaside.html) | Set-aside units and income/bedroom distribution. | UHAC |
+| [School-age children](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/planning/school-children.html) | Projected public school children from housing mix. | Rutgers CUPR |
+| [Fiscal impact](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/planning/fiscal-impact.html) | Per-capita multiplier revenue and cost estimate. | Rutgers CUPR |
+| [Open space ratio](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/planning/open-space.html) | Open space and recreation area requirements. | Ordinance |
 
 ### Environmental (5 ready)
 
