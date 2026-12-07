@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Groundwater Velocity &amp; Travel Time | Alaimo Engineering Calculators</title>
+<meta name="description" content="Darcy flux, seepage velocity, travel time to a receptor and contaminant retardation, with a three-point problem for hydraulic gradient and flow direction, a 1-D breakthrough curve and the full derivation.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Environmental</a><span class="sep">/</span><span>Groundwater velocity</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Environmental</div>
+  <h1>Groundwater velocity and travel time</h1>
+  <p>Hydraulic gradient and flow direction by the three-point method, Darcy flux, seepage velocity, travel time to a receptor and linear-sorption retardation, with a 1-D Ogata-Banks breakthrough curve.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="v=\frac{K\,i}{n_e},\quad t=\frac{L\,R}{v}" data-inline></span><small>K in ft/day, i in ft/ft, n<sub>e</sub> dimensionless, L in ft, t in days; R = 1 + &rho;<sub>b</sub>K<sub>d</sub>/n</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Hydraulic gradient <span>Three-point problem or direct entry</span></h2><div id="inG"></div></div>
+  <div class="sec"><h2>Aquifer <span>Conductivity and porosity</span></h2><div id="inK"></div></div>
+  <div class="sec"><h2>Source and receptor <span>Plan coordinates, ft (x east, y north)</span></h2><div id="inSR"></div></div>
+  <div class="sec"><h2>Contaminant <span>Linear sorption and dispersion</span></h2><div id="inC"></div></div>
+  <div class="sec"><h2>Criterion <span>Minimum acceptable travel time</span></h2><div id="inT"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="sec" viewBox="0 0 800 520" role="img" aria-label="Site plan with monitoring wells, head contours, flow direction, source and receptor"></svg>
+   <div class="qbox"><div class="k" id="rk">Groundwater travel time to receptor</div><div class="q"><span id="rv">-</span><small id="ru">yr</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>How the answer responds</h2>
+ <p>Travel time against hydraulic conductivity, and receptor breakthrough with and without retardation.</p>
+ <div class="charts">
+  <div class="card"><h3>Travel time against conductivity</h3><p class="sub">Time to the receptor for groundwater and for the sorbing contaminant, your gradient, porosity and distance. The band is the typical K range of the selected material; the dashed line is the criterion.</p><div class="cfig"><canvas id="cK"></canvas></div></div>
+  <div class="card"><h3>Plume arrival at the receptor</h3><p class="sub">Relative concentration C/C<sub>0</sub> from a continuous source (1-D advection-dispersion, Ogata-Banks), without and with retardation.</p><div class="cfig"><canvas id="cBT"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. upper-bound K from slug tests" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>How the calculator works</h3>
+ <div class="logic">
+  <div><b>1. Gradient</b>Three wells define a plane h = ax + by + c. The calculator solves the 2&times;2 system for a and b by Cramer's rule (exact, no iteration). It refuses wells that are nearly in a line (triangle area below 0.5% of the square of the longest side).</div>
+  <div><b>2. Direction</b>Groundwater flows down the gradient, along &minus;&nabla;h = (&minus;a, &minus;b). Its azimuth is atan2(&minus;a, &minus;b), measured clockwise from grid north (+y).</div>
+  <div><b>3. Velocity</b>Darcy flux q = K i; average linear velocity v = q/n<sub>e</sub>. K entered in cm/s or m/day is converted to ft/day first.</div>
+  <div><b>4. Distance</b>Travel distance is the source-to-receptor distance projected on the flow direction, L = d cos&delta;, where &delta; is the angle between the flow azimuth and the bearing to the receptor. This is never longer than d, so it is the earlier (conservative) arrival. A receptor more than 90&deg; off the flow line is upgradient.</div>
+  <div><b>5. Retardation</b>R = 1 + &rho;<sub>b</sub>K<sub>d</sub>/n with K<sub>d</sub> entered directly or as K<sub>oc</sub>&middot;f<sub>oc</sub>. The contaminant front moves at v/R and arrives at R times the groundwater travel time.</div>
+  <div><b>6. Breakthrough and check</b>The arrival curve is the Ogata-Banks solution evaluated in closed form, with a scaled form of exp(x)&middot;erfc(y) so it never overflows. The chip compares travel time (groundwater or contaminant, your choice) with the minimum you set.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Saturated, steady, laminar flow obeying Darcy's law. (2) The aquifer is homogeneous and isotropic over the area of interest, so the head surface between the wells is a plane and flow is parallel to its steepest descent. (3) The three wells are screened in the same water-bearing zone and their heads were measured at the same time, referenced to one datum. (4) Sorption is linear, reversible and instantaneous (constant K<sub>d</sub>); no decay or biodegradation. (5) Dispersion is one-dimensional along the flow line; the source is continuous at constant concentration.</p>
+
+ <div class="thm"><b>1. Darcy's law and the seepage velocity.</b> Darcy (1856) found that the discharge through a sand column is proportional to the head drop and the area and inversely to the length: Q = &minus;KA dh/dl. Dividing by the total area gives the specific discharge (Darcy flux), a volume rate per unit gross area:
+  <div class="eq" data-tex="q=\frac{Q}{A}=-K\frac{dh}{dl}=K\,i"></div>
+  Water moves only through the connected pores, area n<sub>e</sub>A. Continuity (the same Q passes through both areas) gives the average linear velocity:
+  <div class="eq" data-tex="Q=qA=v\,(n_eA)\quad\Longrightarrow\quad v=\frac{q}{n_e}=\frac{K\,i}{n_e},\qquad t=\frac{L}{v}"></div></div>
+
+ <div class="thm"><b>2. Three-point problem.</b> Write the head plane as h = ax + by + c and subtract well 1 from wells 2 and 3:
+  <div class="eq" data-tex="\begin{bmatrix}x_2-x_1 & y_2-y_1\\ x_3-x_1 & y_3-y_1\end{bmatrix}\begin{bmatrix}a\\ b\end{bmatrix}=\begin{bmatrix}h_2-h_1\\ h_3-h_1\end{bmatrix}"></div>
+  <div class="eq" data-tex="D=(x_2-x_1)(y_3-y_1)-(x_3-x_1)(y_2-y_1),\quad a=\frac{(h_2-h_1)(y_3-y_1)-(h_3-h_1)(y_2-y_1)}{D},\quad b=\frac{(x_2-x_1)(h_3-h_1)-(x_3-x_1)(h_2-h_1)}{D}"></div>
+  D is twice the signed area of the well triangle, so collinear wells (D = 0) cannot define a plane.</div>
+
+ <div class="thm"><b>3. Theorem: the flow direction is perpendicular to the head contours and the gradient magnitude is &radic;(a&sup2; + b&sup2;).</b> The rate of change of h in the unit direction u = (cos&phi;, sin&phi;) is the directional derivative D<sub>u</sub>h = a cos&phi; + b sin&phi; = &nabla;h&middot;u. By the Cauchy-Schwarz inequality
+  <div class="eq" data-tex="|D_u h|=|\nabla h\cdot u|\le|\nabla h|\,|u|=\sqrt{a^2+b^2}"></div>
+  with equality only when u is parallel to &nabla;h. So the steepest drop, which is the hydraulic gradient, has magnitude i = &radic;(a&sup2;+b&sup2;) in the direction &minus;&nabla;h. Along a contour h is constant, so D<sub>u</sub>h = 0 and u &perp; &nabla;h: contours are perpendicular to flow in an isotropic aquifer. With x east and y north, the azimuth clockwise from north is &alpha; = atan2(&minus;a, &minus;b). &#8718;</div>
+
+ <div class="thm"><b>4. Theorem: a linearly sorbing solute moves at v/R.</b> Per unit bulk volume, the solute mass is n C in solution plus &rho;<sub>b</sub>S on the solids, with S = K<sub>d</sub>C. Mass balance with advection only:
+  <div class="eq" data-tex="\frac{\partial}{\partial t}\big(nC+\rho_bK_dC\big)+\frac{\partial (q\,C)}{\partial x}=0\ \Longrightarrow\ \Big(1+\frac{\rho_bK_d}{n}\Big)\frac{\partial C}{\partial t}+v\frac{\partial C}{\partial x}=0"></div>
+  (dividing by n and using q/n = v for the transport porosity). This is the advection equation with velocity v/R, R = 1 + &rho;<sub>b</sub>K<sub>d</sub>/n, so every concentration travels at v/R and the front reaches L at t<sub>c</sub> = RL/v = R&middot;t<sub>w</sub>. &#8718; Units: &rho;<sub>b</sub> in g/cm&sup3; times K<sub>d</sub> in mL/g (= cm&sup3;/g) is dimensionless, so R is a pure number. With dispersion the same scaling applies to D, which is why the retarded breakthrough curve is the unretarded one stretched by R in time.</div>
+
+ <div class="thm"><b>5. Breakthrough with dispersion (Ogata and Banks, 1961).</b> Adding longitudinal dispersion D = &alpha;<sub>L</sub>v (mechanical dispersion; molecular diffusion neglected), the 1-D equation R&part;C/&part;t = D&part;&sup2;C/&part;x&sup2; &minus; v&part;C/&part;x with C(0,t) = C<sub>0</sub> and C(x,0) = 0 has the solution
+  <div class="eq" data-tex="\frac{C}{C_0}=\frac12\left[\operatorname{erfc}\!\left(\frac{RL-vt}{2\sqrt{DRt}}\right)+e^{vL/D}\operatorname{erfc}\!\left(\frac{RL+vt}{2\sqrt{DRt}}\right)\right]"></div>
+  At t = RL/v the first term is erfc(0) = 1, so C/C<sub>0</sub> &asymp; 0.5 at the advective arrival time. The large exponential is evaluated as exp(vL/D &minus; y&sup2;)&middot;erfcx(y), which is always finite.</div>
+
+ <div class="thm"><b>6. Unit conversions.</b> 1 cm/s = 0.01 m/s &times; 86,400 s/day &divide; 0.3048 m/ft = 2,834.6 ft/day; 1 m/day = 3.2808 ft/day; 1 m/s = 283,465 ft/day. Travel times in days are divided by 365.25 days/yr.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>One plane through three wells is the simplest head surface. Curved contours from pumping, recharge mounds, streams or heterogeneity need more wells, contouring by kriging, or a flow model (MODFLOW).</li>
+  <li>K is the property that most controls the answer and varies by orders of magnitude even within one formation. Use site slug or pumping tests and run high and low cases as scenarios.</li>
+  <li>Effective porosity n<sub>e</sub> is not total porosity. In fractured rock and karst n<sub>e</sub> can be far below 0.01, so velocities can be 10 to 100 times faster than in granular media with the same K.</li>
+  <li>Constant K<sub>d</sub> retardation fails for non-linear sorption, NAPL, colloid-facilitated transport and degrading compounds; it neglects biodegradation, which usually shortens plumes.</li>
+  <li>The 1-D breakthrough curve neglects transverse spreading and dilution, so it overstates concentrations at a receptor off the centerline; it illustrates arrival timing, not a risk-based concentration.</li>
+  <li>Vertical gradients, partially penetrating wells and wells screened across several units invalidate the planar-head assumption.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>Darcy, H. (1856). Les fontaines publiques de la ville de Dijon. Victor Dalmont, Paris.</li>
+  <li>Freeze, R. A., and Cherry, J. A. (1979). Groundwater. Prentice-Hall, Englewood Cliffs, NJ. Ch. 2 (hydraulic conductivity and porosity of geologic materials) and Ch. 9 (retardation).</li>
+  <li>Fetter, C. W. (2001). Applied Hydrogeology, 4th ed. Prentice Hall. Ch. 4 (Darcy's law, three-point problem).</li>
+  <li>Johnson, A. I. (1967). Specific Yield: Compilation of Specific Yields for Various Materials. USGS Water-Supply Paper 1662-D. <a href="https://pubs.usgs.gov/publication/wsp1662D">pubs.usgs.gov</a></li>
+  <li>Ogata, A., and Banks, R. B. (1961). A Solution of the Differential Equation of Longitudinal Dispersion in Porous Media. USGS Professional Paper 411-A.</li>
+  <li>U.S. EPA (1996). Soil Screening Guidance: Technical Background Document, EPA/540/R-95/128 (chemical-specific K<sub>oc</sub> values).</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,sig,svg,pal}=AK;
+const MS2FTD=86400/0.3048, KU={ftd:[1,'ft/day'],cms:[0.01*MS2FTD,'cm/s'],md:[1/0.3048,'m/day']};
+/* Typical order-of-magnitude K ranges (m/s) and porosity ranges; effective porosity typical values. Labelled typical in the UI. */
+const MAT=[
+ {n:'Gravel',k:[1e-3,1],por:'0.25 to 0.40',ne:'about 0.22 to 0.25'},
+ {n:'Clean sand',k:[1e-6,1e-2],por:'0.25 to 0.50',ne:'about 0.21 to 0.27'},
+ {n:'Silty sand',k:[1e-7,1e-3],por:'0.25 to 0.50',ne:'about 0.1 to 0.2'},
+ {n:'Silt, loess',k:[1e-9,1e-5],por:'0.35 to 0.50',ne:'about 0.05 to 0.1'},
+ {n:'Glacial till',k:[1e-12,1e-6],por:'0.10 to 0.40',ne:'about 0.05'},
+ {n:'Clay (unweathered)',k:[1e-13,1e-9],por:'0.40 to 0.70',ne:'about 0.01 to 0.03'},
+ {n:'Sandstone',k:[1e-10,1e-6],por:'0.05 to 0.30',ne:'about 0.05 to 0.2'},
+ {n:'Karst limestone',k:[1e-6,1e-2],por:'0.05 to 0.50',ne:'highly variable, often below 0.05'},
+ {n:'Fractured igneous or metamorphic rock',k:[1e-8,1e-4],por:'0 to 0.10',ne:'often below 0.01'}];
+const YR=365.25;
+
+/* ---------- pure calculation ---------- */
+// erfc(x) with exponent split out: returns [t*poly, -z^2] so exp(a)*erfc(x) can be formed without overflow (Numerical Recipes erfcc, |rel err| < 1.2e-7)
+function erfcParts(x){const z=Math.abs(x),t=1/(1+0.5*z);const p=-1.26551223+t*(1.00002368+t*(0.37409196+t*(0.09678418+t*(-0.18628806+t*(0.27886807+t*(-1.13520398+t*(1.48851587+t*(-0.82215223+t*0.17087277))))))));return{t,p,z}}
+function erfc(x){const {t,p,z}=erfcParts(x),a=t*Math.exp(-z*z+p);return x>=0?a:2-a}
+function expErfc(a,x){if(x<0)return Math.exp(a)*erfc(x);const {t,p,z}=erfcParts(x);return t*Math.exp(a-z*z+p)}
+function ogata(L,v,D,R,t){if(!(t>0)||!(v>0)||!(L>0))return 0;if(!(D>0))return (v*t/R>=L)?1:0;const s=2*Math.sqrt(D*R*t);
+ const c=0.5*(erfc((R*L-v*t)/s)+expErfc(v*L/D,(R*L+v*t)/s));return Math.min(1,Math.max(0,c))}
+function plane(S){const dx2=S.x2-S.x1,dy2=S.y2-S.y1,dx3=S.x3-S.x1,dy3=S.y3-S.y1,dh2=S.h2-S.h1,dh3=S.h3-S.h1,D=dx2*dy3-dx3*dy2;
+ const side=Math.max(Math.hypot(dx2,dy2),Math.hypot(dx3,dy3),Math.hypot(S.x3-S.x2,S.y3-S.y2));
+ const bad=!(side>0)||Math.abs(D)/2<0.005*side*side;
+ const a=bad?NaN:(dh2*dy3-dh3*dy2)/D,b=bad?NaN:(dx2*dh3-dx3*dh2)/D;return{D,a,b,c:S.h1-a*S.x1-b*S.y1,bad,area:Math.abs(D)/2,side}}
+function calc(S){const r={};
+ if(S.gmode==='three'){Object.assign(r,plane(S));r.i=Math.hypot(r.a,r.b);r.az=r.i>0?((Math.atan2(-r.a,-r.b)*180/Math.PI)+360)%360:NaN}
+ else{r.i=Math.max(0,S.iD);r.az=((S.azD%360)+360)%360;const t=r.az*Math.PI/180;r.a=-r.i*Math.sin(t);r.b=-r.i*Math.cos(t);r.c=S.h1-r.a*S.x1-r.b*S.y1;r.bad=false}
+ r.Kft=Math.max(0,S.K)*KU[S.Ku][0];r.ne=S.ne;r.n=S.n;
+ r.q=r.Kft*r.i;r.v=r.ne>0?r.q/r.ne:NaN;
+ const dx=S.xr-S.xs,dy=S.yr-S.ys;r.d=Math.hypot(dx,dy);r.brg=((Math.atan2(dx,dy)*180/Math.PI)+360)%360;
+ let dl=Math.abs(r.brg-r.az)%360;if(dl>180)dl=360-dl;r.delta=dl;r.L=r.d*Math.cos(dl*Math.PI/180);r.off=r.d*Math.sin(dl*Math.PI/180);r.down=r.L>0&&Number.isFinite(r.az)&&r.i>0;
+ r.Kd=S.kdMode==='koc'?S.Koc*S.foc:S.Kd;r.R=r.n>0?1+S.rhob*r.Kd/r.n:NaN;
+ r.tw=r.down&&r.v>0?r.L/r.v:Infinity;r.tc=r.tw*r.R;r.twy=r.tw/YR;r.tcy=r.tc/YR;r.vc=r.v/r.R;
+ r.tchk=S.basis==='solute'?r.tcy:r.twy;r.flow=Number.isFinite(r.i)&&!r.bad&&r.i>0&&r.v>0;r.ok=r.flow&&r.tchk>=S.treq;
+ r.aL=S.aFrac*Math.max(r.L,0);r.Dl=r.aL*r.v;
+ const kr=MAT[S.mat]?MAT[S.mat].k:null;r.krange=kr?kr.map(x=>x*MS2FTD):null;r.inRange=kr?(r.Kft>=r.krange[0]&&r.Kft<=r.krange[1]):true;
+ return r}
+
+/* ---------- figure ---------- */
+function niceStep(x){const p=Math.pow(10,Math.floor(Math.log10(x))),m=x/p;return(m<1.5?1:m<2.25?2:m<3.5?2.5:m<7.5?5:10)*p}
+function draw(S,r){const P=pal(),s=$('#sec');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const defs=svg('defs',{},s);const mk=(id,c,sz=7)=>{const m=svg('marker',{id,viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:sz,markerHeight:sz,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:c},m)};mk('ar',P.ink);mk('fl','#3f7cac',5);
+ const three=S.gmode==='three',pts=[[S.xs,S.ys],[S.xr,S.yr]];if(three)pts.push([S.x1,S.y1],[S.x2,S.y2],[S.x3,S.y3]);
+ let x0=Math.min(...pts.map(p=>p[0])),x1=Math.max(...pts.map(p=>p[0])),y0=Math.min(...pts.map(p=>p[1])),y1=Math.max(...pts.map(p=>p[1]));
+ const span=Math.max(x1-x0,y1-y0,10),pad=span*0.14;x0-=pad;x1+=pad;y0-=pad;y1+=pad;
+ // plan window: right part of the figure, clear of the result card
+ const BX=392,BY=16,BW=390,BH=488,sc=Math.min(BW/(x1-x0),BH/(y1-y0)),ox=BX+(BW-(x1-x0)*sc)/2,oy=BY+(BH-(y1-y0)*sc)/2;
+ const X=x=>ox+(x-x0)*sc,Y=y=>oy+(y1-y)*sc;
+ svg('rect',{x:X(x0),y:Y(y1),width:(x1-x0)*sc,height:(y1-y0)*sc,fill:P.card,stroke:P.line,'stroke-width':1},s);
+ const ok=Number.isFinite(r.a)&&Number.isFinite(r.b)&&r.i>0;
+ if(ok){// contours h = a x + b y + c clipped to the window
+  const cs=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]].map(([x,y])=>r.a*x+r.b*y+r.c),hmin=Math.min(...cs),hmax=Math.max(...cs),st=niceStep((hmax-hmin)/7);
+  for(let h=Math.ceil(hmin/st)*st;h<=hmax+1e-9;h+=st){const seg=[];
+   const ed=[[x0,y0,x1,y0],[x1,y0,x1,y1],[x1,y1,x0,y1],[x0,y1,x0,y0]];
+   ed.forEach(([ax,ay,bx,by])=>{const ha=r.a*ax+r.b*ay+r.c,hb=r.a*bx+r.b*by+r.c;if((ha-h)*(hb-h)<=0&&ha!==hb){const t=(h-ha)/(hb-ha);seg.push([ax+t*(bx-ax),ay+t*(by-ay)])}});
+   if(seg.length>=2){svg('line',{x1:X(seg[0][0]),y1:Y(seg[0][1]),x2:X(seg[1][0]),y2:Y(seg[1][1]),stroke:P.series[0],'stroke-width':1.3,opacity:.55},s);
+    const lp=seg[0][1]>=seg[1][1]?seg[0]:seg[1];const lx=Math.min(Math.max(X(lp[0]),X(x0)+24),X(x1)-24),ly=Math.min(Math.max(Y(lp[1])+14,Y(y1)+14),Y(y0)-4);
+    svg('text',{x:lx,y:ly,'text-anchor':'middle','font-size':12,fill:P.mute,stroke:P.card,'stroke-width':3,'paint-order':'stroke',text:f(h,st<0.1?2:st<1?1:0)},s)}}
+  // flow lines across the window
+  const ux=-r.a/r.i,uy=-r.b/r.i,cx=(x0+x1)/2,cy=(y0+y1)/2,Lw=(x1-x0+y1-y0);
+  for(let k=-2;k<=2;k++){const px=cx+(-uy)*k*span*0.28,py=cy+ux*k*span*0.28;
+   const A=[px-ux*Lw,py-uy*Lw],B=[px+ux*Lw,py+uy*Lw];// clip by parametric Liang-Barsky
+   let t0=0,t1=1;const dxl=B[0]-A[0],dyl=B[1]-A[1];[[-dxl,A[0]-x0],[dxl,x1-A[0]],[-dyl,A[1]-y0],[dyl,y1-A[1]]].forEach(([p,q])=>{if(p===0){if(q<0)t1=-1}else{const t=q/p;if(p<0)t0=Math.max(t0,t);else t1=Math.min(t1,t)}});
+   if(t1>t0){const a=[A[0]+t0*dxl,A[1]+t0*dyl],b=[A[0]+t1*dxl,A[1]+t1*dyl],m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+    svg('line',{x1:X(a[0]),y1:Y(a[1]),x2:X(b[0]),y2:Y(b[1]),stroke:'#3f7cac','stroke-width':1,'stroke-dasharray':'2 5',opacity:.7},s);
+    svg('line',{x1:X(m[0]-ux*span*0.03),y1:Y(m[1]-uy*span*0.03),x2:X(m[0]+ux*span*0.03),y2:Y(m[1]+uy*span*0.03),stroke:'#3f7cac','stroke-width':1.5,'marker-end':'url(#fl)',opacity:.8},s)}}}
+ // source -> receptor path and projection
+ const sX=X(S.xs),sY=Y(S.ys),rX=X(S.xr),rY=Y(S.yr);
+ svg('line',{x1:sX,y1:sY,x2:rX,y2:rY,stroke:P.mute,'stroke-width':1.5,'stroke-dasharray':'6 5'},s);
+ if(ok&&r.down){const ux=-r.a/r.i,uy=-r.b/r.i,fx=S.xs+ux*r.L,fy=S.ys+uy*r.L;
+  const pl=Math.hypot(X(fx)-sX,Y(fy)-sY),sh=pl>30?(pl-14)/pl:1;svg('line',{x1:sX,y1:sY,x2:sX+(X(fx)-sX)*sh,y2:sY+(Y(fy)-sY)*sh,stroke:P.gold,'stroke-width':4,'marker-end':'url(#ar)',opacity:.95},s);
+  if(r.off>span*0.01)svg('line',{x1:X(fx),y1:Y(fy),x2:rX,y2:rY,stroke:P.gold,'stroke-width':1.2,'stroke-dasharray':'3 3'},s);
+  const mx=(sX+X(fx))/2,my=(sY+Y(fy))/2;svg('text',{x:mx+10,y:my-8,'font-size':15,'font-weight':600,fill:P.ink,stroke:P.card,'stroke-width':4,'paint-order':'stroke',text:`L = ${f(r.L,0)} ft`},s)}
+ // plume ellipse at source (illustrative)
+ if(ok){const ang=-(Math.atan2(-r.b,-r.a))*180/Math.PI;svg('ellipse',{cx:sX,cy:sY,rx:Math.min(60,span*sc*0.12),ry:Math.min(22,span*sc*0.045),fill:P.bad,opacity:.18,transform:`rotate(${ang} ${sX} ${sY}) translate(${Math.min(60,span*sc*0.12)*0.7} 0)`},s)}
+ // wells
+ const gx=(S.x1+S.x2+S.x3+S.xs+S.xr)/5,gy=(S.y1+S.y2+S.y3+S.ys+S.yr)/5,lab=(x,y,t1,t2,c)=>{const left=x<gx,south=y<gy,tx=X(x)+(left?-11:11),an=left?'end':'start',ty=south?Y(y)+20:Y(y)-(t2?22:10);
+  svg('text',{x:tx,y:ty,'text-anchor':an,'font-size':14,'font-weight':600,fill:c,stroke:P.card,'stroke-width':3,'paint-order':'stroke',text:t1},s);
+  if(t2)svg('text',{x:tx,y:ty+15,'text-anchor':an,'font-size':12.5,fill:P.mute,stroke:P.card,'stroke-width':3,'paint-order':'stroke',text:t2},s)};
+ if(three)[[S.x1,S.y1,S.h1,'MW-1'],[S.x2,S.y2,S.h2,'MW-2'],[S.x3,S.y3,S.h3,'MW-3']].forEach(([x,y,h,n])=>{svg('circle',{cx:X(x),cy:Y(y),r:7,fill:P.card,stroke:P.ink,'stroke-width':2},s);svg('circle',{cx:X(x),cy:Y(y),r:2.5,fill:P.ink},s);lab(x,y,n,`h = ${f(h,2)}`,P.ink)});
+ if(three&&!r.bad)svg('polygon',{points:`${X(S.x1)},${Y(S.y1)} ${X(S.x2)},${Y(S.y2)} ${X(S.x3)},${Y(S.y3)}`,fill:'none',stroke:P.ink,'stroke-width':1,'stroke-dasharray':'2 3',opacity:.5},s);
+ // source and receptor symbols
+ svg('rect',{x:sX-8,y:sY-8,width:16,height:16,fill:P.bad,stroke:P.card,'stroke-width':2},s);
+ lab(S.xs,S.ys,'Source','',P.bad);
+ svg('path',{d:`M${rX},${rY-11} L${rX+10},${rY+7} L${rX-10},${rY+7} Z`,fill:P.ok,stroke:P.card,'stroke-width':2},s);
+ lab(S.xr,S.yr,'Receptor','',P.ok);
+ // left info column (below the result card)
+ const nx=60,ny=250;svg('line',{x1:nx,y1:ny+34,x2:nx,y2:ny-6,stroke:P.ink,'stroke-width':2,'marker-end':'url(#ar)'},s);svg('text',{x:nx,y:ny-14,'text-anchor':'middle','font-size':15,'font-weight':700,fill:P.ink,text:'N'},s);
+ if(ok){const t=r.az*Math.PI/180;const cx=180,cy=ny+14,R0=44;svg('circle',{cx,cy,r:R0,fill:'none',stroke:P.line,'stroke-width':1.5},s);
+  svg('line',{x1:cx-Math.sin(t)*R0*0.8,y1:cy+Math.cos(t)*R0*0.8,x2:cx+Math.sin(t)*R0*0.8,y2:cy-Math.cos(t)*R0*0.8,stroke:'#3f7cac','stroke-width':4,'marker-end':'url(#ar)'},s);
+  svg('text',{x:cx,y:cy+R0+20,'text-anchor':'middle','font-size':14,fill:P.ink,'font-weight':600,text:`Flow ${f(r.az,1)}° (az)`},s)}
+ const info=[[`i = ${sig(r.i,3)} ft/ft`,P.ink],[`v = ${sig(r.v,3)} ft/day`,P.ink],[`R = ${f(r.R,2)}  (solute ${sig(r.tcy,3)} yr)`,P.ink],[`Contour interval: head, ft`,P.mute]];
+ info.forEach(([t,c],k)=>svg('text',{x:30,y:372+k*24,'font-size':15,fill:c,'font-weight':k<3?600:400,text:t},s));
+ // scale bar
+ const sbFt=niceStep(span*0.3),sbPx=sbFt*sc,sbx=30,sby=486;svg('line',{x1:sbx,y1:sby,x2:sbx+sbPx,y2:sby,stroke:P.ink,'stroke-width':3},s);[sbx,sbx+sbPx].forEach(x=>svg('line',{x1:x,y1:sby-6,x2:x,y2:sby+6,stroke:P.ink,'stroke-width':2},s));
+ svg('text',{x:sbx+sbPx+8,y:sby+5,'font-size':13,fill:P.mute,text:`${f(sbFt,0)} ft`},s);
+ AK.legend($('#legend'),[[P.series[0],'Head contours'],['#3f7cac','Flow lines',true],[P.gold,'Travel path L (along flow)'],[P.bad,'Source'],[P.ok,'Receptor']]);
+}
+
+/* ---------- live proof (Part 1) ---------- */
+function live(S,r){const st=[];
+ if(S.gmode==='three'){st.push({t:'Well triangle determinant',tex:`D=(${tf(S.x2-S.x1,1)})(${tf(S.y3-S.y1,1)})-(${tf(S.x3-S.x1,1)})(${tf(S.y2-S.y1,1)})=${tf(r.D,1)}\\ \\text{ft}^2`,x:`Triangle area ${f(r.area,0)} ft². ${r.bad?'<b>Wells are nearly collinear; the plane is undefined.</b>':''}`});
+  if(!r.bad)st.push({t:'Head plane coefficients',tex:`a=\\frac{(${tf(S.h2-S.h1,3)})(${tf(S.y3-S.y1,1)})-(${tf(S.h3-S.h1,3)})(${tf(S.y2-S.y1,1)})}{${tf(r.D,1)}}=${tf(r.a*1e3,4)}\\times10^{-3},\\quad b=\\frac{(${tf(S.x2-S.x1,1)})(${tf(S.h3-S.h1,3)})-(${tf(S.x3-S.x1,1)})(${tf(S.h2-S.h1,3)})}{${tf(r.D,1)}}=${tf(r.b*1e3,4)}\\times10^{-3}`},
+   {t:'Hydraulic gradient',tex:`i=\\sqrt{a^2+b^2}=\\sqrt{(${tf(r.a*1e3,4)})^2+(${tf(r.b*1e3,4)})^2}\\times10^{-3}=${tf(r.i,5)}\\ \\text{ft/ft}`},
+   {t:'Flow direction',tex:`\\alpha=\\operatorname{atan2}(-a,-b)=\\operatorname{atan2}(${tf(-r.a*1e3,4)},\\,${tf(-r.b*1e3,4)})=${tf(r.az,2)}^\\circ`,x:'Azimuth clockwise from grid north (+y).'})}
+ else st.push({t:'Hydraulic gradient (entered)',tex:`i=${tf(r.i,5)}\\ \\text{ft/ft},\\qquad \\alpha=${tf(r.az,1)}^\\circ`});
+ st.push({t:'Darcy flux',tex:`q=K\\,i=${tf(r.Kft,3)}\\times${tf(r.i,5)}=${tf(r.q,5)}\\ \\text{ft/day}`,x:S.Ku==='ftd'?'':`K = ${S.K} ${KU[S.Ku][1]} × ${f(KU[S.Ku][0],4)} = ${f(r.Kft,4)} ft/day.`},
+ {t:'Average linear (seepage) velocity',tex:`v=\\frac{q}{n_e}=\\frac{${tf(r.q,5)}}{${tf(r.ne,3)}}=${tf(r.v,4)}\\ \\text{ft/day}=${tf(r.v*YR,1)}\\ \\text{ft/yr}`},
+ {t:'Distance along the flow direction',tex:`d=\\sqrt{(${tf(S.xr-S.xs,1)})^2+(${tf(S.yr-S.ys,1)})^2}=${tf(r.d,1)}\\ \\text{ft},\\quad \\delta=|${tf(r.brg,1)}^\\circ-${tf(r.az,1)}^\\circ|=${tf(r.delta,1)}^\\circ,\\quad L=d\\cos\\delta=${tf(r.L,1)}\\ \\text{ft}`,x:`Lateral offset from the flow line through the source: ${f(r.off,1)} ft.`},
+ {t:'Groundwater travel time',tex:r.down?`t_w=\\frac{L}{v}=\\frac{${tf(r.L,1)}}{${tf(r.v,4)}}=${tf(r.tw,0)}\\ \\text{days}=${tf(r.twy,2)}\\ \\text{yr}`:`L\\le0\\ \\Rightarrow\\ \\text{receptor is not downgradient}`},
+ {t:'Distribution coefficient',tex:S.kdMode==='koc'?`K_d=K_{oc}f_{oc}=${tf(S.Koc,1)}\\times${tf(S.foc,4)}=${tf(r.Kd,4)}\\ \\text{mL/g}`:`K_d=${tf(r.Kd,4)}\\ \\text{mL/g}\\ \\text{(entered)}`},
+ {t:'Retardation factor',tex:`R=1+\\frac{\\rho_bK_d}{n}=1+\\frac{${tf(S.rhob,2)}\\times${tf(r.Kd,4)}}{${tf(r.n,3)}}=${tf(r.R,3)}`},
+ {t:'Contaminant travel time',tex:r.down?`t_c=R\\,t_w=${tf(r.R,3)}\\times${tf(r.twy,2)}=${tf(r.tcy,2)}\\ \\text{yr},\\quad v_c=\\frac{v}{R}=${tf(r.vc,4)}\\ \\text{ft/day}`:`t_c=\\infty`},
+ {t:'Check against the criterion',tex:`t_{${S.basis==='solute'?'c':'w'}}=${tf(r.tchk,2)}\\ \\text{yr}\\ ${r.ok?'\\ge':'<'}\\ ${tf(S.treq,2)}\\ \\text{yr}`,x:r.ok?'Arrival is later than the minimum travel time.':'Arrival is sooner than the minimum travel time.'},
+ {t:'Dispersion for the breakthrough curve',tex:`\\alpha_L=${tf(S.aFrac,2)}\\,L=${tf(r.aL,1)}\\ \\text{ft},\\quad D=\\alpha_Lv=${tf(r.Dl,3)}\\ \\text{ft}^2\\text{/day},\\quad \\frac{C}{C_0}(t_c)=${tf(ogata(r.L,r.v,r.Dl,r.R,r.tc),3)}`});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgK(P){const S=APP.S,r=APP.R,xs=[];for(let k=0;k<=80;k++)xs.push(Math.pow(10,-3+7*k/80));
+ const tw=K=>r.down&&r.i>0?r.L*r.ne/(K*r.i)/YR:NaN;
+ const ds=[{label:'Groundwater',data:xs.map(x=>({x,y:tw(x)})),borderColor:P.series[2],borderWidth:2.5,pointRadius:0},
+  {label:`Contaminant (R = ${f(r.R,2)})`,data:xs.map(x=>({x,y:tw(x)*r.R})),borderColor:P.series[4],borderWidth:2.5,pointRadius:0,borderDash:[7,4]},
+  {label:'Criterion',data:[{x:1e-3,y:S.treq},{x:1e4,y:S.treq}],borderColor:P.bad,borderDash:[6,5],borderWidth:2,pointRadius:0}];
+ if(r.krange){const lo=Math.max(1e-3,r.krange[0]),hi=Math.min(1e4,r.krange[1]);if(hi>lo)ds.push({label:`${MAT[S.mat].n} typical K`,data:[{x:lo,y:1e5},{x:hi,y:1e5}],backgroundColor:P.dark?'rgba(182,152,91,.16)':'rgba(182,152,91,.18)',borderColor:'transparent',fill:'origin',pointRadius:0})}
+ ds.push({label:'Design point',type:'scatter',data:[{x:r.Kft,y:S.basis==='solute'?r.tcy:r.twy}],backgroundColor:P.gold,pointRadius:7});
+ const o=AK.chartBase(P,'Hydraulic conductivity K (ft/day, log)','Travel time (yr, log)');o.scales.x.type='logarithmic';o.scales.y.type='logarithmic';o.scales.x.min=1e-3;o.scales.x.max=1e4;o.scales.y.min=0.01;o.scales.y.max=1e5;
+ const lt=v=>{const l=Math.log10(v);return Math.abs(l-Math.round(l))<1e-9?sig(v,1):''};o.scales.x.ticks.callback=lt;o.scales.y.ticks.callback=lt;o.scales.x.ticks.maxRotation=0;o.plugins.legend.labels.boxWidth=10;
+ return{type:'line',data:{datasets:ds},options:o}}
+function cfgBT(P){const S=APP.S,r=APP.R;let tmax=Number.isFinite(r.tcy)?Math.max(r.tcy*1.8,r.twy*2.5,S.treq*1.3):Math.max(10,S.treq*1.3);tmax=niceStep(tmax/5)*Math.ceil(tmax/niceStep(tmax/5)),xs=[];for(let k=0;k<=160;k++)xs.push(tmax*k/160);
+ const ds=[{label:'No retardation (R = 1)',data:xs.map(t=>({x:t,y:r.down?ogata(r.L,r.v,r.Dl,1,t*YR):0})),borderColor:P.series[2],borderWidth:2.5,pointRadius:0},
+  {label:`With retardation (R = ${f(r.R,2)})`,data:xs.map(t=>({x:t,y:r.down?ogata(r.L,r.v,r.Dl,r.R,t*YR):0})),borderColor:P.series[4],borderWidth:2.5,pointRadius:0,borderDash:[7,4]},
+  {label:'Criterion',data:[{x:S.treq,y:0},{x:S.treq,y:1}],borderColor:P.bad,borderDash:[6,5],borderWidth:2,pointRadius:0}];
+ if(r.down)ds.push({label:'Advective arrivals',type:'scatter',data:[{x:r.twy,y:0.5},{x:r.tcy,y:0.5}],backgroundColor:P.gold,pointRadius:6});
+ const o=AK.chartBase(P,'Time since release (yr)','C / C₀ at receptor');o.scales.x.min=0;o.scales.x.max=tmax;o.scales.y.min=0;o.scales.y.max=1;o.plugins.legend.labels.boxWidth=10;
+ return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'environmental.groundwater-velocity',
+ defaults:{proj:'Sample: former service station, Coastal Plain sand aquifer',by:'',gmode:'three',x1:0,y1:0,h1:50.00,x2:350,y2:50,h2:48.75,x3:100,y3:300,h3:48.50,iD:0.005,azD:45,
+  mat:1,K:25,Ku:'ftd',ne:0.25,n:0.30,xs:40,ys:40,xr:360,yr:470,kdMode:'koc',Koc:59,foc:0.002,Kd:0.12,rhob:1.65,aFrac:0.1,treq:2,basis:'water'},
+ forms:{
+  '#inG':[{k:'gmode',label:'Gradient from',type:'seg',options:[['three','Three wells'],['direct','Direct entry']]},
+   {grid:3,show:S=>S.gmode==='three',fields:[{k:'x1',label:'MW-1 x',unit:'ft',type:'number',step:1},{k:'y1',label:'MW-1 y',unit:'ft',type:'number',step:1},{k:'h1',label:'MW-1 head',unit:'ft',type:'number',step:0.01}]},
+   {grid:3,show:S=>S.gmode==='three',fields:[{k:'x2',label:'MW-2 x',unit:'ft',type:'number',step:1},{k:'y2',label:'MW-2 y',unit:'ft',type:'number',step:1},{k:'h2',label:'MW-2 head',unit:'ft',type:'number',step:0.01}]},
+   {grid:3,show:S=>S.gmode==='three',fields:[{k:'x3',label:'MW-3 x',unit:'ft',type:'number',step:1},{k:'y3',label:'MW-3 y',unit:'ft',type:'number',step:1},{k:'h3',label:'MW-3 head',unit:'ft',type:'number',step:0.01}]},
+   {html:'<p class="note">Use groundwater elevations from one gauging event, same datum, wells screened in the same unit.</p>',show:S=>S.gmode==='three'},
+   {grid:2,show:S=>S.gmode==='direct',fields:[{k:'iD',label:'Gradient i',unit:'ft/ft',type:'number',min:0,max:1,step:0.0001},{k:'azD',label:'Flow azimuth',unit:'°',type:'number',min:0,max:360,step:1}]}],
+  '#inK':[{k:'mat',label:'Material (for the typical range)',type:'select',options:MAT.map((m,i)=>[i,m.n])},
+   {html:'<p class="note" id="matNote"></p>'},
+   {grid:2,fields:[{k:'K',label:'Hydraulic conductivity K',type:'number',min:0,max:1e6,step:'any'},{k:'Ku',label:'K units',type:'select',options:[['ftd','ft/day'],['cms','cm/s'],['md','m/day']]}]},
+   {grid:2,fields:[{k:'ne',label:'Effective porosity nₑ',type:'number',min:0.0001,max:0.7,step:0.01},{k:'n',label:'Total porosity n',type:'number',min:0.01,max:0.8,step:0.01}]}],
+  '#inSR':[{grid:2,fields:[{k:'xs',label:'Source x',unit:'ft',type:'number',step:1},{k:'ys',label:'Source y',unit:'ft',type:'number',step:1}]},
+   {grid:2,fields:[{k:'xr',label:'Receptor x',unit:'ft',type:'number',step:1},{k:'yr',label:'Receptor y',unit:'ft',type:'number',step:1}]},
+   {html:'<p class="note">Receptor: supply well, stream, wetland or property line. Travel distance is measured along the flow direction.</p>'}],
+  '#inC':[{k:'kdMode',label:'Sorption input',type:'seg',options:[['koc','Koc × foc'],['kd','Kd directly']]},
+   {grid:2,show:S=>S.kdMode==='koc',fields:[{k:'Koc',label:'Koc',unit:'mL/g',type:'number',min:0,max:1e7,step:1},{k:'foc',label:'foc',type:'number',min:0,max:0.5,step:0.0005}]},
+   {k:'Kd',label:'Kd',unit:'mL/g',type:'number',min:0,max:1e5,step:0.01,show:S=>S.kdMode==='kd'},
+   {html:'<p class="note">Sample values only: Koc is compound-specific (for example from EPA soil screening tables) and foc should be measured in the aquifer, not the topsoil.</p>'},
+   {grid:2,fields:[{k:'rhob',label:'Bulk density ρb',unit:'g/cm³',type:'number',min:0.5,max:3,step:0.01},{k:'aFrac',label:'Dispersivity αL / L',type:'number',min:0,max:1,step:0.01,hint:'Screening rule of thumb about 0.1.'}]}],
+  '#inT':[{grid:2,fields:[{k:'treq',label:'Minimum travel time',unit:'yr',type:'number',min:0,max:1000,step:0.5},{k:'basis',label:'Check',type:'select',options:[['water','Groundwater'],['solute','Contaminant']]}]},
+   {html:'<p class="note">Set the time your program requires, for example a wellhead protection time-of-travel tier or a response time. Confirm with the governing agency.</p>'}]},
+ calc,
+ render(S,r){
+  const m=MAT[S.mat];const mn=$('#matNote');if(mn&&m)mn.innerHTML=`Typical ${m.n.toLowerCase()}: K ${sig(m.k[0]*MS2FTD,2)} to ${sig(m.k[1]*MS2FTD,2)} ft/day (${m.k[0].toExponential(0)} to ${m.k[1].toExponential(0)} m/s); porosity ${m.por}; effective porosity ${m.ne}. Order-of-magnitude ranges after Freeze and Cherry (1979) and Johnson (1967); use site test data.`;
+  const has=Number.isFinite(r.i)&&!r.bad&&r.down;
+  $('#rk').textContent=S.basis==='solute'?'Contaminant travel time to receptor':'Groundwater travel time to receptor';
+  $('#rv').textContent=has?sig(r.tchk,3):'-';$('#ru').textContent='yr';
+  $('#rs').textContent=has?`v = ${sig(r.v,3)} ft/day, L = ${f(r.L,0)} ft, i = ${sig(r.i,3)} toward ${f(r.az,0)}°`:r.bad?'Wells are collinear: gradient undefined':'Receptor is not downgradient';
+  const W=[];
+  if(r.bad){W.push({t:'Wells are nearly collinear; head plane undefined. Use a well offset from the line of the other two.',cls:'bad'})}
+  else if(!(r.i>0))W.push({t:'Heads are equal: no hydraulic gradient, no advective transport. Check gauging data.',cls:'warn'});
+  else if(!(r.v>0))W.push({t:'K is zero: no advective transport.',cls:'warn'});
+  else if(!r.down)W.push({t:`The receptor bearing ${f(r.brg,0)}° is ${f(r.delta,0)}° from the flow direction ${f(r.az,0)}°: upgradient or cross-gradient, no advective arrival. Confirm flow direction with additional wells.`,cls:'warn'});
+  else{if(!r.ok)W.push({t:`${S.basis==='solute'?'Contaminant':'Groundwater'} reaches the receptor in ${sig(r.tchk,3)} yr, sooner than the ${f(S.treq,1)} yr minimum.`,cls:'bad'});
+   if(r.delta>30)W.push(`The receptor is ${f(r.delta,0)}° off the flow line (lateral offset ${f(r.off,0)} ft).; travel time uses the along-flow distance.`);}
+  if(r.ne>r.n)W.push(`Effective porosity ${f(r.ne,3)} exceeds total porosity ${f(r.n,3)}; n<sub>e</sub> cannot exceed n.`);
+  if(!r.inRange&&m)W.push(`K = ${sig(r.Kft,3)} ft/day is outside the typical range for ${m.n.toLowerCase()}; check units and test method.`);
+  if(r.i>0.1)W.push(`Gradient ${sig(r.i,3)}: steep for a water-table aquifer. Check heads, datum, pumping or perched conditions.`);
+  if(r.i>0&&r.i<1e-4)W.push(`Gradient ${sig(r.i,2)}: head differences may be within gauging error (±0.01 ft); direction uncertain.`);
+  if(S.gmode==='three'&&!r.bad){const dh=Math.max(S.h1,S.h2,S.h3)-Math.min(S.h1,S.h2,S.h3);if(dh<0.1)W.push(`The head range across the wells is only ${f(dh,2)} ft; ±0.01 ft survey or gauging error can rotate the computed direction.`)}
+  if(r.down&&r.Dl>0&&S.treq>0){const cq=ogata(r.L,r.v,r.Dl,S.basis==='solute'?r.R:1,S.treq*YR);if(cq>=0.01)W.push(`With dispersion (α<sub>L</sub> = ${f(r.aL,0)} ft), C/C<sub>0</sub> at ${f(S.treq,1)} yr is ${f(cq,2)}: the leading edge arrives before the advective time.`)}
+  if(r.ok&&r.down&&Number.isFinite(r.tchk))W.push({t:`${S.basis==='solute'?'Contaminant':'Groundwater'} travel time ${sig(r.tchk,3)} yr meets the ${f(S.treq,1)} yr minimum.`,cls:'ok'});
+  AK.warns($('#warns'),W);const st=$('#rst');st.hidden=false;const noArr=r.flow&&!r.down;st.className='status '+(r.ok&&!noArr?'ok':'bad');st.textContent=r.bad||!r.flow?'Gradient or velocity undefined':noArr?'Receptor not downgradient':r.ok?'Meets criterion':'Does not meet criterion';
+  AK.kpis($('#kpis'),[{l:'Hydraulic gradient',v:sig(r.i,3),u:'ft/ft'},{l:'Flow azimuth',v:f(r.az,1),u:'°'},{l:'Darcy flux q',v:sig(r.q,3),u:'ft/day'},{l:'Seepage velocity v',v:sig(r.v,3),u:'ft/day'},
+   {l:'Distance L',v:f(r.L,0),u:'ft'},{l:'Water travel time',v:sig(r.twy,3),u:'yr',cls:S.basis==='water'?(r.ok?'ok':'bad'):''},{l:'Retardation R',v:f(r.R,2)},{l:'Contaminant time',v:sig(r.tcy,3),u:'yr',cls:S.basis==='solute'?(r.ok?'ok':'bad'):''}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cK',cfgK);AK.chart('cBT',cfgBT)},
+ scenarios:{cols:[['K (ft/d)',(S,r)=>sig(r.Kft,3)],['nₑ',S=>f(S.ne,2)],['i',(S,r)=>sig(r.i,3)],['Azimuth',(S,r)=>f(r.az,0)+'°'],['v (ft/d)',(S,r)=>sig(r.v,3)],['L (ft)',(S,r)=>f(r.L,0)],['tw (yr)',(S,r)=>sig(r.twy,3)],['R',(S,r)=>f(r.R,2)],['tc (yr)',(S,r)=>sig(r.tcy,3)]]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#sec'),1200);const c1=await AK.chartPNG(cfgK,640,280),c2=await AK.chartPNG(cfgBT,640,260);
+  const three=S.gmode==='three';
+  return{title:'Groundwater Velocity and Travel Time',short:'Groundwater velocity | Darcy',filename:`Groundwater travel time ${S.proj||''}`,
+   headline:{label:S.basis==='solute'?'Contaminant travel time to receptor':'Groundwater travel time to receptor',value:r.down&&!r.bad?`t = ${sig(r.tchk,3)} yr`:'No downgradient arrival',side:[r.ok?'Meets criterion':'Does not meet criterion',`Minimum ${f(S.treq,1)} yr`,`v = ${sig(r.v,3)} ft/day, i = ${sig(r.i,3)}`,`R = ${f(r.R,2)}`]},
+   sections:[{h:'Inputs',kv:[...(three?[['MW-1 (x, y, h)',`${S.x1}, ${S.y1}, ${f(S.h1,2)} ft`],['MW-2 (x, y, h)',`${S.x2}, ${S.y2}, ${f(S.h2,2)} ft`],['MW-3 (x, y, h)',`${S.x3}, ${S.y3}, ${f(S.h3,2)} ft`]]:[['Gradient / azimuth (entered)',`${S.iD} ft/ft toward ${S.azD} deg`]]),
+     ['Material (reference)',MAT[S.mat].n],['Hydraulic conductivity',`${S.K} ${KU[S.Ku][1]} = ${sig(r.Kft,4)} ft/day`],['Effective / total porosity',`${S.ne} / ${S.n}`],['Source (x, y)',`${S.xs}, ${S.ys} ft`],['Receptor (x, y)',`${S.xr}, ${S.yr} ft`],
+     ['Kd',S.kdMode==='koc'?`Koc ${S.Koc} x foc ${S.foc} = ${f(r.Kd,4)} mL/g`:`${S.Kd} mL/g`],['Bulk density',`${S.rhob} g/cm3`],['Dispersivity',`${S.aFrac} L = ${f(r.aL,1)} ft`],['Minimum travel time',`${S.treq} yr (${S.basis==='solute'?'contaminant':'groundwater'})`]]},
+    {h:'Results',kv:[['Hydraulic gradient i',`${sig(r.i,4)} ft/ft`],['Flow azimuth',`${f(r.az,2)} deg from north`],['Darcy flux q',`${sig(r.q,4)} ft/day`],['Seepage velocity v',`${sig(r.v,4)} ft/day (${f(r.v*YR,1)} ft/yr)`],['Distance along flow L',`${f(r.L,1)} ft (offset ${f(r.off,1)} ft)`],
+     ['Groundwater travel time',`${f(r.tw,0)} days = ${sig(r.twy,4)} yr`],['Retardation factor R',f(r.R,3)],['Contaminant travel time',`${sig(r.tcy,4)} yr`]]},
+    fig&&{h:'Site plan',image:fig,caption:'Plan to scale. Head contours from the three-point plane; gold arrow is the travel path along the flow direction.',maxH:250},
+    {h:'Computation',lines:[three?`1. D = (x2-x1)(y3-y1) - (x3-x1)(y2-y1) = ${f(r.D,1)} ft2`:`1. Gradient entered: i = ${S.iD}, azimuth ${S.azD} deg`,three&&`2. a = ${sig(r.a,5)}, b = ${sig(r.b,5)} (h = a x + b y + c)`,`3. i = sqrt(a^2 + b^2) = ${sig(r.i,5)}; azimuth = atan2(-a, -b) = ${f(r.az,2)} deg`,
+     `4. q = K i = ${sig(r.Kft,4)} x ${sig(r.i,5)} = ${sig(r.q,5)} ft/day`,`5. v = q/ne = ${sig(r.q,5)}/${S.ne} = ${sig(r.v,5)} ft/day`,`6. d = ${f(r.d,1)} ft, delta = ${f(r.delta,2)} deg, L = d cos(delta) = ${f(r.L,1)} ft`,
+     `7. tw = L/v = ${f(r.tw,1)} days = ${sig(r.twy,4)} yr`,`8. R = 1 + rho_b Kd/n = 1 + ${S.rhob} x ${f(r.Kd,4)}/${S.n} = ${f(r.R,4)}`,`9. tc = R tw = ${sig(r.tcy,4)} yr`,`10. Check: ${sig(r.tchk,4)} yr ${r.ok?'>=':'<'} ${S.treq} yr`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Travel time against conductivity',image:{url:c1,w:640,h:280},maxH:220},c2&&{h:'Plume arrival at the receptor',image:{url:c2,w:640,h:260},maxH:210}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions. Homogeneous, isotropic aquifer and planar head surface assumed.'}}
+});
+}
+</script>
+</body>
+</html>

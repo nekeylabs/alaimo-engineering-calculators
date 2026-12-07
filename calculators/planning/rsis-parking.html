@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NJ RSIS Residential Parking | Alaimo Engineering Calculators</title>
+<meta name="description" content="New Jersey RSIS residential parking by housing type and bedrooms (N.J.A.C. 5:21-4.14 Table 4.4), garage and driveway credits, and EV make-ready and EVSE phasing under P.L.2021, c.171.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+<style>
+ .umix{table-layout:fixed}.umix th,.umix td{text-align:center!important}.umix th:first-child,.umix td:first-child{text-align:left!important;width:27%}
+ .umix input{text-align:center!important;padding:6px 2px!important}.umix td.na{color:var(--mute);font-size:13px}
+ .umix .rt{display:block;font-size:11px;color:var(--mute);line-height:1.2;margin-top:1px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Planning &amp; Zoning</a><span class="sep">/</span><span>NJ RSIS residential parking</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Planning &amp; Zoning</div>
+  <h1>NJ RSIS residential parking</h1>
+  <p>Off-street parking by housing type and bedroom count per N.J.A.C. 5:21-4.14 Table 4.4, with the fraction rule and garage/driveway credits. EV make-ready spaces, EVSE phasing and the parking credit per N.J.S.A. 40:55D-66.20 (P.L.2021, c.171, as amended).</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="N=\operatorname{rnd}\Big(\sum_i n_i\,r_i\Big),\quad M=\lceil 0.15\,N\rceil" data-inline></span><small>n<sub>i</sub> dwelling units of type and size i; r<sub>i</sub> spaces per unit (Table 4.4); M make-ready spaces</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Unit mix <span>Dwelling units by housing type and bedrooms</span></h2><div id="inUnits"></div>
+   <p class="note">Rates under each box are Table 4.4 spaces per unit. Mid-rise uses the garden apartment values. Attached-unit rates include 0.5 guest space per unit. Table 4.4 has no single-family value above 5 bedrooms; check for a special area standard.</p></div>
+  <div class="sec"><h2>Rules applied <span>Fraction rule, unspecified bedrooms, how the table is read</span></h2><div id="inRules"></div></div>
+  <div class="sec"><h2>Parking provided <span>Surface spaces and garage/driveway credits</span></h2><div id="inProv"></div></div>
+  <div class="sec"><h2>Electric vehicles <span>P.L.2021, c.171 as amended by P.L.2023, c.220</span></h2><div id="inEV"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="lotfig" viewBox="0 0 800 520" role="img" aria-label="Parking stalls grouped by housing type with EV make-ready and EVSE stalls highlighted"></svg>
+   <div class="qbox"><div class="k" id="rk">RSIS Table 4.4 parking</div><div class="q"><span id="rv">-</span><small id="ru">spaces</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>How the answer responds</h2>
+ <p>Where the parking demand comes from, and how the EV obligation is phased in after the certificate of occupancy.</p>
+ <div class="charts">
+  <div class="card"><h3>Required spaces by unit type</h3><p class="sub">Table 4.4 spaces (before the fraction rule) for each housing type, stacked by bedroom count. Dashed red bar: the 0.5 space/du guest share included in the attached-unit rates.</p><div class="cfig"><canvas id="cTy"></canvas></div></div>
+  <div class="card"><h3>EVSE phasing</h3><p class="sub">Make-ready spaces and the cumulative number with EVSE installed at each statutory milestone, with the accessible EVSE minimum (line).</p><div class="cfig"><canvas id="cEv"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Save the current inputs to compare unit mixes and parking layouts. Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. 120 units, 24 TH with garages" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1 substitutes your unit mix into the Table 4.4 sum, the fraction rule, the garage credits and the EV formulas. The logic section explains each rule in plain English. Part 2 sets out where each rule comes from and proves two properties that matter in review.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>How the calculator works</h3>
+ <div class="logic">
+  <div><b>1. Table lookup</b>Each count n<sub>i</sub> is multiplied by its Table 4.4 rate r<sub>i</sub> (spaces per dwelling unit) and the products are summed. Unspecified-bedroom units use the note "c" rate you confirm in the Rules section. No interpolation: bedrooms are discrete categories.</div>
+  <div><b>2. Fraction rule</b>The fraction is applied once, to the development total. Statewide rule: a fraction of one-half or less is disregarded and a larger fraction counts as one space. Some municipalities have an approved special area standard in which exactly one-half rounds up; select it if it applies.</div>
+  <div><b>3. Provided parking</b>Off-street spaces + on-street spaces credited to the guest share (capped at 0.5 per attached unit) + 2.0 per one-car garage with an 18 ft driveway + 3.5 per two-car garage with a 20 ft wide, 18 ft long driveway + 1.0 per other garage space.</div>
+  <div><b>4. EV make-ready</b>Multifamily (5 or more units): M = &lceil;0.15 N<sub>base</sub>&rceil;, with EVSE in &lceil;M/3&rceil; at the certificate of occupancy, &lceil;2M/3&rceil; cumulatively within 3 years and all M within 6 years; at least 5% of the EVSE accessible, rounded up. Other parking lots use the statutory tiers 1 / 2 / 3 / 4 / 4%. All EV calculations round up.</div>
+  <div><b>5. Credit and checks</b>Each EV space counts as two toward a minimum parking requirement, capped at a 10% reduction (rounded down so the cap is never exceeded). The check compares provided spaces with Table 4.4, read as a minimum or a maximum as you select. No iterative solver is used.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) The statewide Table 4.4 values apply; no special area standard, alternative standard accepted by the board, or de minimis exception has been approved. (2) Bedroom counts are as proposed; dens and lofts are counted the way the board counts bedrooms. (3) The multifamily EV rule applies to a multiple dwelling of five or more units (including condominium, cooperative and mixed-use buildings); the 15% is taken on the required off-street spaces unless you select proposed spaces. (4) Nothing here models the statutory exemptions or later municipal ordinances; check the current statute and ordinance.</p>
+
+ <div class="thm"><b>1. Table 4.4 as a weighted sum.</b> N.J.A.C. 5:21-4.14 assigns a rate r (spaces per dwelling unit) to each housing type and bedroom count. Rates multiply counts, so the units are consistent:
+  <div class="eq" data-tex="N^{*}=\sum_i n_i\,[\text{du}]\times r_i\,\Big[\tfrac{\text{spaces}}{\text{du}}\Big]=\sum_i n_i r_i\ [\text{spaces}]"></div>
+  Rates verified for this page: single-family detached 2/3/4/5 bedrooms 1.5/2.0/2.5/3.0; garden apartment 1/2/3 bedrooms 1.8/2.0/2.1; townhouse 1.8/2.3/2.4; high-rise 0.8/1.3/1.9; mid-rise uses the garden apartment values. Attached-unit rates include 0.5 guest space per unit, which may be provided on street or in common areas.</div>
+
+ <div class="thm"><b>2. The fraction rule.</b> Let N* = q + &phi; with integer q and 0 &le; &phi; &lt; 1. Statewide: N = q if &phi; &le; &frac12;, else q + 1. A special area standard of the Avalon/Glassboro type changes only the tie: N = q if &phi; &lt; &frac12;.
+  <div class="eq" data-tex="N=\begin{cases}\lfloor N^*\rfloor & \varphi\le\tfrac12\\ \lfloor N^*\rfloor+1 & \varphi>\tfrac12\end{cases}\qquad |N-N^*|\le\tfrac12"></div></div>
+
+ <div class="thm"><b>3. Theorem: apply the rule once to the total, not line by line.</b> If each of m lines were rounded separately, every line could carry an error of up to &frac12;, so the total error could reach m/2 (for example, 40 lines of 1.5 spaces each round to 40 &times; 1 = 40 instead of 60). Rounding once bounds the error by &frac12; whatever m is, because |rnd(N*) &minus; N*| &le; &frac12; for any real N*. The rule speaks of "the number of parking spaces required by this table", the development total, so the calculator rounds once. &#8718;</div>
+
+ <div class="thm"><b>4. Garage and driveway credits.</b> Each garage car space counts as 1.0 regardless of driveway size. A one-car garage plus a driveway at least 18 ft long between the garage door and the right-of-way counts as 2.0; a two-car garage plus a parking area at least 20 ft wide for at least 18 ft counts as 3.5:
+  <div class="eq" data-tex="P=P_{off}+\min(P_{on},\,0.5\,n_{att})+2.0\,g_1+3.5\,g_2+1.0\,g_0"></div>
+  The 18 ft length is one stall depth, which is why a qualifying driveway is worth one more space behind a one-car garage; the 3.5 for a 20 ft wide apron is the code's value, not a stall count.</div>
+
+ <div class="thm"><b>5. EV make-ready and phasing.</b> N.J.S.A. 40:55D-66.20 requires a multifamily site plan to prepare at least 15% of the required off-street spaces as make-ready, install EVSE in one-third of them, a further third within 3 years of the certificate of occupancy and the final third within 6 years, with at least 5% of the EVSE accessible, and all calculations rounded up:
+  <div class="eq" data-tex="M=\lceil 0.15\,N_{base}\rceil,\qquad E_k=\Big\lceil \tfrac{k}{3}M\Big\rceil\ (k=1,2,3),\qquad A_k=\lceil 0.05\,E_k\rceil"></div>
+  E<sub>k</sub> is nondecreasing in k and E<sub>3</sub> = M, so the phases never overshoot the make-ready total. Other parking lots or garages need 1, 2, 3 or 4 make-ready spaces for up to 50, 51 to 75, 76 to 100 and 101 to 150 spaces (at least one accessible in the 101 to 150 tier), and 4% of the spaces above 150 (at least 5% of them accessible).</div>
+
+ <div class="thm"><b>6. Theorem: for multifamily the 10% cap always governs the EV credit.</b> A space with EVSE or make-ready equipment counts as at least two spaces toward a minimum requirement, but the reduction may not exceed 10% of the total required parking, so the reduction is R = min(M, &lfloor;0.10 N&rfloor;). With M = &lceil;0.15 N&rceil;:
+  <div class="eq" data-tex="M=\lceil 0.15N\rceil\ \ge\ 0.15N\ >\ 0.10N\ \ge\ \lfloor 0.10N\rfloor\quad(N\ge1)\ \Longrightarrow\ R=\lfloor 0.10N\rfloor\qquad\blacksquare"></div>
+  So for a multifamily project the credit is simply &lfloor;0.1N&rfloor; when the multifamily make-ready base is the required parking; extra EV spaces beyond 15% earn no further reduction.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Special area standards approved by the Site Improvement Advisory Board (for example Avalon and Glassboro) replace the statewide values or fraction rule in those municipalities. Check before using the statewide table.</li>
+  <li>Alternative standards are accepted when the applicant shows they better reflect local conditions (transit, age-restricted, affordable or student housing); the board may also grant a de minimis exception. The calculator does not evaluate either.</li>
+  <li>The current codified text, as reproduced by commercial services, labels Table 4.4 a maximum; older practice treated it as a requirement. Confirm the current N.J.A.C. text and select the reading in the Rules section.</li>
+  <li>The EV statute has exemptions, a provision letting EVSE be installed in lieu of make-ready, and later amendments (P.L.2023, c.220). Bills to change it further have been introduced; check the current N.J.S.A. 40:55D-66.20 text before relying on the numbers.</li>
+  <li>Accessible parking (ADA and the NJ barrier-free subcode) is a separate count; the EV credit may not reduce it.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>N.J.A.C. 5:21-4.14, Residential Site Improvement Standards: Parking, number of spaces (Table 4.4 and notes), NJ Department of Community Affairs. <a href="https://www.nj.gov/dca/codes/codreg/pdf_regs/njac_5_21.pdf">nj.gov/dca</a></li>
+  <li>P.L.2021, c.171 (N.J.S.A. 40:55D-66.18 to 66.21), electric vehicle supply equipment and make-ready parking. <a href="https://pub.njleg.gov/bills/2020/PL21/171_.PDF">pub.njleg.gov</a></li>
+  <li>P.L.2023, c.220, amending P.L.2021, c.171 (approved January 8, 2024). <a href="https://pub.njleg.state.nj.us/Bills/2022/AL23/220_.PDF">pub.njleg.state.nj.us</a></li>
+  <li>NJ DCA, Residential Site Improvement Standards / Uniform Construction Code: adopted amendments for EV-ready parking (N.J.A.C. 5:21-3.1 and 4.14). <a href="https://www.nj.gov/dca/codes/codreg/pdf_rule_adoptions/EV_ready_adopt.pdf">nj.gov/dca</a></li>
+  <li>NJ DEP and DCA (2021). Model Statewide Municipal Electric Vehicle Ordinance: requirements for new parking construction. <a href="https://dep.nj.gov/wp-content/uploads/drivegreen/pdf/wpc-toolkit/evse-requirements-for-new-parking-construction.pdf">dep.nj.gov</a></li>
+  <li>NJ Site Improvement Advisory Board, Resolution #24-01, special area standard for parking (Glassboro). <a href="https://www.nj.gov/dca/codes/codreg/pdf_rsis/resolution24-1.pdf">nj.gov/dca</a></li>
+  <li>Rutgers Center for Real Estate (2023). How Much Is Enough? Parking Usage in New Jersey Rental Units (white paper). <a href="https://realestate.business.rutgers.edu/sites/default/files/media/documents/Rutgers%20Center%20for%20Real%20Estate%20Parking%20White%20Paper%20September%202023.pdf">rutgers.edu</a></li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,$$,f,tf,svg,pal,esc}=AK;
+const EPS=1e-9,cu=x=>Math.max(0,Math.ceil(x-EPS)),num=x=>Number.isFinite(+x)?+x:0,cnt=x=>Math.max(0,Math.floor(num(x)));
+/* Table 4.4 rates (spaces per dwelling unit) verified against N.J.A.C. 5:21-4.14; 'u' = unspecified-bedroom key into S */
+const TYPES=[
+ {id:'sf',name:'Single-family detached',short:'Single-family',att:false,br:{2:1.5,3:2.0,4:2.5,5:3.0},u:'uSF'},
+ {id:'ga',name:'Garden apartment',short:'Garden apt',att:true,br:{1:1.8,2:2.0,3:2.1},u:'uGA'},
+ {id:'mr',name:'Mid-rise apartment',short:'Mid-rise',att:true,br:{1:1.8,2:2.0,3:2.1},u:'uGA'},
+ {id:'th',name:'Townhouse',short:'Townhouse',att:true,br:{1:1.8,2:2.3,3:2.4},u:'uTH'},
+ {id:'hr',name:'High-rise apartment',short:'High-rise',att:true,br:{1:0.8,2:1.3,3:1.9},u:'uHR'}];
+const COLS=['1','2','3','4','5','U'];
+const BRL={1:'1 BR',2:'2 BR',3:'3 BR',4:'4 BR',5:'5 BR',U:'Unspec.'};
+
+/* ---------- pure calculation ---------- */
+function rnd(x,mode){const q=Math.floor(x+EPS),ph=x-q;if(ph<=EPS)return q;return mode==='sas'?(ph>=0.5-EPS?q+1:q):(ph>0.5+EPS?q+1:q)}
+function evLot(T){if(T<=0)return{M:0,acc:0};if(T<=50)return{M:1,acc:0};if(T<=75)return{M:2,acc:0};if(T<=100)return{M:3,acc:0};if(T<=150)return{M:4,acc:1};const M=cu(0.04*T);return{M,acc:cu(0.05*M)}}
+function calc(S){
+ const lines=[];let Nstar=0,units=0,att=0;const byType={};
+ TYPES.forEach(t=>{byType[t.id]={star:0,units:0,guest:0};COLS.forEach(c=>{if(c!=='U'&&!(c in t.br))return;const n=cnt(S[t.id+c]);if(!n)return;
+  const rate=c==='U'?Math.max(0,num(S[t.u])):t.br[c];const sp=n*rate;lines.push({t,c,n,rate,sp});Nstar+=sp;units+=n;if(t.att)att+=n;byType[t.id].star+=sp;byType[t.id].units+=n;if(t.att)byType[t.id].guest+=0.5*n})});
+ const N=rnd(Nstar,S.frac),G=0.5*att;
+ const onCred=Math.min(cnt(S.onst),G),gCred=2.0*cnt(S.g1)+3.5*cnt(S.g2)+1.0*cnt(S.g0),off=cnt(S.surf);
+ const P=off+onCred+gCred,Poff=off+gCred;
+ // EV
+ const mode=S.ev,base=S.evBase==='prov'?Math.floor(Poff):N;let M=0,E=[0,0,0],A=[0,0,0],accLot=0;
+ if(mode==='mf'){M=cu(0.15*base);E=[1,2,3].map(k=>Math.min(M,cu(k*M/3)));A=E.map(e=>cu(0.05*e))}
+ else if(mode==='lot'){const l=evLot(base);M=l.M;accLot=l.acc;E=[0,0,0];A=[l.acc,l.acc,l.acc]}
+ const cap=Math.floor(0.10*N+EPS),cred=S.read==='min'&&mode!=='none'?Math.min(M,cap):0,Nadj=N-cred;
+ let ok,state;if(S.read==='min'){ok=P>=Nadj-EPS;state=P>=N-EPS?'meets':ok?'credit':'short'}else{ok=P<=N+EPS;state=ok?'meets':'over'}
+ const mf5=TYPES.filter(t=>t.att).reduce((s,t)=>s+byType[t.id].units,0);
+ return{lines,Nstar,N,units,att,G,byType,onCred,gCred,off,P,Poff,mode,base,M,E,A,accLot,cap,cred,Nadj,ok,state,ratio:units>0?N/units:NaN,mf5,frac:Nstar-Math.floor(Nstar+EPS)}}
+
+/* ---------- unit-mix table (custom inputs) ---------- */
+function setup(S,update){const h=$('#inUnits');
+ h.innerHTML=`<div class="scroll"><table class="rows umix"><thead><tr><th>Type</th>${COLS.map(c=>`<th>${BRL[c]}</th>`).join('')}</tr></thead><tbody>${TYPES.map(t=>`<tr><td>${t.short}</td>${COLS.map(c=>{
+  if(c!=='U'&&!(c in t.br))return'<td class="na">-</td>';const k=t.id+c;const rate=c==='U'?'c':f(t.br[c],1);
+  return`<td><input type="number" inputmode="numeric" min="0" step="1" data-k="${k}" aria-label="${t.name}, ${c==='U'?'unspecified bedrooms':c+' bedrooms'}: dwelling units"><span class="rt" data-r="${k}">${rate}</span></td>`}).join('')}</tr>`).join('')}</tbody></table></div>`;
+ $$('input',h).forEach(i=>i.addEventListener('input',()=>{const v=parseFloat(i.value);const good=i.value===''||(Number.isFinite(v)&&v>=0);i.setAttribute('aria-invalid',!good);if(good){S[i.dataset.k]=i.value===''?0:Math.floor(v);update()}}))}
+function onSync(S){$$('#inUnits input').forEach(i=>{if(document.activeElement!==i)i.value=S[i.dataset.k]||0});
+ TYPES.forEach(t=>{const e=$(`[data-r="${t.id}U"]`);if(e)e.textContent=f(num(S[t.u]),1)+' c'})}
+
+/* ---------- figure ---------- */
+function bolt(x,y,s,p,col){svg('path',{d:`M${x+0.55*s},${y} L${x+0.15*s},${y+0.55*s} L${x+0.45*s},${y+0.55*s} L${x+0.3*s},${y+s} L${x+0.85*s},${y+0.4*s} L${x+0.52*s},${y+0.4*s} Z`,fill:col},p)}
+function draw(S,r){const P=pal(),s=$('#lotfig');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const TC={sf:P.series[1],ga:P.series[0],mr:P.series[4],th:P.gold,hr:P.series[3]};
+ const X0=458,X1=786,Y0=14,Y1=506,N=r.N;
+ // group counts by largest remainder so the stalls add up to N
+ const grp=TYPES.map(t=>({t,v:r.byType[t.id].star})).filter(g=>g.v>0);const tot=grp.reduce((a,g)=>a+g.v,0);
+ const k=N>720?Math.ceil(N/720):1,cells=Math.ceil(N/k);
+ if(tot>0){grp.forEach(g=>{g.raw=g.v/tot*cells;g.n=Math.floor(g.raw)});let rem=cells-grp.reduce((a,g)=>a+g.n,0);[...grp].sort((a,b)=>(b.raw-b.n)-(a.raw-a.n)).forEach(g=>{if(rem>0){g.n++;rem--}})}
+ // stall size: w wide, 2w deep, aisle 1.3w after every pair of rows
+ let w=26,cols=1,rows=1;for(;w>2.5;w-=0.25){cols=Math.max(1,Math.floor((X1-X0)/w));rows=Math.ceil(cells/cols);const H=rows*2*w+Math.max(0,Math.ceil(rows/2)-1)*1.3*w;if(H<=Y1-Y0)break}
+ const ox=X0+((X1-X0)-cols*w)/2;
+ const pos=i=>{const row=Math.floor(i/cols),col=i%cols,pair=Math.floor(row/2);return{x:ox+col*w,y:Y0+row*2*w+pair*1.3*w}};
+ // aisles
+ for(let p=0;p<Math.ceil(rows/2)-1;p++){const y=Y0+(p+1)*4*w+p*1.3*w;svg('rect',{x:ox,y,width:cols*w,height:1.3*w,fill:P.dark?'#2b3546':'#dcd8cf'},s);
+  if(w>6)svg('line',{x1:ox+4,y1:y+0.65*w,x2:ox+cols*w-4,y2:y+0.65*w,stroke:P.dark?'#8a7a52':'#fff','stroke-width':1.2,'stroke-dasharray':'8 6'},s)}
+ const evCells=Math.min(cells,Math.ceil(r.M/k)),e1=Math.ceil(r.E[0]/k),e2=Math.ceil(r.E[1]/k),acc=Math.ceil(Math.max(r.A[0],r.accLot)/k);
+ let i=0;grp.forEach(g=>{for(let j=0;j<g.n;j++,i++){const p=pos(i);const ev=i<evCells;
+  svg('rect',{x:p.x+0.6,y:p.y+0.6,width:w-1.2,height:2*w-1.2,fill:TC[g.t.id],'fill-opacity':ev&&i<e1?0.95:0.55,stroke:P.dark?'#0f1a2a':'#fff','stroke-width':w>6?1:0.4},s);
+  if(ev){const ph=i<e1?1:i<e2?2:r.mode==='mf'?3:0;const col=P.ok;
+   if(ph===1){svg('rect',{x:p.x+1,y:p.y+1,width:w-2,height:2*w-2,fill:col,'fill-opacity':.85},s);if(w>7)bolt(p.x+w*0.15,p.y+w*0.45,w*0.7,s,'#fff')}
+   else svg('rect',{x:p.x+1.2,y:p.y+1.2,width:w-2.4,height:2*w-2.4,fill:'none',stroke:col,'stroke-width':Math.max(1.2,w/7),'stroke-dasharray':ph===3?'3 2':null},s);
+   if(i<acc){svg('circle',{cx:p.x+w/2,cy:p.y+1.65*w,r:Math.max(1.5,w*0.22),fill:'#1f5fbf',stroke:'#fff','stroke-width':0.8},s)}}}});
+ // left-side summary below the result card
+ let y=244;svg('text',{x:24,y,'font-size':14,'font-weight':700,fill:P.ink,text:`Required stalls by type${k>1?` (1 stall = ${k} spaces)`:''}`},s);y+=22;
+ grp.forEach(g=>{svg('rect',{x:24,y:y-11,width:14,height:14,rx:2,fill:TC[g.t.id],'fill-opacity':.75},s);svg('text',{x:46,y,'font-size':13,fill:P.ink,text:`${g.t.short}: ${f(g.v,1)} (${r.byType[g.t.id].units} du)`},s);y+=20});
+ if(!grp.length)svg('text',{x:24,y,'font-size':13,fill:P.mute,text:'Enter dwelling units in the unit mix.'},s);
+ y+=8;if(r.mode!=='none'&&r.M>0){svg('rect',{x:24,y:y-11,width:14,height:14,rx:2,fill:P.ok},s);svg('text',{x:46,y,'font-size':13,fill:P.ink,text:r.mode==='mf'?`EVSE at CO: ${r.E[0]} of ${r.M} make-ready`:`Make-ready: ${r.M} (tiered lot rule)`},s);y+=20;
+  if(r.mode==='mf'){svg('rect',{x:25,y:y-10,width:12,height:12,fill:'none',stroke:P.ok,'stroke-width':2},s);svg('text',{x:46,y,'font-size':13,fill:P.ink,text:`EVSE by year 3: ${r.E[1]}, by year 6: ${r.E[2]}`},s);y+=20}
+  svg('circle',{cx:31,cy:y-4,r:5,fill:'#1f5fbf'},s);svg('text',{x:46,y,'font-size':13,fill:P.ink,text:`Accessible EVSE (min): ${Math.max(r.A[0],r.accLot)}${r.mode==='mf'?` → ${r.A[2]} at year 6`:''}`},s)}
+ AK.legend($('#legend'),[[P.series[0],'Stalls coloured by housing type'],[P.ok,'EVSE installed at CO'],[P.ok,'Make-ready: EVSE by year 3 (solid outline) / year 6 (dashed)',true],['#1f5fbf','Accessible EVSE']]);
+}
+
+/* ---------- live proof (Part 1) ---------- */
+function live(S,r){const st=[];
+ if(r.lines.length){const terms=r.lines.map(l=>`${l.n}(${tf(l.rate,1)})`).join('+');
+  st.push({t:'Table 4.4 sum',tex:`N^*=\\sum n_i r_i=${terms.length>260?'\\dots':terms}=${tf(r.Nstar,2)}`,x:r.lines.map(l=>`${l.t.short} ${BRL[l.c]}: ${l.n} × ${f(l.rate,1)} = ${f(l.sp,1)}`).join('; ')+'.'})}
+ else st.push({t:'Table 4.4 sum',tex:'N^*=0',x:'No dwelling units entered.'});
+ st.push({t:'Fraction rule',tex:`\\varphi=${tf(r.frac,2)}\\ \\Rightarrow\\ N=${r.N}\\ \\text{spaces}`,x:S.frac==='sas'?'Special area standard: a fraction of one-half or more counts as one space.':'Statewide rule: a fraction of one-half or less is disregarded; more than one-half counts as one space.'});
+ st.push({t:'Guest share included',tex:`G=0.5\\,n_{att}=0.5\\times${r.att}=${tf(r.G,1)}\\ \\text{spaces}`,x:'Part of the attached-unit rates; may be on street or in common parking areas.'});
+ st.push({t:'Provided parking',tex:`P=${r.off}+\\min(${cnt(S.onst)},${tf(r.G,1)})+2.0(${cnt(S.g1)})+3.5(${cnt(S.g2)})+1.0(${cnt(S.g0)})=${tf(r.P,1)}`});
+ if(r.mode==='mf'){st.push({t:'Make-ready spaces (multifamily)',tex:`M=\\lceil0.15\\times${r.base}\\rceil=\\lceil${tf(0.15*r.base,2)}\\rceil=${r.M}`,x:`Base = ${S.evBase==='prov'?'proposed off-street':'required'} spaces.`});
+  st.push({t:'EVSE phasing',tex:`E_1=\\lceil ${r.M}/3\\rceil=${r.E[0]},\\quad E_2=\\lceil 2(${r.M})/3\\rceil=${r.E[1]},\\quad E_3=${r.E[2]}`,x:'At the certificate of occupancy, within 3 years, within 6 years (cumulative).'});
+  st.push({t:'Accessible EVSE',tex:`A_k=\\lceil0.05E_k\\rceil=${r.A[0]},\\ ${r.A[1]},\\ ${r.A[2]}`})}
+ else if(r.mode==='lot')st.push({t:'Make-ready spaces (parking lot tiers)',tex:`T=${r.base}\\ \\Rightarrow\\ M=${r.M}${r.base>150?`=\\lceil0.04\\times${r.base}\\rceil`:''},\\quad A_{min}=${r.accLot}`,x:'Tiers: ≤50: 1; 51–75: 2; 76–100: 3; 101–150: 4 (1 accessible); >150: 4% (5% of them accessible).'});
+ if(S.read==='min'&&r.mode!=='none')st.push({t:'EV parking credit',tex:`R=\\min\\big(M,\\ \\lfloor0.10N\\rfloor\\big)=\\min(${r.M},\\ ${r.cap})=${r.cred},\\quad N_{adj}=${r.N}-${r.cred}=${r.Nadj}`,x:'Each EV space counts as two toward the minimum; reduction capped at 10%.'});
+ st.push({t:'Check',tex:S.read==='min'?`P=${tf(r.P,1)}\\ ${r.P>=r.Nadj-EPS?'\\ge':'<'}\\ N_{adj}=${r.Nadj}`:`P=${tf(r.P,1)}\\ ${r.P<=r.N+EPS?'\\le':'>'}\\ N_{max}=${r.N}`,x:r.ok?'Meets the Table 4.4 reading selected.':'Does not meet the Table 4.4 reading selected.'});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgTy(P){const r=APP.R;const ts=TYPES.filter(t=>r&&r.byType[t.id].units>0);const cols=[P.series[2],P.series[0],P.gold,P.series[3],P.series[4],P.mute];
+ const ds=COLS.map((c,j)=>({label:BRL[c],data:ts.map(t=>r.lines.filter(l=>l.t.id===t.id&&l.c===c).reduce((a,l)=>a+l.sp,0)),backgroundColor:cols[j],stack:'s'})).filter(d=>d.data.some(v=>v>0));
+ ds.push({label:'of which guest (0.5/du)',data:ts.map(t=>r.byType[t.id].guest),backgroundColor:'rgba(0,0,0,0)',borderColor:P.bad,borderWidth:2,borderDash:[4,3],stack:'g',barPercentage:.5});
+ const o=AK.chartBase(P,'','Table 4.4 spaces');o.scales.x={type:'category',ticks:{color:P.mute},grid:{display:false},border:{color:P.line}};o.scales.y.beginAtZero=true;
+ return{type:'bar',data:{labels:ts.map(t=>t.short),datasets:ds},options:o}}
+function cfgEv(P){const r=APP.R;const o=AK.chartBase(P,'','Spaces');o.scales.x={type:'category',stacked:true,ticks:{color:P.mute},grid:{display:false},border:{color:P.line}};o.scales.y.stacked=true;o.scales.y.beginAtZero=true;
+ if(!r||r.mode==='none'||!r.M)return{type:'bar',data:{labels:['No EV requirement selected'],datasets:[{label:'Make-ready',data:[0],backgroundColor:P.ok}]},options:o};
+ if(r.mode==='lot')return{type:'bar',data:{labels:['At site plan approval'],datasets:[{label:'Make-ready (EVSE optional)',data:[r.M],backgroundColor:P.ok,stack:'a'},{label:'Accessible minimum',type:'line',data:[r.accLot],borderColor:'#1f5fbf',backgroundColor:'#1f5fbf',pointRadius:6}]},options:o};
+ return{type:'bar',data:{labels:['At CO','Within 3 years','Within 6 years'],datasets:[{label:'EVSE installed (cumulative)',data:r.E,backgroundColor:P.ok,stack:'a'},{label:'Make-ready awaiting EVSE',data:r.E.map(e=>r.M-e),backgroundColor:P.dark?'rgba(120,200,150,.3)':'rgba(30,130,76,.22)',borderColor:P.ok,borderWidth:1.5,stack:'a'},
+  {label:'Accessible EVSE minimum',type:'line',data:r.A,borderColor:'#1f5fbf',backgroundColor:'#1f5fbf',pointRadius:5,borderWidth:2}]},options:o}}
+
+/* ---------- app ---------- */
+const U={};TYPES.forEach(t=>COLS.forEach(c=>{if(c==='U'||c in t.br)U[t.id+c]=0}));Object.assign(U,{ga1:40,ga2:48,ga3:8,th3:24});
+const APP=AK.app({key:'planning.rsis-parking',
+ defaults:Object.assign({proj:'Sample 120-unit garden apartment and townhouse site plan',by:''},U,{uSF:2.5,uGA:2.0,uTH:2.3,uHR:1.3,frac:'rsis',read:'min',surf:196,onst:0,g1:24,g2:0,g0:0,ev:'mf',evBase:'req'}),
+ forms:{
+  '#inRules':[{k:'frac',label:'Fraction rule',type:'seg',options:[['rsis','Statewide (½ or less dropped)'],['sas','Special area std (½ rounds up)']]},
+   {k:'read',label:'Table 4.4 read as',type:'seg',options:[['min','Required minimum'],['max','Maximum']],hint:'The current codified text as reproduced by commercial services labels Table 4.4 a maximum; confirm the current N.J.A.C. 5:21-4.14 and your board\'s practice.'},
+   {html:'<p class="note"><b>Unspecified bedrooms (note "c").</b> Used when the applicant does not specify bedrooms. Typical values shown; confirm against the current Table 4.4 note c.</p>'},
+   {grid:2,fields:[{k:'uSF',label:'Single-family',unit:'/du',type:'number',min:0,max:6,step:0.1},{k:'uGA',label:'Garden / mid-rise',unit:'/du',type:'number',min:0,max:6,step:0.1}]},
+   {grid:2,fields:[{k:'uTH',label:'Townhouse',unit:'/du',type:'number',min:0,max:6,step:0.1},{k:'uHR',label:'High-rise',unit:'/du',type:'number',min:0,max:6,step:0.1}]}],
+  '#inProv':[{k:'surf',label:'Off-street surface / structured spaces',unit:'sp',type:'number',min:0,max:100000,step:1,hint:'Common lots, decks and individual driveway spaces not counted below.'},
+   {k:'onst',label:'On-street spaces counted as guest parking',unit:'sp',type:'number',min:0,max:10000,step:1,hint:'Credited only up to the 0.5-per-attached-unit guest share.'},
+   {grid:2,fields:[{k:'g1',label:'1-car garage + 18 ft drive',unit:'du',type:'number',min:0,max:10000,step:1},{k:'g2',label:'2-car garage + 20×18 ft drive',unit:'du',type:'number',min:0,max:10000,step:1}]},
+   {k:'g0',label:'Other garage spaces (driveway does not qualify)',unit:'sp',type:'number',min:0,max:10000,step:1,hint:'Each garage car space counts 1.0. A qualifying one-car combination counts 2.0, a two-car combination 3.5.'}],
+  '#inEV':[{k:'ev',label:'EV rule',type:'seg',options:[['mf','Multifamily, 5+ units'],['lot','Other lot / garage'],['none','Not applicable']],hint:'Multifamily: a multiple dwelling of 5 or more units (incl. condominium, cooperative, mixed use). Use "Other lot / garage" for parking not covered by the multifamily rule. Single-family subdivisions: not applicable.'},
+   {k:'evBase',label:'EV base spaces',type:'seg',options:[['req','Required (Table 4.4)'],['prov','Proposed off-street']],show:S=>S.ev!=='none'}]},
+ setup,onSync,calc,
+ render(S,r){
+  $('#rv').textContent=f(r.N,0);$('#ru').textContent=r.N===1?'space':'spaces';
+  $('#rs').textContent=r.units?`${r.units} du · ${f(r.Nstar,2)} unrounded · provided ${f(r.P,1)}`:'Enter the unit mix';
+  const st=$('#rst');st.hidden=false;const lab={meets:S.read==='min'?'Meets Table 4.4':'Within Table 4.4 maximum',credit:'Meets with EV credit',short:'Does not meet: short of Table 4.4',over:'Exceeds Table 4.4 maximum'};
+  st.className='status '+(!r.units?'warn':r.state==='meets'?'ok':r.state==='credit'?'warn':'bad');st.textContent=r.units?lab[r.state]:'No dwelling units entered';
+  const W=[];
+  if(r.units){if(r.state==='short')W.push({t:`Provided ${f(r.P,1)} spaces is ${f(r.Nadj-r.P,1)} short of ${r.Nadj}${r.cred?` (Table 4.4 ${r.N} less the ${r.cred}-space EV credit)`:''}. Add ${Math.ceil(r.Nadj-r.P-EPS)} off-street spaces, convert one-car garages to qualifying 18 ft driveways, or seek an alternative standard or de minimis exception.`,cls:'bad'});
+   if(r.state==='credit')W.push(`Provided ${f(r.P,1)} spaces is below Table 4.4 (${r.N}) but meets it after the EV credit of ${r.cred} spaces (each EV space counts as two, capped at 10%). Keep the ${r.M} make-ready spaces on the plan or the credit is lost.`);
+   if(r.state==='over')W.push({t:`Provided ${f(r.P,1)} spaces exceeds the Table 4.4 figure of ${r.N} by ${f(r.P-r.N,1)}. If the board reads Table 4.4 as a maximum, remove the surplus or justify it as an alternative standard.`,cls:'bad'});
+   if(cnt(S.onst)>r.G+EPS)W.push(`${cnt(S.onst)} on-street spaces entered but only ${f(r.G,1)} can be credited (0.5 guest space per attached unit). The other ${f(cnt(S.onst)-r.G,1)} do not count.`);
+   if(r.att>0&&r.G>0&&r.off+r.onCred<r.G-EPS)W.push(`Guest share ${f(r.G,1)} spaces must be on street or in common areas, but only ${f(r.off+r.onCred,1)} common or on-street spaces are provided.`);
+   if(S.ev==='mf'&&r.mf5<5)W.push(`The multifamily EV rule applies to multiple dwellings of 5 or more units; only ${r.mf5} attached units are entered. Check whether "Other lot / garage" or "Not applicable" is right.`);
+   if(S.ev==='none'&&r.mf5>=5)W.push(`${r.mf5} attached units are entered but the EV rule is set to "Not applicable". A multiple dwelling of 5 or more units triggers the 15% make-ready rule (N.J.S.A. 40:55D-66.20).`);
+   if(r.mode==='mf'&&r.M>0)W.push({t:`EV: prepare ${r.M} make-ready spaces (15% of ${r.base}, rounded up); install EVSE in ${r.E[0]} before the certificate of occupancy, ${r.E[1]} cumulatively within 3 years and ${r.E[2]} within 6 years; at least ${r.A[2]} accessible EVSE at full build-out.`,cls:'ok'});
+   if(r.mode==='lot'&&r.M>0)W.push({t:`EV: ${r.M} make-ready space${r.M>1?'s':''} for a ${r.base}-space lot${r.accLot?`, at least ${r.accLot} accessible`:''}. EVSE may be installed in lieu of make-ready.`,cls:'ok'});
+   if(r.mode!=='none'&&r.base!==r.N&&S.evBase==='prov')W.push('EV base is the proposed off-street count; the statute measures the multifamily 15% against required off-street spaces. Confirm with the board engineer.');
+   if(r.Nstar>0&&r.frac>0.49&&r.frac<0.51)W.push(`The total ${f(r.Nstar,2)} sits on the one-half boundary; the statewide rule gives ${rnd(r.Nstar,'rsis')} and a special area standard gives ${rnd(r.Nstar,'sas')}.`);
+   if(r.state==='meets'&&S.read==='min')W.push({t:`Provided ${f(r.P,1)} spaces meets the Table 4.4 figure of ${r.N}.`,cls:'ok'})}
+  AK.warns($('#warns'),W);
+  AK.kpis($('#kpis'),[{l:'Dwelling units',v:f(r.units,0),u:'du'},{l:'Guest share (incl.)',v:f(r.G,1),u:'sp'},{l:'Provided',v:f(r.P,1),u:'sp',cls:r.units?(r.ok?'ok':'bad'):''},{l:'Garage/drive credit',v:f(r.gCred,1),u:'sp'},
+   r.mode!=='none'&&{l:'Make-ready',v:f(r.M,0),u:'sp'},r.mode==='mf'&&{l:'EVSE at CO',v:f(r.E[0],0),u:'sp'},r.mode!=='none'&&{l:'Accessible EVSE',v:f(r.mode==='mf'?r.A[2]:r.accLot,0),u:'min'},S.read==='min'&&r.mode!=='none'&&{l:'EV credit',v:f(r.cred,0),u:'sp'}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cTy',cfgTy);AK.chart('cEv',cfgEv)},
+ scenarios:{cols:[['Units',(S,r)=>r.units],['Table 4.4',(S,r)=>r.N],['Per du',(S,r)=>f(r.ratio,2)],['Provided',(S,r)=>f(r.P,1)],['Make-ready',(S,r)=>r.mode==='none'?'-':r.M],['EVSE at CO',(S,r)=>r.mode==='mf'?r.E[0]:'-'],['Status',(S,r)=>r.ok?'Meets':'Fails']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#lotfig'),1200);const ty=await AK.chartPNG(cfgTy,640,280),ev=await AK.chartPNG(cfgEv,640,280);
+  return{title:'NJ RSIS Residential Parking and EV Make-Ready',short:'RSIS parking | N.J.A.C. 5:21-4.14 | P.L.2021 c.171',filename:`RSIS parking ${S.proj||''}`,
+   headline:{label:'RSIS Table 4.4 parking',value:`N = ${r.N} spaces`,side:[`${r.units} du, ${f(r.ratio,2)} per du`,`Provided ${f(r.P,1)}`,r.mode!=='none'?`Make-ready ${r.M}${r.mode==='mf'?`, EVSE ${r.E.join('/')}`:''}`:'EV rule not applied']},
+   sections:[{h:'Table 4.4 computation',table:{head:[['Housing type','Bedrooms','Units','Rate (sp/du)','Spaces']],body:r.lines.map(l=>[l.t.name,l.c==='U'?'Unspecified (note c)':l.c,String(l.n),f(l.rate,1),f(l.sp,2)]),foot:[['Total','',String(r.units),'',f(r.Nstar,2)],['After fraction rule','','','',String(r.N)]]},right:[2,3,4]},
+    {h:'Results',kv:[['Fraction rule',S.frac==='sas'?'Special area standard (1/2 or more rounds up)':'Statewide (1/2 or less disregarded)'],['Table 4.4 read as',S.read==='min'?'Required minimum':'Maximum'],['Guest share included',`${f(r.G,1)} spaces (0.5 x ${r.att} attached du)`],
+     ['Provided',`${f(r.P,1)} = ${r.off} off-street + ${f(r.onCred,1)} on-street guest + ${f(r.gCred,1)} garage/driveway credit`],['EV rule',r.mode==='mf'?'Multifamily, 5+ units (15%)':r.mode==='lot'?'Other parking lot or garage (tiers)':'Not applied'],
+     ...(r.mode==='mf'?[['Make-ready spaces',`${r.M} = ceil(0.15 x ${r.base})`],['EVSE at CO / 3 yr / 6 yr',`${r.E[0]} / ${r.E[1]} / ${r.E[2]} (cumulative)`],['Accessible EVSE',`${r.A[0]} / ${r.A[1]} / ${r.A[2]}`]]:r.mode==='lot'?[['Make-ready spaces',`${r.M} for ${r.base} spaces; accessible ${r.accLot}`]]:[]),
+     ...(S.read==='min'&&r.mode!=='none'?[['EV credit',`${r.cred} = min(${r.M}, floor(0.10 x ${r.N}))`],['Adjusted minimum',String(r.Nadj)]]:[]),['Status',r.ok?'Meets':'Does not meet']]},
+    fig&&{h:'Stall diagram',image:fig,caption:'Stalls grouped by housing type (schematic, not a layout). Solid green with bolt: EVSE at CO; outlined: make-ready with EVSE within 3 or 6 years; blue dot: accessible EVSE.',maxH:250},
+    {h:'Computation',lines:[`1. N* = sum(n x r) = ${f(r.Nstar,3)}`,`2. Fraction ${f(r.frac,3)} -> N = ${r.N}`,`3. Guest share G = 0.5 x ${r.att} = ${f(r.G,1)}`,`4. P = ${r.off} + min(${cnt(S.onst)}, ${f(r.G,1)}) + 2.0 x ${cnt(S.g1)} + 3.5 x ${cnt(S.g2)} + 1.0 x ${cnt(S.g0)} = ${f(r.P,1)}`,
+     r.mode==='mf'&&`5. M = ceil(0.15 x ${r.base}) = ${r.M}; E = ceil(kM/3) = ${r.E.join(', ')}; accessible = ceil(0.05E) = ${r.A.join(', ')}`,r.mode==='lot'&&`5. Tiered lot rule: ${r.base} spaces -> M = ${r.M}, accessible ${r.accLot}`,
+     S.read==='min'&&r.mode!=='none'&&`6. Credit R = min(M, floor(0.1N)) = min(${r.M}, ${r.cap}) = ${r.cred}; N adj = ${r.Nadj}`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    ty&&{h:'Required spaces by unit type',image:{url:ty,w:640,h:280},maxH:220},ev&&{h:'EVSE phasing',image:{url:ev,w:640,h:280},maxH:220}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.'}}
+});
+}
+</script>
+</body>
+</html>

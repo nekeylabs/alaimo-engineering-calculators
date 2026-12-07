@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zoning Bulk Compliance | Alaimo Engineering Calculators</title>
+<meta name="description" content="Zoning bulk compliance table for a lot and principal building: lot area, frontage, setbacks, coverage, FAR and height against the zone limits, with each deviation classed as a likely MLUL c or d variance.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+<style>
+ #ctab{padding:4px 16px 10px;border-top:1px solid var(--line)}
+ #ctab table{font-size:14px}#ctab td,#ctab th{padding:7px 8px}
+ .vt{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+ .vt.ok{background:var(--okbg);color:var(--ok)}.vt.c{background:var(--warnbg);color:var(--warn)}.vt.d{background:var(--badbg);color:var(--bad)}.vt.na{color:var(--mute)}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Planning &amp; Zoning</a><span class="sep">/</span><span>Zoning bulk compliance</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Planning &amp; Zoning</div>
+  <h1>Zoning bulk compliance</h1>
+  <p>Lot and principal-building bulk standards (lot area, frontage, yards, coverage, FAR, height, density) compared with the zone limits. Each deviation is classed as a likely c or d variance under N.J.S.A. 40:55D-70.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="\text{FAR}=\frac{\sum A_{floor}}{A_{lot}},\quad c=\frac{A_{footprint}}{A_{lot}}" data-inline></span><small>Areas in ft&sup2;; coverage in %; setbacks and height in ft</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Zone requirements <span>From the municipal schedule of bulk requirements</span></h2><div id="inReq"></div></div>
+  <div class="sec"><h2>Lot <span>Existing or proposed lot</span></h2><div id="inLot"></div></div>
+  <div class="sec"><h2>Principal building <span>Rectangular footprint, placed by front and left yards</span></h2><div id="inBldg"></div></div>
+  <div class="sec"><h2>Floor area, coverage, height <span>Proposed values</span></h2><div id="inProp"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="plan" viewBox="0 0 800 520" role="img" aria-label="Lot plan drawn to scale with the building footprint, required setback lines and encroachments"></svg>
+   <div class="qbox"><div class="k" id="rk">Bulk deviations</div><div class="q"><span id="rv">-</span><small id="ru">variances</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div id="ctab" class="scroll"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>How the answer responds</h2>
+ <p>How close each standard is to its limit, and how coverage and FAR move as the footprint grows or shrinks with the same number of floors.</p>
+ <div class="charts">
+  <div class="card"><h3>Utilisation of each limit</h3><p class="sub">Share of each limit used. Over 100% is a deviation: amber is a likely c variance, red a likely d variance. For minimums (lot size, yards) utilisation is required &divide; provided.</p><div class="cfig"><canvas id="cUt"></canvas></div></div>
+  <div class="card"><h3>FAR and coverage against footprint</h3><p class="sub">Utilisation of building coverage, impervious coverage and FAR as the footprint changes, floor area scaled with it. Dots are your design; the dashed line is the largest footprint that meets all three.</p><div class="cfig"><canvas id="cSe"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Save the current inputs to compare layouts (footprints, heights, additions). Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. 44 x 52 ft, 2.5 stories" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1 substitutes your inputs into every ratio and setback. The logic section explains how each deviation is classified. Part 2 sets out the definitions, proves when FAR rather than coverage governs, and states where the method stops being valid.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>How the calculator works</h3>
+ <div class="logic">
+  <div><b>1. Geometry</b>The lot is drawn as a rectangle of width W and depth D, front lot line at the street. Lot area is W&times;D unless you tick "irregular lot" and enter the surveyed area, which then drives every ratio. The building is a rectangle placed by its front and left yards; the right and rear yards follow by subtraction.</div>
+  <div><b>2. Ratios</b>Building coverage = footprint &divide; lot area; impervious coverage = (footprint + other impervious) &divide; lot area; FAR = total floor area &divide; lot area; density = dwelling units &divide; (lot area / 43,560). No solver is needed: every result is closed form.</div>
+  <div><b>3. Utilisation</b>For a maximum, utilisation u = proposed &divide; limit. For a minimum, u = required &divide; provided. Either way u &le; 100% complies and u &gt; 100% is a deviation (tolerance 10<sup>-9</sup>). A requirement entered as 0 is treated as not regulated.</div>
+  <div><b>4. Variance class</b>FAR over the limit is flagged d(4), density d(5), and height d(6) when the excess is at least 10 ft or 10% of the limit (whichever is reached first, i.e. min(10, 0.1H<sub>max</sub>)). Everything else (lot size, yards, coverage, stories) is flagged as a bulk c variance. The flag is a screening aid; the board and its attorney decide jurisdiction.</div>
+  <div><b>5. Allowances</b>The largest conforming footprint is the least of coverage&times;A, impervious allowance less other impervious, and FAR&times;A divided by the floor-to-footprint ratio of your design, and is reported with the required building envelope.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Rectangular lot and rectangular principal building with walls parallel to the lot lines; setbacks are measured perpendicular to the lot lines to the nearest wall. (2) The ordinance definitions govern what counts as floor area, coverage, impervious surface, height and stories; enter values measured the way your ordinance defines them. (3) One principal building; accessory structures, corner-lot rules, projections and averaging provisions are not modelled. (4) Variance classes follow N.J.S.A. 40:55D-70 as summarised below; conditional-use d(3) and use d(1)/d(2) questions are outside the calculator.</p>
+
+ <div class="thm"><b>1. Statutory basis of the classification.</b> N.J.S.A. 40:55D-70(c) lets the board grant relief from bulk standards on hardship grounds, (c)(1), or where the purposes of the MLUL are advanced and benefits outweigh detriments, (c)(2). Subsection (d) reserves "special reasons" relief, requiring the affirmative vote of at least five members of a municipal board, for (among others) (d)(4) an increase in the permitted floor area ratio, (d)(5) an increase in the permitted density (with an exception for the lot area of detached one- or two-dwelling-unit buildings on isolated undersized lots or lots from a minor subdivision), and (d)(6) a height of a principal structure which exceeds by 10 feet or 10% the maximum height permitted in the district for a principal structure. Hence:
+  <div class="eq" data-tex="\text{class}=\begin{cases}d(4)&\text{FAR}>\text{FAR}_{max}\\ d(5)&\rho>\rho_{max}\\ d(6)&H-H_{max}\ \ge\ \min(10\ \text{ft},\,0.1H_{max})\\ c&\text{any other bulk deviation}\end{cases}"></div></div>
+
+ <div class="thm"><b>2. Coverage and FAR.</b> With footprint A<sub>f</sub>, floor areas A<sub>i</sub> on n floors and lot area A:
+  <div class="eq" data-tex="c=\frac{A_f}{A},\qquad \text{FAR}=\frac{\sum_{i=1}^{n}A_i}{A}=k\,c,\quad k=\frac{\sum A_i}{A_f}"></div>
+  k is the floor-to-footprint ratio (k = n for n identical floors). Both ratios are linear in the footprint for fixed k, which is why the sensitivity chart shows straight lines through the origin.</div>
+
+ <div class="thm"><b>3. Theorem: FAR governs the footprint exactly when k &gt; FAR<sub>max</sub>/c<sub>max</sub>.</b> Coverage allows A<sub>f</sub> &le; c<sub>max</sub>A. FAR allows kA<sub>f</sub> &le; FAR<sub>max</sub>A, i.e. A<sub>f</sub> &le; FAR<sub>max</sub>A/k. The FAR bound is the tighter one iff
+  <div class="eq" data-tex="\frac{\text{FAR}_{max}A}{k}<c_{max}A\iff k>\frac{\text{FAR}_{max}}{c_{max}}\qquad\blacksquare"></div>
+  Example: FAR<sub>max</sub> 0.40 and c<sub>max</sub> 25% give a break-even of 1.6 floors. A two-storey house is FAR-limited; a one-storey ranch is coverage-limited. Adding a second floor can therefore trigger a d(4) variance on a lot that complies comfortably on coverage.</div>
+
+ <div class="thm"><b>4. Theorem: the 10% height trigger governs for every height limit below 100 ft.</b> The d(6) threshold is t = min(10, 0.1H<sub>max</sub>). Since 0.1H<sub>max</sub> &lt; 10 &hArr; H<sub>max</sub> &lt; 100 ft, the percentage test is the binding one for every district limit under 100 ft. For a 35 ft limit, t = 3.5 ft: a 38 ft building needs a c variance, a 38.5 ft building a d(6) variance. &#8718;</div>
+
+ <div class="thm"><b>5. Utilisation as one scale.</b> For a maximum limit L and proposed value p, compliance is p &le; L &hArr; p/L &le; 1. For a minimum limit L and provided value p &gt; 0, compliance is p &ge; L &hArr; L/p &le; 1. So u &le; 1 is the single test for both, and u &minus; 1 reads directly as the fractional overrun.
+  <div class="eq" data-tex="u_{max}=\frac{p}{L},\qquad u_{min}=\frac{L}{p}"></div></div>
+
+ <div class="thm"><b>6. Yards by subtraction and the units of density.</b> With the building at front yard y<sub>f</sub> and left yard y<sub>l</sub>:
+  <div class="eq" data-tex="y_r=W-y_l-b,\qquad y_{rear}=D-y_f-d,\qquad A_{env}=(W-2s)(D-y_{f,min}-y_{rear,min})"></div>
+  Density converts lot area to acres with the exact US survey definition of the acre, 1 chain &times; 1 furlong:
+  <div class="eq" data-tex="1\ \text{ac}=66\ \text{ft}\times660\ \text{ft}=43{,}560\ \text{ft}^2,\qquad \rho=\frac{N_{du}}{A/43{,}560}\ \ \text{du/ac}"></div></div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Ordinance definitions control. Floor area (basements, attics, garages), height (from average grade, from the crown of the road, to the mean roof height or ridge), stories (half-story rules) and impervious surface (pavers, gravel) differ between towns; measure them the way your ordinance says.</li>
+  <li>Irregular, flag, corner and through lots have more than one front yard and non-rectangular envelopes; the figure is a rectangle of W &times; D only. Use the "irregular lot" area for the ratios and check yards on the survey.</li>
+  <li>The c/d flag is a screening aid. Existing nonconformities, pre-existing nonconforming uses, conditional uses and the board's own jurisdictional reading can change the outcome. Confirm with the board attorney and planner.</li>
+  <li>Density d(5) has a statutory exception for the lot area of detached one- or two-family dwellings on isolated undersized lots or lots created by minor subdivision; the calculator flags d(5) and leaves that judgement to you.</li>
+  <li>Accessory structures, projections (eaves, bays, steps), sight triangles, buffers, parking setbacks and stream or wetland buffers are not checked.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>N.J.S.A. 40:55D-70, Municipal Land Use Law: powers of the zoning board of adjustment, subsections (c) and (d) (as amended). <a href="https://law.justia.com/codes/new-jersey/title-40/section-40-55d-70/">law.justia.com</a>; official text at <a href="https://www.njleg.state.nj.us/">njleg.state.nj.us</a></li>
+  <li>N.J.S.A. 40:55D-4, Municipal Land Use Law: definitions (floor area ratio, density).</li>
+  <li>Medici v. BPR Co., 107 N.J. 1 (1987): enhanced quality of proof for d variances.</li>
+  <li>Kaufmann v. Planning Board for Warren Township, 110 N.J. 551 (1988): the (c)(2) "flexible c" variance.</li>
+  <li>Randolph Town Center Associates v. Township of Randolph, 324 N.J. Super. 412 (App. Div. 1999): FAR and density variances are governed by subsection (d).</li>
+  <li>Cox, W. M. and Koenig, S. M. New Jersey Zoning and Land Use Administration. Gann Law Books, Newark (annual edition).</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,svg,pal,esc}=AK;
+const SF_AC=43560,TOL=1e-9;
+const num=x=>Number.isFinite(+x)?+x:0;
+
+/* ---------- pure calculation ---------- */
+// item: k,label,unit,kind ('min'|'max'),req,prov,dv (variance class when deviating),dec
+function calc(S){
+ const W=Math.max(0,num(S.W)),D=Math.max(0,num(S.D)),A=S.irr?Math.max(0,num(S.lotA)):W*D;
+ const bW=Math.max(0,num(S.bW)),bD=Math.max(0,num(S.bD)),fp=bW*bD;
+ const yF=num(S.sFront),yL=num(S.sLeft),yR=W-yL-bW,yRear=D-yF-bD;
+ const imp=fp+Math.max(0,num(S.other)),GFA=Math.max(0,num(S.GFA));
+ const cov=A>0?fp/A*100:NaN,impc=A>0?imp/A*100:NaN,far=A>0?GFA/A:NaN,ac=A/SF_AC,den=ac>0?num(S.du)/ac:NaN;
+ const hThr=Math.min(10,0.1*num(S.rH)),hExc=num(S.H)-num(S.rH);
+ const defs=[
+  ['lotA','Lot area','sf','min',S.rA,A,'c',0],['fr','Lot frontage','ft','min',S.rFr,num(S.Fr),'c',1],['w','Lot width','ft','min',S.rW,W,'c',1],['d','Lot depth','ft','min',S.rD,D,'c',1],
+  ['front','Front yard','ft','min',S.rFront,yF,'c',1],['sideL','Left side yard','ft','min',S.rSide,yL,'c',1],['sideR','Right side yard','ft','min',S.rSide,yR,'c',1],
+  ['sideT','Both side yards','ft','min',S.rSideT,yL+yR,'c',1],['rear','Rear yard','ft','min',S.rRear,yRear,'c',1],
+  ['cov','Building coverage','%','max',S.rCov,cov,'c',1],['imp','Impervious coverage','%','max',S.rImp,impc,'c',1],
+  ['far','Floor area ratio','','max',S.rFAR,far,'d(4)',3],['hft','Height','ft','max',S.rH,num(S.H),hExc>=hThr-TOL?'d(6)':'c',1],
+  ['hst','Height in stories','st','max',S.rSt,num(S.St),'c',1],['den','Density','du/ac','max',S.rDen,den,'d(5)',2]];
+ const items=defs.map(([k,label,unit,kind,req,prov,dv,dec])=>{req=num(req);const it={k,label,unit,kind,req,prov,dec};
+  if(!(req>0)||!Number.isFinite(prov)&&kind==='max'){it.na=true;it.cls='na';return it}
+  if(kind==='min'){it.u=prov>0?req/prov:Infinity;it.ok=prov>=req-TOL;it.dev=req-prov}
+  else{it.u=prov/req;it.ok=prov<=req+TOL;it.dev=prov-req}
+  it.v=it.ok?'':dv;it.cls=it.ok?'ok':(dv[0]==='d'?'d':'c');return it});
+ const reg=items.filter(i=>!i.na),dev=reg.filter(i=>!i.ok),nD=dev.filter(i=>i.cls==='d').length,nC=dev.length-nD;
+ const gov=reg.reduce((m,i)=>!m||i.u>m.u?i:m,null);
+ const k=fp>0?GFA/fp:NaN;
+ const capCov=num(S.rCov)>0?num(S.rCov)/100*A:Infinity,capImp=num(S.rImp)>0?num(S.rImp)/100*A-Math.max(0,num(S.other)):Infinity,capFar=num(S.rFAR)>0&&k>0?num(S.rFAR)*A/k:Infinity;
+ const fpMax=Math.min(capCov,capImp,capFar);
+ const envW=W-Math.max(2*num(S.rSide),num(S.rSideT)),envD=D-num(S.rFront)-num(S.rRear);
+ return{W,D,A,bW,bD,fp,yF,yL,yR,yRear,imp,GFA,cov,impc,far,ac,den,hThr,hExc,items,reg,dev,nD,nC,gov,k,capCov,capImp,capFar,fpMax,
+  maxGFA:num(S.rFAR)>0?num(S.rFAR)*A:NaN,impLeft:num(S.rImp)>0?num(S.rImp)/100*A-imp:NaN,envW,envD,envA:envW>0&&envD>0?envW*envD:0,
+  fits:yR>=0&&yRear>=0&&yL>=0&&yF>=0,areaMismatch:S.irr&&W*D>0?A/(W*D)-1:0}}
+
+const fmt=(it,x)=>!Number.isFinite(x)?'-':it.k==='far'?f(x,3):it.k==='lotA'?f(x,0):f(x,it.dec);
+const uTxt=u=>!Number.isFinite(u)?'>999%':u>9.99?'>999%':f(u*100,1)+'%';
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#plan');s.innerHTML='';
+ const VC={ok:P.ok,c:P.warn,d:P.bad};
+ svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const defs=svg('defs',{},s),m=svg('marker',{id:'zar',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:6,markerHeight:6,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:P.ink},m);
+ const hp=svg('pattern',{id:'zh',width:8,height:8,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'},defs);svg('rect',{width:8,height:8,fill:P.bad,'fill-opacity':.25},hp);svg('line',{x1:0,y1:0,x2:0,y2:8,stroke:P.bad,'stroke-width':3},hp);
+ // street
+ const sy=448;svg('rect',{x:0,y:sy+6,width:800,height:66,fill:P.dark?'#2b3546':'#d9d5cc'},s);
+ svg('line',{x1:0,y1:sy+40,x2:800,y2:sy+40,stroke:P.dark?'#c9b47a':'#fff','stroke-width':2,'stroke-dasharray':'18 14'},s);
+ svg('text',{x:400,y:sy+30,'text-anchor':'middle','font-size':13,fill:P.mute,'letter-spacing':3,text:'STREET'},s);
+ // lot box
+ const bx0=456,bx1=748,by0=36,by1=sy;const W=Math.max(r.W,1),D=Math.max(r.D,1);
+ const sc=Math.min((bx1-bx0)/W,(by1-by0)/D),lw=W*sc,ld=D*sc,lx=bx0+(bx1-bx0-lw)/2,ly=by1-ld;
+ svg('rect',{x:lx,y:ly,width:lw,height:ld,fill:P.dark?'#24384a':'#e7efe0',stroke:P.ink,'stroke-width':2.5},s);
+ // required envelope
+ const eL=lx+num(S.rSide)*sc,eR=lx+lw-num(S.rSide)*sc,eF=by1-num(S.rFront)*sc,eB=ly+num(S.rRear)*sc;
+ if(eR>eL&&eF>eB)svg('rect',{x:eL,y:eB,width:eR-eL,height:eF-eB,fill:'none',stroke:P.gold,'stroke-width':2,'stroke-dasharray':'8 5'},s);
+ // building
+ const bx=lx+r.yL*sc,bw=r.bW*sc,bfy=by1-r.yF*sc,bd=r.bD*sc,by=bfy-bd;const it=Object.fromEntries(r.items.map(i=>[i.k,i]));
+ const bcol=r.nD?P.bad:'#3f6fa0';svg('rect',{x:bx,y:by,width:bw,height:bd,fill:bcol,'fill-opacity':.78,stroke:P.dark?'#cfe0f5':'#13335a','stroke-width':2},s);
+ // encroachments
+ const enc=(x,y,w,h)=>{if(w>0.5&&h>0.5)svg('rect',{x,y,width:w,height:h,fill:'url(#zh)',stroke:P.bad,'stroke-width':1.5},s)};
+ if(it.sideL&&!it.sideL.na&&!it.sideL.ok)enc(bx,by,Math.min(eL,bx+bw)-bx,bd);
+ if(it.sideR&&!it.sideR.na&&!it.sideR.ok){const x0=Math.max(eR,bx);enc(x0,by,bx+bw-x0,bd)}
+ if(it.front&&!it.front.na&&!it.front.ok){const y0=Math.max(eF,by);enc(bx,y0,bw,bfy-y0)}
+ if(it.rear&&!it.rear.na&&!it.rear.ok)enc(bx,by,bw,Math.min(eB,bfy)-by);
+ if(bw>70&&bd>40){svg('text',{x:bx+bw/2,y:by+bd/2-4,'text-anchor':'middle','font-size':14,'font-weight':700,fill:'#fff',text:`${f(r.bW,0)}′ × ${f(r.bD,0)}′`},s);
+  svg('text',{x:bx+bw/2,y:by+bd/2+14,'text-anchor':'middle','font-size':12,fill:'#fff',text:`${f(num(S.H),1)} ft · ${f(num(S.St),1)} st`},s)}
+ // dimensions
+ const dim=(x1,y1,x2,y2,t,bad,anchor,tx,ty)=>{if(Math.hypot(x2-x1,y2-y1)<4)return;svg('line',{x1,y1,x2,y2,stroke:bad?P.bad:P.ink,'stroke-width':1.4,'marker-start':'url(#zar)','marker-end':'url(#zar)'},s);
+  svg('text',{x:tx,y:ty,'text-anchor':anchor||'middle','font-size':13,'font-weight':600,fill:bad?P.bad:P.ink,text:t},s)};
+ const bad=k=>it[k]&&!it[k].na&&!it[k].ok;
+ const midY=by+bd*0.3,cxB=bx+bw*0.5;
+ if(r.yL>0)dim(lx,midY,bx,midY,`${f(r.yL,1)}′`,bad('sideL'),'middle',(lx+bx)/2,midY-6);
+ if(r.yR>0)dim(bx+bw,midY,lx+lw,midY,`${f(r.yR,1)}′`,bad('sideR'),'middle',(bx+bw+lx+lw)/2,midY-6);
+ if(r.yF>0)dim(cxB,bfy,cxB,by1,`${f(r.yF,1)}′`,bad('front'),'start',cxB+6,(bfy+by1)/2+5);
+ if(r.yRear>0)dim(cxB,ly,cxB,by,`${f(r.yRear,1)}′`,bad('rear'),'start',cxB+6,(ly+by)/2+5);
+ dim(lx,ly-14,lx+lw,ly-14,`W ${f(r.W,1)} ft`,bad('w'),'middle',lx+lw/2,ly-20);
+ const dx=lx+lw+16;svg('line',{x1:dx,y1:ly,x2:dx,y2:by1,stroke:bad('d')?P.bad:P.ink,'stroke-width':1.4,'marker-start':'url(#zar)','marker-end':'url(#zar)'},s);
+ svg('text',{x:dx+14,y:(ly+by1)/2,'text-anchor':'middle','font-size':13,'font-weight':600,fill:bad('d')?P.bad:P.ink,transform:`rotate(-90 ${dx+14} ${(ly+by1)/2})`,text:`D ${f(r.D,1)} ft`},s);
+ // scale bar
+ const nice=[5,10,20,25,50,100,200,500].find(v=>v*sc>=60)||500,sbx=24,sby=438;
+ svg('rect',{x:sbx,y:sby,width:nice*sc/2,height:6,fill:P.ink},s);svg('rect',{x:sbx+nice*sc/2,y:sby,width:nice*sc/2,height:6,fill:'none',stroke:P.ink},s);
+ svg('text',{x:sbx,y:sby-6,'font-size':12,fill:P.mute,text:`0`},s);svg('text',{x:sbx+nice*sc,y:sby-6,'text-anchor':'middle','font-size':12,fill:P.mute,text:`${nice} ft`},s);
+ // deviation list (left, below the result card)
+ let ly2=262;svg('text',{x:24,y:ly2,'font-size':14,'font-weight':700,fill:P.ink,text:r.dev.length?'Deviations':'No deviations'},s);ly2+=22;
+ const list=r.dev.length?r.dev:[];list.slice(0,6).forEach(i=>{svg('circle',{cx:30,cy:ly2-4,r:5,fill:VC[i.cls]},s);
+  svg('text',{x:42,y:ly2,'font-size':12.5,fill:P.ink,text:`${i.label}: ${fmt(i,i.prov)} vs ${fmt(i,i.req)} ${i.unit} · ${i.v}`},s);ly2+=20});
+ if(list.length>6)svg('text',{x:42,y:ly2,'font-size':12,fill:P.mute,text:`+${list.length-6} more in the table`},s);
+ if(!list.length)svg('text',{x:24,y:ly2,'font-size':12.5,fill:P.ok,text:'All regulated bulk standards are met.'},s);
+ AK.legend($('#legend'),[[bcol,'Principal building'],[P.gold,'Required setback lines',true],[P.bad,'Encroachment into a required yard'],[P.warn,'c variance'],[P.bad,'d variance']]);
+}
+
+/* ---------- compliance table ---------- */
+function table(r){const rows=r.items.map(i=>{const tag=i.na?'<span class="vt na">Not regulated</span>':i.ok?'<span class="vt ok">Complies</span>':`<span class="vt ${i.cls}">${i.v==='c'?'c variance':i.v+' variance'}</span>`;
+ const lim=i.na?'-':(i.kind==='min'?'min ':'max ')+fmt(i,i.req);
+ return`<tr><td>${esc(i.label)}${i.unit?` <span style="color:var(--mute)">(${i.unit})</span>`:''}</td><td class="r">${lim}</td><td class="r">${fmt(i,i.prov)}</td><td class="r">${i.na?'-':uTxt(i.u)}</td><td>${tag}</td></tr>`}).join('');
+ $('#ctab').innerHTML=`<table class="tbl stack"><thead><tr><th>Standard</th><th class="r">Required</th><th class="r">Proposed</th><th class="r">Utilisation</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>`}
+
+/* ---------- live proof (Part 1) ---------- */
+function live(S,r){const it=Object.fromEntries(r.items.map(i=>[i.k,i])),st=[];
+ st.push({t:'Lot area',tex:S.irr?`A=${tf(r.A,0)}\\ \\text{ft}^2\\ \\text{(surveyed, irregular lot)}`:`A=W\\times D=${tf(r.W,2)}\\times${tf(r.D,2)}=${tf(r.A,0)}\\ \\text{ft}^2=${tf(r.ac,4)}\\ \\text{ac}`,x:`Required minimum ${f(num(S.rA),0)} sf.`});
+ st.push({t:'Building footprint',tex:`A_f=b\\times d=${tf(r.bW,2)}\\times${tf(r.bD,2)}=${tf(r.fp,0)}\\ \\text{ft}^2`});
+ st.push({t:'Yards by subtraction',tex:`y_r=W-y_l-b=${tf(r.W,2)}-${tf(r.yL,2)}-${tf(r.bW,2)}=${tf(r.yR,2)}\\ \\text{ft},\\quad y_{rear}=D-y_f-d=${tf(r.D,2)}-${tf(r.yF,2)}-${tf(r.bD,2)}=${tf(r.yRear,2)}\\ \\text{ft}`,x:`Combined side yards = ${f(r.yL+r.yR,2)} ft.`});
+ st.push({t:'Building coverage',tex:`c=\\frac{A_f}{A}=\\frac{${tf(r.fp,0)}}{${tf(r.A,0)}}=${tf(r.cov,2)}\\%`,x:num(S.rCov)>0?`Limit ${f(num(S.rCov),1)}%, utilisation ${uTxt(it.cov.u)}.`:'Not regulated.'});
+ st.push({t:'Impervious coverage',tex:`c_i=\\frac{A_f+A_{other}}{A}=\\frac{${tf(r.fp,0)}+${tf(num(S.other),0)}}{${tf(r.A,0)}}=${tf(r.impc,2)}\\%`,x:num(S.rImp)>0?`Limit ${f(num(S.rImp),1)}%, utilisation ${uTxt(it.imp.u)}.`:'Not regulated.'});
+ st.push({t:'Floor area ratio',tex:`\\text{FAR}=\\frac{\\sum A_i}{A}=\\frac{${tf(r.GFA,0)}}{${tf(r.A,0)}}=${tf(r.far,3)}`,x:num(S.rFAR)>0?`Limit ${f(num(S.rFAR),3)}, utilisation ${uTxt(it.far.u)}${it.far.ok?'.':' : FAR increase is a d(4) variance.'}`:'Not regulated.'});
+ if(num(S.rH)>0)st.push({t:'Height and the d(6) trigger',tex:`\\Delta H=${tf(num(S.H),2)}-${tf(num(S.rH),2)}=${tf(r.hExc,2)}\\ \\text{ft},\\quad t=\\min(10,\\ 0.1\\times${tf(num(S.rH),2)})=${tf(r.hThr,2)}\\ \\text{ft}`,x:r.hExc<=TOL?'Height complies.':r.hExc>=r.hThr-TOL?'ΔH ≥ t: likely d(6) variance.':'0 < ΔH < t: bulk c variance.'});
+ if(num(S.rDen)>0)st.push({t:'Density',tex:`\\rho=\\frac{N}{A/43{,}560}=\\frac{${tf(num(S.du),0)}}{${tf(r.ac,4)}}=${tf(r.den,2)}\\ \\text{du/ac}`,x:`Limit ${f(num(S.rDen),2)} du/ac${it.den.ok?'.':': increase in density is a d(5) variance (check the undersized-lot exception).'}`});
+ st.push({t:'Largest conforming footprint',tex:`A_{f,max}=\\min\\Big(c_{max}A,\\ c_{i,max}A-A_{other},\\ \\frac{\\text{FAR}_{max}A}{k}\\Big)=\\min(${[r.capCov,r.capImp,r.capFar].map(v=>Number.isFinite(v)?tf(v,0):'\\infty').join(',\\ ')})=${Number.isFinite(r.fpMax)?tf(r.fpMax,0):'\\infty'}\\ \\text{ft}^2`,x:`k = floor area / footprint = ${f(r.k,2)}.`});
+ st.push({t:'Required building envelope',tex:`(W-\\max(2s,\\ s_{both}))(D-y_{f,min}-y_{rear,min})=${tf(r.envW,1)}\\times${tf(r.envD,1)}=${tf(r.envA,0)}\\ \\text{ft}^2`});
+ st.push({t:'Classification',tex:`n_c=${r.nC},\\quad n_d=${r.nD}`,x:r.dev.length?r.dev.map(i=>`${i.label} (${i.v})`).join(', '):'No deviations.'});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function refLine(x){return{id:'ref'+x,afterDatasetsDraw(c){const xs=c.scales.x,ar=c.chartArea,ctx=c.ctx,px=xs.getPixelForValue(x);ctx.save();ctx.strokeStyle='#b42318';ctx.setLineDash([6,4]);ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(px,ar.top);ctx.lineTo(px,ar.bottom);ctx.stroke();ctx.restore()}}}
+function cfgUt(P){const r=APP.R;if(!r)return{type:'bar',data:{labels:[],datasets:[]}};const reg=r.reg,VC={ok:P.ok,c:P.warn,d:P.bad};
+ const o=AK.chartBase(P,'Utilisation of the limit (%)','');o.indexAxis='y';o.scales.y={type:'category',ticks:{color:P.mute,autoSkip:false},grid:{display:false},border:{color:P.line}};
+ const vals=reg.map(i=>Math.min(Number.isFinite(i.u)?i.u*100:200,200));o.scales.x.min=0;o.scales.x.suggestedMax=Math.max(120,...vals)+5;o.plugins.legend={display:false};
+ o.plugins.tooltip.callbacks={label:c=>`${uTxt(reg[c.dataIndex].u)} (${reg[c.dataIndex].ok?'complies':reg[c.dataIndex].v+' variance'})`};
+ return{type:'bar',data:{labels:reg.map(i=>i.label),datasets:[{data:vals,backgroundColor:reg.map(i=>VC[i.cls]),borderRadius:3,barPercentage:.8}]},options:o,plugins:[refLine(100)]}}
+function cfgSe(P){const S=APP.S,r=APP.R;if(!r||!(r.fp>0)||!(r.A>0))return{type:'line',data:{datasets:[]},options:AK.chartBase(P,'Footprint (sf)','Utilisation (%)')};
+ const h0=Math.max(r.fp*1.6,Number.isFinite(r.fpMax)?r.fpMax*1.2:0),stp=Math.pow(10,Math.floor(Math.log10(h0)))/2,hi=Math.ceil(h0/stp)*stp,xs=[];for(let i=0;i<=60;i++)xs.push(hi*i/60);
+ const ds=[];const add=(lab,lim,fn,col,dash,cur)=>{if(!(lim>0))return;ds.push({label:lab,data:xs.map(x=>({x,y:fn(x)/lim*100})),borderColor:col,borderWidth:2.4,pointRadius:0,borderDash:dash});ds.push({label:lab+' (design)',data:[{x:r.fp,y:cur/lim*100}],type:'scatter',backgroundColor:col,pointRadius:6})};
+ add('Building coverage',num(S.rCov),x=>x/r.A*100,P.series[0],[],r.cov);add('Impervious coverage',num(S.rImp),x=>(x+num(S.other))/r.A*100,P.series[2],[6,4],r.impc);
+ add('FAR',num(S.rFAR),x=>x*(Number.isFinite(r.k)?r.k:0)/r.A,P.gold,[],r.far);
+ ds.push({label:'100% of limit',data:[{x:0,y:100},{x:hi,y:100}],borderColor:P.bad,borderDash:[6,5],borderWidth:1.6,pointRadius:0});
+ if(Number.isFinite(r.fpMax)&&r.fpMax>0)ds.push({label:'Max conforming footprint',data:[{x:r.fpMax,y:0},{x:r.fpMax,y:150}],borderColor:P.mute,borderDash:[3,4],borderWidth:1.6,pointRadius:0});
+ const o=AK.chartBase(P,'Building footprint (sf)','Utilisation of limit (%)');o.scales.y.min=0;o.scales.y.max=150;o.scales.x.min=0;o.scales.x.max=hi;
+ o.plugins.legend.labels.filter=it=>!/design/.test(it.text);
+ return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- app ---------- */
+const N=(k,label,unit,step,hint,min=0,max=1e7)=>({k,label,unit,type:'number',min,max,step,hint});
+const APP=AK.app({key:'planning.zoning-bulk',
+ defaults:{proj:'Block 1205, Lot 7, R-2 zone (sample)',by:'',
+  rA:10000,rFr:75,rW:75,rD:100,rFront:30,rSide:10,rSideT:25,rRear:30,rCov:25,rImp:40,rFAR:0.40,rH:35,rSt:2.5,rDen:0,
+  irr:false,lotA:10125,W:75,D:135,Fr:75,bW:44,bD:52,sFront:30,sLeft:9,GFA:3900,other:1450,H:37,St:2.5,du:1},
+ forms:{
+  '#inReq':[{html:'<p class="note">Sample R-2 values. Replace them with your ordinance\'s schedule of bulk requirements. Enter 0 for a standard the zone does not regulate.</p>'},
+   {grid:2,fields:[N('rA','Min lot area','sf',100),N('rFr','Min frontage','ft',1)]},{grid:2,fields:[N('rW','Min lot width','ft',1),N('rD','Min lot depth','ft',1)]},
+   {grid:2,fields:[N('rFront','Min front yard','ft',0.5),N('rRear','Min rear yard','ft',0.5)]},{grid:2,fields:[N('rSide','Min side yard (each)','ft',0.5),N('rSideT','Min both side yards','ft',0.5)]},
+   {grid:2,fields:[N('rCov','Max building coverage','%',0.5,null,0,100),N('rImp','Max impervious coverage','%',0.5,null,0,100)]},
+   {grid:2,fields:[N('rFAR','Max FAR','',0.01,null,0,50),N('rDen','Max density','du/ac',0.1,null,0,500)]},
+   {grid:2,fields:[N('rH','Max height','ft',0.5,null,0,2000),N('rSt','Max stories','st',0.5,null,0,200)]}],
+  '#inLot':[{grid:2,fields:[N('W','Lot width','ft',0.5,null,0,100000),N('D','Lot depth','ft',0.5,null,0,100000)]},N('Fr','Frontage on the street','ft',0.5,'Measured along the street line; equals width for a rectangular interior lot.'),
+   {k:'irr',label:'Irregular lot: enter the surveyed area',type:'check'},{...N('lotA','Surveyed lot area','sf',1,'Drives every ratio. The figure still draws a W × D rectangle.',0,1e9),show:S=>!!S.irr}],
+  '#inBldg':[{grid:2,fields:[N('bW','Building width','ft',0.5,null,0,100000),N('bD','Building depth','ft',0.5,null,0,100000)]},
+   {grid:2,fields:[N('sFront','Front yard provided','ft',0.5,null,-1000,100000),N('sLeft','Left side yard provided','ft',0.5,null,-1000,100000)]},
+   {html:'<p class="note">Width is measured along the street. The right side yard and rear yard are computed from the lot and building dimensions.</p>'}],
+  '#inProp':[N('GFA','Total floor area, all floors','sf',10,'As your ordinance defines floor area for FAR (check basement, attic and garage rules).',0,1e9),
+   N('other','Other impervious (driveway, walks, patios)','sf',10,null,0,1e9),
+   {grid:2,fields:[N('H','Building height','ft',0.5,null,0,2000),N('St','Stories','st',0.5,null,0,200)]},
+   N('du','Dwelling units on the lot','du',1,'Used only when a maximum density is entered.',0,100000)]},
+ calc,
+ render(S,r){
+  $('#rv').textContent=r.dev.length;$('#ru').textContent=r.dev.length===1?'deviation':'deviations';
+  $('#rs').textContent=r.dev.length?`${r.nC} × c (bulk), ${r.nD} × d (use)${r.gov?` · worst: ${r.gov.label} ${uTxt(r.gov.u)}`:''}`:(r.gov?`Highest utilisation: ${r.gov.label} ${uTxt(r.gov.u)}`:'No standards entered');
+  const st=$('#rst');st.hidden=false;st.className='status '+(r.nD?'bad':r.nC?'warn':'ok');st.textContent=r.nD?'Fails: d variance needed':r.nC?'Fails: c variance needed':'Conforms to bulk standards';
+  const it=Object.fromEntries(r.items.map(i=>[i.k,i])),W=[];
+  if(!(r.A>0))W.push({t:'Lot area is zero. Enter lot width and depth, or the surveyed area of an irregular lot.',cls:'bad'});
+  if(!r.fits)W.push({t:`The building does not fit on the lot as placed (right yard ${f(r.yR,1)} ft, rear yard ${f(r.yRear,1)} ft). Check the building dimensions and yards.`,cls:'bad'});
+  const shift=(a,b,na,nb)=>{const A=it[a],B=it[b];if(A.na||A.ok)return;const need=A.req-A.prov,spare=B.na?0:B.prov-B.req;
+   W.push({t:`${A.label} ${f(A.prov,1)} ft is ${f(need,1)} ft short of the ${f(A.req,1)} ft minimum. ${spare>=need-TOL?`Shift the building ${f(need,1)} ft toward the ${nb} (the ${nb} ${a==='front'||a==='rear'?'yard':'side yard'} has ${f(spare,1)} ft to spare) or`:`Reduce the building ${a==='front'||a==='rear'?'depth':'width'} by ${f(need,1)} ft or`} seek a c variance.`,cls:'warn'})};
+  shift('sideL','sideR','left','right');shift('sideR','sideL','right','left');shift('front','rear','front','rear');shift('rear','front','rear','front');
+  if(!it.sideT.na&&!it.sideT.ok)W.push(`Both side yards total ${f(it.sideT.prov,1)} ft against ${f(it.sideT.req,1)} ft: narrow the building by ${f(it.sideT.req-it.sideT.prov,1)} ft or seek a c variance.`);
+  ['lotA','fr','w','d'].forEach(k=>{const i=it[k];if(!i.na&&!i.ok)W.push(`${i.label} ${fmt(i,i.prov)} ${i.unit} is below the ${fmt(i,i.req)} ${i.unit} minimum (c variance). Existing undersized lot: relief still required for new construction.`)});
+  if(!it.cov.na&&!it.cov.ok)W.push(`Building coverage ${f(r.cov,2)}% exceeds ${f(num(S.rCov),1)}%: remove ${f(r.fp-r.capCov,0)} sf of footprint or seek a c variance.`);
+  if(!it.imp.na&&!it.imp.ok)W.push(`Impervious coverage ${f(r.impc,2)}% exceeds ${f(num(S.rImp),1)}%: remove ${f(-r.impLeft,0)} sf of impervious surface (porous pavers if your ordinance credits them) or seek a c variance.`);
+  if(!it.far.na&&!it.far.ok)W.push({t:`FAR ${f(r.far,3)} exceeds ${f(num(S.rFAR),3)}: ${f(r.GFA-r.maxGFA,0)} sf of floor area over the ${f(r.maxGFA,0)} sf allowed. This is a d(4) variance (zoning board of adjustment, at least five affirmative votes) unless floor area is cut.`,cls:'bad'});
+  if(!it.hft.na&&!it.hft.ok)W.push(it.hft.v==='d(6)'?{t:`Height ${f(num(S.H),1)} ft exceeds the ${f(num(S.rH),1)} ft limit by ${f(r.hExc,1)} ft, at or above the ${f(r.hThr,1)} ft d(6) trigger (10 ft or 10%). Lower to under ${f(num(S.rH)+r.hThr,1)} ft to reduce this to a c variance.`,cls:'bad'}:`Height exceeds the limit by ${f(r.hExc,1)} ft (c variance). The d(6) trigger is ${f(r.hThr,1)} ft, so stay below ${f(num(S.rH)+r.hThr,1)} ft.`);
+  if(!it.hst.na&&!it.hst.ok)W.push(`${f(num(S.St),1)} stories exceeds ${f(num(S.rSt),1)}: flagged as a c variance; confirm how your ordinance counts half stories and whether the board treats it with height.`);
+  if(!it.den.na&&!it.den.ok)W.push({t:`Density ${f(r.den,2)} du/ac exceeds ${f(num(S.rDen),2)} du/ac: d(5) variance, unless the statutory exception for detached one- or two-family lot area on an isolated undersized lot or minor-subdivision lot applies.`,cls:'bad'});
+  if(r.GFA>0&&r.fp>0&&r.GFA<r.fp*0.5)W.push('Floor area is less than half the footprint; check the floor area input.');
+  if(num(S.St)>0&&r.fp>0&&r.GFA>r.fp*Math.ceil(num(S.St))*1.05)W.push(`Floor area ${f(r.GFA,0)} sf is more than footprint × stories (${f(r.fp*Math.ceil(num(S.St)),0)} sf); check the inputs.`);
+  if(S.irr&&Math.abs(r.areaMismatch)>0.15)W.push(`Surveyed area differs from W × D by ${f(r.areaMismatch*100,0)}%; the figure is schematic for this lot shape.`);
+  if(r.nD)W.push('d variance: zoning board of adjustment jurisdiction; special reasons proof (Medici) and five affirmative votes required.');
+  if(!r.dev.length&&r.A>0)W.push({t:'All regulated bulk standards met.',cls:'ok'});
+  AK.warns($('#warns'),W);
+  AK.kpis($('#kpis'),[{l:'Lot area',v:f(r.A,0),u:'sf',cls:it.lotA.na?'':it.lotA.ok?'':'bad'},{l:'Building coverage',v:f(r.cov,1),u:'%',cls:it.cov.na?'':it.cov.ok?'ok':'bad'},
+   {l:'Impervious',v:f(r.impc,1),u:'%',cls:it.imp.na?'':it.imp.ok?'ok':'bad'},{l:'FAR',v:f(r.far,3),cls:it.far.na?'':it.far.ok?'ok':'bad'},
+   {l:'Max conforming footprint',v:Number.isFinite(r.fpMax)?f(Math.max(0,r.fpMax),0):'-',u:'sf'},{l:'Floor area allowed',v:f(r.maxGFA,0),u:'sf'},
+   {l:'Impervious left',v:f(r.impLeft,0),u:'sf',cls:r.impLeft<0?'bad':''},{l:'d(6) height trigger',v:num(S.rH)>0?f(num(S.rH)+r.hThr,1):'-',u:'ft'}]);
+  table(r);draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cUt',cfgUt);AK.chart('cSe',cfgSe)},
+ scenarios:{cols:[['Lot (sf)',(S,r)=>f(r.A,0)],['Footprint (sf)',(S,r)=>f(r.fp,0)],['Coverage (%)',(S,r)=>f(r.cov,1)],['FAR',(S,r)=>f(r.far,3)],['Height (ft)',S=>f(num(S.H),1)],['c',(S,r)=>r.nC],['d',(S,r)=>r.nD]]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#plan'),1200);const ut=await AK.chartPNG(cfgUt,640,300),se=await AK.chartPNG(cfgSe,640,280);
+  return{title:'Zoning Bulk Compliance',short:'Zoning bulk compliance | MLUL 40:55D-70',filename:`Zoning bulk ${S.proj||''}`,
+   headline:{label:'Bulk deviations',value:r.dev.length?`${r.dev.length} deviation${r.dev.length>1?'s':''}: ${r.nC} c, ${r.nD} d`:'Conforms to bulk standards',side:[`Lot ${f(r.A,0)} sf`,`Coverage ${f(r.cov,1)}%  FAR ${f(r.far,3)}`,`Height ${f(num(S.H),1)} ft`]},
+   sections:[{h:'Compliance table',table:{head:[['Standard','Required','Proposed','Utilisation','Status']],body:r.items.map(i=>[i.label+(i.unit?` (${i.unit})`:''),i.na?'-':(i.kind==='min'?'min ':'max ')+fmt(i,i.req),fmt(i,i.prov),i.na?'-':uTxt(i.u),i.na?'Not regulated':i.ok?'Complies':i.v+' variance'])},right:[1,2,3]},
+    fig&&{h:'Lot plan',image:fig,caption:'Lot drawn to scale with the building footprint (solid), required setback lines (dashed) and encroachments (hatched). Street at the bottom.',maxH:250},
+    {h:'Inputs',kv:[['Lot',`${f(r.W,1)} x ${f(r.D,1)} ft, frontage ${f(num(S.Fr),1)} ft${S.irr?`, surveyed area ${f(r.A,0)} sf`:''}`],['Building',`${f(r.bW,1)} x ${f(r.bD,1)} ft, front yard ${f(r.yF,1)} ft, left yard ${f(r.yL,1)} ft`],['Floor area / other impervious',`${f(r.GFA,0)} sf / ${f(num(S.other),0)} sf`],['Height',`${f(num(S.H),1)} ft, ${f(num(S.St),1)} stories`],['Dwelling units',f(num(S.du),0)]]},
+    {h:'Computation',lines:[`1. A = ${S.irr?'surveyed':`W x D = ${f(r.W,2)} x ${f(r.D,2)}`} = ${f(r.A,0)} sf = ${f(r.ac,4)} ac`,`2. Af = ${f(r.bW,2)} x ${f(r.bD,2)} = ${f(r.fp,0)} sf`,`3. Right yard = W - yl - b = ${f(r.yR,2)} ft; rear yard = D - yf - d = ${f(r.yRear,2)} ft; both sides = ${f(r.yL+r.yR,2)} ft`,
+     `4. Coverage = Af/A = ${f(r.cov,2)} %; impervious = (Af + other)/A = ${f(r.impc,2)} %`,`5. FAR = GFA/A = ${f(r.GFA,0)}/${f(r.A,0)} = ${f(r.far,4)}`,
+     num(S.rH)>0&&`6. Height excess = ${f(r.hExc,2)} ft; d(6) trigger t = min(10, 0.1 x ${f(num(S.rH),2)}) = ${f(r.hThr,2)} ft`,num(S.rDen)>0&&`7. Density = ${f(num(S.du),0)}/${f(r.ac,4)} = ${f(r.den,2)} du/ac`,
+     `8. Max conforming footprint = min(cov A, imp A - other, FAR A/k) = ${Number.isFinite(r.fpMax)?f(r.fpMax,0):'-'} sf (k = ${f(r.k,2)})`,`9. Utilisation: max limits u = p/L; min limits u = L/p; u > 1 is a deviation`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    ut&&{h:'Utilisation of each limit',image:{url:ut,w:640,h:300},maxH:230},se&&{h:'FAR and coverage against footprint',image:{url:se,w:640,h:280},maxH:220}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.'}}
+});
+}
+</script>
+</body>
+</html>

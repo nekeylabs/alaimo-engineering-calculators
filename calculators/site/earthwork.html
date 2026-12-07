@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Earthwork Cut &amp; Fill | Alaimo Engineering Calculators</title>
+<meta name="description" content="Earthwork volumes from a station table of cut and fill end areas: average end area, prismoidal formula with correction, pyramid rule, shrink and swell, net import or export and the mass haul diagram.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Site &amp; Land Development</a><span class="sep">/</span><span>Earthwork cut &amp; fill</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Site &amp; Land Development</div>
+  <h1>Earthwork cut &amp; fill</h1>
+  <p>Cut and fill volumes from cross-section end areas by average end area or the prismoidal formula, with the pyramid rule, shrink and swell, net import or export and mass haul ordinates.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="V=\frac{L}{2}(A_1+A_2)\ \ \text{or}\ \ \frac{L}{6}(A_1+4A_m+A_2)" data-inline></span><small>L in ft, A in ft&sup2;, V in ft&sup3; &divide; 27 = cubic yards</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Cross sections <span>Station and end areas in square feet. Type stations as 10+50 or 1050.</span></h2><div id="inRows"></div>
+   <div class="row" style="margin-top:10px"><button class="btn alt mini" id="addRow" type="button">Add station</button></div>
+   <div class="tot"><span>Stations</span><b id="rowTot">-</b></div></div>
+  <div class="sec"><h2>Volume method <span>How each segment's volume is computed</span></h2><div id="inMeth"></div></div>
+  <div class="sec"><h2>Shrink and swell <span>Bank, loose and compacted volumes</span></h2><div id="inSS"></div></div>
+  <div class="sec"><h2>Hauling and balance <span>Trucking and the balance check</span></h2><div id="inHaul"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="iso" viewBox="0 0 880 500" role="img" aria-label="Oblique view of cut and fill end areas along the alignment"></svg>
+   <div class="qbox"><div class="k" id="rk">Net earthwork</div><div class="q"><span id="rv">-</span><small id="ru">BCY</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>How the answer responds</h2>
+ <p>The mass haul diagram shows where material is surplus and where it is short along the job; the segment chart shows where the volumes come from and how much the method choice moves them.</p>
+ <div class="charts">
+  <div class="card"><h3>Mass haul diagram</h3><p class="sub">Cumulative (cut &minus; fill adjusted for shrinkage) in bank cubic yards. A rising curve is cut, a falling curve is fill. Where the curve crosses a horizontal balance line, cut and fill between those points balance. The dot is the net at the end of the job.</p><div class="cfig"><canvas id="cMh"></canvas></div></div>
+  <div class="card"><h3>Cut and fill by segment</h3><p class="sub">Bars are the volumes by the selected method (cut up, fill down). The dashed outline is plain average end area, so the gap is the prismoidal or pyramid correction.</p><div class="cfig"><canvas id="cSeg"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Save the current inputs to compare alternatives (profile grade changes, methods, shrink factors). Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. Grade lowered 0.5 ft" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1 substitutes your current inputs into every equation. The logic section explains how the calculator gets from inputs to answer. Part 2 derives each equation from first principles and states where it stops being valid.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>How the calculator works</h3>
+ <div class="logic">
+  <div><b>1. Segments</b>Stations are read in the order entered. Each pair of consecutive stations is a segment of length L = Sta<sub>2</sub> &minus; Sta<sub>1</sub>. A segment with L &le; 0 is skipped and flagged. Cut and fill are computed independently for every segment.</div>
+  <div><b>2. Average end area</b>V = L(A<sub>1</sub>+A<sub>2</sub>)/2, divided by 27 ft&sup3;/CY. This is the usual pay-quantity method and is exact when the area changes linearly along the segment.</div>
+  <div><b>3. Pyramid rule</b>When the pyramid option is on and exactly one end area of a material is zero (the cut or fill runs out inside the segment), the solid is treated as a pyramid: V = A&middot;L/3 instead of A&middot;L/2.</div>
+  <div><b>4. Prismoidal pairs</b>With the prismoidal method, consecutive segments of equal length (within 0.01 ft) are paired so the shared station is the true middle section A<sub>m</sub>. The pair volume is (2L/6)(A<sub>1</sub>+4A<sub>m</sub>+A<sub>3</sub>). Each half gets its exact parabolic share, L(5A<sub>1</sub>+8A<sub>m</sub>&minus;A<sub>3</sub>)/12 and L(&minus;A<sub>1</sub>+8A<sub>m</sub>+5A<sub>3</sub>)/12. If either share would be negative (an area that jumps up from zero, where the fitted parabola dips below zero), that material in that pair falls back to rules 2 and 3. A segment whose neighbour has a different length is never paired and also uses rules 2 and 3.</div>
+  <div><b>5. Shrink and swell</b>Cut is measured in place (bank cubic yards, BCY); fill is measured as compacted embankment (CCY). Compacted = bank &times; (1 &minus; shrink); loose = bank &times; (1 + swell). Fill is converted to the bank volume needed to build it, F/(1 &minus; s).</div>
+  <div><b>6. Mass haul and checks</b>Ordinates accumulate cut &minus; F/(1 &minus; s) station by station; balance points are found by linear interpolation where the ordinate changes sign. The job balances when |net| &le; your tolerance &times; the larger of cut and adjusted fill. Truckloads = loose volume &divide; truck capacity, rounded up.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Cross sections are taken perpendicular to a straight (or gently curved) alignment, so volume is the integral of area along the station. (2) Between stations the ground and template vary smoothly; no breaks are hidden between sections. (3) Areas are net cut and net fill measured to the same finished template (subgrade or finished grade, used consistently). (4) Shrink and swell are bulk factors for the whole job, applied uniformly.</p>
+
+ <div class="thm"><b>1. Volume as the integral of area.</b> Slice the earthwork into thin slabs of thickness dx perpendicular to the alignment. A slab has volume A(x)dx, so
+  <div class="eq" data-tex="V=\int_{0}^{L}A(x)\,dx"></div>
+  Every method below is a quadrature rule for this integral, built from the areas actually measured.</div>
+
+ <div class="thm"><b>2. Average end area.</b> If A varies linearly, A(x) = A<sub>1</sub> + (A<sub>2</sub> &minus; A<sub>1</sub>)x/L, then
+  <div class="eq" data-tex="V=\int_0^L\Big[A_1+(A_2-A_1)\tfrac{x}{L}\Big]dx=A_1L+\tfrac{(A_2-A_1)L}{2}=\frac{L}{2}(A_1+A_2)"></div>
+  This is the trapezoidal rule. It is exact for a prism or a wedge, but a cross section whose width and depth both change linearly has an area that is quadratic in x, so average end area is only approximate there.</div>
+
+ <div class="thm"><b>3. The prismoidal formula.</b> A prismoid has plane parallel end faces and every dimension of the section varies linearly with x, so A(x) is a polynomial of degree two: A(x) = a + bx + cx&sup2;. Integrating and matching the three measured sections A<sub>1</sub> = A(0), A<sub>m</sub> = A(L/2), A<sub>2</sub> = A(L):
+  <div class="eq" data-tex="V=aL+\frac{bL^2}{2}+\frac{cL^3}{3},\qquad A_1+4A_m+A_2=6a+3bL+2cL^2\ \Longrightarrow\ V=\frac{L}{6}\big(A_1+4A_m+A_2\big)"></div>
+  A<sub>m</sub> must be a section actually measured at mid-length. It is not the average of the end areas. Along a station table, the middle station of two equal segments is that section, so the length of the prismoid is 2L.</div>
+
+ <div class="thm"><b>4. Theorem: the prismoidal formula is exact for any area that is a cubic in x.</b> By linearity it is enough to check A = (x &minus; L/2)&sup3;, the only cubic term not already covered by part 3. Its integral over [0, L] is zero by odd symmetry about the midpoint, and the formula gives
+  <div class="eq" data-tex="\frac{L}{6}\Big[\big(-\tfrac{L}{2}\big)^3+4\cdot0+\big(\tfrac{L}{2}\big)^3\Big]=0"></div>
+  so the formula integrates 1, x, x&sup2; (part 3) and x&sup3; exactly. Pyramids, cones, wedges and prismoids, all of whose areas are at most quadratic, are therefore computed exactly. &nbsp;&#8718;</div>
+
+ <div class="thm"><b>5. The prismoidal correction.</b> Over a pair of segments of length L each with sections A<sub>1</sub>, A<sub>m</sub>, A<sub>3</sub>, average end area gives L(A<sub>1</sub>+2A<sub>m</sub>+A<sub>3</sub>)/2 and the prismoidal formula gives (2L/6)(A<sub>1</sub>+4A<sub>m</sub>+A<sub>3</sub>). The difference is
+  <div class="eq" data-tex="C_p=V_{e}-V_{p}=\frac{L}{2}(A_1+2A_m+A_3)-\frac{L}{3}(A_1+4A_m+A_3)=\frac{L}{6}\big(A_1-2A_m+A_3\big)"></div>
+  A<sub>1</sub> &minus; 2A<sub>m</sub> + A<sub>3</sub> is the second difference of the area, so the correction is positive (average end area over-estimates) where the area curve is convex and is zero where area changes linearly. Split over the two halves by integrating the same parabola over each half:
+  <div class="eq" data-tex="V_{(1)}=\frac{L}{12}(5A_1+8A_m-A_3),\qquad V_{(2)}=\frac{L}{12}(-A_1+8A_m+5A_3)"></div>
+  For classical three-level sections the same correction is often written C<sub>p</sub> = L(c<sub>1</sub> &minus; c<sub>2</sub>)(w<sub>1</sub> &minus; w<sub>2</sub>)/12 in terms of centre heights and widths; with only areas available, the second-difference form above is used.</div>
+
+ <div class="thm"><b>6. The pyramid case.</b> Where a cut (or fill) area A shrinks to zero at one end of a segment, both its width and depth go to zero linearly, so A(x) = A(1 &minus; x/L)&sup2;:
+  <div class="eq" data-tex="V=\int_0^L A\Big(1-\frac{x}{L}\Big)^2dx=\frac{A\,L}{3}\qquad\text{vs.}\qquad V_e=\frac{A\,L}{2}"></div>
+  Average end area over-estimates a true pyramid by 50%. Where only the depth goes to zero but the width stays (a wedge, for example a cut that daylights evenly across the section), A(x) is linear and A&middot;L/2 is exact, so leave the pyramid option off for wedge-shaped transitions.</div>
+
+ <div class="thm"><b>7. Shrink, swell and the 27.</b> One cubic yard is (3 ft)&sup3; = 27 ft&sup3;, so V<sub>CY</sub> = V<sub>ft&sup3;</sub>/27. Let V<sub>b</sub> be bank (in-place) volume. With shrinkage s and swell w defined on bank volume,
+  <div class="eq" data-tex="V_{compacted}=V_b(1-s),\qquad V_{loose}=V_b(1+w),\qquad V_{b,\text{needed}}=\frac{F_{compacted}}{1-s}"></div>
+  Net in bank yards is N = C &minus; F/(1 &minus; s); N &gt; 0 is export, N &lt; 0 is import. The mass haul ordinate M(x) = &Sigma;[C<sub>i</sub> &minus; F<sub>i</sub>/(1 &minus; s)] is a running total of N, so M(end) = N and any horizontal line cuts the curve at points between which cut and fill balance.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Volumes are only as good as the sections. Add sections at grade breaks, cut/fill transitions, driveways and any abrupt change; the formulas cannot see what happens between stations.</li>
+  <li>On curves with large eccentricity of the section centroid, apply a curvature correction (Pappus) or use a surface-to-surface (TIN) volume.</li>
+  <li>Shrink and swell vary with soil, moisture and compaction effort. Use the project geotechnical report; FHWA notes such factors carry wide variation. Topsoil stripping, unsuitable material, rock and pavement removal should be tracked as separate quantities.</li>
+  <li>The mass haul diagram here is for balance and direction of haul. Free haul, overhaul and economic haul limits are not computed.</li>
+  <li>The prismoidal formula needs a true middle section. If stations are unevenly spaced, average end area is used for those segments.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>Ghilani, C. D. and Wolf, P. R. (2015). Elementary Surveying: An Introduction to Geomatics, 14th ed. Pearson. Chapter 26, Volumes (average end area, prismoidal formula and correction, mass diagram).</li>
+  <li>FHWA Federal Lands Highway (current). Project Development and Design Manual, Earthwork Design (shrink and swell factors; moderate soil excavation shrink about 10 to 25 percent). <a href="https://highways.dot.gov/federal-lands/pddm/dpg/earthwork-design">highways.dot.gov</a></li>
+  <li>FHWA Federal Lands Highway. Earthwork Representation: Grading Summaries &amp; Mass Haul Diagrams. <a href="https://highways.dot.gov/federal-lands/design/tools/cfl/earthwork-representation-guide.pdf">highways.dot.gov</a></li>
+  <li>Peurifoy, R. L., Schexnayder, C. J., Schmitt, R. L. and Shapira, A. (2018). Construction Planning, Equipment, and Methods, 9th ed. McGraw-Hill. Soil volume change: bank, loose and compacted states.</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,svg,pal,esc}=AK;
+const CUT='#a4553f',FILL='#3f7cac';
+
+/* ---------- stations ---------- */
+function parseSta(v){if(typeof v==='number')return v;const s=String(v??'').trim();if(!s)return NaN;
+ if(s.includes('+')){const neg=s.startsWith('-'),p=s.replace(/^-/,'').split('+');if(p.length!==2)return NaN;const a=parseFloat(p[0]||'0'),b=parseFloat(p[1]);if(!Number.isFinite(a)||!Number.isFinite(b))return NaN;return(neg?-1:1)*(a*100+b)}
+ const x=Number(s);return Number.isFinite(x)?x:NaN}
+function sta(x,d){if(!Number.isFinite(x))return'-';const neg=x<0,a=Math.abs(x),dd=d??(Math.abs(a-Math.round(a))<1e-6?0:2);let h=Math.floor(a/100),r=+(a-h*100).toFixed(dd);if(r>=100){h++;r-=100}
+ return(neg?'-':'')+h+'+'+(r<10?'0':'')+r.toFixed(dd)}
+
+/* ---------- pure calculation ---------- */
+function seg1(A1,A2,L,pyr){if(pyr&&((A1===0)!==(A2===0)))return{v:L*(A1+A2)/3/27,how:'pyr'};return{v:L*(A1+A2)/2/27,how:'aea'}}
+function calc(S){
+ const rows=(S.rows||[]).map(r=>({sta:parseSta(r.sta),c:+r.cut,f:+r.fill}));
+ const bad=[];rows.forEach((r,i)=>{if(!Number.isFinite(r.sta))bad.push(`Station on row ${i+1} is not a valid station.`);if(!(r.c>=0)||!(r.f>=0))bad.push(`Row ${i+1} has a negative or blank area; it is treated as zero.`);r.c=r.c>0?r.c:0;r.f=r.f>0?r.f:0});
+ const sh=Math.min(Math.max((+S.shrink||0)/100,-0.5),0.9),sw=Math.max((+S.swell||0)/100,0),pyr=!!S.pyr,prism=S.method==='prism';
+ const segs=[];for(let i=0;i+1<rows.length;i++){const a=rows[i],b=rows[i+1],L=b.sta-a.sta,ok=Number.isFinite(L)&&L>0;
+  if(!ok&&Number.isFinite(L))bad.push(`Stations ${sta(a.sta)} to ${sta(b.sta)} do not increase; that segment is skipped.`);
+  segs.push({i,s1:a.sta,s2:b.sta,L:ok?L:0,ok,c1:a.c,c2:b.c,f1:a.f,f2:b.f,ec:ok?L*(a.c+b.c)/54:0,ef:ok?L*(a.f+b.f)/54:0,vc:0,vf:0,hc:'-',hf:'-'})}
+ // pair equal-length segments (prismoidal), independent of material
+ const pairs=[],single=[];
+ for(let i=0;i<segs.length;){const s=segs[i],t=segs[i+1];
+  if(prism&&s.ok&&t&&t.ok&&Math.abs(s.L-t.L)<=0.01){pairs.push({a:i,b:i+1,L:s.L});i+=2}else{single.push(i);i++}}
+ for(const m of['c','f']){
+  single.forEach(i=>{const s=segs[i];if(!s.ok)return;const q=seg1(s[m+'1'],s[m+'2'],s.L,pyr);s['v'+m]=q.v;s['h'+m]=q.how});
+  pairs.forEach(P=>{const s=segs[P.a],t=segs[P.b],L=P.L,A1=s[m+'1'],Am=s[m+'2'],A3=t[m+'2'];
+   const p1=L*(5*A1+8*Am-A3)/12,p2=L*(-A1+8*Am+5*A3)/12;
+   if(p1>=-1e-9&&p2>=-1e-9){s['v'+m]=Math.max(0,p1)/27;t['v'+m]=Math.max(0,p2)/27;s['h'+m]=t['h'+m]='prism';P[m]={A1,Am,A3,V:(p1+p2)/27,Cp:L*(A1-2*Am+A3)/6/27}}
+   else{[s,t].forEach(g=>{const q=seg1(g[m+'1'],g[m+'2'],g.L,pyr);g['v'+m]=q.v;g['h'+m]=q.how});P['fall'+m]=true}})}
+ let C=0,F=0,EC=0,EF=0;segs.forEach(s=>{C+=s.vc;F+=s.vf;EC+=s.ec;EF+=s.ef});
+ const Fb=F/(1-sh),N=C-Fb,Cc=C*(1-sh);
+ // mass haul
+ const M=[0];segs.forEach((s,k)=>M.push(M[k]+s.vc-s.vf/(1-sh)));
+ const bal=[];for(let k=0;k+1<M.length;k++){const a=M[k],b=M[k+1];if(k>0&&a===0&&segs[k-1]&&segs[k-1].ok)bal.push(rows[k].sta);else if(a*b<0&&segs[k].ok){bal.push(rows[k].sta+(rows[k+1].sta-rows[k].sta)*a/(a-b))}}
+ let mMax=-Infinity,mMin=Infinity,kMax=0,kMin=0;M.forEach((v,k)=>{if(v>mMax){mMax=v;kMax=k}if(v<mMin){mMin=v;kMin=k}});
+ const tol=(+S.tol||0)/100,base=Math.max(C,Fb),balanced=base>0?Math.abs(N)<=tol*base+1e-9:true;
+ const loose=Math.abs(N)*(1+sw),trucks=S.truck>0?Math.ceil(loose/S.truck-1e-9):NaN;
+ const nPyr=segs.filter(s=>s.hc==='pyr'||s.hf==='pyr').length,nPr=segs.filter(s=>s.hc==='prism'||s.hf==='prism').length;
+ const first=rows.length?rows[0].sta:NaN,last=rows.length?rows[rows.length-1].sta:NaN;
+ return{rows,segs,pairs,bad,sh,sw,pyr,prism,C,F,EC,EF,Fb,Cc,N,M,bal,mMax,mMin,kMax,kMin,balanced,tol,loose,trucks,nPyr,nPr,len:last-first,first,last,
+  corrC:EC-C,corrF:EF-F,ok:segs.some(s=>s.ok)}}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#iso');s.innerHTML='';const W=880,H=500;
+ svg('rect',{x:0,y:0,width:W,height:H,fill:P.fig},s);
+ const rows=r.rows.filter(x=>Number.isFinite(x.sta));
+ AK.legend($('#legend'),[[CUT,'Cut end area / solid'],[FILL,'Fill end area / solid'],[P.mute,'Alignment (template reference)',true]]);
+ if(rows.length<2||!(r.len>0)){svg('text',{x:W/2,y:H/2+60,'text-anchor':'middle','font-size':16,fill:P.mute,text:'Enter at least two stations in increasing order'},s);return}
+ const X0=70,X1=790,ax=340,dx=34,dy=-18,mC=Math.max(1e-9,...rows.map(x=>x.c)),mF=Math.max(1e-9,...rows.map(x=>x.f)),k=Math.min(100/mC,92/mF);
+ const X=v=>X0+(v-r.first)/r.len*(X1-X0);
+ svg('text',{x:W-16,y:28,'text-anchor':'end','font-size':14,fill:P.ink,'font-weight':600,text:'Oblique view of end areas along the alignment'},s);
+ svg('text',{x:W-16,y:46,'text-anchor':'end','font-size':12,fill:P.mute,text:'Section height is proportional to area; not a true 3D surface'},s);
+ // back axis
+ svg('line',{x1:X0+dx,y1:ax+dy,x2:X1+dx,y2:ax+dy,stroke:P.mute,'stroke-width':1.2,'stroke-dasharray':'5 5'},s);
+ // fill (below) front faces first, then cut
+ const segOK=r.segs;
+ segOK.forEach(g=>{if(!g.ok)return;const x1=X(g.s1),x2=X(g.s2);
+  if(g.f1>0||g.f2>0)svg('path',{d:`M${x1},${ax} L${x1},${ax+g.f1*k} L${x2},${ax+g.f2*k} L${x2},${ax} Z`,fill:FILL,'fill-opacity':.5,stroke:FILL,'stroke-width':1.2},s);
+  if(g.c1>0||g.c2>0){const t1=ax-g.c1*k,t2=ax-g.c2*k;
+   svg('path',{d:`M${x1},${t1} L${x1+dx},${t1+dy} L${x2+dx},${t2+dy} L${x2},${t2} Z`,fill:CUT,'fill-opacity':.22,stroke:CUT,'stroke-width':1},s);
+   svg('path',{d:`M${x1},${ax} L${x1},${t1} L${x2},${t2} L${x2},${ax} Z`,fill:CUT,'fill-opacity':.55,stroke:CUT,'stroke-width':1.2},s)}});
+ // station slices
+ const step=Math.max(1,Math.ceil(rows.length/14));
+ rows.forEach((q,i)=>{const x=X(q.sta);
+  if(q.c>0)svg('path',{d:`M${x},${ax} L${x},${ax-q.c*k} L${x+dx},${ax-q.c*k+dy} L${x+dx},${ax+dy} Z`,fill:CUT,'fill-opacity':.15,stroke:CUT,'stroke-width':1.4},s);
+  if(q.f>0)svg('path',{d:`M${x},${ax} L${x},${ax+q.f*k} L${x+dx},${ax+q.f*k+dy} L${x+dx},${ax+dy} Z`,fill:FILL,'fill-opacity':.15,stroke:FILL,'stroke-width':1.4},s);
+  svg('line',{x1:x,y1:ax-4,x2:x,y2:ax+4,stroke:P.ink,'stroke-width':1.5},s);
+  if(i%step===0||i===rows.length-1){svg('text',{x,y:462,'text-anchor':'middle','font-size':12.5,fill:P.ink,'font-weight':600,text:sta(q.sta)},s);
+   svg('text',{x,y:477,'text-anchor':'middle','font-size':11,fill:CUT,text:q.c>0?`C ${f(q.c,0)}`:''},s);
+   svg('text',{x,y:491,'text-anchor':'middle','font-size':11,fill:FILL,text:q.f>0?`F ${f(q.f,0)}`:''},s)}});
+ svg('line',{x1:X0,y1:ax,x2:X1,y2:ax,stroke:P.ink,'stroke-width':2},s);
+ // segment volumes (between the alignment and the cut solid if room)
+ if(segOK.length<=16)segOK.forEach(g=>{if(!g.ok)return;const xm=(X(g.s1)+X(g.s2))/2;
+  svg('text',{x:xm,y:ax-6,'text-anchor':'middle','font-size':11,fill:P.ink,text:g.vc>0.05?f(g.vc,0):''},s);
+  svg('text',{x:xm,y:ax+16,'text-anchor':'middle','font-size':11,fill:P.ink,text:g.vf>0.05?f(g.vf,0):''},s)});
+ // area scale bar
+ const nice=[5,10,20,25,50,100,200,250,500,1000,2000,5000],sb=nice.find(v=>v*k>=40)||nice[nice.length-1],bx=W-28;
+ svg('line',{x1:bx,y1:ax,x2:bx,y2:ax-sb*k,stroke:P.ink,'stroke-width':2},s);[ax,ax-sb*k].forEach(y=>svg('line',{x1:bx-5,y1:y,x2:bx+5,y2:y,stroke:P.ink,'stroke-width':2},s));
+ svg('text',{x:bx-8,y:ax-sb*k/2+4,'text-anchor':'end','font-size':11.5,fill:P.mute,text:`${sb} sf`},s);
+ svg('text',{x:X0-8,y:ax-8,'text-anchor':'end','font-size':12,fill:CUT,'font-weight':600,text:'CUT'},s);
+ svg('text',{x:X0-8,y:ax+18,'text-anchor':'end','font-size':12,fill:FILL,'font-weight':600,text:'FILL'},s);
+ svg('text',{x:X0,y:446,'font-size':11,fill:P.mute,text:'Numbers between stations: segment volume, CY'},s);
+}
+
+/* ---------- live proof (Part 1) ---------- */
+const HOW={aea:'average end area',pyr:'pyramid',prism:'prismoidal'};
+function live(S,r){const st=[];const sg=r.segs.filter(g=>g.ok);
+ const done=new Set();
+ sg.forEach(g=>{if(done.has(g.i))return;
+  const P=r.pairs.find(p=>p.a===g.i&&(p.c||p.f));
+  if(P){const t=r.segs[P.b];done.add(P.a);done.add(P.b);
+   const mat=(m,lab)=>{const q=P[m];if(q)return`V_{${lab}}=\\frac{2(${tf(P.L,2)})}{6}\\big(${tf(q.A1,1)}+4(${tf(q.Am,1)})+${tf(q.A3,1)}\\big)\\frac{1}{27}=${tf(q.V,1)}`;
+    const a=r.segs[P.a],b=t;return`V_{${lab}}=${tf(a['v'+m]+b['v'+m],1)}\\ (\\text{${HOW[a['h'+m]]}/${HOW[b['h'+m]]}})`};
+   const cp=(P.c?P.c.Cp:0)+(P.f?P.f.Cp:0);
+   st.push({t:`Stations ${sta(g.s1)} to ${sta(t.s2)}: prismoidal pair (middle section at ${sta(g.s2)})`,tex:`${mat('c','c')}\\ \\text{CY},\\quad ${mat('f','f')}\\ \\text{CY}`,
+    x:`Correction against average end area C<sub>p</sub> = (L/6)(A<sub>1</sub> &minus; 2A<sub>m</sub> + A<sub>3</sub>)/27 = ${f(P.c?P.c.Cp:0,1)} CY cut, ${f(P.f?P.f.Cp:0,1)} CY fill.${cp<0?' Negative: the area curve is concave here, so average end area under-estimates.':''}`});return}
+  done.add(g.i);
+  const e=(m,lab)=>{const A1=g[m+'1'],A2=g[m+'2'],h=g['h'+m];if(h==='pyr')return`V_{${lab}}=\\frac{${tf(g.L,2)}\\times${tf(Math.max(A1,A2),1)}}{3\\times27}=${tf(g['v'+m],1)}`;
+   return`V_{${lab}}=\\frac{${tf(g.L,2)}}{2}(${tf(A1,1)}+${tf(A2,1)})\\frac{1}{27}=${tf(g['v'+m],1)}`};
+  const hs=[...new Set([g.hc,g.hf])].map(h=>HOW[h]).join(' and ');
+  st.push({t:`Stations ${sta(g.s1)} to ${sta(g.s2)}, L = ${f(g.L,2)} ft`,tex:`${e('c','c')}\\ \\text{CY},\\quad ${e('f','f')}\\ \\text{CY}`,x:`Method: ${hs}.${(g.hc==='pyr'||g.hf==='pyr')?' One end area is zero, so the solid is taken as a pyramid, A·L/3.':''}`})});
+ st.push({t:'Total cut (bank) and total fill (compacted)',tex:`C=\\sum V_c=${tf(r.C,1)}\\ \\text{BCY},\\qquad F=\\sum V_f=${tf(r.F,1)}\\ \\text{CCY}`,x:`Plain average end area would give ${f(r.EC,1)} BCY cut and ${f(r.EF,1)} CCY fill.`});
+ st.push({t:'Fill expressed as bank volume needed',tex:`F_b=\\frac{F}{1-s}=\\frac{${tf(r.F,1)}}{1-${tf(r.sh,3)}}=${tf(r.Fb,1)}\\ \\text{BCY}`,x:`Shrinkage s = ${f(S.shrink,1)} %: one bank yard of cut makes ${f(1-r.sh,3)} CCY of compacted fill.`});
+ st.push({t:'Net earthwork',tex:`N=C-F_b=${tf(r.C,1)}-${tf(r.Fb,1)}=${tf(r.N,1)}\\ \\text{BCY}`,x:r.N>=0?'Positive: surplus cut to export (or waste on site).':'Negative: borrow to import.'});
+ st.push({t:'Loose volume for hauling',tex:`V_{loose}=|N|(1+w)=${tf(Math.abs(r.N),1)}(1+${tf(r.sw,3)})=${tf(r.loose,1)}\\ \\text{LCY}`,x:S.truck>0?`At ${f(S.truck,1)} LCY per truck: ${f(r.trucks,0)} loads.`:''});
+ st.push({t:'Balance check',tex:`\\frac{|N|}{\\max(C,F_b)}=\\frac{${tf(Math.abs(r.N),1)}}{${tf(Math.max(r.C,r.Fb),1)}}=${tf(Math.max(r.C,r.Fb)>0?Math.abs(r.N)/Math.max(r.C,r.Fb)*100:0,1)}\\%\\ ${r.balanced?'\\le':'>'}\\ ${tf(S.tol,1)}\\%`});
+ st.push({t:'Mass haul ordinates',tex:`M_k=\\sum_{i<k}\\Big(V_{c,i}-\\frac{V_{f,i}}{1-s}\\Big):\\quad M_{max}=${tf(r.mMax,0)}\\ \\text{at}\\ ${sta(r.rows[r.kMax]?.sta).replace('+','{+}')},\\ \\ M_{min}=${tf(r.mMin,0)}\\ \\text{at}\\ ${sta(r.rows[r.kMin]?.sta).replace('+','{+}')}`,x:r.bal.length?`Balance points (M = 0): ${r.bal.map(b=>sta(b,0)).join(', ')}.`:'The curve does not return to zero between the first and last station.'});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgMh(P){const r=APP.R,pts=r.rows.map((q,k)=>({x:q.sta,y:r.M[k]})).filter(p=>Number.isFinite(p.x));
+ const o=AK.chartBase(P,'Station (ft)','Mass ordinate (BCY)');o.scales.x.ticks.callback=v=>sta(v,0);
+ const ends=pts.length?[{x:pts[0].x,y:0},{x:pts[pts.length-1].x,y:0}]:[];
+ return{type:'line',data:{datasets:[{label:'Mass haul curve',data:pts,borderColor:P.series[0],backgroundColor:P.series[0],borderWidth:2.5,pointRadius:3,tension:0},
+  {label:'Balance line',data:ends,borderColor:P.mute,borderDash:[6,5],borderWidth:1.5,pointRadius:0},
+  {label:'Balance points',type:'scatter',data:r.bal.map(b=>({x:b,y:0})),backgroundColor:P.gold,pointRadius:6,pointStyle:'rectRot'},
+  {label:'Net at end',type:'scatter',data:pts.length?[pts[pts.length-1]]:[],backgroundColor:P.bad,pointRadius:7}]},options:o}}
+function cfgSeg(P){const r=APP.R,sg=r.segs.filter(g=>g.ok),lab=sg.map(g=>`${sta(g.s1,0)}`);
+ const o=AK.chartBase(P,'Segment (start station)','Volume (CY): cut +, fill −');o.scales.x={type:'category',stacked:true,ticks:{color:P.mute,autoSkip:true,maxRotation:0},grid:{display:false},border:{color:P.line},title:{display:true,text:'Segment (start station)',color:P.mute}};o.scales.y.stacked=false;
+ o.plugins.tooltip.callbacks={label:c=>`${c.dataset.label}: ${f(Math.abs(c.parsed.y),1)} CY`};
+ return{type:'bar',data:{labels:lab,datasets:[{label:'Cut (BCY)',data:sg.map(g=>g.vc),backgroundColor:CUT+'cc',borderColor:CUT,borderWidth:1,stack:'a'},
+  {label:'Fill (CCY)',data:sg.map(g=>-g.vf),backgroundColor:FILL+'cc',borderColor:FILL,borderWidth:1,stack:'a'},
+  {label:'Average end area, no correction',type:'line',data:sg.map(g=>g.ec),borderColor:P.ink,borderDash:[4,4],borderWidth:1.5,pointRadius:2,showLine:false,pointStyle:'line',pointBorderWidth:2},
+  {label:'',type:'line',data:sg.map(g=>-g.ef),borderColor:P.ink,borderDash:[4,4],borderWidth:1.5,pointRadius:2,showLine:false,pointStyle:'line',pointBorderWidth:2}]},
+  options:Object.assign(o,{plugins:Object.assign(o.plugins,{legend:{labels:{color:P.ink,boxWidth:14,usePointStyle:true,filter:i=>!!i.text}}})})}}
+
+/* ---------- station table ---------- */
+let UPD=null;
+function buildRows(S){const host=$('#inRows');host.innerHTML='';
+ const t=document.createElement('table');t.className='rows';
+ t.innerHTML='<thead><tr><th>Station</th><th>Cut (sf)</th><th>Fill (sf)</th><th><span class="sr">Remove</span></th></tr></thead><tbody></tbody>';
+ const tb=t.querySelector('tbody');
+ S.rows.forEach((r,i)=>{const tr=document.createElement('tr');
+  const mk=(k,lab,isSta)=>{const td=document.createElement('td'),el=document.createElement('input');el.type='text';el.inputMode=isSta?'text':'decimal';el.autocomplete='off';
+   el.value=isSta?sta(parseSta(r[k])):r[k];el.setAttribute('aria-label',`${lab}, row ${i+1}`);
+   el.addEventListener('input',()=>{const v=isSta?parseSta(el.value):(el.value.trim()===''?0:Number(el.value));const ok=Number.isFinite(v)&&(isSta||v>=0);el.setAttribute('aria-invalid',!ok);if(ok){r[k]=v;UPD()}});
+   el.addEventListener('change',()=>{el.setAttribute('aria-invalid',false);el.value=isSta?sta(parseSta(r[k])):r[k]});
+   td.appendChild(el);tr.appendChild(td)};
+  mk('sta','Station',true);mk('cut','Cut area');mk('fill','Fill area');
+  const td=document.createElement('td'),x=document.createElement('button');x.type='button';x.className='x';x.textContent='×';x.setAttribute('aria-label',`Remove station row ${i+1}`);
+  x.addEventListener('click',()=>{if(S.rows.length<=2){AK.toast('At least two stations are needed');return}S.rows.splice(i,1);buildRows(S);UPD()});td.appendChild(x);tr.appendChild(td);tb.appendChild(tr)});
+ host.appendChild(t);$('#rowTot').textContent=`${S.rows.length}`}
+
+/* ---------- app ---------- */
+const DEF_ROWS=[[1000,0,22.4],[1050,18.5,6.8],[1100,46.2,0],[1150,72.8,0],[1200,88.4,0],[1250,64.0,0],[1300,31.6,4.2],[1350,0,26.5],[1400,0,48.9],[1450,0,37.0],[1500,0,15.3]].map(([s,c,f])=>({sta:s,cut:c,fill:f}));
+const APP=AK.app({key:'site.earthwork',
+ defaults:{proj:'Municipal park access drive, Sta 10+00 to 15+00',by:'',rows:DEF_ROWS,method:'aea',pyr:true,shrink:15,swell:25,truck:14,tol:5},
+ forms:{
+  '#inMeth':[{k:'method',label:'Method',type:'seg',options:[['aea','Average end area'],['prism','Prismoidal (equal pairs)']]},
+   {k:'pyr',label:'Pyramid rule, V = A·L/3, where an end area is zero',type:'check',hint:'For areas tapering to a point between sections; off for wedge-shaped transitions (Part 2, section 6).'},
+   {html:'<p class="note">Average end area is the usual pay-quantity basis. The prismoidal formula requires equal station spacing so the shared station is a true middle section.</p>'}],
+  '#inSS':[{k:'shrink',label:'Shrinkage s (bank to compacted)',unit:'%',type:'range',min:-20,max:50,smin:0,smax:35,step:0.5,hint:'FHWA Federal Lands PDDM: moderate soil excavation typically shrinks about 10 to 25%. Use the geotechnical report value.'},
+   {k:'swell',label:'Swell w (bank to loose)',unit:'%',type:'range',min:0,max:100,smin:0,smax:80,step:1,hint:'Sample value; confirm with the geotechnical engineer.'}],
+  '#inHaul':[{grid:2,fields:[{k:'truck',label:'Truck capacity',unit:'LCY',type:'number',min:0,max:60,step:0.5},{k:'tol',label:'Balance tolerance',unit:'%',type:'number',min:0,max:50,step:0.5}]},
+   {html:'<p class="note">Truck capacity (14 LCY) and the &plusmn;5% balance tolerance are sample values; replace with the hauler\'s rated load and your project\'s balance target.</p>'}]},
+ setup(S,update){UPD=update;$('#addRow').addEventListener('click',()=>{const n=S.rows.length,a=S.rows[n-1],b=S.rows[n-2];const d=b?parseSta(a.sta)-parseSta(b.sta):50;S.rows.push({sta:parseSta(a.sta)+(d>0?d:50),cut:0,fill:0});buildRows(S);update()})},
+ onSync(S){buildRows(S)},
+ calc,
+ render(S,r){
+  const exp=r.N>=0;$('#rk').textContent=r.balanced?'Net earthwork (balanced site)':exp?'Net export (surplus cut)':'Net import (borrow needed)';
+  $('#rv').textContent=f(Math.abs(r.N),0);$('#ru').textContent='BCY';
+  $('#rs').textContent=`Cut ${f(r.C,0)} BCY · fill ${f(r.F,0)} CCY · ${f(r.loose,0)} LCY${r.trucks>0?`, ${f(r.trucks,0)} loads`:''}`;
+  const W=[];
+  r.bad.forEach(b=>W.push({t:b,cls:'bad'}));
+  if(!r.balanced&&r.ok)W.push({t:exp?`Net export ${f(r.N,0)} BCY (${f(r.loose,0)} LCY${r.trucks>0?`, ${f(r.trucks,0)} loads`:''}). To balance, raise the profile in cut or add fill areas; otherwise identify an approved disposal site.`
+   :`Net import ${f(-r.N,0)} BCY of borrow (${f(r.loose,0)} LCY${r.trucks>0?`, ${f(r.trucks,0)} loads`:''}; ${f(-r.N*(1-r.sh),0)} CCY in place). To balance, lower the profile in fill; otherwise specify a certified fill source.`,cls:'bad'});
+  if(r.nPyr&&r.ok)W.push({t:`Pyramid rule applied in ${r.nPyr} segment${r.nPyr>1?'s':''}. Valid where the area tapers to a point; for wedge-shaped transitions turn it off.`,cls:'warn'});
+  if(r.prism&&r.ok&&!r.nPr)W.push({t:'No equal-length segment pairs: average end area used throughout.',cls:'warn'});
+  const gaps=r.segs.filter(g=>g.ok&&g.L>100);if(gaps.length)W.push({t:`${gaps.length} segment${gaps.length>1?'s':''} longer than 100 ft (first: ${sta(gaps[0].s1)} to ${sta(gaps[0].s2)}). Check for breaks needing an intermediate section.`,cls:'warn'});
+  const tr=r.segs.filter(g=>g.ok&&((g.c1>0&&g.c2===0&&g.f1===0&&g.f2>0)||(g.c1===0&&g.c2>0&&g.f1>0&&g.f2===0)));if(tr.length)W.push({t:`Cut/fill transition within ${tr.length} segment${tr.length>1?'s':''} (first: ${sta(tr[0].s1)} to ${sta(tr[0].s2)}). Add a section at the grade point.`,cls:'warn'});
+  if(S.shrink<0)W.push({t:'Negative shrinkage: material bulks when compacted (net swell). Confirm with the geotechnical report.',cls:'warn'});
+  if(r.balanced&&r.ok)W.push({t:`Balanced within ±${f(S.tol,1)}% (net ${f(r.N,0)} BCY).`,cls:'ok'});
+  AK.warns($('#warns'),W);
+  const st=$('#rst');st.hidden=!r.ok;st.style.display=r.ok?'':'none';st.className='status '+(r.balanced?'ok':'bad');st.textContent=r.balanced?`Balances within ±${f(S.tol,1)}%`:`Does not balance: ${exp?'export':'import'}`;
+  AK.kpis($('#kpis'),[{l:'Cut (bank)',v:f(r.C,0),u:'BCY'},{l:'Fill (compacted)',v:f(r.F,0),u:'CCY'},{l:'Fill as bank needed',v:f(r.Fb,0),u:'BCY'},
+   {l:exp?'Export, loose':'Import, loose',v:f(r.loose,0),u:'LCY',cls:r.balanced?'':'bad'},{l:'Truckloads',v:r.trucks>0?f(r.trucks,0):'-'},
+   {l:'Correction vs AEA (cut / fill)',v:`${f(r.corrC,0)} / ${f(r.corrF,0)}`,u:'CY'},{l:'Max mass ordinate',v:f(r.mMax,0),u:'BCY'},{l:'Balance points',v:r.bal.length?r.bal.map(b=>sta(b,0)).join(', '):'none'}]);
+  $('#rowTot').textContent=`${r.rows.length} stations, ${f(r.len,0)} ft`;
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cMh',cfgMh);AK.chart('cSeg',cfgSeg)},
+ scenarios:{cols:[['Method',S=>S.method==='prism'?'Prismoidal':'AEA'],['Pyramid',S=>S.pyr?'on':'off'],['Shrink (%)',S=>f(S.shrink,1)],['Cut (BCY)',(S,r)=>f(r.C,0)],['Fill (CCY)',(S,r)=>f(r.F,0)],['Net (BCY)',(S,r)=>(r.N>=0?'+':'')+f(r.N,0)],['Loose (LCY)',(S,r)=>f(r.loose,0)]]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#iso'),1200);const mh=await AK.chartPNG(cfgMh,640,280),sg=await AK.chartPNG(cfgSeg,640,280);
+  const exp=r.N>=0;
+  return{title:'Earthwork Cut and Fill',short:'Earthwork cut & fill | end area volumes',filename:`Earthwork ${S.proj||''}`,
+   headline:{label:r.balanced?'Net earthwork (balanced)':exp?'Net export':'Net import',value:`${f(Math.abs(r.N),0)} BCY  (${f(r.loose,0)} LCY)`,side:[`Cut ${f(r.C,0)} BCY`,`Fill ${f(r.F,0)} CCY = ${f(r.Fb,0)} BCY`,`Shrink ${f(S.shrink,1)}%  Swell ${f(S.swell,1)}%`,r.balanced?'Balances within tolerance':'Does not balance']},
+   sections:[{h:'Inputs',kv:[['Method',S.method==='prism'?'Prismoidal formula on equal-length pairs, average end area elsewhere':'Average end area'],['Pyramid rule where an end area is zero',S.pyr?'On (V = A L / 3)':'Off'],['Shrinkage (bank to compacted)',`${f(S.shrink,1)} %`],['Swell (bank to loose)',`${f(S.swell,1)} %`],['Truck capacity',`${f(S.truck,1)} LCY`],['Balance tolerance',`${f(S.tol,1)} %`],['Length',`${sta(r.first)} to ${sta(r.last)} (${f(r.len,1)} ft)`]]},
+    fig&&{h:'Sections along the alignment',image:fig,caption:'Oblique view: section heights proportional to end area (cut above, fill below the alignment). Numbers between stations are segment volumes in CY.',maxH:250},
+    {h:'Segment volumes',table:{head:[['From','To','L (ft)','Cut A1-A2 (sf)','Fill A1-A2 (sf)','Cut (BCY)','Fill (CCY)','Method','Mass at end (BCY)']],
+     body:r.segs.map((g,k)=>[sta(g.s1),sta(g.s2),f(g.L,1),`${f(g.c1,1)} - ${f(g.c2,1)}`,`${f(g.f1,1)} - ${f(g.f2,1)}`,f(g.vc,1),f(g.vf,1),g.ok?`${HOW[g.hc]==HOW[g.hf]?HOW[g.hc]:HOW[g.hc]+' / '+HOW[g.hf]}`:'skipped',f(r.M[k+1],0)]),
+     foot:[['Total','',f(r.len,1),'','',f(r.C,1),f(r.F,1),'',f(r.N,0)]]},right:[2,5,6,8]},
+    {h:'Computation',lines:[...r.segs.filter(g=>g.ok).map(g=>`${sta(g.s1)}-${sta(g.s2)}  L=${f(g.L,2)}  Vc=${f(g.vc,2)} CY (${HOW[g.hc]})  Vf=${f(g.vf,2)} CY (${HOW[g.hf]})`),
+     ...r.pairs.filter(p=>p.c||p.f).map(p=>`Prismoidal pair ${sta(r.segs[p.a].s1)}-${sta(r.segs[p.b].s2)}: V = (2L/6)(A1 + 4Am + A3)/27; Cp = (L/6)(A1 - 2Am + A3)/27 = ${f(p.c?p.c.Cp:0,2)} CY cut, ${f(p.f?p.f.Cp:0,2)} CY fill`),
+     `C = ${f(r.C,2)} BCY;  F = ${f(r.F,2)} CCY;  Fb = F/(1 - s) = ${f(r.F,2)}/(1 - ${f(r.sh,3)}) = ${f(r.Fb,2)} BCY`,
+     `N = C - Fb = ${f(r.N,2)} BCY  (${exp?'export':'import'});  loose = |N|(1 + w) = ${f(r.loose,2)} LCY;  loads = ${r.trucks>0?f(r.trucks,0):'-'}`,
+     `Plain average end area: cut ${f(r.EC,2)} BCY, fill ${f(r.EF,2)} CCY`,`Balance points: ${r.bal.length?r.bal.map(b=>sta(b,1)).join(', '):'none'}`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    mh&&{h:'Mass haul diagram',image:{url:mh,w:640,h:280},maxH:220},sg&&{h:'Cut and fill by segment',image:{url:sg,w:640,h:280},maxH:220}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.'}}
+});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Slope Reduction &amp; Trig Heights | Alaimo Engineering Calculators</title>
+<meta name="description" content="Reduce a total-station slope distance and zenith or vertical angle to horizontal distance and elevation difference, with curvature and refraction, reciprocal observations, error budget and reduction to sea level or the ellipsoid.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Surveying &amp; Geomatics</a><span class="sep">/</span><span>Slope reduction &amp; trig heights</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Surveying &amp; Geomatics</div>
+  <h1>Slope reduction &amp; trig heights</h1>
+  <p>Horizontal distance, elevation difference and target elevation from slope distance and zenith or vertical angle, with combined curvature and refraction, reciprocal-observation averaging, error propagation and optional reduction to sea level or the ellipsoid.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="\Delta El=S\cos z+h_i-h_r+\frac{(1-k)H^2}{2R}" data-inline></span><small>S slope distance, z zenith angle, H = S sin z horizontal distance, k refraction coefficient, R Earth radius (ft)</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Observation <span>Instrument at A, sighting the target at B</span></h2><div id="inObs"></div></div>
+  <div class="sec"><h2>Heights <span>Station elevation, instrument and target heights</span></h2><div id="inHt"></div></div>
+  <div class="sec"><h2>Curvature and refraction <span id="crSub">Combined correction</span></h2><div id="inCR"></div></div>
+  <div class="sec"><h2>Reciprocal observation <span>Instrument at B, sighting A</span></h2><div id="inRec"></div></div>
+  <div class="sec"><h2>Distance reduction <span>Optional: to sea level or the ellipsoid</span></h2><div id="inRed"></div></div>
+  <div class="sec"><h2>Accuracy <span>Error budget and acceptance</span></h2><div id="inAcc"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="tri" viewBox="0 0 800 520" role="img" aria-label="Trigonometric height triangle between instrument and target with exaggerated Earth curvature"></svg>
+   <div class="qbox"><div class="k" id="rk">Elevation of B</div><div class="q"><span id="rv">-</span><small id="ru">ft</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>How the answer responds</h2>
+ <p>Curvature and refraction grow with the square of distance, so they are negligible on short shots and dominant on long ones. Angle errors grow linearly with distance.</p>
+ <div class="charts">
+  <div class="card"><h3>Curvature and refraction against distance</h3><p class="sub">Curvature alone (k = 0), the combined correction for your k, and the textbook 0.0206 M&sup2; rule. The dot is your sight.</p><div class="cfig"><canvas id="cCR"></canvas></div></div>
+  <div class="card"><h3>Elevation error from a zenith-angle error</h3><p class="sub">Error in &Delta;El = H&middot;&delta;z for your sight length and half and double it. The dashed line is your vertical tolerance; the dot is your instrument's angle accuracy.</p><div class="cfig"><canvas id="cErr"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Save observations to compare sets, faces or refraction assumptions. Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. CP-101 to BM-7 set 1" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1 substitutes your current inputs into every equation. The logic section explains how the calculator gets from inputs to answer. Part 2 derives each equation from first principles and states where it stops being valid.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>How the calculator works</h3>
+ <div class="logic">
+  <div><b>1. Angle</b>A vertical angle &alpha; is converted to a zenith angle z = 90&deg; &minus; &alpha;. Angles are entered in degrees, minutes and seconds; z must lie between 0&deg; and 180&deg; (face left). Face-right readings must be reduced to face left first (z = 360&deg; &minus; z<sub>FR</sub>).</div>
+  <div><b>2. Plane reduction</b>H = S sin z and V = S cos z give the horizontal distance at the instrument and the height of the target above the instrument's horizontal.</div>
+  <div><b>3. Curvature and refraction</b>The closed form (1 &minus; k)H&sup2;/2R is added to V. As a check, the exact spherical triangle (law of cosines with the refraction angle k&psi;/2) is solved too; the two agree to well under 0.001 ft below about 2 miles. No iteration or solver is needed.</div>
+  <div><b>4. Reciprocal</b>With the reciprocal shot, &Delta;El from each end is computed, the two are averaged (C&amp;R cancels) and the discrepancy is checked. The refraction coefficient that would make both ends agree is reported as k<sub>obs</sub>.</div>
+  <div><b>5. Reduction</b>The mean horizontal distance is scaled by R/(R + h<sub>m</sub>), where h<sub>m</sub> is the mean height of the line of sight above the chosen datum (NAVD 88 for sea level, or plus the geoid height N for the ellipsoid).</div>
+  <div><b>6. Checks</b>The 95% error in &Delta;El (1.96&sigma;, from &sigma;<sub>z</sub>, &sigma;<sub>S</sub> and &sigma;<sub>k</sub>) and the reciprocal discrepancy are compared with your vertical tolerance. Sights longer than 1,000 ft without C&amp;R, steep sights and grazing lines of sight are flagged.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) The Earth is a sphere of radius R over the length of the sight (R = 20,906,000 ft by default; the Gaussian radius in New Jersey is about 20,913,000 ft and the difference is immaterial). (2) The line of sight is a circular arc of radius R/k, i.e. the vertical refraction gradient is constant along it. (3) Instrument and target heights are measured vertically above the marks. (4) The zenith angle is the mean of face left and face right, with index error removed.</p>
+
+ <div class="thm"><b>1. Plane triangle.</b> The slope distance S from the instrument's trunnion axis to the target makes the zenith angle z with the plumb line. Resolving S along and across the vertical:
+  <div class="eq" data-tex="H=S\sin z,\qquad V=S\cos z,\qquad z=90^\circ-\alpha"></div>
+  The mark-to-mark difference adds the instrument height and subtracts the target height: &Delta;El = V + h<sub>i</sub> &minus; h<sub>r</sub>, before any curvature effect.</div>
+
+ <div class="thm"><b>2. Curvature.</b> The instrument's horizontal is tangent to the level surface. At horizontal distance H the level surface has dropped below the tangent by c, from the right triangle with the Earth's centre:
+  <div class="eq" data-tex="(R+c)^2=R^2+H^2\ \Longrightarrow\ c=\sqrt{R^2+H^2}-R=\frac{H^2}{2R}-\frac{H^4}{8R^3}+\cdots\approx\frac{H^2}{2R}"></div>
+  A target on that level surface therefore looks c lower than the instrument, so c is added to the observed V. <b>Refraction.</b> The line of sight bends toward the denser air below, along an arc of radius R/k. By the same geometry, the arc departs from the straight chord-tangent by r = H&sup2;/(2R/k) = kH&sup2;/2R, which makes the target look higher, so r is subtracted:
+  <div class="eq" data-tex="h_{cr}=c-r=\frac{H^2}{2R}-\frac{kH^2}{2R}=\frac{(1-k)H^2}{2R}"></div></div>
+
+ <div class="thm"><b>3. The textbook constants (units derivation).</b> With H = 1,000 ft (M = 1, M in thousands of feet) and R = 20,906,000 ft:
+  <div class="eq" data-tex="\frac{(1000\ \text{ft})^2}{2\times20{,}906{,}000\ \text{ft}}=0.023917\ \text{ft}\quad\Longrightarrow\quad h_{cr}=0.023917(1-k)M^2\ \text{ft}"></div>
+  For k = 0.14 (refraction one-seventh of curvature) this is <b>0.0206 M&sup2; ft</b>, the familiar rule; for k = 0.13 it is 0.0208 M&sup2;. With distance in miles (5,280 ft), 0.0206 &times; 5.28&sup2; = 0.574 M&sup2;<sub>mi</sub> ft; in metres with R = 6,371 km and K in km, 0.86 &times; 10<sup>6</sup>/(2 &times; 6.371 &times; 10<sup>6</sup>) = 0.0675 K&sup2; m. The calculator uses the exact (1 &minus; k)H&sup2;/2R with your k and R, and quotes 0.0206 M&sup2; only for comparison.</div>
+
+ <div class="thm"><b>4. Theorem: simultaneous reciprocal observations cancel curvature and refraction exactly.</b> Let the instrument at A observe B, and the instrument at B observe A, with the same k (simultaneous, similar conditions) and horizontal distance H. From each end:
+  <div class="eq" data-tex="\Delta El_{AB}=S_1\cos z_1+h_{i1}-h_{r1}+\frac{(1-k)H^2}{2R},\qquad \Delta El_{BA}=S_2\cos z_2+h_{i2}-h_{r2}+\frac{(1-k)H^2}{2R}"></div>
+  Since &Delta;El<sub>BA</sub> = &minus;&Delta;El<sub>AB</sub>, take half the difference:
+  <div class="eq" data-tex="\Delta El_{AB}=\tfrac12\big(\Delta El_{AB}-\Delta El_{BA}\big)=\tfrac12\Big[(S_1\cos z_1+h_{i1}-h_{r1})-(S_2\cos z_2+h_{i2}-h_{r2})\Big]"></div>
+  The (1 &minus; k)H&sup2;/2R terms subtract out, so the mean is independent of both R and k. &nbsp;&#8718; &nbsp;Adding instead of subtracting gives the refraction that was actually present:
+  <div class="eq" data-tex="(S_1\cos z_1+h_{i1}-h_{r1})+(S_2\cos z_2+h_{i2}-h_{r2})=-\frac{(1-k)H^2}{R}\ \Longrightarrow\ k_{obs}=1+\frac{R\,\Sigma}{H^2}"></div>
+  where &Sigma; is the left-hand sum. k<sub>obs</sub> far outside 0 to 0.3 points to a blunder (wrong height of instrument or target, wrong face) rather than unusual refraction.</div>
+
+ <div class="thm"><b>5. Exact spherical check.</b> Let O be the Earth's centre, the instrument (trunnion axis) at radius R + h<sub>1</sub>, h<sub>1</sub> = El<sub>A</sub> + h<sub>i</sub>. The refracted ray arrives at the target with the chord direction rotated by the refraction angle &delta; = k&psi;/2, where &psi; is the central angle, so the chord zenith angle is z + &delta;. The law of cosines in triangle O-instrument-target gives
+  <div class="eq" data-tex="(R+h_2)^2=(R+h_1)^2+S^2+2(R+h_1)S\cos(z+\delta),\qquad \psi=\operatorname{atan2}\big(S\sin(z+\delta),\,R+h_1+S\cos(z+\delta)\big)"></div>
+  Expanding the square root to second order in S/R reproduces h<sub>2</sub> &minus; h<sub>1</sub> = S cos z + (1 &minus; k)S&sup2;sin&sup2;z/2R, the closed form. The calculator solves this exactly (two fixed-point passes for &psi;) and shows the difference.</div>
+
+ <div class="thm"><b>6. Error propagation.</b> Differentiating &Delta;El with respect to each observation and combining independent errors:
+  <div class="eq" data-tex="\sigma_{\Delta El}^2=(\cos z\,\sigma_S)^2+\Big(S\sin z\,\frac{\sigma_z''}{206{,}265}\Big)^2+\Big(\frac{H^2}{2R}\sigma_k\Big)^2+\sigma_{h_i}^2+\sigma_{h_r}^2"></div>
+  206,265 = 180 &times; 3600/&pi; converts arc-seconds to radians. Near-horizontal sights make the distance term vanish (cos z &asymp; 0), so the zenith angle and the heights dominate: 5&Prime; at 2,000 ft is 0.048 ft.</div>
+
+ <div class="thm"><b>7. Reduction of the distance.</b> The horizontal distance is measured at the mean height h<sub>m</sub> of the line of sight. By similar arcs (as in the elevation factor):
+  <div class="eq" data-tex="D_0=\bar H\,\frac{R}{R+h_m},\qquad h_m=\frac{(El_A+h_i)+(El_B+h_r)}{2}\ (+N\ \text{for the ellipsoid})"></div>
+  For the ellipsoid, use the ellipsoid height h = H<sub>orth</sub> + N; in New Jersey N &asymp; &minus;33 m (&minus;108 ft), so ellipsoid heights near the coast are negative and D<sub>0</sub> slightly exceeds the measured distance.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Refraction is the weak link. k varies from about &minus;0.5 to +0.5 with time of day and height of the line of sight above the ground; 0.13 is a long-term average. Over warm pavement or water, near the ground or near midday, use reciprocal simultaneous observations or keep sights short.</li>
+  <li>The closed form assumes a spherical Earth and a circular line of sight; it is excellent to a few miles. Beyond about 2 miles use geodetic trigonometric levelling (deflection of the vertical, ellipsoidal normal sections).</li>
+  <li>Trigonometric heights are not a substitute for differential levelling to FGCS orders: for benchmarks and drainage design use the leveling calculator and a closed level run.</li>
+  <li>Heights here are relative to the level surface through the instrument; they are orthometric (NAVD 88) only if El<sub>A</sub> is, and only to the accuracy of the spherical model.</li>
+  <li>The sea-level/ellipsoid reduction is the elevation factor only; the grid scale factor is in the NJ State Plane scale factor calculator.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>Ghilani, C. D. (2021). Elementary Surveying: An Introduction to Geomatics, 16th ed. Pearson. Ch. 4 (curvature and refraction, h<sub>cr</sub> = 0.0206 M&sup2;) and trigonometric leveling.</li>
+  <li>Ghilani, C. D. (2017). Adjustment Computations: Spatial Data Analysis, 6th ed. Wiley. (Error propagation.)</li>
+  <li>Bomford, G. (1980). Geodesy, 4th ed. Oxford University Press. (Refraction coefficient, reciprocal observations.)</li>
+  <li>Rueger, J. M. (1990). Electronic Distance Measurement: An Introduction, 3rd ed. Springer. (Reduction of slope distances to the ellipsoid.)</li>
+  <li>National Geodetic Survey. GEOID18 technical details. <a href="https://geodesy.noaa.gov/GEOID/GEOID18/geoid18_tech_details.shtml">geodesy.noaa.gov</a></li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,sig,svg,pal}=AK;
+const D2R=Math.PI/180,RHO=180*3600/Math.PI,M2FT=3937/1200;
+const dms=(D,M,S)=>Math.abs(D)+Math.abs(M)/60+Math.abs(S)/3600;
+function toDMS(x){if(!Number.isFinite(x))return'-';const sg=x<0?'−':'';let a=Math.abs(x),d=Math.floor(a),m=Math.floor((a-d)*60),s=((a-d)*60-m)*60;if(s>=59.95){s=0;m++}if(m>=60){m=0;d++}return`${sg}${d}° ${String(m).padStart(2,'0')}′ ${s.toFixed(1).padStart(4,'0')}″`}
+const texDMS=x=>toDMS(x).replace(/°/,'^\\circ').replace(/′/,"'").replace(/″/,"''").replace(/ /g,'\\,').replace('−','-');
+
+/* exact spherical trig height: instrument radius R+h1, slope S, observed zenith z, refraction k */
+function exactDh(R,h1,S,z,k){let psi=S*Math.sin(z)/R,zc=z,r2=R+h1;for(let i=0;i<3;i++){zc=z+k*psi/2;const a=R+h1;r2=Math.sqrt(a*a+S*S+2*a*S*Math.cos(zc));psi=Math.atan2(S*Math.sin(zc),a+S*Math.cos(zc))}return{dh:r2-R-h1,psi}}
+
+/* ---------- pure calculation ---------- */
+function calc(S){const r={};
+ const z1=S.atype==='va'?(90-(S.vaSign<0?-1:1)*dms(S.vaD,S.vaM,S.vaS))*D2R:dms(S.zD,S.zM,S.zS)*D2R;r.z1=z1;
+ r.valid=Number.isFinite(z1)&&z1>0&&z1<Math.PI&&S.S>0;
+ const R=S.cr?S.R:Infinity,k=S.cr?S.k:0;r.R=S.R;r.k=k;
+ r.H1=S.S*Math.sin(z1);r.V1=S.S*Math.cos(z1);
+ r.c=S.R>0?r.H1*r.H1/(2*S.R):NaN;r.cr=S.cr&&S.R>0?(1-S.k)*r.H1*r.H1/(2*S.R):0;
+ r.rule=0.0206*(r.H1/1000)**2;
+ r.d1=r.V1+S.hi-S.hr+r.cr;
+ // exact sphere check (only meaningful with C&R)
+ if(S.cr&&S.R>0&&r.valid){const ex=exactDh(S.R,S.elA+S.hi,S.S,z1,S.k);r.dEx=ex.dh+S.hi-S.hr;r.psi=ex.psi;r.exDiff=r.dEx-r.d1}else{r.dEx=NaN;r.exDiff=NaN}
+ r.rec=!!S.rec;
+ if(r.rec){const z2=dms(S.z2D,S.z2M,S.z2S)*D2R;r.z2=z2;r.valid2=z2>0&&z2<Math.PI&&S.S2>0;r.H2=S.S2*Math.sin(z2);r.V2=S.S2*Math.cos(z2);
+  r.cr2=S.cr&&S.R>0?(1-S.k)*r.H2*r.H2/(2*S.R):0;r.d2=r.V2+S.hi2-S.hr2+r.cr2; // B to A
+  r.dMean=(r.d1-r.d2)/2;r.disc=r.d1+r.d2; // should be 0
+  const Hm=(r.H1+r.H2)/2,sum=(r.V1+S.hi-S.hr)+(r.V2+S.hi2-S.hr2);r.kObs=Hm>0?1+S.R*sum/(Hm*Hm):NaN;r.Hm=Hm}
+ else{r.dMean=r.d1;r.Hm=r.H1}
+ r.dEl=r.dMean;r.elB=S.elA+r.dEl;
+ // error budget (single observation from A)
+ const sz=S.sz/RHO;r.eS=Math.abs(Math.cos(z1))*S.sS;r.eZ=r.H1*sz;r.eK=S.cr&&S.R>0?r.H1*r.H1/(2*S.R)*S.sk:0;r.eH=Math.SQRT2*S.sh;
+ r.sig=Math.sqrt(r.eS**2+r.eZ**2+r.eK**2+r.eH**2);if(r.rec)r.sig=Math.sqrt(r.eS**2+r.eZ**2+r.eH**2)/Math.SQRT2; // mean of two: C&R cancels
+ r.e95=1.96*r.sig;
+ // reduction
+ const Nft=S.Ngeoid*M2FT;r.hm=(S.elA+S.hi+r.elB+S.hr)/2+(S.red==='ell'?Nft:0);
+ r.D0=S.red==='none'?NaN:(S.R+r.hm>0?r.Hm*S.R/(S.R+r.hm):NaN);r.EF=S.red==='none'?NaN:S.R/(S.R+r.hm);
+ r.slopePct=r.H1>0?r.V1/r.H1*100:NaN;
+ r.tolOK=r.valid&&r.e95<=S.tol&&(!r.rec||Math.abs(r.disc)<=S.tol);
+ return r}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#tri');s.innerHTML='';
+ svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const defs=svg('defs',{},s),m=svg('marker',{id:'ar',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:P.ink},m);
+ if(!r.valid){svg('text',{x:560,y:300,'text-anchor':'middle','font-size':18,fill:P.bad,text:'Enter a slope distance and a zenith angle between 0° and 180°'},s);AK.legend($('#legend'),[]);return}
+ const xA=110,xB=640,base=440,up=r.d1>0;
+ const hpx=Math.abs(r.d1)<0.005?0:40+110*Math.min(1,Math.abs(r.d1)/Math.max(1,0.04*r.H1));
+ const yA=base-(up?0:hpx),yB=base-(up?hpx:0);
+ const gap=S.cr?30:0; // exaggerated curvature drop at B
+ const hiPx=46,hrPx=46;
+ // earth: level surface through A (exaggerated arc), ground fill
+ const yLev=x=>yA+gap*((x-xA)/(xB-xA))**2;
+ let d=`M0,520 L0,${yLev(0)}`;for(let x=0;x<=800;x+=20)d+=` L${x},${yLev(x)}`;d+=' L800,520 Z';
+ svg('path',{d,fill:P.dark?'#22344d':'#e6e0d2'},s);
+ let lv='';for(let x=40;x<=780;x+=10)lv+=(lv?' L':'M')+`${x},${yLev(x)}`;svg('path',{d:lv,fill:'none',stroke:P.mute,'stroke-width':1.5,'stroke-dasharray':'6 5'},s);
+ svg('text',{x:790,y:513,'text-anchor':'end','font-size':12,fill:P.mute,text:S.cr?'level surface through A (curvature exaggerated)':'level surface (no curvature applied)'},s);
+ // ground under B (hill/valley) for the target
+ svg('path',{d:`M${xB-90},${yLev(xB-90)} Q${xB-40},${yB+4} ${xB},${yB} Q${xB+40},${yB+4} ${xB+90},${yLev(xB+90)} Z`,fill:P.dark?'#2b4262':'#d8cfba',stroke:'none'},s);
+ // marks
+ svg('rect',{x:xA-7,y:yA-3,width:14,height:6,fill:P.ink},s);svg('rect',{x:xB-7,y:yB-3,width:14,height:6,fill:P.ink},s);
+ // instrument: tripod + scope
+ const yI=yA-hiPx;svg('path',{d:`M${xA-18},${yA} L${xA},${yI+10} L${xA+18},${yA} M${xA},${yA} L${xA},${yI+10}`,stroke:P.ink,'stroke-width':2,fill:'none'},s);
+ svg('rect',{x:xA-9,y:yI-8,width:18,height:16,rx:3,fill:P.navyT},s);
+ // target pole + prism
+ const yT=yB-hrPx;svg('line',{x1:xB,y1:yB,x2:xB,y2:yT,stroke:P.gold,'stroke-width':4},s);svg('circle',{cx:xB,cy:yT,r:7,fill:P.gold,stroke:P.ink,'stroke-width':1.2},s);
+ // horizontal tangent through instrument
+ svg('line',{x1:xA,y1:yI,x2:xB+130,y2:yI,stroke:P.mute,'stroke-width':1.2},s);svg('text',{x:xA+150,y:r.V1>=0?yI+16:yI-7,'font-size':12,fill:P.mute,text:'horizontal at hᵢ'},s);
+ // level surface through instrument (to show C&R gap at B)
+ const yIL=x=>yI+gap*((x-xA)/(xB-xA))**2;
+ if(S.cr){let p='';for(let x=xA;x<=xB+90;x+=10)p+=(p?' L':'M')+`${x},${yIL(x)}`;svg('path',{d:p,fill:'none',stroke:P.series[2],'stroke-width':1.4,'stroke-dasharray':'2 4'},s)}
+ // line of sight: straight chord and refracted arc (bowed up)
+ svg('line',{x1:xA,y1:yI,x2:xB,y2:yT,stroke:P.ink,'stroke-width':1,'stroke-dasharray':'3 3'},s);
+ const mx=(xA+xB)/2,my=(yI+yT)/2-(S.cr?Math.max(4,gap*S.k*1.4):0);
+ svg('path',{d:`M${xA},${yI} Q${mx},${my} ${xB},${yT}`,fill:'none',stroke:P.bad,'stroke-width':2.4},s);
+ // labels
+ const ang=Math.atan2(yT-yI,xB-xA)*180/Math.PI;
+ svg('text',{x:mx,y:(yI+yT)/2-16-(S.cr?gap*S.k:0),'text-anchor':'middle','font-size':15,'font-weight':600,fill:P.ink,transform:`rotate(${ang} ${mx} ${(yI+yT)/2-16})`,text:`S = ${f(S.S,3)} ft`},s);
+ // zenith arc at instrument
+ svg('line',{x1:xA,y1:yI,x2:xA,y2:yI-70,stroke:P.mute,'stroke-width':1,'stroke-dasharray':'3 3'},s);
+ const a0=-Math.PI/2,a1=Math.atan2(yT-yI,xB-xA),rr=40;svg('path',{d:`M${xA},${yI-rr} A${rr},${rr} 0 0 1 ${xA+rr*Math.cos(a1)},${yI+rr*Math.sin(a1)}`,fill:'none',stroke:P.gold,'stroke-width':2},s);
+ svg('text',{x:xA+30,y:yI-44,'font-size':14,'font-weight':600,fill:P.goldT,text:`z = ${toDMS(r.z1/D2R)}`},s);
+ // HI / HR
+ svg('text',{x:xA-14,y:(yA+yI)/2+4,'text-anchor':'end','font-size':13,fill:P.ink,text:`hᵢ ${f(S.hi,2)}`},s);
+ svg('text',{x:xB+12,y:(yB+yT)/2+4,'font-size':13,fill:P.ink,text:`hᵣ ${f(S.hr,2)}`},s);
+ svg('text',{x:xA,y:yA+22,'text-anchor':'middle','font-size':14,'font-weight':700,fill:P.ink,text:'A'},s);svg('text',{x:xA,y:yA+38,'text-anchor':'middle','font-size':12,fill:P.mute,text:`El ${f(S.elA,2)}`},s);
+ svg('text',{x:xB+12,y:yB+6,'font-size':14,'font-weight':700,fill:P.ink,text:'B'},s);svg('text',{x:xB+12,y:yB+22,'font-size':12,fill:P.mute,text:`El ${f(S.elA+r.d1,2)}`},s);
+ // V dimension at B (from horizontal to target)
+ const xd=xB-36;svg('line',{x1:xd,y1:yI,x2:xd,y2:yT,stroke:P.ink,'stroke-width':1.3,'marker-start':'url(#ar)','marker-end':'url(#ar)'},s);
+ if(Math.abs(yT-yI)>18)svg('text',{x:xd-6,y:(yI+yT)/2+4,'text-anchor':'end','font-size':13,fill:P.ink,text:`V = ${f(r.V1,3)}`},s);
+ // C&R gap
+ if(S.cr){const x2=xB+80;svg('line',{x1:x2,y1:yI,x2:x2,y2:yIL(xB),stroke:P.series[2],'stroke-width':1.6,'marker-start':'url(#ar)','marker-end':'url(#ar)'},s);
+  svg('text',{x:x2+7,y:yI+gap/2,'font-size':12.5,fill:P.series[2],'font-weight':600,text:'c − r'},s);svg('text',{x:x2+7,y:yI+gap/2+15,'font-size':12.5,fill:P.series[2],'font-weight':600,text:f(r.cr,3)},s)}
+ // H dimension
+ const yh=Math.max(yA,yB)+58>500?Math.min(yA,yB)-0:Math.max(yA,yB)+58;
+ svg('line',{x1:xA,y1:yh,x2:xB,y2:yh,stroke:P.ink,'stroke-width':1.3,'marker-start':'url(#ar)','marker-end':'url(#ar)'},s);
+ svg('text',{x:(xA+xB)/2,y:yh-6,'text-anchor':'middle','font-size':14,fill:P.ink,'font-weight':600,text:`H = ${f(r.H1,3)} ft`},s);
+ svg('text',{x:790,y:16,'text-anchor':'end','font-size':11.5,fill:P.mute,'font-style':'italic',text:'Schematic: vertical scale and curvature exaggerated'},s);
+ AK.legend($('#legend'),[[P.bad,'Refracted line of sight'],[P.ink,'Straight chord',true],[P.series[2],'Level surface through instrument',true],[P.mute,'Level surface through A',true],[P.gold,'Target / prism pole']]);
+}
+
+/* ---------- live proof ---------- */
+function live(S,r){const st=[];if(!r.valid){AK.steps($('#live'),[{t:'Observation incomplete',tex:'0^\\circ<z<180^\\circ,\\ S>0',x:'Enter a valid zenith angle and slope distance.'}]);return}
+ if(S.atype==='va')st.push({t:'Zenith angle from vertical angle',tex:`z=90^\\circ-\\alpha=90^\\circ-(${S.vaSign<0?'-':''}${texDMS(dms(S.vaD,S.vaM,S.vaS))})=${texDMS(r.z1/D2R)}`});
+ st.push({t:'Horizontal distance',tex:`H=S\\sin z=${tf(S.S,3)}\\sin(${texDMS(r.z1/D2R)})=${tf(r.H1,3)}\\ \\text{ft}`},
+  {t:'Vertical component',tex:`V=S\\cos z=${tf(S.S,3)}\\cos(${texDMS(r.z1/D2R)})=${tf(r.V1,3)}\\ \\text{ft}`,x:`Grade of the line of sight ${f(r.slopePct,2)} %.`},
+  S.cr?{t:'Combined curvature and refraction',tex:`h_{cr}=\\frac{(1-k)H^2}{2R}=\\frac{(1-${tf(S.k,3)})(${tf(r.H1,2)})^2}{2\\times${tf(S.R,0)}}=${tf(r.cr,4)}\\ \\text{ft}`,x:`Curvature alone H²/2R = ${f(r.c,4)} ft; refraction ${f(r.c-r.cr,4)} ft. Textbook rule 0.0206 M² = 0.0206 × ${f(r.H1/1000,3)}² = ${f(r.rule,4)} ft (k ≈ 0.14).`}
+   :{t:'Curvature and refraction not applied',tex:`h_{cr}=0`,x:`It would be ${f((1-S.k)*r.H1*r.H1/(2*S.R),4)} ft at k = ${f(S.k,2)}.`},
+  {t:'Elevation difference A to B',tex:`\\Delta El_{AB}=V+h_i-h_r+h_{cr}=${tf(r.V1,3)}+${tf(S.hi,3)}-${tf(S.hr,3)}+${tf(r.cr,4)}=${tf(r.d1,3)}\\ \\text{ft}`});
+ if(S.cr)st.push({t:'Exact spherical check',tex:`(R+h_2)^2=(R+h_1)^2+S^2+2(R+h_1)S\\cos(z+k\\psi/2)\\Rightarrow \\Delta El=${tf(r.dEx,5)}\\ \\text{ft}`,x:`ψ = ${sig(r.psi,5)} rad; differs from the closed form by ${f(r.exDiff*12,4)} in.`});
+ if(r.rec){st.push({t:'Reciprocal: B to A',tex:`\\Delta El_{BA}=S_2\\cos z_2+h_{i2}-h_{r2}+h_{cr}=${tf(r.V2,3)}+${tf(S.hi2,3)}-${tf(S.hr2,3)}+${tf(r.cr2,4)}=${tf(r.d2,3)}\\ \\text{ft}`,x:`z₂ = ${toDMS(r.z2/D2R)}, H₂ = ${f(r.H2,3)} ft.`},
+  {t:'Mean of reciprocal observations',tex:`\\Delta El=\\frac{\\Delta El_{AB}-\\Delta El_{BA}}{2}=\\frac{${tf(r.d1,3)}-(${tf(r.d2,3)})}{2}=${tf(r.dMean,3)}\\ \\text{ft}`,x:'Curvature and refraction cancel (Part 2, theorem 4).'},
+  {t:'Discrepancy and observed refraction',tex:`\\Delta El_{AB}+\\Delta El_{BA}=${tf(r.disc,3)}\\ \\text{ft},\\quad k_{obs}=1+\\frac{R\\Sigma}{\\bar H^2}=${tf(r.kObs,3)}`,x:`Tolerance ${f(S.tol,3)} ft.`})}
+ st.push({t:'Elevation of B',tex:`El_B=El_A+\\Delta El=${tf(S.elA,3)}+${tf(r.dEl,3)}=${tf(r.elB,3)}\\ \\text{ft}`},
+  {t:'Error budget (95%)',tex:`\\sigma=\\sqrt{(${tf(r.eS,4)})^2+(${tf(r.eZ,4)})^2+(${tf(r.eK,4)})^2+(${tf(r.eH,4)})^2}${r.rec?'/\\sqrt2':''}=${tf(r.sig,4)},\\ 1.96\\sigma=${tf(r.e95,3)}\\ \\text{ft}`,x:`Terms: distance cos z·σS, angle H·σz/206,265 (σz = ${f(S.sz,1)}″), refraction H²/2R·σk, heights √2·σh. Tolerance ${f(S.tol,3)} ft.`});
+ if(S.red!=='none')st.push({t:S.red==='ell'?'Reduction to the ellipsoid':'Reduction to sea level (NAVD 88 datum)',tex:`D_0=\\bar H\\frac{R}{R+h_m}=${tf(r.Hm,3)}\\times\\frac{${tf(S.R,0)}}{${tf(S.R,0)}+(${tf(r.hm,2)})}=${tf(r.D0,3)}\\ \\text{ft}`,x:`h<sub>m</sub> = mean height of the line of sight${S.red==='ell'?` + N (${f(S.Ngeoid,2)} m = ${f(S.Ngeoid*M2FT,2)} ft)`:''}. Factor ${f(r.EF,8)}.`});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgCR(P){const S=APP.S,r=APP.R,max=Math.max(5000,Math.ceil((r.H1||0)*1.5/500)*500),c=[],cr=[],ru=[];
+ for(let i=0;i<=50;i++){const x=max*i/50;c.push({x,y:x*x/(2*S.R)});cr.push({x,y:(1-S.k)*x*x/(2*S.R)});ru.push({x,y:0.0206*(x/1000)**2})}
+ return{type:'line',data:{datasets:[{label:'Curvature only, H²/2R',data:c,borderColor:P.series[2],borderWidth:2,pointRadius:0},{label:`C&R, k = ${S.k}`,data:cr,borderColor:P.series[0],borderWidth:2.8,pointRadius:0},{label:'0.0206 M² rule',data:ru,borderColor:P.gold,borderDash:[6,5],borderWidth:2,pointRadius:0},
+  {label:'Your sight',type:'scatter',data:r.valid?[{x:r.H1,y:(1-S.k)*r.H1*r.H1/(2*S.R)}]:[],backgroundColor:P.bad,pointRadius:7}]},options:AK.chartBase(P,'Horizontal distance H (ft)','Correction (ft)')}}
+function cfgErr(P){const S=APP.S,r=APP.R,H=r.valid?r.H1:1000,ds=[];const fam=[[H/2,P.series[2],1.8],[H,P.series[0],2.8],[H*2,P.series[3],1.8]];
+ fam.forEach(([h,c,w])=>{const d=[];for(let i=0;i<=40;i++){const e=20*i/40;d.push({x:e,y:h*e/RHO})}ds.push({label:`H = ${f(h,0)} ft`,data:d,borderColor:c,borderWidth:w,pointRadius:0})});
+ ds.push({label:'Vertical tolerance',data:[{x:0,y:S.tol},{x:20,y:S.tol}],borderColor:P.bad,borderDash:[6,5],borderWidth:2,pointRadius:0});
+ ds.push({label:'Your σz',type:'scatter',data:[{x:S.sz,y:H*S.sz/RHO}],backgroundColor:P.gold,pointRadius:7});
+ const o=AK.chartBase(P,'Zenith-angle error δz (arc-seconds)','Error in ΔEl (ft)');o.scales.x.min=0;o.scales.x.max=20;o.scales.y.min=0;
+ return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'survey.slope-reduction',
+ defaults:{proj:'Sample trig height CP-101 to BM-7 across Rancocas Creek',by:'',atype:'z',S:1850,zD:89,zM:12,zS:35,vaSign:1,vaD:0,vaM:47,vaS:25,elA:54.32,hi:5.12,hr:6.00,
+  cr:true,k:0.13,R:20906000,rec:true,S2:1850,z2D:90,z2M:45,z2S:45,hi2:5.25,hr2:5.40,red:'none',Ngeoid:-32.8,sz:5,sS:0.01,sk:0.05,sh:0.005,tol:0.10},
+ forms:{
+  '#inObs':[{k:'atype',label:'Angle type',type:'seg',options:[['z','Zenith angle'],['va','Vertical angle']]},
+   {k:'S',label:'Slope distance S',unit:'ft',type:'range',min:0.01,max:50000,smin:10,smax:6000,step:0.001},
+   {html:'<p class="hint" style="margin:6px 0 0">Zenith angle z (face left, 0° = straight up)</p>',show:S=>S.atype==='z'},
+   {grid:3,show:S=>S.atype==='z',fields:[{k:'zD',label:'deg',type:'number',min:0,max:180,step:1},{k:'zM',label:'min',type:'number',min:0,max:59,step:1},{k:'zS',label:'sec',type:'number',min:0,max:59.99,step:0.1}]},
+   {k:'vaSign',label:'Vertical angle',type:'seg',options:[[1,'+ elevation'],[-1,'− depression']],show:S=>S.atype==='va'},
+   {grid:3,show:S=>S.atype==='va',fields:[{k:'vaD',label:'deg',type:'number',min:0,max:90,step:1},{k:'vaM',label:'min',type:'number',min:0,max:59,step:1},{k:'vaS',label:'sec',type:'number',min:0,max:59.99,step:0.1}]}],
+  '#inHt':[{k:'elA',label:'Elevation of A (NAVD 88)',unit:'ft',type:'number',min:-1000,max:30000,step:0.001},
+   {grid:2,fields:[{k:'hi',label:'Instrument height hᵢ',unit:'ft',type:'number',min:0,max:20,step:0.001},{k:'hr',label:'Target height hᵣ',unit:'ft',type:'number',min:0,max:50,step:0.001}]}],
+  '#inCR':[{k:'cr',label:'Apply curvature and refraction',type:'check'},
+   {grid:2,fields:[{k:'k',label:'Refraction k',type:'number',min:-1,max:1,step:0.01},{k:'R',label:'Earth radius R',unit:'ft',type:'number',min:1e6,max:1e8,step:1000}]},
+   {html:'<p class="note">k = 0.13 is the commonly used long-term average (Gauss); the 0.0206 M² rule corresponds to k ≈ 0.14. R = 20,906,000 ft is the usual mean radius.</p>'}],
+  '#inRec':[{k:'rec',label:'Include reciprocal observation from B',type:'check'},
+   {k:'S2',label:'Slope distance B to A',unit:'ft',type:'number',min:0.01,max:50000,step:0.001,show:S=>S.rec},
+   {html:'<p class="hint" style="margin:6px 0 0">Zenith angle at B to A</p>',show:S=>S.rec},
+   {grid:3,show:S=>S.rec,fields:[{k:'z2D',label:'deg',type:'number',min:0,max:180,step:1},{k:'z2M',label:'min',type:'number',min:0,max:59,step:1},{k:'z2S',label:'sec',type:'number',min:0,max:59.99,step:0.1}]},
+   {grid:2,show:S=>S.rec,fields:[{k:'hi2',label:'hᵢ at B',unit:'ft',type:'number',min:0,max:20,step:0.001},{k:'hr2',label:'hᵣ at A',unit:'ft',type:'number',min:0,max:50,step:0.001}]}],
+  '#inRed':[{k:'red',label:'Reduce horizontal distance to',type:'seg',options:[['none','No reduction'],['sl','Sea level'],['ell','Ellipsoid']]},
+   {k:'Ngeoid',label:'Geoid height N (GEOID18)',unit:'m',type:'number',min:-120,max:100,step:0.01,show:S=>S.red==='ell',hint:'Typical central NJ about −32.8 m (sample, approximate); use the NGS GEOID18 value at the site.'}],
+  '#inAcc':[{grid:2,fields:[{k:'sz',label:'Zenith σ',unit:'″',type:'number',min:0,max:60,step:0.5},{k:'sS',label:'Distance σ',unit:'ft',type:'number',min:0,max:1,step:0.001}]},
+   {grid:2,fields:[{k:'sk',label:'Refraction σk',type:'number',min:0,max:0.5,step:0.01},{k:'sh',label:'Height σ (each)',unit:'ft',type:'number',min:0,max:0.1,step:0.001}]},
+   {k:'tol',label:'Vertical tolerance (95%)',unit:'ft',type:'number',min:0.001,max:5,step:0.005,hint:'Sample 0.10 ft; set to the project specification.'}]},
+ calc,
+ render(S,r){
+  $('#rv').textContent=r.valid?f(r.elB,3):'-';
+  $('#rs').textContent=r.valid?`ΔEl ${r.dEl>=0?'+':''}${f(r.dEl,3)} ft${r.rec?' (reciprocal mean)':''}  ·  H ${f(r.Hm,3)} ft`:'Check the observation';
+  $('#crSub').textContent=S.cr?`Correction ${f(r.cr,4)} ft at ${f(r.H1,0)} ft`:'Not applied';
+  const W=[];
+  if(!r.valid)W.push({t:'The zenith angle must be between 0° and 180° and the slope distance positive. Reduce face-right readings to face left (z = 360° − z<sub>FR</sub>).',cls:'bad'});
+  else{
+   if(!S.cr&&r.H1>1000)W.push(`Curvature and refraction are off, but at ${f(r.H1,0)} ft they amount to ${f((1-S.k)*r.H1*r.H1/(2*S.R),3)} ft. Turn the correction on or observe reciprocally.`);
+   if(r.e95>S.tol)W.push({t:`The 95% error in ΔEl (${f(r.e95,3)} ft) exceeds your ${f(S.tol,3)} ft tolerance; the angle term ${f(r.eZ,3)} ft dominates${r.eZ>=Math.max(r.eS,r.eK,r.eH)?'':' together with the others'}. Shorten the sight, take more sets, or use differential levelling.`,cls:'bad'});
+   if(r.rec){if(!r.valid2)W.push({t:'The reciprocal zenith angle or distance is invalid.',cls:'bad'});
+    else{if(Math.abs(r.disc)>S.tol)W.push({t:`Reciprocal observations disagree by ${f(r.disc,3)} ft (more than ${f(S.tol,3)} ft). Check instrument and target heights at both ends and the face of each reading.`,cls:'bad'});
+     if(r.kObs<-0.2||r.kObs>0.4)W.push(`Observed refraction k = ${f(r.kObs,2)} is implausible for a normal line of sight (expected about 0 to 0.3): suspect a height-of-instrument or target blunder.`);
+     if(Math.abs(S.S2-S.S)>Math.max(0.05,S.S*5e-5))W.push(`Forward and back slope distances differ by ${f(S.S2-S.S,3)} ft; check the prism constant and atmospheric settings.`);
+     if((r.z1-Math.PI/2)*(r.z2-Math.PI/2)>0)W.push({t:'Both zenith angles are on the same side of 90°: one end must look up and the other down. Check the face or the station order.',cls:'bad'})}}
+   if(Math.abs(r.z1/D2R-90)>30)W.push(`Steep sight (${f(Math.abs(90-r.z1/D2R),1)}° from horizontal): errors in the vertical index and in pointing matter more; use both faces.`);
+   if(r.H1>10560)W.push('Sight longer than 2 miles: the spherical model and a constant k are no longer adequate.');
+   if(!W.length||!W.some(w=>typeof w==='object'&&w.cls==='bad'))W.push({t:`Elevation of B ${f(r.elB,3)} ft with 95% uncertainty ±${f(r.e95,3)} ft meets the ${f(S.tol,3)} ft tolerance${r.rec?` and the reciprocal check (${f(Math.abs(r.disc),3)} ft)`:''}.`,cls:'ok'})}
+  AK.warns($('#warns'),W);const st=$('#rst');st.hidden=!r.valid;st.className='status '+(r.tolOK?'ok':'bad');st.textContent=r.tolOK?'Meets vertical tolerance':'Does not meet tolerance';
+  AK.kpis($('#kpis'),[{l:'Horizontal distance',v:f(r.H1,3),u:'ft'},{l:'Vertical component',v:f(r.V1,3),u:'ft'},{l:'ΔEl A to B',v:f(r.d1,3),u:'ft'},
+   S.cr&&{l:'C&R correction',v:f(r.cr,4),u:'ft'},r.rec&&{l:'Reciprocal discrepancy',v:f(r.disc,3),u:'ft',cls:Math.abs(r.disc)<=S.tol?'ok':'bad'},r.rec&&{l:'Observed k',v:f(r.kObs,3)},
+   {l:'95% error in ΔEl',v:f(r.e95,3),u:'ft',cls:r.e95<=S.tol?'ok':'bad'},S.red!=='none'&&{l:S.red==='ell'?'Ellipsoid distance':'Sea-level distance',v:f(r.D0,3),u:'ft'}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cCR',cfgCR);AK.chart('cErr',cfgErr)},
+ scenarios:{cols:[['S (ft)',S=>f(S.S,3)],['z',(S,r)=>toDMS(r.z1/D2R)],['k',S=>S.cr?f(S.k,2):'off'],['H (ft)',(S,r)=>f(r.Hm,3)],['ΔEl (ft)',(S,r)=>f(r.dEl,3)],['El B (ft)',(S,r)=>f(r.elB,3)],['Recip. disc.',(S,r)=>r.rec?f(r.disc,3):'-'],['95% (ft)',(S,r)=>f(r.e95,3)]]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#tri'),1200);
+  const c1=await AK.chartPNG(cfgCR,640,280),c2=await AK.chartPNG(cfgErr,640,280);
+  return{title:'Slope Reduction and Trigonometric Heights',short:'Slope reduction | trig heights',filename:`Trig height ${S.proj||''}`,
+   headline:{label:'Elevation of B',value:`El B = ${f(r.elB,3)} ft`,side:[`dEl = ${f(r.dEl,3)} ft${r.rec?' (reciprocal mean)':''}`,`H = ${f(r.Hm,3)} ft`,`95% error +/-${f(r.e95,3)} ft`]},
+   sections:[{h:'Inputs',kv:[['Slope distance A to B',`${f(S.S,3)} ft`],['Zenith angle',toDMS(r.z1/D2R)],['Elevation of A',`${f(S.elA,3)} ft`],['Instrument / target height',`${f(S.hi,3)} / ${f(S.hr,3)} ft`],
+     ['Curvature and refraction',S.cr?`applied, k = ${S.k}, R = ${f(S.R,0)} ft`:'not applied'],['Reciprocal',r.rec?`S2 = ${f(S.S2,3)} ft, z2 = ${toDMS(r.z2/D2R)}, hi2 = ${f(S.hi2,3)}, hr2 = ${f(S.hr2,3)} ft`:'none'],
+     ['Distance reduction',S.red==='none'?'none':S.red==='sl'?'to sea level':`to ellipsoid, N = ${f(S.Ngeoid,2)} m`],['Error model',`sz ${S.sz}", sS ${S.sS} ft, sk ${S.sk}, sh ${S.sh} ft; tolerance ${S.tol} ft`]]},
+    {h:'Results',kv:[['Horizontal distance H',`${f(r.H1,3)} ft`],['Vertical component V',`${f(r.V1,3)} ft`],['C&R correction',`${f(r.cr,4)} ft`],['dEl A to B (one way)',`${f(r.d1,3)} ft`],
+     ...(S.cr?[['Exact spherical dEl',`${f(r.dEx,4)} ft`]]:[]),...(r.rec?[['dEl B to A',`${f(r.d2,3)} ft`],['Reciprocal mean dEl',`${f(r.dMean,3)} ft`],['Discrepancy',`${f(r.disc,3)} ft`],['Observed k',f(r.kObs,3)]]:[]),
+     ['Elevation of B',`${f(r.elB,3)} ft`],['95% error in dEl',`${f(r.e95,3)} ft`],...(S.red!=='none'?[['Reduced distance',`${f(r.D0,3)} ft (factor ${f(r.EF,8)})`]]:[])]},
+    fig&&{h:'Observation geometry',image:fig,caption:'Schematic: vertical scale and Earth curvature exaggerated. Red is the refracted line of sight.',maxH:240},
+    {h:'Computation',lines:[`1. H = S sin z = ${f(S.S,3)} sin(${toDMS(r.z1/D2R)}) = ${f(r.H1,4)} ft`,`2. V = S cos z = ${f(r.V1,4)} ft`,
+     S.cr&&`3. hcr = (1-k)H^2/2R = (1-${S.k}) x ${f(r.H1,3)}^2 / (2 x ${f(S.R,0)}) = ${f(r.cr,5)} ft  (0.0206 M^2 = ${f(r.rule,5)})`,
+     `4. dEl AB = V + hi - hr + hcr = ${f(r.V1,4)} + ${f(S.hi,3)} - ${f(S.hr,3)} + ${f(r.cr,4)} = ${f(r.d1,4)} ft`,
+     r.rec&&`5. dEl BA = ${f(r.V2,4)} + ${f(S.hi2,3)} - ${f(S.hr2,3)} + ${f(r.cr2,4)} = ${f(r.d2,4)} ft; mean = (dAB - dBA)/2 = ${f(r.dMean,4)} ft; disc. ${f(r.disc,4)} ft; k obs ${f(r.kObs,3)}`,
+     `6. El B = ${f(S.elA,3)} + ${f(r.dEl,4)} = ${f(r.elB,4)} ft`,`7. sigma = sqrt(${f(r.eS,4)}^2 + ${f(r.eZ,4)}^2 + ${f(r.eK,4)}^2 + ${f(r.eH,4)}^2)${r.rec?'/sqrt2':''} = ${f(r.sig,4)}; 95% = ${f(r.e95,4)} ft`,
+     S.red!=='none'&&`8. D0 = H R/(R + hm) = ${f(r.Hm,4)} x ${f(r.EF,9)} = ${f(r.D0,4)} ft (hm = ${f(r.hm,2)} ft)`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Curvature and refraction against distance',image:{url:c1,w:640,h:280},maxH:220},c2&&{h:'Elevation error from zenith-angle error',image:{url:c2,w:640,h:280},maxH:220}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.'}}
+});
+}
+</script>
+</body>
+</html>

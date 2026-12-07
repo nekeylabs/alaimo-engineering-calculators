@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HMA Paving Yield | Alaimo Engineering Calculators</title>
+<meta name="description" content="Planned hot mix asphalt tonnage from area, thickness and spread rate, and a running yield check of delivery tickets against stationing: spread rate, yield, over/under and projected total.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+<style>
+.rows td.o{font-variant-numeric:tabular-nums;text-align:right;font-size:14px;white-space:nowrap;padding-right:6px}
+.rows td.o.bad{color:var(--bad);font-weight:600}.rows td.o.warn{color:var(--warn);font-weight:600}
+.rows .x{min-height:40px;min-width:40px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Construction Management &amp; Inspection</a><span class="sep">/</span><span>HMA paving yield</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Construction Management &amp; Inspection</div>
+  <h1>HMA paving yield</h1>
+  <p>Planned HMA tonnage from area, compacted thickness and spread rate, and yield of delivery tickets against stationing: actual spread rate, over/under and projected total.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="T=\frac{A\,t\,\gamma}{2000}=\frac{A_{sy}\;r\;t}{2000}" data-inline></span><small>T in tons; A in ft&sup2;, t in ft, &gamma; in pcf; or A<sub>sy</sub> in yd&sup2;, r in lb/yd&sup2;/in, t in in.</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Paving limits <span>Stationing, width and compacted thickness</span></h2><div id="inLim"></div></div>
+  <div class="sec"><h2>Spread rate <span id="rOut">Planned weight per square yard per inch</span></h2><div id="inRate"></div></div>
+  <div class="sec"><h2>Ticket log <span>Tons per ticket and the station where each load ran out</span></h2>
+   <p class="note" style="margin-top:0">Leave the station blank for a load that was not tied to a station; its tons carry into the next stationed load.</p><div id="inTk"></div>
+   <div class="row" style="margin-top:6px"><button class="btn alt mini" id="addTk" type="button">Add ticket</button></div></div>
+  <div class="sec"><h2>Tolerance <span>Acceptable deviation of yield</span></h2><div id="inTol"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="pl" viewBox="0 0 800 520" role="img" aria-label="Plan of the paving strip coloured by yield"></svg>
+   <div class="qbox"><div class="k" id="rk">Yield to date</div><div class="q"><span id="rv">-</span><small id="ru">%</small></div><div class="s" id="rs"></div><span class="status" id="rst"></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>How the answer responds</h2>
+ <p>Placed tonnage against plan by station, and stretch yield against the tolerance band.</p>
+ <div class="charts">
+  <div class="card"><h3>Cumulative tons, planned and actual</h3><p class="sub">Planned tonnage rises linearly with station. Actual tickets are plotted where each load ran out; the dashed line projects the current rate to the end station.</p><div class="cfig"><canvas id="cCum"></canvas></div></div>
+  <div class="card"><h3>Yield by ticket</h3><p class="sub">Actual spread rate as a percentage of plan for each ticket (tickets without a station share the yield of the stretch they were placed in). Dashed lines are your tolerance.</p><div class="cfig"><canvas id="cYld"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Saved inputs for comparing courses, days or spread-rate bases. Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. Main St surface, day 1" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1 substitutes your current inputs into every equation. The logic section explains how the calculator gets from inputs to answer. Part 2 derives each equation and states where it stops being valid.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>How the calculator works</h3>
+ <div class="logic">
+  <div><b>1. Planned spread rate</b>You choose how to state the plan: a spread rate r in lb/yd&sup2; per inch (typical 110), a compacted unit weight &gamma; in pcf (r = 0.75&gamma;), or the mix's maximum specific gravity G<sub>mm</sub> and target density (r = 46.68 G<sub>mm</sub> &times; %G<sub>mm</sub>).</div>
+  <div><b>2. Planned tonnage</b>Area in square yards = length &times; width / 9. Planned tons = area &times; r &times; t / 2000. The planned rate per foot of strip, W r t / 18,000 tons/ft, is the slope of the planned line in the chart.</div>
+  <div><b>3. Ticket stretches</b>Tickets are read in order. Stations are parsed from 12+50 or 1250 format and measured from the begin station in the paving direction. Each ticket with a station closes a stretch; tickets without one are added to the next stretch. Tons after the last station are reported as in the paver, not yet placed.</div>
+  <div><b>4. Yield and projection</b>For each stretch: actual lb/yd&sup2; = 2000 T / A<sub>sy</sub>, yield = actual / planned, equivalent thickness = actual / r. Running totals compare tons placed to plan for the length placed, and the projection extends the running rate to the end station. All closed-form, no solver.</div>
+  <div><b>5. Checks</b>Overall and per-stretch yield against &plusmn; tolerance; stations that go backwards or beyond the end; tickets with zero tons; stretches implying a thickness more than 1/4 in. off plan; and a spread-rate basis outside 100 to 125 lb/yd&sup2;/in.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) The mat has uniform width W between the stations and a uniform compacted thickness t. (2) Ticket weights are net mix weights from certified plant scales. (3) The planned spread rate is the compacted weight per square yard per inch; density achieved in the field equals the density assumed in the plan. (4) Tack coat, milling variations and wedge/leveling courses are outside the computation.</p>
+
+ <div class="thm"><b>1. Weight of a compacted mat.</b> A mat of plan area A (ft&sup2;) and thickness t (ft) has volume At and weight At&gamma; (lb) at compacted unit weight &gamma; (pcf). Dividing by 2000 lb/ton:
+  <div class="eq" data-tex="T=\frac{A\,t\,\gamma}{2000}\qquad(\text{tons})"></div></div>
+
+ <div class="thm"><b>2. The spread-rate constant 0.75 and the 110 rule of thumb.</b> One square yard one inch thick is
+  <div class="eq" data-tex="1\ \text{yd}^2\times1\ \text{in}=9\ \text{ft}^2\times\frac{1}{12}\ \text{ft}=0.75\ \text{ft}^3\quad\Longrightarrow\quad r=0.75\,\gamma\ \ \text{lb/yd}^2/\text{in}"></div>
+  A dense-graded mat at about 146.7 pcf gives r = 110 lb/yd&sup2;/in, the common industry planning value. The weight of the mat is then T = A<sub>sy</sub> r t / 2000 with A<sub>sy</sub> in yd&sup2; and t in inches. Writing &gamma; = G<sub>mb</sub>&gamma;<sub>w</sub> and G<sub>mb</sub> = G<sub>mm</sub> &times; (%G<sub>mm</sub>) with &gamma;<sub>w</sub> = 62.24 pcf (water at 77&deg;F, the AASHTO T 209 reference temperature):
+  <div class="eq" data-tex="r=0.75\times62.24\times G_{mm}\times\frac{\%G_{mm}}{100}=46.68\,G_{mm}\,\frac{\%G_{mm}}{100}"></div></div>
+
+ <div class="thm"><b>3. Yield of a stretch.</b> Tickets totalling T tons over a stretch of length &Delta;L and width W cover A<sub>sy</sub> = &Delta;L W / 9 yd&sup2;, so the actual spread is
+  <div class="eq" data-tex="r_{act}t=\frac{2000\,T}{\Delta L\,W/9},\qquad Y=\frac{r_{act}}{r}=\frac{T}{T_{plan}(\Delta L)},\qquad t_{eq}=\frac{2000\,T}{r\,\Delta L\,W/9}"></div>
+  Yield above 100% means the mat is thicker or denser than planned (or wider); below 100% it is thin.</div>
+
+ <div class="thm"><b>4. Theorem: the 900-ft field rule.</b> Field handouts use "tons placed in 900 ft &times; 20 / width = lb/yd&sup2;". Put &Delta;L = 900 ft in the spread equation:
+  <div class="eq" data-tex="r_{act}t=\frac{2000\,T}{900\,W/9}=\frac{2000\,T}{100\,W}=\frac{20\,T}{W}\qquad\blacksquare"></div>
+  The rule is exact, not an approximation, because 900 ft &times; W ft / 9 = 100W yd&sup2;.  For any other length the general form 2000T/(&Delta;L W/9) applies.</div>
+
+ <div class="thm"><b>5. Theorem: the running yield is the tonnage-weighted mean of stretch yields.</b> Let stretch i have planned tonnage P<sub>i</sub> (proportional to its length) and yield Y<sub>i</sub> = T<sub>i</sub>/P<sub>i</sub>. Then
+  <div class="eq" data-tex="Y_{run}=\frac{\sum T_i}{\sum P_i}=\frac{\sum P_iY_i}{\sum P_i}"></div>
+  so the running yield lies between the smallest and largest stretch yield and is not changed by how tickets are grouped. A single long over-yielding stretch therefore moves the running yield in proportion to its length. &#8718;</div>
+
+ <div class="thm"><b>6. Projection.</b> If the remaining length L &minus; L<sub>p</sub> is paved at the running rate T<sub>p</sub>/L<sub>p</sub>,
+  <div class="eq" data-tex="T_{proj}=T_p+(L-L_p)\frac{T_p}{L_p}=L\frac{T_p}{L_p}=Y_{run}\,T_{plan}"></div>
+  so the projected overrun is (Y<sub>run</sub> &minus; 1)T<sub>plan</sub>. Correcting the screed now changes only the remaining part.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Variable width (tapers, intersections, driveway aprons) is not modelled; add those areas separately or split the job into constant-width runs.</li>
+  <li>Over a milled or irregular surface the mat thickness varies and yield reflects the existing surface, not just the screed setting. Check depth behind the paver.</li>
+  <li>The planning value 110 lb/yd&sup2;/in is an industry rule of thumb, not an NJDOT specification value. Use the job mix formula (G<sub>mm</sub>, target density) or your agency's yield factor; NJDOT and local specifications govern thickness and pay tolerances.</li>
+  <li>Short stretches (one load) give noisy yields because the ticket-to-station point is approximate. Judge trends over 500 to 1,000 ft.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>Northeast Center of Excellence for Pavement Technology, Penn State (2025). Field Technician (Field UR) course handout: paving yield, 900-ft yield method and expected lb/yd&sup2;/in from G<sub>mm</sub>. <a href="https://www.superpave.psu.edu/assets/docs/2025/Field-UR-Handhout-2025.pdf">superpave.psu.edu</a></li>
+  <li>New Jersey Department of Transportation (2019). Standard Specifications for Road and Bridge Construction, Section 401 Hot Mix Asphalt Courses (with current baseline revisions). <a href="https://www.nj.gov/transportation/eng/specs/">nj.gov</a></li>
+  <li>AASHTO T 209. Standard Method of Test for Theoretical Maximum Specific Gravity (G<sub>mm</sub>) and Density of Asphalt Mixtures. American Association of State Highway and Transportation Officials.</li>
+  <li>Asphalt Institute (2007). The Asphalt Handbook, MS-4, 7th ed. (mix weight per square yard per inch, yield control).</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,$$,f,tf,sig,svg,pal,esc}=AK;
+const GW=62.24,KSY=0.75;
+const num=v=>v!==''&&v!==null&&Number.isFinite(+v)?+v:NaN;
+const pos=v=>Number.isFinite(v)&&v>0;
+/** Parse a station: "12+50.5" -> 1250.5, "1250" -> 1250, blank -> NaN */
+function sta(s){if(s==null)return NaN;s=String(s).trim().replace(/\s/g,'');if(!s)return NaN;const m=s.match(/^(-?\d+)\+(\d+(?:\.\d*)?)$/);if(m){const a=+m[1];return a<0?a*100-(+m[2]):a*100+(+m[2])}return /^-?\d+(\.\d*)?$/.test(s)?+s:NaN}
+function fsta(x){if(!Number.isFinite(x))return'-';const neg=x<0,a=Math.abs(x),h=Math.floor(a/100+1e-9),r=a-h*100;return(neg?'-':'')+h+'+'+(r<10?'0':'')+r.toFixed(r%1?1:0)}
+
+/* ---------- pure calculation ---------- */
+function calc(S){
+ const b=sta(S.staB),e=sta(S.staE),W=num(S.W),t=num(S.t);const L=Math.abs(e-b),dir=e>=b?1:-1;
+ let r0=NaN,basis='';
+ if(S.method==='pcf'){r0=KSY*num(S.pcf);basis='unit weight'}else if(S.method==='gmm'){r0=KSY*GW*num(S.gmm)*num(S.dens)/100;basis='Gmm and density'}else{r0=num(S.rate);basis='spread rate'}
+ const sy=pos(L)&&pos(W)?L*W/9:NaN,lbsy=r0*t,Tplan=sy*lbsy/2000,tpf=pos(W)?W/9*lbsy/2000:NaN,ftPerTon=1/tpf;
+ const tol=Math.max(0,num(S.tol))||0;
+ const tk=(S.tk||[]).map((k,i)=>({i,no:k.no||('#'+(i+1)),tons:num(k.tons),st:sta(k.sta),raw:k.sta}));
+ const segs=[],issues=[];let prev=0,acc=[],accT=0;
+ tk.forEach(k=>{const tn=pos(k.tons)?k.tons:0;if(!pos(k.tons))issues.push({k,why:'tons'});acc.push(k);accT+=tn;
+  if(Number.isFinite(k.st)){const p=(k.st-b)*dir;if(!(p>prev+1e-9)){issues.push({k,why:'back'});return}
+   if(pos(L)&&p>L+1e-9)issues.push({k,why:'beyond'});
+   const len=p-prev,area=len*W/9,act=accT*2000/area,plan=len*tpf;segs.push({from:prev,to:p,len,tons:accT,tk:acc.slice(),area,act,rate:act/t,Y:accT/plan,teq:act/r0,plan});prev=p;acc=[];accT=0}});
+ const carry={tons:accT,tk:acc};
+ const Lp=prev,Tp=segs.reduce((a,s)=>a+s.tons,0),Pp=Lp*tpf,Y=Pp>0?Tp/Pp:NaN,ou=Tp-Pp;
+ const Tproj=pos(Lp)?Tp/Lp*L:NaN,remPlan=(L-Lp)*tpf,remAct=pos(Lp)?(L-Lp)*Tp/Lp:NaN;
+ segs.forEach(s=>{s.ok=Math.abs(s.Y-1)*100<=tol+1e-9;s.cls=s.ok?'ok':s.Y>1?'over':'under'});
+ const status=!Number.isFinite(Y)?'none':Math.abs(Y-1)*100<=tol+1e-9?'ok':Y>1?'over':'under';
+ const tkY=tk.map(k=>{const s=segs.find(s=>s.tk.includes(k));return{no:k.no,tons:k.tons,Y:s?s.Y:NaN,seg:s}});
+ const totT=tk.reduce((a,k)=>a+(pos(k.tons)?k.tons:0),0);
+ return{b,e,L,dir,W,t,r0,basis,sy,lbsy,Tplan,tpf,ftPerTon,tol,tk,segs,issues,carry,Lp,Tp,Pp,Y,ou,Tproj,remPlan,remAct,status,tkY,totT,teqRun:Number.isFinite(Y)?Y*t:NaN}}
+
+/* ---------- figure: plan strip ---------- */
+function draw(S,r){const P=pal(),s=$('#pl');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const x0=40,x1=770,yS=330,hS=64;const L=pos(r.L)?r.L:1;const X=p=>x0+(x1-x0)*Math.min(Math.max(p/L,0),1);
+ const col={ok:P.ok,over:P.bad,under:P.series[2]};
+ // existing pavement shoulders
+ svg('rect',{x:x0-20,y:yS-26,width:x1-x0+40,height:hS+52,fill:P.dark?'#1d2b3e':'#d5d8dc'},s);
+ // remaining (unpaved) strip
+ const defs=svg('defs',{},s),pat=svg('pattern',{id:'hatch',width:10,height:10,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'},defs);svg('rect',{width:10,height:10,fill:P.dark?'#2a3b52':'#eceae4'},pat);svg('line',{x1:0,y1:0,x2:0,y2:10,stroke:P.dark?'#41556f':'#c8c2b4','stroke-width':3},pat);
+ svg('rect',{x:x0,y:yS,width:x1-x0,height:hS,fill:'url(#hatch)',stroke:P.mute,'stroke-width':1},s);
+ if(r.Lp>0)svg('rect',{x:x0,y:yS,width:X(r.Lp)-x0,height:hS,fill:P.card},s);
+ // placed stretches
+ r.segs.forEach((g,i)=>{const a=X(g.from),b=X(g.to),c=col[g.cls];svg('rect',{x:a,y:yS,width:Math.max(b-a,0.5),height:hS,fill:c,'fill-opacity':P.dark?0.55:0.42,stroke:c,'stroke-width':1},s);
+  if(b-a>34)svg('text',{x:(a+b)/2,y:yS+hS/2+5,'text-anchor':'middle','font-size':b-a>56?13:11,'font-weight':600,fill:P.ink,text:f(g.Y*100,0)+'%'},s);
+  else svg('text',{x:(a+b)/2,y:yS-30-(i%2)*14,'text-anchor':'middle','font-size':10.5,fill:P.ink,text:f(g.Y*100,0)+'%'},s)});
+ // lane lines
+ svg('line',{x1:x0-20,y1:yS,x2:x1+20,y2:yS,stroke:P.dark?'#e8eef5':'#ffffff','stroke-width':2.5},s);svg('line',{x1:x0-20,y1:yS+hS,x2:x1+20,y2:yS+hS,stroke:P.gold,'stroke-width':2.5,'stroke-dasharray':'14 10'},s);
+ // paver at the last station
+ if(r.Lp>0){const px=X(r.Lp);svg('rect',{x:px,y:yS-6,width:26,height:hS+12,rx:4,fill:P.dark?'#d6bd85':'#B6985B',stroke:P.navyT,'stroke-width':1.5},s);
+  svg('text',{x:px+13,y:yS+hS+30,'text-anchor':'middle','font-size':12,'font-weight':600,fill:P.ink,text:'Paver'},s)}
+ // stations
+ const step=[50,100,200,250,500,1000,2000,5000].find(v=>L/v<=10)||10000;const first=Math.ceil(Math.min(r.b,r.e)/step)*step;
+ for(let st=first;st<=Math.max(r.b,r.e)+1e-6;st+=step){const p=(st-r.b)*r.dir,x=X(p);svg('line',{x1:x,y1:yS+hS+26,x2:x,y2:yS+hS+38,stroke:P.mute,'stroke-width':1.2},s);svg('text',{x,y:yS+hS+54,'text-anchor':'middle','font-size':12,fill:P.mute,text:fsta(st)},s)}
+ svg('line',{x1:x0,y1:yS+hS+32,x2:x1,y2:yS+hS+32,stroke:P.mute,'stroke-width':1},s);
+ svg('text',{x:x0,y:yS+hS+76,'font-size':13,fill:P.ink,'font-weight':600,text:`BEGIN ${fsta(r.b)}`},s);svg('text',{x:x1,y:yS+hS+76,'text-anchor':'end','font-size':13,fill:P.ink,'font-weight':600,text:`END ${fsta(r.e)}`},s);
+ // remaining note
+ if(r.L>r.Lp+1)svg('text',{x:x1,y:yS-34,'text-anchor':'end','font-size':12.5,fill:P.ink,text:`Remaining ${f(r.L-r.Lp,0)} ft: ${f(r.remPlan,1)} t at plan, ${f(r.remAct,1)} t at current rate`},s);
+ // width dimension
+ svg('line',{x1:x1+12,y1:yS,x2:x1+12,y2:yS+hS,stroke:P.ink,'stroke-width':1.2},s);svg('text',{x:x1+16,y:yS-10,'text-anchor':'end','font-size':12,fill:P.ink,text:`W = ${f(r.W,1)} ft`},s);
+ svg('text',{x:x0,y:yS-38+(r.segs.some((g,i)=>X(g.to)-X(g.from)<=34)?-26:0),'font-size':12.5,fill:P.mute,text:`Paving direction →   ${S.course||'HMA course'}, ${f(r.t,2)} in compacted`},s);
+ // equivalent thickness profile (top right, clear of the result card)
+ const gx0=420,gx1=770,gy0=40,gy1=190;if(r.segs.length){const tv=r.segs.map(g=>g.teq).filter(Number.isFinite),tmax=Math.max(r.t*1.3,...tv)*1.03,tmin=Math.max(0,Math.min(r.t*0.7,...tv)*0.97);const Y=v=>gy1-(v-tmin)/(tmax-tmin)*(gy1-gy0);const GX=p=>gx0+(gx1-gx0)*Math.min(Math.max(p/L,0),1);
+  svg('rect',{x:gx0-6,y:gy0-26,width:gx1-gx0+12,height:gy1-gy0+46,rx:8,fill:P.card,'fill-opacity':0.7,stroke:P.line},s);
+  svg('text',{x:gx0,y:gy0-10,'font-size':12.5,'font-weight':600,fill:P.ink,text:'Equivalent thickness by stretch (in)'},s);
+  const tl=r.t*(1-r.tol/100),th=r.t*(1+r.tol/100);svg('rect',{x:gx0,y:Y(th),width:gx1-gx0,height:Math.max(Y(tl)-Y(th),0),fill:P.ok,'fill-opacity':0.12},s);
+  svg('line',{x1:gx0,y1:Y(r.t),x2:gx1,y2:Y(r.t),stroke:P.ok,'stroke-width':1.5,'stroke-dasharray':'6 4'},s);svg('text',{x:gx1,y:Y(r.t)-4,'text-anchor':'end','font-size':11,fill:P.ok,text:`plan ${f(r.t,2)} in`},s);
+  let d='';r.segs.forEach((g,i)=>{d+=`${i?'L':'M'}${GX(g.from)},${Y(g.teq)} L${GX(g.to)},${Y(g.teq)} `});svg('path',{d,fill:'none',stroke:P.navyT,'stroke-width':2.2},s);
+  svg('line',{x1:gx0,y1:gy1,x2:gx1,y2:gy1,stroke:P.mute},s);svg('text',{x:gx0-4,y:gy1+4,'text-anchor':'end','font-size':10.5,fill:P.mute,text:f(tmin,2)},s);svg('text',{x:gx0-4,y:Y(r.t)+4,'text-anchor':'end','font-size':10.5,fill:P.mute,text:f(r.t,1)},s)}
+ AK.legend($('#legend'),[[P.ok,`Within ±${f(r.tol,1)}%`],[P.bad,'Over-yield (thick / heavy)'],[P.series[2],'Under-yield (thin)'],[P.mute,'Remaining to pave',true]])}
+
+/* ---------- live proof ---------- */
+function live(S,r){const st=[];
+ st.push({t:'Paving length',tex:`L=|${tf(r.e,1)}-${tf(r.b,1)}|=${tf(r.L,1)}\\ \\text{ft}\\quad(${esc(String(S.staB))}\\ \\text{to}\\ ${esc(String(S.staE))})`,x:'Stations parsed from 12+50 format: 12 × 100 + 50 = 1,250 ft.'});
+ if(S.method==='pcf')st.push({t:'Spread rate from unit weight',tex:`r=0.75\\,\\gamma=0.75\\times${tf(num(S.pcf),1)}=${tf(r.r0,1)}\\ \\text{lb/yd}^2/\\text{in}`});
+ else if(S.method==='gmm')st.push({t:'Spread rate from G_mm and target density',tex:`r=0.75\\times62.24\\times G_{mm}\\times\\frac{\\%G_{mm}}{100}=46.68\\times${tf(num(S.gmm),3)}\\times${tf(num(S.dens)/100,3)}=${tf(r.r0,1)}\\ \\text{lb/yd}^2/\\text{in}`});
+ else st.push({t:'Spread rate (entered)',tex:`r=${tf(r.r0,1)}\\ \\text{lb/yd}^2/\\text{in}`,x:'Typical planning value; confirm with the job mix formula.'});
+ st.push({t:'Planned spread and area',tex:`r\\,t=${tf(r.r0,1)}\\times${tf(r.t,2)}=${tf(r.lbsy,1)}\\ \\text{lb/yd}^2,\\qquad A_{sy}=\\frac{L\\,W}{9}=\\frac{${tf(r.L,1)}\\times${tf(r.W,2)}}{9}=${tf(r.sy,1)}\\ \\text{yd}^2`});
+ st.push({t:'Planned tonnage',tex:`T_{plan}=\\frac{A_{sy}\\,r\\,t}{2000}=\\frac{${tf(r.sy,1)}\\times${tf(r.lbsy,1)}}{2000}=${tf(r.Tplan,2)}\\ \\text{tons}`,x:`Plan rate ${f(r.tpf,4)} t/ft, i.e. ${f(r.ftPerTon,2)} ft of strip per ton.`});
+ r.segs.slice(0,10).forEach((g,i)=>st.push({t:`Stretch ${i+1}: ${fsta(r.b+r.dir*g.from)} to ${fsta(r.b+r.dir*g.to)} (${g.tk.map(k=>esc(k.no)).join(', ')})`,
+  tex:`r_{act}t=\\frac{2000\\times${tf(g.tons,2)}}{${tf(g.len,1)}\\times${tf(r.W,2)}/9}=${tf(g.act,1)}\\ \\text{lb/yd}^2,\\quad Y=\\frac{${tf(g.act,1)}}{${tf(r.lbsy,1)}}=${tf(g.Y*100,1)}\\%,\\quad t_{eq}=${tf(g.teq,2)}\\ \\text{in}`,x:g.ok?'Within tolerance.':`<b>${g.Y>1?'Over':'Under'}-yield</b> by ${f(Math.abs(g.Y-1)*100,1)}%.`}));
+ if(r.segs.length>10)st.push({t:`Stretches 11 to ${r.segs.length}`,x:'Computed the same way; see the PDF table.'});
+ if(r.Lp>0){st.push({t:'Running yield',tex:`Y_{run}=\\frac{T_p}{L_p\\,(W/9)\\,r\\,t/2000}=\\frac{${tf(r.Tp,2)}}{${tf(r.Lp,1)}\\times${tf(r.tpf,5)}}=\\frac{${tf(r.Tp,2)}}{${tf(r.Pp,2)}}=${tf(r.Y*100,1)}\\%`,x:`Over/under to date: ${r.ou>=0?'+':''}${f(r.ou,2)} tons.`});
+  st.push({t:'Projected total',tex:`T_{proj}=L\\frac{T_p}{L_p}=${tf(r.L,1)}\\times\\frac{${tf(r.Tp,2)}}{${tf(r.Lp,1)}}=${tf(r.Tproj,1)}\\ \\text{tons}\\ \\ (\\text{plan } ${tf(r.Tplan,1)})`,x:`Remaining ${f(r.L-r.Lp,0)} ft needs ${f(r.remPlan,1)} t at plan or ${f(r.remAct,1)} t at the current rate.`})}
+ if(r.carry.tons>0)st.push({t:'Tons not yet tied to a station',tex:`T_{carry}=${tf(r.carry.tons,2)}\\ \\text{tons}`,x:'Excluded from yield until a station is recorded.'});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgCum(P){const r=APP.R;const o=AK.chartBase(P,'Station (ft from begin)','Cumulative tons');o.scales.x.min=0;o.scales.x.max=Math.max(r.L,r.Lp)||1;o.scales.y.min=0;
+ o.scales.x.ticks.callback=v=>fsta(r.b+r.dir*v);
+ const act=[{x:0,y:0}];let c=0;r.segs.forEach(g=>{c+=g.tons;act.push({x:g.to,y:c})});
+ const ds=[{label:'Planned',data:[{x:0,y:0},{x:r.L,y:r.Tplan}],borderColor:P.series[0],borderWidth:2.5,pointRadius:0},
+  {label:`Tolerance ±${f(r.tol,1)}%`,data:[{x:0,y:0},{x:r.L,y:r.Tplan*(1+r.tol/100)}],borderColor:P.mute,borderDash:[3,4],borderWidth:1.2,pointRadius:0},
+  {label:'_tl',data:[{x:0,y:0},{x:r.L,y:r.Tplan*(1-r.tol/100)}],borderColor:P.mute,borderDash:[3,4],borderWidth:1.2,pointRadius:0},
+  {label:'Actual (tickets)',data:act,borderColor:P.gold,backgroundColor:r.segs.map(g=>g.ok?P.gold:P.bad).length?[P.gold,...r.segs.map(g=>g.ok?P.gold:P.bad)]:P.gold,borderWidth:2.8,pointRadius:4}];
+ if(r.Lp>0&&r.Lp<r.L)ds.push({label:'Projection at current rate',data:[{x:r.Lp,y:r.Tp},{x:r.L,y:r.Tproj}],borderColor:P.bad,borderDash:[7,5],borderWidth:2,pointRadius:[0,5]});
+ o.plugins.legend.labels.filter=it=>!it.text.startsWith('_');
+ return{type:'line',data:{datasets:ds},options:o}}
+function cfgYld(P){const r=APP.R;const o=AK.chartBase(P,'Ticket','Yield (% of plan)');o.scales.x={type:'category',ticks:{color:P.mute,autoSkip:true,maxRotation:50},grid:{display:false},border:{color:P.line},title:{display:true,text:'Ticket',color:P.mute}};
+ const lab=r.tkY.map(k=>k.no),ys=r.tkY.map(k=>Number.isFinite(k.Y)?k.Y*100:null);
+ const lo=Math.min(100-r.tol,...ys.filter(v=>v!=null)),hi=Math.max(100+r.tol,...ys.filter(v=>v!=null));o.scales.y.min=Math.floor((lo-5)/5)*5;o.scales.y.max=Math.ceil((hi+5)/5)*5;
+ return{type:'bar',data:{labels:lab,datasets:[{label:'Ticket yield',data:ys,backgroundColor:r.tkY.map(k=>!Number.isFinite(k.Y)?P.mute:k.seg.ok?P.ok:k.Y>1?P.bad:P.series[2]),borderRadius:4,order:2},
+  {type:'line',label:`+${f(r.tol,1)}%`,data:lab.map(()=>100+r.tol),borderColor:P.bad,borderDash:[6,4],borderWidth:1.8,pointRadius:0,order:1},
+  {type:'line',label:'Plan 100%',data:lab.map(()=>100),borderColor:P.ink,borderWidth:1.2,pointRadius:0,order:1},
+  {type:'line',label:`−${f(r.tol,1)}%`,data:lab.map(()=>100-r.tol),borderColor:P.series[2],borderDash:[6,4],borderWidth:1.8,pointRadius:0,order:1}]},options:o}}
+
+/* ---------- ticket table ---------- */
+let UPD=()=>{};
+function buildTk(S){const host=$('#inTk');const T=S.tk||[];
+ host.innerHTML=`<div class="scroll"><table class="rows"><thead><tr><th>Ticket</th><th>Tons</th><th>Station at end</th><th style="text-align:right">Yield</th><th></th></tr></thead><tbody>${T.map((k,i)=>`<tr>
+  <td><input type="text" aria-label="Ticket ${i+1} number" data-i="${i}" data-k="no" value="${esc(k.no||'')}"></td>
+  <td><input type="number" inputmode="decimal" min="0" step="0.01" aria-label="Ticket ${i+1} tons" data-i="${i}" data-k="tons" value="${k.tons??''}"></td>
+  <td><input type="text" aria-label="Ticket ${i+1} station at end of load" data-i="${i}" data-k="sta" value="${esc(k.sta??'')}" placeholder="carry" style="text-align:right"></td>
+  <td class="o" data-y="${i}">-</td><td><button class="x" type="button" aria-label="Remove ticket ${i+1}" data-del="${i}">&times;</button></td></tr>`).join('')}</tbody></table></div>`;
+ $$('input',host).forEach(inp=>inp.addEventListener('input',()=>{const k=T[+inp.dataset.i],key=inp.dataset.k;k[key]=key==='tons'?(inp.value===''?null:parseFloat(inp.value)):inp.value;UPD()}));
+ $$('[data-del]',host).forEach(b=>b.addEventListener('click',()=>{T.splice(+b.dataset.del,1);buildTk(S);UPD()}));$('#addTk').disabled=T.length>=80}
+
+/* ---------- app ---------- */
+const DEF_TK=[[4401,21.4,'11+46'],[4402,20.6,'12+87'],[4403,21.8,'14+37'],[4404,21.2,''],[4405,20.9,'17+25'],[4406,21.1,'18+64'],[4407,21.6,'19+92'],[4408,21.0,'21+44'],[4409,20.7,'22+91'],[4410,21.3,'24+31']].map(a=>({no:String(a[0]),tons:a[1],sta:a[2]}));
+const APP=AK.app({key:'construction.hma-yield',
+ defaults:{proj:'Sample: Maple Avenue resurfacing, eastbound lane',by:'',course:'HMA 9.5M64 surface course',staB:'10+00',staE:'28+00',W:12,t:2,method:'rate',rate:110,pcf:146.7,gmm:2.54,dens:93,tol:5,tk:DEF_TK},
+ forms:{
+  '#inLim':[{k:'course',label:'Course / mix',type:'text'},{grid:2,fields:[{k:'staB',label:'Begin station',type:'text'},{k:'staE',label:'End station',type:'text'}]},
+   {grid:2,fields:[{k:'W',label:'Mat width',unit:'ft',type:'number',min:1,max:60,step:0.5},{k:'t',label:'Compacted thickness',unit:'in',type:'number',min:0.5,max:12,step:0.25}]}],
+  '#inRate':[{k:'method',label:'Basis',type:'seg',options:[['rate','lb/yd²/in'],['pcf','Unit weight'],['gmm','Gmm & density']]},
+   {k:'rate',label:'Spread rate',unit:'lb/yd²/in',type:'range',min:80,max:150,smin:95,smax:125,step:0.5,show:S=>S.method==='rate',hint:'Typical industry planning value ~110 lb/yd²/in (about 146.7 pcf compacted). Not an NJDOT specification value; use the JMF where you have it.'},
+   {k:'pcf',label:'Compacted unit weight',unit:'pcf',type:'range',min:100,max:180,smin:130,smax:165,step:0.5,show:S=>S.method==='pcf',hint:'Dense-graded HMA is commonly about 140 to 150 pcf compacted.'},
+   {k:'gmm',label:'Maximum specific gravity Gmm',type:'number',min:2.0,max:3.2,step:0.001,show:S=>S.method==='gmm',hint:'From the job mix formula (AASHTO T 209).'},
+   {k:'dens',label:'Target in-place density',unit:'% Gmm',type:'number',min:85,max:100,step:0.5,show:S=>S.method==='gmm',hint:'Use the specification target or the average gauge/core density.'}],
+  '#inTol':[{k:'tol',label:'Yield tolerance ±',unit:'%',type:'range',min:0,max:25,smin:0,smax:15,step:0.5,hint:'Typical field control band; confirm with your specification and the engineer. Not a pay tolerance.'}]},
+ setup(S,update){UPD=update;buildTk(S);$('#addTk').addEventListener('click',()=>{const last=S.tk[S.tk.length-1];S.tk.push({no:last&&/^\d+$/.test(last.no)?String(+last.no+1):'',tons:null,sta:''});buildTk(S);update()})},
+ onSync(S){buildTk(S)},
+ calc,
+ render(S,r){const has=Number.isFinite(r.Y);
+  $('#rk').textContent=has?'Yield to date':'Planned tonnage';$('#rv').textContent=has?f(r.Y*100,1):f(r.Tplan,1);$('#ru').textContent=has?'%':'tons';
+  $('#rs').textContent=has?`${f(r.Tp,1)} t placed over ${f(r.Lp,0)} ft vs ${f(r.Pp,1)} t planned (${r.ou>=0?'+':''}${f(r.ou,1)} t)`:`${f(r.sy,0)} yd² at ${f(r.lbsy,1)} lb/yd²`;
+  const st=$('#rst');st.className='status '+(r.status==='ok'?'ok':r.status==='none'?'warn':'bad');st.textContent=r.status==='ok'?`Within ±${f(r.tol,1)}% tolerance`:r.status==='over'?`Over-yield: exceeds +${f(r.tol,1)}%`:r.status==='under'?`Under-yield: below −${f(r.tol,1)}%`:'No stationed tickets yet';
+  $('#rOut').textContent=`Plan ${f(r.r0,1)} lb/yd²/in × ${f(r.t,2)} in = ${f(r.lbsy,1)} lb/yd²`;
+  r.tkY.forEach((k,i)=>{const o=$(`[data-y="${i}"]`);if(!o)return;o.textContent=Number.isFinite(k.Y)?f(k.Y*100,1)+'%':'carry';o.className='o '+(Number.isFinite(k.Y)&&!k.seg.ok?(k.Y>1?'bad':'warn'):'')});
+  const W=[];
+  if(!pos(r.L))W.push({t:'Begin and end stations missing or equal (format 10+00 or 1000).',cls:'bad'});
+  if(!pos(r.r0)||!pos(r.t)||!pos(r.W))W.push({t:'Enter a positive width, thickness and spread-rate basis.',cls:'bad'});
+  if(r.status==='over')W.push({t:`Running yield ${f(r.Y*100,1)}% (t<sub>eq</sub> ${f(r.teqRun,2)} in vs ${f(r.t,2)} in). Projected ${f(r.Tproj,1)} t, ${f(r.Tproj-r.Tplan,1)} t over plan. Check screed depth, mat width and density.`,cls:'bad'});
+  if(r.status==='under')W.push({t:`Running yield ${f(r.Y*100,1)}% (t<sub>eq</sub> ${f(r.teqRun,2)} in vs ${f(r.t,2)} in). Check depth behind the paver; cores if required.`,cls:'bad'});
+  r.segs.filter(g=>!g.ok).forEach(g=>W.push(`${fsta(r.b+r.dir*g.from)} to ${fsta(r.b+r.dir*g.to)} (${g.tk.map(k=>esc(k.no)).join(', ')}): yield ${f(g.Y*100,1)}%, t<sub>eq</sub> ${f(g.teq,2)} in${Math.abs(g.teq-r.t)>0.25?', more than 1/4 in. off plan. Check station and depth.':'. Confirm the recorded station.'}`));
+  r.issues.forEach(({k,why})=>W.push(why==='tons'?`Ticket ${esc(k.no)} has no tons entered.`:why==='back'?`Ticket ${esc(k.no)}: station ${esc(k.raw)} does not advance; tons carried to the next load.`:`Ticket ${esc(k.no)}: station ${esc(k.raw)} is beyond the end station ${fsta(r.e)}.`));
+  if(r.carry.tons>0)W.push(`${f(r.carry.tons,2)} t on ${r.carry.tk.length} ticket${r.carry.tk.length>1?'s':''} after the last station, excluded from yield.`);
+  if(pos(r.r0)&&(r.r0<100||r.r0>125))W.push(`Spread-rate basis ${f(r.r0,1)} lb/yd²/in is outside the usual 100 to 125 range for dense-graded HMA.`);
+  if(r.status==='ok')W.push({t:`Running yield ${f(r.Y*100,1)}% is within ±${f(r.tol,1)}%. Projected ${f(r.Tproj,1)} t vs ${f(r.Tplan,1)} t planned.`,cls:'ok'});
+  AK.warns($('#warns'),W);
+  AK.kpis($('#kpis'),[{l:'Planned tonnage',v:f(r.Tplan,1),u:`t · ${f(r.ftPerTon,2)} ft/t`},{l:'Placed (stationed)',v:f(r.Tp,1),u:`t / ${f(r.Lp,0)} ft`},{l:'Actual spread',v:has?f(r.Tp*2000/(r.Lp*r.W/9),1):'-',u:'lb/yd²',cls:has&&r.status!=='ok'?'bad':''},
+   {l:'Over / under',v:has?(r.ou>=0?'+':'')+f(r.ou,1):'-',u:'tons'},{l:'Projected total',v:f(r.Tproj,1),u:'tons'}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cCum',cfgCum);AK.chart('cYld',cfgYld)},
+ scenarios:{cols:[['Course',S=>esc(S.course||'')],['t (in)',S=>f(num(S.t),2)],['r (lb/yd²/in)',(S,r)=>f(r.r0,1)],['Plan (t)',(S,r)=>f(r.Tplan,1)],['Placed (t)',(S,r)=>f(r.Tp,1)],['Yield',(S,r)=>Number.isFinite(r.Y)?f(r.Y*100,1)+'%':'-'],['Projected (t)',(S,r)=>f(r.Tproj,1)]]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#pl'),1200);const c1=await AK.chartPNG(cfgCum,640,280),c2=await AK.chartPNG(cfgYld,640,280);const has=Number.isFinite(r.Y);
+  return{title:'HMA Paving Yield',short:'HMA paving yield | ticket check',filename:`HMA yield ${S.proj||''}`,
+   headline:{label:has?'Running yield to date':'Planned tonnage',value:has?`Yield ${f(r.Y*100,1)} %  (${r.ou>=0?'+':''}${f(r.ou,1)} t)`:`${f(r.Tplan,1)} tons`,side:[`Plan ${f(r.Tplan,1)} t at ${f(r.lbsy,1)} lb/yd2`,`Placed ${f(r.Tp,1)} t over ${f(r.Lp,0)} ft`,`Projected ${f(r.Tproj,1)} t`,r.status==='ok'?`Within +/-${f(r.tol,1)}%`:r.status==='none'?'':`Outside +/-${f(r.tol,1)}%`]},
+   sections:[{h:'Inputs',kv:[['Course / mix',S.course||'-'],['Stations',`${fsta(r.b)} to ${fsta(r.e)} (${f(r.L,1)} ft)`],['Mat width / thickness',`${f(r.W,2)} ft / ${f(r.t,2)} in compacted`],
+     ['Spread-rate basis',S.method==='pcf'?`Unit weight ${f(num(S.pcf),1)} pcf`:S.method==='gmm'?`Gmm ${f(num(S.gmm),3)} at ${f(num(S.dens),1)}% Gmm`:`${f(r.r0,1)} lb/yd2/in (typical)`],['Planned spread',`${f(r.r0,1)} lb/yd2/in x ${f(r.t,2)} in = ${f(r.lbsy,1)} lb/yd2`],['Yield tolerance',`+/- ${f(r.tol,1)} %`]]},
+    {h:'Results',kv:[['Area',`${f(r.sy,1)} yd2`],['Planned tonnage',`${f(r.Tplan,2)} t (${f(r.tpf,4)} t/ft, ${f(r.ftPerTon,2)} ft/t)`],['Placed (stationed)',`${f(r.Tp,2)} t over ${f(r.Lp,1)} ft`],['Planned for length placed',`${f(r.Pp,2)} t`],['Running yield',has?`${f(r.Y*100,1)} % (equivalent ${f(r.teqRun,2)} in)`:'-'],['Over / under',has?`${f(r.ou,2)} t`:'-'],['Projected total',`${f(r.Tproj,1)} t`],['Remaining length',`${f(r.L-r.Lp,0)} ft: ${f(r.remPlan,1)} t at plan, ${f(r.remAct,1)} t at current rate`],['Tons not stationed',`${f(r.carry.tons,2)} t`]]},
+    fig&&{h:'Paving strip',image:fig,caption:'Plan of the paving strip from begin to end station. Placed stretches are coloured and labelled by yield; the inset shows equivalent thickness by stretch.',maxH:240},
+    {pagebreak:true},
+    {h:'Stretch yields',table:{head:[['From','To','Length (ft)','Tickets','Tons','lb/yd2','Yield','t eq (in)']],body:r.segs.map(g=>[fsta(r.b+r.dir*g.from),fsta(r.b+r.dir*g.to),f(g.len,1),g.tk.map(k=>k.no).join(', '),f(g.tons,2),f(g.act,1),f(g.Y*100,1)+'%'+(g.ok?'':' *'),f(g.teq,2)]),foot:[['Total','',f(r.Lp,1),'',f(r.Tp,2),has?f(r.Tp*2000/(r.Lp*r.W/9),1):'-',has?f(r.Y*100,1)+'%':'-',f(r.teqRun,2)]]},right:[2,4,5,6,7]},
+    {h:'Computation',lines:[`1. L = |${f(r.e,1)} - ${f(r.b,1)}| = ${f(r.L,1)} ft; A = L W / 9 = ${f(r.sy,2)} yd2`,S.method==='pcf'?`2. r = 0.75 x ${f(num(S.pcf),1)} = ${f(r.r0,2)} lb/yd2/in`:S.method==='gmm'?`2. r = 0.75 x 62.24 x ${f(num(S.gmm),3)} x ${f(num(S.dens)/100,3)} = ${f(r.r0,2)} lb/yd2/in`:`2. r = ${f(r.r0,2)} lb/yd2/in (entered)`,
+     `3. Tplan = A r t / 2000 = ${f(r.sy,2)} x ${f(r.r0,2)} x ${f(r.t,2)} / 2000 = ${f(r.Tplan,2)} t`,`4. Each stretch: r_act t = 2000 T / (dL W / 9); Y = r_act / r`,has&&`5. Y_run = ${f(r.Tp,2)} / ${f(r.Pp,2)} = ${f(r.Y*100,2)} %`,has&&`6. Tproj = L Tp / Lp = ${f(r.L,1)} x ${f(r.Tp,2)} / ${f(r.Lp,1)} = ${f(r.Tproj,2)} t`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Cumulative tons, planned and actual',image:{url:c1,w:640,h:280},maxH:220},c2&&{h:'Yield by ticket',image:{url:c2,w:640,h:280},maxH:220}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.'}}
+});
+}
+</script>
+</body>
+</html>

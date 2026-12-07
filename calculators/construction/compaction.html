@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Field Density &amp; Compaction | Alaimo Engineering Calculators</title>
+<meta name="description" content="Proctor curve fit for maximum dry density and optimum moisture, zero-air-voids curve, and field density tests: dry density, relative compaction and moisture deviation against the specification.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+<style>
+.rows td.o{font-variant-numeric:tabular-nums;text-align:right;font-size:14px;white-space:nowrap;padding-right:6px}
+.rows td.o.bad{color:var(--bad);font-weight:600}.rows td.o.ok{color:var(--ok);font-weight:600}
+.rows .x{min-height:40px;min-width:40px}
+.rows input[type=radio]{width:20px;height:20px;min-height:0;accent-color:var(--navy)}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Construction Management &amp; Inspection</a><span class="sep">/</span><span>Field density &amp; compaction</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Construction Management &amp; Inspection</div>
+  <h1>Field density &amp; compaction</h1>
+  <p>Maximum dry density and optimum moisture from a least-squares fit of Proctor points (ASTM D698 or D1557), with the zero-air-voids curve; field dry density, relative compaction and moisture deviation checked against the specification.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="RC=\frac{\gamma_d}{\gamma_{d,max}},\quad \gamma_d=\frac{\gamma_{wet}}{1+w}" data-inline></span><small>&gamma; in pcf; w as a decimal; RC in percent of the Proctor maximum</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Laboratory compaction <span>Proctor test points and fit</span></h2><div id="inLab"></div><div id="inPts"></div>
+   <div class="row" style="margin-top:6px"><button class="btn alt mini" id="addP" type="button">Add point</button></div><div id="inLab2"></div></div>
+  <div class="sec"><h2>Specification <span>Relative compaction and moisture window</span></h2><div id="inSpec"></div></div>
+  <div class="sec"><h2>Field tests <span id="tOut">Nuclear gauge wet density and moisture (ASTM D6938)</span></h2>
+   <p class="note" style="margin-top:0">Select a row (&#9679;) to show that test in the figure.</p><div id="inTests"></div>
+   <div class="row" style="margin-top:6px"><button class="btn alt mini" id="addT" type="button">Add test</button></div><div id="inLift"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="lift" viewBox="0 0 800 520" role="img" aria-label="Soil lift with nuclear density gauge and pass or fail badge"></svg>
+   <div class="qbox"><div class="k" id="rk">Relative compaction</div><div class="q"><span id="rv">-</span><small id="ru">%</small></div><div class="s" id="rs"></div><span class="status" id="rst"></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>How the answer responds</h2>
+ <p>Fitted compaction curve with zero-air-voids and saturation lines, the acceptance zone and the field tests; relative compaction and moisture deviation by test.</p>
+ <div class="charts">
+  <div class="card"><h3>Proctor curve and field tests</h3><p class="sub">Laboratory points, fitted curve and peak; ZAV (S = 100%) and S = 80% lines for G<sub>s</sub> entered. The shaded box is the acceptance zone (RC and moisture window). Triangles are field tests.</p><div class="cfig"><canvas id="cPr"></canvas></div></div>
+  <div class="card"><h3>Relative compaction by test</h3><p class="sub">Bars: relative compaction (left axis) against the specified minimum. Diamonds: moisture deviation from optimum (right axis) against the window.</p><div class="cfig"><canvas id="cRc"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Saved inputs for comparing lifts, materials or Proctor references. Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. Lift 3, Sta 2+00 to 4+00" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1 substitutes the current inputs into every equation. The logic section describes the algorithm. Part 2 derives each relation and states the limits of validity.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>How the calculator works</h3>
+ <div class="logic">
+  <div><b>1. Curve fit</b>Least-squares polynomial &gamma;<sub>d</sub>(w) of degree 2 or 3 through the Proctor points. Moisture is centred on the mean, x = w &minus; w&#772;, and the normal equations (X<sup>T</sup>X)a = X<sup>T</sup>y are solved by Gaussian elimination with partial pivoting. Degree 3 needs at least 4 points; with fewer the fit falls back to degree 2.</div>
+  <div><b>2. Peak</b>d&gamma;<sub>d</sub>/dw = 0. Quadratic: x* = &minus;a<sub>1</sub>/(2a<sub>2</sub>), valid only if a<sub>2</sub> &lt; 0. Cubic: real roots of 3a<sub>3</sub>x&sup2; + 2a<sub>2</sub>x + a<sub>1</sub> = 0 with negative second derivative. A peak outside the tested moisture range is flagged; the curve is not extrapolated for acceptance. A lab-reported maximum and optimum can override the fit.</div>
+  <div><b>3. ZAV and saturation</b>&gamma;<sub>d</sub> = G<sub>s</sub>&gamma;<sub>w</sub>/(1 + wG<sub>s</sub>/S) with &gamma;<sub>w</sub> = 62.4 pcf, S = 1 for ZAV. Lab and field points above ZAV are physically impossible for the G<sub>s</sub> entered and are flagged.</div>
+  <div><b>4. Field tests</b>&gamma;<sub>d</sub> = &gamma;<sub>wet</sub>/(1 + w), RC = &gamma;<sub>d</sub>/&gamma;<sub>d,max</sub>, &Delta;w = w &minus; w<sub>opt</sub>. A test passes when RC &ge; the minimum and &Delta;w is within the window. Degree of saturation S = wG<sub>s</sub>/e with e = G<sub>s</sub>&gamma;<sub>w</sub>/&gamma;<sub>d</sub> &minus; 1 is reported as a data check.</div>
+  <div><b>5. Other checks</b>Probe depth greater than the lift thickness; fewer than four Proctor points; poor fit (R&sup2; &lt; 0.95); a field moisture outside the range of the Proctor points.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) The field material is the same material as the Proctor sample (no oversize correction; see ASTM D4718 where oversize particles are present). (2) Gauge wet density and moisture are correct for the material (moisture offset or oven-dry correction applied where required by ASTM D6938). (3) G<sub>s</sub> is constant. (4) The compaction curve is smooth and single-peaked over the tested range.</p>
+
+ <div class="thm"><b>1. Phase relations.</b> For a soil element with solids volume V<sub>s</sub> = 1, void ratio e, water content w = W<sub>w</sub>/W<sub>s</sub> and degree of saturation S = V<sub>w</sub>/V<sub>v</sub>: W<sub>s</sub> = G<sub>s</sub>&gamma;<sub>w</sub>, total volume 1 + e, and W<sub>w</sub> = wG<sub>s</sub>&gamma;<sub>w</sub>. Then
+  <div class="eq" data-tex="\gamma_{wet}=\frac{W_s+W_w}{V}=\frac{G_s\gamma_w(1+w)}{1+e},\qquad \gamma_d=\frac{W_s}{V}=\frac{G_s\gamma_w}{1+e}=\frac{\gamma_{wet}}{1+w}"></div>
+  Since V<sub>w</sub> = W<sub>w</sub>/&gamma;<sub>w</sub> = wG<sub>s</sub> and V<sub>v</sub> = e, S e = wG<sub>s</sub>. Eliminating e:
+  <div class="eq" data-tex="\gamma_d=\frac{G_s\gamma_w}{1+wG_s/S}"></div></div>
+
+ <div class="thm"><b>2. Theorem: the zero-air-voids curve bounds every compaction state.</b> For fixed w and G<sub>s</sub>, &gamma;<sub>d</sub>(S) = G<sub>s</sub>&gamma;<sub>w</sub>/(1 + wG<sub>s</sub>/S) is increasing in S because the denominator decreases as S grows. Since 0 &lt; S &le; 1,
+  <div class="eq" data-tex="\gamma_d\le\gamma_{d,ZAV}=\frac{G_s\gamma_w}{1+wG_s}\qquad\text{with equality only at }S=1\qquad\blacksquare"></div>
+  No compactive effort can push a point above ZAV; a reported point above it means the moisture, density or G<sub>s</sub> is wrong. The ZAV curve also falls with w, which is why the dry side of the Proctor curve rises and the wet side runs roughly parallel to ZAV.</div>
+
+ <div class="thm"><b>3. Least-squares fit and the peak.</b> With x<sub>i</sub> = w<sub>i</sub> &minus; w&#772; and model y = &Sigma;a<sub>k</sub>x<sup>k</sup>, minimising &Sigma;(y<sub>i</sub> &minus; &Sigma;a<sub>k</sub>x<sub>i</sub><sup>k</sup>)&sup2; and setting each partial derivative to zero gives the normal equations
+  <div class="eq" data-tex="\sum_k a_k\sum_i x_i^{j+k}=\sum_i y_i\,x_i^{\,j},\qquad j=0,\dots,m"></div>
+  Centring keeps the matrix well conditioned (powers of 8 to 20% moisture otherwise span four orders of magnitude). For the quadratic, dy/dx = a<sub>1</sub> + 2a<sub>2</sub>x = 0 gives x* = &minus;a<sub>1</sub>/(2a<sub>2</sub>), a maximum only when a<sub>2</sub> &lt; 0, and
+  <div class="eq" data-tex="w_{opt}=\bar w-\frac{a_1}{2a_2},\qquad \gamma_{d,max}=a_0-\frac{a_1^2}{4a_2}"></div>
+  For the cubic, the stationary points are the real roots of 3a<sub>3</sub>x&sup2; + 2a<sub>2</sub>x + a<sub>1</sub> = 0, and the maximum is the root where y'' = 6a<sub>3</sub>x + 2a<sub>2</sub> &lt; 0.</div>
+
+ <div class="thm"><b>4. Units of the constants.</b> &gamma;<sub>w</sub> = &rho;g = 1000 kg/m&sup3; &times; 9.80665 m/s&sup2; = 9806.65 N/m&sup3;; with 1 lbf = 4.44822 N and 1 m&sup3; = 35.3147 ft&sup3;, &gamma;<sub>w</sub> = 9806.65/(4.44822 &times; 35.3147) = 62.43 pcf (62.4 is used). Compactive effort is blows &times; layers &times; rammer weight &times; drop / mold volume. With the 4 in. mold of 1/30 ft&sup3;:
+  <div class="eq" data-tex="E_{D698}=\frac{25\times3\times5.5\ \text{lbf}\times1.0\ \text{ft}}{1/30\ \text{ft}^3}=12{,}375\approx12{,}400\ \tfrac{\text{ft·lbf}}{\text{ft}^3},\qquad E_{D1557}=\frac{25\times5\times10\times1.5}{1/30}=56{,}250\approx56{,}000\ \tfrac{\text{ft·lbf}}{\text{ft}^3}"></div>
+  The 4.5-fold energy of D1557 raises &gamma;<sub>d,max</sub> and lowers w<sub>opt</sub>, so the same field test gives a lower RC against a modified Proctor.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Oversize particles: Proctor methods limit particle size by method (A, B, C); field material with oversize needs the ASTM D4718 correction before RC is computed.</li>
+  <li>Clean, free-draining sands and gravels may not show a well-defined peak; relative density (ASTM D4253/D4254) may govern instead.</li>
+  <li>Nuclear moisture is affected by hydrogen in organics, gypsum and some clays; verify with oven-dry moisture (ASTM D2216) and apply an offset.</li>
+  <li>A fitted peak is only as good as the points either side of it. With the peak at the end of the tested range, add points rather than extrapolate.</li>
+  <li>Specification values (e.g. 95% of D698, &plusmn;2% of optimum) are inputs. NJDOT, local and geotechnical-report requirements vary by fill use and govern.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>ASTM D698. Standard Test Methods for Laboratory Compaction Characteristics of Soil Using Standard Effort (12,400 ft-lbf/ft&sup3; (600 kN-m/m&sup3;)). ASTM International.</li>
+  <li>ASTM D1557. Standard Test Methods for Laboratory Compaction Characteristics of Soil Using Modified Effort (56,000 ft-lbf/ft&sup3; (2,700 kN-m/m&sup3;)). ASTM International. <a href="https://store.astm.org/d1557-12r21.html">astm.org</a></li>
+  <li>ASTM D6938. Standard Test Methods for In-Place Density and Water Content of Soil and Soil-Aggregate by Nuclear Methods (Shallow Depth). ASTM International.</li>
+  <li>ASTM D4718. Standard Practice for Correction of Unit Weight and Water Content for Soils Containing Oversize Particles. ASTM International.</li>
+  <li>Holtz, R. D., Kovacs, W. D. and Sheahan, T. C. (2011). An Introduction to Geotechnical Engineering, 2nd ed. Pearson. Ch. 2 (phase relations) and Ch. 5 (compaction).</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,$$,f,tf,sig,svg,pal,esc}=AK;
+const GW=62.4;
+const num=v=>v!==''&&v!==null&&v!==undefined&&Number.isFinite(+v)?+v:NaN;
+const pos=v=>Number.isFinite(v)&&v>0;
+const alpha=(c,a)=>{const m=String(c).match(/[\d.]+/g);return /^#/.test(c)?c+Math.round(a*255).toString(16).padStart(2,'0'):m?`rgba(${m[0]},${m[1]},${m[2]},${a})`:c};
+const sg=(x,d=1)=>{const v=Math.abs(x)<0.5*10**-d?0:x;return(v>=0?'+':'−')+f(Math.abs(v),d)};
+const PROC={D698:'Standard Proctor, ASTM D698',D1557:'Modified Proctor, ASTM D1557'};
+
+/* ---------- pure calculation ---------- */
+/** Solve A x = b by Gaussian elimination with partial pivoting; returns null if singular. */
+function solve(A,b){const n=b.length,M=A.map((r,i)=>[...r,b[i]]);
+ for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;if(Math.abs(M[p][c])<1e-12)return null;[M[c],M[p]]=[M[p],M[c]];
+  for(let r=c+1;r<n;r++){const k=M[r][c]/M[c][c];for(let j=c;j<=n;j++)M[r][j]-=k*M[c][j]}}
+ const x=Array(n).fill(0);for(let r=n-1;r>=0;r--){let s=M[r][n];for(let j=r+1;j<n;j++)s-=M[r][j]*x[j];x[r]=s/M[r][r]}return x}
+function polyfit(xs,ys,m){const A=[],b=[];for(let j=0;j<=m;j++){A.push([]);for(let k=0;k<=m;k++)A[j].push(xs.reduce((s,x)=>s+x**(j+k),0));b.push(xs.reduce((s,x,i)=>s+ys[i]*x**j,0))}return solve(A,b)}
+const pv=(a,x)=>a.reduce((s,c,k)=>s+c*x**k,0);
+const zav=(w,Gs,S=1)=>Gs*GW/(1+w/100*Gs/S);
+function calc(S){
+ const Gs=num(S.Gs);const pts=(S.pts||[]).map(p=>({w:num(p.w),g:num(p.g)})).filter(p=>pos(p.w)&&pos(p.g)).sort((a,b)=>a.w-b.w);
+ const n=pts.length;let deg=S.fit==='cubic'?3:2,fb=false;if(deg===3&&n<4){deg=2;fb=true}
+ const r={Gs,pts,n,deg,fb,wbar:NaN,a:null,R2:NaN,peakOk:false};
+ if(n>=3){r.wbar=pts.reduce((s,p)=>s+p.w,0)/n;const xs=pts.map(p=>p.w-r.wbar),ys=pts.map(p=>p.g);r.a=polyfit(xs,ys,deg);
+  if(r.a){const ym=ys.reduce((s,y)=>s+y,0)/n,sst=ys.reduce((s,y)=>s+(y-ym)**2,0),sse=xs.reduce((s,x,i)=>s+(ys[i]-pv(r.a,x))**2,0);r.R2=sst>0?1-sse/sst:NaN;
+   let xs0=[];const a=r.a;
+   if(deg===2){if(a[2]<0)xs0=[-a[1]/(2*a[2])]}
+   else{const A=3*a[3],B=2*a[2],C=a[1];if(Math.abs(A)<1e-12){if(B<0)xs0=[-C/B]}else{const D=B*B-4*A*C;if(D>=0){const q=Math.sqrt(D);xs0=[(-B+q)/(2*A),(-B-q)/(2*A)].filter(x=>6*a[3]*x+2*a[2]<0)}}}
+   if(xs0.length){const x=xs0.sort((p,q)=>Math.abs(p)-Math.abs(q))[0];r.wFit=r.wbar+x;r.gFit=pv(a,x);r.peakOk=true;r.inRange=r.wFit>=pts[0].w&&r.wFit<=pts[n-1].w}}}
+ r.useLab=!!S.useLab;r.gmax=r.useLab?num(S.labMax):r.gFit;r.wopt=r.useLab?num(S.labOMC):r.wFit;r.ok=pos(r.gmax)&&pos(r.wopt);
+ r.Sopt=r.ok&&pos(Gs)?(r.wopt/100*Gs)/(Gs*GW/r.gmax-1):NaN;r.zavOpt=pos(Gs)&&r.ok?zav(r.wopt,Gs):NaN;
+ r.ptsAbove=pos(Gs)?pts.filter(p=>p.g>zav(p.w,Gs)+1e-9):[];
+ const rc=num(S.rcMin),lo=num(S.wLo),hi=num(S.wHi);r.rcMin=rc;r.lo=lo;r.hi=hi;
+ r.T=(S.tests||[]).map((t,i)=>{const wet=num(t.wet),w=num(t.w);const o={i,id:t.id||('T'+(i+1)),loc:t.loc||'',wet,w,valid:pos(wet)&&Number.isFinite(w)&&w>=0};
+  if(o.valid){o.gd=wet/(1+w/100);o.RC=r.ok?o.gd/r.gmax*100:NaN;o.dw=r.ok?w-r.wopt:NaN;o.e=pos(Gs)?Gs*GW/o.gd-1:NaN;o.Sat=o.e>0?w/100*Gs/o.e:NaN;
+   o.rcOk=o.RC>=rc-1e-9;o.wOk=o.dw>=lo-1e-9&&o.dw<=hi+1e-9;o.pass=r.ok&&o.rcOk&&o.wOk}return o});
+ const V=r.T.filter(t=>t.valid);r.nV=V.length;r.nPass=V.filter(t=>t.pass).length;r.minRC=V.reduce((m,t)=>Math.min(m,t.RC),Infinity);
+ r.sel=r.T[Math.min(Math.max(0,S.sel|0),r.T.length-1)];if(r.sel&&!r.sel.valid)r.sel=V[0];
+ r.lift=num(S.lift);r.probe=num(S.probe);
+ return r}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#lift');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const t=r.sel,lift=pos(r.lift)?r.lift:8,probe=pos(r.probe)?r.probe:0;const sc=Math.min(13,150/Math.max(lift,probe+1,1));// px per inch
+ const ySurf=300,yLift=ySurf+lift*sc,x0=20,x1=780;
+ // sky line and previous lifts
+ const soil=P.dark?['#5b4a36','#4d3f2f','#433628']:['#d9c3a0','#c9b08a','#b99d76'];
+ svg('rect',{x:x0,y:yLift,width:x1-x0,height:520-yLift,fill:soil[1]},s);
+ for(let k=1;k<6;k++){const y=yLift+k*lift*sc;if(y>515)break;svg('line',{x1:x0,y1:y,x2:x1,y2:y,stroke:soil[2],'stroke-width':1.2,'stroke-dasharray':'10 6'},s)}
+ svg('rect',{x:x0,y:ySurf,width:x1-x0,height:lift*sc,fill:soil[0]},s);
+ // speckle texture
+ const rnd=k=>{const v=Math.sin(k*12.9898)*43758.5453;return v-Math.floor(v)};for(let i=0;i<120;i++){const x=x0+rnd(i+1)*(x1-x0),y=ySurf+4+rnd(i+501)*(520-ySurf-8);svg('circle',{cx:x,cy:y,r:1.4+(i%3)*0.6,fill:P.dark?'#2e251b':'#8f7a5b','fill-opacity':0.5},s)}
+ svg('line',{x1:x0,y1:ySurf,x2:x1,y2:ySurf,stroke:P.ink,'stroke-width':2},s);svg('line',{x1:x0,y1:yLift,x2:x1,y2:yLift,stroke:P.ink,'stroke-width':1.2},s);
+ // lift thickness dimension
+ const dx=60;svg('line',{x1:dx,y1:ySurf,x2:dx,y2:yLift,stroke:P.ink,'stroke-width':1.5,'marker-start':'url(#ar)','marker-end':'url(#ar)'},s);
+ const defs=svg('defs',{},s),m=svg('marker',{id:'ar',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:P.ink},m);
+ svg('text',{x:dx+10,y:(ySurf+yLift)/2+5,'font-size':14,'font-weight':600,fill:P.ink,text:`Lift ${f(lift,1)} in compacted`},s);
+ svg('text',{x:dx+10,y:Math.min(yLift+26,510),'font-size':12.5,fill:P.mute,text:'Previous lifts (accepted)'},s);
+ // gauge
+ const gx=430,gw=170,gh=70,gy=ySurf-gh;const tipX=gx+22,tipY=ySurf+probe*sc;
+ svg('rect',{x:gx,y:gy,width:gw,height:gh,rx:8,fill:P.dark?'#c9a64e':'#e3b92f',stroke:P.navyT,'stroke-width':2},s);
+ svg('rect',{x:gx+8,y:gy-22,width:30,height:24,rx:4,fill:P.dark?'#9aa6b6':'#6b7685',stroke:P.navyT,'stroke-width':1.5},s);
+ svg('rect',{x:gx+gw-70,y:gy+12,width:56,height:28,rx:3,fill:P.dark?'#0c1d33':'#203246'},s);
+ svg('text',{x:gx+gw-42,y:gy+31,'text-anchor':'middle','font-size':12,fill:'#7fd3a2','font-family':'monospace',text:t&&t.valid?f(t.wet,1):'---'},s);
+ svg('text',{x:gx+gw/2-10,y:gy+60,'text-anchor':'middle','font-size':11,'font-weight':600,fill:'#13233a',text:'NUCLEAR GAUGE'},s);
+ // probe rod and source
+ svg('line',{x1:tipX,y1:gy-4,x2:tipX,y2:tipY,stroke:P.dark?'#d8dee6':'#4a5260','stroke-width':6,'stroke-linecap':'round'},s);
+ svg('circle',{cx:tipX,cy:tipY,r:6,fill:P.bad},s);
+ // detector and photon paths
+ const detX=gx+gw-30;svg('rect',{x:detX-14,y:ySurf-10,width:28,height:8,fill:P.navyT},s);
+ for(let k=-1;k<=1;k++)svg('path',{d:`M${tipX},${tipY} Q${(tipX+detX)/2+k*10},${(tipY+ySurf)/2+18+k*10} ${detX},${ySurf-2}`,fill:'none',stroke:P.bad,'stroke-width':1.3,'stroke-dasharray':'4 4','stroke-opacity':0.8},s);
+ // probe depth dimension
+ const pdx=gx-26;if(probe>0){svg('line',{x1:pdx,y1:ySurf,x2:pdx,y2:tipY,stroke:P.ink,'stroke-width':1.3,'marker-start':'url(#ar)','marker-end':'url(#ar)'},s);
+  svg('text',{x:pdx-8,y:(ySurf+tipY)/2+5,'text-anchor':'end','font-size':13,fill:P.ink,text:`Probe ${f(probe,1)} in`},s)}
+ svg('text',{x:gx+gw/2,y:Math.min(Math.max(tipY,yLift)+44,512),'text-anchor':'middle','font-size':12,fill:P.mute,text:'Direct transmission: source at probe tip, detector in base'},s);
+ // readings card
+ if(t&&t.valid){const cx=gx+gw+14;svg('text',{x:cx,y:gy+6,'font-size':13,'font-weight':600,fill:P.ink,text:`Test ${t.id}`},s);
+  [[`γwet ${f(t.wet,1)} pcf`],[`w ${f(t.w,1)} %`],[`γd ${f(t.gd,1)} pcf`]].forEach((q,i)=>svg('text',{x:cx,y:gy+26+i*18,'font-size':12.5,fill:P.ink,text:q[0]},s))}
+ // badge
+ const bx=690,by=120,br=62;const pass=t&&t.pass,col=!t||!t.valid||!r.ok?P.mute:pass?P.ok:P.bad;
+ svg('circle',{cx:bx,cy:by,r:br,fill:col,'fill-opacity':0.16,stroke:col,'stroke-width':4},s);
+ svg('text',{x:bx,y:by-8,'text-anchor':'middle','font-size':26,'font-weight':700,fill:col,text:!t||!t.valid||!r.ok?'N/A':pass?'PASS':'FAIL'},s);
+ if(t&&t.valid&&r.ok){svg('text',{x:bx,y:by+16,'text-anchor':'middle','font-size':14,'font-weight':600,fill:P.ink,text:`RC ${f(t.RC,1)}%`},s);
+  svg('text',{x:bx,y:by+34,'text-anchor':'middle','font-size':12.5,fill:P.ink,text:`Δw ${sg(t.dw)}%`},s);
+  const why=[!t.rcOk&&`RC < ${f(r.rcMin,1)}%`,!t.wOk&&`Δw outside ${f(r.lo,1)}/+${f(r.hi,1)}`].filter(Boolean).join('; ');
+  svg('text',{x:bx,y:by+br+22,'text-anchor':'middle','font-size':12,fill:col,text:why||`Spec ${f(r.rcMin,1)}% · ${f(r.lo,1)} to +${f(r.hi,1)}%`},s)}
+ svg('text',{x:bx,y:by-br-10,'text-anchor':'middle','font-size':12,fill:P.mute,text:PROC[S.std]||''},s);
+ AK.legend($('#legend'),[[soil[0],'Lift under test'],[soil[1],'Previous lifts'],[P.bad,'Gamma path, source to detector',true],[P.ok,'Pass'],[P.bad,'Fail']])}
+
+/* ---------- live proof ---------- */
+function live(S,r){const st=[],a=r.a;
+ if(a){const terms=a.map((c,k)=>k===0?tf(c,3):`${c<0?'-':'+'}${tf(Math.abs(c),k>1?5:4)}x${k>1?'^'+k:''}`).join('');
+  st.push({t:`Least-squares ${r.deg===2?'quadratic':'cubic'} fit (${r.n} points)`,tex:`\\bar w=${tf(r.wbar,3)}\\%,\\quad x=w-\\bar w,\\quad \\gamma_d(x)=${terms}`,x:`R² = ${f(r.R2,4)}.${r.fb?' Cubic needs at least 4 points; quadratic used.':''}`});
+  if(r.peakOk)st.push({t:'Peak of the fitted curve',tex:r.deg===2?`x^*=-\\frac{a_1}{2a_2}=-\\frac{${tf(a[1],4)}}{2(${tf(a[2],5)})}=${tf(r.wFit-r.wbar,3)},\\ \\ w_{opt}=${tf(r.wFit,2)}\\%,\\ \\ \\gamma_{d,max}=a_0-\\frac{a_1^2}{4a_2}=${tf(r.gFit,2)}\\ \\text{pcf}`:
+   `3a_3x^2+2a_2x+a_1=0,\\ \\ 6a_3x+2a_2<0\\ \\Rightarrow\\ x^*=${tf(r.wFit-r.wbar,3)},\\ \\ w_{opt}=${tf(r.wFit,2)}\\%,\\ \\ \\gamma_{d,max}=${tf(r.gFit,2)}\\ \\text{pcf}`,x:r.inRange?'Peak lies within the tested moisture range.':'<b>Peak lies outside the tested range.</b>'});
+  else st.push({t:'Peak of the fitted curve',x:'<b>The fitted curve has no maximum</b> (a₂ ≥ 0). Check the points or add points on both sides of optimum.'})}
+ if(r.useLab)st.push({t:'Reference values (lab report)',tex:`\\gamma_{d,max}=${tf(r.gmax,1)}\\ \\text{pcf},\\quad w_{opt}=${tf(r.wopt,1)}\\%`,x:'Lab-reported values override the fit for acceptance.'});
+ if(r.ok&&pos(r.Gs))st.push({t:'Zero-air-voids density and saturation at optimum',tex:`\\gamma_{ZAV}=\\frac{G_s\\gamma_w}{1+wG_s}=\\frac{${tf(r.Gs,2)}\\times62.4}{1+${tf(r.wopt/100,4)}\\times${tf(r.Gs,2)}}=${tf(r.zavOpt,1)}\\ \\text{pcf},\\quad S=\\frac{wG_s}{G_s\\gamma_w/\\gamma_d-1}=${tf(r.Sopt*100,1)}\\%`});
+ st.push({t:'Acceptance criteria',tex:`RC\\ge${tf(r.rcMin,1)}\\%\\ \\Rightarrow\\ \\gamma_d\\ge${tf(r.rcMin/100*r.gmax,1)}\\ \\text{pcf},\\qquad ${tf(r.wopt+r.lo,1)}\\%\\le w\\le${tf(r.wopt+r.hi,1)}\\%`});
+ r.T.filter(t=>t.valid).slice(0,10).forEach(t=>st.push({t:`Test ${esc(t.id)}${t.loc?' ('+esc(t.loc)+')':''}`,tex:`\\gamma_d=\\frac{${tf(t.wet,1)}}{1+${tf(t.w/100,4)}}=${tf(t.gd,2)},\\ \\ RC=\\frac{${tf(t.gd,2)}}{${tf(r.gmax,2)}}=${tf(t.RC,1)}\\%,\\ \\ \\Delta w=${tf(t.w,1)}-${tf(r.wopt,2)}=${t.dw>=0?'+':''}${tf(t.dw,2)}\\%`,
+  x:(t.pass?'Pass.':`<b>Fail</b>: ${[!t.rcOk&&'relative compaction',!t.wOk&&'moisture'].filter(Boolean).join(' and ')}.`)+(Number.isFinite(t.Sat)?` S = ${f(t.Sat*100,0)}%.`:'')}));
+ if(r.T.filter(t=>t.valid).length>10)st.push({t:'Remaining tests',x:'Computed the same way; see the PDF table.'});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgPr(P){const r=APP.R,S=APP.S;const o=AK.chartBase(P,'Moisture content w (%)','Dry density γd (pcf)');
+ const ws=[...r.pts.map(p=>p.w),...r.T.filter(t=>t.valid).map(t=>t.w)];const wmin=Math.max(0,Math.min(...ws,r.wopt||99)-2),wmax=Math.max(...ws,r.wopt||0)+2;
+ o.scales.x.min=2*Math.floor(wmin/2);o.scales.x.max=2*Math.ceil(wmax/2);
+ const gs=[...r.pts.map(p=>p.g),...r.T.filter(t=>t.valid).map(t=>t.gd)];o.scales.y.min=2*Math.floor((Math.min(...gs,(r.gmax||200)*r.rcMin/100)-4)/2);o.scales.y.max=2*Math.ceil((Math.max(...gs,r.gmax||0)+5)/2);
+ const line=(fn)=>{const a=[];for(let i=0;i<=80;i++){const w=o.scales.x.min+(o.scales.x.max-o.scales.x.min)*i/80;a.push({x:w,y:fn(w)})}return a};
+ const ds=[];
+ if(r.ok){const y0=r.gmax*r.rcMin/100,wl=r.wopt+r.lo,wh=r.wopt+r.hi;ds.push({label:'Acceptance zone',data:[{x:wl,y:y0},{x:wl,y:o.scales.y.max},{x:wh,y:o.scales.y.max},{x:wh,y:y0},{x:wl,y:y0}],borderColor:P.ok,backgroundColor:alpha(P.ok,0.15),fill:'shape',borderWidth:1.2,pointRadius:0,tension:0})}
+ if(pos(r.Gs)){ds.push({label:'ZAV (S = 100%)',data:line(w=>zav(w,r.Gs)),borderColor:P.series[2],borderWidth:2,pointRadius:0},{label:'S = 80%',data:line(w=>zav(w,r.Gs,0.8)),borderColor:P.series[2],borderDash:[5,4],borderWidth:1.3,pointRadius:0})}
+ if(r.a){const lo=r.pts[0].w-0.8,hi=r.pts[r.n-1].w+0.8,a=[];for(let i=0;i<=60;i++){const w=lo+(hi-lo)*i/60;a.push({x:w,y:pv(r.a,w-r.wbar)})}ds.push({label:`Fitted ${r.deg===2?'quadratic':'cubic'}`,data:a,borderColor:P.series[0],borderWidth:2.6,pointRadius:0})}
+ ds.push({label:'Proctor points',type:'scatter',data:r.pts.map(p=>({x:p.w,y:p.g})),backgroundColor:P.card,borderColor:P.series[0],borderWidth:2,pointRadius:5});
+ if(r.ok)ds.push({label:`Max ${f(r.gmax,1)} pcf @ ${f(r.wopt,1)}%`,type:'scatter',data:[{x:r.wopt,y:r.gmax}],backgroundColor:P.gold,pointStyle:'star',borderColor:P.gold,borderWidth:2,pointRadius:10});
+ ds.push({label:'Field tests',type:'scatter',data:r.T.filter(t=>t.valid).map(t=>({x:t.w,y:t.gd})),backgroundColor:r.T.filter(t=>t.valid).map(t=>t.pass?P.ok:P.bad),pointStyle:'triangle',pointRadius:7});
+ o.plugins.legend.labels.boxWidth=12;
+ return{type:'line',data:{datasets:ds},options:o}}
+function cfgRc(P){const r=APP.R;const V=r.T.filter(t=>t.valid);const lab=V.map(t=>t.id);
+ const o=AK.chartBase(P,'Test','Relative compaction (%)');o.scales.x={type:'category',ticks:{color:P.mute},grid:{display:false},border:{color:P.line},title:{display:true,text:'Test',color:P.mute}};
+ const rcs=V.map(t=>t.RC).filter(Number.isFinite);o.scales.y.min=2*Math.floor((Math.min(r.rcMin-3,...rcs)-1)/2);o.scales.y.max=2*Math.ceil((Math.max(102,...rcs)+1)/2);
+ const dws=V.map(t=>t.dw).filter(Number.isFinite),m=Math.max(4,Math.abs(r.lo)+1,Math.abs(r.hi)+1,...dws.map(Math.abs))+0.5;const mm=Math.ceil(m);
+ o.scales.y2={position:'right',min:-mm,max:mm,ticks:{color:P.mute},grid:{drawOnChartArea:false},border:{color:P.line},title:{display:true,text:'Δw from optimum (%)',color:P.mute}};
+ return{type:'bar',data:{labels:lab,datasets:[{label:'RC',data:V.map(t=>t.RC),backgroundColor:V.map(t=>t.rcOk?P.ok:P.bad),borderRadius:4,order:3,yAxisID:'y'},
+  {type:'line',label:`Min RC ${f(r.rcMin,1)}%`,data:lab.map(()=>r.rcMin),borderColor:P.bad,borderDash:[6,4],borderWidth:2,pointRadius:0,order:1,yAxisID:'y'},
+  {type:'line',label:'Δw',data:V.map(t=>t.dw),showLine:false,pointStyle:'rectRot',pointRadius:7,backgroundColor:V.map(t=>t.wOk?P.gold:P.bad),borderColor:P.navyT,order:0,yAxisID:'y2'},
+  {type:'line',label:'Moisture window',data:lab.map(()=>r.hi),borderColor:P.gold,borderDash:[3,4],borderWidth:1.6,pointRadius:0,order:1,yAxisID:'y2'},
+  {type:'line',label:'_lo',data:lab.map(()=>r.lo),borderColor:P.gold,borderDash:[3,4],borderWidth:1.6,pointRadius:0,order:1,yAxisID:'y2'}]},
+  options:Object.assign(o,{plugins:Object.assign(o.plugins,{legend:{labels:{color:P.ink,boxWidth:12,usePointStyle:true,filter:it=>!it.text.startsWith('_')}}})})}}
+
+/* ---------- row tables ---------- */
+let UPD=()=>{};
+function buildPts(S){const host=$('#inPts'),T=S.pts||[];
+ host.innerHTML=`<table class="rows"><thead><tr><th>#</th><th>Moisture w (%)</th><th>Dry density (pcf)</th><th style="text-align:right">vs ZAV</th><th></th></tr></thead><tbody>${T.map((p,i)=>`<tr><td style="color:var(--mute)">${i+1}</td>
+  <td><input type="number" inputmode="decimal" min="0" step="0.1" aria-label="Point ${i+1} moisture" data-i="${i}" data-k="w" value="${p.w??''}"></td>
+  <td><input type="number" inputmode="decimal" min="0" step="0.1" aria-label="Point ${i+1} dry density" data-i="${i}" data-k="g" value="${p.g??''}"></td>
+  <td class="o" data-z="${i}">-</td><td><button class="x" type="button" aria-label="Remove point ${i+1}" data-del="${i}">&times;</button></td></tr>`).join('')}</tbody></table>`;
+ $$('input',host).forEach(inp=>inp.addEventListener('input',()=>{T[+inp.dataset.i][inp.dataset.k]=inp.value===''?null:parseFloat(inp.value);UPD()}));
+ $$('[data-del]',host).forEach(b=>b.addEventListener('click',()=>{T.splice(+b.dataset.del,1);buildPts(S);UPD()}));$('#addP').disabled=T.length>=8}
+function buildTests(S){const host=$('#inTests'),T=S.tests||[];
+ host.innerHTML=`<div class="scroll"><table class="rows"><thead><tr><th><span class="sr">Show</span></th><th>Test</th><th>Location</th><th>Wet (pcf)</th><th>w (%)</th><th style="text-align:right">RC</th><th></th></tr></thead><tbody>${T.map((t,i)=>`<tr>
+  <td><input type="radio" name="selT" aria-label="Show test ${i+1} in figure" data-sel="${i}" ${(S.sel|0)===i?'checked':''}></td>
+  <td><input type="text" aria-label="Test ${i+1} ID" data-i="${i}" data-k="id" value="${esc(t.id||'')}" style="min-width:3.4em"></td>
+  <td><input type="text" aria-label="Test ${i+1} location" data-i="${i}" data-k="loc" value="${esc(t.loc||'')}" style="min-width:6em"></td>
+  <td><input type="number" inputmode="decimal" min="0" step="0.1" aria-label="Test ${i+1} wet density" data-i="${i}" data-k="wet" value="${t.wet??''}" style="min-width:4.6em"></td>
+  <td><input type="number" inputmode="decimal" min="0" step="0.1" aria-label="Test ${i+1} moisture" data-i="${i}" data-k="w" value="${t.w??''}" style="min-width:4em"></td>
+  <td class="o" data-rc="${i}">-</td><td><button class="x" type="button" aria-label="Remove test ${i+1}" data-del="${i}">&times;</button></td></tr>`).join('')}</tbody></table></div>`;
+ $$('input[data-k]',host).forEach(inp=>inp.addEventListener('input',()=>{const k=inp.dataset.k;T[+inp.dataset.i][k]=k==='id'||k==='loc'?inp.value:(inp.value===''?null:parseFloat(inp.value));UPD()}));
+ $$('[data-sel]',host).forEach(inp=>inp.addEventListener('change',()=>{S.sel=+inp.dataset.sel;UPD()}));
+ $$('[data-del]',host).forEach(b=>b.addEventListener('click',()=>{T.splice(+b.dataset.del,1);if((S.sel|0)>=T.length)S.sel=Math.max(0,T.length-1);buildTests(S);UPD()}));$('#addT').disabled=T.length>=40}
+
+/* ---------- app ---------- */
+const DEF_PTS=[[7.8,112.6],[9.9,117.0],[12.1,119.1],[14.0,117.4],[16.2,112.8]].map(a=>({w:a[0],g:a[1]}));
+const DEF_T=[['1','Sta 1+00, 6 ft Lt',131.0,11.4],['2','Sta 1+50, CL',128.2,12.9],['3','Sta 2+00, 4 ft Rt',124.0,10.3],['4','Sta 2+50, CL',132.5,14.6],['5','Sta 3+00, 6 ft Lt',130.4,12.2]].map(a=>({id:a[0],loc:a[1],wet:a[2],w:a[3]}));
+const APP=AK.app({key:'construction.compaction',
+ defaults:{proj:'Sample: Elm Street storm sewer, trench backfill lift 3',by:'',std:'D698',Gs:2.65,fit:'quad',pts:DEF_PTS,useLab:false,labMax:118.8,labOMC:12.0,rcMin:95,wLo:-2,wHi:2,tests:DEF_T,sel:2,lift:8,probe:6},
+ forms:{
+  '#inLab':[{k:'std',label:'Proctor reference',type:'seg',options:[['D698','Standard (D698)'],['D1557','Modified (D1557)']]},
+   {grid:2,fields:[{k:'Gs',label:'Specific gravity Gs',type:'number',min:2.0,max:3.2,step:0.01},{k:'fit',label:'Fit',type:'select',options:[['quad','Quadratic'],['cubic','Cubic']]}]},
+   {html:'<p class="hint">Gs typical 2.65 to 2.70 for quartz sands and silts; use the measured value (ASTM D854) where available.</p>'}],
+  '#inLab2':[{k:'useLab',label:'Use lab-reported maximum and optimum instead of the fit',type:'check'},
+   {grid:2,show:S=>S.useLab,fields:[{k:'labMax',label:'γd,max',unit:'pcf',type:'number',min:50,max:160,step:0.1},{k:'labOMC',label:'Optimum w',unit:'%',type:'number',min:1,max:50,step:0.1}]}],
+  '#inSpec':[{k:'rcMin',label:'Minimum relative compaction',unit:'%',type:'range',min:80,max:105,smin:85,smax:100,step:0.5,hint:'Sample value, 95% of the selected Proctor. Use the project specification.'},
+   {grid:2,fields:[{k:'wLo',label:'Moisture below opt.',unit:'%',type:'number',min:-10,max:0,step:0.5},{k:'wHi',label:'Moisture above opt.',unit:'%',type:'number',min:0,max:10,step:0.5}]},
+   {html:'<p class="hint">Sample window −2% to +2% of optimum; confirm with the specification.</p>'}],
+  '#inLift':[{grid:2,fields:[{k:'lift',label:'Lift thickness',unit:'in',type:'number',min:1,max:36,step:0.5},{k:'probe',label:'Probe depth',unit:'in',type:'number',min:0,max:12,step:1}]}]},
+ setup(S,update){UPD=update;buildPts(S);buildTests(S);
+  $('#addP').addEventListener('click',()=>{S.pts.push({w:null,g:null});buildPts(S);update()});
+  $('#addT').addEventListener('click',()=>{S.tests.push({id:String(S.tests.length+1),loc:'',wet:null,w:null});buildTests(S);update()})},
+ onSync(S){buildPts(S);buildTests(S)},
+ calc,
+ render(S,r){const t=r.sel;const has=t&&t.valid&&r.ok;
+  $('#rk').textContent=t?`Relative compaction, test ${t.id}`:'Relative compaction';$('#rv').textContent=has?f(t.RC,1):'-';
+  $('#rs').textContent=has?`γd ${f(t.gd,1)} of ${f(r.gmax,1)} pcf · w ${f(t.w,1)}% (opt ${f(r.wopt,1)}%, Δw ${sg(t.dw)})`:'Enter Proctor data and a field test';
+  const st=$('#rst');st.className='status '+(!has?'warn':t.pass?'ok':'bad');st.textContent=!has?'Not evaluated':t.pass?`Pass: ≥ ${f(r.rcMin,1)}% and moisture in window`:`Fail: ${[!t.rcOk&&'RC',!t.wOk&&'moisture'].filter(Boolean).join(' and ')}`;
+  $('#tOut').textContent=r.nV?`${r.nPass} of ${r.nV} pass · ${PROC[S.std]}`:'Nuclear gauge wet density and moisture (ASTM D6938)';
+  (S.pts||[]).forEach((p,i)=>{const o=$(`[data-z="${i}"]`);if(!o)return;const w=num(p.w),g=num(p.g);if(pos(w)&&pos(g)&&pos(r.Gs)){const z=zav(w,r.Gs);o.textContent=f(g/z*100,0)+'%';o.className='o '+(g>z?'bad':'')}else{o.textContent='-';o.className='o'}});
+  r.T.forEach((t,i)=>{const o=$(`[data-rc="${i}"]`);if(!o)return;o.textContent=t.valid&&r.ok?f(t.RC,1)+'%':'-';o.className='o '+(t.valid&&r.ok?(t.pass?'ok':'bad'):'')});
+  const W=[];
+  if(r.n<3)W.push({t:`${r.n} valid Proctor point${r.n===1?'':'s'}; at least 3 needed for a fit (4 to 6 recommended).`,cls:'bad'});
+  else if(r.n<4)W.push('3 Proctor points: fit is exact, not a regression. Use 4 to 6 points.');
+  if(r.fb)W.push('Cubic fit needs 4 or more points; quadratic used.');
+  if(r.a&&!r.peakOk&&!r.useLab)W.push({t:'Fitted curve has no maximum. Check the points or add points either side of optimum.',cls:'bad'});
+  if(r.peakOk&&!r.inRange&&!r.useLab)W.push({t:`Fitted peak at w = ${f(r.wFit,1)}% lies outside the tested range ${f(r.pts[0].w,1)} to ${f(r.pts[r.n-1].w,1)}%. Add points beyond the peak.`,cls:'bad'});
+  if(Number.isFinite(r.R2)&&r.R2<0.95&&!r.useLab)W.push(`Fit R² = ${f(r.R2,3)} (< 0.95). Check for an outlier point.`);
+  r.ptsAbove.forEach(p=>W.push({t:`Proctor point w = ${f(p.w,1)}%, γd = ${f(p.g,1)} pcf plots above ZAV for Gs = ${f(r.Gs,2)}. Check Gs or the data.`,cls:'bad'}));
+  r.T.filter(t=>t.valid).forEach(t=>{if(!r.ok)return;if(!t.pass)W.push({t:`Test ${esc(t.id)}${t.loc?' ('+esc(t.loc)+')':''}: RC ${f(t.RC,1)}%, Δw ${sg(t.dw)}%. ${!t.rcOk?`Below ${f(r.rcMin,1)}%; recompact and retest.`:''}${!t.wOk?(t.rcOk?'':' ')+(t.dw>r.hi?'Wet of window; aerate or dry before recompaction.':'Dry of window; add water and recompact.'):''}`,cls:'bad'});
+   if(t.Sat>1)W.push({t:`Test ${esc(t.id)}: computed saturation ${f(t.Sat*100,0)}% exceeds 100%. Check moisture offset, gauge standardization or Gs.`,cls:'bad'});
+   if(r.n&&(t.w<r.pts[0].w-1||t.w>r.pts[r.n-1].w+1))W.push(`Test ${esc(t.id)}: moisture ${f(t.w,1)}% is outside the Proctor point range; material may differ from the lab sample.`)});
+  if(pos(r.probe)&&pos(r.lift)&&r.probe>r.lift)W.push(`Probe depth ${f(r.probe,1)} in exceeds lift thickness ${f(r.lift,1)} in; reading includes the underlying lift.`);
+  if(r.useLab&&r.peakOk&&Math.abs(r.gFit-r.gmax)>1.5)W.push(`Lab-reported γd,max ${f(r.gmax,1)} pcf differs from the fitted ${f(r.gFit,1)} pcf by more than 1.5 pcf.`);
+  if(r.nV&&r.nPass===r.nV&&r.ok)W.push({t:`${r.nV===1?'Test meets':'All '+r.nV+' tests meet'} ${f(r.rcMin,1)}% of ${S.std==='D698'?'standard':'modified'} Proctor and the moisture window.`,cls:'ok'});
+  AK.warns($('#warns'),W);
+  AK.kpis($('#kpis'),[{l:'Max dry density',v:f(r.gmax,1),u:'pcf'},{l:'Optimum moisture',v:f(r.wopt,1),u:'%'},{l:'Fit R²',v:r.useLab?'lab':f(r.R2,4),u:''},
+   {l:'Tests passing',v:`${r.nPass}/${r.nV}`,cls:r.nV?(r.nPass===r.nV?'ok':'bad'):''},{l:'Lowest RC',v:Number.isFinite(r.minRC)?f(r.minRC,1):'-',u:'%',cls:r.minRC<r.rcMin?'bad':''}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cPr',cfgPr);AK.chart('cRc',cfgRc)},
+ scenarios:{cols:[['Proctor',S=>S.std],['γd,max (pcf)',(S,r)=>f(r.gmax,1)],['w opt (%)',(S,r)=>f(r.wopt,1)],['Spec RC',(S,r)=>f(r.rcMin,1)+'%'],['Passing',(S,r)=>`${r.nPass}/${r.nV}`],['Lowest RC',(S,r)=>Number.isFinite(r.minRC)?f(r.minRC,1)+'%':'-']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#lift'),1200);const c1=await AK.chartPNG(cfgPr,640,300),c2=await AK.chartPNG(cfgRc,640,280);
+  return{title:'Field Density and Compaction',short:'Field density | relative compaction',filename:`Compaction ${S.proj||''}`,
+   headline:{label:`Field tests against ${f(r.rcMin,1)}% of ${PROC[S.std]}`,value:`${r.nPass} of ${r.nV} pass  (min RC ${Number.isFinite(r.minRC)?f(r.minRC,1):'-'}%)`,side:[`Max dry density ${f(r.gmax,1)} pcf`,`Optimum moisture ${f(r.wopt,1)} %`,r.useLab?'Lab-reported values':`${r.deg===2?'Quadratic':'Cubic'} fit, R2 = ${f(r.R2,4)}`]},
+   sections:[{h:'Inputs',kv:[['Proctor reference',PROC[S.std]],['Specific gravity Gs',f(r.Gs,2)],['Fit',r.useLab?`Lab-reported: ${f(r.gmax,1)} pcf at ${f(r.wopt,1)} %`:`${r.deg===2?'Quadratic':'Cubic'} least squares, ${r.n} points`],['Minimum relative compaction',`${f(r.rcMin,1)} %`],['Moisture window',`${f(r.lo,1)} to +${f(r.hi,1)} % of optimum`],['Lift / probe depth',`${f(r.lift,1)} in / ${f(r.probe,1)} in`]]},
+    {h:'Proctor points',table:{head:[['#','w (%)','Dry density (pcf)','Fitted (pcf)','ZAV (pcf)']],body:r.pts.map((p,i)=>[i+1,f(p.w,1),f(p.g,1),r.a?f(pv(r.a,p.w-r.wbar),2):'-',pos(r.Gs)?f(zav(p.w,r.Gs),1):'-'])},right:[1,2,3,4]},
+    {h:'Field tests',table:{head:[['Test','Location','Wet (pcf)','w (%)','Dry (pcf)','RC (%)','Dw (%)','S (%)','Result']],body:r.T.filter(t=>t.valid).map(t=>[t.id,t.loc,f(t.wet,1),f(t.w,1),f(t.gd,1),f(t.RC,1),(t.dw>=0?'+':'')+f(t.dw,1),f(t.Sat*100,0),t.pass?'Pass':'FAIL'])},right:[2,3,4,5,6,7]},
+    fig&&{h:`Test ${r.sel?r.sel.id:''}: lift and gauge`,image:fig,caption:'Lift under test with the nuclear gauge in direct transmission (not to scale horizontally) and the pass/fail result for the selected test.',maxH:230},
+    {pagebreak:true},
+    {h:'Computation',lines:[r.a&&`1. Fit: x = w - ${f(r.wbar,3)}; coefficients a0..a${r.deg} = ${r.a.map(c=>sig(c,6)).join(', ')}; R2 = ${f(r.R2,4)}`,r.peakOk&&`2. Peak: d(gd)/dw = 0 -> w opt = ${f(r.wFit,2)} %, gd max = ${f(r.gFit,2)} pcf`,r.useLab&&`2a. Lab-reported values used: ${f(r.gmax,1)} pcf, ${f(r.wopt,1)} %`,
+     pos(r.Gs)&&r.ok&&`3. ZAV at optimum = Gs gw / (1 + w Gs) = ${f(r.Gs,2)} x 62.4 / (1 + ${f(r.wopt/100,4)} x ${f(r.Gs,2)}) = ${f(r.zavOpt,1)} pcf; S at optimum = ${f(r.Sopt*100,1)} %`,
+     `4. Required gd >= ${f(r.rcMin,1)}% x ${f(r.gmax,2)} = ${f(r.rcMin/100*r.gmax,1)} pcf; w between ${f(r.wopt+r.lo,1)} and ${f(r.wopt+r.hi,1)} %`,...r.T.filter(t=>t.valid).map(t=>`Test ${t.id}: gd = ${f(t.wet,1)}/(1+${f(t.w/100,4)}) = ${f(t.gd,2)} pcf; RC = ${f(t.RC,2)} %; Dw = ${f(t.dw,2)} % -> ${t.pass?'pass':'FAIL'}`)]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Proctor curve and field tests',image:{url:c1,w:640,h:300},maxH:240},c2&&{h:'Relative compaction by test',image:{url:c2,w:640,h:280},maxH:220}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.'}}
+});
+}
+</script>
+</body>
+</html>

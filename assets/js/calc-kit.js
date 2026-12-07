@@ -14,12 +14,14 @@ const ASSETS=SRC?new URL('../',SRC).href:'../../assets/';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /** Format a number with fixed decimals and thousands separators; '-' if not finite. */
-const f=(x,d=2)=>Number.isFinite(x)?x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'-';
+const f=(x,d=2)=>{if(!Number.isFinite(x))return'-';if(Math.abs(x)<0.5*Math.pow(10,-d))x=0;return x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})};
 /** Same as f, but safe inside KaTeX (commas wrapped as {,}). */
 const tf=(x,d=2)=>f(x,d).replace(/,/g,'{,}').replace(/^-/,'-');
 /** Format to n significant figures (no exponent for ordinary engineering magnitudes). */
 const sig=(x,n=3)=>{if(!Number.isFinite(x))return'-';if(x===0)return'0';const d=Math.max(0,n-1-Math.floor(Math.log10(Math.abs(x))));return f(x,Math.min(d,8))};
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+/** Colour with alpha: works for #hex and rgb()/rgba() strings (AK.pal() returns rgb()). */
+const alpha=(c,a)=>{c=String(c).trim();if(c[0]==='#'){let h=c.slice(1);if(h.length===3)h=[...h].map(x=>x+x).join('');const n=parseInt(h.slice(0,6),16);return`rgba(${n>>16&255},${n>>8&255},${n&255},${a})`}const m=c.match(/rgba?\(([^)]+)\)/);if(m){const p=m[1].split(/[ ,\/]+/).filter(Boolean).slice(0,3);return`rgba(${p.join(',')},${a})`}return c};
 const clone=o=>JSON.parse(JSON.stringify(o));
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const today=()=>new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
@@ -249,5 +251,5 @@ function app(o){const KEY='alaimo.'+o.key+'.v1',SKEY='alaimo.'+o.key+'.scen.v1';
  new MutationObserver(()=>{for(const c of $$('.stack td:not([data-l])')){let i=0,q=c;while(q=q.previousElementSibling)i+=q.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document.body,{childList:true,subtree:true});
  return{S,get R(){return R},update,sync,renderSC}}
 
-window.AK={ASSETS,$,$$,esc,f,tf,sig,clamp,clone,store,today,toast,isDark,setTheme,pal,tex,renderTex,steps,kpis,warns,legend,form,chartBase,chart,chartPNG,destroyCharts,svg,svgPNG,withLight,pdf,app};
+window.AK={ASSETS,$,$$,esc,f,tf,sig,clamp,alpha,clone,store,today,toast,isDark,setTheme,pal,tex,renderTex,steps,kpis,warns,legend,form,chartBase,chart,chartPNG,destroyCharts,svg,svgPNG,withLight,pdf,app};
 })();

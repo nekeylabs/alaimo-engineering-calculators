@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Concrete Quantities &amp; Testing | Alaimo Engineering Calculators</title>
+<meta name="description" content="Concrete volumes for slabs, footings, walls, columns, curb and sidewalk with waste, truckloads and pour time, ACI 318-19 strength test frequency and acceptance of cylinder results.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+<style>
+.el{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:10px 0;background:var(--soft)}
+.el .elh{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) auto;gap:6px;align-items:center}
+.el .elg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}
+.el label{display:block;font-size:12px;color:var(--mute);font-weight:600}
+.el input,.el select{width:100%;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--card);font-size:15px;min-height:40px}
+.el input[type=number]{text-align:right}
+.el .v{font-size:13px;color:var(--mute);margin-top:6px}
+.el .v b{color:var(--navyT);font-variant-numeric:tabular-nums}
+.rows .x,.el .x{min-height:40px;min-width:40px}
+.rows td.o{font-variant-numeric:tabular-nums;text-align:right;font-size:14px;white-space:nowrap;padding-right:6px}
+.rows td.o.bad{color:var(--bad);font-weight:600}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Construction Management &amp; Inspection</a><span class="sep">/</span><span>Concrete quantities &amp; testing</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Construction Management &amp; Inspection</div>
+  <h1>Concrete quantities &amp; testing</h1>
+  <p>Concrete volumes by element with waste, truckloads and pour time per placement; minimum strength-test frequency per ACI 318-19 26.12.2.1 and acceptance of cylinder results per 26.12.3.1.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="V=\frac{L\,W\,t}{27}\,(1+w)" data-inline></span><small>V in yd&sup3;; L, W, t in ft; w = waste allowance</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Elements <span>Each element: shape, dimensions, count, mix and pour day</span></h2><div id="inEls"></div>
+   <div class="row" style="margin-top:6px"><button class="btn alt mini" id="addEl" type="button">Add element</button></div></div>
+  <div class="sec"><h2>Ordering and placement <span>Waste, truck size and placement rate</span></h2><div id="inOrd"></div></div>
+  <div class="sec"><h2>Strength test frequency <span>ACI 318-19 26.12.2.1 minimums (editable)</span></h2><div id="inFreq"></div></div>
+  <div class="sec"><h2>Strength test results <span id="tOut">Cylinder breaks for one mixture</span></h2><div id="inAcc"></div><div id="inTests"></div>
+   <div class="row" style="margin-top:6px"><button class="btn alt mini" id="addT" type="button">Add test</button></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="sk" viewBox="0 0 800 520" role="img" aria-label="Isometric sketch of the concrete elements"></svg>
+   <div class="qbox"><div class="k" id="rk">Concrete to order</div><div class="q"><span id="rv">-</span><small id="ru">yd³</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>How the answer responds</h2>
+ <p>Cumulative order by truck with sampling points, and test results against the ACI 318 acceptance limits.</p>
+ <div class="charts">
+  <div class="card"><h3>Cumulative volume by truck</h3><p class="sub">Cumulative ordered yd³ against truck number for each pour day and mixture. Gold triangles mark one truck per required test, spread evenly through each placement; select the sampled batch at random within its interval.</p><div class="cfig"><canvas id="cCum"></canvas></div></div>
+  <div class="card"><h3>Test results against acceptance limits</h3><p class="sub">Each strength test (average of its cylinders), the running average of three consecutive tests, f′c and the individual-test floor. Red points fail a criterion.</p><div class="cfig"><canvas id="cAcc"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Saved inputs for comparing take-offs, pour sequences or truck sizes. Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. 10 yd trucks, 3 pours" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1 substitutes your current inputs into every equation. The logic section explains how the calculator gets from inputs to answer. Part 2 derives each equation and rule and states where it stops being valid.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>How the calculator works</h3>
+ <div class="logic">
+  <div><b>1. Geometry</b>Each element is a prism. Slabs, sidewalks and footings are L &times; W &times; t boxes; walls are L &times; H &times; t; rectangular columns a &times; b &times; H; round columns &pi;D&sup2;/4 &times; H; curb is a trapezoidal section (top and bottom width, height) extruded along its length. Every volume is multiplied by the count.</div>
+  <div><b>2. Grouping</b>Concrete is ordered, tested and placed by mixture and by day, so elements are grouped by (pour day, mix). Each group gets its own order, trucks, pour time and test count. Trucks are never split between mixtures.</div>
+  <div><b>3. Order and trucks</b>Ordered volume = neat volume &times; (1 + waste), rounded up to your order increment. Trucks = &lceil;ordered / truck capacity&rceil;; the last load is the remainder. Pour time = ordered / placement rate. All closed-form, no solver.</div>
+  <div><b>4. Test frequency</b>Per group, tests = max(1, &lceil;V/150&rceil;, &lceil;A<sub>slab+wall</sub>/5000&rceil;). If a mixture's total is under five tests and the five-test rule is on, the count is raised to five batches (or every batch when there are fewer than five), and the extra tests go to the groups with the most trucks.</div>
+  <div><b>5. Acceptance</b>Each test is the mean of its cylinders. The calculator checks every running average of three consecutive tests against f&prime;c and every single test against f&prime;c &minus; 500 psi (f&prime;c &le; 5,000 psi) or 0.90f&prime;c (f&prime;c &gt; 5,000 psi). With fewer than three tests the average criterion is reported as pending.</div>
+  <div><b>6. Other checks</b>Tests with fewer cylinders than the strength-test definition needs are flagged, as are pour days longer than your working window, zero or missing dimensions, and waste outside the usual 3 to 10% range.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Elements are prisms with plane faces at the plan dimensions; formwork bulge, subgrade irregularity and over-excavation are covered by the waste allowance. (2) A strength test is the average of at least two 6 &times; 12 in. or at least three 4 &times; 8 in. cylinders from the same sample, tested at 28 days or the designated age (ACI 318-19, 26.12.1.1). (3) Results are for one mixture with one specified f&prime;c, listed in placement order. (4) The volume used for test frequency is the ordered volume, which is conservative because it is at least the volume placed.</p>
+
+ <div class="thm"><b>1. Volume of a prism and the constant 27.</b> A prism of constant cross-section A<sub>x</sub> and length L has volume V = A<sub>x</sub>L (Cavalieri's principle). For a box A<sub>x</sub> = W t. Dimensions in feet give ft&sup3;, and since 1 yd = 3 ft,
+  <div class="eq" data-tex="1\ \text{yd}^3=(3\ \text{ft})^3=27\ \text{ft}^3\quad\Longrightarrow\quad V_{yd^3}=\frac{L\,W\,t}{27},\qquad V_{yd^3}=\frac{L\,W\,t_{in}}{12\times 27}=\frac{L\,W\,t_{in}}{324}"></div>
+  Thicknesses entered in inches are divided by 12, so the slab constant is 324. For a column with sides in inches, a&middot;b/144 converts in&sup2; to ft&sup2; (12&sup2; = 144). A round column has A<sub>x</sub> = &pi;D&sup2;/4. A curb with top width b<sub>t</sub>, bottom width b<sub>b</sub> and height h is a trapezoid, A<sub>x</sub> = (b<sub>t</sub> + b<sub>b</sub>)h/2, which is exact for any batter of the face.</div>
+
+ <div class="thm"><b>2. Ordered volume, trucks and pour time.</b> Ordered volume and truck count are
+  <div class="eq" data-tex="V_o=\Big\lceil \frac{V_n(1+w)}{\Delta}\Big\rceil\Delta,\qquad N_t=\Big\lceil\frac{V_o}{C}\Big\rceil,\qquad V_{last}=V_o-(N_t-1)C,\qquad T=\frac{V_o}{q}"></div>
+  where &Delta; is the plant's order increment, C the truck capacity and q the sustained placement rate. Each truck should arrive every C/q hours (60C/q minutes) to keep the pour continuous.</div>
+
+ <div class="thm"><b>3. Theorem: the test count meets every frequency rule with the fewest tests.</b> ACI 318-19 26.12.2.1 requires, for each mixture placed each day, at least one test per day, at least one per 150 yd&sup3;, and at least one per 5,000 ft&sup2; of slab or wall surface. Let N be the number of tests. The rules are N &ge; 1, N &ge; V/150 and N &ge; A/5000. Since N is an integer, N &ge; x is equivalent to N &ge; &lceil;x&rceil;. All three hold together exactly when
+  <div class="eq" data-tex="N\ \ge\ N^*=\max\!\Big(1,\ \Big\lceil\frac{V}{150}\Big\rceil,\ \Big\lceil\frac{A}{5000}\Big\rceil\Big)"></div>
+  N* satisfies all three, and any N &lt; N* violates at least the rule that set the maximum. So N* is both sufficient and minimal. &#8718;<br>
+  The rules overlap rather than add: a 160 yd&sup3;, 6,000 ft&sup2; slab pour needs max(1, 2, 2) = 2 tests, not 4.</div>
+
+ <div class="thm"><b>4. Why the acceptance criteria take this form.</b> ACI 318-19 26.12.3.1 accepts a mixture when (a) every average of three consecutive strength tests is at least f&prime;c and (b) no single test is below f&prime;c by more than 500 psi when f&prime;c &le; 5,000 psi, or by more than 0.10f&prime;c when f&prime;c &gt; 5,000 psi:
+  <div class="eq" data-tex="\bar f_{3,i}=\frac{f_{i-2}+f_{i-1}+f_i}{3}\ \ge\ f'_c,\qquad f_i\ \ge\ \begin{cases}f'_c-500 & f'_c\le 5000\ \text{psi}\\ 0.90\,f'_c & f'_c>5000\ \text{psi}\end{cases}"></div>
+  The two branches meet at f&prime;c = 5,000 psi (5,000 &minus; 500 = 0.9 &times; 5,000 = 4,500 psi), so the floor is continuous. Averaging three tests cuts the standard deviation by &radic;3, so criterion (a) controls the mean while (b) catches single bad batches. The mixture proportioning rules (ACI 318-19 26.4.3, ACI 301) set the required average strength f&prime;<sub>cr</sub> above f&prime;c so that both criteria fail only rarely when production is in control.</div>
+
+ <div class="thm"><b>5. Units of the strength test.</b> Cylinder strength f = P/A with P in lbf and A = &pi;d&sup2;/4 in in&sup2;. A 6 &times; 12 in. cylinder has A = 28.27 in&sup2;, a 4 &times; 8 in. cylinder 12.57 in&sup2;, so a 4,000 psi break is 113,100 lbf or 50,300 lbf. The test strength is the arithmetic mean of the cylinder strengths, so it keeps the unit psi.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Neat-line quantities only. Footings poured against earth, slab subgrade variation and pump line priming often run 5 to 10% over; use a measured waste for your crew and site.</li>
+  <li>Frequency rules apply per mixture per day. Your project specification, NJDOT or the owner may require more frequent testing (for example one test per 50 or 100 yd&sup3;), plus slump, air and temperature on every truck that is sampled. Enter the stricter values.</li>
+  <li>The five-test rule and any small-volume exemption are in ACI 318-19 26.12.2.1 and its commentary; confirm the exact wording in your copy and with the building official.</li>
+  <li>Acceptance is for standard-cured cylinders. Field-cured cylinders, cores and in-place tests follow other provisions. A low test triggers an investigation (typically three cores per low test, ACI 318 low-strength provisions), not automatic rejection.</li>
+  <li>Hot or cold weather, long haul times and pump placement change the achievable placement rate; check delivery tickets against ASTM C94 time limits and your specification.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>ACI Committee 318 (2019). Building Code Requirements for Structural Concrete (ACI 318-19) and Commentary. American Concrete Institute. Sections 26.12.1.1 (strength test definition), 26.12.2.1 (frequency), 26.12.3.1 (acceptance criteria). <a href="https://www.concrete.org/store/productdetail.aspx?ItemID=318U19">concrete.org</a></li>
+  <li>ACI Committee 301 (2020). Specifications for Concrete Construction (ACI 301-20). American Concrete Institute. Section 1.7 (testing and inspection).</li>
+  <li>ASTM C31/C31M. Standard Practice for Making and Curing Concrete Test Specimens in the Field. ASTM International.</li>
+  <li>ASTM C39/C39M. Standard Test Method for Compressive Strength of Cylindrical Concrete Specimens. ASTM International.</li>
+  <li>ASTM C94/C94M. Standard Specification for Ready-Mixed Concrete. ASTM International.</li>
+  <li>ACI Committee 214 (2011). Guide to Evaluation of Strength Test Results of Concrete (ACI 214R-11). American Concrete Institute.</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,$$,f,tf,sig,svg,pal,esc}=AK;
+/* element types: p = positional dimensions [label, unit, default] */
+const TY={
+ slab:{n:'Slab on grade',p:[['Length','ft',40],['Width','ft',30],['Thick','in',6]],area:'plan'},
+ walk:{n:'Sidewalk / pad',p:[['Length','ft',300],['Width','ft',5],['Thick','in',4]],area:'plan'},
+ footing:{n:'Footing',p:[['Length','ft',140],['Width','ft',2],['Depth','in',12]],area:''},
+ wall:{n:'Wall',p:[['Length','ft',140],['Height','ft',4],['Thick','in',8]],area:'face'},
+ colR:{n:'Column, rectangular',p:[['Side a','in',16],['Side b','in',16],['Height','ft',10]],area:''},
+ colC:{n:'Column, round',p:[['Diam.','in',12],['Height','ft',10]],area:''},
+ curb:{n:'Curb (trapezoid)',p:[['Length','ft',300],['Top w','in',6],['Bottom w','in',8],['Height','in',18]],area:''}};
+const MIXES=['A','B','C'];
+const CYL={'6x12':{n:2,l:'6 × 12 in, 2 per test'},'4x8':{n:3,l:'4 × 8 in, 3 per test'}};
+const num=v=>Number.isFinite(+v)&&v!==''&&v!==null?+v:NaN;
+const pos=v=>Number.isFinite(v)&&v>0;
+
+/* ---------- pure calculation ---------- */
+function elVol(e){const t=TY[e.type]||TY.slab,p=(e.p||[]).map(num),n=pos(num(e.n))?Math.floor(num(e.n)):0;let ft3=NaN,A=0,ok=true;
+ const need=t.p.length;for(let i=0;i<need;i++)if(!pos(p[i]))ok=false;
+ if(ok){switch(e.type){
+  case'slab':case'walk':case'footing':ft3=p[0]*p[1]*p[2]/12;A=t.area?p[0]*p[1]:0;break;
+  case'wall':ft3=p[0]*p[1]*p[2]/12;A=p[0]*p[1];break;
+  case'colR':ft3=p[0]*p[1]/144*p[2];break;
+  case'colC':ft3=Math.PI*Math.pow(p[0]/12,2)/4*p[1];break;
+  case'curb':ft3=(p[1]+p[2])/2*p[3]/144*p[0];break}}
+ if(!ok||!n)return{ok:false,ft3:0,cy:0,A:0,n,p};
+ return{ok:true,ft3:ft3*n,cy:ft3*n/27,A:A*n,n,p,unit:ft3/27}}
+function calc(S){
+ const els=(S.els||[]).map(e=>Object.assign({e},elVol(e)));
+ const w=Math.max(0,num(S.waste)/100)||0,inc=pos(num(S.inc))?num(S.inc):0,cap=pos(num(S.cap))?num(S.cap):NaN,rate=pos(num(S.rate))?num(S.rate):NaN;
+ const fV=pos(num(S.fVol))?num(S.fVol):150,fA=pos(num(S.fArea))?num(S.fArea):5000;
+ const gm={};els.forEach((x,i)=>{if(!x.ok)return;const day=Math.max(1,Math.round(num(x.e.day))||1),mix=MIXES.includes(x.e.mix)?x.e.mix:'A',k=day+'|'+mix;
+  (gm[k]=gm[k]||{day,mix,idx:[],neat:0,A:0}).idx.push(i);gm[k].neat+=x.cy;gm[k].A+=x.A});
+ const groups=Object.values(gm).sort((a,b)=>a.day-b.day||a.mix.localeCompare(b.mix));
+ groups.forEach(g=>{g.raw=g.neat*(1+w);g.ord=inc>0?Math.ceil(g.raw/inc-1e-9)*inc:g.raw;
+  g.trucks=Number.isFinite(cap)?Math.max(1,Math.ceil(g.ord/cap-1e-9)):NaN;g.last=g.ord-(g.trucks-1)*cap;g.hrs=g.ord/rate;
+  g.nV=Math.ceil(g.ord/fV-1e-9);g.nA=g.A>0?Math.ceil(g.A/fA-1e-9):0;g.n0=Math.max(1,g.nV,g.nA);g.tests=g.n0;g.extra=0;
+  g.ctrl=g.n0===g.nV&&g.nV>1?'volume':g.n0===g.nA&&g.nA>1?'area':'day'});
+ // five-test rule per mixture
+ const mixes={};groups.forEach(g=>{(mixes[g.mix]=mixes[g.mix]||{mix:g.mix,groups:[],tests0:0,trucks:0,ord:0}).groups.push(g);mixes[g.mix].tests0+=g.n0;mixes[g.mix].trucks+=g.trucks;mixes[g.mix].ord+=g.ord});
+ Object.values(mixes).forEach(m=>{m.req=m.tests0;if(S.min5&&m.tests0<5&&Number.isFinite(m.trucks)){m.req=Math.max(m.tests0,Math.min(5,m.trucks));let ex=m.req-m.tests0;
+   while(ex>0){const g=m.groups.filter(g=>g.trucks>g.tests).sort((a,b)=>(b.trucks-b.tests)-(a.trucks-a.tests))[0];if(!g)break;g.tests++;g.extra++;ex--}}});
+ const days={};groups.forEach(g=>{(days[g.day]=days[g.day]||{day:g.day,ord:0,hrs:0}).ord+=g.ord;days[g.day].hrs+=g.hrs});
+ const neat=groups.reduce((a,g)=>a+g.neat,0),ord=groups.reduce((a,g)=>a+g.ord,0),trucks=groups.reduce((a,g)=>a+g.trucks,0),tests=groups.reduce((a,g)=>a+g.tests,0);
+ const cyl=CYL[S.cyl]||CYL['6x12'],perSet=cyl.n+Math.max(0,Math.round(num(S.extra))||0);
+ const maxDay=Object.values(days).reduce((a,d)=>d.hrs>a.hrs?d:a,{hrs:0,day:0});
+ // acceptance
+ const fc=num(S.fc),floor=fc<=5000?fc-500:0.9*fc;
+ const T=(S.tests||[]).map((t,i)=>{const c=(t.c||[]).map(num).filter(pos);const v=c.length?c.reduce((a,b)=>a+b,0)/c.length:NaN;
+  return{id:t.id||('T'+(i+1)),c,v,short:c.length>0&&c.length<cyl.n}}).filter(t=>Number.isFinite(t.v));
+ const fcOk=pos(fc);T.forEach((t,i)=>{t.indOk=!fcOk||t.v>=floor-1e-9;if(i>=2){t.avg=(T[i-2].v+T[i-1].v+t.v)/3;t.avgOk=!fcOk||t.avg>=fc-1e-9}});
+ const nT=T.length,mean=nT?T.reduce((a,t)=>a+t.v,0)/nT:NaN,sd=nT>1?Math.sqrt(T.reduce((a,t)=>a+(t.v-mean)**2,0)/(nT-1)):NaN;
+ const indFail=T.filter(t=>!t.indOk),avgFail=T.filter(t=>t.avg!=null&&!t.avgOk),minAvg=T.reduce((a,t)=>t.avg!=null?Math.min(a,t.avg):a,Infinity);
+ const acc=!pos(fc)?'none':!nT?'none':indFail.length||avgFail.length?'bad':nT<3?'pending':'ok';
+ // truck sequence for the chart
+ const seq=[];let cum=0,k=0;groups.forEach((g,gi)=>{const marks=new Set();for(let j=1;j<=g.tests;j++)marks.add(Math.max(1,Math.ceil((j-0.5)*g.trucks/g.tests)));
+  for(let i=0;i<g.trucks&&i<400;i++){const load=i<g.trucks-1?cap:g.last;cum+=load;k++;seq.push({k,cum,load,g:gi,sample:marks.has(i+1)})}});
+ return{els,groups,mixes,days,neat,ord,trucks,tests,cyl,perSet,cylTot:tests*perSet,w,inc,cap,rate,fV,fA,maxDay,fc,floor,T,nT,mean,sd,indFail,avgFail,minAvg,acc,seq,interval:cap/rate*60}}
+
+/* ---------- figure: isometric sketch ---------- */
+const C30=Math.cos(Math.PI/6),S30=0.5;
+function shapeOf(x){const e=x.e,p=x.p.map(v=>v||0);let L,sec,round=false,note='',lenBroken=false,zEx=false;
+ if(e.type==='colC'){return{round:true,r:p[0]/24,H:p[1]}}
+ if(e.type==='colR'){L=p[0]/12;sec=[[0,0],[p[1]/12,0],[p[1]/12,p[2]],[0,p[2]]]}
+ else if(e.type==='wall'){L=p[0];sec=[[0,0],[p[2]/12,0],[p[2]/12,p[1]],[0,p[1]]]}
+ else if(e.type==='curb'){L=p[0];const bb=p[2]/12,bt=p[1]/12,h=p[3]/12;sec=[[0,0],[bb,0],[bt,h],[0,h]]}
+ else{L=p[0];sec=[[0,0],[p[1],0],[p[1],p[2]/12],[0,p[2]/12]]}
+ return{L,sec}}
+function drawEl(g,x,box,P,lab){const sh=shapeOf(x);const cx=box.x+box.w/2,top=box.y+6,avH=box.h-60,avW=box.w-16;
+ const face=P.dark?['#7d8797','#5e6879','#4a5464']:['#e2ded5','#c4bdb0','#a8a194'];let flags=[];
+ if(sh.round){const r=Math.max(sh.r,1e-6),H=Math.max(sh.H,1e-6);const rx0=1.2247*r,ry0=0.7071*r;const sc=Math.min(avW/(2*rx0),avH/(H+2*ry0));
+  const rx=rx0*sc,ry=ry0*sc,h=H*sc,yt=top+ry,yb=yt+h;
+  svg('path',{d:`M${cx-rx},${yt} L${cx-rx},${yb} A${rx},${ry} 0 0 0 ${cx+rx},${yb} L${cx+rx},${yt} Z`,fill:face[1],stroke:P.navyT,'stroke-width':1.2},g);
+  svg('ellipse',{cx,cy:yt,rx,ry,fill:face[0],stroke:P.navyT,'stroke-width':1.2},g);
+ }else{let {L,sec}=sh;const W=Math.max(...sec.map(q=>q[0])),H=Math.max(...sec.map(q=>q[1]));const other=Math.max(W,H,1e-6);
+  let Ld=L;if(L>3.2*other&&L>4){Ld=3.2*other;flags.push('length broken')}
+  const span=Math.max(Ld,W);let zs=1;if(H<0.07*span){zs=0.07*span/Math.max(H,1e-6);flags.push('thickness exaggerated')}
+  const s3=sec.map(([y,z])=>[y,z*zs]);
+  const pr=(X,Y,Z)=>[(X-Y)*C30,(X+Y)*S30-Z];
+  const pts=[];[0,Ld].forEach(X=>s3.forEach(([Y,Z])=>pts.push(pr(X,Y,Z))));
+  const xs=pts.map(q=>q[0]),ys=pts.map(q=>q[1]);const minx=Math.min(...xs),maxx=Math.max(...xs),miny=Math.min(...ys),maxy=Math.max(...ys);
+  const sc=Math.min(avW/Math.max(maxx-minx,1e-6),avH/Math.max(maxy-miny,1e-6));
+  const ox=cx-(minx+maxx)/2*sc,oy=top+(avH-(maxy-miny)*sc)/2-miny*sc;
+  const P2=(X,Y,Z)=>{const q=pr(X,Y,Z);return[ox+q[0]*sc,oy+q[1]*sc]};
+  const poly=(arr,fill)=>svg('polygon',{points:arr.map(q=>q.join(',')).join(' '),fill,stroke:P.navyT,'stroke-width':1.2,'stroke-linejoin':'round'},g);
+  // polygon orientation (y,z) counter-clockwise -> outward normal of edge (dy,dz) is (dz,-dy)
+  const n=s3.length;for(let i=0;i<n;i++){const a=s3[i],b=s3[(i+1)%n];const ny=b[1]-a[1],nz=-(b[0]-a[0]);if(ny+nz>1e-12){const shade=nz>Math.abs(ny)?face[0]:face[2];
+    poly([P2(0,a[0],a[1]),P2(Ld,a[0],a[1]),P2(Ld,b[0],b[1]),P2(0,b[0],b[1])],shade)}}
+  poly(s3.map(([Y,Z])=>P2(Ld,Y,Z)),face[1]);
+  if(flags.includes('length broken')){const m=Ld/2,yy=W/2,z0=Math.max(...s3.map(q=>q[1]));const a=P2(m,-0.15*W-0.3,z0+0.02),b=P2(m,W+0.15*W+0.3,z0+0.02);
+   const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;svg('path',{d:`M${a[0]},${a[1]} L${mx-6},${my-3} L${mx+4},${my-12} L${mx-4},${my+10} L${mx+6},${my+3} L${b[0]},${b[1]}`,fill:'none',stroke:P.bad,'stroke-width':1.6},g)}}
+ svg('text',{x:cx,y:box.y+box.h-38,'text-anchor':'middle','font-size':13.5,'font-weight':600,fill:P.ink,text:lab[0]},g);
+ svg('text',{x:cx,y:box.y+box.h-22,'text-anchor':'middle','font-size':11.5,fill:P.mute,text:lab[1]},g);
+ svg('text',{x:cx,y:box.y+box.h-8,'text-anchor':'middle','font-size':11.5,fill:P.mute,text:lab[2]+(flags.length?' · NTS':'')},g);
+ return flags}
+function dimTxt(x){const e=x.e,p=x.p;const F=v=>sig(v,3);switch(e.type){
+ case'colR':return`${F(p[0])}×${F(p[1])} in × ${F(p[2])} ft`;case'colC':return`Ø${F(p[0])} in × ${F(p[1])} ft`;
+ case'curb':return`${F(p[0])} ft, ${F(p[1])}/${F(p[2])}×${F(p[3])} in`;case'wall':return`${F(p[0])}×${F(p[1])} ft × ${F(p[2])} in`;
+ default:return`${F(p[0])}×${F(p[1])} ft × ${F(p[2])} in`}}
+function draw(S,r){const P=pal(),s=$('#sk');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const list=r.els.filter(x=>x.ok),n=list.length;let boxes=[];
+ if(n<=4)boxes=list.map((_,i)=>({x:i*800/Math.max(n,1),y:205,w:800/Math.max(n,1),h:297}));
+ else{const nb=n<=6?4:n-2,top=[{x:440,y:12,w:180,h:192},{x:620,y:12,w:180,h:192}];for(let i=0;i<nb;i++)boxes.push({x:i*800/nb,y:212,w:800/nb,h:292});boxes.push(...top)}
+ const flags=new Set();
+ list.slice(0,boxes.length).forEach((x,i)=>{const b=boxes[i],g=svg('g',{},s);
+  svg('rect',{x:b.x+6,y:b.y,width:b.w-12,height:b.h-4,rx:10,fill:P.card,'fill-opacity':0.55,stroke:P.line},g);
+  const nm=(x.e.name||TY[x.e.type].n)+(x.n>1?` ×${x.n}`:'');
+  drawEl(g,x,{x:b.x+6,y:b.y+8,w:b.w-12,h:b.h-12},P,[`${nm} · ${f(x.cy,2)} yd³`,dimTxt(x),`Day ${x.e.day||1} · mix ${x.e.mix||'A'}`]).forEach(t=>flags.add(t))});
+ if(!n)svg('text',{x:560,y:330,'text-anchor':'middle','font-size':18,fill:P.mute,text:'Enter element dimensions to draw the take-off'},s);
+ if(n<=4&&n>0){const x0=440,y0=40;svg('text',{x:x0,y:y0,'font-size':15,'font-weight':600,fill:P.ink,text:`${r.groups.length} placement${r.groups.length>1?'s':''} · ${r.trucks} truck${r.trucks>1?'s':''} · ${r.tests} strength test${r.tests>1?'s':''}`},s);
+  r.groups.slice(0,6).forEach((g,i)=>svg('text',{x:x0,y:y0+24+i*21,'font-size':13.5,fill:P.mute,text:`Day ${g.day}, mix ${g.mix}: ${f(g.ord,2)} yd³, ${g.trucks} trucks, ${g.tests} test${g.tests>1?'s':''}, ${f(g.hrs,1)} h`},s))}
+ if(flags.size)svg('text',{x:792,y:514,'text-anchor':'end','font-size':11.5,fill:P.mute,text:'NTS: '+[...flags].join(', ')+' for legibility; dimensions as labelled'},s);
+ AK.legend($('#legend'),[[P.dark?'#7d8797':'#c4bdb0','Concrete element (isometric)'],[P.bad,'Break line: long element shortened']]);}
+
+/* ---------- live proof (Part 1) ---------- */
+function volTex(x){const p=x.p,e=x.e,n=x.n,N=n>1?`${n}\\times`:'';switch(e.type){
+ case'colR':return`V=${N}\\frac{${tf(p[0],1)}\\times${tf(p[1],1)}}{144}\\times${tf(p[2],2)}=${tf(x.ft3,2)}\\ \\text{ft}^3=${tf(x.cy,3)}\\ \\text{yd}^3`;
+ case'colC':return`V=${N}\\frac{\\pi(${tf(p[0]/12,3)})^2}{4}\\times${tf(p[1],2)}=${tf(x.ft3,2)}\\ \\text{ft}^3=${tf(x.cy,3)}\\ \\text{yd}^3`;
+ case'curb':return`V=${N}\\frac{${tf(p[1],1)}+${tf(p[2],1)}}{2}\\cdot\\frac{${tf(p[3],1)}}{144}\\times${tf(p[0],1)}=${tf(x.ft3,2)}\\ \\text{ft}^3=${tf(x.cy,3)}\\ \\text{yd}^3`;
+ default:return`V=${N}\\frac{${tf(p[0],1)}\\times${tf(p[1],2)}\\times${tf(p[2],2)}}{324}=${tf(x.cy,3)}\\ \\text{yd}^3`+(x.A>0?`,\\quad A=${tf(x.A,0)}\\ \\text{ft}^2`:'')}}
+function live(S,r){const st=[];
+ r.els.forEach(x=>{if(x.ok)st.push({t:`Volume: ${x.e.name||TY[x.e.type].n} (${TY[x.e.type].n})`,tex:volTex(x),x:x.A>0?`Counts ${f(x.A,0)} ft² of ${x.e.type==='wall'?'wall face':'slab'} surface toward the area test-frequency rule.`:''})});
+ r.groups.forEach(g=>{st.push({t:`Order: day ${g.day}, mix ${g.mix}`,tex:`V_o=\\Big\\lceil\\frac{${tf(g.neat,2)}(1+${tf(r.w,3)})}{${r.inc>0?tf(r.inc,2):'\\Delta'}}\\Big\\rceil${r.inc>0?'\\times'+tf(r.inc,2):''}=${tf(g.ord,2)}\\ \\text{yd}^3,\\quad N_t=\\Big\\lceil\\frac{${tf(g.ord,2)}}{${tf(r.cap,1)}}\\Big\\rceil=${g.trucks},\\quad T=\\frac{${tf(g.ord,2)}}{${tf(r.rate,1)}}=${tf(g.hrs,2)}\\ \\text{h}`,x:`Last truck carries ${f(g.last,2)} yd³. Trucks every ${f(r.interval,0)} min to keep the pour continuous.`});
+  st.push({t:`Strength tests: day ${g.day}, mix ${g.mix}`,tex:`N^*=\\max\\Big(1,\\ \\Big\\lceil\\frac{${tf(g.ord,2)}}{${tf(r.fV,0)}}\\Big\\rceil,\\ \\Big\\lceil\\frac{${tf(g.A,0)}}{${tf(r.fA,0)}}\\Big\\rceil\\Big)=\\max(1,${g.nV},${g.nA})=${g.n0}`+(g.extra?`\\;\\to\\;${g.tests}`:''),x:`Controlled by the ${g.ctrl==='day'?'once-per-day':g.ctrl==='volume'?'volume':'surface-area'} rule.${g.extra?` Raised by ${g.extra} to meet the five-test minimum for mix ${g.mix}.`:''}`})});
+ Object.values(r.mixes).forEach(m=>{if(S.min5&&m.tests0<5)st.push({t:`Five-test minimum, mix ${m.mix}`,tex:`N_{mix}=\\max\\big(${m.tests0},\\ \\min(5,\\ ${m.trucks}\\ \\text{batches})\\big)=${m.req}`,x:'Fewer than five tests from the frequency rules, so tests are taken from at least five randomly selected batches, or every batch if fewer than five.'})});
+ st.push({t:'Cylinders to cast',tex:`n_{cyl}=${r.tests}\\ \\text{tests}\\times(${r.cyl.n}+${r.perSet-r.cyl.n})=${r.cylTot}`,x:`${r.cyl.l} for acceptance, plus ${r.perSet-r.cyl.n} extra per set (early-age or hold).`});
+ if(pos(r.fc)){st.push({t:'Individual-test floor',tex:r.fc<=5000?`f_{min}=f'_c-500=${tf(r.fc,0)}-500=${tf(r.floor,0)}\\ \\text{psi}`:`f_{min}=0.90f'_c=0.90\\times${tf(r.fc,0)}=${tf(r.floor,0)}\\ \\text{psi}`});
+  r.T.slice(0,12).forEach((t,i)=>st.push({t:`Test ${esc(t.id)}`,tex:`f_{${i+1}}=\\frac{${t.c.map(c=>tf(c,0)).join('+')}}{${t.c.length}}=${tf(t.v,0)}\\ ${t.indOk?'\\ge':'<'}\\ ${tf(r.floor,0)}`+(t.avg!=null?`,\\quad \\bar f_3=\\frac{${tf(r.T[i-2].v,0)}+${tf(r.T[i-1].v,0)}+${tf(t.v,0)}}{3}=${tf(t.avg,0)}\\ ${t.avgOk?'\\ge':'<'}\\ ${tf(r.fc,0)}`:''),x:(t.indOk?'Individual test passes. ':'<b>Individual test fails.</b> ')+(t.avg!=null?(t.avgOk?'Running average passes.':'<b>Running average fails.</b>'):'Running average needs three tests.')}));
+  if(r.T.length>12)st.push({t:`Tests 13 to ${r.T.length}`,x:'Checked the same way; see the chart and the PDF table.'});
+  if(r.nT>1)st.push({t:'Statistics of the entered tests',tex:`\\bar f=${tf(r.mean,0)}\\ \\text{psi},\\quad s=\\sqrt{\\frac{\\sum(f_i-\\bar f)^2}{n-1}}=${tf(r.sd,0)}\\ \\text{psi}\\ (n=${r.nT})`,x:'For information (ACI 214R). Not an acceptance criterion.'})}
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgCum(P){const r=APP.R;const o=AK.chartBase(P,'Truck number','Cumulative volume (yd³)');o.scales.x.min=0;o.scales.y.min=0;o.scales.x.ticks.precision=0;
+ const ds=r.groups.map((g,gi)=>{const pts=r.seq.filter(q=>q.g===gi);const prev=r.seq.filter(q=>q.g<gi).slice(-1)[0];return{label:`Day ${g.day} · mix ${g.mix}`,data:(prev?[{x:prev.k,y:prev.cum}]:[{x:0,y:0}]).concat(pts.map(q=>({x:q.k,y:q.cum}))),borderColor:P.series[[0,2,3,4,5,1][gi%6]],backgroundColor:P.series[[0,2,3,4,5,1][gi%6]],borderWidth:2.5,pointRadius:3,stepped:false}});
+ ds.push({label:'Sample for strength test',type:'scatter',data:r.seq.filter(q=>q.sample).map(q=>({x:q.k,y:q.cum})),backgroundColor:P.gold,borderColor:P.dark?'#fff':P.navy,pointStyle:'triangle',pointRadius:8,pointHoverRadius:9});
+ return{type:'line',data:{datasets:ds},options:o}}
+function cfgAcc(P){const r=APP.R;const o=AK.chartBase(P,'Test number (placement order)','Strength (psi)');o.scales.x.ticks.precision=0;
+ const n=Math.max(r.nT,3);o.scales.x.min=0.5;o.scales.x.max=n+0.5;o.scales.x.ticks.callback=v=>Number.isInteger(v)?v:'';
+ const ds=[{label:'Strength test',type:'scatter',data:r.T.map((t,i)=>({x:i+1,y:t.v})),backgroundColor:r.T.map(t=>t.indOk?P.series[0]:P.bad),pointRadius:6,pointHoverRadius:7},
+  {label:'Individual cylinders',type:'scatter',data:r.T.flatMap((t,i)=>t.c.map(c=>({x:i+1,y:c}))),backgroundColor:P.mute,pointRadius:2.5,pointStyle:'crossRot',borderColor:P.mute},
+  {label:'Running average of 3',data:r.T.map((t,i)=>t.avg!=null?{x:i+1,y:t.avg}:null).filter(Boolean),borderColor:P.gold,backgroundColor:r.T.filter(t=>t.avg!=null).map(t=>t.avgOk?P.gold:P.bad),borderWidth:2.5,pointRadius:5}];
+ if(pos(r.fc)){ds.push({label:`f′c = ${f(r.fc,0)} psi`,data:[{x:0.5,y:r.fc},{x:n+0.5,y:r.fc}],borderColor:P.ok,borderDash:[7,5],borderWidth:2,pointRadius:0},
+  {label:`Individual floor ${f(r.floor,0)} psi`,data:[{x:0.5,y:r.floor},{x:n+0.5,y:r.floor}],borderColor:P.bad,borderDash:[3,4],borderWidth:2,pointRadius:0})}
+ return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- custom inputs: elements and tests ---------- */
+let UPD=()=>{};
+function buildEls(S){const host=$('#inEls');host.innerHTML='';(S.els||[]).forEach((e,i)=>{const t=TY[e.type]||TY.slab,d=document.createElement('div');d.className='el';
+ d.innerHTML=`<div class="elh"><select aria-label="Element ${i+1} shape" data-k="type">${Object.entries(TY).map(([k,v])=>`<option value="${k}" ${k===e.type?'selected':''}>${v.n}</option>`).join('')}</select>
+  <input type="text" aria-label="Element ${i+1} name" data-k="name" value="${esc(e.name||'')}" placeholder="Name">
+  <button class="x" type="button" aria-label="Remove element ${i+1}" data-del>&times;</button></div>
+  <div class="elg">${t.p.map((q,j)=>`<div><label for="e${i}p${j}">${q[0]} (${q[1]})</label><input id="e${i}p${j}" type="number" inputmode="decimal" min="0" step="any" data-p="${j}" value="${e.p[j]??''}"></div>`).join('')}
+  <div><label for="e${i}n">Count</label><input id="e${i}n" type="number" inputmode="numeric" min="1" step="1" data-k="n" value="${e.n??1}"></div>${t.p.length<4?'':''}</div>
+  <div class="elg" style="grid-template-columns:1fr 1fr 2fr"><div><label for="e${i}m">Mix</label><select id="e${i}m" data-k="mix">${MIXES.map(m=>`<option ${m===e.mix?'selected':''}>${m}</option>`).join('')}</select></div>
+  <div><label for="e${i}d">Pour day</label><input id="e${i}d" type="number" min="1" step="1" data-k="day" value="${e.day??1}"></div><div class="v" data-out="${i}"></div></div>`;
+ d.querySelectorAll('[data-p]').forEach(inp=>inp.addEventListener('input',()=>{e.p[+inp.dataset.p]=inp.value===''?null:parseFloat(inp.value);UPD()}));
+ d.querySelectorAll('[data-k]').forEach(inp=>inp.addEventListener(inp.tagName==='SELECT'?'change':'input',()=>{const k=inp.dataset.k;
+  if(k==='type'){e.type=inp.value;e.p=TY[e.type].p.map(q=>q[2]);buildEls(S);UPD();return}
+  e[k]=k==='name'||k==='mix'?inp.value:(inp.value===''?null:parseFloat(inp.value));UPD()}));
+ d.querySelector('[data-del]').addEventListener('click',()=>{S.els.splice(i,1);buildEls(S);UPD()});host.appendChild(d)});
+ $('#addEl').disabled=(S.els||[]).length>=8}
+function buildTests(S){const host=$('#inTests');const T=S.tests||[];
+ host.innerHTML=`<div class="scroll"><table class="rows"><thead><tr><th>Test</th><th>Cyl 1 (psi)</th><th>Cyl 2</th><th>Cyl 3</th><th style="text-align:right">Avg</th><th></th></tr></thead><tbody>${T.map((t,i)=>`<tr>
+  <td><input type="text" aria-label="Test ${i+1} ID" data-i="${i}" data-k="id" value="${esc(t.id||'')}" style="min-width:4.2em"></td>
+  ${[0,1,2].map(j=>`<td><input type="number" inputmode="decimal" min="0" step="10" aria-label="Test ${i+1} cylinder ${j+1} psi" data-i="${i}" data-c="${j}" value="${t.c[j]??''}"></td>`).join('')}
+  <td class="o" data-avg="${i}">-</td><td><button class="x" type="button" aria-label="Remove test ${i+1}" data-del="${i}">&times;</button></td></tr>`).join('')}</tbody></table></div>`;
+ $$('input',host).forEach(inp=>inp.addEventListener('input',()=>{const t=T[+inp.dataset.i];if(inp.dataset.k)t.id=inp.value;else t.c[+inp.dataset.c]=inp.value===''?null:parseFloat(inp.value);UPD()}));
+ $$('[data-del]',host).forEach(b=>b.addEventListener('click',()=>{T.splice(+b.dataset.del,1);buildTests(S);UPD()}));
+ $('#addT').disabled=T.length>=40}
+
+/* ---------- app ---------- */
+const DEF_ELS=[
+ {type:'footing',name:'Wall footing',p:[140,2,12],n:1,mix:'A',day:1},
+ {type:'wall',name:'Foundation wall',p:[140,4,8],n:1,mix:'A',day:2},
+ {type:'slab',name:'Floor slab',p:[40,30,6],n:1,mix:'A',day:3},
+ {type:'colC',name:'Canopy pier',p:[12,10],n:4,mix:'A',day:3},
+ {type:'walk',name:'Sidewalk',p:[300,5,4],n:1,mix:'B',day:4},
+ {type:'curb',name:'Vertical curb',p:[300,6,8,18],n:1,mix:'B',day:4}];
+const DEF_T=[[4420,4510],[4180,4260],[3890,3950],[4650,4580],[4310,4240],[3620,3700],[4380,4450],[4120,4060]].map((c,i)=>({id:'A-'+(i+1),c:[c[0],c[1],null]}));
+const APP=AK.app({key:'construction.concrete-quantities',
+ defaults:{proj:'Sample: Riverside Park comfort station, walks and curb',by:'',els:DEF_ELS,waste:5,inc:0.5,cap:10,rate:30,window:8,
+  fVol:150,fArea:5000,min5:true,cyl:'6x12',extra:2,fc:4000,tests:DEF_T},
+ forms:{
+  '#inOrd':[{grid:2,fields:[{k:'waste',label:'Waste',unit:'%',type:'number',min:0,max:50,step:0.5},{k:'inc',label:'Order increment',unit:'yd³',type:'number',min:0,max:5,step:0.25}]},
+   {k:'cap',label:'Truck capacity',unit:'yd³',type:'range',min:1,max:14,smin:4,smax:12,step:0.5,hint:'Typical ready-mix trucks carry 8 to 10 yd³; confirm the legal load with the supplier.'},
+   {k:'rate',label:'Placement rate',unit:'yd³/h',type:'range',min:1,max:200,smin:5,smax:120,step:1,hint:'Typical: chute 15 to 30, pump 40 to 100 yd³/h. Use your crew and equipment.'},
+   {k:'window',label:'Working window per pour day',unit:'h',type:'number',min:1,max:24,step:0.5}],
+  '#inFreq':[{grid:2,fields:[{k:'fVol',label:'One test per',unit:'yd³',type:'number',min:10,max:500,step:10},{k:'fArea',label:'One test per',unit:'ft² slab/wall',type:'number',min:100,max:20000,step:100}]},
+   {k:'min5',label:'Apply five-test minimum per mixture',type:'check'},
+   {html:'<p class="note">ACI 318-19 26.12.2.1: at least once a day, once per 150 yd³ and once per 5,000 ft² of slab or wall surface, for each mixture placed each day. Enter your specification if it is stricter (e.g. 1 per 100 yd³).</p>'},
+   {k:'cyl',label:'Cylinder size',type:'seg',options:[['6x12','6 × 12 in (2)'],['4x8','4 × 8 in (3)']]},
+   {k:'extra',label:'Extra cylinders per set',unit:'ea',type:'number',min:0,max:6,step:1,hint:'E.g. one 7-day break and one hold. Not part of the acceptance test.'}],
+  '#inAcc':[{k:'fc',label:'Specified strength f′c (mixture being tested)',unit:'psi',type:'number',min:1000,max:20000,step:250}]},
+ setup(S,update){UPD=update;buildEls(S);buildTests(S);
+  $('#addEl').addEventListener('click',()=>{if(S.els.length>=8)return;S.els.push({type:'slab',name:'Element '+(S.els.length+1),p:TY.slab.p.map(q=>q[2]),n:1,mix:'A',day:1});buildEls(S);update()});
+  $('#addT').addEventListener('click',()=>{S.tests.push({id:'T-'+(S.tests.length+1),c:[null,null,null]});buildTests(S);update()})},
+ onSync(S){buildEls(S);buildTests(S)},
+ calc,
+ render(S,r){
+  $('#rv').textContent=f(r.ord,2);
+  $('#rs').textContent=`${f(r.neat,2)} yd³ neat + ${f(r.w*100,1)}% waste · ${r.tests} test${r.tests===1?'':'s'}`;
+  const st=$('#rst');st.hidden=false;st.className='status '+(r.acc==='ok'?'ok':r.acc==='bad'?'bad':'warn');
+  st.textContent=r.acc==='ok'?`Tests meet ACI acceptance (${r.nT})`:r.acc==='bad'?'Tests do not meet acceptance':r.acc==='pending'?`Pending: ${r.nT} of 3 tests entered`:!pos(r.fc)?'Enter f′c to check acceptance':'No test results entered';
+  $('#tOut').textContent=pos(r.fc)?`f′c ${f(r.fc,0)} psi · floor ${f(r.floor,0)} psi · ${r.nT} test${r.nT===1?'':'s'}`:'Cylinder breaks for one mixture';
+  r.els.forEach((x,i)=>{const o=$(`[data-out="${i}"]`);if(o)o.innerHTML=x.ok?`<b>${f(x.cy,2)} yd³</b>${x.A>0?` · ${f(x.A,0)} ft²`:''}`:'<span style="color:var(--bad)">Enter all dimensions</span>'});
+  (S.tests||[]).forEach((t,i)=>{const o=$(`[data-avg="${i}"]`);if(!o)return;const c=(t.c||[]).map(num).filter(pos);const v=c.length?c.reduce((a,b)=>a+b,0)/c.length:NaN;o.textContent=f(v,0);o.classList.toggle('bad',Number.isFinite(v)&&v<r.floor)});
+  const W=[];
+  r.indFail.forEach(t=>W.push({t:`Test ${esc(t.id)} = ${f(t.v,0)} psi is below the individual floor ${f(r.floor,0)} psi (${r.fc<=5000?'f′c − 500':'0.90f′c'}). Low-strength investigation required (cores, three per low test).`,cls:'bad'}));
+  r.avgFail.forEach(t=>W.push({t:`Running average ending at ${esc(t.id)} = ${f(t.avg,0)} psi is below f′c = ${f(r.fc,0)} psi. Mixture average strength to be increased.`,cls:'bad'}));
+  const short=r.T.filter(t=>t.short);if(short.length)W.push(`${short.length} test${short.length>1?'s use':' uses'} fewer than ${r.cyl.n} cylinders (${short.map(t=>esc(t.id)).join(', ')}); ACI 318-19 26.12.1.1 requires two 6 × 12 in. or three 4 × 8 in.`);
+  const bad=r.els.filter(x=>!x.ok).length;if(bad)W.push(`${bad} element${bad>1?'s are':' is'} missing a dimension or count and ${bad>1?'are':'is'} excluded from the totals.`);
+  Object.values(r.days).forEach(d=>{if(d.hrs>num(S.window))W.push(`Day ${d.day} needs ${f(d.hrs,1)} h at ${f(r.rate,0)} yd³/h, exceeding the ${f(num(S.window),1)} h window. Increase placement rate or split the pour at a construction joint.`)});
+  if(r.w<0.03||r.w>0.10)W.push(`Waste ${f(r.w*100,1)}% is outside the usual 3 to 10% range.`);
+  r.groups.forEach(g=>{if(g.trucks>1&&g.last<0.25*r.cap)W.push(`Day ${g.day} mix ${g.mix}: the last truck carries ${f(g.last,2)} yd³ (short load).`)});
+  if(r.acc==='ok')W.push({t:`All ${r.nT} tests meet both ACI 318-19 26.12.3.1 criteria; lowest running average ${f(r.minAvg,0)} psi.`,cls:'ok'});
+  if(r.acc==='pending'&&!r.indFail.length)W.push({t:`Individual tests pass. The running-average criterion needs at least three tests (${r.nT} entered).`,cls:'ok'});
+  AK.warns($('#warns'),W);
+  AK.kpis($('#kpis'),[{l:'Neat volume',v:f(r.neat,2),u:'yd³'},{l:'Trucks',v:r.trucks||'-',u:`@ ${f(r.cap,1)} yd³, ${f(r.interval,0)} min`},{l:'Longest pour',v:r.maxDay.day?f(r.maxDay.hrs,1):'-',u:r.maxDay.day?`h (day ${r.maxDay.day})`:'h',cls:r.maxDay.hrs>num(S.window)?'bad':''},
+   {l:'Strength tests',v:r.tests,u:`${r.cylTot} cyl.`},{l:'Mean / s of tests',v:r.nT?f(r.mean,0):'-',u:r.nT>1?`± ${f(r.sd,0)} psi`:'psi'}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cCum',cfgCum);AK.chart('cAcc',cfgAcc)},
+ scenarios:{cols:[['Neat (yd³)',(S,r)=>f(r.neat,2)],['Ordered (yd³)',(S,r)=>f(r.ord,2)],['Trucks',(S,r)=>r.trucks],['Longest pour (h)',(S,r)=>f(r.maxDay.hrs,1)],['Tests',(S,r)=>r.tests],['Cylinders',(S,r)=>r.cylTot],['Acceptance',(S,r)=>r.acc==='ok'?'Meets':r.acc==='bad'?'Fails':r.acc==='pending'?'Pending':'-']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#sk'),1200);const c1=await AK.chartPNG(cfgCum,640,280),c2=await AK.chartPNG(cfgAcc,640,280);
+  const accTxt=r.acc==='ok'?'Meets ACI 318-19 26.12.3.1':r.acc==='bad'?'Does not meet acceptance':r.acc==='pending'?'Pending (fewer than 3 tests)':'No tests entered';
+  return{title:'Concrete Quantities and Strength Testing',short:'Concrete quantities | ACI 318-19 testing',filename:`Concrete quantities ${S.proj||''}`,
+   headline:{label:'Concrete to order',value:`${f(r.ord,2)} yd3  (${r.trucks} trucks)`,side:[`Neat ${f(r.neat,2)} yd3, waste ${f(r.w*100,1)}%`,`${r.tests} strength tests, ${r.cylTot} cylinders`,accTxt]},
+   sections:[{h:'Inputs',kv:[['Waste allowance',`${f(r.w*100,1)} %`],['Order increment',`${f(r.inc,2)} yd3`],['Truck capacity',`${f(r.cap,1)} yd3`],['Placement rate',`${f(r.rate,1)} yd3/h (window ${f(num(S.window),1)} h)`],
+     ['Test frequency',`1/day, 1 per ${f(r.fV,0)} yd3, 1 per ${f(r.fA,0)} ft2 slab/wall${S.min5?', five-test minimum per mixture':''}`],['Cylinders',`${r.cyl.l} + ${r.perSet-r.cyl.n} extra per set`],['Specified f\'c (tested mixture)',`${f(r.fc,0)} psi`]]},
+    {h:'Element take-off',table:{head:[['Element','Shape','Dimensions','Count','Day','Mix','Volume (yd3)','Slab/wall area (ft2)']],body:r.els.filter(x=>x.ok).map(x=>[x.e.name||'',TY[x.e.type].n,dimTxt(x),x.n,x.e.day||1,x.e.mix||'A',f(x.cy,2),x.A?f(x.A,0):'-']),foot:[['Total','','','','','',f(r.neat,2),'']]},right:[3,4,6,7]},
+    {h:'Placements',table:{head:[['Day','Mix','Neat (yd3)','Ordered (yd3)','Trucks','Last load (yd3)','Pour time (h)','Tests (rule)']],body:r.groups.map(g=>[g.day,g.mix,f(g.neat,2),f(g.ord,2),g.trucks,f(g.last,2),f(g.hrs,2),`${g.tests} (${g.ctrl}${g.extra?', +'+g.extra+' five-test':''})`]),foot:[['Total','',f(r.neat,2),f(r.ord,2),r.trucks,'','',r.tests]]},right:[2,3,4,5,6]},
+    fig&&{h:'Element sketch',image:fig,caption:'Isometric sketch of each element. Long elements are shown with a break line and thin slabs with exaggerated thickness (NTS); dimensions as labelled.',maxH:320},
+    {pagebreak:true},
+    {h:'Computation',lines:[...r.els.filter(x=>x.ok).map((x,i)=>`${i+1}. ${x.e.name||TY[x.e.type].n}: V = ${f(x.ft3,2)} ft3 / 27 = ${f(x.cy,3)} yd3${x.A?`; A = ${f(x.A,0)} ft2`:''}`),
+     ...r.groups.map(g=>`Day ${g.day} mix ${g.mix}: Vo = ceil(${f(g.neat,3)} x ${f(1+r.w,3)} / ${f(r.inc,2)}) x ${f(r.inc,2)} = ${f(g.ord,2)} yd3; trucks = ceil(${f(g.ord,2)}/${f(r.cap,1)}) = ${g.trucks}; T = ${f(g.hrs,2)} h; tests = max(1, ceil(${f(g.ord,1)}/${f(r.fV,0)}), ceil(${f(g.A,0)}/${f(r.fA,0)})) = ${g.n0}${g.extra?` + ${g.extra} (five-test minimum)`:''}`),
+     `Cylinders = ${r.tests} x ${r.perSet} = ${r.cylTot}`,pos(r.fc)&&`Individual floor = ${r.fc<=5000?`f'c - 500 = ${f(r.floor,0)}`:`0.90 f'c = ${f(r.floor,0)}`} psi; running average of 3 must be >= ${f(r.fc,0)} psi`]},
+    r.nT&&{h:'Strength test evaluation',table:{head:[['Test','Cylinders (psi)','Strength (psi)','Individual','Avg of 3 (psi)','Average']],body:r.T.map(t=>[t.id,t.c.map(c=>f(c,0)).join(' / '),f(t.v,0),t.indOk?'Pass':'FAIL',t.avg!=null?f(t.avg,0):'-',t.avg!=null?(t.avgOk?'Pass':'FAIL'):'-'])},right:[2,4]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Cumulative volume by truck',image:{url:c1,w:640,h:280},maxH:220},c2&&{h:'Test results against acceptance limits',image:{url:c2,w:640,h:280},maxH:220}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.'}}
+});
+}
+</script>
+</body>
+</html>

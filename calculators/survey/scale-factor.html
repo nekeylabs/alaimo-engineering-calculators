@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NJ State Plane Scale Factor | Alaimo Engineering Calculators</title>
+<meta name="description" content="New Jersey State Plane (SPCS 83, zone 2900) forward and inverse Transverse Mercator, grid scale factor, convergence, elevation factor, combined factor and ground-to-grid distance, in US survey feet, international feet or metres.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Surveying &amp; Geomatics</a><span class="sep">/</span><span>NJ State Plane scale factor</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Surveying &amp; Geomatics</div>
+  <h1>NJ State Plane scale factor</h1>
+  <p>Forward and inverse Transverse Mercator (Kr&uuml;ger series) for NJ SPCS 83 zone 2900, with grid scale factor, convergence, elevation factor and combined factor for ground-to-grid distance conversion.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="D_{grid}=k\cdot\frac{R}{R+h}\cdot D_{ground}" data-inline></span><small>k grid scale factor, R Earth radius, h = H + N ellipsoid height (same length unit)</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Direction and units <span>What you know, and the foot you work in</span></h2><div id="inMode"></div></div>
+  <div class="sec"><h2>Point <span id="ptSub">Geodetic position, NAD 83</span></h2><div id="inPt"></div></div>
+  <div class="sec"><h2>Heights <span>For the elevation factor</span></h2><div id="inH"></div></div>
+  <div class="sec"><h2>Distance <span>Convert a measured or grid distance</span></h2><div id="inD"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="map" viewBox="0 0 800 520" role="img" aria-label="Schematic outline of New Jersey in state plane coordinates with the central meridian and the point"></svg>
+   <div class="qbox"><div class="k" id="rk">Combined factor</div><div class="q"><span id="rv">-</span><small id="ru"></small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>How the answer responds</h2>
+ <p>Grid scale factor grows with the square of the distance from the central meridian; the elevation factor falls almost linearly with height. Together they set how far a grid distance departs from the ground.</p>
+ <div class="charts">
+  <div class="card"><h3>Grid scale factor across the zone</h3><p class="sub">k against east-west offset from the central meridian (74&deg;30&prime;W) at your latitude, exact and the two-term approximation. The dot is your point; k = 1 where the lines cross unity.</p><div class="cfig"><canvas id="cK"></canvas></div></div>
+  <div class="card"><h3>Combined factor against elevation</h3><p class="sub">Elevation factor and combined factor for your grid scale factor, over the New Jersey range of orthometric height (sea level to High Point, about 1,800 ft). The dot is your point.</p><div class="cfig"><canvas id="cH"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Save points to compare factors across a project (control points, ends of a long line, different elevations). Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. CP-101 Mount Holly" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1 substitutes your current inputs into every equation. The logic section explains how the calculator gets from inputs to answer. Part 2 derives each equation and states where it stops being valid.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>How the calculator works</h3>
+ <div class="logic">
+  <div><b>1. Zone definition</b>NJ SPCS 83 zone 2900: Transverse Mercator on GRS 80 (a = 6,378,137 m, 1/f = 298.257222101), central meridian 74&deg;30&prime;W, latitude of origin 38&deg;50&prime;N, k<sub>0</sub> = 0.9999, false easting 150,000 m, false northing 0. Everything is computed in metres and converted at the end.</div>
+  <div><b>2. Forward (lat/long to grid)</b>Geodetic latitude goes to conformal latitude, then to the spherical TM coordinates &xi;&prime;, &eta;&prime;, then through the Kr&uuml;ger series (4 terms, order n<sup>4</sup>) to the ellipsoidal TM coordinates. Grid scale factor k and convergence &gamma; come from the derivatives of the same series, so they are exact for the projection, not the two-term approximation.</div>
+  <div><b>3. Inverse (grid to lat/long)</b>The inverse Kr&uuml;ger series returns &xi;&prime;, &eta;&prime; and the conformal latitude &chi;. Geodetic latitude is recovered from &chi; by fixed-point iteration &phi; = asin(tanh(&psi; + e&middot;atanh(e sin&phi;))), 15 iterations (each reduces the error by about e&sup2; &asymp; 0.0067, far below 10<sup>-12</sup> rad).</div>
+  <div><b>4. Round-trip check</b>Every point is run forward and back (or back and forward). The closure is reported in millimetres; it should be well under 0.001 mm. A larger value means the input is outside the range where the series converge.</div>
+  <div><b>5. Elevation factor</b>h = H + N (orthometric height plus GEOID18 geoid height). R is the Gaussian mean radius &radic;(M&middot;N<sub>&phi;</sub>) at the point latitude. EF = R/(R + h).</div>
+  <div><b>6. Checks</b>Point outside the New Jersey extent (38.9&deg; to 41.4&deg;N, 73.9&deg; to 75.6&deg;W) is flagged. The combined factor is compared with your distance tolerance (default 1:20,000): within it, grid and ground may be treated as equal; beyond it, the status chip says to scale distances. Geoid heights outside &minus;36 to &minus;28 m are flagged as unusual for New Jersey.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Positions are NAD 83 (here, the current realization NAD 83(2011) epoch 2010.00) on the GRS 80 ellipsoid. (2) The projection is conformal: at any point the scale is the same in every direction, so a single number k describes it. (3) The scale factor of a line is taken at the point you enter; for long lines use the mean of the ends (or Simpson's rule, below). (4) Heights: H is NAVD 88 orthometric height and N the GEOID18 geoid height, so h = H + N is the NAD 83 ellipsoid height.</p>
+
+ <div class="thm"><b>1. Scale factor of a conformal map.</b> A map (&phi;, &lambda;) &rarr; (E, N) is conformal when the Cauchy-Riemann equations hold in isometric coordinates (&psi;, &lambda;), where &psi; = atanh(sin&phi;) &minus; e&middot;atanh(e sin&phi;) is the isometric latitude. Then the point scale factor is the ratio of a grid element to the ellipsoid element in any direction:
+  <div class="eq" data-tex="k=\frac{\sqrt{dE^2+dN^2}}{ds}=\frac{\sqrt{(\partial E/\partial\lambda)^2+(\partial N/\partial\lambda)^2}}{\nu\cos\phi},\qquad \nu=\frac{a}{\sqrt{1-e^2\sin^2\phi}}"></div>
+  On a sphere of radius R the Transverse Mercator is E = k<sub>0</sub>R&middot;atanh(sin&lambda; cos&phi;), N = k<sub>0</sub>R&middot;atan(tan&phi;/cos&lambda;), and differentiating gives the closed form
+  <div class="eq" data-tex="k=\frac{k_0}{\sqrt{1-\sin^2\lambda\cos^2\phi}}=k_0\cosh\!\Big(\frac{x}{k_0R}\Big)=k_0\Big(1+\frac{x^2}{2k_0^2R^2}+\frac{x^4}{24k_0^4R^4}+\cdots\Big)"></div>
+  where x = E &minus; E<sub>0</sub> is the offset from the central meridian. This two-term form is the dashed curve in the first chart.</div>
+
+ <div class="thm"><b>2. Theorem: in New Jersey the grid scale factor never departs from 1 by more than 1 part in 10,000.</b> From the spherical form, k = 1 where cosh(x/k<sub>0</sub>R) = 1/k<sub>0</sub>. With k<sub>0</sub> = 0.9999 and R = 6.3744&times;10<sup>6</sup> m:
+  <div class="eq" data-tex="x_1=\pm k_0R\,\operatorname{arccosh}\frac{1}{k_0}\approx\pm k_0R\sqrt{2\Big(\frac{1}{k_0}-1\Big)}=\pm0.9999\times6.3744\times10^6\sqrt{2.0002\times10^{-4}}=\pm90.1\ \text{km}"></div>
+  Because cosh is even and increasing for x &gt; 0, k is smallest (k = k<sub>0</sub> = 0.9999) on the central meridian and grows monotonically with |x|. New Jersey extends from about 91 km west of 74&deg;30&prime;W (the Delaware River shore of Salem County, near 75&deg;34&prime;W) to about 51 km east (the Hudson at the New York line). At the western extreme
+  <div class="eq" data-tex="k_{max}=0.9999\cosh\frac{91{,}100}{0.9999\times6.3744\times10^{6}}=0.9999\times1.000102=1.000002"></div>
+  so 0.9999 &le; k &le; 1.000002 everywhere in the state, and |k &minus; 1| &le; 1&times;10<sup>-4</sup>, the 1:10,000 design criterion of SPCS 83 zones. The line k = 1 (green on the figure) runs through the westernmost tip of the state. &nbsp;&#8718;</div>
+
+ <div class="thm"><b>3. Ellipsoidal Transverse Mercator: the Kr&uuml;ger series.</b> On the ellipsoid, first map to the conformal sphere: t = sinh &psi; = tan&chi;. Then the spherical TM in normalized form, &xi;&prime; = atan(t/cos&lambda;), &eta;&prime; = atanh(sin&lambda;/&radic;(1+t&sup2;)). Kr&uuml;ger (1912) showed that the ellipsoidal TM is the analytic function &zeta; = &zeta;&prime; + &Sigma;&alpha;<sub>j</sub> sin(2j&zeta;&prime;) of &zeta;&prime; = &xi;&prime; + i&eta;&prime;, with coefficients in the third flattening n = f/(2&minus;f):
+  <div class="eq" data-tex="\xi=\xi'+\sum_{j=1}^{4}\alpha_j\sin2j\xi'\cosh2j\eta',\qquad \eta=\eta'+\sum_{j=1}^{4}\alpha_j\cos2j\xi'\sinh2j\eta'"></div>
+  <div class="eq" data-tex="\alpha_1=\tfrac{n}{2}-\tfrac{2}{3}n^2+\tfrac{5}{16}n^3+\tfrac{41}{180}n^4,\ \ \alpha_2=\tfrac{13}{48}n^2-\tfrac{3}{5}n^3+\tfrac{557}{1440}n^4,\ \ \alpha_3=\tfrac{61}{240}n^3-\tfrac{103}{140}n^4,\ \ \alpha_4=\tfrac{49561}{161280}n^4"></div>
+  <div class="eq" data-tex="E=E_0+k_0A\eta,\qquad N=N_0+k_0\big(A\xi-M_0\big),\qquad A=\frac{a}{1+n}\Big(1+\frac{n^2}{4}+\frac{n^4}{64}\Big)"></div>
+  A is the rectifying radius (meridian length = 2&pi;A) and M<sub>0</sub> = A&xi;<sub>0</sub> is the meridian arc from the equator to the latitude of origin (&lambda; = 0 makes &eta;&prime; = 0 and &xi; becomes the rectifying latitude). Because &zeta;(&zeta;&prime;) is analytic, the scale factor is the modulus of its derivative times the spherical scale:
+  <div class="eq" data-tex="k=k_0\frac{A}{a}\sqrt{\Big[1+\Big(\tfrac{1-n}{1+n}\tan\phi\Big)^2\Big]\frac{\sigma^2+\tau^2}{t^2+\cos^2\lambda}},\quad \sigma=1+\sum 2j\alpha_j\cos2j\xi'\cosh2j\eta',\ \ \tau=\sum 2j\alpha_j\sin2j\xi'\sinh2j\eta'"></div>
+  and the meridian convergence (positive east of the central meridian) is
+  <div class="eq" data-tex="\gamma=\operatorname{atan2}\big(\tau\sqrt{1+t^2}+\sigma t\tan\lambda,\ \sigma\sqrt{1+t^2}-\tau t\tan\lambda\big)\ \approx\ \Delta\lambda\sin\phi"></div>
+  The inverse uses the reversion coefficients &beta;<sub>j</sub> (&beta;<sub>1</sub> = n/2 &minus; 2n&sup2;/3 + 37n&sup3;/96 &minus; n<sup>4</sup>/360, &beta;<sub>2</sub> = n&sup2;/48 + n&sup3;/15 &minus; 437n<sup>4</sup>/1440, &beta;<sub>3</sub> = 17n&sup3;/480 &minus; 37n<sup>4</sup>/840, &beta;<sub>4</sub> = 4397n<sup>4</sup>/161280). With n = 0.00168 the first neglected terms are of order n<sup>5</sup> &asymp; 1.3&times;10<sup>-14</sup>, about 0.1 &mu;m on the Earth: far inside any survey tolerance.</div>
+
+ <div class="thm"><b>4. Elevation factor.</b> A horizontal ground distance D<sub>h</sub> measured at ellipsoid height h subtends the same angle at the Earth's centre as its projection D<sub>e</sub> onto the ellipsoid. By similar arcs:
+  <div class="eq" data-tex="\frac{D_e}{R}=\frac{D_h}{R+h}\quad\Longrightarrow\quad \text{EF}=\frac{D_e}{D_h}=\frac{R}{R+h}\approx1-\frac{h}{R}"></div>
+  Each 100 ft (30.5 m) of ellipsoid height changes the factor by about 4.8 ppm. The height must be the <i>ellipsoid</i> height h = H + N. In New Jersey N is about &minus;33 m, so a point at sea level (H = 0) has h &asymp; &minus;33 m and EF &asymp; 1.0000052, slightly above 1. R is the Gaussian mean radius at the latitude,
+  <div class="eq" data-tex="R=\sqrt{M\nu},\quad M=\frac{a(1-e^2)}{(1-e^2\sin^2\phi)^{3/2}},\quad \nu=\frac{a}{(1-e^2\sin^2\phi)^{1/2}}"></div>
+  about 6,374,400 m (20,913,000 US ft) at 40&deg;N. The rounded radius 20,906,000 ft often quoted changes EF by less than 0.001 ppm per 100 ft of height.</div>
+
+ <div class="thm"><b>5. Combined factor and the foot.</b> A ground distance goes to the ellipsoid (EF) and then to the grid (k), so CF = k&middot;EF and D<sub>grid</sub> = CF&middot;D<sub>ground</sub>. The distortion in parts per million is (CF &minus; 1)&times;10<sup>6</sup>, and the ratio 1:|1/(CF &minus; 1)| is what is compared with your tolerance. Units of the constants:
+  <div class="eq" data-tex="1\ \text{ft}_{US}=\frac{1200}{3937}\ \text{m}=0.3048006096\ \text{m},\qquad 1\ \text{ft}_{int}=0.3048\ \text{m},\qquad \frac{\text{ft}_{US}}{\text{ft}_{int}}=1+\frac{1}{499{,}999}\approx1+2\ \text{ppm}"></div>
+  <div class="eq" data-tex="E_0=150{,}000\ \text{m}\times\frac{3937}{1200}=492{,}125.000\ \text{ft}_{US}\qquad\text{but}\qquad \frac{150{,}000}{0.3048}=492{,}125.984\ \text{ft}_{int}"></div>
+  So the same point has coordinates about 2 ppm larger in international feet: at N = 600,000 ft that is 1.2 ft. NJ SPCS 83 coordinates are published in US survey feet; mixing foot definitions moves points by that amount. The US survey foot was deprecated by NIST and NOAA effective 1 January 2023 (Federal Register notice of 17 October 2019); NGS continues to support it for SPCS 83 where a state's law adopted it, and the forthcoming SPCS 2022 will not use it. The calculator shows both.</div>
+
+ <div class="thm"><b>6. Line scale factor.</b> For a line from point 1 to point 2 the effective factor is the average of k along it. Because k is close to quadratic in x, Simpson's rule is exact to that order:
+  <div class="eq" data-tex="\bar k=\frac{k_1+4k_m+k_2}{6}"></div>
+  For a line under a few miles in New Jersey, the simple mean (k<sub>1</sub>+k<sub>2</sub>)/2 or the factor at the midpoint agrees with Simpson to better than 0.1 ppm. Save both ends as scenarios and compare.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Coordinates are NAD 83 SPCS 83 only. NAD 27 New Jersey coordinates use a different ellipsoid, origin and false easting; NAD 83 realizations (1986, HARN, NSRS2007, 2011) share the projection but not the positions.</li>
+  <li>The factors are for a point. For long lines use the mean or Simpson factor (Part 2, section 6), and do not apply a combined factor to angles: the arc-to-chord (t&minus;T) correction is not computed here.</li>
+  <li>The default geoid height &minus;32.8 m is a typical central New Jersey GEOID18 value (sample, approximate). Use the NGS GEOID18 value at your point: an error of 6 m in N changes EF by only 1 ppm, but it matters for ellipsoid heights themselves.</li>
+  <li>SPCS 2022 (with NATRF2022 and the modernized NSRS) will replace SPCS 83 and uses different zone parameters and units; do not apply these constants to SPCS 2022 coordinates.</li>
+  <li>The series are valid across the whole zone and far beyond (sub-millimetre to several thousand kilometres from the central meridian). Points more than 30&deg; of longitude from 74&deg;30&prime;W are rejected.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>Stem, J. E. (1989). State Plane Coordinate System of 1983. NOAA Manual NOS NGS 5. National Geodetic Survey, Rockville, MD.</li>
+  <li>Dennis, M. L. (2018). The State Plane Coordinate System: History, Policy, and Future Directions. NOAA Special Publication NOS NGS 13. <a href="https://geodesy.noaa.gov/library/pdfs/SP_NOS_NGS_13.pdf">geodesy.noaa.gov</a></li>
+  <li>Kr&uuml;ger, L. (1912). Konforme Abbildung des Erdellipsoids in der Ebene. Ver&ouml;ffentlichung des K&ouml;niglich Preussischen Geod&auml;tischen Institutes, Neue Folge 52, Potsdam.</li>
+  <li>Karney, C. F. F. (2011). Transverse Mercator with an accuracy of a few nanometers. Journal of Geodesy 85(8), 475-485.</li>
+  <li>IOGP (current revision). Geomatics Guidance Note 7, part 2: Coordinate Conversions and Transformations including Formulas. Publication 373-7-2.</li>
+  <li>National Institute of Standards and Technology and NOAA (2019). Deprecation of the United States (U.S.) Survey Foot. Federal Register, 17 October 2019, document 2019-22414. <a href="https://www.federalregister.gov/documents/2019/10/17/2019-22414/deprecation-of-the-united-states-us-survey-foot">federalregister.gov</a></li>
+  <li>National Geodetic Survey. GEOID18 technical details. <a href="https://geodesy.noaa.gov/GEOID/GEOID18/geoid18_tech_details.shtml">geodesy.noaa.gov</a></li>
+  <li>NJDEP (2021). GIS Spatial Data Standards, Edition 2.7 (NJ State Plane NAD 83, false easting 492,125 US survey ft). <a href="https://dep.nj.gov/wp-content/uploads/gis/njdep_gis_spatial_data_standards_edition_2_7_2021-1.pdf">dep.nj.gov</a></li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,sig,svg,pal}=AK;
+const D2R=Math.PI/180,USFT=1200/3937,IFT=0.3048;
+const UM={usft:USFT,ift:IFT,m:1},UL={usft:'US ft',ift:'int ft',m:'m'};
+const GRS={a:6378137,f:1/298.257222101};
+// NJ SPCS 83 zone 2900 (NOAA Manual NOS NGS 5; EPSG:6526 / 6527)
+const ZONE={k0:0.9999,lat0:(38+50/60)*D2R,lon0:-74.5*D2R,FE:150000,FN:0};
+/* schematic New Jersey outline (lon, lat), deliberately rough: for orientation only */
+const NJ=[[-74.694,41.357],[-73.894,40.996],[-73.93,40.85],[-74.02,40.70],[-74.07,40.65],[-74.20,40.63],[-74.25,40.50],[-74.10,40.43],[-74.00,40.46],[-73.98,40.30],[-74.03,40.10],[-74.08,39.90],[-74.10,39.75],[-74.25,39.55],[-74.41,39.36],[-74.60,39.20],[-74.80,39.02],[-74.96,38.93],[-74.89,39.12],[-75.05,39.20],[-75.17,39.24],[-75.37,39.33],[-75.47,39.57],[-75.53,39.65],[-75.47,39.75],[-75.24,39.84],[-75.13,39.94],[-75.03,40.01],[-74.86,40.08],[-74.76,40.20],[-74.86,40.29],[-74.95,40.37],[-75.05,40.42],[-75.06,40.53],[-75.19,40.61],[-75.20,40.69],[-75.10,40.83],[-75.13,40.97],[-74.93,41.12],[-74.80,41.27]];
+
+/* ---------- Transverse Mercator, Kruger series to n^4 ---------- */
+function setupTM(a,f,z){const n=f/(2-f),n2=n*n,n3=n2*n,n4=n3*n,e=Math.sqrt(f*(2-f));
+ const A=a/(1+n)*(1+n2/4+n4/64);
+ const al=[0,n/2-2*n2/3+5*n3/16+41*n4/180,13*n2/48-3*n3/5+557*n4/1440,61*n3/240-103*n4/140,49561*n4/161280];
+ const be=[0,n/2-2*n2/3+37*n3/96-n4/360,n2/48+n3/15-437*n4/1440,17*n3/480-37*n4/840,4397*n4/161280];
+ const conf=p=>Math.sinh(Math.atanh(Math.sin(p))-e*Math.atanh(e*Math.sin(p)));
+ const x0=Math.atan(conf(z.lat0));let xi0=x0;for(let j=1;j<=4;j++)xi0+=al[j]*Math.sin(2*j*x0);
+ return Object.assign({a,f,n,e,A,al,be,conf,xi0,M0:A*xi0},z)}
+const Z=setupTM(GRS.a,GRS.f,ZONE);
+function fwd(phi,lam){const dl=lam-Z.lon0;if(!Number.isFinite(phi)||!Number.isFinite(dl)||Math.abs(dl)>Math.PI/6||Math.abs(phi)>89*D2R)return null;
+ const t=Z.conf(phi),xp=Math.atan2(t,Math.cos(dl)),ep=Math.atanh(Math.sin(dl)/Math.sqrt(1+t*t));
+ let xi=xp,eta=ep,sg=1,ta=0;for(let j=1;j<=4;j++){const c=Math.cos(2*j*xp),s=Math.sin(2*j*xp),ch=Math.cosh(2*j*ep),sh=Math.sinh(2*j*ep);xi+=Z.al[j]*s*ch;eta+=Z.al[j]*c*sh;sg+=2*j*Z.al[j]*c*ch;ta+=2*j*Z.al[j]*s*sh}
+ const E=Z.FE+Z.k0*Z.A*eta,N=Z.FN+Z.k0*(Z.A*xi-Z.M0),q=(1-Z.n)/(1+Z.n)*Math.tan(phi);
+ const k=Z.k0*Z.A/Z.a*Math.sqrt((1+q*q)*(sg*sg+ta*ta)/(t*t+Math.cos(dl)**2));
+ const g=Math.atan2(ta*Math.sqrt(1+t*t)+sg*t*Math.tan(dl),sg*Math.sqrt(1+t*t)-ta*t*Math.tan(dl));
+ return{E,N,k,g,t,xp,ep,xi,eta,sg,ta}}
+function inv(E,N){if(!Number.isFinite(E)||!Number.isFinite(N))return null;const xi=(N-Z.FN)/(Z.k0*Z.A)+Z.xi0,eta=(E-Z.FE)/(Z.k0*Z.A);
+ if(Math.abs(eta)>0.6||Math.abs(xi)>1.55)return null;let xp=xi,ep=eta;
+ for(let j=1;j<=4;j++){xp-=Z.be[j]*Math.sin(2*j*xi)*Math.cosh(2*j*eta);ep-=Z.be[j]*Math.cos(2*j*xi)*Math.sinh(2*j*eta)}
+ const chi=Math.asin(Math.max(-1,Math.min(1,Math.sin(xp)/Math.cosh(ep)))),lam=Z.lon0+Math.atan2(Math.sinh(ep),Math.cos(xp));
+ const psi=Math.asinh(Math.tan(chi));let phi=chi;for(let i=0;i<15;i++)phi=Math.asin(Math.tanh(psi+Z.e*Math.atanh(Z.e*Math.sin(phi))));
+ return{phi,lam,xi,eta,xp,ep,chi}}
+function gaussR(phi){const e2=Z.e*Z.e,w=1-e2*Math.sin(phi)**2;return Math.sqrt(Z.a*(1-e2)/w**1.5*Z.a/Math.sqrt(w))}
+const dms=(D,M,S)=>(Math.abs(D)+Math.abs(M)/60+Math.abs(S)/3600);
+function toDMS(x,pos,neg){if(!Number.isFinite(x))return'-';const s=x<0?neg:pos;let a=Math.abs(x),d=Math.floor(a),m=Math.floor((a-d)*60),sc=((a-d)*60-m)*60;
+ if(sc>=59.999995){sc=0;m++}if(m>=60){m=0;d++}return`${d}° ${String(m).padStart(2,'0')}′ ${sc.toFixed(5).padStart(8,'0')}″ ${s}`}
+
+/* ---------- pure calculation ---------- */
+function calc(S){const u=UM[S.unit]||USFT,r={u,ul:UL[S.unit]||'US ft',geo:S.mode==='geo'};
+ if(r.geo){r.phi=dms(S.latD,S.latM,S.latS)*D2R;r.lam=-dms(S.lonD,S.lonM,S.lonS)*D2R;r.F=fwd(r.phi,r.lam);
+  if(r.F){r.E=r.F.E;r.N=r.F.N;const b=inv(r.E,r.N);r.rt=b?Math.hypot((b.phi-r.phi)*6.371e6,(b.lam-r.lam)*6.371e6*Math.cos(r.phi))*1000:NaN}}
+ else{r.E=S.Eg*u;r.N=S.Ng*u;r.I=inv(r.E,r.N);if(r.I){r.phi=r.I.phi;r.lam=r.I.lam;r.F=fwd(r.phi,r.lam);if(r.F)r.rt=Math.hypot(r.F.E-r.E,r.F.N-r.N)*1000}}
+ r.ok=!!r.F&&Number.isFinite(r.F.k);
+ r.k=r.ok?r.F.k:NaN;r.g=r.ok?r.F.g:NaN;
+ r.R=Number.isFinite(r.phi)?gaussR(r.phi):6372161.5;
+ r.Hm=S.H*u;r.h=r.Hm+S.Ngeoid;r.EF=r.R+r.h>0?r.R/(r.R+r.h):NaN;r.CF=r.k*r.EF;
+ r.ppm=(r.CF-1)*1e6;r.ratio=Math.abs(r.CF-1)>0?1/Math.abs(r.CF-1):Infinity;
+ if(S.dir==='g2g'){r.Dg=S.dist;r.Dgrid=S.dist*r.CF}else{r.Dgrid=S.dist;r.Dg=S.dist/r.CF}
+ r.diff=r.Dgrid-r.Dg;
+ r.inNJ=Number.isFinite(r.phi)&&r.phi/D2R>38.85&&r.phi/D2R<41.40&&r.lam/D2R>-75.6&&r.lam/D2R<-73.85;
+ r.x=r.E-Z.FE;r.tolOK=r.ok&&r.ratio>=S.tol;
+ r.Eus=r.E/USFT;r.Nus=r.N/USFT;r.Ei=r.E/IFT;r.Ni=r.N/IFT;
+ return r}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#map');s.innerHTML='';
+ svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const pts=NJ.map(([lo,la])=>fwd(la*D2R,lo*D2R));
+ // map frame: grid metres to px, right part of figure (keeps the result card clear)
+ const E1=30000,E2=232000,N1=-5000,N2=300000,X1=455,X2=780,Y1=18,Y2=505,sc=Math.min((X2-X1)/(E2-E1),(Y2-Y1)/(N2-N1));
+ const ox=X1+((X2-X1)-(E2-E1)*sc)/2,X=E=>ox+(E-E1)*sc,Y=N=>Y2-(N-N1)*sc;
+ // k = 1 lines (exact, from the series at the latitude of the point or 40 N)
+ const phiR=Number.isFinite(r.phi)?r.phi:40*D2R;
+ // graticule
+ for(let la=39;la<=41;la++){const d=[];for(let lo=-75.8;lo<=-73.45;lo+=0.1){const q=fwd(la*D2R,lo*D2R);d.push(`${X(q.E)},${Y(q.N)}`)}svg('polyline',{points:d.join(' '),fill:'none',stroke:P.line,'stroke-width':1},s);
+  const q=fwd(la*D2R,-73.5*D2R);svg('text',{x:X(q.E)-2,y:Y(q.N)-4,'text-anchor':'end','font-size':11,fill:P.mute,text:`${la}°N`},s)}
+ svg('polygon',{points:pts.map(q=>`${X(q.E)},${Y(q.N)}`).join(' '),fill:P.dark?'#1d3352':'#e7e1d3',stroke:P.dark?'#8fa6c2':'#8c7d5e','stroke-width':1.6},s);
+ svg('text',{x:X(190000),y:Y(50000),'text-anchor':'middle','font-size':12,fill:P.mute,'font-style':'italic',text:'Schematic outline'},s);
+ svg('text',{x:X(190000),y:Y(50000)+14,'text-anchor':'middle','font-size':12,fill:P.mute,'font-style':'italic',text:'not to survey accuracy'},s);
+ // central meridian
+ svg('line',{x1:X(150000),y1:Y(N2)+4,x2:X(150000),y2:Y(N1),stroke:P.gold,'stroke-width':2.4,'stroke-dasharray':'9 6'},s);
+ svg('text',{x:X(150000)+6,y:Y(N2)+16,'font-size':12.5,fill:P.goldT,'font-weight':600,text:'CM 74°30′W, k = 0.9999'},s);
+ // secant (k = 1) line west of CM
+ let lo=-75.8,hi=-74.5;for(let i=0;i<60;i++){const m=(lo+hi)/2,q=fwd(phiR,m*D2R);if(q.k>1)lo=m;else hi=m}
+ const xk=fwd(phiR,lo*D2R).E;svg('line',{x1:X(xk),y1:Y(N2)+4,x2:X(xk),y2:Y(N1),stroke:P.ok,'stroke-width':1.6,'stroke-dasharray':'3 5'},s);
+ svg('text',{x:X(xk)-4,y:Y(N1)-6,'text-anchor':'end','font-size':12,fill:P.ok,text:'k = 1'},s);
+ // point
+ if(r.ok){const px=X(r.E),py=Y(r.N),inb=px>X1-20&&px<X2+20&&py>Y1-20&&py<Y2+20;
+  if(inb){svg('line',{x1:X(150000),y1:py,x2:px,y2:py,stroke:P.ink,'stroke-width':1.2,'stroke-dasharray':'2 3'},s);
+   svg('circle',{cx:px,cy:py,r:7,fill:P.bad,stroke:'#fff','stroke-width':2},s);
+   const right=px<X(150000)-10?false:px>X2-120;const lx=right?px-12:px+12;
+   svg('text',{x:lx,y:py-10,'text-anchor':right?'end':'start','font-size':13,'font-weight':700,fill:P.ink,text:`k = ${f(r.k,8)}`},s);
+   svg('text',{x:X((150000+r.E)/2),y:py+16,'text-anchor':'middle','font-size':11.5,fill:P.mute,text:`${r.x<0?'':'+'}${f(r.x/1000,1)} km`},s)}
+  else svg('text',{x:(X1+X2)/2,y:40,'text-anchor':'middle','font-size':14,fill:P.bad,text:'Point is off this map'},s)}
+ // left info block (below the result card)
+ const L=[['Zone','NJ 2900, SPCS 83 (TM, GRS 80)'],['Origin','38°50′N, 74°30′W'],['k₀','0.9999 (1 : 10,000)'],['False E / N','150,000 m / 0 m'],['','= 492,125 US ft / 0']];
+ let yy=262;svg('text',{x:24,y:yy-26,'font-size':14,'font-weight':700,fill:P.navyT,text:'Projection'},s);
+ L.forEach(([a,b])=>{svg('text',{x:24,y:yy,'font-size':12.5,fill:P.mute,text:a},s);svg('text',{x:112,y:yy,'font-size':12.5,fill:P.ink,text:b},s);yy+=19});
+ if(r.ok){yy+=12;svg('text',{x:24,y:yy,'font-size':14,'font-weight':700,fill:P.navyT,text:'This point'},s);yy+=22;
+  [['Latitude',toDMS(r.phi/D2R,'N','S')],['Longitude',toDMS(r.lam/D2R,'E','W')],['Northing',`${f(r.N/r.u,3)} ${r.ul}`],['Easting',`${f(r.E/r.u,3)} ${r.ul}`],['Convergence',`${r.g<0?'−':'+'}${toDMS(Math.abs(r.g/D2R),'','').trim()}`]].forEach(([a,b])=>{svg('text',{x:24,y:yy,'font-size':12.5,fill:P.mute,text:a},s);svg('text',{x:112,y:yy,'font-size':12.5,fill:P.ink,text:b},s);yy+=19})}
+ // scale bar 20 km
+ const sb0=X(200000),sb1=X(220000);svg('line',{x1:sb0,y1:Y2-2,x2:sb1,y2:Y2-2,stroke:P.ink,'stroke-width':3},s);svg('text',{x:(sb0+sb1)/2,y:Y2-8,'text-anchor':'middle','font-size':11,fill:P.ink,text:'20 km'},s);
+ AK.legend($('#legend'),[[P.gold,'Central meridian (k = k₀)',true],[P.ok,'Line where k = 1',true],[P.bad,'Your point'],[P.dark?'#8fa6c2':'#8c7d5e','Schematic NJ outline']]);
+}
+
+/* ---------- live proof (Part 1) ---------- */
+function live(S,r){const st=[],u=r.u,ul=r.ul;
+ st.push({t:'Ellipsoid constants (GRS 80)',tex:`n=\\frac{f}{2-f}=${tf(Z.n,10)},\\quad e=${tf(Z.e,10)},\\quad A=\\frac{a}{1+n}\\Big(1+\\frac{n^2}{4}+\\frac{n^4}{64}\\Big)=${tf(Z.A,4)}\\ \\text{m}`,x:`a = 6,378,137 m, 1/f = 298.257222101. Meridian arc to the origin 38°50′N: M<sub>0</sub> = A·ξ<sub>0</sub> = ${f(Z.M0,4)} m.`});
+ if(!r.ok){st.push({t:'Point cannot be projected',tex:'\\text{input outside the valid range}',x:'Check latitude, longitude or grid values.'});AK.steps($('#live'),st);return}
+ const F=r.F;
+ if(!r.geo){const I=r.I;st.push({t:'Normalized grid coordinates',tex:`\\xi=\\frac{N-N_0}{k_0A}+\\xi_0=\\frac{${tf(r.N,4)}}{0.9999\\times${tf(Z.A,3)}}+${tf(Z.xi0,10)}=${tf(I.xi,10)},\\quad \\eta=\\frac{E-E_0}{k_0A}=${tf(I.eta,10)}`,x:`N = ${f(S.Ng,4)} ${ul} = ${f(r.N,4)} m, E = ${f(S.Eg,4)} ${ul} = ${f(r.E,4)} m.`},
+  {t:'Inverse Krüger series',tex:`\\xi'=\\xi-\\sum\\beta_j\\sin2j\\xi\\cosh2j\\eta=${tf(I.xp,10)},\\quad \\eta'=\\eta-\\sum\\beta_j\\cos2j\\xi\\sinh2j\\eta=${tf(I.ep,10)}`},
+  {t:'Conformal latitude and longitude',tex:`\\chi=\\arcsin\\frac{\\sin\\xi'}{\\cosh\\eta'}=${tf(I.chi/D2R,9)}^\\circ,\\quad \\lambda=\\lambda_0+\\operatorname{atan2}(\\sinh\\eta',\\cos\\xi')=${tf(r.lam/D2R,9)}^\\circ`},
+  {t:'Geodetic latitude by iteration',tex:`\\phi=\\arcsin\\tanh\\big(\\operatorname{asinh}(\\tan\\chi)+e\\,\\operatorname{atanh}(e\\sin\\phi)\\big)=${tf(r.phi/D2R,9)}^\\circ`,x:`φ = ${toDMS(r.phi/D2R,'N','S')}, λ = ${toDMS(r.lam/D2R,'E','W')}.`})}
+ else st.push({t:'Geodetic position',tex:`\\phi=${tf(r.phi/D2R,9)}^\\circ,\\quad \\lambda=-${tf(-r.lam/D2R,9)}^\\circ,\\quad \\Delta\\lambda=\\lambda-\\lambda_0=${tf((r.lam-Z.lon0)/D2R,9)}^\\circ`,x:`${toDMS(r.phi/D2R,'N','S')}, ${toDMS(r.lam/D2R,'E','W')}.`});
+ st.push({t:'Conformal latitude',tex:`t=\\sinh\\!\\big(\\operatorname{atanh}(\\sin\\phi)-e\\,\\operatorname{atanh}(e\\sin\\phi)\\big)=${tf(F.t,10)}`},
+  {t:'Spherical TM coordinates',tex:`\\xi'=\\operatorname{atan2}(t,\\cos\\Delta\\lambda)=${tf(F.xp,10)},\\quad \\eta'=\\operatorname{atanh}\\frac{\\sin\\Delta\\lambda}{\\sqrt{1+t^2}}=${tf(F.ep,10)}`},
+  {t:'Krüger series',tex:`\\xi=\\xi'+\\sum_{j=1}^4\\alpha_j\\sin2j\\xi'\\cosh2j\\eta'=${tf(F.xi,10)},\\quad \\eta=${tf(F.eta,10)}`,x:`α₁ = ${sig(Z.al[1],8)}, α₂ = ${sig(Z.al[2],6)}, α₃ = ${sig(Z.al[3],6)}, α₄ = ${sig(Z.al[4],4)}.`},
+  {t:'Grid coordinates',tex:`N=k_0(A\\xi-M_0)=0.9999(${tf(Z.A*F.xi,4)}-${tf(Z.M0,4)})=${tf(F.N,4)}\\ \\text{m},\\quad E=150{,}000+k_0A\\eta=${tf(F.E,4)}\\ \\text{m}`,x:`= N ${f(F.N/USFT,4)}, E ${f(F.E/USFT,4)} US ft;  N ${f(F.N/IFT,4)}, E ${f(F.E/IFT,4)} international ft.`},
+  {t:'Grid scale factor',tex:`k=k_0\\frac{A}{a}\\sqrt{\\Big[1+\\big(\\tfrac{1-n}{1+n}\\tan\\phi\\big)^2\\Big]\\frac{\\sigma^2+\\tau^2}{t^2+\\cos^2\\Delta\\lambda}}=${tf(r.k,10)}`,x:`σ = ${f(F.sg,10)}, τ = ${sig(F.ta,6)}. Two-term check: k₀(1 + x²/2k₀²R²) = ${f(Z.k0*(1+r.x*r.x/(2*Z.k0*Z.k0*r.R*r.R)),10)} with x = ${f(r.x,3)} m.`},
+  {t:'Convergence angle',tex:`\\gamma=${tf(r.g/D2R,7)}^\\circ\\quad(\\approx\\Delta\\lambda\\sin\\phi=${tf((r.lam-Z.lon0)/D2R*Math.sin(r.phi),7)}^\\circ)`,x:`${r.g<0?'West':'East'} of the central meridian: grid north lies ${r.g<0?'west':'east'} of geodetic north by ${toDMS(Math.abs(r.g/D2R),'','').trim()}. Grid azimuth ≈ geodetic azimuth − γ.`},
+  {t:'Round-trip check',tex:`\\lvert(\\phi,\\lambda)\\to(E,N)\\to(\\phi,\\lambda)\\rvert=${tf(r.rt,7)}\\ \\text{mm}`,x:'Forward and inverse series agree.'},
+  {t:'Ellipsoid height',tex:`h=H+N=${tf(r.Hm,3)}+(${tf(S.Ngeoid,3)})=${tf(r.h,3)}\\ \\text{m}`,x:`H = ${f(S.H,2)} ${ul} NAVD 88; N from GEOID18 (sample value unless you entered your own).`},
+  {t:'Gaussian mean radius',tex:`R=\\sqrt{M\\nu}=${tf(r.R,1)}\\ \\text{m}`},
+  {t:'Elevation factor',tex:`\\text{EF}=\\frac{R}{R+h}=\\frac{${tf(r.R,1)}}{${tf(r.R,1)}+(${tf(r.h,3)})}=${tf(r.EF,10)}`},
+  {t:'Combined factor',tex:`\\text{CF}=k\\cdot\\text{EF}=${tf(r.k,10)}\\times${tf(r.EF,10)}=${tf(r.CF,10)}`,x:`Distortion ${f(r.ppm,2)} ppm = 1 : ${f(r.ratio,0)}; tolerance 1 : ${f(S.tol,0)}.`},
+  S.dir==='g2g'?{t:'Ground to grid distance',tex:`D_{grid}=\\text{CF}\\cdot D_{ground}=${tf(r.CF,10)}\\times${tf(S.dist,3)}=${tf(r.Dgrid,4)}\\ \\text{${ul}}`,x:`Grid is ${f(Math.abs(r.diff),4)} ${ul} ${r.diff<0?'shorter':'longer'} than ground.`}
+   :{t:'Grid to ground distance',tex:`D_{ground}=\\frac{D_{grid}}{\\text{CF}}=\\frac{${tf(S.dist,3)}}{${tf(r.CF,10)}}=${tf(r.Dg,4)}\\ \\text{${ul}}`,x:`Ground is ${f(Math.abs(r.diff),4)} ${ul} ${r.diff>0?'shorter':'longer'} than grid.`});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgK(P){const r=APP.R,S=APP.S,phi=Number.isFinite(r.phi)?r.phi:40*D2R,R=r.R,ex=[],ap=[];
+ for(let x=-100;x<=100;x+=2.5){let lo=-80,hi=-69;for(let i=0;i<50;i++){const m=(lo+hi)/2;const q=fwd(phi,m*D2R);if(q&&q.E-Z.FE<x*1000)lo=m;else hi=m}const q=fwd(phi,lo*D2R);ex.push({x,y:q.k});ap.push({x,y:Z.k0*(1+(x*1000)**2/(2*Z.k0*Z.k0*R*R))})}
+ const o=AK.chartBase(P,'Offset from central meridian (km, east +)','Grid scale factor k');o.scales.y.ticks.callback=v=>v.toFixed(5);
+ return{type:'line',data:{datasets:[{label:'k (Krüger, exact)',data:ex,borderColor:P.series[0],borderWidth:2.6,pointRadius:0},{label:'k₀(1 + x²/2k₀²R²)',data:ap,borderColor:P.gold,borderDash:[6,5],borderWidth:2,pointRadius:0},
+  {label:'k = 1',data:[{x:-100,y:1},{x:100,y:1}],borderColor:P.ok,borderWidth:1.5,borderDash:[3,4],pointRadius:0},
+  {label:'Your point',type:'scatter',data:r.ok?[{x:r.x/1000,y:r.k}]:[],backgroundColor:P.bad,pointRadius:7}]},options:o}}
+function cfgH(P){const r=APP.R,S=APP.S,u=r.u,ef=[],cf=[],hMax=1800*USFT/u;const k=r.ok?r.k:Z.k0;
+ for(let i=0;i<=40;i++){const H=hMax*i/40,h=H*u+S.Ngeoid,e=r.R/(r.R+h);ef.push({x:H,y:e});cf.push({x:H,y:e*k})}
+ const o=AK.chartBase(P,`Orthometric height H (${r.ul})`,'Factor');o.scales.y.ticks.callback=v=>v.toFixed(5);
+ return{type:'line',data:{datasets:[{label:'Elevation factor R/(R+h)',data:ef,borderColor:P.series[2],borderWidth:2.2,pointRadius:0},{label:'Combined factor k·EF',data:cf,borderColor:P.series[0],borderWidth:2.6,pointRadius:0},
+  {label:'Unity',data:[{x:0,y:1},{x:hMax,y:1}],borderColor:P.ok,borderDash:[3,4],borderWidth:1.5,pointRadius:0},
+  {label:'Your point',type:'scatter',data:r.ok?[{x:S.H,y:r.CF}]:[],backgroundColor:P.bad,pointRadius:7}]},options:o}}
+
+/* ---------- app ---------- */
+let lastUnit=null;
+const APP=AK.app({key:'survey.scale-factor',
+ defaults:{proj:'Sample control point CP-101, Mount Holly Twp',by:'',mode:'geo',unit:'usft',latD:39,latM:59,latS:34.12,lonD:74,lonM:47,lonS:15.86,Ng:422426.734,Eg:411510.756,H:42.5,Ngeoid:-32.8,dir:'g2g',dist:1250,tol:20000},
+ forms:{
+  '#inMode':[{k:'mode',label:'Known',type:'seg',options:[['geo','Latitude / longitude'],['grid','State Plane N, E']]},
+   {k:'unit',label:'Length unit',type:'seg',options:[['usft','US survey ft'],['ift','International ft'],['m','Metres']],hint:'NJ SPCS 83 is published in US survey feet. The US survey foot was deprecated in 2023; see Part 2 section 5.'}],
+  '#inPt':[{html:'<p class="hint" style="margin:0">Latitude (north)</p>',show:S=>S.mode==='geo'},
+   {grid:3,show:S=>S.mode==='geo',fields:[{k:'latD',label:'deg',type:'number',min:38,max:42,step:1},{k:'latM',label:'min',type:'number',min:0,max:59,step:1},{k:'latS',label:'sec',type:'number',min:0,max:59.99999,step:0.00001}]},
+   {html:'<p class="hint" style="margin:8px 0 0">Longitude (west)</p>',show:S=>S.mode==='geo'},
+   {grid:3,show:S=>S.mode==='geo',fields:[{k:'lonD',label:'deg',type:'number',min:70,max:80,step:1},{k:'lonM',label:'min',type:'number',min:0,max:59,step:1},{k:'lonS',label:'sec',type:'number',min:0,max:59.99999,step:0.00001}]},
+   {k:'Ng',label:'Northing N',unit:'US ft',type:'number',min:-1e7,max:1e7,step:0.001,show:S=>S.mode==='grid'},
+   {k:'Eg',label:'Easting E',unit:'US ft',type:'number',min:-1e7,max:1e7,step:0.001,show:S=>S.mode==='grid',hint:'In the length unit selected above. False easting is 492,125 US ft (150,000 m).'}],
+  '#inH':[{k:'H',label:'Orthometric height H (NAVD 88)',unit:'US ft',type:'range',min:-500,max:30000,smin:0,smax:1800,step:0.1},
+   {k:'Ngeoid',label:'Geoid height N (GEOID18)',unit:'m',type:'number',min:-120,max:100,step:0.001,hint:'Typical central NJ value about −32.8 m (sample, approximate): get the value at your point from NGS GEOID18 or your OPUS report.'}],
+  '#inD':[{k:'dir',label:'Convert',type:'seg',options:[['g2g','Ground to grid'],['grid2g','Grid to ground']]},
+   {k:'dist',label:'Distance',unit:'US ft',type:'number',min:0,max:1e7,step:0.001},
+   {k:'tol',label:'Treat grid = ground within 1 :',type:'number',min:1000,max:1e7,step:1000,hint:'Your firm or client tolerance for ignoring the combined factor (typical 1:20,000; confirm for the project).'}]},
+ setup(S,update){// convert length inputs when the unit changes so values keep their meaning
+  $('#inMode').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b||!UM[b.dataset.v]||b.dataset.v===S.unit)return;const c=UM[S.unit]/UM[b.dataset.v];
+   ['Ng','Eg','H','dist'].forEach(k=>{S[k]=+(S[k]*c).toFixed(k==='H'?3:4)})},true)},
+ calc,
+ render(S,r){const ul=r.ul;
+  document.querySelectorAll('#inPt .nv em, #inH .nv em, #inD .nv em').forEach(em=>{if(em.textContent!=='m'||em.closest('.fld').querySelector('label').textContent.indexOf('Geoid')<0)em.textContent=ul});
+  $('#ptSub').textContent=S.mode==='geo'?'Geodetic position, NAD 83':'NJ State Plane NAD 83 coordinates';
+  $('#rv').textContent=r.ok?f(r.CF,8):'-';$('#ru').textContent='';
+  $('#rs').textContent=r.ok?`k ${f(r.k,8)} × EF ${f(r.EF,8)}  ·  ${f(r.ppm,1)} ppm (1:${f(r.ratio,0)})`:'Point outside the valid range';
+  const W=[];
+  if(!r.ok)W.push({t:'The point cannot be projected: check that latitude, longitude or grid coordinates are in New Jersey (longitude within 30° of 74°30′W).',cls:'bad'});
+  else{if(!r.inNJ)W.push(`The point (${f(r.phi/D2R,4)}°N, ${f(-r.lam/D2R,4)}°W) is outside New Jersey. Zone 2900 is defined for New Jersey only; use the zone for the state the point is in.`);
+   if(S.Ngeoid<-36||S.Ngeoid>-28)W.push(`Geoid height ${f(S.Ngeoid,2)} m is unusual for New Jersey (GEOID18 is roughly −31 to −34 m in the state). Check the sign and the value from NGS GEOID18.`);
+   if(r.ratio<S.tol)W.push({t:`Grid and ground differ by ${f(Math.abs(r.ppm),1)} ppm (1:${f(r.ratio,0)}), more than your 1:${f(S.tol,0)} tolerance. Multiply ground distances by CF = ${f(r.CF,8)} before computing on the grid (${f(Math.abs(r.diff),3)} ${ul} on this ${f(S.dist,2)} ${ul} line).`,cls:'warn'});
+   else W.push({t:`Grid and ground agree within 1:${f(S.tol,0)} here (${f(Math.abs(r.ppm),1)} ppm); the combined factor may be ignored for this tolerance.`,cls:'ok'});
+   if(r.rt>0.01)W.push(`Round-trip closure ${f(r.rt,4)} mm is larger than expected; the point is far outside the zone.`);
+   if(S.unit==='ift')W.push('International feet selected: NJ SPCS 83 coordinates published by NGS and NJ agencies are in US survey feet; these values are 2 ppm larger (about 1 ft per 500,000 ft).')}
+  AK.warns($('#warns'),W);const st=$('#rst');st.hidden=!r.ok;st.className='status '+(r.tolOK?'ok':'warn');st.textContent=r.tolOK?`Meets 1:${f(S.tol,0)}: grid ≈ ground`:`Does not meet 1:${f(S.tol,0)}: apply CF`;
+  AK.kpis($('#kpis'),[{l:'Grid scale factor k',v:f(r.k,8)},{l:'Elevation factor',v:f(r.EF,8)},
+   {l:'Distortion',v:f(r.ppm,1),u:'ppm',cls:r.tolOK?'ok':''},
+   {l:'Convergence γ',v:r.ok?`${r.g<0?'−':'+'}${f(Math.abs(r.g/D2R)*60,3)}`:'-',u:'min'},
+   {l:(S.dir==='g2g'?'Grid distance, ':'Ground distance, ')+ul,v:f(S.dir==='g2g'?r.Dgrid:r.Dg,4)},
+   {l:'Ellipsoid height h',v:f(r.h,3),u:'m'},
+   {l:'Round-trip closure',v:f(r.rt,6),u:'mm',cls:r.rt<0.01?'ok':'bad'}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cK',cfgK);AK.chart('cH',cfgH)},
+ scenarios:{cols:[['Lat / N',(S,r)=>S.mode==='geo'?f(r.phi/D2R,6)+'°':f(S.Ng,3)],['Lon / E',(S,r)=>S.mode==='geo'?f(r.lam/D2R,6)+'°':f(S.Eg,3)],['H',(S,r)=>f(S.H,1)+' '+r.ul],['k',(S,r)=>f(r.k,8)],['EF',(S,r)=>f(r.EF,8)],['CF',(S,r)=>f(r.CF,8)],['ppm',(S,r)=>f(r.ppm,1)]]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#map'),1200);const ul=r.ul;
+  const ck=await AK.chartPNG(cfgK,640,280),ch=await AK.chartPNG(cfgH,640,280);
+  return{title:'NJ State Plane Scale Factor (SPCS 83, zone 2900)',short:'NJ SPCS 83 | scale and combined factor',filename:`NJ SPCS scale factor ${S.proj||''}`,
+   headline:{label:'Combined factor (grid scale x elevation)',value:`CF = ${f(r.CF,8)}`,side:[`k = ${f(r.k,8)}`,`EF = ${f(r.EF,8)}`,`${f(r.ppm,1)} ppm (1:${f(r.ratio,0)})`]},
+   sections:[{h:'Inputs',kv:[['Known',S.mode==='geo'?'Latitude / longitude (NAD 83)':'State Plane N, E'],['Length unit',ul],
+     S.mode==='geo'?['Latitude',toDMS(r.phi/D2R,'N','S')]:['Northing',`${f(S.Ng,4)} ${ul}`],S.mode==='geo'?['Longitude',toDMS(r.lam/D2R,'E','W')]:['Easting',`${f(S.Eg,4)} ${ul}`],
+     ['Orthometric height H (NAVD 88)',`${f(S.H,3)} ${ul}`],['Geoid height N (GEOID18)',`${f(S.Ngeoid,3)} m`],[S.dir==='g2g'?'Ground distance':'Grid distance',`${f(S.dist,4)} ${ul}`],['Tolerance',`1:${f(S.tol,0)}`]]},
+    {h:'Results',kv:[['Latitude / longitude',`${toDMS(r.phi/D2R,'N','S')}   ${toDMS(r.lam/D2R,'E','W')}`],['Northing / Easting (US survey ft)',`${f(r.Nus,4)} / ${f(r.Eus,4)}`],['Northing / Easting (international ft)',`${f(r.Ni,4)} / ${f(r.Ei,4)}`],['Northing / Easting (m)',`${f(r.N,4)} / ${f(r.E,4)}`],
+     ['Grid scale factor k',f(r.k,10)],['Convergence angle',`${r.g<0?'-':'+'}${toDMS(Math.abs(r.g/D2R),'','').trim()}`],['Ellipsoid height h = H + N',`${f(r.h,3)} m`],['Gaussian mean radius R',`${f(r.R,1)} m`],
+     ['Elevation factor',f(r.EF,10)],['Combined factor',f(r.CF,10)],['Ground distance',`${f(r.Dg,4)} ${ul}`],['Grid distance',`${f(r.Dgrid,4)} ${ul}`],['Round-trip closure',`${f(r.rt,6)} mm`]]},
+    fig&&{h:'Location in the zone',image:fig,caption:'Schematic New Jersey outline (not to survey accuracy) plotted in zone 2900 grid coordinates, with the central meridian and the line where k = 1.',maxH:250},
+    {h:'Computation',lines:[`1. GRS 80: n = ${f(Z.n,12)}, e = ${f(Z.e,12)}, A = ${f(Z.A,4)} m, M0 = ${f(Z.M0,4)} m`,
+     `2. phi = ${f(r.phi/D2R,9)} deg, lambda = ${f(r.lam/D2R,9)} deg, dlambda = ${f((r.lam-Z.lon0)/D2R,9)} deg`,
+     r.ok&&`3. t = ${f(r.F.t,10)}; xi' = ${f(r.F.xp,10)}; eta' = ${f(r.F.ep,10)}`,r.ok&&`4. Kruger: xi = ${f(r.F.xi,10)}; eta = ${f(r.F.eta,10)}`,
+     r.ok&&`5. N = k0 (A xi - M0) = ${f(r.N,4)} m; E = 150000 + k0 A eta = ${f(r.E,4)} m`,r.ok&&`6. k = ${f(r.k,10)} (sigma ${f(r.F.sg,10)}, tau ${sig(r.F.ta,6)}); gamma = ${f(r.g/D2R,7)} deg`,
+     `7. h = H + N = ${f(r.Hm,3)} + (${f(S.Ngeoid,3)}) = ${f(r.h,3)} m; R = sqrt(M nu) = ${f(r.R,1)} m`,`8. EF = R/(R+h) = ${f(r.EF,10)}; CF = k EF = ${f(r.CF,10)}`,
+     `9. ${S.dir==='g2g'?`Grid = CF x ground = ${f(r.CF,10)} x ${f(S.dist,4)} = ${f(r.Dgrid,4)} ${ul}`:`Ground = grid / CF = ${f(S.dist,4)} / ${f(r.CF,10)} = ${f(r.Dg,4)} ${ul}`}`,
+     `10. Foot definitions: 1 US ft = 1200/3937 m; 1 int ft = 0.3048 m; FE = 492,125 US ft = 492,125.984 int ft`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    ck&&{h:'Grid scale factor across the zone',image:{url:ck,w:640,h:280},maxH:220},ch&&{h:'Combined factor against elevation',image:{url:ch,w:640,h:280},maxH:220}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.'}}
+});
+}
+</script>
+</body>
+</html>

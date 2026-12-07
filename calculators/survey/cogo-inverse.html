@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>COGO Inverse &amp; Forward | Alaimo Engineering Calculators</title>
+<meta name="description" content="Coordinate geometry: inverse between two points (azimuth by atan2, quadrant bearing, distance), forward point from a bearing or azimuth and distance, multi-point inverse with perimeter and area, and stakeout position error from angular and distance uncertainty.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+<style>
+[hidden]{display:none!important}
+.rows input[aria-invalid=true],.rows select[aria-invalid=true]{border-color:var(--bad);box-shadow:0 0 0 2px color-mix(in srgb,var(--bad) 25%,transparent)}
+.rows th:first-child{width:17%}
+#ptsBox .rows input{font-size:14px;padding:6px 4px}
+#ptsBox .rows td{padding:3px 2px}
+.addrow{margin-top:8px}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pick label{display:block;font-size:15px;font-weight:600;margin-bottom:6px}
+.pick select{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--soft);font-size:16px}
+#chainWrap .tbl{font-size:14px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Surveying &amp; Geomatics</a><span class="sep">/</span><span>COGO inverse &amp; forward</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Surveying &amp; Geomatics</div>
+  <h1>COGO inverse &amp; forward</h1>
+  <p>Inverse between two points (&Delta;N, &Delta;E, azimuth by atan2, quadrant bearing, distance), forward point by direction and distance, and multi-point inverse with perimeter and area by coordinates. Stakeout position error is estimated from angle and EDM uncertainty.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="\alpha=\operatorname{atan2}(\Delta E,\Delta N),\quad d=\sqrt{\Delta N^2+\Delta E^2}" data-inline></span><small>Azimuth clockwise from north, 0&deg; to 360&deg;; N, E and d in ft</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Points <span id="ptCount">Point number, northing and easting</span></h2><div id="ptsBox"></div><div id="inChain"></div></div>
+  <div class="sec"><h2>Inverse <span>Between two points</span></h2><div id="invBox"></div></div>
+  <div class="sec"><h2>Forward point <span>From a point, by direction and distance</span></h2><div id="fwdBox"></div><div id="inFwd"></div></div>
+  <div class="sec"><h2>Display and stakeout check <span>Angle format and instrument uncertainty</span></h2><div id="inErr"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="plan" viewBox="0 0 800 520" role="img" aria-label="Plan of the points with bearings, the inverse line and the forward point"></svg>
+   <div class="qbox"><div class="k" id="rk">Inverse distance</div><div class="q"><span id="rv">-</span><small id="ru">ft</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap"><div class="card">
+ <h3>Multi-point inverse</h3>
+ <p class="sub" id="chainSub">Each course of the chain in point order, with perimeter and (for a closed figure) area by coordinates.</p>
+ <div class="scroll" id="chainWrap"></div>
+</div></div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>How the answer responds</h2>
+ <p>How far an angular error throws a point sideways as the shot gets longer, and a summary of the courses around the chain.</p>
+ <div class="charts">
+  <div class="card"><h3>Position error against distance</h3><p class="sub">Lateral error d&middot;sin&epsilon; for a family of angular uncertainties, the distance (EDM) error, and the combined 1&sigma; error for your instrument. The dots are your inverse and forward shots; the dashed line is your tolerance.</p><div class="cfig"><canvas id="cErr"></canvas></div></div>
+  <div class="card"><h3>Course distances and azimuths</h3><p class="sub">Length of each course in the chain (bars, left axis) and its azimuth (dots, right axis). Short courses next to long ones are where angular error matters most.</p><div class="cfig"><canvas id="cSum"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Save point sets and shots to compare alternatives. Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. ROW take, Parcel 7" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1 substitutes your current points into every equation. The logic section explains the order of operations. Part 2 derives each equation and states where the method stops being valid.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>How the calculator works</h3>
+ <div class="logic">
+  <div><b>1. Inverse</b>&Delta;N and &Delta;E are differenced from the two points. The distance is their hypotenuse. The azimuth uses the two-argument arctangent atan2(&Delta;E, &Delta;N), which looks at both signs and so returns the correct quadrant directly; the result is wrapped to 0&deg; to 360&deg;. Coincident points have no direction and are flagged.</div>
+  <div><b>2. Bearing</b>The azimuth is converted to a quadrant bearing: 0&ndash;90&deg; NE, 90&ndash;180&deg; SE, 180&ndash;270&deg; SW, 270&ndash;360&deg; NW. Seconds are rounded with carry so 59.6&Prime; never prints as 60&Prime;.</div>
+  <div><b>3. Forward</b>The direction text is parsed as a bearing (N/S &hellip; E/W) or azimuth, in DMS or decimal degrees. N = N<sub>0</sub> + d cos &alpha;, E = E<sub>0</sub> + d sin &alpha;. The result is inversed back to its origin as a round-trip check (must agree to 10<sup>-9</sup> ft and 10<sup>-6</sup>&Prime;).</div>
+  <div><b>4. Chain and area</b>Every consecutive pair is inversed; a closed chain adds the closing course. Area uses the shoelace formula on coordinates reduced to the first point, which avoids losing digits with State Plane values. Self-intersecting figures are detected by testing every pair of non-adjacent courses and flagged, because their shoelace area is not a land area.</div>
+  <div><b>5. Stakeout check</b>Lateral error = d sin &epsilon; with &epsilon; your angle uncertainty; longitudinal error = a + b&middot;d&middot;10<sup>-6</sup> from your EDM specification; combined 1&sigma; = &radic;(lateral&sup2; + longitudinal&sup2;), compared with your tolerance for the inverse and the forward shot. No solver is used: every result is closed form.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Plane rectangular coordinates (local or State Plane grid); north is the +N axis and azimuths run clockwise from it. (2) Distances are in the same plane as the coordinates (grid distances for State Plane, horizontal ground distances for a local system). (3) Instrument errors are random, independent and small, so first-order error propagation applies.</p>
+
+ <div class="thm"><b>1. Inverse.</b> The vector from point A to point B has components &Delta;N = N<sub>B</sub> &minus; N<sub>A</sub> and &Delta;E = E<sub>B</sub> &minus; E<sub>A</sub>. Pythagoras gives its length, and since &Delta;N = d cos &alpha; and &Delta;E = d sin &alpha; (definition of azimuth):
+  <div class="eq" data-tex="d=\sqrt{\Delta N^2+\Delta E^2},\qquad \tan\alpha=\frac{\Delta E}{\Delta N}"></div>
+  The one-argument arctangent only returns &minus;90&deg; to +90&deg; and cannot tell (+,+) from (&minus;,&minus;). atan2 uses both signs:
+  <div class="eq" data-tex="\alpha=\begin{cases}\theta & \Delta N>0,\ \Delta E\ge0\ (\text{NE})\\ 180^\circ-\theta & \Delta N<0,\ \Delta E\ge0\ (\text{SE})\\ 180^\circ+\theta & \Delta N<0,\ \Delta E<0\ (\text{SW})\\ 360^\circ-\theta & \Delta N>0,\ \Delta E<0\ (\text{NW})\end{cases},\qquad \theta=\arctan\left|\frac{\Delta E}{\Delta N}\right|"></div>
+  with &alpha; = 90&deg; or 270&deg; when &Delta;N = 0. &theta; is exactly the angle in the quadrant bearing.</div>
+
+ <div class="thm"><b>2. Forward (traverse) computation.</b> Reversing the inverse, a point at distance d and azimuth &alpha; from (N<sub>0</sub>, E<sub>0</sub>) is
+  <div class="eq" data-tex="N=N_0+d\cos\alpha,\qquad E=E_0+d\sin\alpha"></div>
+  Inversing (N, E) back to (N<sub>0</sub>, E<sub>0</sub>) returns d and &alpha; because cos&sup2; + sin&sup2; = 1 and atan2(d sin &alpha;, d cos &alpha;) = &alpha; for d &gt; 0. The back azimuth is &alpha; &plusmn; 180&deg;.</div>
+
+ <div class="thm"><b>3. Area by coordinates.</b> For a simple polygon with vertices in order,
+  <div class="eq" data-tex="A=\tfrac12\Big|\sum_{i=1}^{n}(E_iN_{i+1}-E_{i+1}N_i)\Big|"></div>
+  <b>Theorem.</b> The shoelace area is unchanged when every point is translated by the same (N<sub>c</sub>, E<sub>c</sub>), so coordinates may be reduced to the first point before summing.
+  <br><i>Proof.</i> Substitute E<sub>i</sub> + E<sub>c</sub> and N<sub>i</sub> + N<sub>c</sub>. Each term gains E<sub>c</sub>(N<sub>i+1</sub> &minus; N<sub>i</sub>) &minus; N<sub>c</sub>(E<sub>i+1</sub> &minus; E<sub>i</sub>) plus E<sub>c</sub>N<sub>c</sub> &minus; E<sub>c</sub>N<sub>c</sub> = 0. Summed round a closed figure, &Sigma;(N<sub>i+1</sub> &minus; N<sub>i</sub>) = &Sigma;(E<sub>i+1</sub> &minus; E<sub>i</sub>) = 0, so the added terms vanish and the area is unchanged. &#8718;
+  <br>Numerically this matters: products of 6-digit State Plane coordinates are about 3 &times; 10<sup>11</sup> ft&sup2;, and double precision keeps about 16 digits, so reducing first preserves roughly four more decimal places in the area.</div>
+
+ <div class="thm"><b>4. Position error of a shot.</b> An error &epsilon; in the direction of a line of length d moves its far end along an arc of radius d; the perpendicular (lateral) offset is d sin &epsilon; &asymp; d&epsilon; for small &epsilon; in radians. An EDM specified as &plusmn;(a + b ppm) has a distance error a + b&middot;d&middot;10<sup>-6</sup> along the line. The two are perpendicular and independent, so their 1&sigma; values combine by root sum of squares:
+  <div class="eq" data-tex="\sigma_{\perp}=d\sin\varepsilon,\qquad \sigma_{\parallel}=a+b\,d\times10^{-6},\qquad \sigma_P=\sqrt{\sigma_\perp^2+\sigma_\parallel^2}"></div>
+  <b>Theorem.</b> Angular and distance error are equal at d* = a / (&epsilon; &minus; b&times;10<sup>-6</sup>) (&epsilon; in radians, using sin &epsilon; &asymp; &epsilon;); beyond d* the angle dominates.
+  <br><i>Proof.</i> Set d&epsilon; = a + b d&times;10<sup>-6</sup> and solve the linear equation for d: d(&epsilon; &minus; b&times;10<sup>-6</sup>) = a. If &epsilon; &gt; b&times;10<sup>-6</sup> the root is positive and unique, and for d &gt; d* the left side (slope &epsilon;) exceeds the right side (slope b&times;10<sup>-6</sup>). &#8718;
+  <br>For 5&Prime; and 0.007 ft + 2 ppm, d* = 0.007/(2.424 &times; 10<sup>-5</sup> &minus; 2 &times; 10<sup>-6</sup>) &asymp; 315 ft: on most municipal stakeout the angle, and the backsight that fixes it, control the error.</div>
+
+ <div class="thm"><b>5. Units.</b> 1&Prime; = &pi;/(180 &times; 3600) rad = 4.8481 &times; 10<sup>-6</sup> rad, so 1&Prime; of angle gives 0.0048 ft of lateral error per 1000 ft. 1 ppm = 10<sup>-6</sup> ft/ft = 0.001 ft per 1000 ft. 2 mm = 0.0066 ft. 1 acre = 43,560 ft&sup2; (10 square Gunter's chains of 66 ft).</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Plane coordinates only. Ground distances must be scaled to grid (combined factor) before they are used with State Plane coordinates, and bearings must be on the same basis as the coordinates.</li>
+  <li>The error model leaves out instrument and target centering, backsight error, pointing on poorly defined targets and atmospheric refraction. For a full error budget, propagate all sources or use the manufacturer's and your own field tests.</li>
+  <li>Area by coordinates assumes straight courses between the listed points. Curved boundaries need the segment area of each arc added or subtracted.</li>
+  <li>The instrument uncertainty and tolerance defaults are samples; use your instrument's DIN 18723 / ISO 17123 figures and the project specification.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>Ghilani, C. D., and Wolf, P. R. (2018). Elementary Surveying: An Introduction to Geomatics, 15th ed. Pearson. Ch. 10-11 (azimuths, bearings, coordinate computations, area by coordinates) and Ch. 3 (error propagation).</li>
+  <li>Ghilani, C. D. (2017). Adjustment Computations: Spatial Data Analysis, 6th ed. Wiley. Ch. 6 (error propagation in angle and distance observations).</li>
+  <li>ISO 17123-3:2001, Optics and optical instruments, Field procedures for testing geodetic and surveying instruments, Part 3: Theodolites; and ISO 17123-4:2012, Part 4: Electro-optical distance meters.</li>
+  <li>Stem, J. E. (1989). State Plane Coordinate System of 1983. NOAA Manual NOS NGS 5. National Geodetic Survey (grid and ground distances, combined factor).</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,svg,pal,esc}=AK;
+const z=(x,d)=>Math.abs(x)<0.5*10**-d?0:x,f=(x,d=2)=>AK.f(z(x,d),d),tf=(x,d=2)=>AK.tf(z(x,d),d);
+const D2R=Math.PI/180,SEC=Math.PI/648000,AC=43560;
+
+/* ---------- angle parsing and formatting ---------- */
+const norm=a=>((a%360)+360)%360;
+function parseAng(s){let t=String(s??'').trim().toUpperCase();if(!t)return NaN;
+ t=t.replace(/[°º˚]/g,' ').replace(/[′’‘`']/g,' ').replace(/[″”“"]/g,' ').replace(/[DMS]/g,' ').replace(/[-:,;\/]/g,' ').trim();
+ const tk=t.split(/\s+/).filter(Boolean);if(!tk.length||tk.length>3||!tk.every(x=>/^\d*\.?\d+$/.test(x)))return NaN;
+ const v=tk.map(Number);if(v.length===1)return v[0];
+ if(!Number.isInteger(v[0])||v[1]>=60)return NaN;if(v.length===3&&(!Number.isInteger(v[1])||v[2]>=60))return NaN;
+ return v[0]+v[1]/60+(v[2]||0)/3600}
+function parseDir(s){const t=String(s??'').trim().toUpperCase().replace(/\s+/g,' ');if(!t)return{ok:false,err:'blank'};
+ const m=t.match(/^([NS])\s*(.*?)\s*([EW])$/);
+ if(m){const a=parseAng(m[2]);if(!(a>=0&&a<=90))return{ok:false,err:'quadrant angle must be 0° to 90°, minutes and seconds below 60'};
+  const az=m[1]==='N'?(m[3]==='E'?a:360-a):(m[3]==='E'?180-a:180+a);return{ok:true,az:norm(az),kind:'bearing'}}
+ const t2=t.replace(/^AZ(IMUTH)?\s*[:=]?\s*/,'');
+ if(/[NSEW]/.test(t2.replace(/(\d)\s*[DMS]/g,'$1 ')))return{ok:false,err:'a bearing needs N or S first and E or W last'};
+ const a=parseAng(t2);if(!(a>=0&&a<=360))return{ok:false,err:'azimuth must be 0° to 360°'};return{ok:true,az:norm(a),kind:'azimuth'}}
+function dmsParts(x,sd=0){const p=10**sd,tot=Math.round(Math.abs(x)*3600*p),d=Math.floor(tot/(3600*p)),rem=tot-d*3600*p,m=Math.floor(rem/(60*p)),s=(rem-m*60*p)/p;return{neg:x<0&&tot>0,d,m,s}}
+const p2=n=>String(n).padStart(2,'0'),ps=(s,sd)=>sd?s.toFixed(sd).padStart(3+sd,'0'):p2(Math.round(s));
+function dms(x,sd=0){if(!Number.isFinite(x))return'-';const q=dmsParts(x,sd);return`${q.neg?'-':''}${q.d}°${p2(q.m)}'${ps(q.s,sd)}"`}
+function tdms(x,sd=0){if(!Number.isFinite(x))return'\\text{-}';const q=dmsParts(x,sd);return`${q.neg?'-':''}${q.d}^{\\circ}${p2(q.m)}'${ps(q.s,sd)}''`}
+function quad(az){az=norm(az);if(az<=90)return['N',az,'E'];if(az<=180)return['S',180-az,'E'];if(az<270)return['S',az-180,'W'];return['N',360-az,'W']}
+let FMT='dms';
+const ang=(x,sd)=>FMT==='dd'?(Number.isFinite(x)?f(x,6)+'°':'-'):dms(x,sd||0);
+const tang=(x,sd)=>FMT==='dd'?(Number.isFinite(x)?tf(x,6)+'^{\\circ}':'\\text{-}'):tdms(x,sd||0);
+function brg(az,sd){if(!Number.isFinite(az))return'-';const[a,t,b]=quad(az);return`${a} ${ang(t,sd)} ${b}`}
+function tbrg(az,sd){if(!Number.isFinite(az))return'\\text{-}';const[a,t,b]=quad(az);return`\\text{${a}}\\,${tang(t,sd)}\\,\\text{${b}}`}
+
+/* ---------- pure calculation ---------- */
+function inv(a,b){const dN=b.N-a.N,dE=b.E-a.E,d=Math.hypot(dN,dE);return{dN,dE,d,az:d>1e-9?norm(Math.atan2(dE,dN)/D2R):NaN,th:d>1e-9&&dN!==0?Math.atan(Math.abs(dE/dN))/D2R:(d>1e-9?90:NaN)}}
+function segX(p1,p2,p3,p4){const o=(a,b,c)=>Math.sign((b.E-a.E)*(c.N-a.N)-(b.N-a.N)*(c.E-a.E));return o(p1,p2,p3)*o(p1,p2,p4)<0&&o(p3,p4,p1)*o(p3,p4,p2)<0}
+function calc(S){
+ const pts=(S.pts||[]).map((p,i)=>({i,id:String(p.id??'').trim()||String(i+1),N:parseFloat(p.N),E:parseFloat(p.E)}));
+ pts.forEach(p=>p.ok=Number.isFinite(p.N)&&Number.isFinite(p.E));
+ const P=pts.filter(p=>p.ok),badPts=pts.filter(p=>!p.ok),n=P.length;
+ const ids={};const dup=[];pts.forEach(p=>{if(ids[p.id])dup.push(p.id);ids[p.id]=1});
+ const r={pts,P,n,badPts,dup,sigA:+S.sigA||0,ea:+S.ea||0,eb:+S.eb||0,tol:+S.tol||0};
+ const err=d=>{const lat=d*Math.sin(r.sigA*SEC),lon=r.ea+r.eb*d*1e-6;return{lat,lon,tot:Math.hypot(lat,lon)}};r.errF=err;
+ // inverse
+ const A=pts[S.from],B=pts[S.to];r.A=A;r.B=B;
+ if(A&&B&&A.ok&&B.ok&&A!==B){Object.assign(r,{inv:inv(A,B)});r.invOK=r.inv.d>1e-9;if(r.invOK){r.invErr=err(r.inv.d);r.back=norm(r.inv.az+180)}}
+ else r.invOK=false;
+ r.invMsg=!A||!B?'choose two points':A===B?'choose two different points':(!A.ok||!B.ok)?'one of the points has no valid coordinates':r.inv&&!r.invOK?'the two points are coincident':'';
+ // forward
+ const F=pts[S.fFrom],dir=parseDir(S.fDir),fd=parseFloat(S.fDist);r.F=F;r.fdir=dir;r.fd=fd;
+ r.fwdOK=!!(F&&F.ok&&dir.ok&&Number.isFinite(fd)&&fd>=0);
+ if(r.fwdOK){r.fN=F.N+fd*Math.cos(dir.az*D2R);r.fE=F.E+fd*Math.sin(dir.az*D2R);r.fLat=fd*Math.cos(dir.az*D2R);r.fDep=fd*Math.sin(dir.az*D2R);
+  const bk=inv({N:r.fN,E:r.fE},F);r.rtD=Math.abs(bk.d-fd);r.rtA=fd>0?Math.abs(((norm(bk.az+180)-dir.az+540)%360)-180)*3600:0;r.fwdErr=err(fd)}
+ r.fwdMsg=!F?'choose a point to start from':!F.ok?'start point has no valid coordinates':!dir.ok?`direction "${S.fDir||''}" not read: ${dir.err}`:!(fd>=0)?'distance must be zero or more':'';
+ // chain
+ const close=!!S.close&&n>=3;r.close=close;r.legs=[];
+ for(let i=0;i<n-1+(close?1:0);i++){const a=P[i],b=P[(i+1)%n],v=inv(a,b);r.legs.push(Object.assign(v,{a,b}))}
+ r.per=r.legs.reduce((s,l)=>s+l.d,0);r.zeroLeg=r.legs.filter(l=>!(l.d>1e-9));
+ if(close){let s2=0;const N0=P[0].N,E0=P[0].E;for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n];s2+=(a.E-E0)*(b.N-N0)-(b.E-E0)*(a.N-N0)}
+  r.A2=s2;r.area=Math.abs(s2)/2;r.acres=r.area/AC;r.cw=s2<0;
+  r.selfX=false;for(let i=0;i<n&&!r.selfX;i++)for(let j=i+2;j<n;j++){if(i===0&&j===n-1)continue;if(segX(P[i],P[(i+1)%n],P[j],P[(j+1)%n])){r.selfX=[P[i].id+'-'+P[(i+1)%n].id,P[j].id+'-'+P[(j+1)%n].id];break}}}
+ // checks
+ r.chk=[];if(r.invOK)r.chk.push(r.invErr.tot<=r.tol);if(r.fwdOK&&fd>0)r.chk.push(r.fwdErr.tot<=r.tol);
+ r.ok=r.invOK&&r.chk.every(Boolean)&&!(close&&r.selfX)&&!r.badPts.length&&(!r.fwdOK||r.rtD<1e-9);
+ r.dstar=r.sigA*SEC>r.eb*1e-6?r.ea/(r.sigA*SEC-r.eb*1e-6):Infinity;
+ return r}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#plan');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const defs=svg('defs',{},s);const mk=(id,c)=>{const m=svg('marker',{id,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:c},m)};mk('ciA',P.bad);mk('ciN',P.ink);mk('ciF',P.gold);
+ const all=r.P.map(p=>({N:p.N,E:p.E}));if(r.fwdOK)all.push({N:r.fN,E:r.fE});
+ if(!all.length){svg('text',{x:540,y:260,'text-anchor':'middle','font-size':18,fill:P.mute,text:'Enter point coordinates'},s);AK.legend($('#legend'),[]);return}
+ const X0=310,X1=740,Y0=40,Y1=486;
+ const mnE=Math.min(...all.map(p=>p.E)),mxE=Math.max(...all.map(p=>p.E)),mnN=Math.min(...all.map(p=>p.N)),mxN=Math.max(...all.map(p=>p.N));
+ const sc=Math.min((X1-X0)/Math.max(mxE-mnE,1e-6),(Y1-Y0)/Math.max(mxN-mnN,1e-6),1e6),cx=(X0+X1)/2,cy=(Y0+Y1)/2,Ec=(mnE+mxE)/2,Nc=(mnN+mxN)/2;
+ const X=E=>cx+(E-Ec)*sc,Y=N=>cy-(N-Nc)*sc;
+ const gx=r.P.reduce((a,p)=>a+X(p.E),0)/Math.max(1,r.n),gy=r.P.reduce((a,p)=>a+Y(p.N),0)/Math.max(1,r.n);
+ // north arrow + scale bar
+ const na=svg('g',{transform:'translate(770,64)'},s);svg('line',{x1:0,y1:28,x2:0,y2:-24,stroke:P.ink,'stroke-width':2,'marker-end':'url(#ciN)'},na);svg('text',{x:0,y:-30,'text-anchor':'middle','font-size':15,'font-weight':700,fill:P.ink,text:'N'},na);
+ svg('path',{d:'M-9,12 L0,-14 L9,12 L0,6 Z',fill:P.ink,'fill-opacity':.18},na);
+ const nice=v=>{const p=10**Math.floor(Math.log10(v)),m=v/p;return(m<1.5?1:m<3.5?2:m<7.5?5:10)*p};const sbL=nice(110/sc),sbP=sbL*sc;
+ svg('line',{x1:X1-sbP,y1:508,x2:X1,y2:508,stroke:P.ink,'stroke-width':3},s);svg('text',{x:X1-sbP/2,y:501,'text-anchor':'middle','font-size':12,fill:P.mute,text:`${f(sbL,0)} ft`},s);
+ // chain
+ if(r.close&&r.n>=3)svg('path',{d:r.P.map((p,i)=>`${i?'L':'M'}${X(p.E)},${Y(p.N)}`).join(' ')+' Z',fill:r.selfX?P.bad:P.navyT,'fill-opacity':r.selfX?.10:.08},s);
+ const lab=(x1,y1,x2,y2,txt,col,out)=>{const mx=(x1+x2)/2,my=(y1+y2)/2,len=Math.hypot(x2-x1,y2-y1);if(len<50)return;let a=Math.atan2(y2-y1,x2-x1)/D2R;if(a>90)a-=180;if(a<-90)a+=180;
+  let nx=-(y2-y1)/len,ny=(x2-x1)/len;if(((mx-gx)*nx+(my-gy)*ny<0)===out){nx=-nx;ny=-ny}const tx=mx+nx*13,ty=my+ny*13;
+  svg('text',{x:tx,y:ty+4,'text-anchor':'middle','font-size':12.5,fill:col,stroke:P.fig,'stroke-width':3,'paint-order':'stroke',transform:`rotate(${a} ${tx} ${ty})`,text:len>200?txt:txt.split('  ')[0]},s)};
+ r.legs.forEach(l=>{const x1=X(l.a.E),y1=Y(l.a.N),x2=X(l.b.E),y2=Y(l.b.N);svg('line',{x1,y1,x2,y2,stroke:P.navyT,'stroke-width':2.4},s);
+  if(l.d>1e-9)lab(x1,y1,x2,y2,`${brg(l.az)}  ${f(l.d,2)}'`,P.ink,true)});
+ // inverse line
+ if(r.invOK){const x1=X(r.A.E),y1=Y(r.A.N),x2=X(r.B.E),y2=Y(r.B.N);svg('line',{x1,y1,x2,y2,stroke:P.bad,'stroke-width':2.6,'stroke-dasharray':'9 6','marker-end':'url(#ciA)'},s);
+  lab(x1,y1,x2,y2,`${brg(r.inv.az)}  ${f(r.inv.d,2)}'`,P.bad,false)}
+ // forward
+ if(r.fwdOK&&r.fd>0){const x1=X(r.F.E),y1=Y(r.F.N),x2=X(r.fE),y2=Y(r.fN);svg('line',{x1,y1,x2,y2,stroke:P.gold,'stroke-width':2.6,'stroke-dasharray':'4 5','marker-end':'url(#ciF)'},s);
+  svg('path',{d:`M${x2},${y2-8} L${x2+8},${y2} L${x2},${y2+8} L${x2-8},${y2} Z`,fill:P.gold},s);
+  lab(x1,y1,x2,y2,`${brg(r.fdir.az)}  ${f(r.fd,2)}'`,P.goldT,true);
+  let dx=x2-gx,dy=y2-gy;const dl=Math.hypot(dx,dy)||1;svg('text',{x:x2+dx/dl*20,y:y2+dy/dl*20+5,'text-anchor':'middle','font-size':14,'font-weight':700,fill:P.goldT,stroke:P.fig,'stroke-width':3,'paint-order':'stroke',text:S.fId||'new'},s)}
+ // points
+ r.P.forEach(p=>{const x=X(p.E),y=Y(p.N);let dx=x-gx,dy=y-gy;const dl=Math.hypot(dx,dy)||1;dx/=dl;dy/=dl;const sel=(r.A===p||r.B===p);
+  svg('circle',{cx:x,cy:y,r:sel?6:4.5,fill:sel?P.bad:P.card,stroke:P.navyT,'stroke-width':2},s);
+  svg('text',{x:x+dx*18,y:y+dy*18+5,'text-anchor':'middle','font-size':14,'font-weight':700,fill:P.ink,stroke:P.fig,'stroke-width':3,'paint-order':'stroke',text:p.id},s)});
+ if(r.close&&r.area>0&&!r.selfX){let ax=gx,ay=gy;if(r.invOK){const x1=X(r.A.E),y1=Y(r.A.N),x2=X(r.B.E),y2=Y(r.B.N),L=Math.hypot(x2-x1,y2-y1)||1,nx=-(y2-y1)/L,ny=(x2-x1)/L,dd=(gx-x1)*nx+(gy-y1)*ny;if(Math.abs(dd)<30){const sg=dd>=0?1:-1;ax=gx+nx*sg*(34-Math.abs(dd));ay=gy+ny*sg*(34-Math.abs(dd))}}svg('text',{x:ax,y:ay+5,'text-anchor':'middle','font-size':14,fill:P.mute,text:`${f(r.area,0)} sf · ${f(r.acres,3)} ac`},s)}
+ // left column: inverse summary card
+ if(r.invOK){const ix=20,iy=300,iw=262,ih=196;svg('rect',{x:ix,y:iy,width:iw,height:ih,rx:8,fill:P.card,stroke:P.line},s);
+  const L=[[`Inverse ${r.A.id} → ${r.B.id}`,P.ink,700],[`ΔN = ${f(r.inv.dN,3)} ft`,P.ink],[`ΔE = ${f(r.inv.dE,3)} ft`,P.ink],[`Az ${ang(r.inv.az,1)}`,P.ink],[`${brg(r.inv.az,1)}`,P.bad,700],[`Back az ${ang(r.back,1)}`,P.mute]];
+  L.forEach((t,i)=>svg('text',{x:ix+14,y:iy+28+i*28,'font-size':i===0?14:14.5,'font-weight':t[2]||400,fill:t[1],text:t[0]},s));
+  // quadrant sketch
+  const qx=ix+iw-46,qy=iy+68,qr=30;svg('line',{x1:qx-qr,y1:qy,x2:qx+qr,y2:qy,stroke:P.line},s);svg('line',{x1:qx,y1:qy-qr,x2:qx,y2:qy+qr,stroke:P.line},s);
+  svg('text',{x:qx,y:qy-qr-4,'text-anchor':'middle','font-size':10,fill:P.mute,text:'N'},s);
+  svg('line',{x1:qx,y1:qy,x2:qx+qr*Math.sin(r.inv.az*D2R),y2:qy-qr*Math.cos(r.inv.az*D2R),stroke:P.bad,'stroke-width':2.4,'marker-end':'url(#ciA)'},s)}
+ AK.legend($('#legend'),[[P.navyT,'Chain of points'],[P.bad,'Inverse line',true],[P.gold,'Forward point',true]]);
+}
+
+/* ---------- chain table ---------- */
+function table(S,r){const el=$('#chainWrap');if(r.n<2){el.innerHTML='<p class="empty">Enter at least two points.</p>';return}
+ el.innerHTML=`<table class="tbl stack"><thead><tr><th>Course</th><th class="r">&Delta;N (ft)</th><th class="r">&Delta;E (ft)</th><th class="r">Azimuth</th><th>Bearing</th><th class="r">Distance (ft)</th><th class="r">Cumulative (ft)</th></tr></thead><tbody>${(()=>{let c=0;return r.legs.map(l=>{c+=l.d;return`<tr><td>${esc(l.a.id)} &rarr; ${esc(l.b.id)}</td><td class="r">${f(l.dN,3)}</td><td class="r">${f(l.dE,3)}</td><td class="r">${ang(l.az)}</td><td>${brg(l.az)}</td><td class="r">${f(l.d,3)}</td><td class="r">${f(c,3)}</td></tr>`}).join('')})()}
+ <tr class="hi"><td>Perimeter${r.close?'':' (open chain)'}</td><td class="r">${f(r.legs.reduce((s,l)=>s+l.dN,0),3)}</td><td class="r">${f(r.legs.reduce((s,l)=>s+l.dE,0),3)}</td><td></td><td>${r.close?(r.selfX?'Self-intersecting: no area':`Area ${f(r.area,2)} sf = ${f(r.acres,4)} ac`):''}</td><td class="r">${f(r.per,3)}</td><td></td></tr></tbody></table>`;
+ $('#chainSub').textContent=r.close?`Closed figure of ${r.n} points: the closing course ${r.P[r.n-1].id} → ${r.P[0].id} is included and the ΔN, ΔE sums are zero by construction.`:`Open chain of ${r.n} points. Tick "Closed figure" to add the closing course and compute area.`}
+
+/* ---------- live proof ---------- */
+function live(S,r){const st=[],arr=rows=>`\\begin{array}{l}${rows.join('\\\\')}\\end{array}`;
+ if(r.invOK){const v=r.inv,q=quad(v.az);
+  st.push({t:`Coordinate differences, ${r.A.id} to ${r.B.id}`,tex:`\\Delta N=${tf(r.B.N,3)}-${tf(r.A.N,3)}=${tf(v.dN,3)},\\quad \\Delta E=${tf(r.B.E,3)}-${tf(r.A.E,3)}=${tf(v.dE,3)}\\ \\text{ft}`},
+  {t:'Inverse distance',tex:`d=\\sqrt{(${tf(v.dN,3)})^2+(${tf(v.dE,3)})^2}=${tf(v.d,3)}\\ \\text{ft}`},
+  {t:'Reference angle and quadrant',tex:`\\theta=\\arctan\\left|\\frac{${tf(v.dE,3)}}{${tf(v.dN,3)}}\\right|=${tf(v.th,6)}^{\\circ}\\quad(\\Delta N${v.dN>=0?'\\ge':'<'}0,\\ \\Delta E${v.dE>=0?'\\ge':'<'}0\\Rightarrow \\text{${q[0]}${q[2]}})`},
+  {t:'Azimuth by atan2',tex:`\\alpha=\\operatorname{atan2}(${tf(v.dE,3)},\\,${tf(v.dN,3)})=${tf(v.az,6)}^{\\circ}=${tdms(v.az,1)}`,x:`Back azimuth ${ang(r.back,1)}.`},
+  {t:'Quadrant bearing',tex:`${tbrg(v.az,1)}`,x:'θ is the bearing angle; the letters come from the signs of ΔN and ΔE.'})}
+ else st.push({t:'Inverse',x:`Not computed: ${esc(r.invMsg)}.`});
+ if(r.fwdOK){st.push({t:`Forward from ${r.F.id}: direction as azimuth`,tex:`${r.fdir.kind==='bearing'?tbrg(r.fdir.az,1)+'\\Rightarrow ':''}\\alpha=${tf(r.fdir.az,6)}^{\\circ}`},
+  {t:'Forward coordinates',tex:`N=${tf(r.F.N,3)}+${tf(r.fd,3)}\\cos(${tf(r.fdir.az,4)}^{\\circ})=${tf(r.fN,3)}\\\\E=${tf(r.F.E,3)}+${tf(r.fd,3)}\\sin(${tf(r.fdir.az,4)}^{\\circ})=${tf(r.fE,3)}`,x:`Round trip (inverse back to ${esc(r.F.id)}): distance differs by ${r.rtD.toExponential(1)} ft, direction by ${r.rtA.toExponential(1)}".`})}
+ else st.push({t:'Forward point',x:`Not computed: ${esc(r.fwdMsg)}.`});
+ if(r.legs.length){st.push({t:'Multi-point inverse',tex:arr(r.legs.slice(0,40).map(l=>`\\text{${esc(l.a.id).replace(/[\\{}$&#^_%~]/g,'')}}\\to\\text{${esc(l.b.id).replace(/[\\{}$&#^_%~]/g,'')}}:\\ d=\\sqrt{${tf(l.dN,3)}^2+${tf(l.dE,3)}^2}=${tf(l.d,3)},\\ \\ \\alpha=${tang(l.az)}`)),x:`Perimeter ${f(r.per,3)} ft.`});
+  if(r.close&&!r.selfX)st.push({t:'Area by coordinates',tex:`A=\\tfrac12\\Big|\\sum(E_iN_{i+1}-E_{i+1}N_i)\\Big|=\\tfrac12|${tf(r.A2,3)}|=${tf(r.area,2)}\\ \\text{ft}^2=\\frac{${tf(r.area,2)}}{43{,}560}=${tf(r.acres,4)}\\ \\text{ac}`,x:`Coordinates reduced to point ${esc(r.P[0].id)}. ${r.cw?'Clockwise':'Counter-clockwise'} order.`})}
+ const sh=[r.invOK&&['inverse',r.inv.d,r.invErr],r.fwdOK&&r.fd>0&&['forward',r.fd,r.fwdErr]].filter(Boolean);
+ sh.forEach(([nm,d,e])=>st.push({t:`Stakeout error, ${nm} shot`,tex:`\\sigma_\\perp=${tf(d,2)}\\sin(${tf(r.sigA,1)}'')=${tf(e.lat,4)},\\ \\ \\sigma_\\parallel=${tf(r.ea,4)}+${tf(r.eb,1)}\\times10^{-6}(${tf(d,2)})=${tf(e.lon,4)},\\ \\ \\sigma_P=${tf(e.tot,4)}\\ \\text{ft}`,x:`Tolerance ${f(r.tol,3)} ft: ${e.tot<=r.tol?'meets':'exceeds'}.`}));
+ st.push({t:'Break-even distance',tex:`d^*=\\frac{a}{\\varepsilon-b\\times10^{-6}}=\\frac{${tf(r.ea,4)}}{${tf(r.sigA*SEC*1e6,3)}\\times10^{-6}-${tf(r.eb,1)}\\times10^{-6}}=${Number.isFinite(r.dstar)?tf(r.dstar,0):'\\infty'}\\ \\text{ft}`,x:'Beyond d* angular error dominates the position error.'});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgErr(P){const r=APP.R,S=APP.S,o=AK.chartBase(P,'Shot distance d (ft)','1σ position error (ft)');
+ const dm=Math.max(500,Math.ceil(Math.max(r&&r.invOK?r.inv.d:0,r&&r.fwdOK?r.fd:0)*1.6/100)*100),xs=[];for(let k=0;k<=50;k++)xs.push(dm*k/50);
+ const fam=[1,3,5,10,20],cols=[P.series[1],P.series[2],P.series[3],P.series[4],P.series[5]];
+ const ds=fam.map((a,j)=>({label:`${a}" lateral`,data:xs.map(x=>({x,y:x*Math.sin(a*SEC)})),borderColor:cols[j],borderWidth:a===+S.sigA?2.6:1.3,pointRadius:0}));
+ ds.push({label:'EDM a + b ppm',data:xs.map(x=>({x,y:r.ea+r.eb*x*1e-6})),borderColor:P.mute,borderDash:[3,3],borderWidth:1.6,pointRadius:0});
+ ds.push({label:`Combined (${f(r.sigA,1)}")`,data:xs.map(x=>({x,y:r.errF(x).tot})),borderColor:P.series[0],borderWidth:3,pointRadius:0});
+ ds.push({label:'Tolerance',data:[{x:0,y:r.tol},{x:dm,y:r.tol}],borderColor:P.bad,borderDash:[7,5],borderWidth:2,pointRadius:0});
+ const pts=[];if(r.invOK)pts.push({x:r.inv.d,y:r.invErr.tot});if(r.fwdOK&&r.fd>0)pts.push({x:r.fd,y:r.fwdErr.tot});
+ ds.push({label:'Your shots',type:'scatter',data:pts,backgroundColor:P.gold,pointRadius:7});
+ o.scales.x.min=0;o.scales.x.max=dm;o.scales.y.min=0;return{type:'line',data:{datasets:ds},options:o}}
+function cfgSum(P){const r=APP.R,o=AK.chartBase(P,'Course','Distance (ft)');o.scales.x.type='category';
+ o.scales.y2={position:'right',min:0,max:360,ticks:{color:P.mute,stepSize:90},grid:{drawOnChartArea:false},border:{color:P.line},title:{display:true,text:'Azimuth (°)',color:P.mute}};
+ const L=r?r.legs:[];return{type:'bar',data:{labels:L.map(l=>`${l.a.id}-${l.b.id}`),datasets:[{label:'Distance',data:L.map(l=>l.d),backgroundColor:P.series[0],yAxisID:'y',order:2},
+  {label:'Azimuth',type:'scatter',data:L.map((l,i)=>({x:`${l.a.id}-${l.b.id}`,y:l.az})),backgroundColor:P.gold,borderColor:P.gold,pointRadius:8,pointStyle:'rectRot',borderWidth:2,pointBorderColor:P.card,yAxisID:'y2',order:0}]},options:o}}
+
+/* ---------- custom inputs ---------- */
+let UPD=()=>{};
+function buildPts(S){const box=$('#ptsBox');
+ box.innerHTML=`<table class="rows"><thead><tr><th>Point</th><th>Northing (ft)</th><th>Easting (ft)</th><th></th></tr></thead><tbody>${S.pts.map((p,i)=>`<tr><td><input type="text" data-i="${i}" data-k="id" aria-label="Point ${i+1} number or name" autocomplete="off"></td><td><input type="number" step="0.001" inputmode="decimal" data-i="${i}" data-k="N" aria-label="Point ${i+1} northing"></td><td><input type="number" step="0.001" inputmode="decimal" data-i="${i}" data-k="E" aria-label="Point ${i+1} easting"></td><td><button type="button" class="x" data-del="${i}" aria-label="Delete point ${i+1}">&times;</button></td></tr>`).join('')}</tbody></table><button type="button" class="btn alt mini addrow" id="addPt">Add point</button>`;
+ box.querySelectorAll('input').forEach(inp=>{const p=S.pts[+inp.dataset.i],k=inp.dataset.k;inp.value=p[k]??'';inp.addEventListener('input',()=>{p[k]=k==='id'?inp.value:parseFloat(inp.value);UPD();if(k==='id')buildSel(S)})});
+ box.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{if(S.pts.length<=1)return;const i=+b.dataset.del;S.pts.splice(i,1);['from','to','fFrom'].forEach(k=>{if(S[k]>i)S[k]--;else if(S[k]===i)S[k]=Math.max(0,Math.min(i,S.pts.length-1))});buildAll(S);UPD()}));
+ $('#addPt').addEventListener('click',()=>{const l=S.pts[S.pts.length-1]||{N:0,E:0};const nid=(parseInt(l.id)||S.pts.length)+1;S.pts.push({id:String(nid),N:l.N,E:l.E});buildAll(S);UPD()})}
+function opts(S,v){return S.pts.map((p,i)=>`<option value="${i}"${i===v?' selected':''}>${esc(String(p.id||i+1))}</option>`).join('')}
+function buildSel(S){$('#invBox').innerHTML=`<div class="pick"><div><label for="selFrom">From point</label><select id="selFrom">${opts(S,S.from)}</select></div><div><label for="selTo">To point</label><select id="selTo">${opts(S,S.to)}</select></div></div>`;
+ $('#selFrom').addEventListener('change',e=>{S.from=+e.target.value;UPD()});$('#selTo').addEventListener('change',e=>{S.to=+e.target.value;UPD()});
+ $('#fwdBox').innerHTML=`<div class="pick"><div><label for="selF">Start at point</label><select id="selF">${opts(S,S.fFrom)}</select></div><div></div></div>`;
+ $('#selF').addEventListener('change',e=>{S.fFrom=+e.target.value;UPD()})}
+function buildAll(S){buildPts(S);buildSel(S)}
+
+/* ---------- app ---------- */
+const DEF_PTS=[{id:'101',N:512840.215,E:598312.447},{id:'102',N:513012.880,E:598455.102},{id:'103',N:512921.336,E:598618.774},{id:'104',N:512776.503,E:598540.290},{id:'105',N:512738.914,E:598398.611}];
+let lastSig='';
+const APP=AK.app({key:'survey.cogo-inverse',
+ defaults:{proj:'Sample ROW parcel, Route 31 widening',by:'',pts:DEF_PTS,close:true,from:0,to:2,fFrom:2,fDir:'S 28°30\'00" E',fDist:85,fId:'106',fmt:'dms',sigA:5,ea:0.007,eb:2,tol:0.05},
+ forms:{
+  '#inChain':[{k:'close',label:'Closed figure (add closing course, compute area)',type:'check'}],
+  '#inFwd':[{k:'fDir',label:'Bearing or azimuth',type:'text',hint:'e.g. <code>S 28°30\'00" E</code>, <code>S28-30E</code>, azimuth <code>151.5</code> or <code>151 30 00</code>.'},
+   {grid:2,fields:[{k:'fDist',label:'Distance',unit:'ft',type:'number',min:0,max:1e7,step:0.01},{k:'fId',label:'New point name',type:'text'}]}],
+  '#inErr':[{k:'fmt',label:'Angle format',type:'seg',options:[['dms','Deg min sec'],['dd','Decimal degrees']]},
+   {k:'sigA',label:'Angle uncertainty ε',unit:'sec',type:'range',min:0,max:120,smin:0,smax:30,step:0.5,hint:'Sample: a 5" total station. Use your instrument\'s ISO 17123-3 figure, plus backsight error.'},
+   {grid:2,fields:[{k:'ea',label:'EDM constant a',unit:'ft',type:'number',min:0,max:1,step:0.001},{k:'eb',label:'EDM scale b',unit:'ppm',type:'number',min:0,max:100,step:0.5}]},
+   {k:'tol',label:'Stakeout tolerance (1σ)',unit:'ft',type:'number',min:0.001,max:10,step:0.005,hint:'Sample value; use the project specification (e.g. property corners vs. rough grade stakes).'}]},
+ calc,
+ setup(S,update){UPD=update},
+ onSync(S){buildAll(S)},
+ render(S,r){FMT=S.fmt==='dd'?'dd':'dms';
+  const sig=S.pts.length+'|'+S.pts.map(p=>p.id).join(',');if(sig!==lastSig){lastSig=sig;buildSel(S)}
+  r.pts.forEach((p,i)=>{['N','E'].forEach(k=>{const el=$(`#ptsBox input[data-i="${i}"][data-k=${k}]`);if(el)el.setAttribute('aria-invalid',!Number.isFinite(parseFloat(S.pts[i][k])))})});
+  $('#ptCount').textContent=`${r.n} point${r.n===1?'':'s'}${r.legs.length?`, perimeter ${f(r.per,2)} ft`:''}`;
+  const W=[];let bad=false;
+  r.badPts.forEach(p=>{W.push({t:`Point ${esc(p.id)} has no valid coordinates; excluded.`,cls:'bad'});bad=true});
+  if(r.dup.length)W.push(`Duplicate point name${r.dup.length>1?'s':''}: ${esc([...new Set(r.dup)].join(', '))}.`);
+  if(!r.invOK){W.push({t:`Inverse not computed: ${esc(r.invMsg)}.`,cls:'bad'});bad=true}
+  else if(r.invErr.tot>r.tol){bad=true;W.push({t:`Setting ${esc(r.B.id)} from ${esc(r.A.id)} (${f(r.inv.d,1)} ft) gives a 1σ position error of ${f(r.invErr.tot,3)} ft, over the ${f(r.tol,3)} ft tolerance. Angle-only limit about ${f(Math.max(0,Math.sqrt(Math.max(0,r.tol**2-r.ea**2)))/Math.max(1e-12,Math.sin(r.sigA*SEC)),0)} ft; set up closer or use a more precise instrument.`,cls:'bad'})}
+  if(!r.fwdOK)W.push(`Forward point not computed: ${esc(r.fwdMsg)}.`);
+  else if(r.fd>0&&r.fwdErr.tot>r.tol){bad=true;W.push({t:`The forward shot of ${f(r.fd,1)} ft has a 1σ position error of ${f(r.fwdErr.tot,3)} ft, over the ${f(r.tol,3)} ft tolerance.`,cls:'bad'})}
+  if(r.close&&r.selfX){bad=true;W.push({t:`Courses ${esc(r.selfX[0])} and ${esc(r.selfX[1])} cross; figure is self-intersecting and the coordinate area is invalid. Reorder the points.`,cls:'bad'})}
+  if(r.zeroLeg.length)W.push(`Course ${esc(r.zeroLeg[0].a.id)}-${esc(r.zeroLeg[0].b.id)} has zero length (coincident points).`);
+  if(r.close&&!r.selfX&&r.area<1e-6)W.push('Closed figure has zero area (collinear points).');
+  if(!!S.close&&r.n<3)W.push('A closed figure needs at least three points; area not computed.');
+  if(r.invOK&&r.inv.d<2*r.ea+1e-12)W.push('Inverse distance is less than twice the EDM constant error.');
+  if(!W.some(w=>w.cls==='bad'))W.push({t:`${r.fwdOK&&r.fd>0?'Inverse and forward shots meet':'Inverse shot meets'} the ${f(r.tol,3)} ft tolerance; forward round trip closes to ${r.fwdOK?r.rtD.toExponential(0):'-'} ft.`,cls:'ok'});
+  AK.warns($('#warns'),W);
+  $('#rk').textContent=r.invOK?`Inverse ${r.A.id} → ${r.B.id}`:'Inverse distance';$('#rv').textContent=r.invOK?f(r.inv.d,3):'-';$('#ru').textContent='ft';
+  $('#rs').textContent=r.invOK?`${brg(r.inv.az)} · Az ${ang(r.inv.az)}`:r.invMsg;
+  const st=$('#rst');st.hidden=false;st.className='status '+(bad?'bad':'ok');st.textContent=bad?'Check failed':'Checks pass';
+  AK.kpis($('#kpis'),[r.invOK&&{l:'Back azimuth',v:ang(r.back)},r.invOK&&{l:'Inverse shot error (1σ)',v:f(r.invErr.tot,3),u:'ft',cls:r.invErr.tot>r.tol?'bad':''},
+   r.fwdOK&&{l:`Point ${S.fId||'new'} N`,v:f(r.fN,3),u:'ft'},r.fwdOK&&{l:`Point ${S.fId||'new'} E`,v:f(r.fE,3),u:'ft'},
+   {l:'Perimeter',v:f(r.per,2),u:'ft'},r.close&&!r.selfX&&{l:'Area',v:f(r.acres,4),u:'ac'}]);
+  draw(S,r);table(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cErr',cfgErr);AK.chart('cSum',cfgSum)},
+ scenarios:{cols:[['Points',(S,r)=>r.n],['Inverse',(S,r)=>r.invOK?`${esc(r.A.id)}-${esc(r.B.id)}`:'-'],['Distance (ft)',(S,r)=>r.invOK?f(r.inv.d,3):'-'],['Bearing',(S,r)=>{FMT=S.fmt;return r.invOK?brg(r.inv.az):'-'}],['Perimeter (ft)',(S,r)=>f(r.per,2)],['Area (ac)',(S,r)=>r.close&&!r.selfX?f(r.acres,4):'-'],['Error (ft)',(S,r)=>r.invOK?f(r.invErr.tot,3):'-']]},
+ async pdf(S,r){FMT=S.fmt==='dd'?'dd':'dms';const fig=await AK.svgPNG($('#plan'),1200);const c1=await AK.chartPNG(cfgErr,640,280),c2=await AK.chartPNG(cfgSum,640,280);
+  return{title:'COGO Inverse and Forward',short:'COGO inverse | forward | area',filename:`COGO ${S.proj||''}`,
+   headline:{label:r.invOK?`Inverse ${r.A.id} to ${r.B.id}`:'Inverse',value:r.invOK?`${brg(r.inv.az)}  ${f(r.inv.d,3)} ft`:'Not computed',side:[r.invOK?`Az ${ang(r.inv.az,1)}`:'',`Perimeter ${f(r.per,2)} ft`,r.close&&!r.selfX?`Area ${f(r.area,0)} sf = ${f(r.acres,4)} ac`:'']},
+   sections:[{h:'Points',table:{head:[['Point','Northing (ft)','Easting (ft)']],body:r.pts.map(p=>[p.id,f(p.N,3),f(p.E,3)])},right:[1,2]},
+    {h:'Inverse',kv:r.invOK?[['From / to',`${r.A.id} to ${r.B.id}`],['Delta N / Delta E',`${f(r.inv.dN,3)} / ${f(r.inv.dE,3)} ft`],['Distance',`${f(r.inv.d,3)} ft`],['Azimuth / back azimuth',`${ang(r.inv.az,1)} / ${ang(r.back,1)}`],['Bearing',brg(r.inv.az,1)]]:[['Inverse',r.invMsg]]},
+    {h:'Forward point',kv:r.fwdOK?[['From',r.F.id],['Direction',`${S.fDir}  (azimuth ${ang(r.fdir.az,1)})`],['Distance',`${f(r.fd,3)} ft`],[`Point ${S.fId||'new'}`,`N ${f(r.fN,3)}, E ${f(r.fE,3)}`],['Round-trip check',`${r.rtD.toExponential(1)} ft, ${r.rtA.toExponential(1)} sec`]]:[['Forward',r.fwdMsg]]},
+    fig&&{h:'Plan',image:fig,caption:'Points and courses with bearings and distances; inverse line dashed red, forward shot dashed gold.',maxH:235},
+    {pagebreak:true},
+    {h:'Multi-point inverse',table:{head:[['Course','dN (ft)','dE (ft)','Azimuth','Bearing','Distance (ft)']],body:r.legs.map(l=>[`${l.a.id}-${l.b.id}`,f(l.dN,3),f(l.dE,3),ang(l.az),brg(l.az),f(l.d,3)]),foot:[['Perimeter','','','','',f(r.per,3)]].concat(r.close&&!r.selfX?[['Area','','','',`${f(r.area,2)} sf`,`${f(r.acres,4)} ac`]]:[])},right:[1,2,3,5]},
+    {h:'Stakeout error (1 sigma)',kv:[['Instrument (sample)',`${f(r.sigA,1)}" angle, ${f(r.ea,3)} ft + ${f(r.eb,1)} ppm`],['Tolerance',`${f(r.tol,3)} ft`],r.invOK&&['Inverse shot',`d = ${f(r.inv.d,2)} ft: lateral ${f(r.invErr.lat,4)}, along ${f(r.invErr.lon,4)}, total ${f(r.invErr.tot,4)} ft`],r.fwdOK&&r.fd>0&&['Forward shot',`d = ${f(r.fd,2)} ft: lateral ${f(r.fwdErr.lat,4)}, along ${f(r.fwdErr.lon,4)}, total ${f(r.fwdErr.tot,4)} ft`],['Break-even distance d*',Number.isFinite(r.dstar)?`${f(r.dstar,0)} ft`:'n/a']].filter(Boolean)},
+    {h:'Computation',lines:[r.invOK&&`1. dN = ${f(r.B.N,3)} - ${f(r.A.N,3)} = ${f(r.inv.dN,3)};  dE = ${f(r.B.E,3)} - ${f(r.A.E,3)} = ${f(r.inv.dE,3)}`,r.invOK&&`2. d = sqrt(dN^2 + dE^2) = ${f(r.inv.d,4)} ft;  az = atan2(dE, dN) = ${f(r.inv.az,6)} deg = ${dms(r.inv.az,1)}`,
+     r.fwdOK&&`3. N = ${f(r.F.N,3)} + ${f(r.fd,3)} cos(${f(r.fdir.az,6)}) = ${f(r.fN,3)};  E = ${f(r.F.E,3)} + ${f(r.fd,3)} sin(${f(r.fdir.az,6)}) = ${f(r.fE,3)}`,
+     r.close&&!r.selfX&&`4. Area = 1/2 |sum(E_i N_i+1 - E_i+1 N_i)| = ${f(r.area,3)} sf = ${f(r.acres,4)} ac (coordinates reduced to ${r.P[0].id})`,
+     r.invOK&&`5. sigma_P = sqrt((d sin e)^2 + (a + b d 1e-6)^2) = ${f(r.invErr.tot,4)} ft at d = ${f(r.inv.d,2)} ft`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Position error against distance',image:{url:c1,w:640,h:280},maxH:210},c2&&{h:'Course distances and azimuths',image:{url:c2,w:640,h:280},maxH:210}],
+   footer:'Plane coordinate geometry. Instrument uncertainties and tolerance are sample values; confirm against the instrument specification and project requirements.'}}
+});
+}
+</script>
+</body>
+</html>

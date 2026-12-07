@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Site Grading &amp; Spot Elevations | Alaimo Engineering Calculators</title>
+<meta name="description" content="Slope conversions, interpolated spot elevations, distance to a target elevation, contour crossings and slope and grade-break checks by surface type along a grading profile.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Site &amp; Land Development</a><span class="sep">/</span><span>Site grading &amp; spot elevations</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Site &amp; Land Development</div>
+  <h1>Site grading &amp; spot elevations</h1>
+  <p>Linear interpolation of spot elevations, distance to a target elevation and contour crossings along a graded profile, with segment slope and grade-break checks by surface type and slope unit conversions.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="z=z_1+s\,(x-x_1),\quad s=\frac{z_2-z_1}{x_2-x_1}" data-inline></span><small>x and z in ft; s in ft/ft (&times;100 for %)</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Slope conversion <span>Enter a slope in any form</span></h2><div id="inConv"></div><div class="tot" id="convOut"></div></div>
+  <div class="sec"><h2>Known points <span>Distance along the line and finished elevation. The surface applies to the segment that starts at the point.</span></h2><div id="inPts"></div>
+   <div class="row" style="margin-top:10px"><button class="btn alt mini" id="addPt" type="button">Add point</button></div>
+   <div class="tot"><span>Profile</span><b id="ptTot">-</b></div></div>
+  <div class="sec"><h2>Spots, target and contours</h2><div id="inSpot"></div></div>
+  <div class="sec"><h2>Surface criteria <span>Typical values; replace with project or agency criteria</span></h2><div id="inSurf"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="gr" viewBox="0 0 880 500" role="img" aria-label="Plan strip with contours and spot elevations, and profile"></svg>
+   <div class="qbox"><div class="k" id="rk">Segments within slope limits</div><div class="q"><span id="rv">-</span><small id="ru"></small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>How the answer responds</h2>
+ <p>Profile against the slope envelope of each segment's surface type, and segment slopes against their limits.</p>
+ <div class="charts">
+  <div class="card"><h3>Profile with slope envelopes</h3><p class="sub">From the start of each segment, the dashed lines fall at the surface's minimum and maximum slope. A compliant segment ends between them. Dots are interpolated spot elevations; the gold line is the target elevation.</p><div class="cfig"><canvas id="cPr"></canvas></div></div>
+  <div class="card"><h3>Slope by segment</h3><p class="sub">Absolute segment slope (%), with the surface minimum and maximum marked. Red bars are outside their limits.</p><div class="cfig"><canvas id="cSl"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Saved in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. FFE 104.50" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1 substitutes the current inputs. Part 2 gives the derivations and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>How the calculator works</h3>
+ <div class="logic">
+  <div><b>1. Segments</b>Points are taken in the order entered. A segment with x<sub>2</sub> &le; x<sub>1</sub> is skipped and flagged. Slope s = &Delta;z/&Delta;x; checks use |s| so a segment may rise or fall.</div>
+  <div><b>2. Spot elevations</b>Spots are placed at every multiple of the interval from the first point and interpolated linearly within the segment that contains them. Known points are always reported. Output is capped at 400 spots.</div>
+  <div><b>3. Target elevation</b>Each segment is tested for z<sub>1</sub> &le; z<sub>t</sub> &le; z<sub>2</sub> (either order); the crossing is x = x<sub>1</sub> + (z<sub>t</sub> &minus; z<sub>1</sub>)/s. All crossings are listed; the first is the headline distance. Closed form, no iteration.</div>
+  <div><b>4. Contours</b>For contour interval CI, every level k&middot;CI strictly inside a segment's elevation range is located the same way. Levels landing exactly on a known point are reported once. Flat segments have no crossings.</div>
+  <div><b>5. Slope checks</b>Each segment: |s| &ge; minimum (drainage) and |s| &le; maximum for its surface. Ramp-type surfaces with a rise limit: |&Delta;z| &times; 12 &le; maximum rise (in).</div>
+  <div><b>6. Grade breaks</b>At each interior point the algebraic difference A = s<sub>out</sub> &minus; s<sub>in</sub> (in %) is compared with the smaller limit of the two adjacent surfaces. It is checked only where both surfaces have a limit, so edges such as the toe of a lawn bank at pavement are not tested.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Between known points the finished surface is a plane along the line, so elevation varies linearly with distance. (2) Distances are horizontal. (3) The line is drawn in the direction of flow (normal to the contours); along any other line the slope found is a component of the true gradient, not the gradient itself.</p>
+
+ <div class="thm"><b>1. Slope forms.</b> With rise &Delta;z over horizontal run &Delta;x, s = &Delta;z/&Delta;x (ft/ft). Then
+  <div class="eq" data-tex="p=100\,s\ (\%),\qquad H\!:\!V=\frac{1}{s}:1,\qquad \theta=\arctan s\cdot\frac{180^\circ}{\pi},\qquad \frac{\text{in}}{\text{ft}}=12\,s"></div>
+  Units: 100 converts a ratio to percent; 180/&pi; converts radians to degrees; 12 in/ft converts the rise to inches per foot. ADA ratios are written V:H, so 1:20 = 5% and 1:12 = 8.33%.</div>
+
+ <div class="thm"><b>2. Linear interpolation.</b> On a plane, z is an affine function of distance: z(x) = a + bx. Requiring z(x<sub>1</sub>) = z<sub>1</sub> and z(x<sub>2</sub>) = z<sub>2</sub> gives b = s and
+  <div class="eq" data-tex="z(x)=z_1+s\,(x-x_1),\qquad x(z)=x_1+\frac{z-z_1}{s}\quad (s\neq0)"></div>
+  The second form gives the distance to a target elevation and to each contour.</div>
+
+ <div class="thm"><b>3. Theorem: on a uniform slope, contours are equally spaced at CI/|s|.</b> Consecutive contours differ by CI in elevation. Applying x(z) to z and z + CI on the same segment:
+  <div class="eq" data-tex="x(z+\text{CI})-x(z)=\frac{(z+\text{CI})-z_1}{s}-\frac{z-z_1}{s}=\frac{\text{CI}}{s}\ \Longrightarrow\ \Delta x=\frac{\text{CI}}{|s|}"></div>
+  The spacing is independent of z, so contours on one segment are evenly spaced, and closer spacing means steeper ground. On a 2% lawn with CI = 0.5 ft they are 25 ft apart; on 3:1 they are 1.5 ft apart. &nbsp;&#8718;</div>
+
+ <div class="thm"><b>4. Grade break.</b> The algebraic difference A = s<sub>2</sub> &minus; s<sub>1</sub> (in %) measures the change in direction of the profile. Where a vertical curve is used instead of a sharp break, its length for a given rate of change K is L = K&middot;|A|; this calculator checks only the break, not curve design.</div>
+
+ <div class="thm"><b>5. Accessibility values used.</b> 2010 ADA Standards: walking surfaces on an accessible route, running slope not steeper than 1:20 and cross slope not steeper than 1:48 (&sect;403.3); ramps, running slope not steeper than 1:12 (&sect;405.2), cross slope not steeper than 1:48 (&sect;405.3), rise for any run 30 in maximum (&sect;405.6). The 1% pavement, 2% lawn and 3:1 mowable limits are common practice, not ADA values.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Profile only. Cross slope (ADA 1:48 maximum) and warped surfaces are not checked; check them on a cross-section or with spot elevations normal to this line.</li>
+  <li>Linear between known points. Vertical curves, crowned pavements and swale inverts need enough points to represent them.</li>
+  <li>Construction tolerance: designing exactly at the ADA maximum leaves no tolerance. Many owners require design slopes below the limits (for example 4.5% and 1.5%).</li>
+  <li>Accessible routes also require landings, clear widths, handrails and edge protection (&sect;405.7 to &sect;405.9) that a profile cannot verify.</li>
+  <li>Minimum and maximum slopes for pavement and turf vary by owner, soil and climate. Replace the typical values with the governing standard.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>U.S. Department of Justice (2010). 2010 ADA Standards for Accessible Design. &sect;403.3, &sect;405.2, &sect;405.3, &sect;405.6. <a href="https://www.ada.gov/law-and-regs/design-standards/2010-stds/">ada.gov</a></li>
+  <li>U.S. Access Board. Guide to the ADA Accessibility Standards, Chapter 4: Ramps and Curb Ramps. <a href="https://www.access-board.gov/ada/guides/chapter-4-ramps-and-curb-ramps/">access-board.gov</a></li>
+  <li>Strom, S., Nathan, K. and Woland, J. (2013). Site Engineering for Landscape Architects, 6th ed. Wiley. Slope, interpolation, contours and grading criteria.</li>
+  <li>Ghilani, C. D. and Wolf, P. R. (2015). Elementary Surveying: An Introduction to Geomatics, 14th ed. Pearson. Contours and interpolation.</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,svg,pal,esc}=AK;
+const SCOL=['#8d939b','#c9b48a','#B6985B','#6a9a5b','#7a6aa8','#a4553f','#3f7cac'];
+const num=v=>v===''||v==null?NaN:Number(v);
+const DEG=180/Math.PI;
+const al=(c,a)=>String(c).startsWith('#')?c.slice(0,7)+Math.round(a*255).toString(16).padStart(2,'0'):String(c).replace(/^rgba?\(([^,]+),([^,]+),([^,)]+)(?:,[^)]*)?\)$/,`rgba($1,$2,$3,${a})`);
+
+/* ---------- pure calculation ---------- */
+function conv(v,u){let s=NaN;if(u==='pct')s=v/100;else if(u==='hv')s=v>0?1/v:NaN;else if(u==='deg')s=v>=0&&v<90?Math.tan(v/DEG):NaN;
+ return{s,pct:s*100,hv:s>0?1/s:Infinity,deg:Math.atan(s)*DEG,inft:12*s}}
+function calc(S){
+ const surf=(S.surf||[]).map(x=>({name:String(x.name||'').trim()||'Surface',min:num(x.min),max:num(x.max),gb:num(x.gb),rise:num(x.rise)}));
+ const pts=(S.pts||[]).map(p=>({x:num(p.x),z:num(p.z),surf:+p.surf||0}));
+ const bad=[];pts.forEach((p,i)=>{if(!Number.isFinite(p.x)||!Number.isFinite(p.z))bad.push(`Point ${i+1}: distance and elevation are required.`)});
+ const segs=[];for(let i=0;i+1<pts.length;i++){const a=pts[i],b=pts[i+1],L=b.x-a.x,ok=Number.isFinite(L)&&L>0&&Number.isFinite(a.z)&&Number.isFinite(b.z);
+  if(Number.isFinite(L)&&!(L>0))bad.push(`Points ${i+1} and ${i+2}: distance must increase.`);
+  const su=surf[a.surf]||{name:'?',min:NaN,max:NaN,gb:NaN,rise:NaN},s=ok?(b.z-a.z)/L:NaN,as=Math.abs(s)*100,dz=b.z-a.z;
+  const g={i,x1:a.x,x2:b.x,z1:a.z,z2:b.z,L,s,as,dz,ok,su,si:a.surf,lowF:false,highF:false,riseF:false};
+  if(ok){g.lowF=Number.isFinite(su.min)&&as<su.min-1e-9;g.highF=Number.isFinite(su.max)&&as>su.max+1e-9;g.riseF=Number.isFinite(su.rise)&&Math.abs(dz)*12>su.rise+1e-9}
+  g.pass=ok&&!g.lowF&&!g.highF&&!g.riseF;segs.push(g)}
+ const breaks=[];for(let k=1;k<segs.length;k++){const a=segs[k-1],b=segs[k];if(!a.ok||!b.ok)continue;const A=(b.s-a.s)*100;
+  const lim=Number.isFinite(a.su.gb)&&Number.isFinite(b.su.gb)?Math.min(a.su.gb,b.su.gb):NaN;breaks.push({x:b.x1,z:b.z1,A,lim,pass:!(Math.abs(A)>lim+1e-9),k})}
+ const okS=segs.filter(g=>g.ok),x0=okS.length?okS[0].x1:NaN,xN=okS.length?okS[okS.length-1].x2:NaN;
+ const zAt=x=>{for(const g of okS)if(x>=g.x1-1e-9&&x<=g.x2+1e-9)return g.z1+g.s*(x-g.x1);return NaN};
+ // spots
+ const iv=+S.ivl,spots=[];if(iv>0&&okS.length){const n0=Math.ceil((x0-1e-9)/iv);for(let k=n0;k*iv<=xN+1e-9&&spots.length<400;k++){const x=k*iv+0;spots.push({x,z:zAt(x)})}}
+ const known=pts.filter((p,i)=>Number.isFinite(p.x)&&Number.isFinite(p.z));
+ // target
+ const zt=+S.target,tx=[];okS.forEach(g=>{if(g.s===0)return;const lo=Math.min(g.z1,g.z2),hi=Math.max(g.z1,g.z2);if(zt>=lo-1e-9&&zt<=hi+1e-9){const x=g.x1+(zt-g.z1)/g.s;if(!tx.some(t=>Math.abs(t-x)<1e-6))tx.push(x)}});
+ // contours
+ const ci=+S.ci,cont=[];if(ci>0){okS.forEach(g=>{if(g.s===0)return;const lo=Math.min(g.z1,g.z2),hi=Math.max(g.z1,g.z2);
+  for(let k=Math.ceil(lo/ci-1e-9);k*ci<=hi+1e-9&&cont.length<500;k++){const z=+(k*ci).toFixed(6),x=g.x1+(z-g.z1)/g.s;if(!cont.some(c=>Math.abs(c.x-x)<1e-6&&Math.abs(c.z-z)<1e-9))cont.push({x,z,seg:g.i,dx:ci/Math.abs(g.s)})}})}
+ cont.sort((a,b)=>a.x-b.x);
+ const cv=conv(+S.cv,S.cu);
+ const nPass=okS.filter(g=>g.pass).length,bFail=breaks.filter(b=>!b.pass).length;
+ const steep=okS.reduce((m,g)=>g.as>(m?m.as:-1)?g:m,null),flat=okS.reduce((m,g)=>g.as<(m?m.as:Infinity)?g:m,null);
+ const maxB=breaks.reduce((m,b)=>Math.abs(b.A)>(m?Math.abs(m.A):-1)?b:m,null);
+ const z0=okS.length?okS[0].z1:NaN,zN=okS.length?okS[okS.length-1].z2:NaN;
+ return{surf,pts,segs,okS,breaks,spots,known,tx,cont,cv,nPass,nSeg:okS.length,bFail,steep,flat,maxB,bad,x0,xN,z0,zN,len:xN-x0,fall:z0-zN,avg:xN>x0?(zN-z0)/(xN-x0)*100:NaN,
+  zt,ok:okS.length>0,pass:okS.length>0&&nPass===okS.length&&!bFail&&!bad.length}}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#gr');s.innerHTML='';const W=880,H=500;svg('rect',{x:0,y:0,width:W,height:H,fill:P.fig},s);
+ const used=[...new Set(r.okS.map(g=>g.si))];
+ AK.legend($('#legend'),[...used.map(i=>[SCOL[i%SCOL.length],r.surf[i]?r.surf[i].name:'?']),[P.bad,'Segment fails a check'],[P.gold,'Target elevation',true]]);
+ if(!r.ok){svg('text',{x:W/2,y:H/2+60,'text-anchor':'middle','font-size':16,fill:P.mute,text:'Enter at least two points with increasing distance'},s);return}
+ const X0=70,X1=840,hs=(X1-X0)/r.len,X=x=>X0+(x-r.x0)*hs;
+ svg('text',{x:W-16,y:28,'text-anchor':'end','font-size':14,fill:P.ink,'font-weight':600,text:'Plan strip (contours, spots) and profile'},s);
+ // plan strip
+ const T=228,B=280,M=(T+B)/2;
+ r.okS.forEach(g=>{svg('rect',{x:X(g.x1),y:T,width:Math.max(1,X(g.x2)-X(g.x1)),height:B-T,fill:SCOL[g.si%SCOL.length],'fill-opacity':P.dark?.35:.28,stroke:g.pass?P.line:P.bad,'stroke-width':g.pass?1:2},s)});
+ const major=z=>{const c=+S.ci;if(c>=1)return Math.abs(z/(5*c)-Math.round(z/(5*c)))<1e-6;return Math.abs(z-Math.round(z))<1e-6};
+ let lastL=-1e9;
+ r.cont.forEach(c=>{const x=X(c.x),mj=major(c.z);svg('line',{x1:x,y1:T,x2:x,y2:B,stroke:P.navyT,'stroke-width':mj?2:1,'stroke-opacity':mj?.9:.55},s);
+  if(x-lastL>=34&&(mj||r.cont.length<=24)){svg('text',{x,y:T-6,'text-anchor':'middle','font-size':10.5,fill:P.navyT,'font-weight':mj?700:400,text:f(c.z,c.z%1?(+S.ci<0.1?2:1):0)},s);lastL=x}});
+ // flow arrows
+ r.okS.forEach(g=>{if(g.s===0)return;const xm=(X(g.x1)+X(g.x2))/2;if(X(g.x2)-X(g.x1)<34)return;svg('text',{x:xm,y:M+5,'text-anchor':'middle','font-size':15,fill:P.ink,'fill-opacity':.7,text:g.s<0?'→':'←'},s)});
+ // spot elevations
+ let lastS=-1e9;r.spots.forEach(p=>{const x=X(p.x);svg('circle',{cx:x,cy:B-8,r:2.6,fill:P.ink},s);
+  if(x-lastS>=40){svg('text',{x,y:B+14,'text-anchor':'middle','font-size':10,fill:P.mute,text:f(p.z,2)},s);lastS=x}});
+ // profile
+ const zs=r.known.map(p=>p.z);if(Number.isFinite(r.zt))zs.push(r.zt);
+ const zmax=Math.max(...zs)+0.3,zmin=Math.min(...zs)-0.3,PT=318,PB=462,need=(PB-PT)/Math.max(0.2,zmax-zmin)/hs;
+ const NICE=[1,2,2.5,4,5,10,20,25,40,50,100];let VE=1;NICE.forEach(v=>{if(v<=need)VE=v});const vs=VE*hs,off=((PB-PT)-(zmax-zmin)*vs)/2,Y=z=>PT+off+(zmax-z)*vs;
+ if(+S.ci>0&&(zmax-zmin)/S.ci<=40)for(let z=Math.ceil(zmin/S.ci)*S.ci;z<=zmax;z+=+S.ci){svg('line',{x1:X0,y1:Y(z),x2:X1,y2:Y(z),stroke:P.line,'stroke-width':1},s)}
+ svg('text',{x:X0,y:PT-6,'font-size':10.5,fill:P.mute,text:'Profile (finished grade)'},s);
+ if(Number.isFinite(r.zt)){svg('line',{x1:X0,y1:Y(r.zt),x2:X1,y2:Y(r.zt),stroke:P.gold,'stroke-width':1.6,'stroke-dasharray':'7 5'},s);
+  r.tx.forEach(x=>{svg('circle',{cx:X(x),cy:Y(r.zt),r:5,fill:'none',stroke:P.gold,'stroke-width':2},s);svg('line',{x1:X(x),y1:T,x2:X(x),y2:B,stroke:P.gold,'stroke-width':2,'stroke-dasharray':'4 3'},s)})}
+ r.okS.forEach(g=>svg('line',{x1:X(g.x1),y1:Y(g.z1),x2:X(g.x2),y2:Y(g.z2),stroke:g.pass?P.navyT:P.bad,'stroke-width':3},s));
+ r.okS.forEach(g=>{const xm=(X(g.x1)+X(g.x2))/2,ym=Y((g.z1+g.z2)/2);if(X(g.x2)-X(g.x1)>44)svg('text',{x:xm,y:ym-8,'text-anchor':'middle','font-size':11,fill:g.pass?P.ink:P.bad,'font-weight':600,text:`${f(g.s*100,1)}%`},s)});
+ let lastK=-1e9;r.known.forEach((p,i)=>{const x=X(p.x);svg('circle',{cx:x,cy:Y(p.z),r:4,fill:P.card,stroke:P.ink,'stroke-width':2},s);
+  if(x-lastK>=46||i===r.known.length-1){svg('text',{x,y:Y(p.z)+18,'text-anchor':'middle','font-size':10.5,fill:P.ink,'font-weight':600,text:f(p.z,2)},s);svg('text',{x,y:486,'text-anchor':'middle','font-size':10.5,fill:P.mute,text:f(p.x,0)+'′'},s);lastK=x}});
+ svg('text',{x:X1,y:H-2,'text-anchor':'end','font-size':11,fill:P.mute,text:`Profile vertical exaggeration ${VE}×; distances in ft`},s);
+ r.VE=VE}
+
+/* ---------- live proof ---------- */
+function live(S,r){const st=[],c=r.cv;
+ const src=S.cu==='pct'?`s=\\frac{${tf(+S.cv,3)}}{100}`:S.cu==='hv'?`s=\\frac{1}{${tf(+S.cv,3)}}`:`s=\\tan(${tf(+S.cv,3)}^\\circ)`;
+ st.push({t:'Slope conversion',tex:`${src}=${tf(c.s,5)},\\quad p=${tf(c.pct,3)}\\%,\\quad H{:}V=${Number.isFinite(c.hv)?tf(c.hv,3):'\\infty'}{:}1,\\quad \\theta=${tf(c.deg,3)}^\\circ`});
+ r.okS.forEach(g=>{const lim=[Number.isFinite(g.su.min)?`|s|\\ge${tf(g.su.min,2)}\\%`:'',Number.isFinite(g.su.max)?`|s|\\le${tf(g.su.max,3)}\\%`:''].filter(Boolean).join(',\\ ');
+  st.push({t:`Segment ${f(g.x1,1)} to ${f(g.x2,1)} ft (${g.su.name})`,tex:`s=\\frac{${tf(g.z2,2)}-${tf(g.z1,2)}}{${tf(g.x2,2)}-${tf(g.x1,2)}}=${tf(g.s*100,3)}\\%${lim?`\\quad(${lim})`:''}`,
+   x:(g.pass?'Within limits.':[g.lowF&&'Below minimum.',g.highF&&'Above maximum.',g.riseF&&`Rise ${f(Math.abs(g.dz)*12,1)} in exceeds ${f(g.su.rise,0)} in.`].filter(Boolean).join(' '))+(Number.isFinite(g.su.rise)?` Rise ${f(Math.abs(g.dz)*12,1)} in.`:'')})});
+ r.breaks.forEach(b=>st.push({t:`Grade break at x = ${f(b.x,1)} ft`,tex:`A=s_{out}-s_{in}=${tf(b.A,3)}\\%${Number.isFinite(b.lim)?`\\quad |A|${b.pass?'\\le':'>'}${tf(b.lim,2)}\\%`:''}`,x:Number.isFinite(b.lim)?'':'Not checked: limit applies only where both surfaces have one.'}));
+ const sp=r.spots.find(p=>!r.known.some(k=>Math.abs(k.x-p.x)<1e-6));
+ if(sp){const g=r.okS.find(g=>sp.x>=g.x1&&sp.x<=g.x2);if(g)st.push({t:`Spot elevation example at x = ${f(sp.x,1)} ft`,tex:`z=${tf(g.z1,2)}+(${tf(g.s,5)})(${tf(sp.x,2)}-${tf(g.x1,2)})=${tf(sp.z,3)}`,x:`${r.spots.length} spots at ${f(+S.ivl,1)} ft intervals.`})}
+ if(r.tx.length){const x=r.tx[0],g=r.okS.find(g=>x>=g.x1-1e-9&&x<=g.x2+1e-9);if(g)st.push({t:`Distance to target elevation ${f(r.zt,2)}`,tex:`x=${tf(g.x1,2)}+\\frac{${tf(r.zt,2)}-${tf(g.z1,2)}}{${tf(g.s,5)}}=${tf(x,2)}\\ \\text{ft}`,x:r.tx.length>1?`${r.tx.length} crossings: ${r.tx.map(t=>f(t,2)).join(', ')} ft.`:''})}
+ else st.push({t:`Target elevation ${f(r.zt,2)}`,tex:`z_t\\notin[\\min z,\\max z]=[${tf(Math.min(...r.known.map(p=>p.z)),2)},\\ ${tf(Math.max(...r.known.map(p=>p.z)),2)}]`,x:'Not reached along the profile.'});
+ if(r.cont.length){const c0=r.cont[0],g=r.okS.find(g=>g.i===c0.seg);st.push({t:`Contour crossings, CI = ${f(+S.ci,2)} ft`,tex:`x=${tf(g.x1,2)}+\\frac{${tf(c0.z,2)}-${tf(g.z1,2)}}{${tf(g.s,5)}}=${tf(c0.x,2)},\\quad \\Delta x=\\frac{\\text{CI}}{|s|}=${tf(c0.dx,2)}\\ \\text{ft}`,x:`${r.cont.length} crossings in total.`})}
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgPr(P){const r=APP.R,o=AK.chartBase(P,'Distance (ft)','Elevation (ft)');const lo=[],hi=[];const kz=r.known.map(p=>p.z).concat(Number.isFinite(r.zt)?[r.zt]:[]);if(kz.length){const a=Math.min(...kz),b=Math.max(...kz),m=Math.max(0.5,b-a);o.scales.y.min=Math.floor(a-0.35*m);o.scales.y.max=Math.ceil(b+0.2*m)}
+ r.okS.forEach(g=>{const d=g.s<0?-1:1;if(Number.isFinite(g.su.min)){lo.push({x:g.x1,y:g.z1},{x:g.x2,y:g.z1+d*g.su.min/100*g.L},{x:NaN,y:NaN})}if(Number.isFinite(g.su.max)){hi.push({x:g.x1,y:g.z1},{x:g.x2,y:g.z1+d*g.su.max/100*g.L},{x:NaN,y:NaN})}});
+ const ds=[{label:'Finished grade',data:r.known.map(p=>({x:p.x,y:p.z})),borderColor:P.series[0],backgroundColor:P.series[0],borderWidth:3,pointRadius:4},
+  {label:'Min slope envelope',data:lo,borderColor:P.series[3],borderDash:[6,4],borderWidth:1.6,pointRadius:0,spanGaps:false},
+  {label:'Max slope envelope',data:hi,borderColor:P.bad,borderDash:[6,4],borderWidth:1.6,pointRadius:0,spanGaps:false},
+  {label:'Spot elevations',type:'scatter',data:r.spots.map(p=>({x:p.x,y:p.z})),backgroundColor:P.mute,pointRadius:2.5}];
+ if(Number.isFinite(r.zt)&&r.ok){ds.push({label:'Target',data:[{x:r.x0,y:r.zt},{x:r.xN,y:r.zt}],borderColor:P.gold,borderWidth:1.6,borderDash:[3,3],pointRadius:0});
+  ds.push({label:'Target crossing',type:'scatter',data:r.tx.map(x=>({x,y:r.zt})),backgroundColor:P.gold,pointRadius:6})}
+ return{type:'line',data:{datasets:ds},options:o}}
+function cfgSl(P){const r=APP.R,lab=r.okS.map(g=>`${f(g.x1,0)}–${f(g.x2,0)}`);
+ const o=AK.chartBase(P,'Segment (ft)','Slope |s| (%)');o.scales.x={type:'category',ticks:{color:P.mute,maxRotation:0,autoSkip:true},grid:{display:false},border:{color:P.line},title:{display:true,text:'Segment (ft)',color:P.mute}};o.scales.y.beginAtZero=true;
+ return{type:'bar',data:{labels:lab,datasets:[{label:'Slope',data:r.okS.map(g=>g.as),backgroundColor:r.okS.map(g=>g.pass?al(P.series[0],.8):al(P.bad,.8)),borderWidth:0,order:2},
+  {label:'Minimum',type:'scatter',data:r.okS.map((g,i)=>({x:lab[i],y:Number.isFinite(g.su.min)?g.su.min:null})),pointStyle:'line',pointRadius:16,borderWidth:3,borderColor:P.series[3],backgroundColor:P.series[3],order:1},
+  {label:'Maximum',type:'scatter',data:r.okS.map((g,i)=>({x:lab[i],y:Number.isFinite(g.su.max)?g.su.max:null})),pointStyle:'line',pointRadius:16,borderWidth:3,borderColor:P.gold,backgroundColor:P.gold,order:1}]},options:o}}
+
+/* ---------- row tables ---------- */
+let UPD=null;
+function inp(val,lab,on,type){const el=document.createElement('input');el.type='text';el.inputMode=type==='text'?'text':'decimal';el.autocomplete='off';el.value=val??'';el.setAttribute('aria-label',lab);
+ el.addEventListener('input',()=>{if(type==='text'){on(el.value);UPD();return}if(type==='blank'&&el.value.trim()===''){el.setAttribute('aria-invalid',false);on('');UPD();return}
+  const v=Number(el.value);const ok=el.value.trim()!==''&&Number.isFinite(v);el.setAttribute('aria-invalid',!ok);if(ok){on(v);UPD()}});return el}
+function td(tr,el,cs){const c=document.createElement('td');if(cs)c.colSpan=cs;if(typeof el==='string')c.innerHTML=el;else c.appendChild(el);tr.appendChild(c);return c}
+function xbtn(lab,fn){const x=document.createElement('button');x.type='button';x.className='x';x.textContent='×';x.setAttribute('aria-label',lab);x.addEventListener('click',fn);return x}
+function buildPts(S){const host=$('#inPts');host.innerHTML='';const t=document.createElement('table');t.className='rows';
+ t.innerHTML='<thead><tr><th>Distance (ft)</th><th>Elev. (ft)</th><th>Surface to next</th><th></th></tr></thead><tbody></tbody>';const tb=$('tbody',t),N=S.pts.length;
+ S.pts.forEach((p,i)=>{const a=document.createElement('tr');td(a,inp(p.x,`Distance of point ${i+1}`,v=>p.x=v));td(a,inp(p.z,`Elevation of point ${i+1}`,v=>p.z=v));
+  if(i<N-1){const s=document.createElement('select');s.setAttribute('aria-label',`Surface from point ${i+1}`);s.innerHTML=S.surf.map((x,k)=>`<option value="${k}">${esc(x.name||'Surface '+(k+1))}</option>`).join('');s.value=String(p.surf||0);
+   s.addEventListener('change',()=>{p.surf=+s.value;UPD()});td(a,s)}else td(a,'<span style="color:var(--mute);font-size:13px;padding-left:6px">end</span>');
+  td(a,xbtn(`Remove point ${i+1}`,()=>{if(S.pts.length<=2){AK.toast('At least two points are needed');return}S.pts.splice(i,1);buildPts(S);UPD()}));tb.appendChild(a)});
+ host.appendChild(t)}
+function buildSurf(S){const host=$('#inSurf');host.innerHTML='';const t=document.createElement('table');t.className='rows';
+ t.innerHTML='<thead><tr><th>Min %</th><th>Max %</th><th>Break %</th><th>Rise in</th><th></th></tr></thead><tbody></tbody>';const tb=$('tbody',t);
+ S.surf.forEach((x,i)=>{const a=document.createElement('tr'),b=document.createElement('tr');
+  td(a,inp(x.name,`Surface ${i+1} name`,v=>{x.name=v;buildPtsLater(S)},'text'),4);
+  td(a,xbtn(`Remove surface ${x.name}`,()=>{if(S.surf.length<=1)return;S.surf.splice(i,1);S.pts.forEach(p=>{if(p.surf===i)p.surf=0;else if(p.surf>i)p.surf--});buildSurf(S);buildPts(S);UPD()}));
+  [['min','minimum slope %'],['max','maximum slope %'],['gb','maximum grade break %'],['rise','maximum rise in inches']].forEach(([k,l])=>{const e=inp(x[k],`${x.name} ${l}, blank for none`,v=>x[k]=v,'blank');e.placeholder='-';td(b,e)});td(b,'');
+  [...b.cells].forEach(c=>{c.style.paddingBottom='10px';c.style.borderBottom='1px solid var(--line)'});tb.appendChild(a);tb.appendChild(b)});
+ host.appendChild(t);
+ const add=document.createElement('div');add.className='row';add.style.marginTop='10px';const btn=document.createElement('button');btn.type='button';btn.className='btn alt mini';btn.textContent='Add surface';
+ btn.addEventListener('click',()=>{S.surf.push({name:'Custom surface',min:1,max:5,gb:'',rise:''});buildSurf(S);buildPts(S);UPD()});add.appendChild(btn);host.appendChild(add);
+ const n=document.createElement('p');n.className='note';n.innerHTML='ADA values (2010 Standards): walk running slope &le; 1:20 = 5% (&sect;403.3); ramp &le; 1:12 = 8.333% (&sect;405.2) with 30 in maximum rise per run (&sect;405.6). Pavement &ge; 1%, lawn &ge; 2%, 3:1 = 33.3% mowable, 2:1 unmowed and the 8% pavement grade break are typical values; confirm with the governing standard. Blank = no check.';host.appendChild(n)}
+let bpl=0;function buildPtsLater(S){clearTimeout(bpl);bpl=setTimeout(()=>{const a=document.activeElement;buildPts(S);a&&a.focus&&a.focus()},400)}
+
+/* ---------- app ---------- */
+const DEF_SURF=[{name:'Pavement (asphalt / concrete)',min:1.0,max:5.0,gb:8,rise:''},{name:'Accessible walk (ADA 403.3)',min:'',max:5.0,gb:'',rise:''},{name:'Ramp (ADA 405)',min:'',max:8.333,gb:'',rise:30},
+ {name:'Lawn, mowed (3:1 max)',min:2.0,max:33.3,gb:'',rise:''},{name:'Slope, unmowed (2:1 max)',min:2.0,max:50,gb:'',rise:''}];
+const DEF_PTS=[{x:0,z:104.33,surf:1},{x:45,z:103.70,surf:3},{x:85,z:102.50,surf:3},{x:97,z:100.60,surf:0},{x:167,z:99.75,surf:0},{x:230,z:99.05,surf:0}];
+const APP=AK.app({key:'site.site-grading',
+ defaults:{proj:'Municipal building entrance to Main St parking lot',by:'',cv:3,cu:'hv',pts:DEF_PTS,surf:DEF_SURF,ivl:10,target:101.00,ci:0.5},
+ forms:{'#inConv':[{k:'cu',label:'Enter as',type:'seg',options:[['pct','Percent'],['hv','H:V ratio'],['deg','Degrees']]},
+   {k:'cv',label:'Value',type:'number',min:0,max:10000,step:0.01,hint:'H:V means horizontal per 1 vertical, e.g. 3 for 3:1.'}],
+  '#inSpot':[{grid:2,fields:[{k:'ivl',label:'Spot interval',unit:'ft',type:'number',min:0.1,max:1000,step:0.5},{k:'ci',label:'Contour interval',unit:'ft',type:'number',min:0.05,max:50,step:0.05}]},
+   {k:'target',label:'Target elevation',unit:'ft',type:'number',min:-1000,max:20000,step:0.01,hint:'Distance from the start of the line to where finished grade reaches this elevation.'}]},
+ setup(S,update){UPD=update;$('#addPt').addEventListener('click',()=>{const n=S.pts.length,a=S.pts[n-1],b=S.pts[n-2],dx=b?a.x-b.x:20;S.pts.push({x:+a.x+(dx>0?dx:20),z:+a.z-0.2,surf:a.surf||0});buildPts(S);update()})},
+ onSync(S){buildSurf(S);buildPts(S)},
+ calc,
+ render(S,r){const c=r.cv;
+  $('#convOut').innerHTML=Number.isFinite(c.s)?`<span>${f(c.pct,2)}% &nbsp;·&nbsp; ${Number.isFinite(c.hv)?f(c.hv,2)+':1':'flat'} &nbsp;·&nbsp; ${f(c.deg,2)}&deg;</span><b>${f(c.inft,3)} in/ft</b>`:'<span>Enter a valid slope</span>';
+  $('#rv').textContent=r.ok?`${r.nPass} / ${r.nSeg}`:'-';$('#ru').textContent='segments';
+  $('#rs').textContent=r.ok?`Fall ${f(r.fall,2)} ft over ${f(r.len,1)} ft · target ${f(r.zt,2)} ${r.tx.length?`at ${f(r.tx[0],2)} ft`:'not reached'}`:'Incomplete profile';
+  const W=[];r.bad.forEach(b=>W.push({t:b,cls:'bad'}));
+  r.okS.forEach(g=>{const nm=`${f(g.x1,1)}–${f(g.x2,1)} ft (${esc(g.su.name)})`;
+   if(g.lowF)W.push({t:`${nm}: ${f(g.as,2)}% < ${f(g.su.min,2)}% minimum. Needs ${f(g.su.min/100*g.L-Math.abs(g.dz),2)} ft more fall.`,cls:'bad'});
+   if(g.highF)W.push({t:`${nm}: ${f(g.as,2)}% > ${f(g.su.max,3)}% maximum. Lengthen to ${f(Math.abs(g.dz)/(g.su.max/100),1)} ft or reduce rise by ${f(Math.abs(g.dz)-g.su.max/100*g.L,2)} ft.`,cls:'bad'});
+   if(g.riseF)W.push({t:`${nm}: rise ${f(Math.abs(g.dz)*12,1)} in > ${f(g.su.rise,0)} in per run. Add an intermediate landing.`,cls:'bad'});
+   if(!g.highF&&Number.isFinite(g.su.max)&&g.as>0.9*g.su.max&&/ADA/i.test(g.su.name))W.push(`${nm}: ${f(g.as,2)}% is within 10% of the ${f(g.su.max,2)}% limit; little construction tolerance.`)});
+  r.breaks.filter(b=>!b.pass).forEach(b=>W.push({t:`Grade break ${f(b.A,2)}% at ${f(b.x,1)} ft exceeds ${f(b.lim,2)}%. Add an intermediate grade or vertical curve.`,cls:'bad'}));
+  if(r.ok&&!r.tx.length)W.push(`Target elevation ${f(r.zt,2)} is not reached between ${f(r.x0,1)} and ${f(r.xN,1)} ft.`);
+  if(r.pass)W.push({t:`All ${r.nSeg} segments and ${r.breaks.length} grade breaks within the criteria.`,cls:'ok'});
+  AK.warns($('#warns'),W);
+  const st=$('#rst');st.hidden=!r.ok;st.style.display=r.ok?'':'none';const nf=r.nSeg-r.nPass+r.bFail;st.className='status '+(r.pass?'ok':'bad');st.textContent=r.pass?'Meets slope and grade-break criteria':`Does not meet: ${nf} check${nf===1?'':'s'} fail`;
+  AK.kpis($('#kpis'),[{l:'Distance to target',v:r.tx.length?f(r.tx[0],2):'-',u:'ft'},{l:'Total fall',v:f(r.fall,2),u:'ft'},{l:'Average grade',v:f(r.avg,2),u:'%'},
+   {l:'Steepest segment',v:r.steep?f(r.steep.as,2):'-',u:'%'},{l:'Flattest segment',v:r.flat?f(r.flat.as,2):'-',u:'%'},{l:'Max grade break',v:r.maxB?f(r.maxB.A,2):'-',u:'%',cls:r.bFail?'bad':''},
+   {l:'Contour crossings',v:String(r.cont.length)},{l:'Spot elevations',v:String(r.spots.length)}]);
+  $('#ptTot').textContent=r.ok?`${r.pts.length} points, ${f(r.len,1)} ft`:'-';
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cPr',cfgPr);AK.chart('cSl',cfgSl)},
+ scenarios:{cols:[['Points',S=>String(S.pts.length)],['Fall (ft)',(S,r)=>f(r.fall,2)],['Steepest (%)',(S,r)=>r.steep?f(r.steep.as,2):'-'],['Flattest (%)',(S,r)=>r.flat?f(r.flat.as,2):'-'],['Target at (ft)',(S,r)=>r.tx.length?f(r.tx[0],2):'-'],['Pass',(S,r)=>`${r.nPass}/${r.nSeg}`]]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#gr'),1200);const pr=await AK.chartPNG(cfgPr,640,280),sl=await AK.chartPNG(cfgSl,640,280);const c=r.cv;
+  return{title:'Site Grading and Spot Elevations',short:'Site grading & spot elevations',filename:`Site grading ${S.proj||''}`,
+   headline:{label:'Segments within slope limits',value:`${r.nPass} / ${r.nSeg}  (${r.pass?'meets criteria':'does not meet'})`,side:[`Fall ${f(r.fall,2)} ft over ${f(r.len,1)} ft`,`Average grade ${f(r.avg,2)} %`,`Target ${f(r.zt,2)}: ${r.tx.length?f(r.tx[0],2)+' ft':'not reached'}`]},
+   sections:[{h:'Inputs',kv:[['Slope conversion',`${f(+S.cv,3)} ${({pct:'%',hv:'H:V',deg:'degrees'})[S.cu]} = ${f(c.pct,3)} % = ${Number.isFinite(c.hv)?f(c.hv,3)+':1':'flat'} = ${f(c.deg,3)} deg = ${f(c.inft,3)} in/ft`],['Spot interval',`${f(+S.ivl,2)} ft`],['Contour interval',`${f(+S.ci,2)} ft`],['Target elevation',`${f(r.zt,2)} ft`]]},
+    fig&&{h:'Plan strip and profile',image:fig,caption:`Contours and spot elevations along the line; profile vertical exaggeration ${r.VE||'-'}x.`,maxH:250},
+    {h:'Segments',table:{head:[['From (ft)','To (ft)','Elev 1','Elev 2','Slope (%)','Surface','Min / max (%)','Result']],body:r.okS.map(g=>[f(g.x1,1),f(g.x2,1),f(g.z1,2),f(g.z2,2),f(g.s*100,3),g.su.name,`${Number.isFinite(g.su.min)?f(g.su.min,2):'-'} / ${Number.isFinite(g.su.max)?f(g.su.max,3):'-'}`,g.pass?'OK':[g.lowF&&'below min',g.highF&&'above max',g.riseF&&'rise'].filter(Boolean).join(', ')])},right:[0,1,2,3,4]},
+    r.breaks.length&&{h:'Grade breaks',table:{head:[['At (ft)','Elev','A (%)','Limit (%)','Result']],body:r.breaks.map(b=>[f(b.x,1),f(b.z,2),f(b.A,3),Number.isFinite(b.lim)?f(b.lim,2):'-',b.pass?'OK':'exceeds'])},right:[0,1,2,3]},
+    {h:'Spot elevations',table:{head:[['x (ft)','z (ft)','x (ft)','z (ft)','x (ft)','z (ft)','x (ft)','z (ft)']],body:(()=>{const a=r.spots,rows=[],n=Math.ceil(a.length/4);for(let i=0;i<n;i++){const row=[];for(let k=0;k<4;k++){const p=a[i+k*n];row.push(p?f(p.x,1):'',p?f(p.z,2):'')}rows.push(row)}return rows})()},right:[0,1,2,3,4,5,6,7]},
+    {h:'Contour crossings and target',lines:[`Contour interval ${f(+S.ci,2)} ft: `+(r.cont.length?r.cont.map(c=>`${f(c.z,2)} @ ${f(c.x,2)}`).join(';  '):'none'),`Target ${f(r.zt,2)}: `+(r.tx.length?r.tx.map(x=>f(x,2)+' ft').join(', '):'not reached')]},
+    {h:'Computation',lines:[...r.okS.map(g=>`s = (${f(g.z2,3)} - ${f(g.z1,3)})/(${f(g.x2,2)} - ${f(g.x1,2)}) = ${f(g.s*100,3)} %   [${g.su.name}]`),...r.breaks.map(b=>`Grade break at ${f(b.x,2)} ft: A = ${f(b.A,3)} %`),'Spots: z = z1 + s (x - x1);  crossings: x = x1 + (z - z1)/s;  contour spacing on a segment = CI/|s|']},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    pr&&{h:'Profile with slope envelopes',image:{url:pr,w:640,h:280},maxH:220},sl&&{h:'Slope by segment',image:{url:sl,w:640,h:280},maxH:220}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.'}}
+});
+}
+</script>
+</body>
+</html>

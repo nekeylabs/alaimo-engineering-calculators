@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Earned Value and Performance | Alaimo Engineering Calculators</title>
+<meta name="description" content="Earned value analysis from a monthly PV, EV and AC table: CV, SV, CPI, SPI, three EAC methods, ETC, VAC, TCPI, earned schedule SPI(t), S-curves and a CPI/SPI dashboard, with the full derivation.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+<style>
+/* kit: .grid2{display:grid} overrides the hidden attribute on conditional field groups */
+.grid2[hidden],.grid3[hidden]{display:none}
+.rows td:first-child input{text-align:left}
+.rows input{font-size:14px;padding:6px 4px}
+.rows td{padding:3px 2px}
+#inBud input[type=number]{width:9em}
+.rows th.r{text-align:right}
+.rows tr.fut input.e{background:transparent;border-style:dashed}
+.rows .st td:first-child input{border-color:var(--gold);box-shadow:inset 3px 0 0 var(--gold)}
+.cumt td,.cumt th{padding:7px 8px;font-size:14px}
+.cumt tr.st td{background:color-mix(in srgb,var(--gold) 16%,transparent);font-weight:600}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Construction Management &amp; Inspection</a><span class="sep">/</span><span>Earned value</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Construction Management &amp; Inspection</div>
+  <h1>Earned value and performance</h1>
+  <p>Cumulative earned value analysis from monthly PV, EV and AC: CV, SV, CPI, SPI, EAC by three methods, ETC, VAC, TCPI and earned schedule SPI(t), per the PMI Standard for Earned Value Management.</p>
+  <div class="proj">
+   <div><label for="proj">Project / contract</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="\text{CPI}=\frac{EV}{AC},\ \ \text{SPI}=\frac{EV}{PV},\ \ EAC=\frac{BAC}{\text{CPI}}" data-inline></span><small>PV, EV, AC, BAC, EAC in dollars, cumulative to the status date; indices dimensionless</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Budget <span>Performance measurement baseline</span></h2><div id="inBud"></div></div>
+  <div class="sec"><h2>Period data <span>Values for each month, not cumulative. Leave EV and AC blank for future months.</span></h2>
+   <div class="scroll"><table class="rows" id="rowsT" style="table-layout:fixed"><colgroup><col style="width:19%"><col span="3" style="width:27%"></colgroup></table></div>
+   <div class="row" style="margin-top:10px"><button class="btn alt mini" id="addRow" type="button">Add month</button><button class="btn alt mini" id="delRow" type="button">Remove last month</button></div>
+   <div class="tot" id="rowTot"></div>
+  </div>
+  <div class="sec"><h2>Forecast <span>Estimate at completion method</span></h2><div id="inFc"></div></div>
+  <div class="sec"><h2>Status thresholds <span>Dashboard zones for CPI and SPI</span></h2><div id="inThr"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="dash" viewBox="0 0 800 520" role="img" aria-label="Dashboard gauges for CPI and SPI with status zones, and progress bars for time, planned, earned and spent"></svg>
+   <div class="qbox"><div class="k" id="rk">Estimate at completion</div><div class="q"><span id="rv">-</span><small id="ru"></small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>How the answer responds</h2>
+ <p>Cumulative curves with the selected forecast, and the trend of the performance indices by month.</p>
+ <div class="card" style="margin-top:20px"><h3>Period and cumulative values</h3><p class="sub">Cumulative PV, EV and AC with the indices at the end of each month. The highlighted row is the status date (the last month with both EV and AC).</p><div class="scroll" id="cum"></div></div>
+ <div class="charts">
+  <div class="card"><h3>S-curves and the forecast</h3><p class="sub">Cumulative PV for the whole baseline, EV and AC to date, and the projection of AC to your selected EAC at the forecast finish. The dashed horizontal lines are BAC and EAC.</p><div class="cfig"><canvas id="cS"></canvas></div></div>
+  <div class="card"><h3>CPI and SPI trend</h3><p class="sub">Cumulative indices at each month-end, the monthly (incremental) CPI, and the time-based SPI(t). Dashed lines: 1.00 and the green and red thresholds.</p><div class="cfig"><canvas id="cT"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Monthly status points or alternative forecasts. Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. August 2026 status" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1 substitutes your current inputs into every equation. The logic section explains how the calculator gets from the period table to the forecast. Part 2 derives each measure, proves the properties the interpretation relies on, and states where the method stops being valid.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>How the calculator works</h3>
+ <div class="logic">
+  <div><b>1. Accumulate</b>Monthly PV, EV and AC are summed into cumulative curves with PV<sub>0</sub> = EV<sub>0</sub> = AC<sub>0</sub> = 0. The status date is the last month in which both EV and AC are entered; the planned duration PD is the number of baseline months.</div>
+  <div><b>2. Variances and indices</b>At the status date: CV = EV &minus; AC, SV = EV &minus; PV, CPI = EV/AC, SPI = EV/PV, with percentages of EV and PV. Divisions by zero return "-" rather than a number.</div>
+  <div><b>3. Forecasts</b>EAC by three methods: BAC/CPI (current cost efficiency continues); AC + (BAC &minus; EV) (remaining work at budget); AC + (BAC &minus; EV)/(CPI&middot;SPI) (cost and schedule both drive the rest). Your selected method sets ETC = EAC &minus; AC, VAC = BAC &minus; EAC and TCPI to EAC. TCPI to BAC is always shown.</div>
+  <div><b>4. Earned schedule</b>Finds the whole month C with PV<sub>C</sub> &le; EV &lt; PV<sub>C+1</sub> by a linear scan of the cumulative PV, then interpolates linearly inside that month: ES = C + (EV &minus; PV<sub>C</sub>)/(PV<sub>C+1</sub> &minus; PV<sub>C</sub>). This is exact for straight-line spending within a month, so no iterative solver or tolerance is needed. SPI(t) = ES/AT and the time forecast is PD/SPI(t).</div>
+  <div><b>5. Checks</b>Zones: index &ge; green threshold is on target, between the red and green thresholds needs watching, below red needs corrective action, and above the upper threshold is flagged for review of the baseline or of front-loaded EV. TCPI to BAC above CPI by more than your gap means the budget is unlikely to be recovered. Baseline PV must sum to BAC.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) A time-phased performance measurement baseline exists: every work package has a budget and a plan, and their sum over time is the PV curve, totalling BAC. (2) EV is claimed by an objective rule (percent complete, milestones, units in place) in the same dollars as the budget. (3) AC is recorded for the same scope and period as EV (accruals included). (4) The past is the best available predictor of the future for the forecast methods, unless you pick the method that says otherwise.</p>
+
+ <div class="thm"><b>1. Definitions.</b> Let the budget for the whole scope be BAC. At time t the planned value PV(t) is the budget of work scheduled to be done by t, the earned value EV(t) is the budget of work actually done, and AC(t) is what it actually cost. Comparing the same work at two prices gives cost performance; comparing two amounts of work at the same price gives schedule performance:
+  <div class="eq" data-tex="CV=EV-AC,\quad \text{CPI}=\frac{EV}{AC};\qquad SV=EV-PV,\quad \text{SPI}=\frac{EV}{PV};\qquad CV\%=\frac{CV}{EV},\ \ SV\%=\frac{SV}{PV}"></div>
+  CPI is the dollars of budgeted work earned per dollar spent. All four quantities are in the same currency, so the indices are dimensionless.</div>
+
+ <div class="thm"><b>2. Estimate at completion.</b> EAC = AC + ETC, where ETC is the cost of the remaining budgeted work BAC &minus; EV. Each method assumes a different efficiency for that work:
+  <div class="eq" data-tex="ETC_1=\frac{BAC-EV}{\text{CPI}},\qquad ETC_2=BAC-EV,\qquad ETC_3=\frac{BAC-EV}{\text{CPI}\cdot\text{SPI}}"></div>
+  Then VAC = BAC &minus; EAC. The to-complete performance index is the efficiency the remaining work must achieve to finish at a target, the remaining work divided by the remaining funds:
+  <div class="eq" data-tex="\text{TCPI}_{BAC}=\frac{BAC-EV}{BAC-AC},\qquad \text{TCPI}_{EAC}=\frac{BAC-EV}{EAC-AC}"></div></div>
+
+ <div class="thm"><b>3. Theorem: BAC/CPI is the same as finishing the rest at the current CPI.</b> Substitute CPI = EV/AC:
+  <div class="eq" data-tex="\frac{BAC}{\text{CPI}}=\frac{BAC\cdot AC}{EV}=AC+\frac{(BAC-EV)\,AC}{EV}=AC+\frac{BAC-EV}{\text{CPI}}\qquad\blacksquare"></div>
+  So method 1 does not re-price the work already done; it applies CPI only to what is left. It follows that EAC<sub>3</sub> &minus; EAC<sub>1</sub> = (BAC &minus; EV)/CPI &middot; (1/SPI &minus; 1), which is positive exactly when SPI &lt; 1: a late project is forecast to cost more under method 3. Also TCPI<sub>EAC</sub> = CPI under method 1 (the forecast is self-consistent), and for AC &lt; BAC, TCPI<sub>BAC</sub> &gt; 1 if and only if EV &lt; AC, that is CPI &lt; 1.</div>
+
+ <div class="thm"><b>4. Theorem: SV in dollars and SPI always return to 0 and 1 at completion, however late the project.</b> At completion all budgeted work has been done, so EV = BAC. The baseline is fully planned by the planned finish PD, so for any finish time t<sub>f</sub> &ge; PD, PV(t<sub>f</sub>) = BAC. Therefore
+  <div class="eq" data-tex="SV(t_f)=EV-PV=BAC-BAC=0,\qquad \text{SPI}(t_f)=\frac{BAC}{BAC}=1\qquad\blacksquare"></div>
+  A project finishing late reports SV = 0 and SPI = 1 on its last day, and in the late stages of a late project the dollar measures drift toward those values regardless of the actual delay. Earned schedule fixes this by measuring schedule in time: ES is the time at which the current EV should have been earned, so at completion ES = PD while the actual time AT = t<sub>f</sub>:
+  <div class="eq" data-tex="ES=C+\frac{EV-PV_C}{PV_{C+1}-PV_C},\qquad \text{SPI}(t)=\frac{ES}{AT}\ \xrightarrow{\ \text{completion}\ }\ \frac{PD}{t_f}<1\ \ \text{when late}"></div>
+  The interpolation is exact if PV accrues linearly within the month; with monthly data the error is at most a fraction of one month.</div>
+
+ <div class="thm"><b>5. Status interpretation.</b> Because CPI and SPI are ratios against the same baseline, their position relative to 1 reads directly:
+  <div class="eq" data-tex="\text{CPI}>1:\ \text{under budget};\ \ \text{CPI}<1:\ \text{over budget};\qquad \text{SPI}>1:\ \text{ahead};\ \ \text{SPI}<1:\ \text{behind}"></div>
+  The green and red thresholds (0.95 and 0.90 by default) are organisational choices, not values set by either standard; set them to your owner's or agency's reporting rules. A TCPI well above the CPI achieved to date means the plan to finish on budget demands an improvement the project has not shown.</div>
+
+ <div class="thm"><b>6. Units.</b> PV, EV, AC, BAC, EAC, ETC, CV, SV and VAC are currency. CPI, SPI, TCPI and SPI(t) are ratios of like quantities and have no units. ES, AT, PD and SV(t) are in reporting periods (months here); the independent EAC in time, IEAC(t) = PD/SPI(t), is in months. No unit constants are involved.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>The analysis is only as good as the baseline and the EV claims. Front-loaded or subjective percent-complete claims inflate CPI and SPI early; unrecorded accruals deflate AC. Agree EV rules (for example units in place from the pay estimate) before relying on the indices.</li>
+  <li>Index-based forecasts assume past efficiency continues. After a change order, rebaseline, scope transfer or a one-off cost event, the cumulative indices mix two regimes; a bottom-up ETC is better.</li>
+  <li>Project-level SPI hides the critical path: a project can earn value on non-critical work while the critical path slips. Use the CPM schedule for completion dates; SPI(t) is a cross-check.</li>
+  <li>Earned schedule here interpolates monthly PV linearly and assumes the baseline ends at month PD. Weekly data and a validated PMB give better resolution.</li>
+  <li>This is a calculator for the analysis measures only. It is not an earned value management system in the sense of EIA-748, which covers organisation, planning and scheduling, accounting, analysis and revisions.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>Project Management Institute (2019). <i>The Standard for Earned Value Management</i> (ANSI/PMI 19-006-2019). PMI, Newtown Square, PA. ISBN 978-1-62825-638-3. Builds on the <i>Practice Standard for Earned Value Management</i>, 2nd ed. (PMI, 2011). <a href="https://www.pmi.org/standards/earned-value-management">pmi.org</a></li>
+  <li>SAE International (2026). <i>EIA-748-E, Earned Value Management Systems</i>, supersedes EIA-748-D (2019); first published as ANSI/EIA-748. <a href="https://saemobilus.sae.org/standards/eia748e-earned-value-management-systems">sae.org</a></li>
+  <li>Project Management Institute (2017). <i>A Guide to the Project Management Body of Knowledge (PMBOK Guide)</i>, 6th ed., Section 7.4 Control Costs (earned value analysis and forecasting).</li>
+  <li>Lipke, W. (2003). Schedule is different. <i>The Measurable News</i>, College of Performance Management. Earned schedule papers: <a href="https://www.earnedschedule.com/Papers.shtml">earnedschedule.com</a></li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,$$,f,tf,svg,pal,esc}=AK;
+const METH={cpi:'BAC / CPI',atyp:'AC + (BAC − EV)',cs:'AC + (BAC − EV) / (CPI·SPI)'};
+const fin=x=>typeof x==='number'&&Number.isFinite(x);
+const val=x=>x===''||x==null?null:(fin(+x)?+x:null);
+const money=(x,d=0)=>fin(x)?(x<0?'−':'')+'$'+f(Math.abs(x),d):'-';
+const mk=x=>{if(!fin(x))return'-';const a=Math.abs(x);return(x<0?'−':'')+'$'+(a>=1e6?f(a/1e6,2)+'M':a>=1e4?f(a/1e3,0)+'k':f(a,0))};
+const tm=x=>fin(x)?(x<0?'-':'')+'\\$'+f(Math.abs(x),0).replace(/,/g,'{,}'):'\\text{-}';
+const div=(a,b)=>fin(a)&&fin(b)&&Math.abs(b)>1e-12?a/b:NaN;
+
+/* ---------- pure calculation ---------- */
+function calc(S){
+ const rows=Array.isArray(S.rows)?S.rows:[],n=rows.length,BAC=fin(+S.bac)?+S.bac:NaN;
+ const pv=rows.map(r=>val(r.pv)||0),ev=rows.map(r=>val(r.ev)),ac=rows.map(r=>val(r.ac));
+ let k=-1;for(let i=0;i<n;i++)if(ev[i]!=null&&ac[i]!=null)k=i;
+ let gaps=0;const PVc=[0],EVc=[0],ACc=[0];
+ for(let i=0;i<n;i++){PVc.push(PVc[i]+pv[i]);if(i<=k){if(ev[i]==null||ac[i]==null)gaps++;EVc.push(EVc[i]+(ev[i]||0));ACc.push(ACc[i]+(ac[i]||0))}}
+ const r={n,BAC,k,AT:k+1,PD:n,PVc,EVc,ACc,gaps,pvSum:PVc[n],labels:rows.map((x,i)=>String(x.m||`M${i+1}`)),has:k>=0};
+ const t=k+1,PV=PVc[t],EV=r.has?EVc[t]:NaN,AC=r.has?ACc[t]:NaN;Object.assign(r,{PV,EV,AC});
+ r.CV=EV-AC;r.SV=EV-PV;r.CPI=div(EV,AC);r.SPI=div(EV,PV);r.CVp=div(r.CV,EV);r.SVp=div(r.SV,PV);
+ r.EAC1=div(BAC,r.CPI);r.EAC2=AC+(BAC-EV);r.EAC3=AC+div(BAC-EV,r.CPI*r.SPI);
+ r.meth=METH[S.meth]?S.meth:'cpi';r.EAC=r.meth==='cpi'?r.EAC1:r.meth==='atyp'?r.EAC2:r.EAC3;
+ r.ETC=r.EAC-AC;r.VAC=BAC-r.EAC;r.VACp=div(r.VAC,BAC);
+ r.TCPIb=BAC-AC>0?div(BAC-EV,BAC-AC):NaN;r.TCPIe=r.EAC-AC>0?div(BAC-EV,r.EAC-AC):NaN;r.bacGone=fin(AC)&&AC>=BAC;
+ r.pc=div(EV,BAC);r.ps=div(AC,BAC);r.pp=div(PV,BAC);r.te=div(t,n);
+ // earned schedule
+ const es=v=>{if(!fin(v))return NaN;if(v>=PVc[n]-1e-9)return n;let C=0;for(let j=0;j<=n;j++)if(PVc[j]<=v+1e-9)C=j;const d=PVc[C+1]-PVc[C];return C+(d>0?(v-PVc[C])/d:0)};
+ r.ES=es(EV);r.SPIt=div(r.ES,t);r.SVt=r.ES-t;r.IEACt=div(n,r.SPIt);r.useES=!!S.es;
+ r.tF=r.useES?r.IEACt:div(n,r.SPI);
+ // trend
+ r.trend=[];for(let j=1;j<=t;j++){const e=EVc[j],a=ACc[j],p=PVc[j];r.trend.push({t:j,CPI:div(e,a),SPI:div(e,p),SPIt:div(es(e),j),cpiP:div(ev[j-1],ac[j-1])})}
+ // status
+ const g=fin(+S.gLo)?+S.gLo:0.95,rd=fin(+S.rLo)?+S.rLo:0.9,hi=fin(+S.hi)?+S.hi:1.1;r.g=g;r.rd=rd;r.hi=hi;
+ const zone=x=>!fin(x)?'na':x<rd?'bad':x<g?'warn':x>hi?'hi':'ok';r.zC=zone(r.CPI);r.zS=zone(r.useES?r.SPIt:r.SPI);
+ r.state=!r.has||!fin(BAC)||BAC<=0?'na':(r.zC==='bad'||r.zS==='bad')?'bad':(r.zC==='warn'||r.zS==='warn')?'warn':'ok';
+ r.gap=fin(+S.gap)?+S.gap:0.1;
+ return r}
+
+/* ---------- dashboard figure ---------- */
+const LO=0.6,HI=1.4;
+function gauge(s,P,cx,cy,R,title,v,v2,mark,r){const ang=x=>Math.PI*(1-(Math.min(HI,Math.max(LO,x))-LO)/(HI-LO)),pt=(x,rr)=>[cx+rr*Math.cos(ang(x)),cy-rr*Math.sin(ang(x))];
+ const arc=(a,b,col)=>{const[x1,y1]=pt(a,R),[x2,y2]=pt(b,R);svg('path',{d:`M${x1},${y1} A${R},${R} 0 0 1 ${x2},${y2}`,fill:'none',stroke:col,'stroke-width':28},s)};
+ const zc={bad:P.bad,warn:P.dark?'#d9a441':'#d08a2a',ok:P.dark?'#5fbf88':'#2e8b57',hi:P.series[2]};
+ arc(LO,r.rd,zc.bad);arc(r.rd,r.g,zc.warn);arc(r.g,r.hi,zc.ok);arc(r.hi,HI,zc.hi);
+ [0.6,0.8,0.9,1.0,1.1,1.2,1.4].forEach(x=>{const[a,b]=pt(x,R+16),[c,d]=pt(x,R+24);svg('line',{x1:pt(x,R-14)[0],y1:pt(x,R-14)[1],x2:pt(x,R+16)[0],y2:pt(x,R+16)[1],stroke:P.card,'stroke-width':x===1?3:1.5},s);svg('text',{x:c,y:d+4,'text-anchor':'middle','font-size':12,fill:P.mute,text:f(x,1)},s)});
+ if(fin(mark)){const[a,b]=pt(mark,R+15),[c,d]=pt(mark,R+2);svg('path',{d:`M${a},${b} L${c},${d}`,stroke:P.ink,'stroke-width':4,'stroke-linecap':'round'},s)}
+ if(fin(v2)){const[x,y]=pt(v2,R-20);svg('line',{x1:cx,y1:cy,x2:x,y2:y,stroke:P.gold,'stroke-width':4,'stroke-dasharray':'7 5','stroke-linecap':'round'},s)}
+ if(fin(v)){const[x,y]=pt(v,R-18);svg('line',{x1:cx,y1:cy,x2:x,y2:y,stroke:P.ink,'stroke-width':5,'stroke-linecap':'round'},s)}
+ svg('circle',{cx,cy,r:9,fill:P.ink},s);
+ svg('text',{x:cx,y:cy+34,'text-anchor':'middle','font-size':30,'font-weight':700,fill:P.navyT,text:`${title} ${fin(v)?f(v,2):'-'}`},s);
+ return zc}
+function draw(S,r){const P=pal(),s=$('#dash');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ // progress bars (top right)
+ const bars=[['Time elapsed',r.te,`month ${r.AT} of ${r.PD}`],['Planned (PV/BAC)',r.pp,mk(r.PV)],['Earned (EV/BAC)',r.pc,mk(r.EV)],['Spent (AC/BAC)',r.ps,mk(r.AC)]];
+ const bx=548,bw=172;svg('text',{x:400,y:30,'font-size':14,'font-weight':700,fill:P.navyT,text:`Status: ${r.has?r.labels[r.k]:'no progress entered'}  ·  BAC ${mk(r.BAC)}`},s);
+ bars.forEach(([l,v,sub],i)=>{const y=52+i*40;svg('text',{x:400,y:y+14,'font-size':13,fill:P.ink,text:l},s);svg('text',{x:400,y:y+29,'font-size':11,fill:P.mute,text:sub},s);
+  svg('rect',{x:bx,y,width:bw,height:20,rx:4,fill:P.dark?'#1b2f4d':'#dfe5ec'},s);
+  if(fin(v))svg('rect',{x:bx,y,width:Math.max(0,Math.min(1,v))*bw,height:20,rx:4,fill:[P.mute,P.series[0],P.gold,P.series[4]][i]},s);
+  svg('text',{x:bx+bw+8,y:y+15,'font-size':14,'font-weight':600,fill:P.ink,text:fin(v)?f(v*100,1)+'%':'-'},s)});
+ // EAC marker against BAC
+ if(fin(r.EAC)&&fin(r.BAC)&&r.BAC>0){const y=218,w=bw,x0=bx,e=r.EAC/r.BAC,xx=x0+Math.min(1.3,e)/1.3*w,xb=x0+w/1.3;
+  svg('text',{x:400,y:y+14,'font-size':13,fill:P.ink,text:'EAC / BAC'},s);svg('rect',{x:x0,y,width:w,height:20,rx:4,fill:P.dark?'#1b2f4d':'#dfe5ec'},s);
+  svg('rect',{x:x0,y,width:Math.max(0,xx-x0),height:20,rx:4,fill:e>1?P.bad:P.ok,opacity:.8},s);svg('line',{x1:xb,y1:y-4,x2:xb,y2:y+24,stroke:P.ink,'stroke-width':2},s);
+  svg('text',{x:bx+bw+8,y:y+15,'font-size':14,'font-weight':600,fill:e>1?P.bad:P.ok,text:f(e*100,1)+'%'},s)}
+ // gauges
+ const zc=gauge(s,P,210,430,135,'CPI',r.CPI,null,r.TCPIb,r);
+ gauge(s,P,590,430,135,'SPI',r.SPI,r.useES?r.SPIt:null,null,r);
+ if(r.useES)svg('text',{x:590,y:500,'text-anchor':'middle','font-size':14,fill:P.goldT,'font-weight':600,text:`SPI(t) ${f(r.SPIt,2)}  ·  ES ${f(r.ES,2)} of ${r.AT} months`},s);
+ svg('text',{x:210,y:500,'text-anchor':'middle','font-size':14,fill:P.mute,text:`TCPI to BAC ${fin(r.TCPIb)?f(r.TCPIb,2):r.bacGone?'n/a, budget spent':'-'} (rim mark)`},s);
+ AK.legend($('#legend'),[[zc.bad,`Below ${f(r.rd,2)}: act`],[zc.warn,`${f(r.rd,2)} to ${f(r.g,2)}: watch`],[zc.ok,`${f(r.g,2)} to ${f(r.hi,2)}: on target`],[zc.hi,`Above ${f(r.hi,2)}: review baseline`],[P.gold,'SPI(t), earned schedule',true]]);
+}
+
+/* ---------- cumulative table ---------- */
+function cumTable(S,r){const L=r.labels;let h=`<table class="tbl stack cumt"><thead><tr><th>Month</th><th class="r">PV</th><th class="r">EV</th><th class="r">AC</th><th class="r">Cum PV</th><th class="r">Cum EV</th><th class="r">Cum AC</th><th class="r">CPI</th><th class="r">SPI</th><th class="r">SPI(t)</th></tr></thead><tbody>`;
+ for(let i=0;i<r.n;i++){const done=i<=r.k,tr=r.trend[i]||{},row=S.rows[i];
+  h+=`<tr class="${i===r.k?'st':''}"><td>${esc(L[i])}</td><td class="r">${money(val(row.pv)||0)}</td><td class="r">${done?money(val(row.ev)):''}</td><td class="r">${done?money(val(row.ac)):''}</td><td class="r">${money(r.PVc[i+1])}</td><td class="r">${done?money(r.EVc[i+1]):''}</td><td class="r">${done?money(r.ACc[i+1]):''}</td><td class="r">${done?f(tr.CPI,3):''}</td><td class="r">${done?f(tr.SPI,3):''}</td><td class="r">${done?f(tr.SPIt,3):''}</td></tr>`}
+ return h+`</tbody></table>`}
+
+/* ---------- live proof (Part 1) ---------- */
+function live(S,r){if(!r.has){AK.steps($('#live'),[{t:'No progress entered',x:'Enter EV and AC for at least one month.'}]);return}
+ const t=r.AT,c=r.k;const sumT=a=>a.slice(0,t).map(x=>tm(val(x)||0));
+ const st=[
+ {t:'Cumulative values at the status date',tex:`PV=\\sum_{i=1}^{${t}}PV_i=${tm(r.PV)},\\quad EV=${tm(r.EV)},\\quad AC=${tm(r.AC)}`,x:`Status month ${esc(r.labels[c])} (month ${t} of ${r.PD}). ${r.gaps?`${r.gaps} earlier month(s) had blank EV or AC and were counted as zero.`:''}`},
+ {t:'Cost variance and cost performance index',tex:`CV=EV-AC=${tm(r.EV)}-${tm(r.AC)}=${tm(r.CV)},\\qquad \\text{CPI}=\\frac{EV}{AC}=${tf(r.CPI,3)}`,x:`CV% = CV/EV = ${f(r.CVp*100,1)}%. ${r.CPI>=1?'Under or on budget.':'Over budget: each dollar spent earns '+f(r.CPI,2)+' dollars of work.'}`},
+ {t:'Schedule variance and schedule performance index',tex:`SV=EV-PV=${tm(r.EV)}-${tm(r.PV)}=${tm(r.SV)},\\qquad \\text{SPI}=\\frac{EV}{PV}=${tf(r.SPI,3)}`,x:`SV% = SV/PV = ${f(r.SVp*100,1)}%. ${r.SPI>=1?'Ahead of or on plan.':'Behind plan.'}`},
+ {t:'EAC, method 1: current cost efficiency continues',tex:`EAC_1=\\frac{BAC}{\\text{CPI}}=\\frac{${tm(r.BAC)}}{${tf(r.CPI,4)}}=${tm(r.EAC1)}`},
+ {t:'EAC, method 2: remaining work at budget',tex:`EAC_2=AC+(BAC-EV)=${tm(r.AC)}+(${tm(r.BAC)}-${tm(r.EV)})=${tm(r.EAC2)}`},
+ {t:'EAC, method 3: cost and schedule both drive the remaining work',tex:`EAC_3=AC+\\frac{BAC-EV}{\\text{CPI}\\cdot\\text{SPI}}=${tm(r.AC)}+\\frac{${tm(r.BAC-r.EV)}}{${tf(r.CPI,4)}\\times${tf(r.SPI,4)}}=${tm(r.EAC3)}`},
+ {t:'Estimate to complete and variance at completion',tex:`ETC=EAC-AC=${tm(r.EAC)}-${tm(r.AC)}=${tm(r.ETC)},\\qquad VAC=BAC-EAC=${tm(r.VAC)}`,x:`Selected method: ${METH[r.meth]}. VAC is ${f(r.VACp*100,1)}% of BAC.`},
+ {t:'To-complete performance index',tex:`\\text{TCPI}_{BAC}=\\frac{BAC-EV}{BAC-AC}=\\frac{${tm(r.BAC-r.EV)}}{${tm(r.BAC-r.AC)}}=${fin(r.TCPIb)?tf(r.TCPIb,3):'\\text{n/a}'},\\qquad \\text{TCPI}_{EAC}=\\frac{BAC-EV}{EAC-AC}=${fin(r.TCPIe)?tf(r.TCPIe,3):'\\text{n/a}'}`,x:r.bacGone?'AC has reached BAC: finishing within the budget is no longer possible.':`To finish within BAC the remaining work must run at ${f(r.TCPIb,2)} against ${f(r.CPI,2)} achieved so far.`},
+ {t:'Percent complete, spent and planned',tex:`\\frac{EV}{BAC}=${tf(r.pc*100,1)}\\%,\\qquad \\frac{AC}{BAC}=${tf(r.ps*100,1)}\\%,\\qquad \\frac{PV}{BAC}=${tf(r.pp*100,1)}\\%`}];
+ if(r.useES){const C=Math.min(Math.floor(r.ES+1e-9),r.PD);const C1=Math.min(C+1,r.PD);
+  st.push({t:'Earned schedule',tex:r.ES>=r.PD?`EV\\ge PV_{${r.PD}}\\ \\Rightarrow\\ ES=PD=${r.PD}`:`PV_{${C}}=${tm(r.PVc[C])}\\le EV<PV_{${C1}}=${tm(r.PVc[C1])}\\ \\Rightarrow\\ ES=${C}+\\frac{${tm(r.EV)}-${tm(r.PVc[C])}}{${tm(r.PVc[C1])}-${tm(r.PVc[C])}}=${tf(r.ES,3)}\\ \\text{months}`},
+  {t:'Time-based schedule index and forecast',tex:`\\text{SPI}(t)=\\frac{ES}{AT}=\\frac{${tf(r.ES,3)}}{${t}}=${tf(r.SPIt,3)},\\quad SV(t)=ES-AT=${tf(r.SVt,2)}\\ \\text{mo},\\quad IEAC(t)=\\frac{PD}{\\text{SPI}(t)}=\\frac{${r.PD}}{${tf(r.SPIt,3)}}=${tf(r.IEACt,1)}\\ \\text{mo}`,x:`Forecast finish about ${f(r.IEACt-r.PD,1)} months ${r.IEACt>=r.PD?'after':'before'} the planned ${r.PD}. Compare the dollar SPI ${f(r.SPI,3)}.`})}
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgS(P){const r=APP.R;const n=r.n,xs=[...Array(n+1).keys()];
+ const ds=[{label:'PV (baseline)',data:xs.map(i=>({x:i,y:r.PVc[i]})),borderColor:P.series[0],borderWidth:2.5,pointRadius:2},
+  {label:'EV (earned)',data:r.EVc.map((y,i)=>({x:i,y})),borderColor:P.gold,borderWidth:3,pointRadius:2},
+  {label:'AC (actual cost)',data:r.ACc.map((y,i)=>({x:i,y})),borderColor:P.series[4],borderWidth:2.5,pointRadius:2}];
+ const tF=fin(r.tF)?Math.min(r.tF,n*3):n;
+ if(r.has&&fin(r.EAC))ds.push({label:'AC projected to EAC',data:[{x:r.AT,y:r.AC},{x:tF,y:r.EAC}],borderColor:P.series[4],borderDash:[6,5],borderWidth:2,pointRadius:[0,5]},
+  {label:'EV projected to BAC',data:[{x:r.AT,y:r.EV},{x:tF,y:r.BAC}],borderColor:P.gold,borderDash:[3,4],borderWidth:2,pointRadius:0});
+ const xmax=Math.ceil(Math.max(n,tF||0));
+ ds.push({label:'BAC',data:[{x:0,y:r.BAC},{x:xmax,y:r.BAC}],borderColor:P.mute,borderDash:[2,4],borderWidth:1.5,pointRadius:0});
+ if(fin(r.EAC))ds.push({label:'EAC',data:[{x:0,y:r.EAC},{x:xmax,y:r.EAC}],borderColor:P.bad,borderDash:[8,5],borderWidth:1.5,pointRadius:0});
+ const o=AK.chartBase(P,'Month (end of period)','Cumulative cost');o.scales.x.min=0;o.scales.x.max=xmax;o.scales.y.min=0;
+ o.scales.x.ticks=Object.assign({},o.scales.x.ticks,{stepSize:1,autoSkip:true,maxRotation:0,callback:v=>v===0?'start':v<=n?r.labels[v-1]:`+${v-n}`});
+ o.scales.y.ticks=Object.assign({},o.scales.y.ticks,{callback:v=>mk(v)});
+ o.plugins.tooltip.callbacks={label:c=>`${c.dataset.label}: ${money(c.parsed.y)}`};
+ return{type:'line',data:{datasets:ds},options:o}}
+function cfgT(P){const r=APP.R,tr=r.trend,n=r.n;const lim=(x)=>fin(x)?x:null;
+ const ds=[{label:'CPI (cumulative)',data:tr.map(p=>({x:p.t,y:lim(p.CPI)})),borderColor:P.series[4],borderWidth:2.5,pointRadius:3},
+  {label:'SPI (cumulative)',data:tr.map(p=>({x:p.t,y:lim(p.SPI)})),borderColor:P.series[0],borderWidth:2.5,pointRadius:3}];
+ if(r.useES)ds.push({label:'SPI(t)',data:tr.map(p=>({x:p.t,y:lim(p.SPIt)})),borderColor:P.gold,borderDash:[6,4],borderWidth:2.5,pointRadius:3});
+ ds.push({label:'Monthly CPI',type:'scatter',data:tr.map(p=>({x:p.t,y:lim(p.cpiP)})),backgroundColor:P.mute,pointRadius:4,pointStyle:'rectRot'});
+ const band=(y,c,l)=>({label:l,data:[{x:0.5,y},{x:Math.max(n,1)+0.5,y}],borderColor:c,borderWidth:l?1.5:1,borderDash:[4,4],pointRadius:0});
+ ds.push(band(1,P.ink,'1.00'),band(r.g,P.ok,`Green ≥ ${f(r.g,2)}`),band(r.rd,P.bad,`Red < ${f(r.rd,2)}`));
+ const vals=ds.flatMap(d=>d.data.map(p=>p.y)).filter(fin);
+ const o=AK.chartBase(P,'Month','Index');o.scales.x.min=0.5;o.scales.x.max=Math.max(n,1)+0.5;
+ o.scales.y.min=Math.min(0.7,Math.floor(Math.min(...vals)*20)/20);o.scales.y.max=Math.max(1.2,Math.ceil(Math.max(...vals)*20)/20);
+ o.scales.x.afterBuildTicks=ax=>{ax.ticks=[...Array(Math.max(n,1)).keys()].map(i=>({value:i+1}))};o.scales.x.ticks=Object.assign({},o.scales.x.ticks,{autoSkip:true,maxRotation:0,callback:v=>v>=1&&v<=n?r.labels[Math.round(v)-1]:''});
+ return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- editable period table ---------- */
+let UPD=null;
+function buildRows(S){const t=$('#rowsT');const k=calc(S).k;
+ t.innerHTML=`<colgroup><col style="width:19%"><col span="3" style="width:27%"></colgroup><thead><tr><th>Month</th><th class="r">PV ($)</th><th class="r">EV ($)</th><th class="r">AC ($)</th></tr></thead><tbody>${S.rows.map((r,i)=>`<tr class="${i===k?'st':''} ${i>k?'fut':''}"><td><input type="text" data-i="${i}" data-k="m" aria-label="Month ${i+1} label" value="${esc(r.m)}"></td>${['pv','ev','ac'].map(c=>`<td><input type="number" inputmode="decimal" step="any" min="0" class="${c==='pv'?'':'e'}" data-i="${i}" data-k="${c}" aria-label="${c.toUpperCase()} for ${esc(r.m||'month '+(i+1))}" value="${r[c]==null?'':r[c]}"></td>`).join('')}</tr>`).join('')}</tbody>`;
+ $$('input',t).forEach(el=>el.addEventListener('input',()=>{const i=+el.dataset.i,c=el.dataset.k;if(c==='m')S.rows[i].m=el.value;else{const v=el.value.trim()===''?null:parseFloat(el.value);if(v!==null&&!fin(v))return;S.rows[i][c]=v}
+  UPD&&UPD();const kk=calc(S).k;$$('tbody tr',t).forEach((tr,j)=>{tr.classList.toggle('st',j===kk);tr.classList.toggle('fut',j>kk)})}))}
+function rowTot(S,r){$('#rowTot').innerHTML=`<span>Baseline PV total</span><b style="color:${fin(r.BAC)&&Math.abs(r.pvSum-r.BAC)>0.005*r.BAC?'var(--bad)':'inherit'}">${money(r.pvSum)}</b><span>${r.n} months</span>`}
+
+/* ---------- app ---------- */
+const MON=['Mar 26','Apr 26','May 26','Jun 26','Jul 26','Aug 26','Sep 26','Oct 26','Nov 26','Dec 26'];
+const PVd=[80000,150000,240000,300000,330000,330000,300000,270000,230000,170000],EVd=[70000,130000,210000,270000,300000,290000],ACd=[75000,140000,230000,290000,320000,310000];
+const APP=AK.app({key:'construction.earned-value',
+ defaults:{proj:'Sample: Main Street roadway and drainage improvements (CM)',by:'',bac:2400000,rows:MON.map((m,i)=>({m,pv:PVd[i],ev:EVd[i]??null,ac:ACd[i]??null})),meth:'cpi',es:true,gLo:0.95,rLo:0.90,hi:1.10,gap:0.10},
+ forms:{
+  '#inBud':[{k:'bac',label:'Budget at completion, BAC',unit:'$',type:'number',min:0,max:1e11,step:1000,hint:'Must equal the sum of monthly PV.'}],
+  '#inFc':[{k:'meth',label:'EAC method for ETC, VAC and TCPI to EAC',type:'select',hint:'1: cumulative CPI applies to remaining work. 2: remaining work at budget rate. 3: remaining work at CPI × SPI.',options:[['cpi','1. BAC / CPI'],['atyp','2. AC + (BAC − EV)'],['cs','3. AC + (BAC − EV) / (CPI·SPI)']]},
+   {k:'es',label:'Earned schedule SPI(t); used for the forecast finish',type:'check'}],
+  '#inThr':[{grid:2,fields:[{k:'gLo',label:'Green at or above',type:'number',min:0.5,max:1.2,step:0.01},{k:'rLo',label:'Red below',type:'number',min:0.3,max:1.2,step:0.01},{k:'hi',label:'Review above',type:'number',min:1,max:2,step:0.01},{k:'gap',label:'TCPI − CPI flag',type:'number',min:0,max:1,step:0.01}]},
+   {html:'<p class="note">Typical values only (0.95, 0.90, 1.10, 0.10). Neither the PMI standard nor EIA-748 sets these zones: use your owner\'s or agency\'s reporting thresholds.</p>'}]},
+ setup(S,update){UPD=update;buildRows(S);
+  $('#addRow').addEventListener('click',()=>{S.rows.push({m:`M${S.rows.length+1}`,pv:0,ev:null,ac:null});buildRows(S);update()});
+  $('#delRow').addEventListener('click',()=>{if(S.rows.length>1){S.rows.pop();buildRows(S);update()}})},
+ onSync(S){if(!Array.isArray(S.rows)||!S.rows.length)S.rows=[{m:'M1',pv:0,ev:null,ac:null}];buildRows(S)},
+ calc,
+ render(S,r){
+  $('#rk').textContent=`Estimate at completion, ${r.meth==='cpi'?'BAC/CPI':r.meth==='atyp'?'AC + (BAC − EV)':'CPI·SPI'}`;
+  $('#rv').textContent=r.has?mk(r.EAC):'-';$('#ru').textContent='';
+  $('#rs').textContent=r.has?`VAC ${mk(r.VAC)} (${f(r.VACp*100,1)}% of BAC)`:'Enter EV and AC for at least one month';
+  const W=[];
+  if(!(r.BAC>0))W.push({t:'Enter a budget at completion greater than zero.',cls:'bad'});
+  if(r.has&&fin(r.BAC)&&Math.abs(r.pvSum-r.BAC)>0.005*r.BAC)W.push({t:`Baseline PV sums to ${money(r.pvSum)} but BAC is ${money(r.BAC)} (${f((r.pvSum-r.BAC)/r.BAC*100,1)}%). Forecasts and earned schedule assume the PV curve ends at BAC; reconcile the baseline.`,cls:'bad'});
+  if(r.gaps)W.push(`${r.gaps} month(s) before the status date have a blank EV or AC and are counted as zero. Enter 0 if intended.`);
+  if(r.has){const sx=r.useES?r.SPIt:r.SPI,cs=!fin(r.CPI)?'CPI undefined (AC = 0)':r.CPI>1.0005?'under budget':r.CPI>=0.9995?'on budget':'over budget',ss=sx>1.0005?'ahead of schedule':sx>=0.9995?'on schedule':'behind schedule';
+   const cls=r.state==='bad'?'bad':r.state==='warn'?'warn':'ok';
+   W.push({t:`${r.labels[r.k]}: ${cs} (CPI ${f(r.CPI,2)}, CV ${mk(r.CV)}) and ${ss} (SPI ${f(r.SPI,2)}${r.useES?`, SPI(t) ${f(r.SPIt,2)}, ${f(Math.abs(r.SVt),1)} months ${r.SVt<0?'late':'early'}`:''}).`,cls});
+   if(r.zC==='bad')W.push({t:`CPI ${f(r.CPI,2)} < ${f(r.rd,2)}. EAC (BAC/CPI) ${mk(r.EAC1)}, ${mk(r.EAC1-r.BAC)} over BAC. Identify cost drivers (quantity overruns, unit prices, extra work) and document corrective action or change orders.`,cls:'bad'});
+   if((r.useES?r.zS:r.zS)==='bad')W.push({t:`Schedule index ${f(r.useES?r.SPIt:r.SPI,2)} < ${f(r.rd,2)}. Review the CPM critical path; request a recovery schedule.`,cls:'bad'});
+   if(r.zC==='hi'||r.zS==='hi')W.push(`Index above ${f(r.hi,2)}: check for front-loaded EV claims, a slow baseline, or unbooked costs (accruals).`);
+   if(r.pc>=1-1e-9)W.push({t:`Work complete. Final cost ${money(r.AC)}, ${money(r.AC-r.BAC)} ${r.AC>r.BAC?'over':'under'} BAC.`,cls:r.AC>r.BAC?'bad':'ok'});
+   else if(r.bacGone)W.push({t:`AC (${mk(r.AC)}) has reached BAC with ${f((1-r.pc)*100,1)}% of the work left. TCPI to BAC is undefined; a new budget is required.`,cls:'bad'});
+   else if(fin(r.TCPIb)&&r.TCPIb-r.CPI>r.gap)W.push(`TCPI to BAC ${f(r.TCPIb,2)} vs CPI to date ${f(r.CPI,2)}: completion within BAC requires a ${f((r.TCPIb/r.CPI-1)*100,0)}% improvement in cost efficiency.`);
+   if(r.pc<0.15)W.push(`${f(r.pc*100,0)}% complete. Indices based on this little progress are unstable; forecasts are indicative only.`);
+   if(r.pc>0.6&&r.useES&&r.SPI-r.SPIt>0.03)W.push(`At ${f(r.pc*100,0)}% complete, SPI (${f(r.SPI,2)}) is converging toward 1.00; use SPI(t) ${f(r.SPIt,2)} for schedule status.`);
+   if(!r.useES&&r.pc>0.6)W.push('SV and SPI converge to 0 and 1.00 at completion regardless of lateness. Enable earned schedule for a time-based index.');}
+  AK.warns($('#warns'),W);
+  const st=$('#rst');st.hidden=false;st.className='status '+({ok:'ok',warn:'warn',bad:'bad',na:'warn'})[r.state];
+  st.textContent=({ok:'Within thresholds: on target',warn:'Watch: below green threshold',bad:'Does not meet: corrective action',na:'No status yet'})[r.state];
+  AK.kpis($('#kpis'),[{l:'Cost variance CV',v:mk(r.CV),cls:r.CV<0?'bad':'ok'},{l:'Schedule variance SV',v:mk(r.SV),cls:r.SV<0?'bad':'ok'},{l:'CPI',v:f(r.CPI,3),cls:r.zC==='bad'?'bad':''},{l:'SPI',v:f(r.SPI,3),cls:r.zS==='bad'&&!r.useES?'bad':''},
+   r.useES&&{l:'SPI(t), earned schedule',v:f(r.SPIt,3),cls:r.zS==='bad'?'bad':''},r.useES&&{l:'SV(t)',v:f(r.SVt,2),u:'months',cls:r.SVt<0?'bad':'ok'},{l:'EAC 1 · BAC/CPI',v:mk(r.EAC1)},{l:'EAC 2 · AC+(BAC−EV)',v:mk(r.EAC2)},{l:'EAC 3 · CPI·SPI',v:mk(r.EAC3)},
+   {l:'ETC',v:mk(r.ETC)},{l:'VAC',v:mk(r.VAC),cls:r.VAC<0?'bad':'ok'},{l:'TCPI to BAC',v:fin(r.TCPIb)?f(r.TCPIb,3):'-'},{l:'TCPI to EAC',v:fin(r.TCPIe)?f(r.TCPIe,3):'-'},
+   {l:'Percent complete',v:f(r.pc*100,1),u:'%'},{l:'Percent spent',v:f(r.ps*100,1),u:'%'}]);
+  rowTot(S,r);$('#cum').innerHTML=cumTable(S,r);draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cS',cfgS);AK.chart('cT',cfgT)},
+ scenarios:{cols:[['Status',(S,r)=>r.has?esc(r.labels[r.k]):'-'],['BAC',(S,r)=>mk(r.BAC)],['CPI',(S,r)=>f(r.CPI,3)],['SPI',(S,r)=>f(r.SPI,3)],['SPI(t)',(S,r)=>f(r.SPIt,3)],['EAC',(S,r)=>mk(r.EAC)],['VAC',(S,r)=>mk(r.VAC)],['TCPI (BAC)',(S,r)=>f(r.TCPIb,3)]]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#dash'),1200);const cs=await AK.chartPNG(cfgS,640,280),ct=await AK.chartPNG(cfgT,640,280);
+  return{title:'Earned Value and Performance Analysis',short:'Earned value | PMI EVM Standard',filename:`Earned value ${S.proj||''} ${r.has?r.labels[r.k]:''}`,
+   headline:{label:`Estimate at completion (${METH[r.meth]})`,value:r.has?`EAC = ${money(r.EAC)}`:'No progress entered',side:[`BAC ${money(r.BAC)}`,`CPI ${f(r.CPI,3)}  SPI ${f(r.SPI,3)}`,r.useES?`SPI(t) ${f(r.SPIt,3)}  ES ${f(r.ES,2)} of ${r.AT} mo`:'',`Status: ${r.has?r.labels[r.k]:'-'}`]},
+   sections:[{h:'Inputs',kv:[['Budget at completion',money(r.BAC)],['Baseline months / PV total',`${r.n} / ${money(r.pvSum)}`],['Status month',r.has?`${r.labels[r.k]} (month ${r.AT})`:'-'],['EAC method',METH[r.meth]],['Earned schedule',r.useES?'on':'off'],['Thresholds (green / red / review / TCPI gap)',`${f(r.g,2)} / ${f(r.rd,2)} / ${f(r.hi,2)} / ${f(r.gap,2)}`]]},
+    {h:'Period and cumulative values',table:{head:[['Month','PV','EV','AC','Cum PV','Cum EV','Cum AC','CPI','SPI']],body:r.labels.map((l,i)=>{const d=i<=r.k,tr=r.trend[i]||{};return[l,money(val(S.rows[i].pv)||0),d?money(val(S.rows[i].ev)):'',d?money(val(S.rows[i].ac)):'',money(r.PVc[i+1]),d?money(r.EVc[i+1]):'',d?money(r.ACc[i+1]):'',d?f(tr.CPI,3):'',d?f(tr.SPI,3):'']})},right:[1,2,3,4,5,6,7,8]},
+    {h:'Results',kv:[['CV / CV%',`${money(r.CV)} / ${f(r.CVp*100,1)}%`],['SV / SV%',`${money(r.SV)} / ${f(r.SVp*100,1)}%`],['CPI / SPI',`${f(r.CPI,3)} / ${f(r.SPI,3)}`],['EAC1 = BAC/CPI',money(r.EAC1)],['EAC2 = AC + (BAC - EV)',money(r.EAC2)],['EAC3 = AC + (BAC - EV)/(CPI x SPI)',money(r.EAC3)],
+     ['ETC / VAC (selected EAC)',`${money(r.ETC)} / ${money(r.VAC)}`],['TCPI to BAC / to EAC',`${f(r.TCPIb,3)} / ${f(r.TCPIe,3)}`],['% complete / spent / planned',`${f(r.pc*100,1)}% / ${f(r.ps*100,1)}% / ${f(r.pp*100,1)}%`],
+     ...(r.useES?[['Earned schedule ES / SPI(t) / SV(t)',`${f(r.ES,3)} mo / ${f(r.SPIt,3)} / ${f(r.SVt,2)} mo`],['IEAC(t) = PD/SPI(t)',`${f(r.IEACt,2)} months (plan ${r.PD})`]]:[])]},
+    fig&&{h:'Performance dashboard',image:fig,caption:'Gauges: needle = cumulative index; rim mark on CPI = TCPI to BAC; dashed gold needle on SPI = SPI(t). Zones per the thresholds above.',maxH:250},
+    {h:'Computation',lines:r.has?[`1. PV = ${money(r.PV)}; EV = ${money(r.EV)}; AC = ${money(r.AC)} (cumulative to month ${r.AT})`,`2. CV = EV - AC = ${money(r.CV)}; CPI = EV/AC = ${f(r.CPI,4)}`,`3. SV = EV - PV = ${money(r.SV)}; SPI = EV/PV = ${f(r.SPI,4)}`,
+     `4. EAC1 = BAC/CPI = ${money(r.BAC)}/${f(r.CPI,4)} = ${money(r.EAC1)}`,`5. EAC2 = AC + (BAC - EV) = ${money(r.EAC2)}`,`6. EAC3 = AC + (BAC - EV)/(CPI x SPI) = ${money(r.AC)} + ${money(r.BAC-r.EV)}/(${f(r.CPI,4)} x ${f(r.SPI,4)}) = ${money(r.EAC3)}`,
+     `7. ETC = EAC - AC = ${money(r.ETC)}; VAC = BAC - EAC = ${money(r.VAC)}`,`8. TCPI(BAC) = (BAC - EV)/(BAC - AC) = ${f(r.TCPIb,4)}; TCPI(EAC) = (BAC - EV)/(EAC - AC) = ${f(r.TCPIe,4)}`,
+     r.useES&&`9. ES = C + (EV - PV_C)/(PV_C+1 - PV_C) = ${f(r.ES,4)} mo; SPI(t) = ES/AT = ${f(r.SPIt,4)}; IEAC(t) = PD/SPI(t) = ${f(r.IEACt,2)} mo`]:['No progress entered.']},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    cs&&{h:'S-curves and forecast',image:{url:cs,w:640,h:280},maxH:220},ct&&{h:'CPI and SPI trend',image:{url:ct,w:640,h:280},maxH:220}],
+   footer:'Earned value analysis per the PMI Standard for Earned Value Management (2019). Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.'}}
+});
+}
+</script>
+</body>
+</html>

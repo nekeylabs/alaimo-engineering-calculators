@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Density &amp; Lot Yield | Alaimo Engineering Calculators</title>
+<meta name="description" content="Net developable area from gross tract area less environmental and site constraints, gross and net density, lot yield from minimum lot size and a road factor, and an optional affordable set-aside.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+<style>
+ .ded{table-layout:fixed}.ded th:nth-child(1){width:36%}.ded th:nth-child(2){width:24%}
+ .ded td:first-child{font-size:14px;line-height:1.25}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Planning &amp; Zoning</a><span class="sep">/</span><span>Density &amp; lot yield</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Planning &amp; Zoning</div>
+  <h1>Density &amp; lot yield</h1>
+  <p>Net developable area from gross tract area less user-entered constraint deductions, lot yield from minimum lot size and a road/infrastructure factor, optional density cap, gross and net density, and an optional affordable set-aside.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="L=\Big\lfloor\frac{43{,}560\,A_{net}(1-f)}{A_{lot}}\Big\rfloor,\quad \rho=\frac{N}{A}" data-inline></span><small>A in acres, A<sub>lot</sub> in ft&sup2;, f road/infrastructure fraction, &rho; in du/ac</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Tract <span>Gross area of the parcel(s)</span></h2><div id="inTract"></div></div>
+  <div class="sec"><h2>Deductions <span>Acres, non-overlapping; note the source</span></h2><div id="inDed"></div>
+   <p class="note">Enter each area once. Where constraints overlap (wetlands in a floodway, transition area on a steep slope), assign the overlap to one row only.</p></div>
+  <div class="sec"><h2>Steep slope credit <span>Share of slope area counted as developable</span></h2><div id="inSlope"></div></div>
+  <div class="sec"><h2>Lot yield <span>Zoning and layout assumptions</span></h2><div id="inYield"></div></div>
+  <div class="sec"><h2>Affordable set-aside <span>Optional; percentage from ordinance or agreement</span></h2><div id="inAff"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="site" viewBox="0 0 800 520" role="img" aria-label="Site block diagram: gross tract area divided into constraint deductions, road and infrastructure, and lots"></svg>
+   <div class="qbox"><div class="k" id="rk">Lot yield</div><div class="q"><span id="rv">-</span><small id="ru">lots</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>How the answer responds</h2>
+ <p>Yield as a function of minimum lot size, and the tract's density on gross and net bases.</p>
+ <div class="charts">
+  <div class="card"><h3>Yield against minimum lot size</h3><p class="sub">Lots on the net area (solid) and, for comparison, on the gross area with no deductions (dashed); same road factor. The flat line is the density cap; the dot is the design.</p><div class="cfig"><canvas id="cYl"></canvas></div></div>
+  <div class="card"><h3>Density comparison</h3><p class="sub">Units per acre on gross and net area for the design yield, against the permitted density where entered.</p><div class="cfig"><canvas id="cDn"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Save the current inputs to compare zoning options or constraint mapping. Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. R-20, 20% road factor" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1 substitutes the inputs into the area balance, yield and density equations. The logic section lists the algorithm. Part 2 derives the equations and states their limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>How the calculator works</h3>
+ <div class="logic">
+  <div><b>1. Area balance</b>Net developable area = gross area &minus; the sum of full deductions &minus; the uncredited part of each steep-slope band. Every deduction is a user input; nothing is computed from buffers or mapping.</div>
+  <div><b>2. Lot yield</b>Lots = &lfloor;43,560 A<sub>net</sub>(1 &minus; f) / A<sub>lot</sub>&rfloor;. The floor discards any partial lot. f is the share of net area taken by streets, sidewalks, utilities and similar infrastructure.</div>
+  <div><b>3. Density cap</b>If a maximum density is entered, units = min(lots, &lfloor;&rho;<sub>max</sub> &times; basis area&rfloor;), where the basis is gross or net area as the ordinance defines density.</div>
+  <div><b>4. Densities and set-aside</b>Gross density = units / gross acres; net density = units / net acres. Affordable units = p &times; units rounded as selected (up, nearest or down); market units = units &minus; affordable. No solver or iteration is used.</div>
+  <div><b>5. Checks</b>Deductions exceeding the gross area, a road factor outside 0 to 60%, slope credits above 100%, and a density cap that governs the yield are reported.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Deduction areas are non-overlapping and measured in plan. (2) Lots are of uniform area equal to the minimum; frontage, width, shape and access constraints are ignored, so the result is an upper bound for a conventional layout. (3) The road/infrastructure fraction applies to net area only. (4) Density is units divided by area, with the area basis defined by the ordinance.</p>
+
+ <div class="thm"><b>1. Area balance.</b> The tract is partitioned into disjoint parts: deductions D<sub>j</sub>, steep-slope bands S<sub>k</sub> of which a fraction c<sub>k</sub> is credited, and the remainder. Additivity of area gives
+  <div class="eq" data-tex="A_{net}=A_g-\sum_j D_j-\sum_k (1-c_k)\,S_k"></div>
+  With c<sub>k</sub> = 0 the band is excluded entirely; with c<sub>k</sub> = 1 it is fully developable.</div>
+
+ <div class="thm"><b>2. Lot yield.</b> The area available for lots is A<sub>net</sub>(1 &minus; f) acres, i.e. 43,560 A<sub>net</sub>(1 &minus; f) ft&sup2;. Dividing by the minimum lot area and taking whole lots:
+  <div class="eq" data-tex="L=\Big\lfloor\frac{43{,}560\,A_{net}(1-f)}{A_{lot}}\Big\rfloor,\qquad 0\le \frac{43{,}560\,A_{net}(1-f)}{A_{lot}}-L<1"></div>
+  The units constant: 1 acre = 1 chain &times; 1 furlong = 66 ft &times; 660 ft = 43,560 ft&sup2;.</div>
+
+ <div class="thm"><b>3. Theorem: yield is a nonincreasing step function of minimum lot size, with steps at A<sub>lot</sub> = B/L.</b> Let B = 43,560 A<sub>net</sub>(1 &minus; f) be the lot area budget. For A<sub>lot</sub> in (B/(L+1), B/L], B/A<sub>lot</sub> lies in [L, L+1), so the yield is exactly L. As A<sub>lot</sub> increases B/A<sub>lot</sub> decreases, so the floor cannot increase. The yield of L lots therefore holds until A<sub>lot</sub> exceeds B/L, the largest lot size that still produces L lots:
+  <div class="eq" data-tex="A_{lot}^{max}(L)=\frac{B}{L}\qquad\blacksquare"></div>
+  The calculator reports this "lot size headroom": how far the minimum lot could rise without losing a lot, and the lot size needed to gain one more (B/(L+1)).</div>
+
+ <div class="thm"><b>4. Net density is never below gross density.</b> Since every deduction is non-negative, A<sub>net</sub> &le; A<sub>g</sub>, so for the same N units
+  <div class="eq" data-tex="\rho_{net}=\frac{N}{A_{net}}\ \ge\ \frac{N}{A_g}=\rho_{gross},\qquad \frac{\rho_{net}}{\rho_{gross}}=\frac{A_g}{A_{net}}"></div>
+  The ratio is the constraint multiplier: it shows how much an ordinance's choice of density basis matters on a constrained tract. &#8718;</div>
+
+ <div class="thm"><b>5. Density cap and set-aside.</b> With a cap &rho;<sub>max</sub> on basis area A<sub>b</sub> (gross or net), N = min(L, &lfloor;&rho;<sub>max</sub>A<sub>b</sub>&rfloor;). The cap governs when &rho;<sub>max</sub>A<sub>b</sub> &lt; L, i.e. when the zone's lot size alone would exceed the permitted density. With set-aside fraction p:
+  <div class="eq" data-tex="N_{aff}=\operatorname{rnd}(pN),\qquad N_{mkt}=N-N_{aff}"></div></div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Deduction areas must come from the LOI wetland line and transition area, the NJDEP flood hazard area and floodway delineation, slope mapping and the ordinance's own exclusion list. The calculator does not compute buffers or overlaps.</li>
+  <li>Steep slope credits and the treatment of each constraint (excluded, partially credited or counted) are set by municipal ordinance; the values shown are samples.</li>
+  <li>Lot yield assumes every lot is the minimum size. Frontage, lot width, cul-de-sac geometry, corner lots and irregular boundaries usually lower the real yield; a concept layout is required for anything beyond screening.</li>
+  <li>The road/infrastructure factor is a planning assumption; typical values depend on street pattern and lot size and should be confirmed by a sketch layout.</li>
+  <li>The affordable set-aside percentage, rounding and any density bonus are set by the municipal ordinance, settlement or developer's agreement; none is assumed here.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>N.J.S.A. 40:55D-4, Municipal Land Use Law: definition of density.</li>
+  <li>N.J.A.C. 7:7A, Freshwater Wetlands Protection Act Rules (wetlands and transition areas), NJ Department of Environmental Protection.</li>
+  <li>N.J.A.C. 7:13, Flood Hazard Area Control Act Rules (flood hazard area and floodway), NJ Department of Environmental Protection.</li>
+  <li>N.J.S.A. 52:27D-301 et seq., Fair Housing Act, and N.J.A.C. 5:80-26, Uniform Housing Affordability Controls.</li>
+  <li>Lynch, K. and Hack, G. (1984). Site Planning, 3rd ed. MIT Press. (Density measures and land allocation.)</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,$$,f,tf,svg,pal,esc}=AK;
+const SF_AC=43560,EPS=1e-9,num=x=>Number.isFinite(+x)?+x:0,pos=x=>Math.max(0,num(x));
+// deduction rows: key, label, colour index
+const DED=[['wet','Freshwater wetlands'],['wta','Wetland transition areas'],['fw','Floodway'],['s15','Steep slopes 15 to 25%'],['s25','Steep slopes over 25%'],['row','ROW dedication'],['swm','Stormwater basins'],['os','Open space set-aside'],['oth','Other constraint']];
+const DCOL=['#2f7d6d','#7fb7a4','#3f7cac','#b98b4e','#8a5a2b','#6b7280','#5b8fd1','#6aa84f','#a06cb0'];
+
+/* ---------- pure calculation ---------- */
+function calc(S){
+ const Ag=pos(S.gross),c15=Math.min(1,pos(S.c15)/100),c25=Math.min(1,pos(S.c25)/100);
+ const rows=DED.map(([k,l],i)=>{const a=pos(S['a_'+k]);const cr=k==='s15'?c15:k==='s25'?c25:0;return{k,l,a,cr,d:a*(1-cr),col:DCOL[i],note:String(S['n_'+k]||'')}});
+ const sumA=rows.reduce((s,r)=>s+r.a,0),sumD=rows.reduce((s,r)=>s+r.d,0);
+ const net=Math.max(0,Ag-sumD),over=sumD>Ag+EPS,f_=Math.min(0.95,pos(S.road)/100),lotSF=pos(S.lot);
+ const B=net*SF_AC*(1-f_),Lraw=lotSF>0?B/lotSF:NaN,L=Number.isFinite(Lraw)?Math.floor(Lraw+EPS):0;
+ const dmax=pos(S.dmax),basis=S.basis==='net'?net:Ag,Ncap=dmax>0?Math.floor(dmax*basis+EPS):Infinity;
+ const N=Math.min(L,Ncap),capGov=Ncap<L;
+ const gd=Ag>0?N/Ag:NaN,nd=net>0?N/net:NaN;
+ const p=S.aff?Math.min(1,pos(S.affP)/100):0,x=p*N,Naff=S.aff?(S.affR==='down'?Math.floor(x+EPS):S.affR==='near'?Math.round(x):Math.max(0,Math.ceil(x-EPS))):0;
+ const Lg=lotSF>0?Math.floor(Ag*SF_AC*(1-f_)/lotSF+EPS):0;
+ const roadAc=net*f_,lotsAc=net*(1-f_),usedAc=L*lotSF/SF_AC;
+ return{Ag,rows,sumA,sumD,net,over,f:f_,lotSF,B,Lraw,L,dmax,basis,Ncap,N,capGov,gd,nd,p,Naff,Nmkt:N-Naff,Lg,roadAc,lotsAc,usedAc,
+  hiLot:L>0?B/L:NaN,nextLot:B/(L+1),netPct:Ag>0?net/Ag:NaN,c15,c25}}
+
+/* ---------- deduction rows (custom inputs) ---------- */
+function setup(S,update){const h=$('#inDed');
+ h.innerHTML=`<div class="scroll"><table class="rows ded"><thead><tr><th>Constraint</th><th>Area (ac)</th><th>Note / source</th></tr></thead><tbody>${DED.map(([k,l])=>`<tr><td>${l}</td><td><input type="number" inputmode="decimal" min="0" step="0.01" data-a="${k}" aria-label="${l}: area in acres"></td><td><input type="text" data-n="${k}" aria-label="${l}: note or source" placeholder="source"></td></tr>`).join('')}</tbody></table></div>`;
+ $$('[data-a]',h).forEach(i=>i.addEventListener('input',()=>{const v=parseFloat(i.value);const good=i.value===''||(Number.isFinite(v)&&v>=0);i.setAttribute('aria-invalid',!good);if(good){S['a_'+i.dataset.a]=i.value===''?0:v;update()}}));
+ $$('[data-n]',h).forEach(i=>i.addEventListener('input',()=>{S['n_'+i.dataset.n]=i.value;update()}))}
+function onSync(S){$$('#inDed [data-a]').forEach(i=>{if(document.activeElement!==i)i.value=S['a_'+i.dataset.a]??0});$$('#inDed [data-n]').forEach(i=>{if(document.activeElement!==i)i.value=S['n_'+i.dataset.n]??''})}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#site');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const defs=svg('defs',{},s);const hp=svg('pattern',{id:'dyh',width:7,height:7,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'},defs);svg('line',{x1:0,y1:0,x2:0,y2:7,stroke:P.dark?'#fff':'#000','stroke-opacity':.18,'stroke-width':2.5},hp);
+ const X0=460,X1=784,Y0=16,Y1=504,W=X1-X0,H=Y1-Y0;
+ svg('rect',{x:X0-3,y:Y0-3,width:W+6,height:H+6,fill:'none',stroke:P.ink,'stroke-width':2.5,rx:2},s);
+ const Ag=r.Ag>0?Math.max(r.Ag,r.sumD):1,sc=H/Ag;let y=Y0;
+ const band=(h,fill,label,val,hatch)=>{if(h<=0.05)return;svg('rect',{x:X0,y,width:W,height:h,fill,'fill-opacity':.85},s);if(hatch)svg('rect',{x:X0,y,width:W,height:h,fill:'url(#dyh)'},s);
+  svg('line',{x1:X0,y1:y+h,x2:X1,y2:y+h,stroke:P.fig,'stroke-width':1.2},s);
+  if(h>=15)svg('text',{x:X0+8,y:y+Math.min(h/2+5,h-3),'font-size':12.5,'font-weight':600,fill:'#fff',text:`${label}  ${val}`},s);y+=h};
+ r.rows.forEach(d=>band(d.d*sc,d.col,d.l+(d.cr>0?` (${f(100-d.cr*100,0)}% deducted)`:''),`${f(d.d,2)} ac`,true));
+ const yNet=y;
+ // net: road band + lots grid
+ const roadH=r.roadAc*sc,lotsH=r.lotsAc*sc;band(roadH,P.dark?'#56606e':'#8d8a83','Roads / infrastructure',`${f(r.roadAc,2)} ac`,false);
+ const ly=y,lh=Math.max(0,Y1-ly-0.01>lotsH?lotsH:Y1-ly);
+ if(lh>1){svg('rect',{x:X0,y:ly,width:W,height:lh,fill:P.dark?'#24384a':'#e7efe0'},s);
+  // lots: grid with cell area ∝ lot size
+  const L=r.L,used=r.lotsAc>0?Math.min(1,r.usedAc/r.lotsAc):0;
+  if(L>0&&L<=1500){const area=W*lh*used/L,cs=Math.sqrt(area);let cols=Math.max(1,Math.floor(W/cs));let ch=area/(W/cols);
+   const cw=W/cols;let i=0;for(let row=0;i<L;row++){for(let c=0;c<cols&&i<L;c++,i++){const yy=ly+row*ch;if(yy+ch>ly+lh+0.5)break;
+     svg('rect',{x:X0+c*cw+0.5,y:yy+0.5,width:Math.max(0.5,cw-1),height:Math.max(0.5,ch-1),fill:i<r.N?(i<r.Naff?P.gold:P.series[0]):P.mute,'fill-opacity':i<r.N?.75:.35,stroke:P.dark?'#0f1a2a':'#fff','stroke-width':cw>6?0.8:0.3},s)}}}
+  if(lh>=18&&L>1500)svg('text',{x:X0+8,y:ly+16,'font-size':12.5,fill:P.ink,text:`${f(L,0)} lots (too many to draw)`},s)}
+ // net bracket
+ if(Y1-yNet>8){const bx=X0-14;svg('path',{d:`M${bx+6},${yNet} L${bx},${yNet} L${bx},${Y1} L${bx+6},${Y1}`,fill:'none',stroke:P.ink,'stroke-width':1.6},s);
+  svg('text',{x:bx-6,y:(yNet+Y1)/2,'text-anchor':'middle','font-size':13,'font-weight':700,fill:P.ink,transform:`rotate(-90 ${bx-6} ${(yNet+Y1)/2})`,text:`Net ${f(r.net,2)} ac`},s)}
+ if(r.over)svg('text',{x:X0+W/2,y:Y1-10,'text-anchor':'middle','font-size':14,'font-weight':700,fill:P.bad,text:'Deductions exceed gross area'},s);
+ // left list
+ let yy=236;svg('text',{x:24,y:yy,'font-size':14,'font-weight':700,fill:P.ink,text:`Gross tract ${f(r.Ag,2)} ac`},s);yy+=20;
+ r.rows.filter(d=>d.a>0).forEach(d=>{svg('rect',{x:24,y:yy-11,width:13,height:13,rx:2,fill:d.col},s);svg('text',{x:44,y:yy,'font-size':12.5,fill:P.ink,text:`${d.l}: −${f(d.d,2)} ac`},s);yy+=18});
+ svg('line',{x1:24,y1:yy-8,x2:330,y2:yy-8,stroke:P.line},s);yy+=8;
+ svg('text',{x:24,y:yy,'font-size':13,'font-weight':700,fill:P.ink,text:`Net developable ${f(r.net,2)} ac (${f(r.netPct*100,1)}%)`},s);yy+=18;
+ svg('text',{x:24,y:yy,'font-size':12.5,fill:P.mute,text:`Roads ${f(r.f*100,0)}% · lots at ${f(r.lotSF,0)} sf → ${r.L} lots`},s);
+ AK.legend($('#legend'),[[DCOL[0],'Deductions (hatched)'],[P.dark?'#56606e':'#8d8a83','Roads / infrastructure'],[P.series[0],'Market lots'],[P.gold,'Affordable units'],[P.mute,'Lots over the density cap']]);
+}
+
+/* ---------- live proof ---------- */
+function live(S,r){const st=[];const ded=r.rows.filter(d=>d.a>0);
+ st.push({t:'Deductions',tex:`\\sum D=${ded.length?ded.map(d=>d.cr>0?`(1-${tf(d.cr,2)})${tf(d.a,2)}`:tf(d.a,2)).join('+'):'0'}=${tf(r.sumD,3)}\\ \\text{ac}`,x:ded.map(d=>`${d.l} ${f(d.a,2)} ac${d.cr>0?` × ${f(1-d.cr,2)}`:''}${d.note?` (${esc(d.note)})`:''}`).join('; ')||'None entered.'});
+ st.push({t:'Net developable area',tex:`A_{net}=A_g-\\sum D=${tf(r.Ag,3)}-${tf(r.sumD,3)}=${tf(r.net,3)}\\ \\text{ac}\\ (${tf(r.netPct*100,1)}\\%)`});
+ st.push({t:'Lot area budget',tex:`B=43{,}560\\,A_{net}(1-f)=43{,}560\\times${tf(r.net,3)}\\times(1-${tf(r.f,2)})=${tf(r.B,0)}\\ \\text{ft}^2`});
+ st.push({t:'Lot yield',tex:`L=\\Big\\lfloor\\frac{${tf(r.B,0)}}{${tf(r.lotSF,0)}}\\Big\\rfloor=\\lfloor ${tf(r.Lraw,3)}\\rfloor=${r.L}`,x:r.L>0?`Holds for minimum lot sizes up to ${f(r.hiLot,0)} sf; ${f(r.nextLot,0)} sf would give ${r.L+1} lots.`:''});
+ if(r.dmax>0)st.push({t:'Density cap',tex:`N_{cap}=\\lfloor\\rho_{max}A_b\\rfloor=\\lfloor${tf(r.dmax,2)}\\times${tf(r.basis,3)}\\rfloor=${r.Ncap},\\quad N=\\min(${r.L},${r.Ncap})=${r.N}`,x:`Basis: ${S.basis==='net'?'net':'gross'} area.`});
+ st.push({t:'Gross and net density',tex:`\\rho_g=\\frac{${r.N}}{${tf(r.Ag,3)}}=${tf(r.gd,2)},\\quad \\rho_n=\\frac{${r.N}}{${tf(r.net,3)}}=${tf(r.nd,2)}\\ \\text{du/ac}`});
+ if(S.aff)st.push({t:'Affordable set-aside',tex:`N_{aff}=\\operatorname{rnd}(${tf(r.p,3)}\\times${r.N})=\\operatorname{rnd}(${tf(r.p*r.N,2)})=${r.Naff},\\quad N_{mkt}=${r.Nmkt}`,x:`Rounding: ${S.affR==='down'?'down':S.affR==='near'?'nearest':'up'}.`});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgYl(P){const S=APP.S,r=APP.R;const o=AK.chartBase(P,'Minimum lot size (sf)','Lots / units');o.scales.y.beginAtZero=true;
+ if(!r)return{type:'line',data:{datasets:[]},options:o};
+ const lo=Math.max(2000,Math.round(r.lotSF*0.25/1000)*1000),hi=Math.max(lo*2,Math.ceil(r.lotSF*2.5/5000)*5000),xs=[];for(let i=0;i<=120;i++)xs.push(lo+(hi-lo)*i/120);
+ const yl=x=>Math.floor(r.net*SF_AC*(1-r.f)/x+EPS),yg=x=>Math.floor(r.Ag*SF_AC*(1-r.f)/x+EPS);
+ const ds=[{label:'Net area',data:xs.map(x=>({x,y:yl(x)})),borderColor:P.series[0],borderWidth:2.5,pointRadius:0,stepped:true},
+  {label:'Gross area, no deductions',data:xs.map(x=>({x,y:yg(x)})),borderColor:P.mute,borderDash:[6,4],borderWidth:1.8,pointRadius:0,stepped:true}];
+ if(Number.isFinite(r.Ncap))ds.push({label:'Density cap',data:[{x:lo,y:r.Ncap},{x:hi,y:r.Ncap}],borderColor:P.bad,borderDash:[6,5],borderWidth:2,pointRadius:0});
+ ds.push({label:'Design',type:'scatter',data:[{x:r.lotSF,y:r.N}],backgroundColor:P.gold,pointRadius:7});o.scales.x.min=lo;o.scales.x.max=hi;
+ return{type:'line',data:{datasets:ds},options:o}}
+function cfgDn(P){const r=APP.R;const o=AK.chartBase(P,'','Dwelling units per acre');o.scales.x={type:'category',ticks:{color:P.mute},grid:{display:false},border:{color:P.line}};o.scales.y.beginAtZero=true;o.plugins.legend={display:false};
+ if(!r)return{type:'bar',data:{labels:[],datasets:[]},options:o};
+ const lab=['Gross density','Net density'],v=[r.gd,r.nd],c=[P.series[0],P.series[2]];
+ if(r.dmax>0){lab.push(`Permitted (${r.basis===r.net&&r.dmax?'':''}${APP.S.basis==='net'?'net':'gross'})`);v.push(r.dmax);c.push(P.bad)}
+ lab.push('Lot size alone (net)');v.push(r.net>0?r.L/r.net:0);c.push(P.gold);
+ return{type:'bar',data:{labels:lab,datasets:[{data:v.map(x=>Number.isFinite(x)?x:0),backgroundColor:c,borderRadius:4,barPercentage:.6}]},options:o}}
+
+/* ---------- app ---------- */
+const DEF={proj:'Sample 42.5 ac residential tract, R-20 zone',by:'',gross:42.5,c15:50,c25:0,road:20,lot:20000,dmax:1.5,basis:'gross',aff:true,affP:20,affR:'up',
+ a_wet:4.8,n_wet:'NJDEP LOI wetland line',a_wta:3.1,n_wta:'Transition area per LOI',a_fw:1.2,n_fw:'Floodway, NJDEP FHA delineation',a_s15:2.6,n_s15:'Topo survey, 2 ft contours',a_s25:1.4,n_s25:'Topo survey, 2 ft contours',
+ a_row:0.9,n_row:'County road widening dedication',a_swm:2.2,n_swm:'Concept basin footprints',a_os:3.0,n_os:'Ordinance open space set-aside (sample)',a_oth:0,n_oth:''};
+const APP=AK.app({key:'planning.density-yield',defaults:DEF,
+ forms:{
+  '#inTract':[{k:'gross',label:'Gross tract area',unit:'ac',type:'range',min:0,max:100000,smin:1,smax:200,step:0.01}],
+  '#inSlope':[{html:'<p class="note">Sample values. Many municipal steep slope ordinances discount 15 to 25% slopes and exclude slopes over 25%; use your ordinance.</p>'},
+   {grid:2,fields:[{k:'c15',label:'15 to 25% credited',unit:'%',type:'number',min:0,max:100,step:5},{k:'c25',label:'Over 25% credited',unit:'%',type:'number',min:0,max:100,step:5}]}],
+  '#inYield':[{k:'lot',label:'Minimum lot size',unit:'sf',type:'range',min:500,max:5000000,smin:5000,smax:120000,step:500},
+   {k:'road',label:'Road / infrastructure factor',unit:'%',type:'range',min:0,max:60,smin:0,smax:40,step:1,hint:'Share of net area for streets, sidewalks and utilities. Sample value; confirm with a sketch layout.'},
+   {k:'dmax',label:'Maximum density (0 = none)',unit:'du/ac',type:'number',min:0,max:500,step:0.05},
+   {k:'basis',label:'Density basis',type:'seg',options:[['gross','Gross area'],['net','Net area']],show:S=>S.dmax>0,hint:'Per the ordinance definition of density.'}],
+  '#inAff':[{k:'aff',label:'Apply an affordable set-aside',type:'check'},
+   {k:'affP',label:'Set-aside',unit:'%',type:'number',min:0,max:100,step:0.5,show:S=>!!S.aff,hint:'From the municipal ordinance, settlement or agreement; no percentage is assumed.'},
+   {k:'affR',label:'Rounding of affordable units',type:'seg',options:[['up','Up'],['near','Nearest'],['down','Down']],show:S=>!!S.aff}]},
+ setup,onSync,calc,
+ render(S,r){
+  $('#rv').textContent=f(r.N,0);$('#ru').textContent=r.N===1?'unit':'units';
+  $('#rs').textContent=`Net ${f(r.net,2)} of ${f(r.Ag,2)} ac · gross ${f(r.gd,2)}, net ${f(r.nd,2)} du/ac`;
+  const st=$('#rst');st.hidden=false;const bad=r.over||!(r.Ag>0)||!(r.lotSF>0);st.className='status '+(bad?'bad':r.capGov?'warn':'ok');
+  st.textContent=bad?'Not computable: check inputs':r.capGov?`Density cap governs (${r.L} lots by size)`:'Lot size governs yield';
+  const W=[];
+  if(!(r.Ag>0))W.push({t:'Gross tract area is zero.',cls:'bad'});
+  if(r.over)W.push({t:`Deductions ${f(r.sumD,2)} ac exceed the gross area ${f(r.Ag,2)} ac. Remove overlapping areas.`,cls:'bad'});
+  if(r.capGov)W.push(`Density cap governs: ${r.Ncap} units at ${f(r.dmax,2)} du/ac on ${S.basis} area, below the ${r.L} lots the lot size allows. A larger minimum lot of ${f(r.Ncap>0?r.B/r.Ncap:NaN,0)} sf yields the same ${r.Ncap} units.`);
+  if(r.f>0.4)W.push(`Road factor ${f(r.f*100,0)}% is high for a conventional subdivision; confirm with a sketch layout.`);
+  if(r.f===0&&r.L>1)W.push('Road factor 0%: assumes all lots front existing streets.');
+  if(r.L>0&&r.Lraw-r.L>0.9)W.push(`Yield is ${f(r.Lraw,2)} before rounding: a ${f(r.nextLot,0)} sf minimum lot, or ${f((r.lotSF*(r.L+1)/(SF_AC*(1-r.f))-r.net),2)} ac more net area, gives ${r.L+1} lots.`);
+  if(r.Ag>0&&r.net>0&&r.netPct<0.5)W.push(`Only ${f(r.netPct*100,1)}% of the tract is developable; net density (${f(r.nd,2)}) is ${f(r.Ag/Math.max(r.net,1e-9),2)}× gross density.`);
+  if(S.aff&&r.N>0&&r.Naff===0)W.push(`Set-aside ${f(r.p*100,1)}% of ${r.N} units rounds to zero affordable units with the rounding selected.`);
+  if(S.aff&&r.p*r.N%1>EPS)W.push(`Set-aside ${f(r.p*r.N,2)} units is fractional; ${S.affR==='up'?'rounded up':S.affR==='near'?'rounded to nearest':'rounded down'} to ${r.Naff}. Confirm the ordinance rule (some require a payment for the fraction).`);
+  const sl=r.rows.find(d=>d.k==='s15');if(r.c15>0&&r.c25>r.c15)W.push('Credit for slopes over 25% exceeds the 15 to 25% credit; check the inputs.');
+  if(!bad&&!r.capGov)W.push({t:`${r.N} lots at ${f(r.lotSF,0)} sf; yield holds for minimum lot sizes up to ${f(r.hiLot,0)} sf.`,cls:'ok'});
+  AK.warns($('#warns'),W);
+  AK.kpis($('#kpis'),[{l:'Net developable',v:f(r.net,2),u:'ac'},{l:'Deductions',v:f(r.sumD,2),u:'ac'},{l:'Gross density',v:f(r.gd,2),u:'du/ac'},{l:'Net density',v:f(r.nd,2),u:'du/ac'},
+   {l:'Lots by lot size',v:f(r.L,0)},r.dmax>0&&{l:'Density cap',v:f(r.Ncap,0),u:'du',cls:r.capGov?'bad':''},S.aff&&{l:'Affordable',v:f(r.Naff,0),u:'du'},S.aff&&{l:'Market',v:f(r.Nmkt,0),u:'du'},{l:'Gross-area yield',v:f(r.Lg,0),u:'lots'}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cYl',cfgYl);AK.chart('cDn',cfgDn)},
+ scenarios:{cols:[['Gross (ac)',(S,r)=>f(r.Ag,2)],['Net (ac)',(S,r)=>f(r.net,2)],['Min lot (sf)',(S,r)=>f(r.lotSF,0)],['Road %',(S,r)=>f(r.f*100,0)],['Units',(S,r)=>r.N],['Net du/ac',(S,r)=>f(r.nd,2)],['Affordable',(S,r)=>S.aff?r.Naff:'-']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#site'),1200);const yl=await AK.chartPNG(cfgYl,640,280),dn=await AK.chartPNG(cfgDn,640,260);
+  return{title:'Density and Lot Yield',short:'Density & lot yield',filename:`Density yield ${S.proj||''}`,
+   headline:{label:'Lot yield',value:`${r.N} units`,side:[`Net ${f(r.net,2)} of ${f(r.Ag,2)} ac`,`Gross ${f(r.gd,2)} du/ac, net ${f(r.nd,2)} du/ac`,S.aff?`Affordable ${r.Naff}, market ${r.Nmkt}`:'']},
+   sections:[{h:'Area balance',table:{head:[['Constraint','Area (ac)','Credited','Deducted (ac)','Note / source']],body:r.rows.filter(d=>d.a>0).map(d=>[d.l,f(d.a,2),d.cr>0?f(d.cr*100,0)+' %':'-',f(d.d,2),d.note||'-']),
+     foot:[['Gross tract',f(r.Ag,2),'','',''],['Total deducted','','',f(r.sumD,2),''],['Net developable',f(r.net,2),'','',f(r.netPct*100,1)+' % of gross']]},right:[1,2,3]},
+    {h:'Yield and density',kv:[['Minimum lot size',`${f(r.lotSF,0)} sf`],['Road / infrastructure factor',`${f(r.f*100,1)} %`],['Lots by lot size',`${r.L} (${f(r.Lraw,3)} before rounding)`],['Density cap',r.dmax>0?`${f(r.dmax,2)} du/ac on ${S.basis} area = ${r.Ncap} units`:'None'],
+     ['Units',String(r.N)],['Gross / net density',`${f(r.gd,3)} / ${f(r.nd,3)} du/ac`],['Affordable set-aside',S.aff?`${f(r.p*100,1)} % -> ${r.Naff} affordable, ${r.Nmkt} market (rounded ${S.affR})`:'Not applied'],['Lot size range for this yield',r.L>0?`${f(r.nextLot,0)} to ${f(r.hiLot,0)} sf`:'-']]},
+    fig&&{h:'Site block diagram',image:fig,caption:'Gross tract to scale by area: hatched bands are deductions, grey band roads and infrastructure, cells are lots (gold = affordable, grey = over the density cap).',maxH:250},
+    {h:'Computation',lines:[`1. Sum D = ${f(r.sumD,4)} ac (slopes 15-25% x ${f(1-r.c15,2)}, >25% x ${f(1-r.c25,2)})`,`2. A net = ${f(r.Ag,4)} - ${f(r.sumD,4)} = ${f(r.net,4)} ac`,`3. B = 43,560 x ${f(r.net,4)} x (1 - ${f(r.f,3)}) = ${f(r.B,0)} sf`,
+     `4. L = floor(${f(r.B,0)} / ${f(r.lotSF,0)}) = floor(${f(r.Lraw,4)}) = ${r.L}`,r.dmax>0&&`5. N cap = floor(${f(r.dmax,3)} x ${f(r.basis,4)}) = ${r.Ncap}; N = min(L, N cap) = ${r.N}`,`6. Gross density = ${r.N}/${f(r.Ag,4)} = ${f(r.gd,3)}; net = ${r.N}/${f(r.net,4)} = ${f(r.nd,3)} du/ac`,
+     S.aff&&`7. Affordable = rnd(${f(r.p,4)} x ${r.N}) = ${r.Naff}; market = ${r.Nmkt}`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    yl&&{h:'Yield against minimum lot size',image:{url:yl,w:640,h:280},maxH:220},dn&&{h:'Density comparison',image:{url:dn,w:640,h:260},maxH:210}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.'}}
+});
+}
+</script>
+</body>
+</html>

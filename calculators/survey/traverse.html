@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Traverse Closure &amp; Compass Rule Adjustment | Alaimo Engineering Calculators</title>
+<meta name="description" content="Closed and connecting traverse computation: latitudes and departures, linear misclosure, precision ratio, compass (Bowditch) rule adjustment, adjusted coordinates, bearings and distances, area by coordinates and interior angle closure.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+<style>
+.rows input[aria-invalid=true]{border-color:var(--bad);box-shadow:0 0 0 2px color-mix(in srgb,var(--bad) 25%,transparent)}
+.rows td.lab{font-size:13px;color:var(--mute);white-space:nowrap;text-align:center;font-variant-numeric:tabular-nums}
+.rows .bc{width:54%}
+.rows .dc{width:31%}
+.rows th:first-child{width:1%}
+[hidden]{display:none!important}
+.addrow{margin-top:8px}
+#tblWrap .tbl{font-size:14px}
+#tblWrap td.bad{color:var(--bad);font-weight:600}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Surveying &amp; Geomatics</a><span class="sep">/</span><span>Traverse closure</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Surveying &amp; Geomatics</div>
+  <h1>Traverse closure &amp; compass rule adjustment</h1>
+  <p>Latitudes and departures, linear misclosure and precision ratio for a closed loop or connecting traverse, adjusted by the compass (Bowditch) rule. Outputs adjusted coordinates, bearings and distances, area by coordinates and an optional interior angle closure check.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="\delta N_i=-e_N\frac{d_i}{\sum d},\quad \delta E_i=-e_E\frac{d_i}{\sum d}" data-inline></span><small>Compass rule: corrections proportional to leg length; d, e in ft</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Traverse type <span>Loop back to the start, or close on another known point</span></h2><div id="inType"></div></div>
+  <div class="sec"><h2>Legs <span id="legCount">Bearing or azimuth, and horizontal distance</span></h2>
+   <div id="legsBox"></div>
+   <p class="hint">Bearings: <code>N 12°34'20" E</code>, <code>N12-34-20E</code>, <code>S 5 42 10 W</code>, <code>N 45.5 E</code>. A direction without N/S and E/W is read as an azimuth from north, e.g. <code>290°48'14"</code> or <code>290.8038</code>. A single number is decimal degrees; separate degrees, minutes and seconds with spaces, dashes or symbols.</p></div>
+  <div class="sec"><h2>Interior angles <span>Optional angular closure check (closed loop)</span></h2><div id="inAng"></div><div id="angBox"></div></div>
+  <div class="sec"><h2>Criteria <span>Applied to the result</span></h2><div id="inCrit"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="plan" viewBox="0 0 800 520" role="img" aria-label="Plan plot of the traverse with the exaggerated misclosure vector"></svg>
+   <div class="qbox"><div class="k" id="rk">Precision ratio</div><div class="q"><span id="rv">-</span><small id="ru"></small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap"><div class="card">
+ <h3>Traverse computation table</h3>
+ <p class="sub">Measured latitudes and departures, compass rule corrections and the balanced values. Coordinates are at the end of each leg.</p>
+ <div class="scroll" id="tblWrap"></div>
+</div></div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>How the answer responds</h2>
+ <p>Where the compass rule puts the error, and how the accumulated error compares with what your precision standard would allow at each point along the traverse.</p>
+ <div class="charts">
+  <div class="card"><h3>Corrections per leg</h3><p class="sub">Compass rule corrections to latitude (&delta;N) and departure (&delta;E) for each leg, in hundredths of a foot. Longer legs take a larger share.</p><div class="cfig"><canvas id="cCorr"></canvas></div></div>
+  <div class="card"><h3>Cumulative error along the traverse</h3><p class="sub">Error carried to each station before adjustment (the shift the adjustment applies), against the error allowed by your 1:x standard over the same distance (dashed).</p><div class="cfig"><canvas id="cCum"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Save the current traverse to compare field runs or re-measured legs. Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. Lot 12 run 1 (Dec 3)" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1 substitutes your current traverse into every equation. The logic section explains how the calculator gets from field data to adjusted coordinates. Part 2 derives each equation and states where the method stops being valid.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>How the calculator works</h3>
+ <div class="logic">
+  <div><b>1. Parsing directions</b>Each direction is read as a quadrant bearing if it starts with N or S and ends with E or W, otherwise as an azimuth from north. Degrees, minutes and seconds may be separated by symbols, spaces, dashes or colons; minutes and seconds must be below 60 and a quadrant angle must be 0&deg; to 90&deg;. Rows that fail are flagged and left out.</div>
+  <div><b>2. Latitudes and departures</b>Every bearing is converted to an azimuth &alpha; (clockwise from north). Lat = d cos &alpha;, Dep = d sin &alpha;. No iteration or solver is needed: the computation is closed form.</div>
+  <div><b>3. Misclosure</b>For a loop, the sums of latitudes and departures should be zero; for a connecting traverse they should equal the coordinate difference between the known end and start points. The residuals e<sub>N</sub>, e<sub>E</sub> give the linear misclosure e and the precision ratio &Sigma;d / e.</div>
+  <div><b>4. Compass rule</b>Each leg receives &minus;e<sub>N</sub>&middot;d<sub>i</sub>/&Sigma;d and &minus;e<sub>E</sub>&middot;d<sub>i</sub>/&Sigma;d. Adjusted coordinates are accumulated from the start point; the last one lands exactly on the known closing point (checked to 10<sup>-9</sup> ft). Adjusted bearings and distances are inverted from the balanced latitudes and departures with atan2.</div>
+  <div><b>5. Area</b>The shoelace (coordinate) formula is applied to the adjusted loop. Its sign gives the direction of travel (negative = clockwise), which is also used to turn bearings into interior angles.</div>
+  <div><b>6. Checks</b>Precision ratio against your 1:x standard; angular misclosure against K&radic;n seconds when interior angles are entered; a blunder screen that looks for a leg parallel to the misclosure (a likely distance blunder) and for a station whose measured angle disagrees with the bearings.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Distances are horizontal ground (or grid) distances, already reduced for slope, temperature, scale and combined factor as appropriate; all legs use the same basis. (2) Directions are referred to one meridian (record, grid or astronomic) throughout. (3) Plane geometry: the survey is small enough that Earth curvature and meridian convergence are negligible within it. (4) Random errors in latitude and departure are proportional to leg length, the premise of the compass rule. (5) No blunders remain.</p>
+
+ <div class="thm"><b>1. Latitude and departure.</b> A leg of horizontal length d with azimuth &alpha; measured clockwise from north is the vector from its start to its end point. Resolving it on the north and east axes:
+  <div class="eq" data-tex="\Delta N=\text{Lat}=d\cos\alpha,\qquad \Delta E=\text{Dep}=d\sin\alpha"></div>
+  A quadrant bearing (N/S &theta; E/W) is converted first: NE &rarr; &alpha; = &theta;, SE &rarr; &alpha; = 180&deg; &minus; &theta;, SW &rarr; &alpha; = 180&deg; + &theta;, NW &rarr; &alpha; = 360&deg; &minus; &theta;. The signs of cos &alpha; and sin &alpha; then reproduce the N/S and E/W letters automatically.</div>
+
+ <div class="thm"><b>2. Misclosure and precision.</b> Adding the leg vectors of a closed loop must return to the start, so &Sigma;Lat = &Sigma;Dep = 0 for perfect data. For a connecting traverse from A to B the sums must equal N<sub>B</sub> &minus; N<sub>A</sub> and E<sub>B</sub> &minus; E<sub>A</sub>. The residuals are the misclosure components, and
+  <div class="eq" data-tex="e=\sqrt{e_N^2+e_E^2},\qquad \text{precision}=1:\frac{\sum d}{e},\qquad \alpha_e=\operatorname{atan2}(e_E,\,e_N)"></div>
+  The precision ratio is dimensionless; it states the misclosure as a fraction of the total distance traversed.</div>
+
+ <div class="thm"><b>3. The compass (Bowditch) rule.</b> Bowditch proposed that, if the error in each leg is proportional to its length, the closing error should be shared in the same proportion:
+  <div class="eq" data-tex="\delta N_i=-e_N\frac{d_i}{\sum d},\qquad \delta E_i=-e_E\frac{d_i}{\sum d}"></div>
+  <b>Theorem.</b> The compass-rule corrections close the traverse exactly, and the shift applied to any station is collinear with the misclosure vector and proportional to the distance travelled to reach it.
+  <br><i>Proof.</i> Summing the corrections over all legs, &Sigma;&delta;N<sub>i</sub> = &minus;e<sub>N</sub>&Sigma;d<sub>i</sub>/&Sigma;d = &minus;e<sub>N</sub>, and likewise &Sigma;&delta;E<sub>i</sub> = &minus;e<sub>E</sub>, so the adjusted sums are &Sigma;Lat &minus; e<sub>N</sub> and &Sigma;Dep &minus; e<sub>E</sub>, which are exactly the required values. For station k reached after distance D<sub>k</sub> = d<sub>1</sub> + &hellip; + d<sub>k</sub>, the accumulated shift is
+  <div class="eq" data-tex="\Big(\sum_{i\le k}\delta N_i,\ \sum_{i\le k}\delta E_i\Big)=-\frac{D_k}{\sum d}\,(e_N,\,e_E)"></div>
+  a scalar multiple of the misclosure vector, with magnitude e&middot;D<sub>k</sub>/&Sigma;d growing linearly from 0 at the start to e at the end. &#8718;
+  <br>This is why the cumulative error chart is a straight line, and why a single distance blunder shows up as a misclosure parallel to the offending leg: a blunder &Delta;d on leg j adds &Delta;d(cos &alpha;<sub>j</sub>, sin &alpha;<sub>j</sub>) to the sums.</div>
+
+ <div class="thm"><b>4. Area by coordinates (shoelace).</b> Join each vertex (E<sub>i</sub>, N<sub>i</sub>) to the origin. The signed area of the triangle formed with the next vertex is half the cross product, so the polygon area is the sum of these triangle areas (Green's theorem for a polygon):
+  <div class="eq" data-tex="A=\tfrac12\sum_{i=1}^{n}\left(E_iN_{i+1}-E_{i+1}N_i\right),\qquad (E_{n+1},N_{n+1})=(E_1,N_1)"></div>
+  The sum is positive for counter-clockwise travel and negative for clockwise; the area is its absolute value. It is algebraically identical to the double meridian distance (DMD) method, 2A = &Sigma; DMD<sub>i</sub>&middot;Lat<sub>i</sub>. Large State Plane coordinates are reduced to the start point before summing to avoid cancellation error.
+  <div class="eq" data-tex="1\ \text{acre}=43{,}560\ \text{ft}^2\quad(\text{10 square chains};\ 1\ \text{chain}=66\ \text{ft},\ 10\times66^2=43{,}560)"></div></div>
+
+ <div class="thm"><b>5. Interior angle closure.</b> Walk round a simple closed polygon of n sides: the exterior turning angles sum to 360&deg;. Each interior angle is 180&deg; minus the exterior turn, so
+  <div class="eq" data-tex="\sum_{k=1}^{n}\beta_k=n\cdot180^\circ-360^\circ=(n-2)\,180^\circ"></div>
+  From bearings, the interior angle at station k is &beta;<sub>k</sub> = (&alpha;<sub>k&minus;1</sub> + 180&deg; &minus; &alpha;<sub>k</sub>) mod 360&deg; for clockwise travel and (&alpha;<sub>k</sub> &minus; &alpha;<sub>k&minus;1</sub> &minus; 180&deg;) mod 360&deg; for counter-clockwise travel. The angular misclosure of measured angles is compared with K&radic;n: if each angle has an independent standard error &sigma;, the sum has standard error &sigma;&radic;n, which is where the &radic;n comes from.</div>
+
+ <div class="thm"><b>6. Units.</b> Latitudes, departures, corrections, coordinates and e are in the unit of the distances (US survey feet or international feet; the page does not mix them). The precision ratio is dimensionless. 1&Prime; = 1/3600 degree = &pi;/648000 rad = 4.848 &times; 10<sup>-6</sup> rad, so an angular error of 1&Prime; displaces the far end of a 1000 ft line by 1000 &times; 4.848 &times; 10<sup>-6</sup> = 0.0048 ft.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>The compass rule is an approximate, unweighted adjustment. Where angles and distances have very different precision, or the traverse is part of a network with redundant ties, use a least squares adjustment with realistic standard errors.</li>
+  <li>The precision ratio measures internal consistency only. It cannot detect a constant error such as a wrong EDM constant, a mis-set scale factor or a rotated basis of bearings; a closed loop will still "close".</li>
+  <li>A compensating pair of blunders, or a blunder in a leg that is also used to compute the closing leg, will not show in the misclosure.</li>
+  <li>Plane coordinates only. For long traverses on State Plane coordinates, distances must be reduced to grid (combined factor) and bearings referred to grid north before using this page.</li>
+  <li>Minimum precision, angular tolerance and relative positional precision for property, ALTA/NSPS and control surveys are set by the governing board, standard or client contract; the defaults here are sample values.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>Ghilani, C. D., and Wolf, P. R. (2018). Elementary Surveying: An Introduction to Geomatics, 15th ed. Pearson. Ch. 10 (traversing) and Ch. 11 (traverse computations: latitudes and departures, compass rule, area by coordinates).</li>
+  <li>Federal Geodetic Control Committee (1984). Standards and Specifications for Geodetic Control Networks. NOAA/NGS, Rockville, MD. <a href="https://www.ngs.noaa.gov/FGCS/tech_pub/1984-stds-specs-geodetic-control-networks.pdf">ngs.noaa.gov</a></li>
+  <li>N.J.A.C. 13:40-5.1, Preparation of land surveys (State Board of Professional Engineers and Land Surveyors). <a href="https://www.law.cornell.edu/regulations/new-jersey/title-13/chapter-40">law.cornell.edu</a></li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,svg,pal,esc}=AK;
+const z=(x,d)=>Math.abs(x)<0.5*10**-d?0:x,f=(x,d=2)=>AK.f(z(x,d),d),tf=(x,d=2)=>AK.tf(z(x,d),d);
+const D2R=Math.PI/180,AC=43560;
+
+/* ---------- angle parsing and formatting ---------- */
+const norm=a=>((a%360)+360)%360;
+function parseAng(s){let t=String(s??'').trim().toUpperCase();if(!t)return NaN;
+ t=t.replace(/[°º˚]/g,' ').replace(/[′’‘`']/g,' ').replace(/[″”“"]/g,' ').replace(/[DMS]/g,' ').replace(/[-:,;\/]/g,' ').trim();
+ const tk=t.split(/\s+/).filter(Boolean);if(!tk.length||tk.length>3||!tk.every(x=>/^\d*\.?\d+$/.test(x)))return NaN;
+ const v=tk.map(Number);if(v.length===1)return v[0];
+ if(!Number.isInteger(v[0])||v[1]>=60)return NaN;if(v.length===3&&(!Number.isInteger(v[1])||v[2]>=60))return NaN;
+ return v[0]+v[1]/60+(v[2]||0)/3600}
+function parseDir(s){const t=String(s??'').trim().toUpperCase().replace(/\s+/g,' ');if(!t)return{ok:false,err:'blank'};
+ const m=t.match(/^([NS])\s*(.*?)\s*([EW])$/);
+ if(m){const a=parseAng(m[2]);if(!(a>=0&&a<=90))return{ok:false,err:'quadrant angle must be 0° to 90° (deg min sec, minutes and seconds below 60)'};
+  const az=m[1]==='N'?(m[3]==='E'?a:360-a):(m[3]==='E'?180-a:180+a);return{ok:true,az:norm(az),kind:'bearing'}}
+ const t2=t.replace(/^AZ(IMUTH)?\s*[:=]?\s*/,'');
+ if(/[NSEW]/.test(t2.replace(/(\d)\s*[DMS]/g,'$1 ')))return{ok:false,err:'a bearing needs N or S first and E or W last'};
+ const a=parseAng(t2);if(!(a>=0&&a<=360))return{ok:false,err:'azimuth must be 0° to 360°'};return{ok:true,az:norm(a),kind:'azimuth'}}
+function dmsParts(x,sd=0){const p=10**sd,tot=Math.round(Math.abs(x)*3600*p),d=Math.floor(tot/(3600*p)),rem=tot-d*3600*p,m=Math.floor(rem/(60*p)),s=(rem-m*60*p)/p;return{neg:x<0&&tot>0,d,m,s}}
+const p2=n=>String(n).padStart(2,'0'),ps=(s,sd)=>sd?s.toFixed(sd).padStart(3+sd,'0'):p2(Math.round(s));
+function dms(x,sd=0){if(!Number.isFinite(x))return'-';const q=dmsParts(x,sd);return`${q.neg?'-':''}${q.d}°${p2(q.m)}'${ps(q.s,sd)}"`}
+function tdms(x,sd=0){if(!Number.isFinite(x))return'\\text{-}';const q=dmsParts(x,sd);return`${q.neg?'-':''}${q.d}^{\\circ}${p2(q.m)}'${ps(q.s,sd)}''`}
+function quad(az){az=norm(az);if(az<=90)return['N',az,'E'];if(az<=180)return['S',180-az,'E'];if(az<270)return['S',az-180,'W'];return['N',360-az,'W']}
+function brg(az,sd=0){if(!Number.isFinite(az))return'-';const[a,t,b]=quad(az);return`${a} ${dms(t,sd)} ${b}`}
+function tbrg(az,sd=0){if(!Number.isFinite(az))return'\\text{-}';const[a,t,b]=quad(az);return`\\text{${a}}\\,${tdms(t,sd)}\\,\\text{${b}}`}
+const sgn=(x,d)=>(z(x,d)>=0?'+':'')+f(x,d);
+
+/* ---------- pure calculation ---------- */
+function calc(S){
+ const link=S.mode==='link',pt0=Math.round(S.pt0)||0;
+ const legs=(S.legs||[]).map((l,i)=>{const p=parseDir(l.b),d=parseFloat(l.d);const ok=p.ok&&Number.isFinite(d)&&d>0;
+  return{row:i+1,raw:String(l.b??''),ok,err:!p.ok?`direction "${l.b||''}" not read: ${p.err}`:(!(d>0)?'distance must be greater than 0':''),az:p.az,kind:p.kind,d,angRaw:l.a}});
+ const L=legs.filter(l=>l.ok),n=L.length,bad=legs.filter(l=>!l.ok);
+ const r={link,n,legs,L,bad,pt0,valid:n>=(link?1:3)};
+ if(!r.valid)return r;
+ let P=0,sN=0,sE=0;L.forEach((l,i)=>{l.lat=l.d*Math.cos(l.az*D2R);l.dep=l.d*Math.sin(l.az*D2R);P+=l.d;sN+=l.lat;sE+=l.dep;l.from=pt0+i;l.to=link?pt0+i+1:(i===n-1?pt0:pt0+i+1)});
+ const N0=+S.N0||0,E0=+S.E0||0,dNreq=link?(+S.N1||0)-N0:0,dEreq=link?(+S.E1||0)-E0:0;
+ let eN=sN-dNreq,eE=sE-dEreq;if(Math.hypot(eN,eE)<1e-9*Math.max(1,P)){eN=0;eE=0}const e=Math.hypot(eN,eE),prec=e>0?P/e:Infinity;
+ Object.assign(r,{P,sN,sE,N0,E0,dNreq,dEreq,eN,eE,e,prec,azE:e>0?norm(Math.atan2(eE,eN)/D2R):NaN});
+ // compass rule, coordinates
+ let cum=0,N=N0,E=E0,Nu=N0,Eu=E0;const pts=[{id:pt0,N,E,Nu,Eu,D:0,sN:0,sE:0}];
+ L.forEach((l,i)=>{l.cN=-eN*l.d/P;l.cE=-eE*l.d/P;l.aLat=l.lat+l.cN;l.aDep=l.dep+l.cE;l.ad=Math.hypot(l.aLat,l.aDep);l.aaz=norm(Math.atan2(l.aDep,l.aLat)/D2R);
+  cum+=l.d;N+=l.aLat;E+=l.aDep;Nu+=l.lat;Eu+=l.dep;l.N=N;l.E=E;l.D=cum;
+  pts.push({id:l.to,N,E,Nu,Eu,D:cum,sN:N-Nu,sE:E-Eu})});
+ r.pts=pts;r.closeErr=link?Math.hypot(N-(+S.N1||0),E-(+S.E1||0)):Math.hypot(N-N0,E-E0);
+ // area (loop), reduced coordinates
+ if(!link){let s2=0,su=0;for(let i=0;i<n;i++){const a=pts[i],b=pts[(i+1)%n];s2+=(a.E-E0)*(b.N-N0)-(b.E-E0)*(a.N-N0);su+=(a.Eu-E0)*(b.Nu-N0)-(b.Eu-E0)*(a.Nu-N0)}
+  r.A2=s2;r.area=Math.abs(s2)/2;r.areaU=Math.abs(su)/2;r.acres=r.area/AC;r.cw=s2<0;
+  // interior angles from bearings
+  L.forEach((l,k)=>{const ain=L[(k-1+n)%n].az,back=ain+180;l.intB=r.cw?norm(back-l.az):norm(l.az-back)});
+  r.sumB=L.reduce((s,l)=>s+l.intB,0);r.reqSum=(n-2)*180;
+  if(S.useAng){let all=true,sm=0;L.forEach(l=>{const a=parseAng(l.angRaw);l.angM=a;if(!(a>0&&a<360))all=false;else{sm+=a;l.angDiff=(a-l.intB)*3600;if(l.angDiff>648000)l.angDiff-=1296000;if(l.angDiff<-648000)l.angDiff+=1296000}});
+   r.angAll=all;if(all){r.sumM=sm;r.angMis=(sm-r.reqSum)*3600;r.angTol=(+S.angK||0)*Math.sqrt(n);r.angOK=Math.abs(r.angMis)<=r.angTol+1e-9;
+    let w=null;L.forEach(l=>{if(!w||Math.abs(l.angDiff)>Math.abs(w.angDiff))w=l});r.angWorst=w}}}
+ // blunder screen: leg parallel to misclosure
+ if(e>0){let best=null;L.forEach(l=>{let da=Math.abs(norm(l.az-r.azE));da=Math.min(da,360-da,Math.abs(180-da));if(!best||da<best.da)best={l,da}});r.par=best}
+ r.ok=prec>=(+S.req||0);
+ return r}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#plan');s.innerHTML='';
+ svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const defs=svg('defs',{},s);const mk=(id,c)=>{const m=svg('marker',{id,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:c},m)};mk('tvA',P.bad);mk('tvN',P.ink);
+ if(!r.valid){svg('text',{x:540,y:260,'text-anchor':'middle','font-size':18,fill:P.mute,text:r.link?'Enter at least one valid leg':'Enter at least three valid legs to form a loop'},s);AK.legend($('#legend'),[]);return}
+ const X0=300,X1=735,Y0=34,Y1=488;
+ const ps=r.pts.map(p=>({E:p.E,N:p.N})).concat(r.pts.map(p=>({E:p.Eu,N:p.Nu})));
+ if(r.link)ps.push({E:+S.E1,N:+S.N1});
+ const mnE=Math.min(...ps.map(p=>p.E)),mxE=Math.max(...ps.map(p=>p.E)),mnN=Math.min(...ps.map(p=>p.N)),mxN=Math.max(...ps.map(p=>p.N));
+ const sc=Math.min((X1-X0)/Math.max(mxE-mnE,1e-6),(Y1-Y0)/Math.max(mxN-mnN,1e-6)),cx=(X0+X1)/2,cy=(Y0+Y1)/2,Ec=(mnE+mxE)/2,Nc=(mnN+mxN)/2;
+ const X=E=>cx+(E-Ec)*sc,Y=N=>cy-(N-Nc)*sc;
+ const n=r.n,adj=r.pts.slice(0,r.link?n+1:n),gx=adj.reduce((a,p)=>a+X(p.E),0)/adj.length,gy=adj.reduce((a,p)=>a+Y(p.N),0)/adj.length;
+ // scale bar
+ const nice=v=>{const p=10**Math.floor(Math.log10(v)),m=v/p;return(m<1.5?1:m<3.5?2:m<7.5?5:10)*p};const sbL=nice(120/sc),sbP=sbL*sc;
+ svg('line',{x1:X1-sbP,y1:510,x2:X1,y2:510,stroke:P.ink,'stroke-width':3},s);svg('text',{x:X1-sbP/2,y:503,'text-anchor':'middle','font-size':12,fill:P.mute,text:`${f(sbL,0)} ft`},s);
+ // left column: north arrow and misclosure inset
+ const na=svg('g',{transform:'translate(768,70)'},s);svg('line',{x1:0,y1:26,x2:0,y2:-24,stroke:P.ink,'stroke-width':2,'marker-end':'url(#tvN)'},na);svg('text',{x:0,y:-30,'text-anchor':'middle','font-size':15,'font-weight':700,fill:P.ink,text:'N'},na);
+ const ix=22,iy=262,iw=248,ih=236;svg('rect',{x:ix,y:iy,width:iw,height:ih,rx:8,fill:P.card,stroke:P.line},s);
+ svg('text',{x:ix+12,y:iy+22,'font-size':13,'font-weight':700,fill:P.ink,text:'Misclosure (to scale in inset)'},s);
+ const ox=ix+iw/2,oy=iy+112,R=64;svg('line',{x1:ox-R-8,y1:oy,x2:ox+R+8,y2:oy,stroke:P.line},s);svg('line',{x1:ox,y1:oy-R-8,x2:ox,y2:oy+R+8,stroke:P.line},s);
+ svg('circle',{cx:ox,cy:oy,r:R,fill:'none',stroke:P.line,'stroke-dasharray':'3 4'},s);
+ if(r.e>0){const allow=r.P/(+S.req||1),ksc=R/Math.max(r.e,allow);
+  svg('circle',{cx:ox,cy:oy,r:allow*ksc,fill:P.ok,'fill-opacity':.10,stroke:P.ok,'stroke-dasharray':'5 4'},s);
+  const ex=ox+r.eE*ksc,ey=oy-r.eN*ksc;svg('line',{x1:ox,y1:oy,x2:ex,y2:oy,stroke:P.series[2],'stroke-width':2},s);svg('line',{x1:ex,y1:oy,x2:ex,y2:ey,stroke:P.series[3],'stroke-width':2},s);
+  svg('line',{x1:ox,y1:oy,x2:ex,y2:ey,stroke:P.bad,'stroke-width':3,'marker-end':'url(#tvA)'},s);
+  svg('text',{x:ix+12,y:iy+ih-30,'font-size':12,fill:P.ink,text:`eN = ${sgn(r.eN,3)}   eE = ${sgn(r.eE,3)} ft`},s);
+  svg('text',{x:ix+12,y:iy+ih-12,'font-size':12,fill:P.mute,text:`dir ${brg(r.azE)} · green: allowed ${f(allow,3)} ft`},s)}
+ else svg('text',{x:ox,y:oy+5,'text-anchor':'middle','font-size':13,fill:P.mute,text:'zero misclosure'},s);
+ // adjusted polygon
+ const path=adj.map((p,i)=>`${i?'L':'M'}${X(p.E)},${Y(p.N)}`).join(' ')+(r.link?'':' Z');
+ if(!r.link)svg('path',{d:path,fill:P.navyT,'fill-opacity':.08,stroke:'none'},s);
+ // unadjusted (measured) traverse
+ svg('path',{d:r.pts.map((p,i)=>`${i?'L':'M'}${X(p.Eu)},${Y(p.Nu)}`).join(' '),fill:'none',stroke:P.gold,'stroke-width':2,'stroke-dasharray':'7 5'},s);
+ svg('path',{d:path,fill:'none',stroke:P.navyT,'stroke-width':2.4},s);
+ // leg labels along each leg
+ r.L.forEach((l,i)=>{const a=r.pts[i],b=r.pts[i+1],x1=X(a.E),y1=Y(a.N),x2=X(b.E),y2=Y(b.N),mx=(x1+x2)/2,my=(y1+y2)/2,len=Math.hypot(x2-x1,y2-y1);if(len<40)return;
+  let ang=Math.atan2(y2-y1,x2-x1)/D2R;if(ang>90)ang-=180;if(ang<-90)ang+=180;
+  let nx=-(y2-y1)/len,ny=(x2-x1)/len;if((mx-gx)*nx+(my-gy)*ny<0){nx=-nx;ny=-ny}const off=r.link?-12:14,tx=mx+nx*off,ty=my+ny*off;
+  const txt=len>210?`${brg(l.az)}  ${f(l.d,2)}'`:len>120?`${brg(l.az)}`:`${f(l.d,1)}'`;
+  svg('text',{x:tx,y:ty+4,'text-anchor':'middle','font-size':12.5,fill:P.ink,stroke:P.fig,'stroke-width':3,'paint-order':'stroke',transform:`rotate(${ang} ${tx} ${ty})`,text:txt},s)});
+ // points
+ adj.forEach((p,i)=>{const x=X(p.E),y=Y(p.N);let dx=x-gx,dy=y-gy;const dl=Math.hypot(dx,dy)||1;dx/=dl;dy/=dl;
+  svg('circle',{cx:x,cy:y,r:i===0?6:4.5,fill:i===0?P.gold:P.card,stroke:P.navyT,'stroke-width':2},s);
+  svg('text',{x:x+dx*18,y:y+dy*18+5,'text-anchor':'middle','font-size':14,'font-weight':700,fill:P.ink,text:String(p.id)},s)});
+ if(r.link){const x=X(+S.E1),y=Y(+S.N1);svg('rect',{x:x-6,y:y-6,width:12,height:12,fill:'none',stroke:P.ok,'stroke-width':2.5},s)}
+ // exaggerated misclosure vector at the closing point
+ const cl=r.link?{E:+S.E1,N:+S.N1}:{E:r.N0===undefined?0:r.E0,N:r.N0};
+ if(r.e>0){const k=Math.min(80/(r.e*sc),1e7),x0=X(cl.E),y0=Y(cl.N),x1=x0+r.eE*sc*k,y1=y0-r.eN*sc*k;
+  svg('line',{x1:x0,y1:y0,x2:x1,y2:y1,stroke:P.bad,'stroke-width':3,'marker-end':'url(#tvA)'},s);
+  const lx=x1+(x1-x0)*0.15,ly=Math.min(500,Math.max(24,y1+(y1-y0)*0.15+4));let anc=x1>=x0?'start':'end',tx=lx;if(anc==='end'&&lx-125<285){anc='start';tx=Math.max(x0,x1)+12}if(anc==='start'&&tx+125>798){anc='end';tx=Math.min(x0,x1)-12}
+  svg('text',{x:tx,y:ly-4,'text-anchor':anc,'font-size':13,'font-weight':700,fill:P.bad,stroke:P.fig,'stroke-width':4,'paint-order':'stroke',text:`e = ${f(r.e,3)} ft`},s);
+  svg('text',{x:tx,y:ly+12,'text-anchor':anc,'font-size':11.5,fill:P.bad,stroke:P.fig,'stroke-width':4,'paint-order':'stroke',text:`exaggerated ×${f(k,0)}`},s)}
+ AK.legend($('#legend'),[[P.navyT,'Adjusted (compass rule)'],[P.gold,'As measured',true],[P.bad,'Misclosure vector (exaggerated)'],[P.ok,'Allowed error circle (inset)',true]]);
+}
+
+/* ---------- traverse table ---------- */
+function table(S,r){const el=$('#tblWrap');if(!r.valid){el.innerHTML='<p class="empty">Not enough valid legs.</p>';return}
+ const rows=r.L.map(l=>`<tr><td>${l.row}</td><td>${l.from}&ndash;${l.to}</td><td>${esc(brg(l.az))}</td><td class="r">${f(l.d,2)}</td><td class="r">${f(l.lat,3)}</td><td class="r">${f(l.dep,3)}</td><td class="r">${sgn(l.cN,3)}</td><td class="r">${sgn(l.cE,3)}</td><td class="r">${f(l.aLat,3)}</td><td class="r">${f(l.aDep,3)}</td><td>${esc(brg(l.aaz))}</td><td class="r">${f(l.ad,2)}</td><td class="r">${f(l.N,3)}</td><td class="r">${f(l.E,3)}</td></tr>`).join('');
+ el.innerHTML=`<table class="tbl stack"><thead><tr><th>Leg</th><th>Pts</th><th>Bearing</th><th class="r">Dist (ft)</th><th class="r">Lat</th><th class="r">Dep</th><th class="r">&delta;N</th><th class="r">&delta;E</th><th class="r">Adj lat</th><th class="r">Adj dep</th><th>Adjusted bearing</th><th class="r">Adj dist</th><th class="r">North</th><th class="r">East</th></tr></thead><tbody>
+ <tr><td>-</td><td>${r.pt0}</td><td colspan="10">Start point</td><td class="r">${f(r.N0,3)}</td><td class="r">${f(r.E0,3)}</td></tr>${rows}
+ <tr class="hi"><td colspan="3">Sums</td><td class="r">${f(r.P,2)}</td><td class="r">${f(r.sN,3)}</td><td class="r">${f(r.sE,3)}</td><td class="r">${sgn(-r.eN,3)}</td><td class="r">${sgn(-r.eE,3)}</td><td class="r">${f(r.sN-r.eN,3)}</td><td class="r">${f(r.sE-r.eE,3)}</td><td colspan="4"></td></tr></tbody></table>`}
+
+/* ---------- live proof ---------- */
+function live(S,r){if(!r.valid){AK.steps($('#live'),[{t:'Not enough valid legs',x:'Enter at least three valid legs for a loop (one for a connecting traverse).'}]);return}
+ const L=r.L.slice(0,40),arr=(rows)=>`\\begin{array}{l}${rows.join('\\\\')}\\end{array}`;
+ const st=[
+ {t:'Directions as azimuths',tex:arr(L.map(l=>`${l.from}\\text{-}${l.to}:\\ ${l.kind==='bearing'?tbrg(l.az)+'\\Rightarrow ':''}\\alpha=${tdms(l.az)}=${tf(l.az,6)}^{\\circ}`)),x:'NE: α = θ; SE: α = 180° − θ; SW: α = 180° + θ; NW: α = 360° − θ.'},
+ {t:'Latitudes and departures',tex:arr(L.map(l=>`${l.from}\\text{-}${l.to}:\\ ${tf(l.d,2)}\\cos(${tf(l.az,4)}^{\\circ})=${tf(l.lat,3)},\\quad ${tf(l.d,2)}\\sin(${tf(l.az,4)}^{\\circ})=${tf(l.dep,3)}`))},
+ {t:'Sums and misclosure components',tex:`\\textstyle\\sum d=${tf(r.P,2)},\\ \\sum\\text{Lat}=${tf(r.sN,3)},\\ \\sum\\text{Dep}=${tf(r.sE,3)}`+(r.link?`\\\\ e_N=${tf(r.sN,3)}-(${tf(r.dNreq,3)})=${tf(r.eN,4)},\\ e_E=${tf(r.sE,3)}-(${tf(r.dEreq,3)})=${tf(r.eE,4)}\\ \\text{ft}`:`\\\\ e_N=${tf(r.eN,4)}\\ \\text{ft},\\quad e_E=${tf(r.eE,4)}\\ \\text{ft}`),x:r.link?'Connecting traverse: the sums should equal the coordinate differences between the known end and start points.':'Closed loop: both sums should be zero.'},
+ {t:'Linear misclosure and its direction',tex:`e=\\sqrt{(${tf(r.eN,4)})^2+(${tf(r.eE,4)})^2}=${tf(r.e,4)}\\ \\text{ft},\\quad \\alpha_e=\\operatorname{atan2}(e_E,e_N)=${r.e>0?tdms(r.azE):'\\text{-}'}`},
+ {t:'Precision ratio',tex:`\\frac{\\sum d}{e}=\\frac{${tf(r.P,2)}}{${tf(r.e,4)}}\\ \\Rightarrow\\ 1:${Number.isFinite(r.prec)?tf(r.prec,0):'\\infty'}`,x:`Standard: 1:${f(S.req,0)}, so the allowed misclosure is ${f(r.P,2)}/${f(S.req,0)} = ${f(r.P/S.req,3)} ft. ${r.ok?'Meets.':'Does not meet.'}`},
+ {t:'Compass rule corrections',tex:arr(L.map(l=>`${l.from}\\text{-}${l.to}:\\ \\delta N=-(${tf(r.eN,4)})\\frac{${tf(l.d,2)}}{${tf(r.P,2)}}=${tf(l.cN,4)},\\ \\ \\delta E=-(${tf(r.eE,4)})\\frac{${tf(l.d,2)}}{${tf(r.P,2)}}=${tf(l.cE,4)}`))},
+ {t:'Adjusted coordinates',tex:arr([`${r.pt0}:\\ N=${tf(r.N0,3)},\\ E=${tf(r.E0,3)}`].concat(L.map(l=>`${l.to}:\\ N=${tf(l.N-l.aLat,3)}+(${tf(l.aLat,3)})=${tf(l.N,3)},\\ E=${tf(l.E-l.aDep,3)}+(${tf(l.aDep,3)})=${tf(l.E,3)}`))),x:`Closure check after adjustment: ${f(r.closeErr,9)} ft.`},
+ {t:'Adjusted bearings and distances',tex:arr(L.map(l=>`${l.from}\\text{-}${l.to}:\\ \\operatorname{atan2}(${tf(l.aDep,3)},${tf(l.aLat,3)})=${tbrg(l.aaz)},\\ \\ d=${tf(l.ad,2)}`))}];
+ if(!r.link){st.push({t:'Area by coordinates (shoelace)',tex:`A=\\tfrac12\\Big|\\sum (E_iN_{i+1}-E_{i+1}N_i)\\Big|=\\tfrac12|${tf(r.A2,2)}|=${tf(r.area,2)}\\ \\text{ft}^2`,x:`Coordinates reduced to point ${r.pt0} before summing. Direction of travel: ${r.cw?'clockwise (negative sum)':'counter-clockwise (positive sum)'}. Unadjusted area for comparison: ${f(r.areaU,1)} ft².`},
+  {t:'Area in acres',tex:`\\frac{${tf(r.area,2)}}{43{,}560}=${tf(r.acres,4)}\\ \\text{ac}`});
+  st.push({t:'Interior angles from the bearings',tex:arr(L.map(l=>`\\beta_{${l.from}}=${tdms(l.intB)}`).concat([`\\textstyle\\sum\\beta=${tdms(r.sumB)}=(${r.n}-2)\\,180^{\\circ}`])),x:'Bearings always satisfy (n − 2)·180°; the independent check is against the measured angles below.'});
+  if(S.useAng&&r.angAll)st.push({t:'Angular closure of measured angles',tex:`\\textstyle\\sum\\beta_{meas}=${tdms(r.sumM)},\\ \\ e_\\beta=\\sum\\beta-(${r.n}-2)180^{\\circ}=${tf(r.angMis,1)}''\\ \\ \\text{vs}\\ \\ ${tf(+S.angK,1)}''\\sqrt{${r.n}}=${tf(r.angTol,1)}''`,x:r.angOK?'Within tolerance.':'Exceeds tolerance: re-measure the angles before adjusting.'});}
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgCorr(P){const r=APP.R,o=AK.chartBase(P,'Leg','Correction (0.01 ft)');o.scales.x.type='category';
+ const L=r&&r.valid?r.L:[];
+ return{type:'bar',data:{labels:L.map(l=>`${l.from}-${l.to}`),datasets:[{label:'δN (latitude)',data:L.map(l=>l.cN*100),backgroundColor:P.series[2]},{label:'δE (departure)',data:L.map(l=>l.cE*100),backgroundColor:P.series[3]},
+  {label:'|δ| total',type:'line',data:L.map(l=>Math.hypot(l.cN,l.cE)*100),borderColor:P.series[0],backgroundColor:P.series[0],pointRadius:4,borderWidth:2}]},options:o}}
+function cfgCum(P){const r=APP.R,S=APP.S,o=AK.chartBase(P,'Distance along traverse (ft)','Error carried to station (ft)');
+ if(!r||!r.valid)return{type:'line',data:{datasets:[]},options:o};
+ const pts=r.pts;
+ return{type:'line',data:{datasets:[{label:'Total |shift|',data:pts.map(p=>({x:p.D,y:Math.hypot(p.sN,p.sE)})),borderColor:P.bad,backgroundColor:P.bad,pointRadius:4,borderWidth:2.5},
+  {label:'N component',data:pts.map(p=>({x:p.D,y:-p.sN})),borderColor:P.series[2],pointRadius:3,borderWidth:1.8},
+  {label:'E component',data:pts.map(p=>({x:p.D,y:-p.sE})),borderColor:P.series[3],pointRadius:3,borderWidth:1.8},
+  {label:`Allowed at 1:${f(S.req,0)}`,data:[{x:0,y:0},{x:r.P,y:r.P/S.req}],borderColor:P.ok,borderDash:[6,5],borderWidth:2,pointRadius:0}]},options:o}}
+
+/* ---------- custom inputs: leg and angle rows ---------- */
+let UPD=()=>{};
+function buildLegs(S){const box=$('#legsBox');const pt0=Math.round(S.pt0)||0,n=S.legs.length,link=S.mode==='link';
+ box.innerHTML=`<table class="rows"><thead><tr><th>Leg</th><th class="bc">Bearing or azimuth</th><th class="dc">Distance (ft)</th><th></th></tr></thead><tbody>${S.legs.map((l,i)=>`<tr><td class="lab">${pt0+i}&ndash;${link||i<n-1?pt0+i+1:pt0}</td><td><input type="text" data-i="${i}" data-k="b" aria-label="Leg ${i+1} bearing or azimuth" autocomplete="off" spellcheck="false"></td><td><input type="number" data-i="${i}" data-k="d" step="0.01" min="0" inputmode="decimal" aria-label="Leg ${i+1} horizontal distance in feet"></td><td><button type="button" class="x" data-del="${i}" aria-label="Delete leg ${i+1}">&times;</button></td></tr>`).join('')}</tbody></table><button type="button" class="btn alt mini addrow" id="addLeg">Add leg</button>`;
+ box.querySelectorAll('input').forEach(inp=>{const l=S.legs[+inp.dataset.i];inp.value=l[inp.dataset.k]??'';inp.addEventListener('input',()=>{l[inp.dataset.k]=inp.dataset.k==='d'?parseFloat(inp.value):inp.value;UPD()})});
+ box.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{if(S.legs.length<=1)return;S.legs.splice(+b.dataset.del,1);buildAll(S);UPD()}));
+ $('#addLeg').addEventListener('click',()=>{S.legs.push({b:'',d:'',a:''});buildAll(S);UPD();const ins=box.querySelectorAll('input[data-k=b]');ins[ins.length-1].focus()})}
+function buildAngs(S){const box=$('#angBox');if(!S.useAng||S.mode==='link'){box.innerHTML='';return}const pt0=Math.round(S.pt0)||0;
+ box.innerHTML=`<table class="rows"><thead><tr><th>Station</th><th class="bc">Measured interior angle</th><th>From bearings</th></tr></thead><tbody>${S.legs.map((l,i)=>`<tr><td class="lab">${pt0+i}</td><td><input type="text" data-i="${i}" aria-label="Measured interior angle at station ${pt0+i}" autocomplete="off" spellcheck="false"></td><td class="lab" data-ib="${i}">-</td></tr>`).join('')}</tbody></table>`;
+ box.querySelectorAll('input').forEach(inp=>{const l=S.legs[+inp.dataset.i];inp.value=l.a??'';inp.addEventListener('input',()=>{l.a=inp.value;UPD()})})}
+function buildAll(S){buildLegs(S);buildAngs(S)}
+
+/* ---------- app ---------- */
+const DEF_LEGS=[{b:'N 12°34\'20" E',d:245.67,a:'98°14\'18"'},{b:'S 78°15\'40" E',d:312.40,a:'90°49\'56"'},{b:'S 05°42\'10" W',d:198.35,a:'96°02\'15"'},{b:'S 64°48\'30" W',d:140.22,a:'120°53\'44"'},{b:'N 69°11\'30" W',d:227.62,a:'134°00\'05"'}];
+let lastSig='';
+const APP=AK.app({key:'survey.traverse',
+ defaults:{proj:'Sample boundary, Block 405 Lot 12',by:'',mode:'loop',pt0:101,N0:600000,E0:450000,N1:600000,E1:450000,legs:DEF_LEGS,useAng:true,angK:10,req:10000},
+ forms:{
+  '#inType':[{k:'mode',label:'',type:'seg',options:[['loop','Closed loop'],['link','Connecting (closes on known point)']]},
+   {k:'pt0',label:'First point number',type:'number',min:0,max:999999,step:1},
+   {grid:2,fields:[{k:'N0',label:'Start northing',unit:'ft',type:'number',step:0.001},{k:'E0',label:'Start easting',unit:'ft',type:'number',step:0.001}]},
+   {grid:2,show:S=>S.mode==='link',fields:[{k:'N1',label:'Known end northing',unit:'ft',type:'number',step:0.001},{k:'E1',label:'Known end easting',unit:'ft',type:'number',step:0.001}]},
+   {html:'<p class="note">Coordinates may be local or NJ State Plane (NAD83, US survey feet). For State Plane work, enter grid distances (ground × combined factor) and grid bearings.</p>'}],
+  '#inAng':[{k:'useAng',label:'Check measured interior angles',type:'check',show:S=>S.mode!=='link'},{html:'<p class="hint">Angular closure for a connecting traverse needs fixed azimuths at both ends; check it in your field software.</p>',show:S=>S.mode==='link'}],
+  '#inCrit':[{k:'req',label:'Minimum precision ratio 1:x',type:'number',min:100,max:1000000,step:500,hint:'Sample value 1:10,000. Use the standard that governs the survey (board rule, ALTA/NSPS relative positional precision, FGCC order, client contract).'},
+   {k:'angK',label:'Angular tolerance K (in K·√n)',unit:'sec',type:'number',min:0,max:120,step:1,show:S=>S.useAng&&S.mode!=='link',hint:'Typical/sample value, confirm with your agency or project specification.'}]},
+ calc,
+ setup(S,update){UPD=update},
+ onSync(S){buildAll(S)},
+ render(S,r){
+  const sig=S.mode+'|'+S.useAng+'|'+S.pt0+'|'+S.legs.length;if(sig!==lastSig){lastSig=sig;buildAll(S)}
+  // mark invalid rows
+  r.legs.forEach((l,i)=>{const b=$(`#legsBox input[data-i="${i}"][data-k=b]`),d=$(`#legsBox input[data-i="${i}"][data-k=d]`);if(b)b.setAttribute('aria-invalid',!parseDir(l.raw).ok);if(d)d.setAttribute('aria-invalid',!(l.d>0))});
+  if(S.useAng&&!r.link)r.legs.forEach((l,i)=>{const c=$(`#angBox [data-ib="${i}"]`),ok=l.ok&&Number.isFinite(l.intB);if(c)c.textContent=ok?dms(l.intB):'-';const inp=$(`#angBox input[data-i="${i}"]`);if(inp)inp.setAttribute('aria-invalid',String(l.a??'').trim()!==''&&!(parseAng(l.angRaw)>0))});
+  $('#legCount').textContent=`${r.n} valid leg${r.n===1?'':'s'}${r.valid?`, total ${f(r.P,2)} ft`:''}`;
+  const W=[];let bad=false;
+  r.bad.forEach(l=>{W.push({t:`Leg ${l.row}: ${esc(l.err)}; leg excluded.`,cls:'bad'});bad=true});
+  if(!r.valid){$('#rv').textContent='-';$('#ru').textContent='';$('#rs').textContent=r.link?'Enter at least one valid leg.':'A closed loop needs at least three valid legs.';
+   const st=$('#rst');st.hidden=false;st.className='status bad';st.textContent='Cannot compute';AK.warns($('#warns'),W);AK.kpis($('#kpis'),[]);draw(S,r);table(S,r);return}
+  $('#rk').textContent='Precision ratio';$('#rv').textContent=Number.isFinite(r.prec)?'1:'+f(r.prec,0):'Exact';$('#ru').textContent='';
+  $('#rs').textContent=`e = ${f(r.e,3)} ft in ${f(r.P,2)} ft`;
+  if(!r.ok){bad=true;W.push({t:`Precision 1:${f(r.prec,0)} is below the 1:${f(S.req,0)} standard (allowed misclosure ${f(r.P/S.req,3)} ft, actual ${f(r.e,3)} ft). Check for a blunder before adjusting.`,cls:'bad'});
+   if(r.par&&r.par.da<4)W.push(`The misclosure (${brg(r.azE)}) is within ${f(r.par.da,1)}° of leg ${r.par.l.from}-${r.par.l.to} (${brg(r.par.l.az)}). Probable distance blunder of about ${f(r.e,2)} ft on that leg.`)}
+  if(r.e===0&&r.n>2)W.push('Zero misclosure. Confirm the closing leg was measured, not inversed from coordinates.');
+  if(S.useAng&&!r.link){if(!r.angAll)W.push('Angle check incomplete: every station needs a valid angle (0° to 360°).');
+   else{if(!r.angOK){bad=true;W.push({t:`Angular misclosure ${f(r.angMis,1)}" exceeds K√n = ${f(r.angTol,1)}". Largest disagreement with the bearings: station ${r.angWorst.from} (${sgn(r.angWorst.angDiff,0)}").`,cls:'bad'})}
+    else if(Math.abs(r.angWorst.angDiff)>Math.max(60,3*r.angTol))W.push(`Measured angle at station ${r.angWorst.from} differs from the bearings by ${sgn(r.angWorst.angDiff,0)}"; check that the bearings derive from these angles.`)}}
+  if(!r.link&&r.L.some(l=>l.d<0.02*r.P))W.push('Leg(s) under 2% of perimeter; centering and pointing errors are magnified on short legs.');
+  if(!W.some(w=>w.cls==='bad'))W.push({t:`Closure meets 1:${f(S.req,0)}${S.useAng&&!r.link&&r.angAll?` and the angular misclosure ${f(r.angMis,1)}" is within ${f(r.angTol,1)}"`:''}. Compass rule applied.`,cls:'ok'});
+  AK.warns($('#warns'),W);const st=$('#rst');st.hidden=false;st.className='status '+(bad?'bad':'ok');st.textContent=bad?'Does not meet standard':'Meets standard';
+  AK.kpis($('#kpis'),[{l:'Linear misclosure',v:f(r.e,3),u:'ft',cls:r.ok?'':'bad'},{l:'Misclosure direction',v:Number.isFinite(r.azE)?brg(r.azE):'-'},{l:'Perimeter',v:f(r.P,2),u:'ft'},
+   !r.link&&{l:'Area',v:f(r.area,0),u:'sf'},!r.link&&{l:'Area',v:f(r.acres,4),u:'ac'},
+   S.useAng&&!r.link&&r.angAll&&{l:'Angular misclosure',v:sgn(r.angMis,1),u:'sec',cls:r.angOK?'':'bad'}]);
+  draw(S,r);table(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cCorr',cfgCorr);AK.chart('cCum',cfgCum)},
+ scenarios:{cols:[['Legs',(S,r)=>r.n],['Perimeter (ft)',(S,r)=>r.valid?f(r.P,2):'-'],['e (ft)',(S,r)=>r.valid?f(r.e,3):'-'],['Precision',(S,r)=>r.valid?(Number.isFinite(r.prec)?'1:'+f(r.prec,0):'exact'):'-'],['Area (ac)',(S,r)=>r.valid&&!r.link?f(r.acres,4):'-'],['Angular e (")',(S,r)=>r.angAll&&S.useAng?f(r.angMis,1):'-'],['Status',(S,r)=>r.valid?(r.ok?'Meets':'Fails'):'-']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#plan'),1200);const c1=await AK.chartPNG(cfgCorr,640,280),c2=await AK.chartPNG(cfgCum,640,280);
+  if(!r.valid)return{title:'Traverse Closure and Compass Rule Adjustment',short:'Traverse closure',sections:[{h:'Inputs',notes:['Not enough valid legs to compute.']}]};
+  return{title:'Traverse Closure and Compass Rule Adjustment',short:'Traverse closure | compass rule',filename:`Traverse ${S.proj||''}`,
+   headline:{label:'Precision ratio',value:Number.isFinite(r.prec)?`1:${f(r.prec,0)}  (e = ${f(r.e,3)} ft)`:'Exact closure',side:[`Perimeter ${f(r.P,2)} ft`,r.link?'Connecting traverse':`Area ${f(r.area,0)} sf = ${f(r.acres,4)} ac`,`Standard 1:${f(S.req,0)}: ${r.ok?'meets':'does not meet'}`]},
+   sections:[{h:'Inputs',kv:[['Traverse type',r.link?'Connecting, closes on known point':'Closed loop'],['Start point',`${r.pt0}: N ${f(r.N0,3)}, E ${f(r.E0,3)}`],r.link&&['Known end point',`N ${f(+S.N1,3)}, E ${f(+S.E1,3)}`],['Valid legs',`${r.n}${r.bad.length?` (${r.bad.length} rejected)`:''}`],['Precision standard (sample)',`1:${f(S.req,0)}`],S.useAng&&!r.link&&['Angular tolerance (sample)',`${f(+S.angK,0)}" x sqrt(n)`]].filter(Boolean)},
+    {h:'Results',kv:[['Sum of latitudes / departures',`${f(r.sN,3)} / ${f(r.sE,3)} ft`],['Misclosure eN / eE',`${sgn(r.eN,4)} / ${sgn(r.eE,4)} ft`],['Linear misclosure',`${f(r.e,4)} ft, direction ${brg(r.azE)}`],['Precision ratio',Number.isFinite(r.prec)?`1:${f(r.prec,0)}`:'exact'],
+     !r.link&&['Area (adjusted)',`${f(r.area,2)} sf = ${f(r.acres,4)} ac`],!r.link&&['Direction of travel',r.cw?'Clockwise':'Counter-clockwise'],
+     S.useAng&&!r.link&&r.angAll&&['Angular misclosure',`${sgn(r.angMis,1)}" (sum ${dms(r.sumM)} vs ${r.reqSum}°; tolerance ${f(r.angTol,1)}")`]].filter(Boolean)},
+    fig&&{h:'Plan of traverse',image:fig,caption:'Adjusted traverse (solid), as measured (dashed), misclosure vector exaggerated at the closing point; inset shows eN, eE and the allowed error circle.',maxH:235},
+    {pagebreak:true},
+    {h:'Traverse computation (ft)',table:{head:[['Leg','Bearing','Dist','Lat','Dep','dN','dE','Adj lat','Adj dep','North','East']],body:r.L.map(l=>[`${l.from}-${l.to}`,brg(l.az),f(l.d,2),f(l.lat,3),f(l.dep,3),sgn(l.cN,3),sgn(l.cE,3),f(l.aLat,3),f(l.aDep,3),f(l.N,3),f(l.E,3)]),foot:[['Sum','',f(r.P,2),f(r.sN,3),f(r.sE,3),sgn(-r.eN,3),sgn(-r.eE,3),f(r.sN-r.eN,3),f(r.sE-r.eE,3),'','']]},right:[2,3,4,5,6,7,8,9,10]},
+    {h:'Adjusted bearings and distances',table:{head:[['Leg','Measured bearing','Measured dist','Adjusted bearing','Adjusted dist','Int. angle (bearings)'].concat(S.useAng&&!r.link&&r.angAll?['Measured angle']:[])],body:r.L.map(l=>[`${l.from}-${l.to}`,brg(l.az),f(l.d,2),brg(l.aaz),f(l.ad,2),r.link?'-':dms(l.intB)].concat(S.useAng&&!r.link&&r.angAll?[dms(l.angM)]:[]))},right:[2,4]},
+    {h:'Computation',lines:[`1. Lat = d cos(az), Dep = d sin(az); sum d = ${f(r.P,3)} ft`,`2. eN = sum Lat ${r.link?`- (N_end - N_start) = ${f(r.sN,4)} - ${f(r.dNreq,4)}`:''} = ${f(r.eN,4)} ft;  eE = ${f(r.eE,4)} ft`,`3. e = sqrt(eN^2 + eE^2) = ${f(r.e,4)} ft;  precision = ${f(r.P,2)} / ${f(r.e,4)} = 1:${Number.isFinite(r.prec)?f(r.prec,0):'inf'}`,
+     `4. Compass rule: dN_i = -eN d_i / sum d = ${f(-r.eN/r.P*1000,6)} x d_i/1000;  dE_i = ${f(-r.eE/r.P*1000,6)} x d_i/1000`,`5. Adjusted coordinates accumulated from point ${r.pt0}; closure after adjustment ${f(r.closeErr,9)} ft`,
+     !r.link&&`6. Area = 1/2 |sum(E_i N_i+1 - E_i+1 N_i)| = ${f(r.area,2)} sf; / 43,560 = ${f(r.acres,4)} ac`,S.useAng&&!r.link&&r.angAll&&`7. Angular closure: sum = ${dms(r.sumM)}; (n-2)180 = ${r.reqSum} deg; misclosure ${f(r.angMis,1)}"; tolerance ${f(+S.angK,0)}" sqrt(${r.n}) = ${f(r.angTol,1)}"`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Corrections per leg',image:{url:c1,w:640,h:280},maxH:210},c2&&{h:'Cumulative error along the traverse',image:{url:c2,w:640,h:280},maxH:210}],
+   footer:'Compass rule (Bowditch) adjustment, plane coordinates. Precision and angular tolerances are sample values; apply the governing survey standard.'}}
+});
+}
+</script>
+</body>
+</html>

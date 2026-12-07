@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Soil Erosion (RUSLE) | Alaimo Engineering Calculators</title>
+<meta name="description" content="Average annual sheet and rill soil loss by the Revised Universal Soil Loss Equation, A = R K LS C P, with the AH 703 slope length and steepness factors, a tolerable-loss check and the full derivation.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Environmental</a><span class="sep">/</span><span>Soil erosion (RUSLE)</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Environmental</div>
+  <h1>Soil erosion: RUSLE</h1>
+  <p>Average annual sheet and rill soil loss by the Revised Universal Soil Loss Equation (USDA Agriculture Handbook 703), with LS from the McCool et al. slope length and steepness relations and a check against tolerable loss T.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="A=R\,K\,LS\,C\,P" data-inline></span><small>US customary: A in tons/ac/yr, R in hundreds ft&middot;tonf&middot;in/(ac&middot;h&middot;yr), K in ton&middot;ac&middot;h/(hundreds ac&middot;ft&middot;tonf&middot;in); LS, C, P dimensionless</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Rainfall <span>Erosivity of the site climate</span></h2><div id="inR"></div></div>
+  <div class="sec"><h2>Soil <span>Erodibility by texture</span></h2><div id="inK"></div></div>
+  <div class="sec"><h2>Slope <span>Horizontal length and steepness</span></h2><div id="inLS"></div></div>
+  <div class="sec"><h2>Cover and practice <span>C and P factors</span></h2><div id="inCP"></div></div>
+  <div class="sec"><h2>Criteria <span>Tolerable loss and area</span></h2><div id="inT"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="sec" viewBox="0 0 800 520" role="img" aria-label="Hillslope profile showing slope length, steepness and erosion"></svg>
+   <div class="qbox"><div class="k">Average annual soil loss</div><div class="q"><span id="rv">-</span><small>t/ac/yr</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>How the answer responds</h2>
+ <p>Soil loss against slope length for a range of steepnesses, and the log contribution of each factor.</p>
+ <div class="charts">
+  <div class="card"><h3>Soil loss against slope length</h3><p class="sub">A for several steepnesses with your R, K, C and P. The dashed line is T; the dot is your design point.</p><div class="cfig"><canvas id="cLam"></canvas></div></div>
+  <div class="card"><h3>Contribution of each factor</h3><p class="sub">log<sub>10</sub> of each factor. Bars above zero increase A, bars below reduce it; their sum is log<sub>10</sub> A.</p><div class="cfig"><canvas id="cFac"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. 4:1 fill slope with sod" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>How the calculator works</h3>
+ <div class="logic">
+  <div><b>1. Slope geometry</b>The steepness s (percent rise per horizontal run) gives the slope angle &theta; = arctan(s/100). Slope length &lambda; is the horizontal projection from the point where overland flow begins to where it concentrates or deposition starts.</div>
+  <div><b>2. Length factor L</b>The rill-to-interrill ratio &beta; is computed from sin&theta; for the moderate (typical cropland or disturbed-soil) case, then the exponent m = &beta;/(1+&beta;) and L = (&lambda;/72.6)<sup>m</sup>.</div>
+  <div><b>3. Steepness factor S</b>S = 10.8 sin&theta; + 0.03 when s &lt; 9%, and 16.8 sin&theta; &minus; 0.50 when s &ge; 9%. If the short-slope option is on, &lambda; &lt; 15 ft and s &ge; 9%, S = 3.0 (sin&theta;)<sup>0.8</sup> + 0.56 replaces the long-slope value. Below 9% that relation would exceed the long-slope S, which is not physical for a shorter flow path, so the long-slope equation is kept.</div>
+  <div><b>4. Factor lookups</b>K comes from the texture table (average organic matter) or your own value; C and P from the preset lists or your own values. No interpolation is used: every factor is either a closed-form equation or a direct entry.</div>
+  <div><b>5. Product and check</b>A = R&middot;K&middot;LS&middot;C&middot;P. The status chip compares A with your tolerable loss T: meets when A &le; T.</div>
+  <div><b>6. Remedies</b>The largest C that meets T is T/(R K LS P), closed form. The longest slope length that meets T is found by bisection on ln&lambda; over 1 to 10,000 ft (A rises with &lambda;), 200 iterations or a bracket narrower than 10<sup>-9</sup>.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) The equation predicts long-term <i>average annual</i> sheet and rill erosion, not single storms, gully or channel erosion. (2) Each factor is a ratio to the <i>unit plot</i>: 72.6 ft long, 9% steep, in continuous tilled fallow (C = 1) with up-and-down-slope tillage (P = 1). (3) The slope is uniform in steepness, soil and cover along &lambda;. (4) Overland flow leaves the slope foot freely; sediment deposited on the slope (a concave toe, a filter strip) is not credited unless P allows for it.</p>
+
+ <div class="thm"><b>1. Structure and units.</b> Wischmeier and Smith defined R so that, on the unit plot, soil loss is proportional to it, and K as the loss per unit of R on that plot. Every other factor is a ratio of loss to unit-plot loss under the same rain:
+  <div class="eq" data-tex="A=\underbrace{R\,K}_{\text{unit plot}}\times\underbrace{L\,S}_{\text{topography}}\times\underbrace{C}_{\text{cover}}\times\underbrace{P}_{\text{practice}}"></div>
+  R is the long-term average of &Sigma;EI<sub>30</sub> (storm kinetic energy times peak 30-minute intensity), in hundreds of ft&middot;tonf&middot;in/(ac&middot;h&middot;yr). K is in ton&middot;ac&middot;h/(hundreds ac&middot;ft&middot;tonf&middot;in). The product carries the units of A:
+  <div class="eq" data-tex="\frac{\text{hundreds ft·tonf·in}}{\text{ac·h·yr}}\times\frac{\text{ton·ac·h}}{\text{hundreds ac·ft·tonf·in}}=\frac{\text{ton}}{\text{ac·yr}}"></div>
+  The tons are short tons (2,000 lb). In SI the same product with R in MJ&middot;mm/(ha&middot;h&middot;yr) and K in t&middot;ha&middot;h/(ha&middot;MJ&middot;mm) gives t/ha/yr; 1 t/ha = 0.446 ton/ac.</div>
+
+ <div class="thm"><b>2. Slope length factor.</b> Runoff accumulates downslope, so the detachment rate per unit area grows with distance x from the top. If the sediment discharge per unit width at x grows as x<sup>m+1</sup>, the average loss over a length &lambda; is
+  <div class="eq" data-tex="\bar A(\lambda)=\frac{g(\lambda)}{\lambda}\propto\frac{\lambda^{m+1}}{\lambda}=\lambda^{m}\quad\Longrightarrow\quad L=\frac{\bar A(\lambda)}{\bar A(72.6)}=\left(\frac{\lambda}{72.6}\right)^{m}"></div>
+  The constant 72.6 ft is the unit-plot length (22.1 m). The exponent depends on how much of the erosion is rill erosion (driven by flow, which grows with x) versus interrill erosion (raindrop splash, which does not). McCool et al. (1989) expressed the rill-to-interrill ratio for moderately susceptible soil as
+  <div class="eq" data-tex="\beta=\frac{\sin\theta/0.0896}{3(\sin\theta)^{0.8}+0.56},\qquad m=\frac{\beta}{1+\beta}"></div>
+  The numerator is rill erosion relative to the 9% plot (0.0896 = sin(arctan 0.09)); the denominator is the interrill steepness relation. As &beta; &rarr; 0 (flat, splash-dominated) m &rarr; 0 and length has no effect; as &beta; &rarr; &infin; (steep, rill-dominated) m &rarr; 1.</div>
+
+ <div class="thm"><b>3. Slope steepness factor.</b> McCool et al. (1987) fitted loss against sin&theta; from plot data and found a straight line with a break at 9%:
+  <div class="eq" data-tex="S=\begin{cases}10.8\sin\theta+0.03, & s<9\%\\[2pt]16.8\sin\theta-0.50, & s\ge 9\%\\[2pt]3.0(\sin\theta)^{0.8}+0.56, & \lambda<15\ \text{ft},\ s\ge 9\%\end{cases}"></div>
+  The linear form replaced the USLE quadratic in s, which overpredicted badly on steep slopes. On slopes shorter than about 15 ft rills have little room to form, so the steepness effect is weaker and follows the interrill relation (the same 3.0(sin&theta;)<sup>0.8</sup> + 0.56 that appears in &beta;).</div>
+
+ <div class="thm"><b>4. Theorem: the topographic factors are normalised to the unit plot.</b> At the unit plot, &lambda; = 72.6 ft and s = 9%, so sin&theta; = 0.09/&radic;1.0081 = 0.08964. Then
+  <div class="eq" data-tex="L=\left(\tfrac{72.6}{72.6}\right)^m=1,\qquad S_{\ge9\%}=16.8(0.08964)-0.50=1.006,\qquad S_{<9\%}=10.8(0.08964)+0.03=0.998"></div>
+  so LS = 1.00 within 0.6%, and the two branches of S agree at the break to within 0.8% (continuity, so A has no step at 9%). At the same slope &beta; = 1.0/(3(0.08964)<sup>0.8</sup> + 0.56) = 1.004 and m = 0.50, which recovers the original USLE exponent for slopes of 5% and steeper. &#8718;</div>
+
+ <div class="thm"><b>5. Theorem: the elasticity of soil loss to slope length is m.</b> Only L depends on &lambda;, and ln L = m ln(&lambda;/72.6). Therefore
+  <div class="eq" data-tex="\frac{\partial\ln A}{\partial\ln\lambda}=\frac{\partial\ln L}{\partial\ln\lambda}=m\qquad\Longrightarrow\qquad \frac{A(2\lambda)}{A(\lambda)}=2^{m}"></div>
+  Because 0 &lt; m &lt; 1, halving the slope length with a diversion or slope interruption cuts A by the factor 2<sup>-m</sup>: about 30% for m = 0.5 and about 37% for m = 0.67 (a 3:1 slope). Steepness and cover act linearly or faster, which is why the factor chart shows C dominating every practical remedy. &#8718;</div>
+
+ <div class="thm"><b>6. Remedies in closed form.</b> Setting A = T and solving for one factor at a time:
+  <div class="eq" data-tex="C_{\max}=\frac{T}{R\,K\,LS\,P},\qquad \lambda_{\max}=72.6\left(\frac{T}{R\,K\,S\,C\,P}\right)^{1/m}"></div>
+  The second form holds when S does not change with &lambda;; because the short-slope rule switches S at 15 ft, the calculator solves for &lambda;<sub>max</sub> numerically instead.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Sheet and rill erosion only. It does not predict gully, channel, streambank or mass-wasting losses, or sediment delivered off site (use a sediment delivery ratio, MUSLE or RUSLE2 for yield).</li>
+  <li>Long-term averages. A single storm, or a construction season shorter than a year, needs the seasonal share of R (the EI distribution) and time-varying C, which RUSLE2 handles.</li>
+  <li>Uniform slopes. Convex, concave or complex profiles should be split into segments; a concave toe deposits sediment that this calculation does not credit.</li>
+  <li>The steepness relations were fitted mostly to agricultural plot data on gentler slopes; results on steep construction slopes are extrapolations and should be treated as indices for comparing alternatives.</li>
+  <li>R, K, C and P here are typical or sample values. Use the site R from the AH 703 isoerodent map or RUSLE2 climate data, K from the NRCS soil survey for the mapped series, and C and P from your agency's tables.</li>
+  <li>In New Jersey, soil erosion and sediment control plans are designed to the State Soil Conservation Committee Standards and certified by the soil conservation district; this calculation supports, but does not replace, that review.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>Renard, K. G., Foster, G. R., Weesies, G. A., McCool, D. K., and Yoder, D. C. (1997). Predicting Soil Erosion by Water: A Guide to Conservation Planning with the Revised Universal Soil Loss Equation (RUSLE). USDA Agriculture Handbook No. 703. Ch. 4, slope length and steepness factors.</li>
+  <li>Wischmeier, W. H., and Smith, D. D. (1978). Predicting Rainfall Erosion Losses: A Guide to Conservation Planning. USDA Agriculture Handbook No. 537.</li>
+  <li>McCool, D. K., Brown, L. C., Foster, G. R., Mutchler, C. K., and Meyer, L. D. (1987). Revised slope steepness factor for the Universal Soil Loss Equation. Transactions of the ASAE, 30(5), 1387-1396.</li>
+  <li>McCool, D. K., Foster, G. R., Mutchler, C. K., and Meyer, L. D. (1989). Revised slope length factor for the Universal Soil Loss Equation. Transactions of the ASAE, 32(5), 1571-1576.</li>
+  <li>Ontario Ministry of Agriculture, Food and Rural Affairs (2023). Universal Soil Loss Equation (USLE), Factsheet 23-005 (K factor by soil texture and organic matter). <a href="https://www.ontario.ca/page/universal-soil-loss-equation">ontario.ca</a></li>
+  <li>New Jersey State Soil Conservation Committee. Standards for Soil Erosion and Sediment Control in New Jersey (current edition).</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,sig,svg,pal}=AK;
+/* K by surface texture, average organic matter column (OMAFRA Factsheet 23-005, US units). Typical only. */
+const KTAB=[['Sand',0.02],['Fine sand',0.08],['Very fine sand',0.43],['Loamy sand',0.04],['Loamy fine sand',0.11],['Loamy very fine sand',0.39],['Coarse sandy loam',0.07],['Sandy loam',0.13],['Fine sandy loam',0.18],['Very fine sandy loam',0.35],['Loam',0.30],['Silt loam',0.38],['Sandy clay loam',0.20],['Clay loam',0.30],['Silty clay loam',0.32],['Silty clay',0.26],['Clay',0.22],['Heavy clay',0.17]];
+const CTAB=[[1.00,'Bare soil, no cover (C = 1.00)'],[0.05,'Seeded, vegetation established (typical C = 0.05)'],[0.05,'Straw or hay mulch about 2 t/ac (typical C = 0.02 to 0.06; 0.05 used)'],[0.01,'Sod, laid immediately (typical C = 0.01)']];
+const PTAB=[[1.00,'No practice, up and down slope (P = 1.00)'],[0.90,'Rough, irregular or track-walked across slope (typical P = 0.9)'],[1.30,'Smooth, compacted surface (typical P = 1.3)']];
+const UNIT=72.6, SIN9=0.0896;
+
+/* ---------- pure calculation ---------- */
+function lsOf(s,lam,shortRule){const th=Math.atan(Math.max(0,s)),sn=Math.sin(th);
+ const beta=(sn/SIN9)/(3*Math.pow(sn,0.8)+0.56),m=beta/(1+beta),L=Math.pow(Math.max(lam,1e-6)/UNIT,m);
+ const Slong=s<0.09?10.8*sn+0.03:16.8*sn-0.50,short=!!shortRule&&lam<15&&s>=0.09,Sshort=3.0*Math.pow(sn,0.8)+0.56,Sf=short?Sshort:Slong;
+ return{th,sn,beta,m,L,Slong,Sshort,short,S:Sf,LS:L*Sf}}
+function kOf(S){return S.tex<0?S.Kc:(KTAB[S.tex]||KTAB[0])[1]}
+function cOf(S){return S.cov<0?S.Cc:(CTAB[S.cov]||CTAB[0])[0]}
+function pOf(S){return S.prac<0?S.Pc:(PTAB[S.prac]||PTAB[0])[0]}
+function bisect(fn,lo,hi,it=200){let flo=fn(lo);for(let i=0;i<it;i++){const md=(lo+hi)/2,fm=fn(md);if((fm>0)===(flo>0)){lo=md;flo=fm}else hi=md;if(hi-lo<1e-9)break}return(lo+hi)/2}
+function calc(S){
+ const s=Math.max(0,S.slope)/100,lam=Math.max(0.1,S.lam),R=Math.max(0,S.R),K=Math.max(0,kOf(S)),C=Math.max(0,cOf(S)),P=Math.max(0,pOf(S)),T=S.T;
+ const g=lsOf(s,lam,S.shortRule);
+ const A=R*K*g.LS*C*P,Abare=R*K*g.LS,r=Object.assign({s,lam,R,K,C,P,T,A,Abare},g);
+ r.ok=Number.isFinite(A)&&A<=T;r.ratio=T>0?A/T:NaN;r.tons=A*Math.max(0,S.area);r.deg=g.th*180/Math.PI;r.HV=s>0?1/s:Infinity;
+ r.Cmax=(R*K*g.LS*P>0)?T/(R*K*g.LS*P):NaN;
+ // longest slope length meeting T (A increases with lambda); search 1..10000 ft on ln(lambda)
+ const Aof=l=>R*K*lsOf(s,l,S.shortRule).LS*C*P;
+ if(!(T>0)||!(A>0))r.lamMax=NaN;else if(Aof(1)>T)r.lamMax=0;else if(Aof(10000)<=T)r.lamMax=Infinity;
+ else r.lamMax=Math.exp(bisect(x=>Aof(Math.exp(x))-T,0,Math.log(10000)));
+ r.redC=1-C;r.factors=[['R',R],['K',K],['LS',g.LS],['C',C],['P',P]];
+ return r}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#sec');s.innerHTML='';
+ svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const defs=svg('defs',{},s),mk=(id,c)=>{const m=svg('marker',{id,viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:c},m)};mk('ar',P.ink);mk('arb','#3f7cac');
+ // scale: horizontal span up to 520 px, vertical up to 250 px; uniform unless very flat (then exaggerate, labelled)
+ const x0=150,yToe=400,wMax=520,hMax=250,lam=r.lam,H=lam*r.s;let sc=Math.min(wMax/lam,H>0?hMax/H:Infinity),ve=1;
+ let w=lam*sc,h=H*sc;if(h<36&&H>0){ve=Math.min(50,Math.ceil(36/h));h=h*ve}
+ const xC=x0+w,yC=yToe-h; // crest at right (keeps the qbox area top-left clear)
+ const soil=P.dark?'#5b4630':'#b08a5c',soil2=P.dark?'#4a3826':'#9a7548';
+ // ground body
+ svg('path',{d:`M20,${yToe} L${x0},${yToe} L${xC},${yC} L780,${yC} L780,500 L20,500 Z`,fill:soil2},s);
+ // cover band on the slope face
+ const cv=r.C;const cCol=cv<=0.015?(P.dark?'#3f7a45':'#4f8f4a'):cv<0.2?(P.dark?'#8d7a3a':'#d8c27a'):soil;
+ svg('path',{d:`M${x0},${yToe} L${xC},${yC}`,stroke:cCol,'stroke-width':cv>=0.2?3:9,'stroke-linecap':'round'},s);
+ svg('path',{d:`M${xC},${yC} L780,${yC}`,stroke:P.dark?'#3f7a45':'#5d9a55','stroke-width':6},s);
+ svg('path',{d:`M20,${yToe} L${x0},${yToe}`,stroke:P.dark?'#3f7a45':'#5d9a55','stroke-width':6},s);
+ // rills (scaled with A relative to T), drawn down the face
+ const nR=Math.max(1,Math.min(7,Math.round(2+Math.log10(Math.max(r.A,0.01)/Math.max(r.T,0.01))*3)));
+ const len=Math.hypot(w,h),ux=(xC-x0)/len,uy=(yC-yToe)/len,nx=uy,ny=-ux; // unit along slope (toe->crest), normal (into ground)
+ for(let k=0;k<nR;k++){const t0=0.15+0.7*(k+0.5)/nR,px=x0+ux*len*t0,py=yToe+uy*len*t0;const dl=Math.min(60,len*0.18);
+  svg('path',{d:`M${px},${py+2} q${-ux*dl/2+3},${-uy*dl/2+6} ${-ux*dl},${-uy*dl+4}`,stroke:'#3f7cac','stroke-width':2,fill:'none','marker-end':'url(#arb)',opacity:.9},s)}
+ // sediment fan at toe
+ const fan=Math.max(14,Math.min(70,10+Math.log10(1+r.A)*28));
+ svg('path',{d:`M${x0-fan*1.8},${yToe} Q${x0-fan*0.6},${yToe-fan*0.35} ${x0+8},${yToe-3} L${x0+8},${yToe} Z`,fill:P.dark?'#c8a46c':'#d9b67f',stroke:P.dark?'#e0c08a':'#a27d47','stroke-width':1},s);
+ svg('text',{x:x0-fan*0.9,y:yToe+26,'text-anchor':'middle','font-size':14,fill:P.ink,text:'Sediment'},s);
+ // rain (upper right only)
+ const rows=3,cols=Math.round(Math.min(8,3+r.R/60)),yTop=40,yBot=Math.max(yTop+40,yC-50);for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){const rx=440+i*(320/Math.max(1,cols-1))+(j%2)*18,ry=yTop+j*(yBot-yTop)/(rows-1)+((i*7)%3)*6;if(rx>775)continue;svg('line',{x1:rx,y1:ry,x2:rx-4,y2:ry+13,stroke:'#3f7cac','stroke-width':1.8,'stroke-linecap':'round',opacity:.7},s)}
+ svg('text',{x:760,y:22,'text-anchor':'end','font-size':14,fill:P.mute,text:`R = ${f(r.R,0)}`},s);
+ // horizontal length dimension below toe-to-crest
+ const dy=yToe+56;svg('line',{x1:x0,y1:dy,x2:xC,y2:dy,stroke:P.ink,'stroke-width':1.5,'marker-start':'url(#ar)','marker-end':'url(#ar)'},s);
+ [x0,xC].forEach(x=>svg('line',{x1:x,y1:x===x0?yToe+6:yC+6,x2:x,y2:dy+8,stroke:P.mute,'stroke-width':1,'stroke-dasharray':'3 3'},s));
+ svg('text',{x:(x0+xC)/2,y:dy-8,'text-anchor':'middle','font-size':17,'font-weight':600,fill:'#fff',stroke:soil2,'stroke-width':4,'paint-order':'stroke',text:`λ = ${f(r.lam,0)} ft (horizontal)`},s);
+ // rise dimension at right of crest
+ if(H>0){const rx=Math.min(xC+40,770);svg('line',{x1:rx,y1:yToe,x2:rx,y2:yC,stroke:P.ink,'stroke-width':1.5,'marker-start':'url(#ar)','marker-end':'url(#ar)'},s);
+  svg('line',{x1:x0+6,y1:yToe,x2:rx+6,y2:yToe,stroke:P.mute,'stroke-width':1,'stroke-dasharray':'3 3'},s);
+  if(h>40)svg('text',{x:rx-8,y:(yToe+yC)/2+5,'text-anchor':'end','font-size':15,fill:P.ink,'font-weight':600,text:`${f(H,1)} ft`},s)}
+ // angle arc at toe
+ const ar=46,a=Math.atan2(h,w);svg('path',{d:`M${x0+ar},${yToe} A${ar},${ar} 0 0 0 ${x0+ar*Math.cos(a)},${yToe-ar*Math.sin(a)}`,stroke:P.gold,'stroke-width':2,fill:'none'},s);
+ // slope label along face
+ const mx=x0+(xC-x0)*0.55,my=yToe+(yC-yToe)*0.55,gx=-uy,gy=ux,lx=mx+gx*34,ly=my+gy*34;
+ svg('text',{x:lx,y:ly,'text-anchor':'middle','font-size':16,'font-weight':600,fill:'#fff',stroke:soil2,'stroke-width':4,'paint-order':'stroke',transform:`rotate(${-Math.atan2(h,w)*180/Math.PI} ${lx} ${ly})`,text:`s = ${f(S.slope,1)}%  (${r.s>0?f(r.HV,2)+'H:1V':'flat'}, θ = ${f(r.deg,1)}°)`},s);
+ if(ve>1)svg('text',{x:780,y:yC-12,'text-anchor':'end','font-size':13,fill:P.mute,text:`Vertical exaggeration ×${ve}`},s);
+ // factor strip
+ const strip=`R ${f(r.R,0)} × K ${f(r.K,2)} × LS ${f(r.LS,2)} × C ${sig(r.C,2)} × P ${f(r.P,2)} = ${sig(r.A,3)} t/ac/yr`;
+ svg('rect',{x:120,y:484,width:640,height:28,rx:6,fill:P.card,opacity:.92},s);
+ svg('text',{x:440,y:503,'text-anchor':'middle','font-size':15,fill:P.ink,'font-weight':600,text:strip},s);
+ AK.legend($('#legend'),[[cCol,'Surface cover on the face'],['#3f7cac','Rill flow'],[P.dark?'#c8a46c':'#d9b67f','Sediment at toe'],[P.gold,'Slope angle θ']]);
+}
+
+/* ---------- live proof (Part 1) ---------- */
+function live(S,r){const st=[
+ {t:'Slope angle',tex:`\\theta=\\arctan\\frac{s}{100}=\\arctan(${tf(r.s,4)})=${tf(r.deg,3)}^\\circ,\\qquad \\sin\\theta=${tf(r.sn,5)}`,x:`Steepness ${f(S.slope,2)}% is ${r.s>0?f(r.HV,2)+'H:1V':'flat'}.`},
+ {t:'Rill-to-interrill ratio',tex:`\\beta=\\frac{\\sin\\theta/0.0896}{3(\\sin\\theta)^{0.8}+0.56}=\\frac{${tf(r.sn/SIN9,4)}}{3(${tf(r.sn,5)})^{0.8}+0.56}=\\frac{${tf(r.sn/SIN9,4)}}{${tf(3*Math.pow(r.sn,0.8)+0.56,4)}}=${tf(r.beta,4)}`,x:'Moderate rill-to-interrill ratio (typical disturbed or cropland soil).'},
+ {t:'Slope length exponent',tex:`m=\\frac{\\beta}{1+\\beta}=\\frac{${tf(r.beta,4)}}{${tf(1+r.beta,4)}}=${tf(r.m,4)}`},
+ {t:'Slope length factor',tex:`L=\\left(\\frac{\\lambda}{72.6}\\right)^{m}=\\left(\\frac{${tf(r.lam,1)}}{72.6}\\right)^{${tf(r.m,4)}}=${tf(r.L,4)}`,x:'λ is the horizontal projection of the flow path.'},
+ r.short?{t:'Slope steepness factor (short slope, λ < 15 ft)',tex:`S=3.0(\\sin\\theta)^{0.8}+0.56=3.0(${tf(r.sn,5)})^{0.8}+0.56=${tf(r.S,4)}`,x:`The long-slope equation would give ${f(r.Slong,4)}.`}
+ :{t:`Slope steepness factor (s ${r.s<0.09?'< 9%':'≥ 9%'})`,tex:r.s<0.09?`S=10.8\\sin\\theta+0.03=10.8(${tf(r.sn,5)})+0.03=${tf(r.S,4)}`:`S=16.8\\sin\\theta-0.50=16.8(${tf(r.sn,5)})-0.50=${tf(r.S,4)}`},
+ {t:'Topographic factor',tex:`LS=${tf(r.L,4)}\\times${tf(r.S,4)}=${tf(r.LS,4)}`},
+ {t:'Average annual soil loss',tex:`A=R\\,K\\,LS\\,C\\,P=${tf(r.R,0)}\\times${tf(r.K,3)}\\times${tf(r.LS,4)}\\times${tf(r.C,3)}\\times${tf(r.P,2)}=${tf(r.A,3)}\\ \\text{t/ac/yr}`,x:`Bare, untreated (C = P = 1): ${f(r.Abare,1)} t/ac/yr. Cover and practice remove ${f((1-r.C*r.P)*100,1)}% of it.`},
+ {t:'Compare with the tolerable loss',tex:`\\frac{A}{T}=\\frac{${tf(r.A,3)}}{${tf(r.T,2)}}=${tf(r.ratio,3)}\\quad\\Rightarrow\\quad ${r.ok?'A\\le T':'A>T'}`,x:r.ok?'Meets the tolerable loss.':'Exceeds the tolerable loss.'},
+ {t:'Largest cover factor that meets T',tex:`C_{\\max}=\\frac{T}{R\\,K\\,LS\\,P}=\\frac{${tf(r.T,2)}}{${tf(r.R,0)}\\times${tf(r.K,3)}\\times${tf(r.LS,4)}\\times${tf(r.P,2)}}=${tf(r.Cmax,4)}`},
+ {t:'Longest slope length that meets T',tex:Number.isFinite(r.lamMax)?(r.lamMax>0?`R\\,K\\,L(\\lambda)\\,S\\,C\\,P=T\\ \\Rightarrow\\ \\lambda_{\\max}=${tf(r.lamMax,1)}\\ \\text{ft}`:`A(\\lambda=1\\ \\text{ft})>T\\ \\Rightarrow\\ \\text{no slope length meets }T`):(r.lamMax===Infinity?`A(10{,}000\\ \\text{ft})\\le T\\ \\Rightarrow\\ \\text{length does not govern}`:'\\text{not defined}'),x:'Bisection on ln λ over 1 to 10,000 ft.'}];
+ if(S.area>0)st.push({t:'Annual soil loss from the area',tex:`A\\times\\text{area}=${tf(r.A,3)}\\times${tf(S.area,2)}=${tf(r.tons,2)}\\ \\text{tons/yr}`});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+const SLOPES=[2,5,10,25,33.3,50];
+function cfgLam(P){const S=APP.S,r=APP.R,xs=[];for(let k=0;k<=80;k++)xs.push(5*Math.pow(1000/5,k/80));
+ const fam=SLOPES.slice();if(!fam.some(v=>Math.abs(v-S.slope)<0.05))fam.push(S.slope);fam.sort((a,b)=>a-b);
+ const cols=[P.series[2],P.series[3],P.series[5],P.series[4],P.series[1],P.mute,P.series[0]];
+ const ds=fam.map((sl,j)=>{const me=Math.abs(sl-S.slope)<0.05;return{label:`${f(sl,sl%1?1:0)}%${me?' (yours)':''}`,data:xs.map(x=>({x,y:r.R*r.K*lsOf(sl/100,x,S.shortRule).LS*r.C*r.P})),borderColor:me?P.series[0]:cols[j%cols.length],borderWidth:me?3:1.6,pointRadius:0}});
+ ds.push({label:'T',data:[{x:5,y:r.T},{x:1000,y:r.T}],borderColor:P.bad,borderDash:[6,5],borderWidth:2,pointRadius:0});
+ ds.push({label:'Design point',type:'scatter',data:[{x:r.lam,y:r.A}],backgroundColor:P.gold,pointRadius:7});
+ const o=AK.chartBase(P,'Slope length λ (ft, log scale)','Soil loss A (t/ac/yr, log scale)');o.scales.x.type='logarithmic';o.scales.y.type='logarithmic';o.scales.x.min=5;o.scales.x.max=1000;
+ const lt=v=>{const e=Math.floor(Math.log10(v)+1e-9),m=Math.round(v/Math.pow(10,e)*1000)/1000;return [1,2,5].includes(m)?sig(v,1):''};o.scales.x.ticks.callback=lt;o.scales.y.ticks.callback=lt;o.scales.x.ticks.maxRotation=0;o.scales.x.ticks.autoSkip=false;
+ o.plugins.legend.labels.boxWidth=10;
+ return{type:'line',data:{datasets:ds},options:o}}
+function cfgFac(P){const r=APP.R,lab=['R','K','LS','C','P','A'],vals=[...r.factors.map(x=>x[1]),r.A],lv=vals.map(v=>v>0?Math.log10(v):NaN);
+ const cols=lv.map((v,i)=>i===5?P.gold:(v>=0?P.series[0]:P.series[3]));
+ const o=AK.chartBase(P,'','log₁₀ of factor');o.scales.x={type:'category',ticks:{color:P.mute},grid:{display:false},border:{color:P.line}};o.plugins.legend={display:false};
+ o.plugins.tooltip.callbacks={label:c=>`${lab[c.dataIndex]} = ${sig(vals[c.dataIndex],3)}  (log ${f(lv[c.dataIndex],2)})`};
+ return{type:'bar',data:{labels:lab,datasets:[{label:'log10 factor',data:lv,backgroundColor:cols,borderRadius:4}]},options:o}}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'environmental.rusle',
+ defaults:{proj:'Sample: Route 9 culvert replacement, 4:1 fill slope',by:'',R:175,tex:11,Kc:0.30,slope:25,lam:40,shortRule:true,cov:2,Cc:0.05,prac:0,Pc:1,T:5,area:0.5},
+ forms:{
+  '#inR':[{k:'R',label:'Rainfall erosivity R',unit:'US',type:'range',min:1,max:1000,smin:50,smax:400,step:1,hint:'Sample value for New Jersey only: replace with the site R from the AH 703 isoerodent map, RUSLE2 climate data or the EPA R-factor calculator.'}],
+  '#inK':[{k:'tex',label:'Surface soil texture',type:'select',options:[...KTAB.map((k,i)=>[i,`${k[0]} (typical K = ${k[1].toFixed(2)})`]),[-1,'Custom K']]},
+   {k:'Kc',label:'Custom K',type:'number',min:0.01,max:0.8,step:0.01,show:S=>S.tex<0},
+   {html:'<p class="note">Typical K by texture, average organic matter (OMAFRA Factsheet 23-005). Prefer the K<sub>w</sub> or K<sub>f</sub> of the mapped soil series from the NRCS Web Soil Survey; disturbed subsoil can differ from the topsoil value.</p>'}],
+  '#inLS':[{k:'slope',label:'Slope steepness s',unit:'%',type:'range',min:0.1,max:100,smin:0.5,smax:100,step:0.1,hint:'Rise over horizontal run ×100. 4:1 = 25%, 3:1 = 33.3%, 2:1 = 50%.'},
+   {k:'lam',label:'Slope length λ (horizontal)',unit:'ft',type:'range',min:1,max:2000,smin:5,smax:600,step:1,hint:'From the top of overland flow to where flow concentrates, enters a diversion, or deposition begins.'},
+   {k:'shortRule',label:'Apply the short-slope steepness rule when λ < 15 ft',type:'check',hint:'Used only on slopes of 9% or steeper, where rills have no room to form and the rule lowers S.'}],
+  '#inCP':[{k:'cov',label:'Cover-management C',type:'select',options:[...CTAB.map((c,i)=>[i,c[1]]),[-1,'Custom C']]},
+   {k:'Cc',label:'Custom C',type:'number',min:0.0001,max:1.5,step:0.001,show:S=>S.cov<0},
+   {k:'prac',label:'Support practice P',type:'select',options:[...PTAB.map((p,i)=>[i,p[1]]),[-1,'Custom P']]},
+   {k:'Pc',label:'Custom P',type:'number',min:0.05,max:2,step:0.01,show:S=>S.prac<0},
+   {html:'<p class="note">C and P presets are typical values, not agency values. Replace them with the factors your reviewing agency or soil conservation district accepts.</p>'}],
+  '#inT':[{grid:2,fields:[{k:'T',label:'Tolerable loss T',unit:'t/ac/yr',type:'number',min:0.1,max:100,step:0.1},{k:'area',label:'Disturbed area',unit:'ac',type:'number',min:0,max:10000,step:0.1}]},
+   {html:'<p class="note">NRCS soil-loss tolerance T for agricultural soils is 1 to 5 t/ac/yr by soil series (5 is the usual maximum). Use the T your project or agency sets.</p>'}]},
+ calc,
+ render(S,r){
+  $('#rv').textContent=sig(r.A,3);
+  $('#rs').textContent=`LS = ${f(r.LS,2)}, T = ${f(r.T,1)} t/ac/yr${S.area>0?`, ${f(r.tons,1)} tons/yr from ${f(S.area,2)} ac`:''}`;
+  const W=[];
+  if(!r.ok){let t=`A = ${sig(r.A,3)} t/ac/yr exceeds T = ${f(r.T,1)} t/ac/yr (${f(r.ratio,1)}×). To meet T, use cover with C ≤ ${sig(r.Cmax,2)}`;
+   if(r.lamMax>0&&Number.isFinite(r.lamMax))t+=`, or interrupt the slope with a diversion or slope break so each length is ≤ ${f(r.lamMax,0)} ft`;
+   t+='.';W.push({t,cls:'bad'})}
+  if(r.short)W.push(`Short-slope rule applied (λ = ${f(r.lam,0)} ft < 15 ft): S = ${f(r.S,3)} instead of ${f(r.Slong,3)}. Assumes free drainage at the slope foot.`);
+  if(r.s>0.5)W.push(`Steepness ${f(S.slope,1)}% is steeper than 2:1. Outside the RUSLE plot data; use A to rank alternatives only. Check slope stability.`);
+  else if(r.s>0.2)W.push(`Steepness ${f(S.slope,1)}% exceeds most of the plot data behind the S relations; treat A as a comparative index.`);
+  if(r.lam>1000)W.push(`Slope length ${f(r.lam,0)} ft exceeds typical sheet and rill flow lengths; check for concentrated flow and segment the slope.`);
+  if(r.P>1)W.push(`P = ${f(r.P,2)} > 1: smooth compacted surface. Track-walk across the slope before seeding.`);
+  if(S.cov===0)W.push('Bare soil, C = 1.00 (unit-plot condition). Provide temporary stabilisation.');
+  if(r.ok)W.push({t:`A = ${sig(r.A,3)} t/ac/yr is within T = ${f(r.T,1)} t/ac/yr${r.Cmax<1?`; cover could be as weak as C = ${sig(r.Cmax,2)}`:''}.`,cls:'ok'});
+  AK.warns($('#warns'),W);const st=$('#rst');st.hidden=false;st.className='status '+(r.ok?'ok':'bad');st.textContent=r.ok?'Meets T':'Exceeds T';
+  AK.kpis($('#kpis'),[{l:'LS factor',v:f(r.LS,3)},{l:'L / S',v:`${f(r.L,3)} / ${f(r.S,3)}`},{l:'Exponent m',v:f(r.m,3)},{l:'Bare-soil loss',v:sig(r.Abare,3),u:'t/ac/yr'},
+   {l:'A / T',v:f(r.ratio,2),cls:r.ok?'ok':'bad'},{l:'C to meet T',v:r.Cmax>=1?'any':sig(r.Cmax,2)},{l:'λ to meet T',v:r.lamMax>0&&Number.isFinite(r.lamMax)?f(r.lamMax,0):(r.lamMax===Infinity?'any':r.lamMax===0?'none':'-'),u:r.lamMax>0&&Number.isFinite(r.lamMax)?'ft':''},S.area>0&&{l:'Annual loss',v:f(r.tons,1),u:'tons/yr'}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cLam',cfgLam);AK.chart('cFac',cfgFac)},
+ scenarios:{cols:[['Slope (%)',S=>f(S.slope,1)],['λ (ft)',S=>f(S.lam,0)],['K',(S,r)=>f(r.K,2)],['C',(S,r)=>sig(r.C,2)],['P',(S,r)=>f(r.P,2)],['LS',(S,r)=>f(r.LS,2)],['A (t/ac/yr)',(S,r)=>sig(r.A,3)],['A/T',(S,r)=>f(r.ratio,2)]]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#sec'),1200);
+  const c1=await AK.chartPNG(cfgLam,640,280),c2=await AK.chartPNG(cfgFac,640,260);
+  const tex=S.tex<0?`Custom, K = ${S.Kc}`:`${KTAB[S.tex][0]}, typical K = ${KTAB[S.tex][1]}`;
+  return{title:'Soil Erosion: Revised Universal Soil Loss Equation (RUSLE)',short:'Soil erosion | RUSLE (AH 703)',filename:`RUSLE ${S.proj||''}`,
+   headline:{label:'Average annual soil loss',value:`A = ${sig(r.A,3)} t/ac/yr`,side:[r.ok?'Meets T':'Exceeds T',`T = ${f(r.T,1)} t/ac/yr  (A/T = ${f(r.ratio,2)})`,`LS = ${f(r.LS,3)}`,S.area>0?`${f(r.tons,1)} tons/yr from ${f(S.area,2)} ac`:'']},
+   sections:[{h:'Inputs',kv:[['Rainfall erosivity R',`${f(r.R,0)} (sample/site value)`],['Soil',tex],['Slope steepness',`${f(S.slope,2)} % (${r.s>0?f(r.HV,2)+'H:1V':'flat'}, ${f(r.deg,2)} deg)`],['Slope length (horizontal)',`${f(r.lam,1)} ft`],['Short-slope rule',S.shortRule?'On (lambda < 15 ft)':'Off'],
+     ['Cover C',S.cov<0?`Custom, ${S.Cc}`:CTAB[S.cov][1]],['Practice P',S.prac<0?`Custom, ${S.Pc}`:PTAB[S.prac][1]],['Tolerable loss T',`${f(r.T,2)} t/ac/yr`],['Area',`${f(S.area,2)} ac`]]},
+    {h:'Results',kv:[['beta / m',`${f(r.beta,4)} / ${f(r.m,4)}`],['L / S / LS',`${f(r.L,4)} / ${f(r.S,4)} / ${f(r.LS,4)}`],['Soil loss A',`${sig(r.A,4)} t/ac/yr`],['Bare-soil loss (C = P = 1)',`${f(r.Abare,2)} t/ac/yr`],['A / T',f(r.ratio,3)],['Largest C meeting T',r.Cmax>=1?`${sig(r.Cmax,3)} (any cover meets T)`:sig(r.Cmax,3)],
+     ['Longest slope length meeting T',r.lamMax>0&&Number.isFinite(r.lamMax)?`${f(r.lamMax,1)} ft`:(r.lamMax===Infinity?'Length does not govern':r.lamMax===0?'None (even 1 ft exceeds T)':'-')],...(S.area>0?[['Annual loss from area',`${f(r.tons,2)} tons/yr`]]:[])]},
+    fig&&{h:'Hillslope profile',image:fig,caption:'Profile drawn to scale (vertical exaggeration noted if applied). Rill count and sediment fan scale with A/T.',maxH:230},
+    {h:'Computation',lines:[`1. theta = atan(${f(r.s,4)}) = ${f(r.deg,4)} deg; sin(theta) = ${f(r.sn,5)}`,`2. beta = (sin theta/0.0896) / (3 sin^0.8 theta + 0.56) = ${f(r.sn/SIN9,4)} / ${f(3*Math.pow(r.sn,0.8)+0.56,4)} = ${f(r.beta,4)}`,
+     `3. m = beta/(1+beta) = ${f(r.m,4)}`,`4. L = (lambda/72.6)^m = (${f(r.lam,1)}/72.6)^${f(r.m,4)} = ${f(r.L,4)}`,
+     r.short?`5. S (short slope) = 3.0 sin^0.8 theta + 0.56 = ${f(r.S,4)}`:(r.s<0.09?`5. S = 10.8 sin theta + 0.03 = ${f(r.S,4)}`:`5. S = 16.8 sin theta - 0.50 = ${f(r.S,4)}`),
+     `6. LS = ${f(r.L,4)} x ${f(r.S,4)} = ${f(r.LS,4)}`,`7. A = R K LS C P = ${f(r.R,0)} x ${f(r.K,3)} x ${f(r.LS,4)} x ${f(r.C,4)} x ${f(r.P,2)} = ${sig(r.A,4)} t/ac/yr`,
+     `8. A/T = ${sig(r.A,4)}/${f(r.T,2)} = ${f(r.ratio,3)} -> ${r.ok?'meets':'exceeds'} T`,`9. Cmax = T/(R K LS P) = ${sig(r.Cmax,4)}`,
+     `10. lambda_max from R K L(lambda) S C P = T by bisection on ln(lambda), 1-10,000 ft: ${Number.isFinite(r.lamMax)?f(r.lamMax,1)+' ft':(r.lamMax===Infinity?'not governing':'-')}`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Soil loss against slope length',image:{url:c1,w:640,h:280},maxH:220},c2&&{h:'Contribution of each factor (log10)',image:{url:c2,w:640,h:260},maxH:200}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions. R, K, C and P are typical or sample values unless replaced.'}}
+});
+}
+</script>
+</body>
+</html>

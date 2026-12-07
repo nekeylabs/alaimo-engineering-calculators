@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pipe Profile &amp; Inverts | Alaimo Engineering Calculators</title>
+<meta name="description" content="Invert elevations, slopes, drops, cover and structure depths for a gravity storm or sanitary pipe run, with minimum cover, minimum slope and full-flow velocity checks and a profile drawn to scale.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Site &amp; Land Development</a><span class="sep">/</span><span>Pipe profile &amp; inverts</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Site &amp; Land Development</div>
+  <h1>Pipe profile &amp; inverts</h1>
+  <p>Inverts, slopes, structure drops, cover and structure depths for a gravity pipe run, checked against minimum cover, minimum slope by size and Manning full-flow velocity.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="I_{d}=I_{u}-S\,L,\qquad c=z_{rim}-(I+D+t)" data-inline></span><small>Elevations and lengths in ft, S in ft/ft, D and t converted from inches</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Start of run <span>Upstream structure</span></h2><div id="inStart"></div></div>
+  <div class="sec"><h2>Structures and pipes <span>Listed upstream to downstream. The second line of each structure is the pipe leaving it.</span></h2><div id="inRows"></div>
+   <div class="row" style="margin-top:10px"><button class="btn alt mini" id="addRow" type="button">Add structure</button></div>
+   <div class="tot"><span>Run</span><b id="rowTot">-</b></div></div>
+  <div class="sec"><h2>Drops across structures <span>Invert in minus invert out</span></h2><div id="inDrop"></div></div>
+  <div class="sec"><h2>Cover <span>Measured from rim (ground) to the top of pipe</span></h2><div id="inCover"></div></div>
+  <div class="sec"><h2>Minimum slope by size <span>Typical sanitary values; replace with your agency's table</span></h2><div id="inMinS"></div>
+   <div class="row" style="margin-top:10px"><button class="btn alt mini" id="addMinS" type="button">Add size</button></div></div>
+  <div class="sec"><h2>Velocity check <span>Manning full-flow, optional</span></h2><div id="inVel"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="prof" viewBox="0 0 880 500" role="img" aria-label="Pipe profile drawn to scale with vertical exaggeration"></svg>
+   <div class="qbox"><div class="k" id="rk">Minimum cover</div><div class="q"><span id="rv">-</span><small id="ru">ft</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>How the answer responds</h2>
+ <p>Cover along the run against your minimum, and the full-flow capacity and velocity of each pipe against the self-cleansing minimum.</p>
+ <div class="charts">
+  <div class="card"><h3>Cover along the run</h3><p class="sub">Cover over the top of pipe, assuming the ground runs straight between rims. Because cover is linear along each pipe, the minimum is always at a structure. The dashed line is your minimum cover; the red dot is the governing point.</p><div class="cfig"><canvas id="cCov"></canvas></div></div>
+  <div class="card"><h3>Full-flow capacity per segment</h3><p class="sub">Bars: Manning full-flow Q. Line: full-flow velocity (right axis), with the dashed self-cleansing minimum. Q scales with S<sup>1/2</sup>, so a pipe at the minimum slope sits right on the velocity line.</p><div class="cfig"><canvas id="cCap"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Save the current inputs to compare alternatives (starting invert, slopes, pipe sizes, drop rule). Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. Start invert 105.00, crowns matched" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1 substitutes your current inputs into every equation. The logic section explains how the calculator gets from inputs to answer. Part 2 derives each equation from first principles and states where it stops being valid.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>How the calculator works</h3>
+ <div class="logic">
+  <div><b>1. Marching downstream</b>Start with the invert out of the first structure. For each pipe, either the slope is given (I<sub>d</sub> = I<sub>u</sub> &minus; S&middot;L) or the downstream invert is given (S = (I<sub>u</sub> &minus; I<sub>d</sub>)/L). I<sub>d</sub> becomes the invert in at the next structure.</div>
+  <div><b>2. Drops</b>Invert out = invert in &minus; drop. The drop is the row value, or the default when the row is blank. With &ldquo;match crowns&rdquo; it is raised to at least (D<sub>out</sub> &minus; D<sub>in</sub>); with &ldquo;match 0.8 depth&rdquo; to at least 0.8(D<sub>out</sub> &minus; D<sub>in</sub>). A smaller outlet never reduces the drop below the entered value.</div>
+  <div><b>3. Cover and depth</b>Top of pipe = invert + D + wall t. Cover = rim &minus; top of pipe at each end, with ground taken as straight between rims. Structure depth = rim &minus; lowest invert at that structure (sump not included).</div>
+  <div><b>4. Minimum slope lookup</b>The table is searched for the largest listed size not larger than the pipe. Because minimum slope falls as size grows, this is the conservative choice for unlisted sizes. A pipe smaller than every listed size uses the smallest listed size.</div>
+  <div><b>5. Hydraulics</b>Full-flow Q and V from Manning with A = &pi;D&sup2;/4 and R = D/4 at the pipe slope. No iteration or solver is needed: every quantity is explicit.</div>
+  <div><b>6. Checks</b>Each pipe end: cover &ge; minimum. Each pipe: slope &gt; 0, slope &ge; table minimum, V<sub>full</sub> between your limits (if on), size not decreasing downstream. Each structure: drop &ge; 0, incoming invert less than your drop-connection threshold above the outlet invert, outlet crown not above the inlet crown.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Each pipe is a straight line between structures in profile, at constant slope. (2) The ground between rims is approximated by a straight line; where the actual ground dips between structures, check cover at the low point separately. (3) Diameter D is the inside diameter; the wall t is added to reach the outside top of pipe. (4) Hydraulics are steady, uniform, full-pipe gravity flow with constant Manning n.</p>
+
+ <div class="thm"><b>1. Invert propagation.</b> Slope is the fall per unit length, S = (I<sub>u</sub> &minus; I<sub>d</sub>)/L, so
+  <div class="eq" data-tex="I_{d}=I_{u}-S\,L,\qquad I_{out,k}=I_{in,k}-\Delta_k,\qquad I_{in,k+1}=I_{out,k}-S_k L_k"></div>
+  Summing along the run, the outlet invert is I<sub>out,1</sub> &minus; &Sigma;S<sub>k</sub>L<sub>k</sub> &minus; &Sigma;&Delta;<sub>k</sub>: every foot of fall is either pipe slope or structure drop.</div>
+
+ <div class="thm"><b>2. Theorem: with straight ground and a straight pipe, minimum cover occurs at a structure.</b> Let x run from 0 to L along a pipe. Ground is g(x) = g<sub>0</sub> + (g<sub>L</sub> &minus; g<sub>0</sub>)x/L and the top of pipe is p(x) = p<sub>0</sub> + (p<sub>L</sub> &minus; p<sub>0</sub>)x/L. Cover c(x) = g(x) &minus; p(x) is then linear in x:
+  <div class="eq" data-tex="c(x)=c_0+\big(c_L-c_0\big)\frac{x}{L}\quad\Longrightarrow\quad \min_{0\le x\le L}c(x)=\min(c_0,\,c_L)"></div>
+  A linear function on a closed interval attains its extremes at the end points, so checking cover at both ends of every pipe checks the whole run. &nbsp;&#8718; The same argument fails if the ground has a low point between structures, which is why assumption 2 matters.</div>
+
+ <div class="thm"><b>3. Matching crowns and the 0.8 depth point.</b> At a structure where the pipe size steps up from D<sub>1</sub> to D<sub>2</sub>, the crown in is I<sub>in</sub> + D<sub>1</sub> and the crown out is I<sub>out</sub> + D<sub>2</sub>. Setting them equal gives
+  <div class="eq" data-tex="I_{in}+D_1=I_{out}+D_2\ \Longrightarrow\ \Delta=I_{in}-I_{out}=D_2-D_1"></div>
+  If the outlet crown were higher than the inlet crown, the larger pipe would back water into the smaller one at full flow. Ten States Standards (&sect;33.45, changes in pipe size) recommends lowering the larger sewer to keep the same energy gradient, and gives as an approximation placing the 0.8 depth points at the same elevation: I<sub>in</sub> + 0.8D<sub>1</sub> = I<sub>out</sub> + 0.8D<sub>2</sub>, so &Delta; = 0.8(D<sub>2</sub> &minus; D<sub>1</sub>).</div>
+
+ <div class="thm"><b>4. Cover, depth and units.</b> D and t are entered in inches and divided by 12 in/ft. Cover at an end is
+  <div class="eq" data-tex="c=z_{rim}-\Big(I+\frac{D_{in}}{12}+\frac{t_{in}}{12}\Big),\qquad d_{struct}=z_{rim}-\min(I_{in},I_{out})"></div></div>
+
+ <div class="thm"><b>5. Full-flow capacity and the 1.486.</b> Manning: V = (k<sub>u</sub>/n)R<sup>2/3</sup>S<sup>1/2</sup> with k<sub>u</sub> = 1 m<sup>1/3</sup>/s in SI. Keeping n unchanged in feet requires
+  <div class="eq" data-tex="k_u=\Big(\frac{1\ \text{m}}{0.3048\ \text{m/ft}}\Big)^{1/3}=1.486\ \text{ft}^{1/3}/\text{s},\qquad A=\frac{\pi D^2}{4},\ R=\frac{D}{4},\ Q=\frac{1.486}{n}AR^{2/3}S^{1/2}"></div>
+  Solving V<sub>full</sub> = V<sub>min</sub> for S gives the self-cleansing minimum slope, S<sub>min</sub> = (nV<sub>min</sub>/1.486)&sup2;(4/D)<sup>4/3</sup>. For 8 in pipe, n = 0.013 and 2.0 ft/s this is 0.33%; the tabulated 0.40% is rounded up from this kind of calculation, so the table and the velocity check are consistent but not identical.</div>
+
+ <div class="thm"><b>6. Vertical exaggeration.</b> The profile is drawn with horizontal scale h (px/ft) and vertical scale v (px/ft). The exaggeration VE = v/h is chosen as the largest round number (1, 2, 2.5, 4, 5, 10, 20, 25, 40, 50, 100, 200) that keeps the elevation range inside the frame, so slopes on the drawing look VE times steeper than true and lengths and elevations can still be scaled.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Ground between structures is assumed straight. Check cover at stream crossings, ditches and low points between structures, and at utility crossings (vertical separation).</li>
+  <li>Full-flow Manning is a capacity and self-cleansing screen. It is not a hydraulic grade line analysis; junction and bend losses, tailwater and surcharge need the HEC-22 energy method for storm sewers.</li>
+  <li>The minimum slope table defaults to the Ten States Standards sanitary values for n = 0.013. Storm sewer criteria are usually expressed as a minimum velocity instead; NJ municipalities and authorities may adopt stricter tables.</li>
+  <li>Cover requirements depend on pipe material, live load, frost and the owner's standard. Shallow pipe under traffic may need structural design (ASTM D2321, AASHTO LRFD) or encasement.</li>
+  <li>Drops greater than about 2 ft in sanitary manholes usually need an inside or outside drop connection; confirm the threshold with the owner.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>Great Lakes &ndash; Upper Mississippi River Board (2014). Recommended Standards for Wastewater Facilities (Ten States Standards), 2014 ed. Ch. 30: &sect;33.41 minimum slopes (n = 0.013, 2.0 ft/s flowing full), &sect;33.45 changes in pipe size, &sect;34 manholes and drop connections.</li>
+  <li>FHWA (2024). Urban Drainage Design Manual, HEC-22, 4th ed. Ch. 6, storm drain conduits and hydraulic grade line. <a href="https://www.fhwa.dot.gov/engineering/hydraulics/library_arc.cfm?pub_number=22">fhwa.dot.gov</a></li>
+  <li>ASCE and WEF (2007). Gravity Sanitary Sewer Design and Construction, MOP 60 / FD-5, 2nd ed.</li>
+  <li>Manning, R. (1891). On the flow of water in open channels and pipes. Transactions of the Institution of Civil Engineers of Ireland, 20, 161-207.</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,svg,pal,esc}=AK;
+const SIZES=[4,6,8,10,12,15,18,21,24,27,30,33,36,42,48,54,60,66,72];
+const KU=1.486,PIPE='#3f7cac';
+const num=v=>v===''||v==null?NaN:Number(v);
+const al=(c,a)=>String(c).startsWith('#')?c.slice(0,7)+Math.round(a*255).toString(16).padStart(2,'0'):String(c).replace(/^rgba?\(([^,]+),([^,]+),([^,)]+)(?:,[^)]*)?\)$/,`rgba($1,$2,$3,${a})`);
+
+/* ---------- pure calculation ---------- */
+function minSlopeFor(tab,D){const t=(tab||[]).filter(x=>Number.isFinite(+x.D)&&Number.isFinite(+x.s)).map(x=>({D:+x.D,s:+x.s})).sort((a,b)=>a.D-b.D);if(!t.length)return{s:NaN,D:NaN};
+ let pick=null;t.forEach(x=>{if(x.D<=D+1e-9)pick=x});if(!pick)pick=t[0];return{s:pick.s,D:pick.D,exact:Math.abs(pick.D-D)<1e-9}}
+function calc(S){
+ const rows=S.rows||[],N=rows.length,t=Math.max(0,+S.wall||0)/12,n=+S.n>0?+S.n:0.013,bad=[];
+ const st=rows.map(r=>({name:String(r.name||'').trim()||'?',rim:num(r.rim),invIn:NaN,invOut:NaN,drop:NaN,dropReq:NaN,depth:NaN}));
+ const pipes=[];
+ if(N)st[0].invOut=+S.inv0;
+ for(let i=0;i+1<N;i++){const r=rows[i],L=num(r.L),D=num(r.D)/12,u=st[i].invOut;
+  let s,dn;if(r.mode==='inv'){dn=num(r.inv);s=L>0?(u-dn)/L:NaN}else{s=num(r.s)/100;dn=u-s*L}
+  const p={i,from:st[i].name,to:st[i+1].name,L,Din:num(r.D),D,s,invUp:u,invDn:dn,mode:r.mode};
+  st[i+1].invIn=dn;
+  if(i+2<N){const D2=num(rows[i+1].D)/12,base=Number.isFinite(num(rows[i+1].drop))?num(rows[i+1].drop):+S.drop;
+   let req=base;if(S.rule==='crown')req=Math.max(base,D2-D);else if(S.rule==='p8')req=Math.max(base,0.8*(D2-D));
+   st[i+1].drop=req;st[i+1].dropBase=base;st[i+1].invOut=dn-req}
+  p.topUp=u+D+t;p.topDn=dn+D+t;p.covUp=st[i].rim-p.topUp;p.covDn=st[i+1].rim-p.topDn;
+  const A=Math.PI*D*D/4,R=D/4;p.A=A;p.Qf=s>0&&D>0?KU/n*A*Math.pow(R,2/3)*Math.sqrt(s):0;p.Vf=A>0?p.Qf/A:NaN;
+  const ms=minSlopeFor(S.minS,num(r.D));p.minS=ms.s;p.minSD=ms.D;p.minSexact=ms.exact;
+  if(!(L>0))bad.push(`${p.from}–${p.to}: length must be greater than zero.`);
+  pipes.push(p)}
+ st.forEach((x,i)=>{const lo=Math.min(...[x.invIn,x.invOut].filter(Number.isFinite));x.low=Number.isFinite(lo)?lo:NaN;x.depth=x.rim-x.low});
+ // stations
+ let X=0;const sx=[0];pipes.forEach(p=>{X+=p.L>0?p.L:0;sx.push(X)});
+ // checks
+ const fails=[],warn=[];const cm=+S.cover;
+ pipes.forEach(p=>{p.chk=[];
+  if(Number.isFinite(p.s)&&!(p.s>0)){fails.push({t:`${p.from}–${p.to}: ${p.s===0?'zero':'adverse'} slope (${f(p.s*100,3)}%).`,p:p.i});p.chk.push('slope ≤ 0')}
+  else if(Number.isFinite(p.minS)&&p.s*100<p.minS-1e-9){const need=p.minS/100*p.L;fails.push({t:`${p.from}–${p.to}: slope ${f(p.s*100,3)}% < ${f(p.minS,3)}% minimum (${p.minSD} in). Needs ${f(need-p.s*p.L,2)} ft more fall over ${f(p.L,0)} ft.`,p:p.i});p.chk.push('min slope')}
+  [['covUp',p.from],['covDn',p.to]].forEach(([k,nm])=>{if(p[k]<cm-1e-9){fails.push({t:`${p.from}–${p.to}: cover ${f(p[k],2)} ft at ${nm} < ${f(cm,2)} ft minimum (short ${f(cm-p[k],2)} ft). Lower the pipe, raise grade, or provide protection.`,p:p.i});p.chk.push('cover')}});
+  if(S.vel&&p.s>0){if(p.Vf<S.vMin-1e-9){fails.push({t:`${p.from}–${p.to}: V full ${f(p.Vf,2)} ft/s < ${f(S.vMin,1)} ft/s. Requires S ≥ ${f(100*Math.pow(n*S.vMin/KU,2)*Math.pow(4/p.D,4/3),3)}%.`,p:p.i});p.chk.push('V min')}
+   if(p.Vf>S.vMax+1e-9){fails.push({t:`${p.from}–${p.to}: V full ${f(p.Vf,2)} ft/s > ${f(S.vMax,1)} ft/s. Flatten with drops or provide erosion/impact protection.`,p:p.i});p.chk.push('V max')}}});
+ pipes.forEach((p,k)=>{const q=pipes[k+1];if(q&&q.Din<p.Din)warn.push(`Pipe size decreases ${p.Din} in to ${q.Din} in at ${q.from}.`)});
+ st.forEach((x,i)=>{if(i===0||i===N-1)return;const pin=pipes[i-1],pout=pipes[i];
+  if(x.drop<-1e-9)fails.push({t:`${x.name}: negative drop (outlet invert above inlet invert).`});
+  if(x.drop>=+S.dropMax-1e-9&&+S.dropMax>0)warn.push(`${x.name}: drop ${f(x.drop,2)} ft ≥ ${f(S.dropMax,2)} ft; drop connection required, or lower the upstream pipe.`);
+  if(pin&&pout&&pout.invUp+pout.D>pin.invDn+pin.D+1e-6)warn.push(`${x.name}: outlet crown ${f(pout.invUp+pout.D,2)} above inlet crown ${f(pin.invDn+pin.D,2)} by ${f(pout.invUp+pout.D-pin.invDn-pin.D,2)} ft.`)});
+ let minC=Infinity,minAt=null;pipes.forEach(p=>{if(p.covUp<minC){minC=p.covUp;minAt={name:p.from,x:sx[p.i]}}if(p.covDn<minC){minC=p.covDn;minAt={name:p.to,x:sx[p.i+1]}}});
+ let maxD=-Infinity,maxDAt='-';st.forEach(x=>{if(x.depth>maxD){maxD=x.depth;maxDAt=x.name}});
+ const fall=N?st[0].invOut-(st[N-1].invIn):NaN;
+ return{st,pipes,sx,len:X,t,n,bad,fails,warn,minC:Number.isFinite(minC)?minC:NaN,minAt,maxD:Number.isFinite(maxD)?maxD:NaN,maxDAt,fall,outInv:N?st[N-1].invIn:NaN,
+  ok:pipes.length>0&&!bad.length&&pipes.every(p=>Number.isFinite(p.invDn)),pass:!fails.length&&!bad.length}}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#prof');s.innerHTML='';const W=880,H=500;svg('rect',{x:0,y:0,width:W,height:H,fill:P.fig},s);
+ AK.legend($('#legend'),[[P.ink,'Ground (straight between rims)'],[PIPE,'Pipe, invert to crown'],[P.bad,'Fails a check'],[P.mute,'Structure (width not to scale)']]);
+ if(!r.ok||!(r.len>0)){svg('text',{x:W/2,y:H/2+60,'text-anchor':'middle','font-size':16,fill:P.mute,text:'Enter at least two structures with lengths and elevations'},s);return}
+ const zs=[];r.st.forEach(x=>{[x.rim,x.invIn,x.invOut].forEach(z=>Number.isFinite(z)&&zs.push(z))});
+ const zmax=Math.max(...zs)+1,zmin=Math.min(...zs)-1.2,X0=80,X1=830,Y0=222,Y1=440,hs=(X1-X0)/r.len,need=(Y1-Y0)/Math.max(0.5,zmax-zmin)/hs;
+ const NICE=[1,2,2.5,4,5,10,20,25,40,50,100,200,500];let VE=NICE[0];NICE.forEach(v=>{if(v<=need)VE=v});const vs=VE*hs,off=((Y1-Y0)-(zmax-zmin)*vs)/2;
+ const Xp=x=>X0+x*hs,Yp=z=>Y0+off+(zmax-z)*vs;
+ // elevation grid
+ const span=zmax-zmin,gs=[0.5,1,2,5,10,20,50].find(g=>span/g<=8)||100;
+ for(let z=Math.ceil(zmin/gs)*gs;z<=zmax;z+=gs){const y=Yp(z);svg('line',{x1:X0-6,y1:y,x2:X1,y2:y,stroke:P.line,'stroke-width':1},s);svg('text',{x:X0-10,y:y+4,'text-anchor':'end','font-size':11,fill:P.mute,text:f(z,gs<1?1:0)},s)}
+ // ground
+ let gd='';r.st.forEach((x,i)=>{gd+=(i?'L':'M')+Xp(r.sx[i])+','+Yp(x.rim)});svg('path',{d:gd,fill:'none',stroke:P.ink,'stroke-width':2.2},s);
+ r.st.forEach((x,i)=>{if(i===0)return;const xa=Xp(r.sx[i-1]),xb=Xp(r.sx[i]),ya=Yp(r.st[i-1].rim),yb=Yp(x.rim);for(let k=xa+8;k<xb-4;k+=14){const y=ya+(yb-ya)*(k-xa)/(xb-xa);svg('line',{x1:k,y1:y,x2:k-7,y2:y+8,stroke:P.mute,'stroke-width':1},s)}});
+ // minimum cover line (dashed) above top of pipe
+ r.pipes.forEach(p=>{const D=p.D+r.t;svg('line',{x1:Xp(r.sx[p.i]),y1:Yp(p.invUp+D+(+S.cover)),x2:Xp(r.sx[p.i+1]),y2:Yp(p.invDn+D+(+S.cover)),stroke:P.gold,'stroke-width':1.6,'stroke-dasharray':'7 5'},s)});
+ // pipes
+ r.pipes.forEach(p=>{const xa=Xp(r.sx[p.i]),xb=Xp(r.sx[p.i+1]),c=p.chk.length?P.bad:PIPE;
+  svg('path',{d:`M${xa},${Yp(p.invUp)} L${xb},${Yp(p.invDn)} L${xb},${Yp(p.invDn+p.D)} L${xa},${Yp(p.invUp+p.D)} Z`,fill:c,'fill-opacity':.45,stroke:c,'stroke-width':1.6},s);
+  const xm=(xa+xb)/2,ym=Yp((p.invUp+p.invDn)/2)+18;
+  svg('text',{x:xm,y:ym,'text-anchor':'middle','font-size':11.5,fill:P.ink,'font-weight':600,text:`${f(p.L,0)}′ ${p.Din}″ @ ${f(p.s*100,2)}%`},s);
+  if(p.chk.length)svg('text',{x:xm,y:ym+14,'text-anchor':'middle','font-size':11,fill:P.bad,text:p.chk.join(', ')},s)});
+ // structures
+ r.st.forEach((x,i)=>{const cx=Xp(r.sx[i]),yr=Yp(x.rim),yb=Yp(x.low-0.5),al=i===0?'start':i===r.st.length-1?'end':'middle',tx=i===0?cx-6:i===r.st.length-1?cx+6:cx;
+  svg('rect',{x:cx-6,y:yr,width:12,height:Math.max(4,yb-yr),fill:P.card,stroke:P.mute,'stroke-width':1.6},s);
+  svg('text',{x:tx,y:yr-24,'text-anchor':al,'font-size':12.5,fill:P.ink,'font-weight':700,text:x.name},s);
+  svg('text',{x:tx,y:yr-10,'text-anchor':al,'font-size':11,fill:P.mute,text:`R ${f(x.rim,2)}`},s);
+  const lines=[];if(Number.isFinite(x.invIn))lines.push(`IN ${f(x.invIn,2)}`);if(Number.isFinite(x.invOut))lines.push(`OUT ${f(x.invOut,2)}`);
+  lines.forEach((t,k)=>svg('text',{x:tx,y:yb+14+k*13,'text-anchor':al,'font-size':10.5,fill:P.ink,text:t},s))});
+ // scale and VE
+ const nice=[10,20,25,50,100,200,250,500,1000,2000],sb=nice.find(v=>v*hs>=90)||nice[nice.length-1],bx=X1-sb*hs,by=490;
+ svg('line',{x1:bx,y1:by,x2:X1,y2:by,stroke:P.ink,'stroke-width':2},s);[bx,X1].forEach(x=>svg('line',{x1:x,y1:by-5,x2:x,y2:by+1,stroke:P.ink,'stroke-width':2},s));
+ svg('text',{x:bx-8,y:by+1,'text-anchor':'end','font-size':11.5,fill:P.mute,text:`${sb} ft horizontal`},s);
+ svg('text',{x:W-16,y:28,'text-anchor':'end','font-size':14,fill:P.ink,'font-weight':600,text:`Profile drawn to scale, vertical exaggeration ${VE}×`},s);
+ svg('text',{x:W-16,y:46,'text-anchor':'end','font-size':12,fill:P.mute,text:`1 ft vertical is drawn ${VE} times longer than 1 ft horizontal`},s);
+ svg('text',{x:W-16,y:62,'text-anchor':'end','font-size':12,fill:P.goldT,text:`Dashed gold: ${f(+S.cover,1)} ft minimum cover above the pipe`},s);
+ r.VE=VE}
+
+/* ---------- live proof (Part 1) ---------- */
+function live(S,r){const st=[];const T=r.t*12;
+ st.push({t:`Start: invert out of ${r.st[0]?.name||'-'}`,tex:`I_{out,1}=${tf(+S.inv0,2)}\\ \\text{ft}`});
+ r.pipes.forEach((p,k)=>{
+  st.push({t:`Pipe ${p.from} to ${p.to}: ${f(p.L,1)} ft of ${p.Din} in`,tex:p.mode==='inv'?`S=\\frac{I_u-I_d}{L}=\\frac{${tf(p.invUp,3)}-${tf(p.invDn,3)}}{${tf(p.L,2)}}=${tf(p.s,5)}=${tf(p.s*100,3)}\\%`
+   :`I_{in}=I_u-SL=${tf(p.invUp,3)}-${tf(p.s,5)}\\times${tf(p.L,2)}=${tf(p.invDn,3)}\\ \\text{ft}`,
+   x:`Minimum slope for ${p.Din} in: ${Number.isFinite(p.minS)?f(p.minS,3)+' %'+(p.minSexact?'':` (from ${p.minSD} in row)`):'no table entry'}.`});
+  st.push({t:`Cover over pipe ${p.from} to ${p.to}`,tex:`c_u=${tf(r.st[p.i].rim,2)}-\\big(${tf(p.invUp,3)}+${tf(p.D,3)}+${tf(r.t,3)}\\big)=${tf(p.covUp,2)},\\quad c_d=${tf(r.st[p.i+1].rim,2)}-\\big(${tf(p.invDn,3)}+${tf(p.D,3)}+${tf(r.t,3)}\\big)=${tf(p.covDn,2)}\\ \\text{ft}`,x:`Wall t = ${f(T,2)} in. Minimum ${f(+S.cover,2)} ft.`});
+  st.push({t:`Full-flow capacity ${p.from} to ${p.to}`,tex:`Q_f=\\frac{1.486}{${r.n}}\\Big(\\frac{\\pi(${tf(p.D,3)})^2}{4}\\Big)\\Big(\\frac{${tf(p.D,3)}}{4}\\Big)^{2/3}(${tf(Math.max(p.s,0),5)})^{1/2}=${tf(p.Qf,3)}\\ \\text{cfs},\\quad V_f=${tf(p.Vf,2)}\\ \\text{ft/s}`});
+  const x=r.st[p.i+1];if(Number.isFinite(x.invOut)){const q=r.pipes[k+1];
+   const rule=S.rule==='crown'?`\\max\\big(${tf(x.dropBase,2)},\\ ${tf(q.D,3)}-${tf(p.D,3)}\\big)`:S.rule==='p8'?`\\max\\big(${tf(x.dropBase,2)},\\ 0.8(${tf(q.D,3)}-${tf(p.D,3)})\\big)`:tf(x.dropBase,2);
+   st.push({t:`Drop across ${x.name}`,tex:`\\Delta=${rule}=${tf(x.drop,3)},\\quad I_{out}=${tf(x.invIn,3)}-${tf(x.drop,3)}=${tf(x.invOut,3)}\\ \\text{ft}`,x:`Structure depth ${f(x.depth,2)} ft (rim ${f(x.rim,2)} minus lowest invert).`})}});
+ if(r.st.length)st.push({t:'Total fall and outlet',tex:`I_{out,1}-I_{in,n}=${tf(+S.inv0,2)}-${tf(r.outInv,3)}=${tf(r.fall,3)}\\ \\text{ft over}\\ ${tf(r.len,1)}\\ \\text{ft}`,x:`Minimum cover ${f(r.minC,2)} ft at ${r.minAt?esc(r.minAt.name):'-'}; deepest structure ${esc(r.maxDAt)} at ${f(r.maxD,2)} ft.`});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgCov(P){const r=APP.R,S=APP.S,ds=[];const pts=[];r.pipes.forEach(p=>{pts.push({x:r.sx[p.i],y:p.covUp},{x:r.sx[p.i+1],y:p.covDn},{x:NaN,y:NaN})});
+ const o=AK.chartBase(P,'Distance along run (ft)','Cover to top of pipe (ft)');o.scales.y.beginAtZero=true;
+ ds.push({label:'Cover',data:pts,borderColor:P.series[0],backgroundColor:P.series[0],borderWidth:2.5,pointRadius:3,spanGaps:false});
+ ds.push({label:`Minimum ${f(+S.cover,1)} ft`,data:[{x:0,y:+S.cover},{x:r.len,y:+S.cover}],borderColor:P.bad,borderDash:[6,5],borderWidth:2,pointRadius:0});
+ if(r.minAt)ds.push({label:'Governing point',type:'scatter',data:[{x:r.minAt.x,y:r.minC}],backgroundColor:P.bad,pointRadius:7});
+ return{type:'line',data:{datasets:ds},options:o}}
+function cfgCap(P){const r=APP.R,S=APP.S,lab=r.pipes.map(p=>`${p.from}–${p.to}`);
+ const o=AK.chartBase(P,'Pipe','Full-flow Q (cfs)');o.scales.x={type:'category',ticks:{color:P.mute,maxRotation:0,autoSkip:true},grid:{display:false},border:{color:P.line},title:{display:true,text:'Pipe',color:P.mute}};
+ o.scales.y.beginAtZero=true;o.scales.y2={position:'right',beginAtZero:true,ticks:{color:P.mute},grid:{display:false},border:{color:P.line},title:{display:true,text:'Full-flow V (ft/s)',color:P.mute}};
+ const ds=[{label:'Q full (cfs)',data:r.pipes.map(p=>p.Qf),backgroundColor:r.pipes.map(p=>p.chk.length?al(P.bad,.7):al(P.series[2],.8)),borderColor:P.series[2],borderWidth:1,yAxisID:'y',order:2},
+  {label:'V full (ft/s)',type:'line',data:r.pipes.map(p=>p.Vf),borderColor:P.gold,backgroundColor:P.gold,borderWidth:2.5,pointRadius:4,yAxisID:'y2',order:1}];
+ if(S.vel)ds.push({label:`V min ${f(+S.vMin,1)} ft/s`,type:'line',data:r.pipes.map(()=>+S.vMin),borderColor:P.bad,borderDash:[6,5],borderWidth:1.8,pointRadius:0,yAxisID:'y2',order:0});
+ return{type:'bar',data:{labels:lab,datasets:ds},options:o}}
+
+/* ---------- row tables ---------- */
+let UPD=null;
+function inp(val,lab,on,type){const el=document.createElement('input');el.type='text';el.inputMode=type==='text'?'text':'decimal';el.autocomplete='off';el.value=val??'';el.setAttribute('aria-label',lab);
+ el.addEventListener('input',()=>{if(type==='text'){on(el.value);UPD();return}if(type==='blank'&&el.value.trim()===''){el.setAttribute('aria-invalid',false);on('');UPD();return}
+  const v=Number(el.value);const ok=el.value.trim()!==''&&Number.isFinite(v);el.setAttribute('aria-invalid',!ok);if(ok){on(v);UPD()}});
+ return el}
+function sel(val,opts,lab,on){const el=document.createElement('select');el.setAttribute('aria-label',lab);el.innerHTML=opts.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join('');el.value=String(val);
+ el.addEventListener('change',()=>{on(el.value);UPD()});return el}
+function td(tr,el,cs){const c=document.createElement('td');if(cs)c.colSpan=cs;if(typeof el==='string')c.innerHTML=el;else c.appendChild(el);tr.appendChild(c);return c}
+function buildRows(S){const host=$('#inRows');host.innerHTML='';const t=document.createElement('table');t.className='rows';
+ t.innerHTML='<thead><tr><th>Structure</th><th>Rim (ft)</th><th>Drop (ft)</th><th></th></tr><tr><th>&rarr; Pipe L (ft)</th><th>Dia. (in)</th><th>Grade by</th><th>S % or inv.</th></tr></thead><tbody></tbody>';
+ const tb=$('tbody',t),N=S.rows.length;
+ S.rows.forEach((r,i)=>{const a=document.createElement('tr'),b=document.createElement('tr'),nm=r.name||`structure ${i+1}`;
+  td(a,inp(r.name,`Structure name, row ${i+1}`,v=>r.name=v,'text'));td(a,inp(r.rim,`Rim elevation of ${nm}`,v=>r.rim=v));
+  if(i===0||i===N-1)td(a,'<span style="color:var(--mute);font-size:13px;padding-left:6px">'+(i===0?'start':'end')+'</span>');
+  else{const d=inp(r.drop,`Drop across ${nm} in ft, blank for default`,v=>r.drop=v,'blank');d.placeholder='default';td(a,d)}
+  const x=document.createElement('button');x.type='button';x.className='x';x.textContent='×';x.setAttribute('aria-label',`Remove ${nm}`);
+  x.addEventListener('click',()=>{if(S.rows.length<=2){AK.toast('A run needs at least two structures');return}S.rows.splice(i,1);buildRows(S);UPD()});td(a,x);
+  if(i<N-1){td(b,inp(r.L,`Length of pipe from ${nm}`,v=>r.L=v));td(b,sel(r.D,SIZES.map(d=>[d,String(d)]),`Diameter of pipe from ${nm}`,v=>r.D=+v));
+   td(b,sel(r.mode||'s',[['s','S %'],['inv','DS inv.']],`Grade pipe from ${nm} by`,v=>{r.mode=v;buildRows(S)}));
+   td(b,r.mode==='inv'?inp(r.inv,`Downstream invert of pipe from ${nm}`,v=>r.inv=v):inp(r.s,`Slope of pipe from ${nm} in percent`,v=>r.s=v))}
+  else td(b,'<span style="color:var(--mute);font-size:13px">End of run (no outlet pipe)</span>',4);
+  [...b.cells].forEach(c=>{c.style.paddingBottom='10px';c.style.borderBottom='1px solid var(--line)'});
+  tb.appendChild(a);tb.appendChild(b)});
+ host.appendChild(t)}
+function buildMinS(S){const host=$('#inMinS');host.innerHTML='';const t=document.createElement('table');t.className='rows';
+ t.innerHTML='<thead><tr><th>Diameter (in)</th><th>Minimum slope (%)</th><th></th></tr></thead><tbody></tbody>';const tb=$('tbody',t);
+ S.minS.forEach((r,i)=>{const a=document.createElement('tr');td(a,inp(r.D,`Table diameter row ${i+1}`,v=>r.D=v));td(a,inp(r.s,`Minimum slope for row ${i+1}`,v=>r.s=v));
+  const x=document.createElement('button');x.type='button';x.className='x';x.textContent='×';x.setAttribute('aria-label',`Remove table row ${i+1}`);
+  x.addEventListener('click',()=>{S.minS.splice(i,1);buildMinS(S);UPD()});td(a,x);tb.appendChild(a)});
+ host.appendChild(t);const n=document.createElement('p');n.className='note';
+ n.innerHTML='Defaults: Ten States Standards (2014) &sect;33.41 minimum slopes for sanitary sewers, n = 0.013, giving at least 2.0 ft/s flowing full. Confirm with the sewer authority; storm sewer criteria differ.';host.appendChild(n)}
+
+/* ---------- app ---------- */
+const DEF_ROWS=[{name:'MH-1',rim:112.40,L:300,D:8,mode:'s',s:0.80,inv:'',drop:''},{name:'MH-2',rim:110.85,L:280,D:8,mode:'s',s:0.60,inv:'',drop:''},
+ {name:'MH-3',rim:108.90,L:320,D:10,mode:'s',s:0.45,inv:'',drop:''},{name:'MH-4',rim:107.35,L:250,D:10,mode:'inv',s:0.40,inv:98.60,drop:''},{name:'MH-5 (ex.)',rim:106.20,L:0,D:10,mode:'s',s:0,inv:'',drop:''}];
+const DEF_MINS=[[8,0.40],[10,0.28],[12,0.22],[15,0.15],[18,0.12],[21,0.10],[24,0.08],[27,0.067],[30,0.058],[33,0.052],[36,0.046],[39,0.041]].map(([D,s])=>({D,s}));
+const APP=AK.app({key:'site.pipe-profile',
+ defaults:{proj:'Sanitary sewer extension, MH-1 to existing MH-5',by:'',inv0:105.60,rows:DEF_ROWS,rule:'crown',drop:0.10,dropMax:2.0,cover:3.0,wall:0.25,minS:DEF_MINS,vel:true,n:0.013,vMin:2.0,vMax:15},
+ forms:{
+  '#inStart':[{k:'inv0',label:'Invert out of the first structure',unit:'ft',type:'number',min:-1000,max:20000,step:0.01}],
+  '#inDrop':[{k:'rule',label:'Drop rule where pipe size changes',type:'seg',options:[['fixed','Fixed drop'],['crown','Match crowns'],['p8','Match 0.8 depth']]},
+   {grid:2,fields:[{k:'drop',label:'Default drop',unit:'ft',type:'number',min:-1,max:30,step:0.01},{k:'dropMax',label:'Drop connection at',unit:'ft',type:'number',min:0,max:30,step:0.1}]},
+   {html:'<p class="note">0.10 ft through a manhole is a common minimum; the 2.0 ft (24 in) drop-connection threshold is the typical sanitary value. Both are typical, confirm with the owner. Blank drop cells use the default.</p>'}],
+  '#inCover':[{grid:2,fields:[{k:'cover',label:'Minimum cover',unit:'ft',type:'number',min:0,max:30,step:0.1},{k:'wall',label:'Pipe wall t',unit:'in',type:'number',min:0,max:12,step:0.05}]},
+   {html:'<p class="note">Typical minimum cover is 2 to 3 ft; sanitary and water mains are often deeper for frost. Wall t takes cover to the outside top of pipe: SDR 35 PVC is about OD/35 (0.25 in for 8 in); enter 0 to measure to the inside crown.</p>'}],
+  '#inVel':[{k:'vel',label:'Check full-flow velocity',type:'check'},
+   {k:'n',label:'Manning n',type:'number',min:0.008,max:0.03,step:0.001,show:S=>S.vel},
+   {grid:2,show:S=>S.vel,fields:[{k:'vMin',label:'Min V full',unit:'ft/s',type:'number',min:0,max:10,step:0.1},{k:'vMax',label:'Max V full',unit:'ft/s',type:'number',min:1,max:40,step:0.5}]},
+   {html:'<p class="note">2.0 ft/s flowing full with n = 0.013 is the Ten States sanitary minimum. The 15 ft/s maximum is a typical value; confirm with your agency.</p>',show:S=>S.vel}]},
+ setup(S,update){UPD=update;
+  $('#addRow').addEventListener('click',()=>{const n=S.rows.length,last=S.rows[n-1];if(!last.L)last.L=250;if(!last.s&&last.mode!=='inv')last.s=0.5;
+   S.rows.push({name:`MH-${n+1}`,rim:(+last.rim||100)-1,L:0,D:last.D,mode:'s',s:0,inv:'',drop:''});buildRows(S);update()});
+  $('#addMinS').addEventListener('click',()=>{S.minS.push({D:42,s:0.035});buildMinS(S);update()})},
+ onSync(S){buildRows(S);buildMinS(S)},
+ calc,
+ render(S,r){
+  $('#rv').textContent=f(r.minC,2);$('#ru').textContent='ft';$('#rk').textContent=`Minimum cover${r.minAt?' at '+r.minAt.name:''}`;
+  $('#rs').textContent=r.ok?`Outlet invert ${f(r.outInv,2)} · fall ${f(r.fall,2)} ft over ${f(r.len,0)} ft`:'Incomplete run';
+  const W=[];r.bad.forEach(b=>W.push({t:b,cls:'bad'}));r.fails.forEach(x=>W.push({t:x.t,cls:'bad'}));r.warn.forEach(x=>W.push(x));
+  r.pipes.filter(p=>!p.minSexact&&Number.isFinite(p.minS)).forEach(p=>W.push(`${p.Din} in not in the minimum slope table; ${p.minSD} in value (${f(p.minS,3)}%) used.`));
+  if(r.pass&&r.ok)W.push({t:`All ${r.pipes.length} pipes meet the cover, minimum slope${S.vel?' and velocity':''} criteria.`,cls:'ok'});
+  AK.warns($('#warns'),W);
+  const st=$('#rst');st.hidden=!r.ok;st.style.display=r.ok?'':'none';st.className='status '+(r.pass?'ok':'bad');st.textContent=r.pass?'Meets all checks':`Does not meet: ${r.fails.length} check${r.fails.length===1?'':'s'} fail`;
+  const minV=Math.min(...r.pipes.map(p=>p.Vf).filter(Number.isFinite)),minQ=Math.min(...r.pipes.map(p=>p.Qf).filter(Number.isFinite));
+  AK.kpis($('#kpis'),[{l:'Outlet invert',v:f(r.outInv,2),u:'ft'},{l:'Total fall',v:f(r.fall,2),u:'ft'},{l:'Run length',v:f(r.len,0),u:'ft'},
+   {l:'Min cover',v:f(r.minC,2),u:'ft',cls:r.minC<+S.cover?'bad':'ok'},{l:`Deepest (${r.maxDAt})`,v:f(r.maxD,2),u:'ft'},
+   {l:'Lowest V full',v:f(minV,2),u:'ft/s',cls:S.vel&&minV<S.vMin?'bad':''},{l:'Smallest Q full',v:f(minQ,2),u:'cfs'}]);
+  $('#rowTot').textContent=`${r.st.length} structures, ${f(r.len,0)} ft`;
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cCov',cfgCov);AK.chart('cCap',cfgCap)},
+ scenarios:{cols:[['Start inv.',S=>f(+S.inv0,2)],['Drop rule',S=>({fixed:'fixed',crown:'crowns',p8:'0.8D'})[S.rule]],['Outlet inv.',(S,r)=>f(r.outInv,2)],['Min cover (ft)',(S,r)=>f(r.minC,2)],['Deepest (ft)',(S,r)=>f(r.maxD,2)],['Fails',(S,r)=>String(r.fails.length)]]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#prof'),1200);const cv=await AK.chartPNG(cfgCov,640,280),cp=await AK.chartPNG(cfgCap,640,280);
+  return{title:'Pipe Profile and Inverts',short:'Pipe profile & inverts',filename:`Pipe profile ${S.proj||''}`,
+   headline:{label:`Minimum cover${r.minAt?' at '+r.minAt.name:''}`,value:`${f(r.minC,2)} ft  (${r.pass?'meets checks':r.fails.length+' checks fail'})`,side:[`Outlet invert ${f(r.outInv,2)} ft`,`Fall ${f(r.fall,2)} ft over ${f(r.len,0)} ft`,`Deepest ${r.maxDAt}: ${f(r.maxD,2)} ft`]},
+   sections:[{h:'Criteria',kv:[['Invert out of first structure',`${f(+S.inv0,2)} ft`],['Drop rule',({fixed:'Fixed drop',crown:'Match crowns (at least the default drop)',p8:'Match 0.8 depth points (at least the default drop)'})[S.rule]],['Default drop',`${f(+S.drop,2)} ft`],['Drop connection threshold',`${f(+S.dropMax,2)} ft`],['Minimum cover',`${f(+S.cover,2)} ft to outside top (wall ${f(+S.wall,2)} in)`],['Velocity check',S.vel?`n = ${S.n}, ${f(+S.vMin,1)} to ${f(+S.vMax,1)} ft/s full flow`:'Off']]},
+    fig&&{h:'Profile',image:fig,caption:`Profile to scale with vertical exaggeration ${r.VE||'-'}x. Ground assumed straight between rims; structure widths not to scale.`,maxH:250},
+    {h:'Structures',table:{head:[['Structure','Rim','Inv in','Inv out','Drop','Depth']],body:r.st.map(x=>[x.name,f(x.rim,2),f(x.invIn,2),f(x.invOut,2),f(x.drop,2),f(x.depth,2)])},right:[1,2,3,4,5]},
+    {h:'Pipes',table:{head:[['Pipe','L (ft)','D (in)','Slope (%)','Min (%)','Cover up/dn (ft)','Q full (cfs)','V full (ft/s)','Check']],body:r.pipes.map(p=>[`${p.from} - ${p.to}`,f(p.L,1),p.Din,f(p.s*100,3),f(p.minS,3),`${f(p.covUp,2)} / ${f(p.covDn,2)}`,f(p.Qf,2),f(p.Vf,2),p.chk.length?p.chk.join(', '):'OK'])},right:[1,2,3,4,5,6,7]},
+    {h:'Computation',lines:[`Start: I_out(${r.st[0]?.name}) = ${f(+S.inv0,3)} ft`,...r.pipes.flatMap((p,k)=>{const x=r.st[p.i+1];return[
+     `${p.from}-${p.to}: ${p.mode==='inv'?`S = (${f(p.invUp,3)} - ${f(p.invDn,3)})/${f(p.L,2)} = ${f(p.s*100,3)} %`:`I_in = ${f(p.invUp,3)} - ${f(p.s,5)} x ${f(p.L,2)} = ${f(p.invDn,3)} ft`};  cover = ${f(p.covUp,2)} / ${f(p.covDn,2)} ft;  Qf = 1.486/${r.n} A R^(2/3) S^(1/2) = ${f(p.Qf,3)} cfs, Vf = ${f(p.Vf,2)} ft/s`,
+     Number.isFinite(x.invOut)&&`${x.name}: drop = ${f(x.drop,3)} ft (${S.rule}); I_out = ${f(x.invIn,3)} - ${f(x.drop,3)} = ${f(x.invOut,3)} ft; depth = ${f(x.depth,2)} ft`]})]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    cv&&{h:'Cover along the run',image:{url:cv,w:640,h:280},maxH:220},cp&&{h:'Full-flow capacity per segment',image:{url:cp,w:640,h:280},maxH:220}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.'}}
+});
+}
+</script>
+</body>
+</html>

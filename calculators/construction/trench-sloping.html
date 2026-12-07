@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OSHA Trench Sloping and Benching | Alaimo Engineering Calculators</title>
+<meta name="description" content="Trench sloping and benching under OSHA 29 CFR 1926 Subpart P Appendix B: maximum allowable slope by soil type, top width, excavation volume, spoil setback, egress and a compliance checklist, with the full derivation.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+<style>
+/* kit: .grid2{display:grid} overrides the hidden attribute on conditional field groups */
+.grid2[hidden],.grid3[hidden]{display:none}
+.chkl{padding:4px 16px 14px;border-top:1px solid var(--line)}
+.chkl h3{font-size:17px;margin:12px 0 6px}
+.chkl table{font-size:14px}
+.chkl td{padding:7px 8px}
+.chkl td.c{color:var(--mute);white-space:nowrap;font-size:13px}
+.chkl .tag{display:inline-block;min-width:4.6em;text-align:center;padding:2px 8px;border-radius:99px;font:600 12px var(--sans)}
+.chkl .tag.ok{background:var(--okbg);color:var(--ok)}.chkl .tag.bad{background:var(--badbg);color:var(--bad)}.chkl .tag.warn{background:var(--warnbg);color:var(--warn)}.chkl .tag.na{background:var(--soft);color:var(--mute)}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Construction Management &amp; Inspection</a><span class="sep">/</span><span>OSHA trench sloping</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Construction Management &amp; Inspection</div>
+  <h1>OSHA trench sloping and benching</h1>
+  <p>Maximum allowable slope, top width and excavation volume for sloped, benched or vertical-lower-portion trenches under 29 CFR 1926 Subpart P, Appendices A and B, with spoil setback, egress and a compliance checklist.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="T=B+2mH,\quad A=BH+mH^2" data-inline></span><small>m = horizontal : vertical slope ratio; T, B, H in ft; A in ft&sup2; per foot of trench</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Trench <span>Depth, bottom width, pipe and length</span></h2><div id="inGeom"></div></div>
+  <div class="sec"><h2>Soil <span>Appendix A classification by a competent person</span></h2><div id="inSoil"></div></div>
+  <div class="sec"><h2>Configuration <span>Appendix B, Figure B-1 options</span></h2><div id="inCfg"></div></div>
+  <div class="sec"><h2>Site <span>Spoil, egress and short trenches</span></h2><div id="inSite"></div></div>
+  <div class="sec"><h2>Figure B-1 limits <span>Dimensions read from the Appendix B figures</span></h2><div id="inLim"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="sec" viewBox="0 0 800 520" role="img" aria-label="Trench cross-section drawn to scale with slopes, pipe, spoil pile and setback"></svg>
+   <div class="qbox"><div class="k" id="rk">Top width at grade</div><div class="q"><span id="rv">-</span><small id="ru">ft</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="chkl"><h3>Compliance checklist</h3><div class="scroll" id="chk"></div></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>How the answer responds</h2>
+ <p>Top width and excavation quantity against depth for each soil type and the selected configuration.</p>
+ <div class="charts">
+  <div class="card"><h3>Top width against depth by soil type</h3><p class="sub">Simple slopes at the Table B-1 maximum for your bottom width, plus your configuration. The dot is your design; the dashed line is the 20 ft Appendix B limit.</p><div class="cfig"><canvas id="cTW"></canvas></div></div>
+  <div class="card"><h3>Excavation volume against depth</h3><p class="sub">Cubic yards per linear foot of trench (bank measure) for each soil type and your configuration. The right axis gives the total for your trench length.</p><div class="cfig"><canvas id="cV"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Alternative configurations or soil classifications. Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. Type B, 1:1 slope, 10 ft" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1 substitutes your current inputs into every equation. The logic section explains how the calculator applies Subpart P. Part 2 derives the geometry from first principles and states where the method stops being valid.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>How the calculator works</h3>
+ <div class="logic">
+  <div><b>1. Allowable slope</b>Looks up the Table B-1 maximum allowable slope for the soil type: stable rock vertical, Type A 3/4:1, Type B 1:1, Type C 1&frac12;:1. For a Type A simple slope that is short-term (open 24 h or less) and 12 ft deep or less, it uses 1/2:1. An unsupported vertical lower portion in Type A uses 3/4:1 to 8 ft and 1:1 from 8 to 12 ft. If you report signs of distress, it flattens the slope by your distress increment.</div>
+  <div><b>2. Geometry</b>Builds one wall profile as a list of (x, y) points from the toe up: a straight slope; a vertical lower portion then a slope; or a bottom riser then benches whose top outside edges (noses) sit on the maximum-slope line drawn from the top of the bottom riser. The other wall is the mirror image. No solver is needed: every quantity is a closed-form sum.</div>
+  <div><b>3. Quantities</b>Cross-section area is the bottom rectangle plus twice the area between each wall and the vertical through the toe, integrated exactly over the profile segments. Volume per linear foot is A/27; total volume multiplies by length. Backfill subtracts the pipe's outside area. The spoil pile is a triangle at your angle of repose, sized from bank volume &times; swell.</div>
+  <div><b>4. Checks</b>Protective system required (1926.652(a)(1)): 5 ft or deeper, or shallower if a competent person sees a potential cave-in, except stable rock. Appendix B limit: 20 ft. Configuration rules: benching not in Type C and only in cohesive Type B; riser and vertical-side heights; shield 18 in above the vertical side. Spoil 2 ft back (1926.651(j)(2)). Egress within 25 ft of lateral travel at 4 ft or deeper (1926.651(c)(2)).</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) A long, straight trench with a uniform cross-section, so plane geometry per linear foot applies. (2) Both walls are cut to the same profile in the same soil. (3) Level existing grade. (4) The soil classification is correct and uniform over the depth. Layered systems are governed by the weakest layer below (Appendix B, Figure B-1 layered soils) and are not modelled here. (5) Quantities are bank (in-place) measure; spoil uses a swell factor.</p>
+
+ <div class="thm"><b>1. Slope ratio and angle.</b> Appendix B states slopes as horizontal : vertical, m : 1. A wall that rises 1 ft over m ft of run makes an angle &beta; with the horizontal:
+  <div class="eq" data-tex="\tan\beta=\frac{1}{m}\ \Rightarrow\ \beta=\arctan\frac{1}{m}:\quad \tfrac12{:}1\to 63.43^\circ,\ \ \tfrac34{:}1\to 53.13^\circ,\ \ 1{:}1\to 45^\circ,\ \ 1\tfrac12{:}1\to 33.69^\circ"></div>
+  These round to the 63&deg;, 53&deg;, 45&deg; and 34&deg; printed beside the ratios in Table B-1, which confirms that the table's angles are measured from the horizontal.</div>
+
+ <div class="thm"><b>2. Simple slope: a trapezoid.</b> With bottom width B and each wall laid back m per unit of depth, the top width and area are
+  <div class="eq" data-tex="T=B+2mH,\qquad A=\frac{B+T}{2}\,H=BH+mH^2"></div>
+  With a vertical lower portion of height h<sub>v</sub>, the slope starts at the top of the vertical side, so H is replaced by (H &minus; h<sub>v</sub>) in the laid-back part:
+  <div class="eq" data-tex="T=B+2m(H-h_v),\qquad A=BH+m(H-h_v)^2"></div></div>
+
+ <div class="thm"><b>3. Benching.</b> Let the bottom riser be h<sub>1</sub> and measure u = y &minus; h<sub>1</sub> above it. Each later riser k spans u<sub>k-1</sub> to u<sub>k</sub> and stands at x<sub>k</sub> = m u<sub>k</sub>, so its nose lies on the line x = m u. The bench below riser k is m h<sub>k</sub> wide. The area cut behind one wall is
+  <div class="eq" data-tex="A_{side}=\sum_k x_k\,(u_k-u_{k-1})=m\sum_k u_k\,h_k,\qquad T=B+2m(H-h_1)"></div></div>
+
+ <div class="thm"><b>4. Theorem: a benched wall removes exactly (m/2)&Sigma;h<sub>k</sub>&sup2; more than the straight slope through its noses.</b> Write u<sub>k</sub> = &frac12;(u<sub>k</sub> + u<sub>k-1</sub>) + &frac12;h<sub>k</sub>. Then
+  <div class="eq" data-tex="m\sum_k u_k h_k=m\sum_k\frac{(u_k+u_{k-1})(u_k-u_{k-1})}{2}+\frac{m}{2}\sum_k h_k^2=\frac{m}{2}\sum_k\left(u_k^2-u_{k-1}^2\right)+\frac{m}{2}\sum_k h_k^2"></div>
+  The first sum telescopes to u<sub>n</sub>&sup2; &minus; u<sub>0</sub>&sup2; = (H &minus; h<sub>1</sub>)&sup2;, which is the straight-slope (vertical lower portion) area m(H &minus; h<sub>1</sub>)&sup2;/2. Hence
+  <div class="eq" data-tex="A_{side}^{bench}=\frac{m}{2}(H-h_1)^2+\frac{m}{2}\sum_k h_k^2\qquad\blacksquare"></div>
+  So benching never removes less soil than the equivalent slope, and the excess is a sum of small triangles of area m h<sub>k</sub>&sup2;/2 (one per step). Taller risers waste more; the calculator reports this excess.</div>
+
+ <div class="thm"><b>5. Corollary: the marginal area equals the top width.</b> For the simple slope, dA/dH = B + 2mH = T. Each extra foot of depth adds a slice as wide as the current top width, so quantity grows quadratically while width grows linearly. That is why Type C, with m = 1&frac12;, costs about twice the excavation of Type A once mH is large compared with B.</div>
+
+ <div class="thm"><b>6. Units and constants.</b> 1 yd = 3 ft, so 1 yd&sup3; = 3&sup3; ft&sup3; = 27 ft&sup3;: V [yd&sup3;/LF] = A [ft&sup2;] &times; 1 ft / 27. Appendix A classifies cohesive soil by unconfined compressive strength q<sub>u</sub> in tons per square foot: 1 tsf = 2000 lb/ft&sup2; = 2000 &times; 47.880 Pa = 95.76 kPa, so 1.5 tsf = 143.6 kPa and 0.5 tsf = 47.9 kPa, matching the 144 kPa and 48 kPa in the rule. Spoil pile: a symmetric triangle with side slopes r : 1 and height h has base 2rh and area rh&sup2;, so h = &radic;(A<sub>loose</sub>/r).</div>
+
+ <div class="thm"><b>7. Spoil and egress rules as geometry.</b> 1926.651(j)(2) is a horizontal clearance: the toe of the spoil pile (and any equipment) must be at least 2 ft from the edge, measured at grade from the top of the cut. 1926.651(c)(2) limits lateral travel to an exit to 25 ft. With n ladders spaced s apart and the end ones s/2 in from the trench ends, the farthest point is s/2 from a ladder, so s &le; 50 ft and n = &lceil;L/s&rceil;.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Appendix B applies only to excavations 20 ft deep or less. Deeper sloping or benching must be designed by a registered professional engineer (1926.652(b)(4)), as must any departure from the Appendix B options.</li>
+  <li>Classification must be made by a competent person using at least one visual and one manual test (Appendix A). Type A may not be used for fissured soil, soil subject to vibration from heavy traffic or pile driving, previously disturbed soil, layered systems dipping into the excavation at 4H:1V or steeper, or where seepage is present.</li>
+  <li>Surcharge from spoil, stockpiles, equipment or traffic requires the competent person to flatten the slope further (Appendix B (c)(3)). This calculator does not size that reduction.</li>
+  <li>Layered soils, submerged soil, water seeping through the face, and sloping combined with shoring other than the Figure B-1 vertical lower portion are outside this tool. Use tabulated data or a PE design.</li>
+  <li>Trench boxes and shoring must be used within their manufacturer's tabulated data (1926.652(c)(2) and (c)(3)); this tool checks only the 18 in projection above the vertical side.</li>
+  <li>States with OSHA-approved plans can be stricter. New Jersey public-sector employers fall under the NJ PEOSH plan; private employers in NJ, NY, PA and DE fall under federal OSHA. Confirm the governing rule for your site.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>29 CFR 1926 Subpart P, Excavations: &sect;1926.650 Scope and definitions, &sect;1926.651 Specific excavation requirements ((c)(2) egress, (g) hazardous atmospheres, (j)(2) materials and equipment at the edge, (k) inspections), &sect;1926.652 Requirements for protective systems. Electronic Code of Federal Regulations. <a href="https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XVII/part-1926/subpart-P">ecfr.gov</a></li>
+  <li>29 CFR 1926 Subpart P, Appendix A, Soil Classification. <a href="https://www.osha.gov/laws-regs/regulations/standardnumber/1926/1926SubpartPAppA">osha.gov</a></li>
+  <li>29 CFR 1926 Subpart P, Appendix B, Sloping and Benching (Table B-1 and Figure B-1). <a href="https://www.osha.gov/laws-regs/regulations/standardnumber/1926/1926SubpartPAppB">osha.gov</a></li>
+  <li>OSHA Technical Manual, Section V, Chapter 2, Excavations: Hazard Recognition in Trenching and Shoring. <a href="https://www.osha.gov/otm/section-5-construction-operations/chapter-2">osha.gov</a></li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,svg,pal}=AK;
+/* Table B-1 maximum allowable slopes (H:V) for excavations 20 ft deep or less */
+const SOIL=[{n:'Stable rock',m:0,lbl:'Vertical (90°)'},{n:'Type A',m:0.75,lbl:'3/4:1 (53°)'},{n:'Type B',m:1,lbl:'1:1 (45°)'},{n:'Type C',m:1.5,lbl:'1½:1 (34°)'}];
+const CFG={slope:'Simple slope',bench:'Benched',vlp:'Vertical lower portion'};
+const ratio=m=>m===0?'vertical':m===0.5?'1/2:1':m===0.75?'3/4:1':m===1?'1:1':m===1.5?'1½:1':`${f(m,2)}:1`;
+const deg=m=>m>0?Math.atan(1/m)*180/Math.PI:90;
+const num=(x,d)=>Number.isFinite(x)?x:d;
+
+/* ---------- pure calculation ---------- */
+function calc(S){
+ const H=Math.max(0,num(S.H,0)),B=Math.max(0,num(S.B,0)),L=Math.max(0,num(S.L,0)),OD=Math.max(0,num(S.OD,0))/12;
+ const soil=SOIL[S.soil]?S.soil:2,rock=soil===0,tab=SOIL[soil].m;
+ const r={H,B,L,OD,soil,rock,tab,cfg:CFG[S.cfg]?S.cfg:'slope',fails:[],notes:[]};
+ const fail=(t,c)=>r.fails.push({t,c});
+ // allowable slope for the chosen configuration
+ let mMax=tab,basis=`Table B-1, ${SOIL[soil].n}: ${SOIL[soil].lbl}`,vlpOK=true;
+ r.short=soil===1&&r.cfg==='slope'&&!!S.st&&H<=12;
+ if(r.short){mMax=0.5;basis='Table B-1 note: Type A short-term (≤ 24 h, ≤ 12 ft): 1/2:1 (63°)'}
+ if(r.cfg==='vlp'&&S.sup==='none'&&!rock){
+  if(soil!==1){vlpOK=false;fail(`An unsupported vertical lower portion is permitted only in Type A soil. In ${SOIL[soil].n} the vertical side must be shored or shielded to 18 in above it.`,'App. B, Fig. B-1')}
+  else if(H<=8){mMax=0.75;basis='Fig. B-1 Type A, unsupported vertical lower portion, H ≤ 8 ft: 3/4:1'}
+  else if(H<=12){mMax=1;basis='Fig. B-1 Type A, unsupported vertical lower portion, 8 < H ≤ 12 ft: 1:1'}
+  else{vlpOK=false;fail(`An unsupported vertical lower portion is limited to 12 ft deep in Type A. At ${f(H,1)} ft, shield the vertical side or use a simple slope or benches.`,'App. B, Fig. B-1')}
+ }
+ r.dist=!!S.dist&&!rock;const dF=Math.max(0,num(S.dFlat,0.5));
+ if(r.dist){mMax+=dF;basis+=` + ${f(dF,2)} for signs of distress`}
+ r.mMax=mMax;r.basis=basis;
+ r.mUse=rock?0:(S.useMax?mMax:Math.max(0,num(S.mUser,mMax)));
+ if(!rock&&!S.useMax&&r.mUse<mMax-1e-9)fail(`Design slope ${ratio(r.mUse)} is steeper than the allowable ${ratio(mMax)} (${f(deg(mMax),1)}°). Lay the wall back to at least ${ratio(mMax)}.`,'App. B (c)(3)(i)');
+ const m=r.mUse;
+ // wall profile (one side) from the toe: points [x,y], x measured outward from the bottom edge
+ let pts=[[0,0]],hv=0,risers=[];
+ if(rock||r.cfg==='slope'){pts.push([m*H,H])}
+ else if(r.cfg==='vlp'){hv=Math.min(H,Math.max(0,num(S.hv,0)));pts.push([0,hv],[m*(H-hv),H])}
+ else{const h1=Math.min(H,Math.max(0.1,num(S.h1,4))),hb=Math.max(0.5,num(S.hb,4));hv=h1;pts.push([0,h1]);let u=0;const U=H-h1;
+  risers.push(h1);let guard=0;while(u<U-1e-9&&guard++<200){const h=Math.min(hb,U-u),x=m*(u+h);pts.push([x,h1+u],[x,h1+u+h]);risers.push(h);u+=h}}
+ r.pts=pts;r.hv=hv;r.risers=risers;
+ // area between wall and the vertical through the toe (exact for piecewise-linear profile)
+ let As=0;for(let i=1;i<pts.length;i++){const[x0,y0]=pts[i-1],[x1,y1]=pts[i];As+=(x0+x1)/2*(y1-y0)}
+ r.As=As;r.xTop=pts[pts.length-1][0];r.T=B+2*r.xTop;r.A=B*H+2*As;
+ r.Aslope=B*H+m*(H-hv)*(H-hv);// same top line without the steps
+ r.benchExcess=r.cfg==='bench'&&!rock?2*(As-m*(H-hv)*(H-hv)/2):0;
+ r.cyLF=r.A/27;r.cyTot=r.cyLF*L;r.Apipe=Math.PI*OD*OD/4;r.Abf=Math.max(0,r.A-r.Apipe);r.cyBF=r.Abf*L/27;
+ r.angle=deg(m);
+ // spoil
+ const sw=Math.max(1,num(S.swell,1.25)),rp=Math.max(0.5,num(S.rep,1.5));r.sw=sw;r.rp=rp;
+ r.Aloose=r.A*sw;r.hp=Math.sqrt(r.Aloose/rp);r.bp=2*rp*r.hp;r.sb=Math.max(0,num(S.sb,0));
+ // egress
+ const s=Math.max(1,num(S.lad,50));r.lad=s;r.egReq=H>=4;r.nLad=r.egReq?Math.max(1,Math.ceil(L/s)):0;r.travel=s/2;r.nLadMin=r.egReq?Math.max(1,Math.ceil(L/50)):0;
+ // protective-system requirement 1926.652(a)(1)
+ r.psReq=rock?false:(H>=5?true:!S.comp);
+ r.peReq=!rock&&H>20;
+ // configuration checks
+ const lim={h1:num(S.h1max,4),hbA:num(S.hbA,5),hbB:num(S.hbB,4),hv:num(S.hvMax,3.5),pr:num(S.shp,1.5)};r.lim=lim;
+ if(!rock&&soil===1&&S.fiss)fail('Soil that is fissured, subject to vibration from heavy traffic or pile driving, previously disturbed, or has seepage cannot be classified Type A. Reclassify as Type B or C.','App. A (b)');
+ if(!!S.st&&soil===1&&r.cfg==='slope'&&H>12)r.notes.push(`Short-term 1/2:1 applies only to Type A cuts 12 ft deep or less. At ${f(H,1)} ft the Table B-1 slope of 3/4:1 is used.`);
+ if(!rock&&r.cfg==='bench'){
+  if(soil===3)fail('Benching is not permitted in Type C soil. Use a simple slope of 1½:1 or a support or shield system.','App. B, Fig. B-1');
+  if(soil===2&&!S.coh)fail('Benching in Type B soil is permitted in cohesive soil only. Confirm the soil is cohesive or use a 1:1 simple slope.','App. B, Fig. B-1');
+  if(num(S.h1,4)>lim.h1+1e-9)fail(`Bottom riser ${f(S.h1,1)} ft exceeds the ${f(lim.h1,1)} ft maximum vertical bench height at the bottom.`,'App. B, Fig. B-1');
+  const hmax=soil===1?lim.hbA:lim.hbB;if((soil===1||soil===2)&&num(S.hb,4)>hmax+1e-9)fail(`Upper risers of ${f(S.hb,1)} ft exceed the ${f(hmax,1)} ft maximum bench height for ${SOIL[soil].n}.`,'App. B, Fig. B-1');
+ }
+ r.shieldOK=true;
+ if(!rock&&r.cfg==='vlp'){
+  if(S.sup==='none'&&soil===1&&hv>lim.hv+1e-9)fail(`Unsupported vertical side ${f(hv,1)} ft exceeds ${f(lim.hv,1)} ft. Reduce it or shield it.`,'App. B, Fig. B-1');
+  if(S.sup==='shield'){r.hs=Math.max(0,num(S.hs,0));if(r.hs<hv+lim.pr-1e-9){r.shieldOK=false;fail(`Shield top is ${f(r.hs-hv,2)} ft above the vertical side; it must project at least ${f(lim.pr*12,0)} in (${f(lim.pr,1)} ft). Use a box at least ${f(hv+lim.pr,1)} ft high or lower the vertical side.`,'App. B, Fig. B-1')}}
+ }
+ if(r.sb<2-1e-9)fail(`Spoil toe is ${f(r.sb,1)} ft from the edge; keep spoil and equipment at least 2 ft back or use retaining devices.`,'1926.651(j)(2)');
+ if(r.egReq&&r.travel>25+1e-9)fail(`Ladder spacing ${f(s,0)} ft gives up to ${f(r.travel,1)} ft of lateral travel; the limit is 25 ft. Space ladders at 50 ft or less (${r.nLadMin} for ${f(L,0)} ft).`,'1926.651(c)(2)');
+ if(r.peReq)fail(`Depth ${f(H,1)} ft exceeds 20 ft. Appendix B does not apply; the sloping or benching system must be designed by a registered professional engineer.`,'1926.652(b)(4)');
+ if(!(H>0&&B>0))fail('Enter a depth and a bottom width greater than zero.','Input');
+ // overall status
+ r.ok=!r.fails.length;
+ r.state=!r.psReq&&r.ok?'none':r.peReq?'pe':r.ok?'ok':'bad';
+ return r}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#sec');s.innerHTML='';
+ svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const defs=svg('defs',{},s),mk=svg('marker',{id:'ar',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:P.ink},mk);
+ const H=Math.max(r.H,0.5),Bw=Math.max(r.B,0.5),T=Bw+2*r.xTop,hp=r.hp,bp=r.bp,sb=r.sb;
+ const leftE=T/2+3.2,rightE=T/2+sb+bp+1.2;
+ const yG=262;// ground line kept below the result card
+ let sc=Math.min((520-60-yG)/H,700/(leftE+rightE),hp>0?(yG-28)/hp:1e9);sc=Math.max(sc,0.5);
+ const cx=50+(700-(leftE+rightE)*sc)/2+leftE*sc,X=x=>cx+x*sc,Y=y=>yG+y*sc,Yp=y=>yG+(H-y)*sc;
+ const soilC=P.dark?'#4b4031':'#d8c7a2',spoilC=P.dark?'#6a5a40':'#bfa678',edge=P.dark?'#c9b48a':'#7a6440';
+ // soil body with trench void
+ const wl=r.pts.map(([x,y])=>[-Bw/2-x,y]).reverse(),wr=r.pts.map(([x,y])=>[Bw/2+x,y]);
+ const d=[`M10,${yG}`,`L${X(wl[0][0])},${yG}`,...wl.map(([x,y])=>`L${X(x)},${Yp(y)}`),...wr.map(([x,y])=>`L${X(x)},${Yp(y)}`),`L790,${yG}`,`L790,510`,`L10,510`,'Z'];
+ svg('path',{d:d.join(' '),fill:soilC,stroke:edge,'stroke-width':2,'stroke-linejoin':'round'},s);
+ for(let k=0;k<26;k++){const x=18+k*30;svg('line',{x1:x,y1:yG+10,x2:x-10,y2:yG+22,stroke:edge,'stroke-width':1,opacity:.35},s)}
+ // allowable-slope reference (dashed) from the top of the vertical part
+ if(!r.rock&&r.mMax>0){const y0=r.hv;[[-1,-Bw/2],[1,Bw/2]].forEach(([sg,x0])=>svg('line',{x1:X(x0),y1:Yp(y0),x2:X(x0+sg*r.mMax*(H-y0)),y2:Yp(H),stroke:P.gold,'stroke-width':2,'stroke-dasharray':'8 6'},s))}
+ // trench box / shield
+ if(!r.rock&&r.cfg==='vlp'&&S.sup==='shield'){const hs=Math.min(r.hs||0,H+3),w=0.35;[[-Bw/2,1],[Bw/2-w,-1]].forEach(([x0])=>svg('rect',{x:X(x0),y:Y(H)-hs*sc,width:w*sc,height:hs*sc,fill:P.dark?'#8a97a8':'#6b7787',stroke:P.ink,'stroke-width':1},s));
+  svg('line',{x1:X(-Bw/2),y1:Y(H)-hs*sc+6,x2:X(Bw/2),y2:Y(H)-hs*sc+6,stroke:P.dark?'#8a97a8':'#6b7787','stroke-width':4},s);
+  svg('text',{x:X(0),y:Y(H)+42,'text-anchor':'middle','font-size':13,'font-weight':600,fill:r.shieldOK?P.ink:P.bad,text:`shield ${f(r.hs,1)} ft (${f((r.hs-r.hv)*12,0)} in above vertical side)`},s)}
+ // pipe on the trench floor
+ if(r.OD>0){const rr=Math.min(r.OD/2,Bw/2,H/2)*sc;svg('circle',{cx:X(0),cy:Y(H)-rr,r:rr,fill:P.dark?'#556377':'#9aa6b5',stroke:P.ink,'stroke-width':1.5},s);svg('circle',{cx:X(0),cy:Y(H)-rr,r:Math.max(0,rr*0.86),fill:P.fig},s)}
+ // spoil pile
+ const xe=X(T/2),xs=xe+sb*sc;svg('path',{d:`M${xs},${yG} L${xs+bp*sc/2},${yG-hp*sc} L${xs+bp*sc},${yG} Z`,fill:spoilC,stroke:edge,'stroke-width':1.5},s);
+ svg('text',{x:xs+bp*sc/2,y:yG-hp*sc-8,'text-anchor':'middle','font-size':13,fill:P.mute,text:`spoil ${f(r.Aloose,0)} ft²/LF loose`},s);
+ // setback dimension
+ svg('line',{x1:xe,y1:yG-12,x2:xs,y2:yG-12,stroke:r.sb<2?P.bad:P.ink,'stroke-width':1.5,'marker-start':'url(#ar)','marker-end':'url(#ar)'},s);
+ svg('text',{x:(xe+xs)/2,y:yG+18,'text-anchor':'middle','font-size':13,'font-weight':600,fill:r.sb<2?P.bad:P.ink,text:`${f(sb,1)} ft`},s);
+ // top width dimension
+ const yT=yG-30;svg('line',{x1:X(-T/2),y1:yT,x2:X(T/2),y2:yT,stroke:P.ink,'stroke-width':1.5,'marker-start':'url(#ar)','marker-end':'url(#ar)'},s);
+ [X(-T/2),X(T/2)].forEach(x=>svg('line',{x1:x,y1:yT-6,x2:x,y2:yG,stroke:P.mute,'stroke-width':1,'stroke-dasharray':'3 3'},s));
+ svg('text',{x:X(0),y:yT-8,'text-anchor':'middle','font-size':16,'font-weight':600,fill:P.ink,text:`T = ${f(r.T,2)} ft`},s);
+ // depth dimension
+ const xd=X(-T/2)-26;svg('line',{x1:xd,y1:yG,x2:xd,y2:Y(H),stroke:P.ink,'stroke-width':1.5,'marker-start':'url(#ar)','marker-end':'url(#ar)'},s);
+ svg('text',{x:xd-8,y:(yG+Y(H))/2,'text-anchor':'middle','font-size':16,'font-weight':600,fill:r.peReq?P.bad:P.ink,transform:`rotate(-90 ${xd-8} ${(yG+Y(H))/2})`,text:`H = ${f(r.H,1)} ft`},s);
+ svg('text',{x:xd-6,y:yG-8,'text-anchor':'end','font-size':12,fill:P.mute,text:'existing grade'},s);
+ // bottom width dimension
+ const yb=Y(H)+20;svg('line',{x1:X(-Bw/2),y1:yb,x2:X(Bw/2),y2:yb,stroke:P.ink,'stroke-width':1.5,'marker-start':'url(#ar)','marker-end':'url(#ar)'},s);
+ svg('text',{x:X(Bw/2)+8,y:yb+5,'font-size':14,'font-weight':600,fill:P.ink,text:`B = ${f(r.B,1)} ft`},s);
+ // slope label on the right wall
+ if(!r.rock&&r.mUse>0){const y0=r.hv,ym=(y0+H)/2,xm=Bw/2+r.mUse*(ym-y0);svg('text',{x:X(xm)+14,y:Yp(ym)+4,'font-size':15,'font-weight':600,fill:P.navyT,text:`${ratio(r.mUse)} (${f(r.angle,1)}°)`},s)}
+ else if(r.rock)svg('text',{x:X(Bw/2)+10,y:Y(H/2),'font-size':15,'font-weight':600,fill:P.navyT,text:'stable rock: vertical'},s);
+ // vertical part / riser labels on the left wall
+ if(!r.rock&&r.hv>0){const xl=X(-Bw/2)-6;if(r.cfg==='bench'){let y=0;r.risers.forEach((h,i)=>{const yy=y+h/2;const px=-Bw/2-(i===0?0:r.mUse*(y+h-r.hv));if(h*sc>14)svg('text',{x:X(px)-6,y:Yp(yy)+4,'text-anchor':'end','font-size':12,fill:P.mute,text:`${f(h,1)}′`},s);y+=h})}
+  else svg('text',{x:xl,y:Y(H-r.hv/2)+4,'text-anchor':'end','font-size':12,fill:P.mute,text:`${f(r.hv,1)} ft vertical`},s)}
+ // ground label
+ 
+ if(r.peReq)svg('text',{x:788,y:500,'text-anchor':'end','font-size':14,'font-weight':600,fill:P.bad,text:'H > 20 ft: PE-designed system required'},s);
+ AK.legend($('#legend'),[[soilC,'In-situ soil'],[P.gold,'Maximum allowable slope',true],[spoilC,'Spoil pile (loose)'],[P.dark?'#8a97a8':'#6b7787','Shield / trench box']]);
+}
+
+/* ---------- checklist ---------- */
+function checklist(S,r){const L=[],add=(t,c,st,x)=>L.push({t,c,st,x});
+ add('Soil classified by a competent person (one visual and one manual test)','App. A (c)','warn',`${SOIL[r.soil].n} entered; verify on site`);
+ add('Protective system required',`1926.652(a)(1)`,r.psReq?'ok':'na',r.rock?'Not required: entirely in stable rock':r.H>=5?`Required: depth ${f(r.H,1)} ft ≥ 5 ft`:S.comp?`Not required: < 5 ft and no indication of cave-in`:'Required: < 5 ft but competent person has not cleared it');
+ add('Appendix B depth limit 20 ft','1926.652(b)(2), App. B',r.rock?'na':r.peReq?'bad':'ok',r.peReq?'Exceeds 20 ft: PE design':`${f(r.H,1)} ft ≤ 20 ft`);
+ const slopeBad=r.fails.some(x=>/steeper/.test(x.t));
+ add('Slope no steeper than allowable','App. B (c)(3), Table B-1',r.rock?'na':slopeBad?'bad':'ok',r.rock?'Vertical permitted in stable rock':`${ratio(r.mUse)} used, ${ratio(r.mMax)} allowed`);
+ if(r.soil===1&&r.cfg==='slope')add('Short-term 1/2:1 (Type A, ≤ 12 ft, open ≤ 24 h)','Table B-1 note',S.st?(r.short?'ok':'bad'):'na',S.st?(r.short?'Applied':'Not applicable at this depth'):'Not claimed');
+ if(r.cfg==='bench'){const b=r.fails.filter(x=>/[Bb]ench|riser/.test(x.t));add('Benching permitted and bench heights within Fig. B-1','App. B, Fig. B-1',r.rock?'na':b.length?'bad':'ok',b.length?`${b.length} issue(s), see warnings`:r.soil===2?'Type B, cohesive':'Type A')}
+ if(r.cfg==='vlp'){const b=r.fails.filter(x=>/vertical|[Ss]hield/.test(x.t));add(S.sup==='shield'?'Shield extends ≥ 18 in above the vertical side':'Unsupported vertical lower portion within limits','App. B, Fig. B-1',r.rock?'na':b.length?'bad':'ok',S.sup==='shield'?`${f(((r.hs||0)-r.hv)*12,0)} in projection`:`${f(r.hv,1)} ft vertical side`)}
+ if(r.soil===1)add('Type A not downgraded (fissures, vibration, disturbance, seepage)','App. A (b)',S.fiss?'bad':'warn',S.fiss?'Reclassify':'Confirm on site');
+ add('No signs of distress, or slope flattened','App. B (c)(3)(ii)',r.dist?'warn':'ok',r.dist?`Flattened by ${f(num(S.dFlat,0.5),2)} H : 1 V`:'None reported');
+ add('Spoil and equipment ≥ 2 ft from the edge','1926.651(j)(2)',r.sb>=2-1e-9?'ok':'bad',`${f(r.sb,1)} ft`);
+ add('Egress within 25 ft lateral travel (trench ≥ 4 ft deep)','1926.651(c)(2)',!r.egReq?'na':r.travel<=25+1e-9?'ok':'bad',r.egReq?`${r.nLad} ladder(s) at ${f(r.lad,0)} ft, max travel ${f(r.travel,1)} ft`:'Depth under 4 ft');
+ add('Atmosphere tested where a hazardous atmosphere could exist (> 4 ft)','1926.651(g)(1)',r.H>4?'warn':'na',r.H>4?'Competent person to assess':'Depth 4 ft or less');
+ add('Daily inspection by a competent person, and after rain or other events','1926.651(k)','warn','Site procedure');
+ return L}
+const TAG={ok:'Pass',bad:'Fail',warn:'Verify',na:'N/A'};
+function renderChk(L){$('#chk').innerHTML=`<table class="tbl stack"><thead><tr><th>Requirement</th><th>Citation</th><th>Finding</th><th class="r">Status</th></tr></thead><tbody>${L.map(x=>`<tr><td>${x.t}</td><td class="c">${x.c}</td><td>${x.x}</td><td class="r"><span class="tag ${x.st}">${TAG[x.st]}</span></td></tr>`).join('')}</tbody></table>`}
+
+/* ---------- live proof (Part 1) ---------- */
+function live(S,r){const m=r.mUse,H=r.H,B=r.B,st=[];
+ st.push({t:'Maximum allowable slope',tex:r.rock?`\\text{Stable rock: vertical},\\ m=0`:`m_{max}=${tf(r.mMax,3)}\\ \\text{H}:1\\text{V}\\quad(${tf(deg(r.mMax),2)}^\\circ\\ \\text{from horizontal})`,x:r.rock?'Table B-1: vertical (90°).':r.basis+'.'});
+ if(!r.rock)st.push({t:'Slope used and wall angle',tex:`m=${tf(m,3)},\\qquad \\beta=\\arctan\\frac{1}{m}=\\arctan\\frac{1}{${tf(m,3)}}=${tf(r.angle,2)}^\\circ`,x:S.useMax?'The maximum allowable slope is used.':'Your design slope, checked against the allowable.'});
+ if(r.rock||r.cfg==='slope')st.push({t:'Top width (simple slope)',tex:`T=B+2mH=${tf(B,2)}+2(${tf(m,3)})(${tf(H,2)})=${tf(r.T,2)}\\ \\text{ft}`},
+  {t:'Cross-section area',tex:`A=BH+mH^2=(${tf(B,2)})(${tf(H,2)})+(${tf(m,3)})(${tf(H,2)})^2=${tf(r.A,2)}\\ \\text{ft}^2`});
+ else if(r.cfg==='vlp')st.push({t:'Top width (vertical lower portion)',tex:`T=B+2m(H-h_v)=${tf(B,2)}+2(${tf(m,3)})(${tf(H,2)}-${tf(r.hv,2)})=${tf(r.T,2)}\\ \\text{ft}`,x:S.sup==='shield'?`Shield height ${f(r.hs,2)} ft; projection above the vertical side ${f(r.hs-r.hv,2)} ft (≥ ${f(r.lim.pr,2)} ft required).`:'Unsupported vertical side (Type A only).'},
+  {t:'Cross-section area',tex:`A=BH+m(H-h_v)^2=(${tf(B,2)})(${tf(H,2)})+(${tf(m,3)})(${tf(H-r.hv,2)})^2=${tf(r.A,2)}\\ \\text{ft}^2`});
+ else{const hs=r.risers.slice(1),U=H-r.hv;let u=0;const terms=hs.map(h=>{u+=h;return`(${tf(m*u,2)})(${tf(h,2)})`});
+  st.push({t:'Bench layout',tex:`h_1=${tf(r.hv,2)}\\ \\text{ft};\\ \\ h_k=${hs.length?hs.map(h=>tf(h,2)).join(',\\ '):'\\text{none}'}\\ \\text{ft};\\ \\ \\text{bench widths } w_k=m\\,h_k=${hs.length?hs.map(h=>tf(m*h,2)).join(',\\ '):'-'}\\ \\text{ft}`,x:'Bench noses lie on the maximum-slope line from the top of the bottom riser.'},
+  {t:'Top width (benched)',tex:`T=B+2m(H-h_1)=${tf(B,2)}+2(${tf(m,3)})(${tf(U,2)})=${tf(r.T,2)}\\ \\text{ft}`},
+  {t:'Area cut behind one wall',tex:`A_{side}=\\sum x_k h_k=${terms.length?terms.join('+'):'0'}=${tf(r.As,2)}\\ \\text{ft}^2`,x:`Excess over a straight slope through the noses, both walls: m Σh²_k = ${f(r.benchExcess,2)} ft² (Theorem 4).`},
+  {t:'Cross-section area',tex:`A=BH+2A_{side}=(${tf(B,2)})(${tf(H,2)})+2(${tf(r.As,2)})=${tf(r.A,2)}\\ \\text{ft}^2`})}
+ st.push({t:'Excavation volume',tex:`V_{LF}=\\frac{A}{27}=\\frac{${tf(r.A,2)}}{27}=${tf(r.cyLF,3)}\\ \\text{yd}^3/\\text{ft},\\quad V=V_{LF}L=${tf(r.cyLF,3)}\\times${tf(r.L,0)}=${tf(r.cyTot,0)}\\ \\text{yd}^3`,x:'Bank (in-place) measure.'},
+ {t:'Backfill net of the pipe',tex:`A_{bf}=A-\\frac{\\pi D_o^2}{4}=${tf(r.A,2)}-\\frac{\\pi(${tf(r.OD,3)})^2}{4}=${tf(r.Abf,2)}\\ \\text{ft}^2\\ \\Rightarrow\\ ${tf(r.cyBF,0)}\\ \\text{yd}^3`,x:'Bedding and select fill are not separated out.'},
+ {t:'Spoil pile',tex:`A_{loose}=s\\,A=${tf(r.sw,2)}\\times${tf(r.A,2)}=${tf(r.Aloose,1)}\\ \\text{ft}^2,\\ \\ h=\\sqrt{A_{loose}/r}=\\sqrt{${tf(r.Aloose,1)}/${tf(r.rp,2)}}=${tf(r.hp,2)}\\ \\text{ft},\\ \\ b=2rh=${tf(r.bp,2)}\\ \\text{ft}`,x:`Toe set back ${f(r.sb,1)} ft from the edge (≥ 2 ft required). Outer toe ${f(r.T/2+r.sb+r.bp,1)} ft from the trench centreline.`},
+ r.egReq?{t:'Egress',tex:`n=\\left\\lceil\\frac{L}{s}\\right\\rceil=\\left\\lceil\\frac{${tf(r.L,0)}}{${tf(r.lad,0)}}\\right\\rceil=${r.nLad},\\qquad \\text{max travel}=\\frac{s}{2}=${tf(r.travel,1)}\\ \\text{ft}\\ ${r.travel<=25?'\\le':'>'}\\ 25\\ \\text{ft}`,x:'Ladders, stairs or ramps; the end ones within s/2 of each trench end.'}:{t:'Egress',tex:`H=${tf(H,2)}\\ \\text{ft}<4\\ \\text{ft}`,x:'1926.651(c)(2) does not apply.'});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function sweep(S,over){const xs=[];for(let k=0;k<=50;k++)xs.push(1+k*24/50);return xs.map(H=>{const r=calc(Object.assign({},S,{H,dist:false,comp:true},over));return{H,r}})}
+function cfgTW(P){const S=APP.S,r=APP.R,cols=[P.mute,P.series[2],P.series[0],P.series[3]];
+ const ds=[0,1,2,3].map(i=>({label:SOIL[i].n+(i?` ${ratio(SOIL[i].m)}`:''),data:sweep(S,{soil:i,cfg:'slope',st:false,useMax:true}).map(p=>({x:p.H,y:p.r.T})),borderColor:cols[i],borderWidth:i===r.soil&&S.cfg==='slope'?3:1.8,pointRadius:0}));
+ ds.push({label:'Type A short-term 1/2:1',data:sweep(S,{soil:1,cfg:'slope',st:true,useMax:true}).filter(p=>p.H<=12).map(p=>({x:p.H,y:p.r.T})),borderColor:P.series[1],borderDash:[5,4],borderWidth:1.8,pointRadius:0});
+ if(S.cfg!=='slope')ds.push({label:'Your configuration',data:sweep(S,{}).map(p=>({x:p.H,y:p.r.T})),borderColor:P.series[4],borderWidth:3,pointRadius:0});
+ const top=Math.max(...ds.flatMap(d=>d.data.map(p=>p.y)));
+ ds.push({label:'20 ft limit',data:[{x:20,y:0},{x:20,y:top}],borderColor:P.bad,borderDash:[6,5],borderWidth:1.5,pointRadius:0});
+ ds.push({label:'This design',type:'scatter',data:[{x:r.H,y:r.T}],backgroundColor:P.gold,borderColor:P.ink,pointRadius:7});
+ const o=AK.chartBase(P,'Depth H (ft)','Top width T (ft)');o.scales.x.min=0;o.scales.x.max=25;o.scales.y.min=0;return{type:'line',data:{datasets:ds},options:o}}
+function cfgV(P){const S=APP.S,r=APP.R,cols=[P.mute,P.series[2],P.series[0],P.series[3]],L=Math.max(r.L,1);
+ const ds=[1,2,3].map(i=>({label:SOIL[i].n,data:sweep(S,{soil:i,cfg:'slope',st:false,useMax:true}).map(p=>({x:p.H,y:p.r.cyLF})),borderColor:cols[i],borderWidth:1.8,pointRadius:0}));
+ ds.push({label:'Your configuration',data:sweep(S,{}).map(p=>({x:p.H,y:p.r.cyLF})),borderColor:P.series[4],borderWidth:3,pointRadius:0});
+ ds.push({label:'This design',type:'scatter',data:[{x:r.H,y:r.cyLF}],backgroundColor:P.gold,borderColor:P.ink,pointRadius:7});
+ const o=AK.chartBase(P,'Depth H (ft)','Volume (yd³ per LF)');o.scales.x.min=0;o.scales.x.max=25;o.scales.y.min=0;
+ const raw=Math.max(...ds.flatMap(d=>d.data.map(p=>p.y)),0.1),st=[1,2,2.5,5,10].map(k=>k*10**Math.floor(Math.log10(raw/5))).find(k=>k*5>=raw)||raw/5,ymax=st*5;
+ Object.assign(o.scales.y,{max:ymax,ticks:{color:P.mute,count:6}});
+ o.scales.y2={position:'right',min:0,max:ymax*L,ticks:{color:P.mute,count:6,callback:v=>f(v,0)},grid:{display:false},border:{color:P.line},title:{display:true,text:`Total for ${f(L,0)} ft (yd³)`,color:P.mute}};
+ return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'construction.trench-sloping',
+ defaults:{proj:'Sample sanitary sewer replacement, MH-7 to MH-8',by:'',H:10,B:3,OD:8.4,L:300,soil:2,coh:true,fiss:false,st:false,dist:false,dFlat:0.5,
+  cfg:'slope',sup:'shield',hv:4,hs:8,h1:4,hb:4,useMax:true,mUser:1.25,sb:3,swell:1.25,rep:1.5,lad:50,comp:false,h1max:4,hbA:5,hbB:4,hvMax:3.5,shp:1.5},
+ forms:{
+  '#inGeom':[{k:'H',label:'Depth to trench bottom, H',unit:'ft',type:'range',min:0.5,max:40,smin:1,smax:25,step:0.5,hint:'Measured from existing grade to the bottom of the cut (include bedding depth).'},
+   {k:'B',label:'Bottom width, B',unit:'ft',type:'range',min:0.5,max:30,smin:1,smax:12,step:0.25,hint:'Typical: pipe OD plus 2 ft; use your specification.'},
+   {grid:2,fields:[{k:'OD',label:'Pipe OD',unit:'in',type:'number',min:0,max:144,step:0.1},{k:'L',label:'Trench length',unit:'ft',type:'number',min:1,max:20000,step:1}]},
+   {html:'<p class="note">Default: 8 in PVC SDR 35 sanitary sewer (OD 8.40 in) at 10 ft, 300 ft manhole to manhole.</p>'}],
+  '#inSoil':[{k:'soil',label:'Soil type (Appendix A)',type:'select',options:[[0,'Stable rock'],[1,'Type A: cohesive, qu ≥ 1.5 tsf'],[2,'Type B: 0.5 < qu < 1.5 tsf, or per App. A'],[3,'Type C: qu ≤ 0.5 tsf, granular, or submerged']]},
+   {k:'coh',label:'Type B soil is cohesive (required for benching)',type:'check',show:S=>S.soil===2},
+   {k:'fiss',label:'Fissured, vibrated, previously disturbed or seeping',type:'check',show:S=>S.soil===1,hint:'Any of these prevents a Type A classification.'},
+   {k:'st',label:'Short-term: open 24 hours or less',type:'check',show:S=>S.soil===1&&S.cfg==='slope',hint:'Type A simple slopes 12 ft deep or less may then be 1/2:1.'},
+   {k:'dist',label:'Signs of distress in the face',type:'check',hint:'Tension cracks, bulging, sloughing or heaving: the slope must be flattened.',show:S=>S.soil!==0}],
+  '#inCfg':[{k:'cfg',label:'Wall configuration',type:'seg',options:[['slope','Simple slope'],['bench','Benched'],['vlp','Vertical lower portion']]},
+   {k:'sup',label:'Vertical side',type:'seg',options:[['none','Unsupported (Type A)'],['shield','Shored or shielded']],show:S=>S.cfg==='vlp'},
+   {k:'hv',label:'Vertical side height, h<sub>v</sub>',unit:'ft',type:'range',min:0,max:20,smin:0,smax:12,step:0.25,show:S=>S.cfg==='vlp'},
+   {k:'hs',label:'Shield / box height',unit:'ft',type:'number',min:0,max:30,step:0.5,show:S=>S.cfg==='vlp'&&S.sup==='shield',hint:'Must reach at least 18 in above the vertical side.'},
+   {grid:2,show:S=>S.cfg==='bench',fields:[{k:'h1',label:'Bottom riser',unit:'ft',type:'number',min:0.5,max:20,step:0.25},{k:'hb',label:'Upper risers',unit:'ft',type:'number',min:0.5,max:20,step:0.25}]},
+   {k:'useMax',label:'Use the maximum allowable slope',type:'check',show:S=>S.soil!==0},
+   {k:'mUser',label:'Design slope (H : 1V)',unit:'H',type:'number',min:0,max:5,step:0.05,show:S=>!S.useMax&&S.soil!==0,hint:'A flatter slope than allowable is always permitted.'}],
+  '#inSite':[{k:'sb',label:'Spoil toe setback from edge',unit:'ft',type:'number',min:0,max:50,step:0.5,hint:'At least 2 ft, or use retaining devices. Flatten the slope for surcharge.'},
+   {grid:2,fields:[{k:'swell',label:'Swell factor',type:'number',min:1,max:2,step:0.01},{k:'rep',label:'Spoil slope',unit:'H:1V',type:'number',min:0.5,max:5,step:0.1}]},
+   {html:'<p class="note">Swell 1.25 and spoil slope 1.5H:1V are typical values for a common earth; replace with your geotechnical data.</p>'},
+   {k:'lad',label:'Ladder / exit spacing',unit:'ft',type:'number',min:1,max:1000,step:1},
+   {k:'comp',label:'Competent person found no indication of a potential cave-in',type:'check',show:S=>S.H<5,hint:'Only relevant below 5 ft deep (1926.652(a)(1)(ii)).'}],
+  '#inLim':[{grid:2,fields:[{k:'h1max',label:'Bottom bench, max',unit:'ft',type:'number',min:0,max:10,step:0.5},{k:'hbA',label:'Type A risers, max',unit:'ft',type:'number',min:0,max:10,step:0.5},
+    {k:'hbB',label:'Type B risers, max',unit:'ft',type:'number',min:0,max:10,step:0.5},{k:'hvMax',label:'Unsupported vertical, max',unit:'ft',type:'number',min:0,max:10,step:0.25},
+    {k:'shp',label:'Shield above vertical',unit:'ft',type:'number',min:0,max:5,step:0.25},{k:'dFlat',label:'Distress flattening',unit:'H',type:'number',min:0,max:3,step:0.25}]},
+   {html:'<p class="note">Defaults are read from the Appendix B Figure B-1 sketches (4 ft bottom bench; 5 ft Type A and 4 ft Type B risers; 3&frac12; ft unsupported vertical side; 18 in shield projection; &frac12;H flattening for distress). These could not be checked against the live eCFR from this tool: confirm with the current regulation and your competent person.</p>'}]},
+ calc,
+ render(S,r){
+  $('#rv').textContent=f(r.T,2);$('#ru').textContent='ft';
+  $('#rs').innerHTML=`${r.rock?'Vertical, stable rock':`${ratio(r.mUse)} slope (${f(r.angle,1)}°)`} · ${f(r.cyLF,2)} yd³/LF · ${f(r.cyTot,0)} yd³ total`;
+  const W=r.fails.map(x=>({t:`${x.t} <small>(${x.c})</small>`,cls:'bad'}));
+  r.notes.forEach(t=>W.push(t));
+  if(r.H<5&&!r.rock&&!S.comp)W.push(`Depth ${f(r.H,1)} ft < 5 ft: protective system required unless a competent person finds no indication of a potential cave-in.`);
+  if(r.dist)W.push(`Signs of distress: slope flattened ${f(num(S.dFlat,0.5),2)}H beyond Table B-1. Competent person to re-evaluate before entry.`);
+  if(r.benchExcess>0.01)W.push(`Benching excavates ${f(r.benchExcess,1)} ft²/LF (${f(r.benchExcess*r.L/27,0)} yd³) more than a ${ratio(r.mUse)} slope through the bench noses.`);
+  if(r.sb>=2&&r.hp>0)W.push({t:`Spoil pile approx. ${f(r.hp,1)} ft high, ${f(r.bp,1)} ft base, toe ${f(r.sb,1)} ft from edge. Competent person to evaluate surcharge on the slope (App. B (c)(3)(iii)).`,cls:'warn'});
+  if(r.state==='ok')W.unshift({t:`Meets Appendix B for ${SOIL[r.soil].n} at ${f(r.H,1)} ft, subject to field classification and daily inspection.`,cls:'ok'});
+  if(r.state==='none')W.unshift({t:r.rock?'Excavation entirely in stable rock: no cave-in protective system is required (1926.652(a)(1)(i)).':'Under 5 ft with no indication of a potential cave-in: no protective system required (1926.652(a)(1)(ii)).',cls:'ok'});
+  AK.warns($('#warns'),W);
+  const st=$('#rst');st.hidden=false;st.className='status '+({ok:'ok',none:'ok',pe:'bad',bad:'bad'})[r.state];
+  st.textContent=({ok:'Meets Appendix B',none:'Meets: no protective system required',pe:'Does not meet: PE design required (> 20 ft)',bad:'Does not meet Subpart P'})[r.state];
+  AK.kpis($('#kpis'),[{l:'Allowable slope',v:r.rock?'vertical':ratio(r.mMax),u:r.rock?'':`${f(deg(r.mMax),1)}°`},{l:'Area',v:f(r.A,1),u:'ft²/LF'},{l:'Volume',v:f(r.cyLF,2),u:'yd³/LF'},
+   {l:'Total excavation',v:f(r.cyTot,0),u:'yd³'},{l:'Backfill (net of pipe)',v:f(r.cyBF,0),u:'yd³'},{l:'Exits required',v:r.egReq?String(r.nLadMin):'-',u:r.egReq?`at ≤ 50 ft`:'',cls:r.egReq&&r.travel>25?'bad':''}]);
+  renderChk(checklist(S,r));draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cTW',cfgTW);AK.chart('cV',cfgV)},
+ scenarios:{cols:[['Soil',(S,r)=>SOIL[r.soil].n],['Config',(S,r)=>CFG[r.cfg]],['H (ft)',S=>f(S.H,1)],['Slope',(S,r)=>r.rock?'vert.':ratio(r.mUse)],['T (ft)',(S,r)=>f(r.T,2)],['yd³/LF',(S,r)=>f(r.cyLF,2)],['Total yd³',(S,r)=>f(r.cyTot,0)],['Status',(S,r)=>({ok:'Meets',none:'Meets',pe:'PE design',bad:'Fails'})[r.state]]]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#sec'),1200);const tw=await AK.chartPNG(cfgTW,640,280),vv=await AK.chartPNG(cfgV,640,280);const L=checklist(S,r);
+  return{title:'Trench Sloping and Benching: OSHA 29 CFR 1926 Subpart P',short:'Trench sloping | OSHA Subpart P App. B',filename:`Trench sloping ${S.proj||''} ${f(r.H,1)}ft`,
+   headline:{label:'Top width at grade',value:`T = ${f(r.T,2)} ft   (${({ok:'meets App. B',none:'no system required',pe:'PE design required',bad:'does not meet'})[r.state]})`,side:[`${SOIL[r.soil].n}, ${CFG[r.cfg].toLowerCase()}`,r.rock?'Vertical wall':`Slope ${ratio(r.mUse)} (${f(r.angle,1)} deg)`,`${f(r.cyLF,2)} yd3/LF, ${f(r.cyTot,0)} yd3 total`]},
+   sections:[{h:'Inputs',kv:[['Depth / bottom width',`${f(r.H,2)} ft / ${f(r.B,2)} ft`],['Pipe OD / trench length',`${f(S.OD,2)} in / ${f(r.L,0)} ft`],['Soil type',SOIL[r.soil].n+(r.soil===2?(S.coh?' (cohesive)':' (not confirmed cohesive)'):'')],['Configuration',CFG[r.cfg]+(r.cfg==='vlp'?`, ${S.sup==='shield'?`shielded, box ${f(S.hs,1)} ft`:'unsupported'}, hv = ${f(r.hv,2)} ft`:r.cfg==='bench'?`, bottom riser ${f(S.h1,2)} ft, upper risers ${f(S.hb,2)} ft`:'')],
+     ['Conditions',[S.st&&r.soil===1?'short-term (<= 24 h)':'',r.dist?'signs of distress':'',S.fiss&&r.soil===1?'Type A downgrade condition':''].filter(Boolean).join(', ')||'none reported'],['Spoil setback / swell / slope',`${f(r.sb,1)} ft / ${f(r.sw,2)} / ${f(r.rp,2)}H:1V`],['Exit spacing',`${f(r.lad,0)} ft`]]},
+    {h:'Results',kv:[['Allowable slope basis',r.rock?'Table B-1: stable rock, vertical':r.basis],['Slope used',r.rock?'vertical':`${ratio(r.mUse)} (${f(r.angle,2)} deg)`],['Top width T',`${f(r.T,2)} ft`],['Cross-section area',`${f(r.A,2)} ft2 per LF`],['Excavation',`${f(r.cyLF,3)} yd3/LF; ${f(r.cyTot,0)} yd3 total`],['Backfill net of pipe',`${f(r.cyBF,0)} yd3`],['Spoil pile (loose)',`${f(r.Aloose,1)} ft2/LF; ${f(r.hp,2)} ft high x ${f(r.bp,2)} ft base`],['Exits',r.egReq?`${r.nLad} at ${f(r.lad,0)} ft (minimum ${r.nLadMin} at 50 ft)`:'not required (< 4 ft)']]},
+    fig&&{h:'Cross-section (to scale)',image:fig,caption:'Trench section to scale. Dashed gold line: maximum allowable slope. Spoil pile drawn from bank volume x swell at the stated spoil slope.',maxH:250},
+    {h:'Compliance checklist',table:{head:[['Requirement','Citation','Finding','Status']],body:L.map(x=>[x.t,x.c,x.x,TAG[x.st]])}},
+    {h:'Computation',lines:[`1. Allowable slope: ${r.rock?'stable rock, vertical':r.basis} -> m_max = ${f(r.mMax,3)}`,!r.rock&&`2. Slope used m = ${f(r.mUse,3)}; angle = atan(1/m) = ${f(r.angle,2)} deg`,
+     r.rock||r.cfg==='slope'?`3. T = B + 2mH = ${f(r.B,2)} + 2(${f(r.mUse,3)})(${f(r.H,2)}) = ${f(r.T,3)} ft`:`3. T = B + 2m(H - h) = ${f(r.B,2)} + 2(${f(r.mUse,3)})(${f(r.H-r.hv,2)}) = ${f(r.T,3)} ft`,
+     r.cfg==='bench'&&!r.rock?`4. Risers: ${r.risers.map(h=>f(h,2)).join(', ')} ft; A_side = sum(x_k h_k) = ${f(r.As,3)} ft2; A = BH + 2 A_side = ${f(r.A,3)} ft2`:`4. A = ${r.rock||r.cfg==='slope'?'BH + mH^2':'BH + m(H - hv)^2'} = ${f(r.A,3)} ft2`,
+     `5. V = A/27 = ${f(r.cyLF,4)} yd3/LF; x L = ${f(r.L,0)} ft -> ${f(r.cyTot,1)} yd3`,`6. Backfill = A - pi Do^2/4 = ${f(r.Abf,3)} ft2 -> ${f(r.cyBF,1)} yd3`,
+     `7. Spoil: A_loose = ${f(r.sw,2)} x ${f(r.A,2)} = ${f(r.Aloose,2)} ft2; h = sqrt(A/r) = ${f(r.hp,2)} ft; base = 2rh = ${f(r.bp,2)} ft`,
+     r.egReq&&`8. Exits: n = ceil(L/s) = ceil(${f(r.L,0)}/${f(r.lad,0)}) = ${r.nLad}; max lateral travel s/2 = ${f(r.travel,1)} ft (limit 25 ft)`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    tw&&{h:'Top width against depth',image:{url:tw,w:640,h:280},maxH:220},vv&&{h:'Excavation volume against depth',image:{url:vv,w:640,h:280},maxH:220}],
+   footer:'29 CFR 1926 Subpart P, Appendix B. Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.'}}
+});
+}
+</script>
+</body>
+</html>

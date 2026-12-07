@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Horizontal Curve Stakeout | Alaimo Engineering Calculators</title>
+<meta name="description" content="Simple circular horizontal curve, arc definition: tangent, length, external, middle ordinate, long chord, PC and PT stations, and a stakeout table of deflection angles, chords and coordinates at even stations.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+<style>
+[hidden]{display:none!important}
+.fld input[aria-invalid=true]{border-color:var(--bad)}
+#stkWrap .tbl{font-size:14px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Surveying &amp; Geomatics</a><span class="sep">/</span><span>Horizontal curve stakeout</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Surveying &amp; Geomatics</div>
+  <h1>Horizontal curve stakeout</h1>
+  <p>Simple circular curve elements (T, L, E, M, LC, PC and PT stations) from R or arc-definition degree of curve, &Delta; and PI station, with a deflection-angle stakeout table at even stations: sub-chords, cumulative deflections from the PC, chords and coordinates.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="\delta=\frac{l}{2R}\ \text{rad},\quad C=2R\sin\delta,\quad T=R\tan\frac{\Delta}{2}" data-inline></span><small>l = arc length from the PC; R, l, C, T in ft</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Curve definition <span>Arc definition, 100 ft station</span></h2><div id="inCurve"></div></div>
+  <div class="sec"><h2>Stationing <span id="staOut">PI station and stakeout interval</span></h2><div id="inSta"></div></div>
+  <div class="sec"><h2>Coordinates <span>Optional, from the PC</span></h2><div id="inXY"></div></div>
+  <div class="sec"><h2>Criteria <span>Chord check</span></h2><div id="inCrit"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="plan" viewBox="0 0 800 520" role="img" aria-label="Plan of the curve with tangents, stations and chords from the PC"></svg>
+   <div class="qbox"><div class="k" id="rk">Curve length</div><div class="q"><span id="rv">-</span><small id="ru">ft</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap"><div class="card">
+ <h3>Stakeout table</h3>
+ <p class="sub" id="stkSub">Deflection angles from the PC, measured from the back tangent.</p>
+ <div class="scroll" id="stkWrap"></div>
+</div></div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>How the answer responds</h2>
+ <p>Deflection grows linearly with arc length; the chord falls short of the arc by roughly l&sup3;/(24R&sup2;).</p>
+ <div class="charts">
+  <div class="card"><h3>Deflection against station</h3><p class="sub">Cumulative deflection from the PC (left axis) and chord length from the PC (right axis) at each stakeout station. The last point is &Delta;/2 at the PT.</p><div class="cfig"><canvas id="cDef"></canvas></div></div>
+  <div class="card"><h3>Chord minus arc</h3><p class="sub">Arc length minus chord, l &minus; 2R sin(l/2R), for this radius and for 0.5R and 2R. The dot is your full-station interval; the dashed line is your tolerance.</p><div class="cfig"><canvas id="cCh"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Save curve alternatives to compare. Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. Curve 3, R 450" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1 substitutes the current inputs. The logic section gives the order of operations. Part 2 derives each equation and states the limits of the method.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>How the calculator works</h3>
+ <div class="logic">
+  <div><b>1. Radius</b>R is entered directly, or from the arc-definition degree of curve D (central angle subtending a 100 ft arc): R = 18000/(&pi;D) = 5729.578/D.</div>
+  <div><b>2. Curve elements</b>T, L, E, M and LC follow in closed form from R and &Delta;. PC = PI &minus; T and PT = PC + L. Stationing runs along the curve (L), not along the tangents (2T).</div>
+  <div><b>3. Stakeout stations</b>Even stations are the multiples of the interval strictly between PC and PT; PC and PT are added at the ends. Sub-arcs are differences of consecutive stations. Deflection from the PC is &delta; = l/(2R) for the arc l from the PC; chords are 2R sin of the half-angle subtended.</div>
+  <div><b>4. Coordinates</b>Each station is located from the PC by chord C and azimuth &alpha;<sub>BT</sub> &plusmn; &delta; (+ right, &minus; left). The PT is also computed independently through the PI (two tangent lengths) and must agree with the last chord to 10<sup>-6</sup> ft.</div>
+  <div><b>5. Checks</b>0 &lt; &Delta; &lt; 180&deg; and R &gt; 0; final deflection equals &Delta;/2; PT agrees by both routes; arc minus chord for a full interval against your tolerance (the error if arcs were taped as chords). No iterative solver is needed.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Simple circular curve tangent to both straights, no spirals. (2) Plane geometry. (3) Arc definition of degree of curve with 100 ft stations. (4) Stationing measured along the curve.</p>
+
+ <div class="thm"><b>1. Curve elements.</b> The radii to the PC and PT are perpendicular to the tangents, so the central angle equals the intersection angle &Delta;. The line from the centre O to the PI bisects &Delta;. In right triangle O-PC-PI:
+  <div class="eq" data-tex="T=R\tan\frac{\Delta}{2},\qquad \overline{O\,PI}=\frac{R}{\cos(\Delta/2)}\ \Rightarrow\ E=R\Big(\sec\frac{\Delta}{2}-1\Big)"></div>
+  The long chord PC-PT and the middle ordinate follow from the isosceles triangle O-PC-PT, and the arc from the definition of the radian:
+  <div class="eq" data-tex="LC=2R\sin\frac{\Delta}{2},\qquad M=R\Big(1-\cos\frac{\Delta}{2}\Big),\qquad L=R\,\Delta_{\text{rad}}=100\,\frac{\Delta}{D}"></div></div>
+
+ <div class="thm"><b>2. Degree of curve (arc definition).</b> D is the central angle in degrees subtended by a 100 ft arc: 100 = R&middot;D&middot;&pi;/180, so
+  <div class="eq" data-tex="R=\frac{100\times180}{\pi D}=\frac{18000/\pi}{D}=\frac{5729.578\ \text{ft}\cdot\text{deg}}{D}"></div>
+  The constant 5729.578 has units ft&middot;degree: 100 ft of arc times 180/&pi; degrees per radian.</div>
+
+ <div class="thm"><b>3. Theorem: the deflection angle to any point on the curve is half the central angle to that point.</b>
+  <br><i>Proof.</i> Let P be on the curve with central angle &phi; = &ang;PC-O-P. Triangle O-PC-P is isosceles (both sides R), so its base angles are (180&deg; &minus; &phi;)/2 = 90&deg; &minus; &phi;/2. The tangent at the PC is perpendicular to O-PC, so the angle between the tangent and the chord PC-P is 90&deg; &minus; (90&deg; &minus; &phi;/2) = &phi;/2. &#8718;
+  <br>With &phi; = l/R for arc l from the PC:
+  <div class="eq" data-tex="\delta=\frac{l}{2R}\ \text{rad}=\frac{l\,D}{200}\ \text{deg},\qquad C=2R\sin\delta,\qquad \delta_{PT}=\frac{L}{2R}=\frac{\Delta}{2}"></div>
+  The last identity is the arithmetic check on every deflection table.</div>
+
+ <div class="thm"><b>4. Chord minus arc.</b> Expanding sin x = x &minus; x&sup3;/6 + &hellip; with x = l/(2R):
+  <div class="eq" data-tex="l-2R\sin\frac{l}{2R}=\frac{l^3}{24R^2}-\frac{l^5}{1920R^4}+\cdots\approx\frac{l^3}{24R^2}"></div>
+  The difference grows with the cube of the interval and falls with the square of the radius, which is why sharper curves are staked at shorter intervals when arcs are taped as chords.</div>
+
+ <div class="thm"><b>5. Coordinates.</b> With the back tangent azimuth &alpha;<sub>BT</sub> (direction of stationing), the chord to a station has azimuth &alpha;<sub>BT</sub> + &delta; for a right curve and &alpha;<sub>BT</sub> &minus; &delta; for a left curve:
+  <div class="eq" data-tex="N=N_{PC}+C\cos(\alpha_{BT}\pm\delta),\qquad E=E_{PC}+C\sin(\alpha_{BT}\pm\delta)"></div>
+  Independently, PI = PC + T&ang;&alpha;<sub>BT</sub> and PT = PI + T&ang;(&alpha;<sub>BT</sub> &plusmn; &Delta;); both routes give the same PT because the long chord has azimuth &alpha;<sub>BT</sub> &plusmn; &Delta;/2 and the triangle PC-PI-PT is isosceles with base LC.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Simple circular curves only. Compound, reverse and spiral-transitioned curves need their own element computations; stationing changes at each curve point.</li>
+  <li>Chord definition of degree of curve (railroad practice) gives a different R for the same D; this page uses the arc definition.</li>
+  <li>Deflections are from the PC with the instrument backsighted on the PI (or a back-tangent point). Setting up on the curve requires re-orienting to the tangent at that station.</li>
+  <li>Coordinates are plane; with State Plane coordinates use grid distances and grid bearings.</li>
+  <li>The chord tolerance is a sample value; the stakeout accuracy required is set by the project specification.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>Ghilani, C. D., and Wolf, P. R. (2018). Elementary Surveying: An Introduction to Geomatics, 15th ed. Pearson. Ch. 24 (horizontal curves: elements, deflection angles, stakeout by coordinates).</li>
+  <li>Hickerson, T. F. (1967). Route Location and Design, 5th ed. McGraw-Hill. Simple curve formulas and degree of curve.</li>
+  <li>AASHTO (2018). A Policy on Geometric Design of Highways and Streets, 7th ed. Ch. 3 (horizontal alignment).</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,svg,pal,esc}=AK;
+const z=(x,d)=>Math.abs(x)<0.5*10**-d?0:x,f=(x,d=2)=>AK.f(z(x,d),d),tf=(x,d=2)=>AK.tf(z(x,d),d);
+const D2R=Math.PI/180,KD=18000/Math.PI,MAXROWS=1000;
+
+/* ---------- angle / station parsing and formatting ---------- */
+const norm=a=>((a%360)+360)%360;
+function parseAng(s){let t=String(s??'').trim().toUpperCase();if(!t)return NaN;
+ t=t.replace(/[°º˚]/g,' ').replace(/[′’‘`']/g,' ').replace(/[″”“"]/g,' ').replace(/[DMS]/g,' ').replace(/[-:,;\/]/g,' ').trim();
+ const tk=t.split(/\s+/).filter(Boolean);if(!tk.length||tk.length>3||!tk.every(x=>/^\d*\.?\d+$/.test(x)))return NaN;
+ const v=tk.map(Number);if(v.length===1)return v[0];
+ if(!Number.isInteger(v[0])||v[1]>=60)return NaN;if(v.length===3&&(!Number.isInteger(v[1])||v[2]>=60))return NaN;
+ return v[0]+v[1]/60+(v[2]||0)/3600}
+function parseDir(s){const t=String(s??'').trim().toUpperCase().replace(/\s+/g,' ');if(!t)return{ok:false,err:'blank'};
+ const m=t.match(/^([NS])\s*(.*?)\s*([EW])$/);
+ if(m){const a=parseAng(m[2]);if(!(a>=0&&a<=90))return{ok:false,err:'quadrant angle must be 0° to 90°'};
+  const az=m[1]==='N'?(m[3]==='E'?a:360-a):(m[3]==='E'?180-a:180+a);return{ok:true,az:norm(az),kind:'bearing'}}
+ const t2=t.replace(/^AZ(IMUTH)?\s*[:=]?\s*/,'');
+ if(/[NSEW]/.test(t2.replace(/(\d)\s*[DMS]/g,'$1 ')))return{ok:false,err:'a bearing needs N or S first and E or W last'};
+ const a=parseAng(t2);if(!(a>=0&&a<=360))return{ok:false,err:'azimuth must be 0° to 360°'};return{ok:true,az:norm(a),kind:'azimuth'}}
+function dmsParts(x,sd=0){const p=10**sd,tot=Math.round(Math.abs(x)*3600*p),d=Math.floor(tot/(3600*p)),rem=tot-d*3600*p,m=Math.floor(rem/(60*p)),s=(rem-m*60*p)/p;return{neg:x<0&&tot>0,d,m,s}}
+const p2=n=>String(n).padStart(2,'0'),ps=(s,sd)=>sd?s.toFixed(sd).padStart(3+sd,'0'):p2(Math.round(s));
+function dms(x,sd=0){if(!Number.isFinite(x))return'-';const q=dmsParts(x,sd);return`${q.neg?'-':''}${q.d}°${p2(q.m)}'${ps(q.s,sd)}"`}
+function tdms(x,sd=0){if(!Number.isFinite(x))return'\\text{-}';const q=dmsParts(x,sd);return`${q.neg?'-':''}${q.d}^{\\circ}${p2(q.m)}'${ps(q.s,sd)}''`}
+function quad(az){az=norm(az);if(az<=90)return['N',az,'E'];if(az<=180)return['S',180-az,'E'];if(az<270)return['S',az-180,'W'];return['N',360-az,'W']}
+function brg(az,sd=0){if(!Number.isFinite(az))return'-';const[a,t,b]=quad(az);return`${a} ${dms(t,sd)} ${b}`}
+function tbrg(az,sd=0){if(!Number.isFinite(az))return'\\text{-}';const[a,t,b]=quad(az);return`\\text{${a}}\\,${tdms(t,sd)}\\,\\text{${b}}`}
+function parseSta(s){const t=String(s??'').trim();const m=t.match(/^(-?)\s*(\d+)\s*\+\s*(\d+(?:\.\d*)?)$/);if(m){const rem=parseFloat(m[3]);if(rem>=100)return NaN;const v=parseInt(m[2])*100+rem;return m[1]?-v:v}
+ return /^-?\d*\.?\d+$/.test(t)?parseFloat(t):NaN}
+function sta(x,d=2){if(!Number.isFinite(x))return'-';const v=Math.round(Math.abs(x)*10**d)/10**d,h=Math.floor(v/100+1e-12),r=v-h*100;return`${x<0&&v>0?'-':''}${h}+${r.toFixed(d).padStart(d?3+d:2,'0')}`}
+
+/* ---------- pure calculation ---------- */
+function calc(S){
+ const r={};const dl=parseAng(S.delta);r.Dlt=dl;
+ r.R=S.def==='D'?(S.Dc>0?KD/S.Dc:NaN):+S.R;r.D=r.R>0?KD/r.R:NaN;
+ r.PI=parseSta(S.pi);r.iv=+S.iv||50;r.right=S.dir!=='L';r.sg=r.right?1:-1;
+ r.err=!(r.R>0)?'Radius must be greater than zero.':!(dl>0&&dl<180)?`Δ "${S.delta}" not read or out of range (0° < Δ < 180°).`:!Number.isFinite(r.PI)?`PI station "${S.pi}" not read (use 15+42.86 or 1542.86).`:'';
+ r.valid=!r.err;if(!r.valid)return r;
+ const R=r.R,h=dl*D2R/2;Object.assign(r,{h,T:R*Math.tan(h),L:R*dl*D2R,E:R*(1/Math.cos(h)-1),M:R*(1-Math.cos(h)),LC:2*R*Math.sin(h)});
+ r.PC=r.PI-r.T;r.PT=r.PC+r.L;
+ // stations
+ const eps=1e-6,iv=r.iv,list=[r.PC];let k=Math.floor(r.PC/iv+eps)+1;
+ while(k*iv<r.PT-eps&&list.length<MAXROWS){list.push(k*iv);k++}
+ r.capped=k*iv<r.PT-eps;list.push(r.PT);
+ const bd=parseDir(S.bt);r.btOK=bd.ok;r.azBT=bd.ok?bd.az:90;r.coords=!!S.xy&&bd.ok&&Number.isFinite(+S.N)&&Number.isFinite(+S.E);
+ const N0=+S.N||0,E0=+S.E||0;
+ r.rows=list.map((s,i)=>{const l=s-r.PC,dlt=l/(2*R),C=2*R*Math.sin(dlt),sub=i?s-list[i-1]:0,subC=2*R*Math.sin(sub/(2*R)),az=norm(r.azBT+r.sg*dlt/D2R);
+  return{s,l,dlt:dlt/D2R,C,sub,subC,dif:sub-subC,subDef:sub/(2*R)/D2R,az,N:N0+C*Math.cos(az*D2R),E:E0+C*Math.sin(az*D2R),tag:i===0?'PC':i===list.length-1?'PT':''}});
+ r.first=r.rows.length>2?r.rows[1].sub:r.L;r.last=r.rows[r.rows.length-1].sub;
+ r.defEnd=r.rows[r.rows.length-1].dlt;r.defErr=Math.abs(r.defEnd-dl/2)*3600;
+ r.fullDif=iv-2*R*Math.sin(iv/(2*R));r.fullC=2*R*Math.sin(iv/(2*R));r.fullDef=iv/(2*R)/D2R;
+ r.maxDif=Math.max(...r.rows.map(x=>x.dif));r.maxSub=Math.max(...r.rows.map(x=>x.sub));
+ // independent PI / PT / centre
+ r.N0=N0;r.E0=E0;const a1=r.azBT*D2R,a2=(r.azBT+r.sg*dl)*D2R;r.azFT=norm(r.azBT+r.sg*dl);
+ r.PIN=N0+r.T*Math.cos(a1);r.PIE=E0+r.T*Math.sin(a1);r.PTN=r.PIN+r.T*Math.cos(a2);r.PTE=r.PIE+r.T*Math.sin(a2);
+ const ac=(r.azBT+r.sg*90)*D2R;r.ON=N0+R*Math.cos(ac);r.OE=E0+R*Math.sin(ac);
+ const lr=r.rows[r.rows.length-1];r.ptCheck=Math.hypot(lr.N-r.PTN,lr.E-r.PTE);
+ r.tol=+S.tol||0;r.ok=r.maxDif<=r.tol+1e-12&&!r.capped&&r.ptCheck<1e-6&&r.defErr<1e-6;
+ return r}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#plan');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ if(!r.valid){svg('text',{x:540,y:260,'text-anchor':'middle','font-size':17,fill:P.mute,text:r.err},s);AK.legend($('#legend'),[]);return}
+ const defs=svg('defs',{},s),m=svg('marker',{id:'cvN',viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:P.ink},m);
+ const R=r.R,a1=r.azBT*D2R,a2=r.azFT*D2R,ext=Math.max(0.22*r.T,0.08*r.LC);
+ // local coordinates (relative to PC) for drawing
+ const pc={N:0,E:0},pi={N:r.PIN-r.N0,E:r.PIE-r.E0},pt={N:r.PTN-r.N0,E:r.PTE-r.E0},o={N:r.ON-r.N0,E:r.OE-r.E0};
+ const b0={N:-ext*Math.cos(a1),E:-ext*Math.sin(a1)},b1={N:pt.N+ext*Math.cos(a2),E:pt.E+ext*Math.sin(a2)};
+ const arc=[];for(let i=0;i<=120;i++){const l=r.L*i/120,d=l/(2*R),C=2*R*Math.sin(d),az=a1+r.sg*d;arc.push({N:C*Math.cos(az),E:C*Math.sin(az)})}
+ const showO=R<=2.2*Math.max(r.T,r.LC/2);const bb=[pc,pi,pt,b0,b1,...arc].concat(showO?[o]:[]);
+ const X0=295,X1=752,Y0=96,Y1=470;
+ const mnE=Math.min(...bb.map(p=>p.E)),mxE=Math.max(...bb.map(p=>p.E)),mnN=Math.min(...bb.map(p=>p.N)),mxN=Math.max(...bb.map(p=>p.N));
+ const sc=Math.min((X1-X0)/Math.max(mxE-mnE,1e-6),(Y1-Y0)/Math.max(mxN-mnN,1e-6)),cx=(X0+X1)/2,cy=(Y0+Y1)/2,Ec=(mnE+mxE)/2,Nc=(mnN+mxN)/2;
+ const X=p=>cx+(p.E-Ec)*sc,Y=p=>cy-(p.N-Nc)*sc,L=(p,q,a)=>svg('line',Object.assign({x1:X(p),y1:Y(p),x2:X(q),y2:Y(q)},a),s);
+ const T=(p,txt,dx,dy,a)=>svg('text',Object.assign({x:X(p)+dx,y:Y(p)+dy,'font-size':13,fill:P.ink,stroke:P.fig,'stroke-width':3,'paint-order':'stroke',text:txt},a||{}),s);
+ // curve data box (plan-sheet style)
+ const ix=20,iy=334,iw=236,ih=172;svg('rect',{x:ix,y:iy,width:iw,height:ih,rx:8,fill:P.card,stroke:P.line},s);
+ svg('text',{x:ix+12,y:iy+22,'font-size':13,'font-weight':700,fill:P.ink,text:'Curve data'},s);
+ [['Δ',`${dms(r.Dlt)} ${r.right?'Rt':'Lt'}`],['R',`${f(R,2)}'`],['D (arc)',dms(r.D)],['T',`${f(r.T,2)}'`],['L',`${f(r.L,2)}'`],['E',`${f(r.E,2)}'`],['M',`${f(r.M,2)}'`],['LC',`${f(r.LC,2)}'`]].forEach((t,i)=>{
+  svg('text',{x:ix+14,y:iy+42+i*17,'font-size':12.5,fill:P.mute,text:t[0]},s);svg('text',{x:ix+iw-14,y:iy+42+i*17,'text-anchor':'end','font-size':12.5,'font-weight':600,fill:P.ink,text:t[1]},s)});
+ // centre and radii
+ if(showO){L(o,pc,{stroke:P.mute,'stroke-width':1,'stroke-dasharray':'4 4'});L(o,pt,{stroke:P.mute,'stroke-width':1,'stroke-dasharray':'4 4'});svg('circle',{cx:X(o),cy:Y(o),r:3,fill:P.mute},s);
+  const mR={N:(o.N+pc.N)/2,E:(o.E+pc.E)/2};T(mR,`R = ${f(R,2)}'`,6,-6,{fill:P.mute,'font-size':12})}
+ // tangents
+ L(b0,pi,{stroke:P.mute,'stroke-width':1.6});L(pi,b1,{stroke:P.mute,'stroke-width':1.6});
+ // long chord
+ L(pc,pt,{stroke:P.gold,'stroke-width':1.6,'stroke-dasharray':'8 5'});
+ // chords from PC to stations
+ r.rows.slice(1,-1).forEach(w=>{const p={N:w.C*Math.cos(w.az*D2R),E:w.C*Math.sin(w.az*D2R)};L(pc,p,{stroke:P.series[2],'stroke-width':0.9,'stroke-opacity':.75})});
+ // curve
+ svg('path',{d:arc.map((p,i)=>`${i?'L':'M'}${X(p)},${Y(p)}`).join(' '),fill:'none',stroke:P.navyT,'stroke-width':3.2},s);
+ // station ticks and labels
+ const lab=r.rows.length<=14?1:Math.ceil(r.rows.length/12);
+ r.rows.forEach((w,i)=>{const p={N:w.C*Math.cos(w.az*D2R),E:w.C*Math.sin(w.az*D2R)};const tz=(r.azBT+r.sg*2*w.dlt)*D2R;
+  const on={E:-r.sg*Math.cos(tz),N:r.sg*Math.sin(tz)};// unit vector away from centre in ground coords
+  const sx=on.E,sy=-on.N,x=X(p),y=Y(p);
+  svg('line',{x1:x-sx*6,y1:y-sy*6,x2:x+sx*8,y2:y+sy*8,stroke:P.navyT,'stroke-width':2},s);
+  if(w.tag||i%lab===0&&i>0&&i<r.rows.length-1){const tx=x+sx*14,ty=y+sy*14,anc=sx>0.3?'start':sx<-0.3?'end':'middle';
+   svg('text',{x:tx,y:ty+(sy>0.3?10:sy<-0.3?-2:4),'text-anchor':anc,'font-size':w.tag?13:11.5,'font-weight':w.tag?700:400,fill:w.tag?P.ink:P.mute,stroke:P.fig,'stroke-width':3,'paint-order':'stroke',text:(w.tag?w.tag+' ':'')+sta(w.s,w.tag?2:0)},s)}});
+ // PI
+ svg('circle',{cx:X(pi),cy:Y(pi),r:5,fill:P.card,stroke:P.ink,'stroke-width':2},s);
+ const piOut={E:pi.E-(pc.E+pt.E)/2,N:pi.N-(pc.N+pt.N)/2},pl=Math.hypot(piOut.E,piOut.N)||1,px=piOut.E/pl,py=-piOut.N/pl;
+ svg('text',{x:X(pi)+px*16,y:Y(pi)+py*16+(py>0?12:-4),'text-anchor':px>0.3?'start':px<-0.3?'end':'middle','font-size':13,'font-weight':700,fill:P.ink,stroke:P.fig,'stroke-width':3,'paint-order':'stroke',text:`PI ${sta(r.PI)}`},s);
+ svg('text',{x:X(pi)+px*16,y:Y(pi)+py*16+(py>0?28:-20),'text-anchor':px>0.3?'start':px<-0.3?'end':'middle','font-size':12.5,fill:P.ink,stroke:P.fig,'stroke-width':3,'paint-order':'stroke',text:`Δ = ${dms(r.Dlt)} ${r.right?'Rt':'Lt'}`},s);
+ // T labels on tangents
+  // north arrow and scale bar
+ const na=svg('g',{transform:'translate(770,60)'},s);svg('line',{x1:0,y1:26,x2:0,y2:-22,stroke:P.ink,'stroke-width':2,'marker-end':'url(#cvN)'},na);svg('text',{x:0,y:-28,'text-anchor':'middle','font-size':15,'font-weight':700,fill:P.ink,text:'N'},na);
+ const nice=v=>{const p=10**Math.floor(Math.log10(v)),m2=v/p;return(m2<1.5?1:m2<3.5?2:m2<7.5?5:10)*p};const sbL=nice(110/sc),sbP=sbL*sc;
+ svg('line',{x1:X1-sbP,y1:506,x2:X1,y2:506,stroke:P.ink,'stroke-width':3},s);svg('text',{x:X1-sbP/2,y:499,'text-anchor':'middle','font-size':12,fill:P.mute,text:`${f(sbL,0)} ft`},s);
+ AK.legend($('#legend'),[[P.navyT,'Curve and stations'],[P.mute,'Tangents'],[P.series[2],'Chords from PC'],[P.gold,'Long chord',true]]);
+}
+
+/* ---------- stakeout table ---------- */
+function table(S,r){const el=$('#stkWrap');if(!r.valid){el.innerHTML=`<p class="empty">${esc(r.err)}</p>`;return}const xy=r.coords;
+ el.innerHTML=`<table class="tbl stack"><thead><tr><th>Station</th><th></th><th class="r">Arc from PC (ft)</th><th class="r">Sub-arc (ft)</th><th class="r">Sub-chord (ft)</th><th class="r">Deflection from PC</th><th class="r">Chord from PC (ft)</th>${xy?'<th class="r">North</th><th class="r">East</th>':''}</tr></thead><tbody>${r.rows.map(w=>`<tr${w.tag?' class="hi"':''}><td>${sta(w.s)}</td><td>${w.tag}</td><td class="r">${f(w.l,2)}</td><td class="r">${w.sub?f(w.sub,2):''}</td><td class="r">${w.sub?f(w.subC,3):''}</td><td class="r">${dms(w.dlt,1)}</td><td class="r">${f(w.C,3)}</td>${xy?`<td class="r">${f(w.N,3)}</td><td class="r">${f(w.E,3)}</td>`:''}</tr>`).join('')}</tbody></table>`;
+ $('#stkSub').textContent=`${r.rows.length} points at ${r.iv} ft even stations. Deflections are turned ${r.right?'right':'left'} from the back tangent at the PC; the deflection at the PT equals Δ/2 = ${dms(r.Dlt/2,1)}.`}
+
+/* ---------- live proof ---------- */
+function live(S,r){if(!r.valid){AK.steps($('#live'),[{t:'Inputs not valid',x:esc(r.err)}]);return}
+ const st=[];
+ if(S.def==='D')st.push({t:'Radius from degree of curve',tex:`R=\\frac{18000/\\pi}{D}=\\frac{5729.578}{${tf(+S.Dc,4)}}=${tf(r.R,3)}\\ \\text{ft}`});
+ else st.push({t:'Degree of curve (arc definition)',tex:`D=\\frac{5729.578}{R}=\\frac{5729.578}{${tf(r.R,2)}}=${tf(r.D,4)}^{\\circ}=${tdms(r.D,1)}`});
+ st.push({t:'Intersection angle',tex:`\\Delta=${tdms(r.Dlt,1)}=${tf(r.Dlt,6)}^{\\circ}=${tf(r.Dlt*D2R,6)}\\ \\text{rad},\\quad \\tfrac{\\Delta}{2}=${tf(r.Dlt/2,6)}^{\\circ}`},
+ {t:'Tangent length',tex:`T=R\\tan\\frac{\\Delta}{2}=${tf(r.R,2)}\\tan(${tf(r.Dlt/2,4)}^{\\circ})=${tf(r.T,3)}\\ \\text{ft}`},
+ {t:'Curve length',tex:`L=R\\,\\Delta_{rad}=${tf(r.R,2)}\\times${tf(r.Dlt*D2R,6)}=${tf(r.L,3)}\\ \\text{ft}`,x:`Check: 100Δ/D = 100 × ${f(r.Dlt,6)} / ${f(r.D,6)} = ${f(100*r.Dlt/r.D,3)} ft.`},
+ {t:'External and middle ordinate',tex:`E=R\\Big(\\sec\\frac{\\Delta}{2}-1\\Big)=${tf(r.E,3)},\\quad M=R\\Big(1-\\cos\\frac{\\Delta}{2}\\Big)=${tf(r.M,3)}\\ \\text{ft}`},
+ {t:'Long chord',tex:`LC=2R\\sin\\frac{\\Delta}{2}=2(${tf(r.R,2)})\\sin(${tf(r.Dlt/2,4)}^{\\circ})=${tf(r.LC,3)}\\ \\text{ft}`},
+ {t:'PC and PT stations',tex:`PC=${tf(r.PI,2)}-${tf(r.T,2)}=${tf(r.PC,2)}\\ (${sta(r.PC)}),\\quad PT=${tf(r.PC,2)}+${tf(r.L,2)}=${tf(r.PT,2)}\\ (${sta(r.PT)})`},
+ {t:'First sub-chord deflection',tex:`l_1=${tf(r.rows[1].s,2)}-${tf(r.PC,2)}=${tf(r.rows[1].sub,2)},\\quad \\delta_1=\\frac{l_1}{2R}=\\frac{${tf(r.rows[1].sub,2)}}{2(${tf(r.R,2)})}=${tf(r.rows[1].dlt*D2R,6)}\\ \\text{rad}=${tdms(r.rows[1].dlt,1)}`,x:`Same as l·D/200 = ${f(r.rows[1].sub,2)} × ${f(r.D,4)} / 200 = ${f(r.rows[1].sub*r.D/200,6)}°.`},
+ {t:`Full ${r.iv} ft interval`,tex:`\\delta_{${r.iv}}=\\frac{${r.iv}}{2(${tf(r.R,2)})}=${tdms(r.fullDef,1)},\\quad c=2R\\sin\\delta_{${r.iv}}=${tf(r.fullC,4)},\\quad l-c=${tf(r.fullDif,4)}\\ \\text{ft}`,x:`Tolerance ${f(r.tol,3)} ft: ${r.fullDif<=r.tol?'arc may be taped as chord':'use the computed chords'}.`},
+ {t:'Deflection at the PT',tex:`\\delta_{PT}=\\frac{L}{2R}=\\frac{${tf(r.L,3)}}{2(${tf(r.R,2)})}=${tdms(r.defEnd,2)}=\\frac{\\Delta}{2}`,x:`Difference from Δ/2: ${r.defErr.toExponential(1)}".`});
+ if(r.coords)st.push({t:'Coordinates by chord from the PC',tex:`N=${tf(r.N0,3)}+C\\cos(\\alpha_{BT}${r.right?'+':'-'}\\delta),\\ \\ E=${tf(r.E0,3)}+C\\sin(\\alpha_{BT}${r.right?'+':'-'}\\delta),\\quad \\alpha_{BT}=${tf(r.azBT,6)}^{\\circ}`},
+  {t:'PT through the PI (independent check)',tex:`PI=(${tf(r.PIN,3)},\\ ${tf(r.PIE,3)}),\\quad \\alpha_{FT}=${tbrg(r.azFT)},\\quad PT=(${tf(r.PTN,3)},\\ ${tf(r.PTE,3)})`,x:`Agrees with the last chord to ${r.ptCheck.toExponential(1)} ft.`});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgDef(P){const r=APP.R,o=AK.chartBase(P,'Station','Deflection from PC (°)');
+ o.scales.x.ticks.callback=v=>sta(v,0);o.scales.y2={position:'right',ticks:{color:P.mute},grid:{drawOnChartArea:false},border:{color:P.line},title:{display:true,text:'Chord from PC (ft)',color:P.mute}};
+ o.plugins.tooltip.callbacks={label:c=>c.dataset.yAxisID==='y2'?`Chord ${f(c.parsed.y,3)} ft`:`Deflection ${dms(c.parsed.y,1)}`};
+ if(!r||!r.valid)return{type:'line',data:{datasets:[]},options:o};
+ return{type:'line',data:{datasets:[{label:'Deflection',data:r.rows.map(w=>({x:w.s,y:w.dlt})),borderColor:P.series[0],backgroundColor:P.series[0],pointRadius:4,borderWidth:2.5,yAxisID:'y'},
+  {label:'Δ/2',data:[{x:r.PC,y:r.Dlt/2},{x:r.PT,y:r.Dlt/2}],borderColor:P.bad,borderDash:[6,5],borderWidth:1.6,pointRadius:0,yAxisID:'y'},
+  {label:'Chord from PC',data:r.rows.map(w=>({x:w.s,y:w.C})),borderColor:P.gold,backgroundColor:P.gold,pointRadius:3,borderWidth:1.8,borderDash:[3,3],yAxisID:'y2'}]},options:o}}
+function cfgCh(P){const r=APP.R,o=AK.chartBase(P,'Arc length l (ft)','Arc minus chord (ft)');
+ if(!r||!r.valid)return{type:'line',data:{datasets:[]},options:o};
+ const xm=Math.max(100,r.iv),xs=[];for(let k=0;k<=50;k++)xs.push(xm*k/50);
+ const g=R=>xs.map(x=>({x,y:x-2*R*Math.sin(x/(2*R))}));
+ const ds=[{label:`R = ${f(r.R,0)} ft`,data:g(r.R),borderColor:P.series[0],borderWidth:3,pointRadius:0},{label:`0.5R = ${f(r.R/2,0)} ft`,data:g(r.R/2),borderColor:P.series[3],borderWidth:1.6,pointRadius:0},{label:`2R = ${f(2*r.R,0)} ft`,data:g(2*r.R),borderColor:P.series[2],borderWidth:1.6,pointRadius:0},
+  {label:'Tolerance',data:[{x:0,y:r.tol},{x:xm,y:r.tol}],borderColor:P.bad,borderDash:[7,5],borderWidth:2,pointRadius:0},
+  {label:`${r.iv} ft interval`,type:'scatter',data:[{x:r.iv,y:r.fullDif}],backgroundColor:P.gold,pointRadius:7}];
+ o.scales.x.min=0;o.scales.x.max=xm;o.scales.y.min=0;const ym=Math.max(r.tol*2.5,r.fullDif*1.3);o.scales.y.max=ym;
+ return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'survey.curve-stakeout',
+ defaults:{proj:'Sample municipal road, Curve 2',by:'',def:'R',R:450,Dc:12.7324,delta:'42°18\'20"',dir:'R',pi:'15+42.86',iv:25,xy:true,N:540215.38,E:612480.92,bt:'N 62°14\'30" E',tol:0.01},
+ forms:{
+  '#inCurve':[{k:'def',label:'Define by',type:'seg',options:[['R','Radius R'],['D','Degree of curve D']]},
+   {k:'R',label:'Radius R',unit:'ft',type:'range',min:1,max:100000,smin:50,smax:3000,step:0.01,show:S=>S.def!=='D'},
+   {k:'Dc',label:'Degree of curve D (arc)',unit:'deg',type:'number',min:0.01,max:120,step:0.0001,show:S=>S.def==='D',hint:'Decimal degrees per 100 ft of arc. R = 5729.578 / D.'},
+   {k:'delta',label:'Intersection angle Δ',type:'text',hint:'Deg min sec, e.g. <code>42°18\'20"</code> or <code>42-18-20</code>; a single number is decimal degrees.'},
+   {k:'dir',label:'Curve direction',type:'seg',options:[['R','Right'],['L','Left']]}],
+  '#inSta':[{k:'pi',label:'PI station',type:'text',hint:'e.g. <code>15+42.86</code> or <code>1542.86</code>'},
+   {k:'iv',label:'Stakeout interval',type:'seg',options:[[25,'25 ft'],[50,'50 ft'],[100,'100 ft']]}],
+  '#inXY':[{k:'xy',label:'Compute station coordinates',type:'check'},
+   {grid:2,show:S=>S.xy,fields:[{k:'N',label:'PC northing',unit:'ft',type:'number',step:0.001},{k:'E',label:'PC easting',unit:'ft',type:'number',step:0.001}]},
+   {k:'bt',label:'Back tangent bearing (PC toward PI)',type:'text',hint:'Bearing or azimuth in the direction of stationing. Also orients the plan.'}],
+  '#inCrit':[{k:'tol',label:'Arc − chord tolerance per interval',unit:'ft',type:'number',min:0.0001,max:1,step:0.001,hint:'Sample value. Error if the arc length is taped as the chord; use the project stakeout specification.'}]},
+ calc,
+ render(S,r){
+  const di=document.querySelector('#inCurve input[type=text]');if(di)di.setAttribute('aria-invalid',!(parseAng(S.delta)>0&&parseAng(S.delta)<180));
+  const pi=document.querySelector('#inSta input[type=text]');if(pi)pi.setAttribute('aria-invalid',!Number.isFinite(parseSta(S.pi)));
+  const bt=document.querySelector('#inXY input[type=text]');if(bt)bt.setAttribute('aria-invalid',!parseDir(S.bt).ok);
+  const W=[];let bad=false;const st=$('#rst');st.hidden=false;
+  if(!r.valid){$('#rv').textContent='-';$('#rs').textContent=r.err;st.className='status bad';st.textContent='Cannot compute';AK.warns($('#warns'),[{t:esc(r.err),cls:'bad'}]);AK.kpis($('#kpis'),[]);$('#staOut').textContent='PI station and stakeout interval';draw(S,r);table(S,r);return}
+  $('#rk').textContent='Curve length L';$('#rv').textContent=f(r.L,2);$('#ru').textContent='ft';$('#rs').textContent=`PC ${sta(r.PC)} · PT ${sta(r.PT)}`;
+  $('#staOut').textContent=`PC ${sta(r.PC)}, PT ${sta(r.PT)}`;
+  if(r.maxDif>r.tol){bad=true;W.push({t:`Arc − chord for a ${f(r.maxSub,2)} ft sub-arc is ${f(r.maxDif,4)} ft (> ${f(r.tol,3)} ft). Tape the computed sub-chords, not arc lengths${r.iv>25?', or use a shorter interval':''}.`,cls:'bad'})}
+  if(!r.btOK){W.push(`Back tangent bearing "${esc(S.bt)}" not read; plan drawn with an east tangent and coordinates omitted.`)}
+  if(r.PC<0)W.push(`PC station is negative (${sta(r.PC)}); check the PI station.`);
+  if(r.Dlt>120)W.push(`Δ = ${dms(r.Dlt)} gives T = ${f(r.T,1)} ft (${f(r.T/r.R,2)}R); confirm the tangents can accommodate it.`);
+  if(r.L<r.iv)W.push(`Curve length ${f(r.L,2)} ft is shorter than the ${r.iv} ft interval; only PC and PT are staked.`);
+  if(r.rows.length>2&&(r.first<1||r.last<1))W.push(`Sub-chord under 1 ft at the ${r.first<1?'PC':'PT'}; the adjacent even station may be omitted in the field.`);
+  if(r.capped){bad=true;W.push({t:`Table limited to ${MAXROWS} stations; increase the interval.`,cls:'bad'})}
+  if(r.defErr>1e-6||r.ptCheck>1e-6){bad=true;W.push({t:'Internal check failed: PT deflection or coordinates do not close.',cls:'bad'})}
+  if(!W.some(w=>w.cls==='bad'))W.push({t:`Largest arc − chord = ${f(r.maxDif,4)} ft ≤ ${f(r.tol,3)} ft. Final deflection = Δ/2${r.coords?'; PT closes through the PI':''}.`,cls:'ok'});
+  AK.warns($('#warns'),W);st.className='status '+(bad?'bad':'ok');st.textContent=bad?'Exceeds chord tolerance':'Meets chord tolerance';
+  AK.kpis($('#kpis'),[{l:'Tangent T',v:f(r.T,2),u:'ft'},{l:'Long chord',v:f(r.LC,2),u:'ft'},{l:'External E',v:f(r.E,2),u:'ft'},{l:'Middle ordinate M',v:f(r.M,2),u:'ft'},S.def==='D'?{l:'Radius R',v:f(r.R,2),u:'ft'}:{l:'Degree of curve',v:dms(r.D)},{l:`Deflection per ${r.iv} ft`,v:dms(r.fullDef,1)}]);
+  draw(S,r);table(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cDef',cfgDef);AK.chart('cCh',cfgCh)},
+ scenarios:{cols:[['R (ft)',(S,r)=>f(r.R,2)],['Δ',(S,r)=>dms(r.Dlt)],['T (ft)',(S,r)=>r.valid?f(r.T,2):'-'],['L (ft)',(S,r)=>r.valid?f(r.L,2):'-'],['PC',(S,r)=>r.valid?sta(r.PC):'-'],['PT',(S,r)=>r.valid?sta(r.PT):'-'],['Interval',S=>`${S.iv} ft`]]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#plan'),1200);const c1=await AK.chartPNG(cfgDef,640,280),c2=await AK.chartPNG(cfgCh,640,280);
+  if(!r.valid)return{title:'Horizontal Curve Stakeout',short:'Horizontal curve stakeout',sections:[{h:'Inputs',notes:[r.err]}]};
+  const xy=r.coords;
+  return{title:'Horizontal Curve Stakeout',short:'Horizontal curve | deflection stakeout',filename:`Curve stakeout ${S.proj||''}`,
+   headline:{label:'Curve length L',value:`L = ${f(r.L,2)} ft`,side:[`PC ${sta(r.PC)}   PT ${sta(r.PT)}`,`R = ${f(r.R,2)} ft, Delta = ${dms(r.Dlt)} ${r.right?'Rt':'Lt'}`,`T = ${f(r.T,2)} ft, LC = ${f(r.LC,2)} ft`]},
+   sections:[{h:'Inputs',kv:[['Definition',S.def==='D'?`Degree of curve D = ${f(+S.Dc,4)} deg (arc)`:`Radius R = ${f(r.R,2)} ft`],['Intersection angle',`${dms(r.Dlt,1)} ${r.right?'right':'left'}`],['PI station',sta(r.PI)],['Stakeout interval',`${r.iv} ft`],xy&&['PC coordinates',`N ${f(r.N0,3)}, E ${f(r.E0,3)}`],['Back tangent',r.btOK?brg(r.azBT):'not given'],['Arc - chord tolerance (sample)',`${f(r.tol,3)} ft`]].filter(Boolean)},
+    {h:'Curve elements',kv:[['Radius R / degree D',`${f(r.R,3)} ft / ${dms(r.D,1)}`],['Tangent T',`${f(r.T,3)} ft`],['Length L',`${f(r.L,3)} ft`],['External E',`${f(r.E,3)} ft`],['Middle ordinate M',`${f(r.M,3)} ft`],['Long chord LC',`${f(r.LC,3)} ft`],['PC / PT stations',`${sta(r.PC)} / ${sta(r.PT)}`],xy&&['PI / PT coordinates',`PI N ${f(r.PIN,3)} E ${f(r.PIE,3)};  PT N ${f(r.PTN,3)} E ${f(r.PTE,3)}`],xy&&['Forward tangent',brg(r.azFT)]].filter(Boolean)},
+    fig&&{h:'Plan',image:fig,caption:'Curve with tangents, stations at the stakeout interval, chords from the PC and the long chord.',maxH:235},
+    {pagebreak:true},
+    {h:'Stakeout table (deflections from PC, backsight PI)',table:{head:[['Station','Pt','Arc from PC','Sub-arc','Sub-chord','Deflection','Chord from PC'].concat(xy?['North','East']:[])],body:r.rows.map(w=>[sta(w.s),w.tag,f(w.l,2),w.sub?f(w.sub,2):'',w.sub?f(w.subC,3):'',dms(w.dlt,1),f(w.C,3)].concat(xy?[f(w.N,3),f(w.E,3)]:[]))},right:xy?[2,3,4,5,6,7,8]:[2,3,4,5,6]},
+    {h:'Computation',lines:[S.def==='D'?`1. R = 5729.578 / D = 5729.578 / ${f(+S.Dc,4)} = ${f(r.R,3)} ft`:`1. D = 5729.578 / R = ${f(r.D,4)} deg`,`2. T = R tan(Delta/2) = ${f(r.R,3)} tan(${f(r.Dlt/2,6)}) = ${f(r.T,3)} ft`,`3. L = R Delta(rad) = ${f(r.R,3)} x ${f(r.Dlt*D2R,6)} = ${f(r.L,3)} ft`,`4. E = R(sec(Delta/2) - 1) = ${f(r.E,3)} ft;  M = R(1 - cos(Delta/2)) = ${f(r.M,3)} ft;  LC = 2R sin(Delta/2) = ${f(r.LC,3)} ft`,
+     `5. PC = PI - T = ${f(r.PI,2)} - ${f(r.T,2)} = ${sta(r.PC)};  PT = PC + L = ${sta(r.PT)}`,`6. delta = l / 2R (rad); C = 2R sin(delta); deflection at PT = ${dms(r.defEnd,2)} = Delta/2`,`7. Full ${r.iv} ft interval: chord = ${f(r.fullC,4)} ft, arc - chord = ${f(r.fullDif,4)} ft`,xy&&`8. PT via PI: N ${f(r.PTN,3)}, E ${f(r.PTE,3)}; agrees with chord from PC to ${r.ptCheck.toExponential(1)} ft`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Deflection against station',image:{url:c1,w:640,h:280},maxH:210},c2&&{h:'Chord minus arc',image:{url:c2,w:640,h:280},maxH:210}],
+   footer:'Simple circular curve, arc definition, plane coordinates. Tolerance is a sample value; apply the project stakeout specification.'}}
+});
+}
+</script>
+</body>
+</html>

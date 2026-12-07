@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Differential Leveling | Alaimo Engineering Calculators</title>
+<meta name="description" content="Differential level notes reduced by the height-of-instrument method, arithmetic check, misclosure against FGCS 1984 order and class limits, and proportional adjustment by distance or by setups.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+<style>
+.rows.lv{table-layout:fixed}
+.rows.lv th,.rows.lv td{padding:3px 2px}
+.rows.lv input{padding:5px 3px;font-size:14px;min-height:40px;-moz-appearance:textfield;appearance:textfield}
+.rows.lv input::-webkit-inner-spin-button,.rows.lv input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.rows.lv .c-st{width:23%}.rows.lv .c-x{width:34px}
+.rows.lv input[type=text]{text-align:left}
+.rows.lv tr.is input[data-k=st]{font-style:italic}
+.addrow{margin-top:8px}
+#red td.r,#red th.r{white-space:nowrap}
+#red tr.cl td{font-weight:600;background:color-mix(in srgb,var(--gold) 14%,transparent)}
+#red tr.si td{color:var(--mute);font-style:italic}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Surveying &amp; Geomatics</a><span class="sep">/</span><span>Differential leveling</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Surveying &amp; Geomatics</div>
+  <h1>Differential leveling</h1>
+  <p>Reduces level notes by the height-of-instrument method with the &Sigma;BS &minus; &Sigma;FS arithmetic check, compares the misclosure on the closing benchmark with the FGCS 1984 order and class limits, and distributes it in proportion to distance or number of setups.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="e=El_{obs}-El_{known},\ \ c_i=-e\frac{L_i}{L}" data-inline></span><small>Allowable |e| &le; m&radic;K, m in mm, K in km (FGCS 1984)</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Benchmarks <span>Known elevations at the ends of the run</span></h2><div id="inBM"></div></div>
+  <div class="sec"><h2>Level notes <span>One row per point, in the order observed</span></h2><div id="notes"></div>
+   <p class="hint">BS backsight, IS intermediate (side) shot, FS foresight. Leave a cell blank when not read. Dist is the length of the setup that ends at this point (BS + FS sight lengths); not needed on side shots.</p></div>
+  <div class="sec"><h2>Closure standard and adjustment <span>FGCS 1984 vertical control</span></h2><div id="inAdj"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="prof" viewBox="0 0 800 520" role="img" aria-label="Level run profile with turning points, instrument heights and sight lines"></svg>
+   <div class="qbox"><div class="k" id="rk">Misclosure</div><div class="q"><span id="rv">-</span><small id="ru">ft</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap"><div class="card">
+ <h3>Reduced and adjusted level notes</h3>
+ <p class="sub">Height-of-instrument reduction, cumulative distance, correction and adjusted elevation. The highlighted row is the closing benchmark; side shots are in italics.</p>
+ <div class="scroll"><table class="tbl stack" id="red"></table></div>
+</div></div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>How the answer responds</h2>
+ <p>How the misclosure is spread along the run, and how the allowable closure grows with the square root of its length.</p>
+ <div class="charts">
+  <div class="card"><h3>Cumulative adjustment</h3><p class="sub">Correction applied at each point against cumulative distance (or setup number). Turning points lie on a straight line by construction; side shots take the correction of their setup.</p><div class="cfig"><canvas id="cAdj"></canvas></div></div>
+  <div class="card"><h3>Misclosure against allowable</h3><p class="sub">FGCS limits m&radic;K for each order and class against run length. The dot is your |e| at your length; below the line of your selected order means the run closes.</p><div class="cfig"><canvas id="cMis"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Save runs to compare forward and backward runs, re-runs, or different closure standards. Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. BM-1 to BM-2 forward run" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1 substitutes the current notes into every equation. The logic section describes the algorithm. Part 2 derives the equations and states the limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>How the calculator works</h3>
+ <div class="logic">
+  <div><b>1. Row classification</b>The first row is the starting benchmark and must carry a BS. A row with an FS is on the route: a turning point if it also has a BS, otherwise the closing point. A row with only an IS is a side shot. A BS without an FS (after the first row) is rejected and flagged; an IS on a row with an FS is ignored and flagged.</div>
+  <div><b>2. HI reduction</b>HI = El + BS on each backsight; El = HI &minus; FS (or &minus; IS). The arithmetic check &Sigma;BS &minus; &Sigma;FS = El<sub>last</sub> &minus; El<sub>first</sub> is evaluated over route readings only.</div>
+  <div><b>3. Misclosure</b>e = observed elevation of the closing point &minus; its known elevation (the starting elevation for a closed loop). Allowable = m&radic;K with K the run length in km and m from the FGCS table you select, converted to feet with 1 ft = 304.8 mm.</div>
+  <div><b>4. Adjustment</b>By distance: c<sub>i</sub> = &minus;e&middot;L<sub>i</sub>/L, L<sub>i</sub> the cumulative distance to the point. By setups: c<sub>i</sub> = &minus;e&middot;j/n after setup j of n. Side shots take the correction of their HI: L at the instrument (mid-setup), or j &minus; &frac12;. No iteration is needed: the solution is closed form.</div>
+  <div><b>5. Checks</b>|e| against the allowable; arithmetic check to 10<sup>-9</sup>; missing distances (falls back to setups); first row without BS; notes that end on a BS; setups longer than 600 ft (sight lengths over about 300 ft each) and very short runs.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) The line of sight is horizontal (level properly adjusted, collimation error small and cancelled by balanced BS and FS distances). (2) Curvature and refraction cancel for balanced sights. (3) Reading errors are random, independent and of equal variance per sight. (4) The benchmark elevations are fixed (error-free) and in the same datum (e.g. NAVD 88).</p>
+
+ <div class="thm"><b>1. Height-of-instrument method.</b> A backsight on a point of known elevation gives the elevation of the line of sight, HI = El + BS. A foresight from the same setup gives the next elevation, El = HI &minus; FS. Side shots use the same HI and do not carry forward.
+  <div class="eq" data-tex="HI_j=El_{j-1}+BS_j,\qquad El_j=HI_j-FS_j,\qquad El_{IS}=HI_j-IS"></div></div>
+
+ <div class="thm"><b>2. Theorem (arithmetic check): over any run, &Sigma;BS &minus; &Sigma;FS equals the change in elevation from the first to the last route point.</b> Substituting the HI definition into the elevation equation, each setup gives El<sub>j</sub> &minus; El<sub>j&minus;1</sub> = BS<sub>j</sub> &minus; FS<sub>j</sub>. Summing over j = 1&hellip;n, the left side telescopes:
+  <div class="eq" data-tex="\sum_{j=1}^{n}(El_j-El_{j-1})=El_n-El_0=\sum_{j=1}^{n}BS_j-\sum_{j=1}^{n}FS_j\qquad\blacksquare"></div>
+  Side shots do not appear because they never become a backsight. The check proves the arithmetic of the reduction, not the field work: a misread rod passes it and shows only in the misclosure.</div>
+
+ <div class="thm"><b>3. Why the allowable closure grows with &radic;K.</b> Let each sight carry an independent error of standard deviation &sigma;. A setup has two sights, so its height difference has variance 2&sigma;&sup2;. A run of n setups of average length &ell; has length L = n&ell; and
+  <div class="eq" data-tex="\sigma_{\Delta El}^2=n\cdot2\sigma^2=\frac{2\sigma^2}{\ell}L\quad\Longrightarrow\quad\sigma_{\Delta El}=\Big(\sigma\sqrt{2/\ell}\Big)\sqrt{L}=m'\sqrt{K}"></div>
+  so a limit of the form m&radic;K is a fixed multiple of the standard error of the run. FGCS (1984) specifies, for geodetic leveling, a maximum section misclosure (backward and forward running) of 3, 4, 6, 8 and 12 mm&radic;D (D shortest one-way length of the section in km) and a maximum loop misclosure of 4, 5, 6, 8 and 12 mm&radic;E (E loop length in km) for first order class I, first order class II, second order class I, second order class II and third order.</div>
+
+ <div class="thm"><b>4. Units derivation for the feet form.</b> With K in kilometres and M in statute miles, K = 1.609344 M, and 1 ft = 304.8 mm:
+  <div class="eq" data-tex="m\ \text{mm}\sqrt{K}=m\sqrt{1.609344}\ \text{mm}\sqrt{M}=\frac{1.268600\,m}{304.8}\ \text{ft}\sqrt{M}=0.0041621\,m\ \text{ft}\sqrt{M}"></div>
+  Third order: 12 &times; 0.0041621 = 0.0499 &asymp; <b>0.05 ft&radic;M</b>. Second order class II: 8 &rarr; 0.0333; class I: 6 &rarr; 0.0250; first order class II: 4 &rarr; 0.0166 (loop 5 &rarr; 0.0208); class I: 3 &rarr; 0.0125 (loop 4 &rarr; 0.0166) ft&radic;M. The US survey foot (304.8006 mm) changes these by 2 ppm.</div>
+
+ <div class="thm"><b>5. Theorem: for a single run between fixed benchmarks, proportional distribution of the misclosure is the least-squares adjustment.</b> Let the run have setups with observed differences d<sub>j</sub>, variances proportional to their lengths, weights w<sub>j</sub> = 1/&ell;<sub>j</sub>. The corrections v<sub>j</sub> must satisfy the single condition &Sigma;v<sub>j</sub> = &minus;e. Minimise &Sigma;w<sub>j</sub>v<sub>j</sub>&sup2; with a Lagrange multiplier &lambda;:
+  <div class="eq" data-tex="\frac{\partial}{\partial v_j}\Big[\sum w_jv_j^2-2\lambda\Big(\sum v_j+e\Big)\Big]=0\ \Rightarrow\ v_j=\frac{\lambda}{w_j}=\lambda\ell_j,\qquad \sum\lambda\ell_j=-e\ \Rightarrow\ \lambda=-\frac{e}{L}"></div>
+  So v<sub>j</sub> = &minus;e&ell;<sub>j</sub>/L and the correction at a point is the sum over the setups before it, c<sub>i</sub> = &minus;eL<sub>i</sub>/L. With equal weights per setup (when sight lengths are similar, or the error is dominated by per-setup effects such as instrument settling) the same argument gives c<sub>i</sub> = &minus;e&middot;j/n. &nbsp;&#8718;</div>
+
+ <div class="thm"><b>6. Side shots.</b> A side shot's elevation inherits the error of the HI it was reduced from, which lies between the corrections of the backsight point (L<sub>BS</sub>) and the foresight point (L<sub>FS</sub>). With only the setup length recorded, the instrument is taken at mid-setup: c = &minus;e(L<sub>BS</sub> + &ell;<sub>j</sub>/2)/L, or &minus;e(j &minus; &frac12;)/n by setups. The difference from either end is at most e&ell;<sub>j</sub>/2L, usually under 0.002 ft.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Single line or single loop only. Networks with several junction benchmarks need a weighted least-squares adjustment.</li>
+  <li>The FGCS limits presuppose the FGCS field procedures for that order (double-run sections, sight-length and imbalance limits, collimation checks, specified instruments and rods). Meeting the closure alone does not make a run first, second or third order. Many agencies and municipalities set their own closure (often 0.05 ft&radic;M or a fixed value for short runs): use the Custom option.</li>
+  <li>Systematic errors (collimation with unbalanced sights, rod scale and index error, rod settlement, refraction on long sights over pavement) are not detected by a single closure and are not removed by proportional adjustment.</li>
+  <li>The closing benchmark must be stable and in the same datum and epoch as the starting one. A large misclosure on a short run more often means a disturbed or misidentified benchmark, or a blunder, than random error: re-run, do not adjust.</li>
+  <li>Distances are as recorded; stadia or pacing errors in L change the distribution of the correction but not the misclosure.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>Federal Geodetic Control Committee (1984). Standards and Specifications for Geodetic Control Networks. Rockville, MD, September 1984. Sections 2.2 (vertical control standards) and 3.5 (geodetic leveling). <a href="https://www.ngs.noaa.gov/FGCS/tech_pub/1984-stds-specs-geodetic-control-networks.htm">ngs.noaa.gov</a></li>
+  <li>Schomaker, M. C. and Berry, R. M. (1981). Geodetic Leveling. NOAA Manual NOS NGS 3. National Geodetic Survey.</li>
+  <li>Ghilani, C. D. (2021). Elementary Surveying: An Introduction to Geomatics, 16th ed. Pearson. Ch. 4 and 5 (leveling theory, field procedures and computations, adjustment of simple level circuits).</li>
+  <li>Ghilani, C. D. (2017). Adjustment Computations: Spatial Data Analysis, 6th ed. Wiley. (Least-squares adjustment of level lines.)</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,sig,svg,pal,esc}=AK;
+// FGCS 1984: [label, section m (mm sqrt D), loop m (mm sqrt E)]
+const ORD=[['First order, Class I',3,4],['First order, Class II',4,5],['Second order, Class I',6,6],['Second order, Class II',8,8],['Third order',12,12],['Custom',NaN,NaN]];
+const KM_MI=1.609344;
+const num=x=>typeof x==='number'&&Number.isFinite(x);
+
+/* ---------- pure calculation ---------- */
+function calc(S){const r={u:S.unit==='m'?'m':'ft',rows:[],errs:[],notes:[]};const toKm=S.unit==='m'?0.001:0.0003048;
+ const src=(S.rows||[]).filter(w=>w&&(num(w.bs)||num(w.is)||num(w.fs)));
+ let HI=NaN,setup=0,cum=0,pend=NaN,sBS=0,sFS=0,first=true,last=null;
+ src.forEach((w,i)=>{const o={st:w.st||`Pt ${i+1}`,bs:w.bs,is:w.is,fs:w.fs,d:num(w.d)?w.d:0,HI:NaN,el:NaN,cum:NaN,type:'',setup:NaN};
+  if(first){first=false;o.type='BM';o.el=S.elStart;o.cum=0;o.setup=0;if(num(w.bs)){HI=o.el+w.bs;o.HI=HI;pend=w.bs;setup=1}else r.errs.push(`First row (${esc(o.st)}) has no backsight.`);
+   if(num(w.fs)||num(w.is))r.errs.push(`First row (${esc(o.st)}) carries an FS or IS; it is treated as the starting benchmark.`);last=o}
+  else if(num(w.fs)){if(!num(HI)){r.errs.push(`${esc(o.st)}: foresight with no instrument height.`);o.type='?'}
+   else{o.el=HI-w.fs;cum+=o.d;o.cum=cum;o.setup=setup;sBS+=pend;sFS+=w.fs;pend=NaN;o.type=num(w.bs)?'TP':'end';if(!(o.d>0))r.notes.push('nodist');
+    if(num(w.is))r.errs.push(`${esc(o.st)}: IS ignored on a row that has an FS.`);
+    if(num(w.bs)){HI=o.el+w.bs;o.HI=HI;pend=w.bs;setup++}else{HI=NaN}
+    last=o}}
+  else if(num(w.is)){if(num(HI)){o.el=HI-w.is;o.type='IS';o.setup=setup;o.cumBase=cum}else{o.type='?';r.errs.push(`${esc(o.st)}: side shot with no instrument height.`)}}
+  else if(num(w.bs)){o.type='?';r.errs.push(`${esc(o.st)}: backsight without a foresight; a turning point needs both. Row ignored.`)}
+  r.rows.push(o)});
+ r.openEnd=num(pend)&&src.length>1;
+ const route=r.rows.filter(o=>o.type==='BM'||o.type==='TP'||o.type==='end');
+ r.n=route.length-1;r.L=cum;r.sBS=sBS;r.sFS=sFS;
+ const cl=route.length>1?route[route.length-1]:null;r.cl=cl;
+ r.known=S.loop?S.elStart:S.elEnd;r.obs=cl?cl.el:NaN;r.e=r.obs-r.known;
+ r.chk=sBS-sFS;r.dEl=cl?cl.el-S.elStart:NaN;r.chkOK=Math.abs(r.chk-r.dEl)<1e-9;
+ // setup lengths: d of the route point that closes setup j
+ const len={};route.forEach(o=>{if(o.type!=='BM')len[o.setup]=o.d});
+ r.method=S.method==='dist'&&r.L>0?'dist':'setups';r.fallback=S.method==='dist'&&!(r.L>0);
+ r.rows.forEach(o=>{if(!num(o.el)){o.c=NaN;o.adj=NaN;return}
+  let fr=NaN;if(o.type==='BM')fr=0;
+  else if(o.type==='TP'||o.type==='end')fr=r.method==='dist'?o.cum/r.L:o.setup/r.n;
+  else if(o.type==='IS'){if(r.method==='dist'){o.cumI=o.cumBase+(len[o.setup]||0)/2;fr=o.cumI/r.L}else fr=(o.setup-0.5)/r.n}
+  o.fr=fr;o.c=num(r.e)&&cl?(fr===0?0:-r.e*fr):NaN;o.adj=o.el+o.c});
+ if(!cl){r.rows.forEach(o=>{o.c=NaN;o.adj=NaN})}
+ // allowable
+ r.K=r.L*toKm;r.Mi=r.K/KM_MI;
+ r.m=S.order===5?S.cmm:ORD[S.order][S.ctype==='loop'?2:1];
+ r.allow=r.K>0?r.m*Math.sqrt(r.K)*(S.unit==='m'?0.001:1/304.8):NaN;
+ r.ratio=Math.abs(r.e)/r.allow;r.ok=num(r.e)&&num(r.allow)&&Math.abs(r.e)<=r.allow;
+ r.mft=r.m*Math.sqrt(KM_MI)/304.8;
+ r.maxSet=Math.max(0,...Object.values(len));
+ return r}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#prof');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const route=r.rows.filter(o=>(o.type==='BM'||o.type==='TP'||o.type==='end')&&num(o.el));
+ if(route.length<2){svg('text',{x:560,y:300,'text-anchor':'middle','font-size':17,fill:P.mute,text:'Enter at least a backsight and a foresight'},s);AK.legend($('#legend'),[]);return}
+ const useD=r.L>0,xs=route.map((o,i)=>useD?o.cum:i),X0=60,X1=770,xmax=Math.max(...xs)||1,X=v=>X0+(X1-X0)*v/xmax;
+ const els=[];r.rows.forEach(o=>{if(num(o.el))els.push(o.el);if(num(o.HI))els.push(o.HI)});
+ let lo=Math.min(...els),hi=Math.max(...els);if(hi-lo<1){const m=(hi+lo)/2;lo=m-0.5;hi=m+0.5}
+ const Y0=448,Y1=225,Y=v=>Y0-(Y0-Y1)*(v-lo)/(hi-lo);
+ // ground (linear between route points)
+ let g=`M${X(xs[0])},520`;route.forEach((o,i)=>g+=` L${X(xs[i])},${Y(o.el)}`);g+=` L${X(xs[xs.length-1])},520 Z`;
+ svg('path',{d:g,fill:P.dark?'#22344d':'#e6e0d2'},s);
+ svg('polyline',{points:route.map((o,i)=>`${X(xs[i])},${Y(o.el)}`).join(' '),fill:'none',stroke:P.dark?'#8fa6c2':'#8c7d5e','stroke-width':1.8},s);
+ const gy=x=>{for(let i=1;i<route.length;i++){const a=X(xs[i-1]),b=X(xs[i]);if(x<=b+1e-9){const t=b>a?(x-a)/(b-a):0;return Y(route[i-1].el)+t*(Y(route[i].el)-Y(route[i-1].el))}}return Y(route[route.length-1].el)};
+ // setups
+ for(let j=1;j<route.length;j++){const A=route[j-1],B=route[j];if(!num(A.HI))continue;const xa=X(xs[j-1]),xb=X(xs[j]),xi=(xa+xb)/2,yh=Y(A.HI);
+  // rods
+  [[xa,A],[xb,B]].forEach(([x,o])=>svg('line',{x1:x,y1:Y(o.el),x2:x,y2:yh-6,stroke:P.gold,'stroke-width':4},s));
+  // sight lines
+  svg('line',{x1:xa,y1:yh,x2:xb,y2:yh,stroke:P.bad,'stroke-width':1.6,'stroke-dasharray':'6 4'},s);
+  // instrument
+  const yg=gy(xi);svg('path',{d:`M${xi-9},${yg} L${xi},${yh+7} L${xi+9},${yg}`,stroke:P.ink,'stroke-width':1.6,fill:'none'},s);
+  svg('rect',{x:xi-8,y:yh-5,width:16,height:10,rx:2,fill:P.navyT},s);
+  svg('text',{x:xi,y:yh-11,'text-anchor':'middle','font-size':11,fill:P.mute,text:`HI ${f(A.HI,2)}`},s);
+  svg('text',{x:(xa+xi)/2,y:yh+15,'text-anchor':'middle','font-size':10.5,fill:P.bad,text:`BS ${f(A.bs,2)}`},s);
+  svg('text',{x:(xb+xi)/2,y:yh+15,'text-anchor':'middle','font-size':10.5,fill:P.bad,text:`FS ${f(B.fs,2)}`},s)}
+ // side shots
+ r.rows.filter(o=>o.type==='IS'&&num(o.el)).forEach(o=>{const j=o.setup,xa=X(xs[j-1]),xb=X(xs[j]??xs[j-1]),x=xa+(xb-xa)*0.72,A=route[j-1];if(!A)return;
+  svg('line',{x1:x,y1:Y(o.el),x2:x,y2:Y(A.HI),stroke:P.series[2],'stroke-width':2.5,'stroke-dasharray':'3 2'},s);
+  svg('rect',{x:x-5,y:Y(o.el)-5,width:10,height:10,fill:P.series[2]},s);
+  svg('text',{x:x+7,y:Y(o.el)+16,'font-size':10.5,fill:P.series[2],text:o.st},s)});
+ // points and labels
+ route.forEach((o,i)=>{const x=X(xs[i]),y=Y(o.el),bm=o.type==='BM'||o.type==='end';
+  if(bm)svg('path',{d:`M${x-8},${y+8} L${x},${y-6} L${x+8},${y+8} Z`,fill:P.navyT},s);else svg('circle',{cx:x,cy:y,r:4.5,fill:P.ink},s);
+  const anchor=i===0?'start':i===route.length-1?'end':'middle';
+  svg('text',{x,y:y+24,'text-anchor':anchor,'font-size':12,'font-weight':600,fill:P.ink,text:o.st},s);
+  svg('text',{x,y:y+38,'text-anchor':anchor,'font-size':11,fill:P.mute,text:f(o.el,3)},s)});
+ // closing annotation
+ if(num(r.e)){const x=X(xs[xs.length-1]);svg('text',{x,y:Y1-22,'text-anchor':'end','font-size':12.5,'font-weight':600,fill:r.ok?P.ok:P.bad,text:`known ${f(r.known,3)}  ·  e = ${r.e>=0?'+':''}${f(r.e,3)} ${r.u}`},s)}
+ svg('text',{x:790,y:510,'text-anchor':'end','font-size':11,fill:P.mute,'font-style':'italic',text:`Horizontal: ${useD?'cumulative distance':'setup number'}; vertical exaggerated`},s);
+ AK.legend($('#legend'),[[P.gold,'Rod on BM / TP'],[P.bad,'Line of sight at HI',true],[P.series[2],'Side shot',true],[P.navyT,'Instrument / benchmark']]);
+}
+
+/* ---------- live proof ---------- */
+function live(S,r){const u=r.u,st=[];const route=r.rows.filter(o=>o.type==='BM'||o.type==='TP'||o.type==='end');
+ route.forEach((o,i)=>{if(i===0){if(num(o.HI))st.push({t:`Setup 1: HI on ${o.st}`,tex:`HI_1=El_{${tf(0,0)}}+BS=${tf(o.el,3)}+${tf(o.bs,3)}=${tf(o.HI,3)}\\ \\text{${u}}`});return}
+  const prev=route[i-1];const t=`Setup ${o.setup}: ${prev.st} to ${o.st}`;
+  st.push({t,tex:`El_{${i}}=HI_{${o.setup}}-FS=${tf(prev.HI,3)}-${tf(o.fs,3)}=${tf(o.el,3)}${num(o.HI)?`,\\quad HI_{${o.setup+1}}=${tf(o.el,3)}+${tf(o.bs,3)}=${tf(o.HI,3)}`:''}`,x:r.rows.filter(q=>q.type==='IS'&&q.setup===o.setup&&num(q.el)).map(q=>`Side shot ${esc(q.st)}: ${f(prev.HI,3)} − ${f(q.is,3)} = ${f(q.el,3)} ${u}.`).join(' ')||undefined})});
+ if(r.cl){st.push({t:'Arithmetic check',tex:`\\Sigma BS-\\Sigma FS=${tf(r.sBS,3)}-${tf(r.sFS,3)}=${tf(r.chk,3)}\\quad=\\quad El_{${r.n}}-El_0=${tf(r.obs,3)}-${tf(S.elStart,3)}=${tf(r.dEl,3)}`,x:r.chkOK?'Check closes.':'Check does not close.'},
+  {t:'Misclosure',tex:`e=El_{obs}-El_{known}=${tf(r.obs,3)}-${tf(r.known,3)}=${tf(r.e,3)}\\ \\text{${u}}`,x:S.loop?'Closed loop: the known closing elevation is the starting elevation.':''},
+  {t:'Allowable misclosure',tex:`m\\sqrt{K}=${tf(r.m,1)}\\sqrt{${tf(r.K,4)}}=${tf(r.m*Math.sqrt(r.K),2)}\\ \\text{mm}=${tf(r.allow,4)}\\ \\text{${u}}`,x:`${S.order===5?'Custom':ORD[S.order][0]}, ${S.ctype==='loop'?'loop':'section'} limit. L = ${f(r.L,1)} ${u} = ${f(r.K,4)} km = ${f(r.Mi,4)} mi; ${f(r.m,1)} mm√K = ${f(r.mft,4)} ft√M.`},
+  {t:'Closure ratio',tex:`\\frac{|e|}{m\\sqrt K}=\\frac{${tf(Math.abs(r.e),4)}}{${tf(r.allow,4)}}=${tf(r.ratio,2)}`,x:r.ok?'Within the allowable.':'Exceeds the allowable.'},
+  r.method==='dist'?{t:'Correction by distance',tex:`c_i=-e\\frac{L_i}{L}=-(${tf(r.e,3)})\\frac{L_i}{${tf(r.L,1)}},\\quad \\text{e.g. }c_{${r.n}}=${tf(r.cl.c,4)}`,x:'Side shots: L at the instrument, L<sub>BS</sub> + ℓ<sub>j</sub>/2.'}
+   :{t:'Correction by setups',tex:`c_i=-e\\frac{j}{n}=-(${tf(r.e,3)})\\frac{j}{${r.n}},\\quad c_{${r.n}}=${tf(r.cl.c,4)}`,x:'Side shots: j − ½.'})}
+ route.slice(1).forEach(o=>st.push({t:`Adjusted ${o.st}`,tex:`El'=${tf(o.el,3)}+(${tf(o.c,4)})=${tf(o.adj,3)}\\ \\text{${u}}`}));
+ AK.steps($('#live'),st)}
+
+/* ---------- reduced table ---------- */
+function table(S,r){const u=r.u,v=x=>num(x)?f(x,3):'';
+ $('#red').innerHTML=`<thead><tr><th>Station</th><th class="r">BS</th><th class="r">HI</th><th class="r">IS</th><th class="r">FS</th><th class="r">Elevation</th><th class="r">${r.method==='dist'?'Cum. dist':'Setup'}</th><th class="r">Correction</th><th class="r">Adjusted</th></tr></thead><tbody>${
+ r.rows.map(o=>`<tr class="${o===r.cl?'cl':o.type==='IS'?'si':''}"><td>${esc(o.st)}</td><td class="r">${v(o.bs)}</td><td class="r">${v(o.HI)}</td><td class="r">${v(o.is)}</td><td class="r">${v(o.fs)}</td><td class="r">${v(o.el)}</td><td class="r">${o.type==='IS'?'':r.method==='dist'?(num(o.cum)?f(o.cum,1):''):(num(o.setup)?o.setup:'')}</td><td class="r">${num(o.c)?(o.c>=0?'+':'')+f(o.c,4):''}</td><td class="r">${v(o.adj)}</td></tr>`).join('')}</tbody>
+ <tfoot><tr><td><b>Σ</b></td><td class="r"><b>${f(r.sBS,3)}</b></td><td></td><td></td><td class="r"><b>${f(r.sFS,3)}</b></td><td class="r">Δ ${f(r.dEl,3)}</td><td class="r">${r.method==='dist'?f(r.L,1)+' '+u:r.n+' setups'}</td><td></td><td></td></tr></tfoot>`}
+
+/* ---------- charts ---------- */
+function cfgAdj(P){const r=APP.R,S=APP.S,dist=r.method==='dist';const route=r.rows.filter(o=>(o.type==='BM'||o.type==='TP'||o.type==='end')&&num(o.c));
+ const xr=o=>dist?o.cum:o.setup;
+ const ds=[{label:'Turning points and benchmarks',data:route.map(o=>({x:xr(o),y:o.c})),borderColor:P.series[0],backgroundColor:P.series[0],borderWidth:2.6,pointRadius:5,showLine:true}];
+ const is=r.rows.filter(o=>o.type==='IS'&&num(o.c));if(is.length)ds.push({label:'Side shots',type:'scatter',data:is.map(o=>({x:dist?o.cumI:o.setup-0.5,y:o.c})),backgroundColor:P.series[2],pointStyle:'rect',pointRadius:6});
+ const o=AK.chartBase(P,dist?`Cumulative distance (${r.u})`:'Setup number',`Correction (${r.u})`);o.plugins.tooltip.callbacks={label:c=>{const all=[...route,...is];const q=c.datasetIndex===0?route[c.dataIndex]:is[c.dataIndex];return `${q?q.st:''}: ${f(c.parsed.y,4)} ${r.u}`}};
+ return{type:'scatter',data:{datasets:ds},options:o}}
+function cfgMis(P){const r=APP.R,S=APP.S,ft=r.u==='ft';const toX=km=>ft?km/KM_MI:km,maxK=Math.max(1,(r.K||0)*2.5);
+ const col=[P.series[4],P.series[3],P.series[2],P.series[1],P.series[0]];const ds=[];
+ ORD.slice(0,5).forEach((o,i)=>{const m=o[S.ctype==='loop'?2:1],d=[];for(let k=0;k<=40;k++){const K=maxK*k/40;d.push({x:toX(K),y:m*Math.sqrt(K)*(ft?1/304.8:0.001)})}
+  ds.push({label:`${o[0].replace('First order','1st').replace('Second order','2nd').replace('Third order','3rd').replace(', Class',' Cl.')} (${m} mm√K)`,data:d,borderColor:col[i],borderWidth:S.order===i?3.2:1.6,borderDash:S.order===i?[]:[5,4],pointRadius:0})});
+ if(S.order===5){const d=[];for(let k=0;k<=40;k++){const K=maxK*k/40;d.push({x:toX(K),y:S.cmm*Math.sqrt(K)*(ft?1/304.8:0.001)})}ds.push({label:`Custom (${S.cmm} mm√K)`,data:d,borderColor:P.gold,borderWidth:3,pointRadius:0})}
+ ds.push({label:'Your |e|',type:'scatter',data:num(r.e)&&r.K>0?[{x:toX(r.K),y:Math.abs(r.e)}]:[],backgroundColor:r.ok?P.ok:P.bad,pointRadius:8});
+ const o=AK.chartBase(P,ft?'Run length (miles)':'Run length (km)',`Misclosure (${r.u})`);o.scales.y.min=0;o.scales.x.min=0;
+ return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- level notes editor ---------- */
+let UPD=null;
+function buildNotes(S){const box=$('#notes');if(!box)return;const u=S.unit==='m'?'m':'ft';
+ const cell=(i,k,v,lab)=>`<td><input type="${k==='st'?'text':'number'}" ${k==='st'?'autocomplete="off" spellcheck="false"':'step="0.001" inputmode="decimal"'} data-i="${i}" data-k="${k}" value="${v==null?'':esc(v)}" aria-label="Row ${i+1} ${lab}"></td>`;
+ box.innerHTML=`<table class="rows lv"><colgroup><col class="c-st"><col><col><col><col><col class="c-x"></colgroup><thead><tr><th>Station</th><th>BS</th><th>IS</th><th>FS</th><th>Dist</th><th></th></tr></thead><tbody>${S.rows.map((w,i)=>`<tr class="${num(w.is)&&!num(w.fs)&&!num(w.bs)?'is':''}">${cell(i,'st',w.st,'station')}${cell(i,'bs',w.bs,'backsight '+u)}${cell(i,'is',w.is,'intermediate sight '+u)}${cell(i,'fs',w.fs,'foresight '+u)}${cell(i,'d',w.d,'setup length '+u)}<td><button type="button" class="x" data-del="${i}" aria-label="Delete row ${i+1}">&times;</button></td></tr>`).join('')}</tbody></table>
+ <div class="row addrow"><button type="button" class="btn alt mini" id="addRow">Add row</button><button type="button" class="btn alt mini" id="addIS">Add side shot</button></div>`;
+ box.querySelectorAll('input').forEach(inp=>inp.addEventListener('input',()=>{const i=+inp.dataset.i,k=inp.dataset.k;if(k==='st')S.rows[i].st=inp.value;else{const v=inp.value.trim()===''?null:parseFloat(inp.value);S.rows[i][k]=Number.isFinite(v)?v:null}
+  const tr=inp.closest('tr'),w=S.rows[i];tr.className=num(w.is)&&!num(w.fs)&&!num(w.bs)?'is':'';UPD&&UPD()}));
+ box.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{S.rows.splice(+b.dataset.del,1);buildNotes(S);UPD&&UPD()}));
+ $('#addRow').addEventListener('click',()=>{S.rows.push({st:`TP-${S.rows.filter(w=>/^TP/.test(w.st||'')).length+1}`,bs:null,is:null,fs:null,d:null});buildNotes(S);UPD&&UPD()});
+ $('#addIS').addEventListener('click',()=>{const at=Math.max(1,S.rows.length-1);S.rows.splice(at,0,{st:'Side shot',bs:null,is:null,fs:null,d:null});buildNotes(S);UPD&&UPD()})}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'survey.leveling',
+ defaults:{proj:'Sample benchmark run BM-1 to BM-2, Main St drainage',by:'',unit:'ft',elStart:52.418,elEnd:47.882,loop:false,method:'dist',order:4,ctype:'loop',cmm:12,
+  rows:[{st:'BM-1',bs:4.215,is:null,fs:null,d:null},{st:'TP-1',bs:5.106,is:null,fs:3.982,d:310},{st:'MH-12 rim',bs:null,is:6.480,fs:null,d:null},{st:'TP-2',bs:3.519,is:null,fs:2.774,d:295},
+   {st:'TP-3',bs:2.648,is:null,fs:6.903,d:330},{st:'MH-13 rim',bs:null,is:7.110,fs:null,d:null},{st:'TP-4',bs:1.982,is:null,fs:5.217,d:280},{st:'BM-2',bs:null,is:null,fs:3.112,d:305}]},
+ forms:{
+  '#inBM':[{k:'unit',label:'Units of readings and distances',type:'seg',options:[['ft','Feet'],['m','Metres']]},
+   {k:'elStart',label:'Starting BM elevation',unit:'ft',type:'number',min:-1000,max:30000,step:0.001},
+   {k:'loop',label:'Closed loop (closes on the starting BM)',type:'check'},
+   {k:'elEnd',label:'Closing BM elevation (known)',unit:'ft',type:'number',min:-1000,max:30000,step:0.001,show:S=>!S.loop,hint:'Published elevation of the closing benchmark, same datum (NAVD 88).'}],
+  '#inAdj':[{k:'order',label:'Order and class',type:'select',options:ORD.map((o,i)=>[i,i<5?`${o[0]} (section ${o[1]}, loop ${o[2]} mm√K)`:'Custom m (mm√K)'])},
+   {k:'ctype',label:'Limit applied',type:'seg',options:[['loop','Loop / line (E)'],['section','Section, double-run (D)']]},
+   {k:'cmm',label:'Custom m',unit:'mm√km',type:'number',min:0.5,max:200,step:0.5,show:S=>S.order===5,hint:'Agency or contract value. 0.05 ft√mi = 12.0 mm√km; 0.10 ft√mi = 24.0 mm√km.'},
+   {k:'method',label:'Distribute misclosure by',type:'seg',options:[['dist','Distance'],['setups','Number of setups']]}]},
+ setup(S,update){UPD=update;buildNotes(S)},
+ onSync(S){buildNotes(S)},
+ calc,
+ render(S,r){const u=r.u;
+  document.querySelectorAll('#inBM .nv em').forEach(e=>e.textContent=u);
+  $('#rv').textContent=num(r.e)?(r.e>=0?'+':'')+f(r.e,3):'-';$('#ru').textContent=u;
+  $('#rs').textContent=num(r.e)?`Allowable ±${f(r.allow,3)} ${u} (${S.order===5?'custom':ORD[S.order][0].toLowerCase()}, ${f(r.m,1)} mm√K, K = ${f(r.K,3)} km)`:'Incomplete notes';
+  const W=[];r.errs.forEach(t=>W.push({t,cls:'bad'}));
+  if(!r.cl)W.push({t:'No closing foresight: enter at least one BS and one FS.',cls:'bad'});
+  else{if(r.openEnd)W.push('The notes end on a backsight with no foresight; that last BS is excluded from ΣBS.');
+   if(r.fallback)W.push('No setup lengths entered: misclosure distributed by number of setups, and the allowable cannot be computed.');
+   else if(r.notes.includes('nodist'))W.push('Some route rows have no distance; those setups count as zero length in the distance distribution and in K.');
+   if(!r.chkOK)W.push({t:`Arithmetic check fails: ΣBS − ΣFS = ${f(r.chk,3)} but ΔEl = ${f(r.dEl,3)}.`,cls:'bad'});
+   if(num(r.allow)){if(r.ok)W.push({t:`|e| = ${f(Math.abs(r.e),3)} ${u} ≤ ${f(r.allow,3)} ${u} allowable (${f(r.ratio*100,0)}%). Adjusted by ${r.method==='dist'?'distance':'setups'}.`,cls:'ok'});
+    else W.push({t:`|e| = ${f(Math.abs(r.e),3)} ${u} exceeds ${f(r.allow,3)} ${u} allowable (${f(r.ratio,1)}×). Re-run the line; check the closing BM identification and stability before adjusting.`,cls:'bad'})}
+   const maxSet=r.maxSet*(u==='m'?1/0.3048:1);if(maxSet>600)W.push(`Longest setup ${f(r.maxSet,0)} ${u}: sight lengths over about 300 ft increase reading, collimation and refraction error.`);
+   if(Math.abs(r.e)>0&&r.K>0&&r.K<0.05)W.push('Run under 50 m: the √K limit becomes very small; check the agency minimum.')}
+  AK.warns($('#warns'),W);const st=$('#rst');st.hidden=!num(r.e)||!num(r.allow);st.className='status '+(r.ok?'ok':'bad');st.textContent=r.ok?'Meets closure standard':'Does not meet closure standard';
+  AK.kpis($('#kpis'),[{l:'Observed closing',v:f(r.obs,3),u},{l:'Known closing',v:f(r.known,3),u},{l:'Allowable',v:f(r.allow,3),u,cls:r.ok?'ok':'bad'},
+   {l:`Run length, ${r.n>0?r.n:0} setups`,v:u==='ft'?f(r.Mi,3):f(r.K,3),u:u==='ft'?'mi':'km'},{l:'ΣBS − ΣFS',v:f(r.chk,3),u,cls:r.chkOK?'ok':'bad'}]);
+  table(S,r);draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cAdj',cfgAdj);AK.chart('cMis',cfgMis)},
+ scenarios:{cols:[['Setups',(S,r)=>r.n],['Length',(S,r)=>f(r.L,0)+' '+r.u],['e',(S,r)=>f(r.e,3)],['Allowable',(S,r)=>f(r.allow,3)],['Standard',(S,r)=>S.order===5?`${S.cmm} mm√K`:ORD[S.order][0]],['Result',(S,r)=>r.ok?'Meets':'Fails']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#prof'),1200);const u=r.u;
+  const c1=await AK.chartPNG(cfgAdj,640,280),c2=await AK.chartPNG(cfgMis,640,280);const v=x=>num(x)?f(x,3):'';
+  return{title:'Differential Leveling: Reduction, Closure and Adjustment',short:'Differential leveling | HI method',filename:`Leveling ${S.proj||''}`,
+   headline:{label:'Misclosure on closing benchmark',value:`e = ${num(r.e)?(r.e>=0?'+':'')+f(r.e,3):'-'} ${u}`,side:[`Allowable +/-${f(r.allow,3)} ${u}`,`${S.order===5?'Custom':ORD[S.order][0]}, ${f(r.m,1)} mm sqrt K`,r.ok?'Meets closure standard':'Does not meet closure standard']},
+   sections:[{h:'Inputs',kv:[['Units',u==='ft'?'feet':'metres'],['Starting BM elevation',`${f(S.elStart,3)} ${u}`],['Closing BM elevation',S.loop?'closed loop (= start)':`${f(S.elEnd,3)} ${u}`],
+     ['Closure standard',`${S.order===5?'Custom':ORD[S.order][0]}, ${S.ctype==='loop'?'loop/line':'section'} limit ${f(r.m,1)} mm sqrt K (${f(r.mft,4)} ft sqrt M)`],['Adjustment',r.method==='dist'?'proportional to distance':'proportional to setups']]},
+    {h:'Results',kv:[['Sum BS / Sum FS',`${f(r.sBS,3)} / ${f(r.sFS,3)} ${u}`],['Arithmetic check',`${f(r.chk,3)} = ${f(r.dEl,3)} ${r.chkOK?'(closes)':'(FAILS)'}`],['Observed / known closing elevation',`${f(r.obs,3)} / ${f(r.known,3)} ${u}`],
+     ['Misclosure e',`${f(r.e,4)} ${u}`],['Run length',`${f(r.L,1)} ${u} = ${f(r.K,4)} km = ${f(r.Mi,4)} mi; ${r.n} setups`],['Allowable',`${f(r.allow,4)} ${u}`],['Result',r.ok?'Meets':'Does not meet']]},
+    fig&&{h:'Profile of the run',image:fig,caption:'Turning points, instrument heights and lines of sight; vertical scale exaggerated.',maxH:240},
+    {h:'Reduced and adjusted level notes',table:{head:[['Station','BS','HI','IS','FS','Elevation',r.method==='dist'?'Cum. dist':'Setup','Correction','Adjusted']],
+     body:r.rows.map(o=>[o.st,v(o.bs),v(o.HI),v(o.is),v(o.fs),v(o.el),o.type==='IS'?'':r.method==='dist'?(num(o.cum)?f(o.cum,1):''):(num(o.setup)?String(o.setup):''),num(o.c)?f(o.c,4):'',v(o.adj)]),
+     foot:[['Sum',f(r.sBS,3),'','',f(r.sFS,3),`d ${f(r.dEl,3)}`,r.method==='dist'?f(r.L,1):`${r.n}`,'','']]},right:[1,2,3,4,5,6,7,8]},
+    {h:'Computation',lines:[`1. HI = El + BS; El = HI - FS (or - IS), per setup (see table).`,`2. Check: Sum BS - Sum FS = ${f(r.sBS,3)} - ${f(r.sFS,3)} = ${f(r.chk,3)}; El last - El first = ${f(r.obs,3)} - ${f(S.elStart,3)} = ${f(r.dEl,3)}`,
+     `3. e = ${f(r.obs,3)} - ${f(r.known,3)} = ${f(r.e,4)} ${u}`,`4. Allowable = ${f(r.m,1)} sqrt(${f(r.K,4)}) mm = ${f(r.m*Math.sqrt(r.K),2)} mm = ${f(r.allow,4)} ${u}`,
+     r.method==='dist'?`5. c_i = -e L_i / L = -(${f(r.e,4)}) L_i / ${f(r.L,1)}; side shots at L_BS + l_j/2`:`5. c_i = -e j / n = -(${f(r.e,4)}) j / ${r.n}; side shots at j - 1/2`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Cumulative adjustment',image:{url:c1,w:640,h:280},maxH:220},c2&&{h:'Misclosure against allowable',image:{url:c2,w:640,h:280},maxH:220}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.'}}
+});
+}
+</script>
+</body>
+</html>
