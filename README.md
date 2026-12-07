@@ -8,7 +8,7 @@ Engineering calculators for Alaimo Group disciplines. Each calculator includes:
 - The computation, with the inputs substituted into each equation, followed by the derivation, assumptions, limits of applicability and references.
 - PDF output (inputs, results, computation listing, figures), saved scenarios, and links that reproduce a set of inputs.
 
-<!-- COUNTS -->**60 calculators ready** across 9 disciplines, with 48 more on the roadmap.<!-- /COUNTS -->
+<!-- COUNTS -->**63 calculators ready** across 9 disciplines, with 45 more on the roadmap.<!-- /COUNTS -->
 
 ## Calculators
 
@@ -29,7 +29,7 @@ Engineering calculators for Alaimo Group disciplines. Each calculator includes:
 | [Crash rate](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/transportation/crash-rate.html) | Intersection and segment crash rates per MEV and per 100 MVM, with critical rate. | HSM |
 | [Traffic growth & ESALs](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/transportation/esal.html) | Design-period ESALs from AADT, truck percentage and growth. | AASHTO 1993 |
 
-### Stormwater & Drainage (6 ready)
+### Stormwater & Drainage (9 ready)
 
 | Calculator | What it does | Basis |
 |---|---|---|
@@ -39,6 +39,9 @@ Engineering calculators for Alaimo Group disciplines. Each calculator includes:
 | [NRCS curve number runoff](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/stormwater/curve-number.html) | Runoff depth and volume from rainfall and composite CN. | TR-55, NJ |
 | [Time of concentration (TR-55)](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/stormwater/time-of-concentration.html) | Segmental travel time: sheet, shallow concentrated and channel flow. | TR-55 |
 | [Outlet structure rating](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/stormwater/orifice-weir.html) | Stage-discharge for orifices and weirs in a multi-stage outlet. | HEC-22 |
+| [Detention storage estimate](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/stormwater/detention-estimate.html) | Preliminary storage volume by modified rational and triangular hydrographs. | NJ |
+| [NJ water quality storm](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/stormwater/water-quality-storm.html) | Water quality design storm volume and peak (1.25 in / 2 hr). | N.J.A.C. 7:8 |
+| [Infiltration basin drain time](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/stormwater/infiltration-drain.html) | Drain time and footprint from design permeability. | NJ BMP Manual |
 
 ### Water & Wastewater (6 ready)
 

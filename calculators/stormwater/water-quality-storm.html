@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NJ Water Quality Storm | Alaimo Engineering Calculators</title>
+<meta name="description" content="New Jersey water quality design storm (1.25 in over 2 hours, N.J.A.C. 7:8-5.5): runoff volume by the NRCS method for pervious and impervious areas, and peak water quality flow by the rational method with the intensity curve derived from the NJDEP distribution.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+<style>
+.dist summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center}
+.dgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.dgrid label{display:block;font-size:12px;color:var(--mute);font-weight:600}
+.dgrid input{width:100%;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--soft);font-size:15px;min-height:40px;text-align:right}
+.dgrid input.ov{border-color:var(--gold)}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Stormwater &amp; Drainage</a><span class="sep">/</span><span>NJ water quality storm</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Stormwater &amp; Drainage</div>
+  <h1>NJ water quality storm</h1>
+  <p>Runoff volume and peak flow for the N.J.A.C. 7:8-5.5 water quality design storm (1.25 in in 2 hours): NRCS runoff computed separately for impervious and pervious cover, and rational peak flow with the intensity curve derived from the NJDEP distribution.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="Q=\frac{(P-0.2S)^2}{P+0.8S},\quad Q_p=C\,i_{WQ}(t_c)\,A" data-inline></span><small>P = 1.25 in, S = 1000/CN &minus; 10 in; Q<sub>p</sub> in cfs, i in in/hr, A in ac</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Drainage area <span>Area draining to the water quality BMP</span></h2><div id="inArea"></div></div>
+  <div class="sec"><h2>Runoff volume <span>NRCS runoff equation, covers computed separately</span></h2><div id="inVol"></div></div>
+  <div class="sec"><h2>Peak flow <span>Rational method with the water quality intensity curve</span></h2><div id="inPeak"></div></div>
+  <div class="sec"><h2>BMP capacity <span>Check against the device or basin provided</span></h2><div id="inBmp"></div></div>
+  <div class="sec dist"><h2>Design storm distribution <span>Cumulative rainfall (in) at 5-min steps</span></h2>
+   <details id="dDet"><summary>Edit the cumulative table</summary>
+    <p class="note">Transcribed from the 5-minute version of the N.J.A.C. 7:8-5.5 water quality design storm distribution table. The 60, 65, 70 and 120-minute values were checked against published copies; confirm the rest against the current rule. Edited cells are outlined.</p>
+    <div class="dgrid" id="dGrid"></div>
+    <p style="margin-top:8px"><button class="btn alt mini" id="dReset" type="button">Restore table values</button></p>
+   </details></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="sec" viewBox="0 0 800 520" role="img" aria-label="Water quality storm hyetograph and site covers draining to the BMP"></svg>
+   <div class="qbox"><div class="k" id="rk">Water quality runoff volume</div><div class="q"><span id="rv">-</span><small id="ru">ft&sup3;</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>The design storm and its rainfall excess, the intensity curve used for the peak, and runoff depth against curve number.</p>
+ <div class="charts">
+  <div class="card"><h3>Hyetograph and rainfall excess</h3><p class="sub">5-minute rainfall intensity of the 1.25 in / 2 h storm, with NRCS rainfall excess for each cover. Excess intensity times area is the unrouted NRCS runoff rate.</p><div class="cfig"><canvas id="cHy"></canvas></div></div>
+  <div class="card"><h3>Water quality intensity against duration</h3><p class="sub">Maximum average intensity of the distribution over any window of length t<sub>c</sub>. The dot is your design t<sub>c</sub>.</p><div class="cfig"><canvas id="cI"></canvas></div></div>
+  <div class="card"><h3>Runoff depth against curve number</h3><p class="sub">NRCS runoff for P = 1.25 in. No runoff below CN 61.5. The dots are your covers.</p><div class="cfig"><canvas id="cCN"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. Lot 12 parking, MTD-1" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Design storm</b>P = 1.25 in over 120 min. Cumulative rainfall P(t) is linear interpolation of the 5-minute table, which reproduces the 1-minute table (0.00166 in at 1 min = 0.0083/5).</div>
+  <div><b>2. Runoff volume</b>NRCS runoff depth with I<sub>a</sub> = 0.2S for the impervious and pervious covers separately, each times its own area; 1 ac-in = 3,630 ft&sup3;. Impervious cover uses CN 98 or, as an option, the full 1.25 in with no losses. A composite-CN result is shown for comparison only.</div>
+  <div><b>3. Intensity curve</b>i<sub>WQ</sub>(D) = 60 max<sub>t</sub>[P(t+D) &minus; P(t)]/D. P is piecewise linear, so the window sum is piecewise linear in t and its maximum lies at a start time t = 5k or t = 5k &minus; D. All such candidates in [0, 120 &minus; D] are evaluated exactly; no iteration.</div>
+  <div><b>4. Peak flow</b>Q<sub>p</sub> = C i<sub>WQ</sub>(t<sub>c</sub>) A with C area-weighted from the two covers, or an entered intensity.</div>
+  <div><b>5. Excess hyetograph</b>Cumulative excess Q(P(t)) per cover at 1-minute steps, differenced to rates. Not routed; shown for comparison with the rational peak.</div>
+  <div><b>6. Checks</b>Table non-decreasing and ending at 1.25 in; device flow capacity &ge; Q<sub>p</sub>, or storage volume &ge; V<sub>WQ</sub>; CN and t<sub>c</sub> in their usual ranges.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Rainfall of the design storm falls uniformly over the drainage area. (2) NRCS runoff equation with I<sub>a</sub> = 0.2S and average antecedent conditions. (3) Each cover is hydrologically separate (runoff from impervious surface is not routed over pervious soil). (4) For the peak, the rational method's equilibrium assumption holds over a window of length t<sub>c</sub>.</p>
+
+ <div class="thm"><b>1. NRCS runoff equation.</b> After the initial abstraction I<sub>a</sub>, the NRCS hypothesis is that the ratio of actual to potential retention equals the ratio of runoff to available rainfall:
+  <div class="eq" data-tex="\frac{F}{S}=\frac{Q}{P-I_a},\quad F=P-I_a-Q\ \Longrightarrow\ Q=\frac{(P-I_a)^2}{P-I_a+S},\quad I_a=0.2S\ \Rightarrow\ Q=\frac{(P-0.2S)^2}{P+0.8S}"></div>
+  with S = 1000/CN &minus; 10 in, and Q = 0 for P &le; I<sub>a</sub>.</div>
+
+ <div class="thm"><b>2. Theorem: pervious cover with CN &le; 61.5 produces no water quality runoff.</b> Runoff starts only when P &gt; 0.2S:
+  <div class="eq" data-tex="P>0.2S\iff S<5P\iff \frac{1000}{CN}-10<5P\iff CN>\frac{1000}{10+5P}=\frac{1000}{16.25}=61.54"></div>
+  So lawn on HSG A and B soils (CN well below 61.5) generates zero runoff by this equation in the 1.25 in storm, and the water quality volume comes from impervious cover and wetter soils.&nbsp;&#8718;</div>
+
+ <div class="thm"><b>3. Volume units.</b> One acre-inch is
+  <div class="eq" data-tex="1\ \text{ac}\cdot\text{in}=43{,}560\ \text{ft}^2\times\tfrac{1}{12}\ \text{ft}=3{,}630\ \text{ft}^3,\qquad V_{WQ}=3630\,(Q_{imp}A_{imp}+Q_{perv}A_{perv})"></div>
+  For impervious cover with CN 98, S = 0.2041 in, I<sub>a</sub> = 0.0408 in and Q = 1.0346 in, so each impervious acre yields about 3,756 ft&sup3;. The full-depth option gives 1.25 in, 4,538 ft&sup3; per acre.</div>
+
+ <div class="thm"><b>4. Separate covers versus composite CN.</b> Q(P, CN) is not linear in CN, so the runoff of an area-weighted CN is not the area-weighted runoff. Near the threshold of property 2 the composite CN can fall below 61.5 and return zero runoff while the impervious part alone produces about 1 in. For small storms the separate calculation is the larger, physically consistent result; Part 1 shows both.</div>
+
+ <div class="thm"><b>5. The water quality intensity curve.</b> For a window [t, t+D] the average intensity is 60[P(t+D) &minus; P(t)]/D in/hr. Its maximum over t defines i<sub>WQ</sub>(D). Where P is differentiable with rate r = dP/dt, an interior maximum needs
+  <div class="eq" data-tex="\frac{d}{dt}\big[P(t+D)-P(t)\big]=r(t+D)-r(t)=0"></div>
+  so the critical window has equal intensities at both ends. The table is symmetric about 60 min (each 5-min increment before 60 equals the mirror increment after), so the window is centred on the peak.<br>
+  <i>Theorem: i<sub>WQ</sub>(D) = 3.20 in/hr for every D &le; 10 min.</i> Between 55 and 65 min the table rises from 0.3583 to 0.8917 in at the constant rate 0.5334/10 = 0.05334 in/min, and every other 5-minute rate is at most 0.1/5 = 0.02 in/min. A window of length D &le; 10 inside [55, 65] averages exactly 0.05334 in/min, and any other window mixes in lower rates, so
+  <div class="eq" data-tex="i_{WQ}(D)=60\times0.05334=3.20\ \text{in/hr},\qquad D\le10\ \text{min}\qquad\blacksquare"></div>
+  Longer windows are the 10-minute core plus equal amounts of the adjacent rates, e.g. D = 20 min spans 50 to 70 min: 60(0.9917 &minus; 0.2583)/20 = 2.20 in/hr.</div>
+
+ <div class="thm"><b>6. Rational peak and units.</b> Q = CiA with 1 ac&middot;in/hr = 43,560/12/3,600 = 1.0083 cfs, written as Q = CiA in cfs by convention. C is area-weighted: C = (C<sub>imp</sub>A<sub>imp</sub> + C<sub>perv</sub>A<sub>perv</sub>)/A.</div>
+
+ <div class="thm"><b>7. Rainfall excess rate.</b> By the chain rule the excess rate of a cover is the rainfall rate times the slope of the runoff curve:
+  <div class="eq" data-tex="\frac{dQ}{dt}=\frac{dQ}{dP}\,\frac{dP}{dt},\qquad \frac{dQ}{dP}=\frac{(P-I_a)(P-I_a+2S)}{(P-I_a+S)^2}\ \in[0,1)"></div>
+  dQ/dP rises through the storm, so pervious excess lags the impervious excess and peaks after the rainfall peak has started.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>The NRCS equation is least reliable for small storms such as the 1.25 in event; small changes in CN move pervious runoff strongly. Use the cover CN your agency accepts.</li>
+  <li>The intensity curve here is computed from the distribution table; compare it with the curve published in the NJ Stormwater BMP Manual for the reviewing agency.</li>
+  <li>The rational peak suits small, mostly impervious areas draining to flow-through devices. For larger or mixed areas, route the water quality storm with an NRCS unit hydrograph.</li>
+  <li>The BMP check compares capacity only. TSS removal rates, device certification and drain-down requirements are set by N.J.A.C. 7:8-5.5 and the BMP Manual and are not evaluated.</li>
+  <li>Which impervious method is acceptable (CN 98 or full depth) and any minimum t<sub>c</sub> are agency decisions; confirm before submission.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>NJDEP. N.J.A.C. 7:8-5.5, Stormwater runoff quality standards (water quality design storm and its distribution table). <a href="https://dep.nj.gov/stormwater/">dep.nj.gov/stormwater</a></li>
+  <li>NJDEP. New Jersey Stormwater Best Management Practices Manual, Chapter 5, Computing Stormwater Runoff Rates and Volumes. <a href="https://dep.nj.gov/stormwater/bmp-manual/">dep.nj.gov</a></li>
+  <li>USDA NRCS (1986). Urban Hydrology for Small Watersheds, Technical Release 55, 2nd ed., Ch. 2 and Table 2-2a.</li>
+  <li>USDA NRCS (2004). National Engineering Handbook, Part 630 Hydrology, Ch. 10, Estimation of Direct Runoff from Storm Rainfall.</li>
+  <li>Kuichling, E. (1889). The relation between the rainfall and the discharge of sewers in populous districts. Transactions of the ASCE, 20.</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,$$,f,tf,sig,svg,pal,esc}=AK;
+const PWQ=1.25,DUR=120,DT=5;
+/* N.J.A.C. 7:8-5.5 water quality design storm, cumulative rainfall (in) at 0, 5, ..., 120 min (5-minute version of the table). */
+const DIST=[0,0.0083,0.0166,0.0250,0.0500,0.0750,0.1000,0.1330,0.1660,0.2000,0.2583,0.3583,0.6250,0.8917,0.9917,1.0500,1.0840,1.1170,1.1500,1.1750,1.2000,1.2250,1.2334,1.2417,1.2500];
+const IMP='#7d8796',PERV='#6f9a4f',BLUE='#3f7cac';
+
+/* ---------- pure calculation ---------- */
+const Pof=(d,t)=>{if(!(t>0))return d[0];if(t>=DUR)return d[d.length-1];const k=Math.floor(t/DT),u=(t-k*DT)/DT;return d[k]+(d[k+1]-d[k])*u};
+function iWQ(d,D){if(!(D>0))D=1e-6;if(D>=DUR)return{i:60*(d[d.length-1]-d[0])/DUR,t0:0,dP:d[d.length-1]-d[0]};let best=-Infinity,bt=0;
+ for(let k=0;k<d.length;k++)for(const t of [k*DT,k*DT-D]){if(t<-1e-12||t>DUR-D+1e-12)continue;const tt=Math.min(Math.max(t,0),DUR-D),v=Pof(d,tt+D)-Pof(d,tt);if(v>best+1e-12){best=v;bt=tt}}
+ return{i:60*best/D,t0:bt,dP:best}}
+const Sof=cn=>1000/cn-10;
+const runoff=(P,cn)=>{if(!(cn>0&&cn<=100))return NaN;if(cn>=100)return P;const S=Sof(cn),Ia=0.2*S;return P>Ia?(P-Ia)*(P-Ia)/(P+0.8*S):0};
+function calc(S){const r={};const d=(S.dist&&S.dist.length===DIST.length)?S.dist.map(Number):DIST.slice();r.d=d;
+ r.mono=d.every((v,k)=>Number.isFinite(v)&&v>=0&&(k===0||v>=d[k-1]-1e-12));r.Ptot=d[d.length-1];r.edited=d.some((v,k)=>Math.abs(v-DIST[k])>1e-9);
+ const Ai=Math.max(0,S.Ai),Ap=Math.max(0,S.Ap);r.Ai=Ai;r.Ap=Ap;r.A=Ai+Ap;r.ok=r.A>0;
+ const P=PWQ;r.P=P;
+ r.Si=Sof(S.cnI);r.Iai=0.2*r.Si;r.Qi=S.impM==='full'?P:runoff(P,S.cnI);
+ r.Sp=Sof(S.cnP);r.Iap=0.2*r.Sp;r.Qp=runoff(P,S.cnP);
+ r.Vi=3630*r.Qi*Ai;r.Vp=3630*r.Qp*Ap;r.V=r.Vi+r.Vp;
+ r.CNc=r.A>0?(S.cnI*Ai+S.cnP*Ap)/r.A:NaN;r.Qc=runoff(P,r.CNc);r.Vc=3630*r.Qc*r.A;
+ r.Qeq=r.A>0?r.V/3630/r.A:NaN; // area-weighted runoff depth
+ r.C=r.A>0?(S.Ci*Ai+S.Cp*Ap)/r.A:NaN;
+ const w=r.mono&&r.Ptot>0?iWQ(d,S.tc):{i:NaN,t0:NaN,dP:NaN};r.iCurve=w.i;r.t0=w.t0;r.dPw=w.dP;
+ r.i=S.iM==='u'?S.iU:r.iCurve;r.Qpk=r.C*r.i*r.A;
+ // excess hyetograph at 1-min steps (unrouted)
+ let pi=0,pp=0,pk=0,tk=0;r.ex=[];for(let t=1;t<=DUR;t++){const Pt=Pof(d,t)*(P/(r.Ptot||P)),qi=S.impM==='full'?Pt:runoff(Pt,S.cnI),qp=runoff(Pt,S.cnP);const ri=60*(qi-pi),rp=60*(qp-pp);pi=qi;pp=qp;
+  const q=(ri*Ai+rp*Ap);if(q>pk){pk=q;tk=t}r.ex.push({t,ri,rp})}
+ r.qEx=pk;r.tEx=tk; // ac·in/hr ≈ cfs
+ if(S.bm==='flow'){r.cap=S.capQ;r.pass=r.Qpk<=S.capQ+1e-9;r.util=r.Qpk/S.capQ}else{r.cap=S.capV;r.pass=r.V<=S.capV+1e-9;r.util=r.V/S.capV}
+ return r}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#sec');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const defs=svg('defs',{},s),mk=svg('marker',{id:'ar',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:P.ink},mk);
+ // hyetograph inset, top right
+ const hx=440,hy=30,hw=330,hh=140,d=r.d,pk5=Math.max(...d.slice(1).map((v,k)=>60*(v-d[k])/DT)),imax=Math.max(4,pk5);
+ svg('rect',{x:hx-12,y:hy-18,width:hw+24,height:hh+44,rx:8,fill:P.card,stroke:P.line},s);
+ for(let k=0;k<d.length-1;k++){const ik=60*(d[k+1]-d[k])/DT,h=hh*Math.max(0,ik)/imax;svg('rect',{x:hx+hw*k/24+1,y:hy+hh-h,width:hw/24-2,height:h,fill:BLUE,'fill-opacity':.7},s)}
+ const cum=d.map((v,k)=>`${hx+hw*k/24},${hy+hh-hh*v/Math.max(r.Ptot,0.01)}`).join(' ');svg('polyline',{points:cum,fill:'none',stroke:P.gold,'stroke-width':2.2},s);
+ if(Number.isFinite(r.t0)&&S.iM!=='u'){svg('rect',{x:hx+hw*r.t0/DUR,y:hy,width:Math.max(2,hw*Math.min(S.tc,DUR)/DUR),height:hh,fill:P.bad,'fill-opacity':.12,stroke:P.bad,'stroke-dasharray':'4 3'},s)}
+ svg('line',{x1:hx,y1:hy+hh,x2:hx+hw,y2:hy+hh,stroke:P.mute},s);
+ svg('text',{x:hx,y:hy-4,'font-size':12.5,fill:P.mute,text:`${f(r.Ptot,2)} in in 2 h · peak 5-min ${f(pk5,2)} in/hr`},s);
+ svg('text',{x:hx+hw,y:hy+hh+16,'text-anchor':'end','font-size':12.5,fill:P.mute,text:'0 to 120 min · shaded: tc window'},s);
+ // covers strip
+ const y0=292,hgt=140,x0=40,wTot=560,A=r.A>0?r.A:1,wi=wTot*r.Ai/A,wp=wTot*r.Ap/A;
+ // rain
+ for(let x=x0+12;x<x0+wTot;x+=26)for(const yy of [244,266])svg('line',{x1:x,y1:yy,x2:x-5,y2:yy+12,stroke:BLUE,'stroke-width':1.6,'stroke-linecap':'round'},s);
+ svg('text',{x:x0+wTot,y:234,'text-anchor':'end','font-size':14,'font-weight':600,fill:P.ink,text:`P = ${f(PWQ,2)} in over 2 h (N.J.A.C. 7:8-5.5)`},s);
+ const blk=(x,w,col,name,area,q,extra)=>{if(w<1)return;svg('rect',{x,y:y0,width:w,height:hgt,fill:col,'fill-opacity':P.dark?.45:.35,stroke:col},s);
+  // rainfall column vs runoff column
+  const bw=Math.min(28,w/5),bx=x+w-bw*2.6,bh=100,by=y0+hgt-14;
+  if(w>110){svg('rect',{x:bx,y:by-bh,width:bw,height:bh,fill:'none',stroke:P.ink,'stroke-dasharray':'3 3'},s);
+   const qh=bh*Math.max(0,q)/PWQ;svg('rect',{x:bx+bw+6,y:by-qh,width:bw,height:qh,fill:BLUE},s);
+   svg('text',{x:bx+bw/2,y:by+12,'text-anchor':'middle','font-size':11,fill:P.ink,text:'P'},s);svg('text',{x:bx+bw*1.5+6,y:by+12,'text-anchor':'middle','font-size':11,fill:P.ink,text:'Q'},s)}
+  if(w>70){svg('text',{x:x+10,y:y0+24,'font-size':14,'font-weight':600,fill:P.ink,text:name},s);svg('text',{x:x+10,y:y0+44,'font-size':13,fill:P.ink,text:`${f(area,2)} ac`},s);
+   svg('text',{x:x+10,y:y0+62,'font-size':13,fill:P.ink,text:extra},s);svg('text',{x:x+10,y:y0+80,'font-size':13,fill:P.ink,text:`Q = ${f(q,3)} in`},s)}};
+ blk(x0,wi,IMP,'Impervious',r.Ai,r.Qi,S.impM==='full'?'full depth':`CN ${f(S.cnI,0)}`);blk(x0+wi,wp,PERV,'Pervious',r.Ap,r.Qp,`CN ${f(S.cnP,0)}`);
+ // arrow to BMP
+ const bx=650,byy=y0+35;svg('line',{x1:x0+wTot+6,y1:y0+hgt/2,x2:bx-8,y2:y0+hgt/2,stroke:P.ink,'stroke-width':2,'marker-end':'url(#ar)'},s);
+ svg('rect',{x:bx,y:byy,width:130,height:80,rx:8,fill:P.card,stroke:r.pass?P.ok:P.bad,'stroke-width':2.5},s);
+ svg('text',{x:bx+65,y:byy+26,'text-anchor':'middle','font-size':14,'font-weight':600,fill:P.ink,text:'WQ BMP'},s);
+ svg('text',{x:bx+65,y:byy+46,'text-anchor':'middle','font-size':12.5,fill:P.ink,text:S.bm==='flow'?`cap. ${f(S.capQ,2)} cfs`:`cap. ${f(S.capV,0)} ft³`},s);
+ svg('text',{x:bx+65,y:byy+64,'text-anchor':'middle','font-size':12.5,fill:r.pass?P.ok:P.bad,text:r.pass?'adequate':'undersized'},s);
+ svg('text',{x:x0,y:y0+hgt+30,'font-size':15,'font-weight':600,fill:P.ink,text:`VWQ = ${f(r.V,0)} ft³   ·   Qp = ${f(r.Qpk,2)} cfs at tc = ${f(S.tc,1)} min (i = ${f(r.i,2)} in/hr)`},s);
+ svg('text',{x:x0,y:y0+hgt+52,'font-size':12.5,fill:P.mute,text:'Cover widths proportional to area. Bars: rainfall P (dashed) and runoff depth Q (filled), same scale.'},s);
+ AK.legend($('#legend'),[[BLUE,'Rainfall / runoff'],[P.gold,'Cumulative rainfall',true],[IMP,'Impervious'],[PERV,'Pervious'],[P.bad,'tc window (max intensity)',true]]);
+}
+
+/* ---------- live proof ---------- */
+function live(S,r){const st=[];
+ st.push({t:'Design storm',tex:`P=${tf(PWQ,2)}\\ \\text{in over }120\\ \\text{min},\\quad P(60)=${tf(Pof(r.d,60),4)},\\ P(65)=${tf(Pof(r.d,65),4)},\\ P(120)=${tf(r.Ptot,4)}\\ \\text{in}`,x:r.edited?'Distribution table edited by the user.':'Rule table values.'});
+ if(S.impM==='full')st.push({t:'Impervious runoff (full depth)',tex:`Q_{imp}=P=${tf(PWQ,3)}\\ \\text{in}`,x:'All rainfall on impervious cover runs off (no initial abstraction).'});
+ else st.push({t:'Impervious runoff (NRCS)',tex:`S=\\frac{1000}{${tf(S.cnI,0)}}-10=${tf(r.Si,4)},\\ I_a=${tf(r.Iai,4)},\\ Q_{imp}=\\frac{(${tf(PWQ,2)}-${tf(r.Iai,4)})^2}{${tf(PWQ,2)}+0.8(${tf(r.Si,4)})}=${tf(r.Qi,4)}\\ \\text{in}`});
+ st.push({t:'Pervious runoff (NRCS)',tex:r.Qp>0?`S=\\frac{1000}{${tf(S.cnP,0)}}-10=${tf(r.Sp,3)},\\ I_a=${tf(r.Iap,3)},\\ Q_{perv}=\\frac{(${tf(PWQ,2)}-${tf(r.Iap,3)})^2}{${tf(PWQ,2)}+0.8(${tf(r.Sp,3)})}=${tf(r.Qp,4)}\\ \\text{in}`:`S=${tf(r.Sp,3)},\\ I_a=0.2S=${tf(r.Iap,3)}\\ \\ge P\\ \\Rightarrow\\ Q_{perv}=0`,x:r.Qp>0?'':'CN at or below 61.5 gives no runoff for 1.25 in (Part 2, section 2).'});
+ st.push({t:'Water quality volume',tex:`V_{WQ}=3630\\,(${tf(r.Qi,4)}\\times${tf(r.Ai,2)}+${tf(r.Qp,4)}\\times${tf(r.Ap,2)})=${tf(r.Vi,0)}+${tf(r.Vp,0)}=${tf(r.V,0)}\\ \\text{ft}^3`,x:`${f(r.V/43560,4)} ac-ft; area-weighted runoff depth ${f(r.Qeq,3)} in.`});
+ st.push({t:'Composite-CN comparison',tex:`CN_c=\\frac{${tf(S.cnI,0)}(${tf(r.Ai,2)})+${tf(S.cnP,0)}(${tf(r.Ap,2)})}{${tf(r.A,2)}}=${tf(r.CNc,1)},\\ Q_c=${tf(r.Qc,4)}\\ \\text{in},\\ V_c=${tf(r.Vc,0)}\\ \\text{ft}^3`,x:`Separate covers give ${Number.isFinite(r.Vc)&&r.Vc>0?f((r.V/r.Vc-1)*100,1)+'% more':'the volume shown above'}; the composite figure is not used.`});
+ if(S.iM==='u')st.push({t:'Intensity (entered)',tex:`i=${tf(r.i,3)}\\ \\text{in/hr}`,x:`The curve from the table gives ${f(r.iCurve,3)} in/hr at t<sub>c</sub> = ${f(S.tc,1)} min.`});
+ else st.push({t:'Water quality intensity at tc',tex:`i_{WQ}(${tf(S.tc,1)})=\\frac{60\\,[P(${tf(r.t0+S.tc,2)})-P(${tf(r.t0,2)})]}{${tf(S.tc,1)}}=\\frac{60\\times${tf(r.dPw,4)}}{${tf(S.tc,1)}}=${tf(r.i,3)}\\ \\text{in/hr}`,x:`Maximum-intensity window starts at ${f(r.t0,2)} min.`});
+ st.push({t:'Runoff coefficient',tex:`C=\\frac{${tf(S.Ci,2)}(${tf(r.Ai,2)})+${tf(S.Cp,2)}(${tf(r.Ap,2)})}{${tf(r.A,2)}}=${tf(r.C,3)}`});
+ st.push({t:'Peak water quality flow',tex:`Q_p=C\\,i\\,A=${tf(r.C,3)}\\times${tf(r.i,3)}\\times${tf(r.A,2)}=${tf(r.Qpk,3)}\\ \\text{cfs}`});
+ st.push({t:'Unrouted NRCS excess peak',tex:`q_{ex}=\\max_t\\Big(\\frac{dQ_{imp}}{dt}A_{imp}+\\frac{dQ_{perv}}{dt}A_{perv}\\Big)=${tf(r.qEx,3)}\\ \\text{cfs at }t=${tf(r.tEx,0)}\\ \\text{min}`,x:'1-minute differences of the cumulative NRCS excess, with no watershed storage; an upper bound on the NRCS runoff rate, shown for comparison with the rational peak.'});
+ st.push(S.bm==='flow'?{t:'Device capacity check',tex:`Q_p=${tf(r.Qpk,3)}\\ ${r.pass?'\\le':'>'}\\ Q_{cap}=${tf(S.capQ,3)}\\ \\text{cfs}\\quad(${tf(r.util*100,0)}\\%)`}:{t:'Storage capacity check',tex:`V_{WQ}=${tf(r.V,0)}\\ ${r.pass?'\\le':'>'}\\ V_{cap}=${tf(S.capV,0)}\\ \\text{ft}^3\\quad(${tf(r.util*100,0)}\\%)`});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgHy(P){const r=APP.R,d=r.d,o=AK.chartBase(P,'Time (min)','Intensity (in/hr)');
+ const bars=[];for(let k=0;k<d.length-1;k++){const ik=60*(d[k+1]-d[k])/DT;bars.push({x:k*DT,y:ik},{x:(k+1)*DT,y:ik})}
+ const ex=(key)=>{const a=[];for(let k=0;k<r.ex.length;k+=5){let s=0;for(let j=0;j<5;j++)s+=r.ex[k+j]?r.ex[k+j][key]:0;a.push({x:k,y:s/5},{x:k+5,y:s/5})}return a};
+ o.scales.x.min=0;o.scales.x.max=120;o.scales.y.min=0;
+ return{type:'line',data:{datasets:[{label:'Rainfall',data:bars,borderColor:BLUE,backgroundColor:AK.alpha(BLUE,.2),fill:true,borderWidth:2,pointRadius:0},
+  {label:'Excess, impervious',data:ex('ri'),borderColor:IMP,borderWidth:2.2,pointRadius:0,borderDash:[6,4]},{label:'Excess, pervious',data:ex('rp'),borderColor:PERV,borderWidth:2.2,pointRadius:0}]},options:o}}
+function cfgI(P){const S=APP.S,r=APP.R,o=AK.chartBase(P,'Duration / tc (min)','Max average intensity (in/hr)'),pts=[];
+ if(r.mono&&r.Ptot>0)for(let D=1;D<=120;D+=1)pts.push({x:D,y:iWQ(r.d,D).i});o.scales.x.min=0;o.scales.x.max=120;o.scales.y.min=0;
+ return{type:'line',data:{datasets:[{label:'iWQ(D) from the distribution',data:pts,borderColor:P.series[0],borderWidth:2.5,pointRadius:0},{label:'Design tc',type:'scatter',data:[{x:S.tc,y:r.i}],backgroundColor:P.bad,pointRadius:7}]},options:o}}
+function cfgCN(P){const S=APP.S,r=APP.R,o=AK.chartBase(P,'Curve number CN','Runoff depth Q (in)'),pts=[];for(let cn=40;cn<=100;cn+=0.5)pts.push({x:cn,y:runoff(PWQ,cn)});
+ o.scales.x.min=40;o.scales.x.max=100;o.scales.y.min=0;o.scales.y.max=1.3;
+ const pt=[{x:S.cnP,y:r.Qp,c:PERV}];if(S.impM!=='full')pt.push({x:S.cnI,y:r.Qi,c:IMP});
+ return{type:'line',data:{datasets:[{label:'Q at P = 1.25 in',data:pts,borderColor:P.series[0],borderWidth:2.5,pointRadius:0},{label:'P = 1.25 in',data:[{x:40,y:PWQ},{x:100,y:PWQ}],borderColor:P.gold,borderDash:[6,4],borderWidth:1.6,pointRadius:0},
+  {label:'Composite CN',type:'scatter',data:[{x:r.CNc,y:r.Qc}],backgroundColor:P.mute,pointRadius:6,pointStyle:'triangle'},
+  {label:'Your covers',type:'scatter',data:pt.map(p=>({x:p.x,y:p.y})),backgroundColor:pt.map(p=>p.c),pointRadius:7}]},options:o}}
+
+/* ---------- custom input: distribution table ---------- */
+let UPD=()=>{};
+function buildDist(S){const g=$('#dGrid');g.innerHTML='';if(!S.dist||S.dist.length!==DIST.length)S.dist=DIST.slice();
+ S.dist.forEach((v,k)=>{const w=document.createElement('div');const id='dq'+k;w.innerHTML=`<label for="${id}">${k*DT} min</label><input id="${id}" type="number" inputmode="decimal" min="0" max="5" step="0.0001">`;g.appendChild(w);
+  const i=$('input',w);i.value=v;i.classList.toggle('ov',Math.abs(v-DIST[k])>1e-9);if(k===0)i.disabled=true;
+  i.addEventListener('input',()=>{const x=parseFloat(i.value);const ok=Number.isFinite(x)&&x>=0&&x<=5;i.setAttribute('aria-invalid',!ok);if(ok){S.dist[k]=x;i.classList.toggle('ov',Math.abs(x-DIST[k])>1e-9);UPD()}})})}
+
+/* ---------- app ---------- */
+let APP;
+APP=AK.app({key:'stormwater.water-quality-storm',
+ defaults:{proj:'Sample municipal parking lot, MTD-1',by:'',Ai:1.10,Ap:0.65,impM:'cn',cnI:98,cnP:74,tc:10,iM:'curve',iU:3.2,Ci:0.95,Cp:0.30,bm:'flow',capQ:4.5,capV:5000,dist:DIST.slice()},
+ forms:{
+  '#inArea':[{k:'Ai',label:'Impervious area',unit:'ac',type:'range',min:0,max:200,smin:0,smax:10,step:0.01},{k:'Ap',label:'Pervious area',unit:'ac',type:'range',min:0,max:200,smin:0,smax:10,step:0.01}],
+  '#inVol':[{k:'impM',type:'seg',label:'Impervious runoff',options:[['cn','NRCS, CN'],['full','Full 1.25 in']]},
+   {k:'cnI',label:'Impervious CN',type:'number',min:90,max:100,step:1,show:S=>S.impM==='cn',hint:'98 for paved surfaces and roofs (TR-55 Table 2-2a).'},
+   {k:'cnP',label:'Pervious CN',type:'range',min:30,max:98,step:1,hint:'TR-55 Table 2-2a, e.g. open space in good condition: 39 / 61 / 74 / 80 for HSG A / B / C / D.'},
+   {html:'<p class="note">The full-depth option treats every inch on impervious cover as runoff. Confirm which impervious method your reviewing agency accepts.</p>'}],
+  '#inPeak':[{k:'tc',label:'Time of concentration t<sub>c</sub>',unit:'min',type:'range',min:1,max:120,smin:1,smax:60,step:0.5,hint:'Confirm any minimum t<sub>c</sub> required by the reviewing agency.'},
+   {k:'iM',type:'seg',label:'Intensity',options:[['curve','From distribution'],['u','Enter i']]},
+   {k:'iU',label:'Water quality intensity',unit:'in/hr',type:'number',min:0,max:10,step:0.01,show:S=>S.iM==='u',hint:'For example, read from the BMP Manual water quality intensity curve.'},
+   {grid:2,fields:[{k:'Ci',label:'C impervious',type:'number',min:0.05,max:1,step:0.01},{k:'Cp',label:'C pervious',type:'number',min:0.05,max:1,step:0.01}]},
+   {html:'<p class="note">C values are typical; use your agency table.</p>'}],
+  '#inBmp':[{k:'bm',type:'seg',label:'Check',options:[['flow','Flow-through device'],['vol','Storage volume']]},
+   {k:'capQ',label:'Treatment flow rate',unit:'cfs',type:'number',min:0.01,max:500,step:0.01,show:S=>S.bm==='flow',hint:'Certified water quality flow of the manufactured treatment device or BMP.'},
+   {k:'capV',label:'Water quality storage provided',unit:'ft³',type:'number',min:1,max:1e7,step:1,show:S=>S.bm==='vol'}]},
+ calc,
+ setup(S,update){UPD=update;buildDist(S);$('#dReset').addEventListener('click',()=>{S.dist=DIST.slice();buildDist(S);update()})},
+ onSync(S){buildDist(S)},
+ render(S,r){
+  $('#rv').textContent=f(r.V,0);$('#ru').textContent='ft³';
+  $('#rs').textContent=`${f(r.V/43560,3)} ac-ft · peak ${f(r.Qpk,2)} cfs at i = ${f(r.i,2)} in/hr`;
+  const W=[];let bad=false;
+  if(!r.ok){W.push({t:'Enter an impervious and/or pervious area greater than zero.',cls:'bad'});bad=true}
+  if(!r.mono){W.push({t:'Distribution table must be non-decreasing with no blanks. Fix the edited cells or restore the table values.',cls:'bad'});bad=true}
+  else if(Math.abs(r.Ptot-PWQ)>1e-6)W.push(`Distribution ends at ${f(r.Ptot,4)} in, not 1.25 in. The excess hyetograph is rescaled to 1.25 in; the intensity curve is not.`);
+  if(r.edited&&r.mono)W.push('Distribution table differs from the rule values. Record the source.');
+  if(r.mono&&!(r.Ptot>0)){W.push({t:'Distribution table totals zero. Restore the table values.',cls:'bad'});bad=true}
+  if(r.ok&&S.bm==='flow'&&!r.pass&&Number.isFinite(r.Qpk)){W.push({t:`Peak WQ flow ${f(r.Qpk,2)} cfs exceeds the device rate ${f(S.capQ,2)} cfs. Use a larger or additional device, or split the drainage area.`,cls:'bad'});bad=true}
+  if(r.ok&&S.bm==='vol'&&!r.pass){W.push({t:`WQ volume ${f(r.V,0)} ft³ exceeds the ${f(S.capV,0)} ft³ provided. Add ${f(r.V-S.capV,0)} ft³ of storage.`,cls:'bad'});bad=true}
+  if(r.Ap>0&&r.Qp===0)W.push(`Pervious CN ${f(S.cnP,0)} is at or below 61.5: no pervious runoff in the 1.25 in storm.`);
+  if(r.ok&&r.Vc>0&&r.V>r.Vc*1.05)W.push(`A composite CN of ${f(r.CNc,1)} would give ${f(r.Vc,0)} ft³, ${f((1-r.Vc/r.V)*100,0)}% less. Use the separate-cover volume.`);
+  if(r.C>1||S.Ci<S.Cp)W.push('Check C values: impervious C should exceed pervious C and neither may exceed 1.');
+  if(S.iM==='u'&&Number.isFinite(r.iCurve)&&Math.abs(S.iU-r.iCurve)>0.05*r.iCurve)W.push(`Entered intensity ${f(S.iU,2)} in/hr differs from the table-derived ${f(r.iCurve,2)} in/hr at t<sub>c</sub> = ${f(S.tc,1)} min.`);
+  if(r.ok&&r.pass&&r.mono)W.push({t:S.bm==='flow'?`Device rate ${f(S.capQ,2)} cfs covers the WQ peak (${f(r.util*100,0)}% used).`:`Storage provided covers the WQ volume (${f(r.util*100,0)}% used).`,cls:'ok'});
+  AK.warns($('#warns'),W);const st=$('#rst');st.hidden=!r.ok;st.className='status '+(bad?'bad':'ok');st.textContent=bad?(S.bm==='flow'?'Does not meet: device undersized':'Does not meet: storage short'):(S.bm==='flow'?'Meets: device rate adequate':'Meets: storage adequate');
+  AK.kpis($('#kpis'),[{l:'Impervious runoff',v:f(r.Qi,3),u:'in'},{l:'Pervious runoff',v:f(r.Qp,3),u:'in'},{l:'WQ volume',v:f(r.V/43560,3),u:'ac-ft'},{l:'WQ intensity',v:f(r.i,2),u:'in/hr'},
+   {l:'Composite C',v:f(r.C,3)},{l:'Peak WQ flow',v:f(r.Qpk,2),u:'cfs',cls:S.bm==='flow'&&!r.pass?'bad':''},{l:'Unrouted excess peak',v:f(r.qEx,2),u:'cfs'},{l:'Composite-CN volume',v:f(r.Vc,0),u:'ft³'}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cHy',cfgHy);AK.chart('cI',cfgI);AK.chart('cCN',cfgCN)},
+ scenarios:{cols:[['Imp (ac)',S=>f(S.Ai,2)],['Perv (ac)',S=>f(S.Ap,2)],['CN perv',S=>f(S.cnP,0)],['Imp method',S=>S.impM==='full'?'Full depth':'CN '+S.cnI],['V WQ (ft³)',(S,r)=>f(r.V,0)],['tc (min)',S=>f(S.tc,1)],['i (in/hr)',(S,r)=>f(r.i,2)],['Qp (cfs)',(S,r)=>f(r.Qpk,2)]]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#sec'),1200);const c1=await AK.chartPNG(cfgHy,640,280),c2=await AK.chartPNG(cfgI,640,280),c3=await AK.chartPNG(cfgCN,640,280);
+  const half=Math.ceil(r.d.length/2),tb=[];for(let k=0;k<half;k++){const j=k+half;tb.push([k*DT,f(r.d[k],4),j<r.d.length?j*DT:'',j<r.d.length?f(r.d[j],4):''])}
+  return{title:'NJ Water Quality Storm: Volume and Peak Flow',short:'NJ water quality storm | N.J.A.C. 7:8-5.5',filename:`WQ storm ${S.proj||''}`,
+   headline:{label:'Water quality design storm (1.25 in / 2 h): runoff volume',value:`V = ${f(r.V,0)} ft3  (${f(r.V/43560,3)} ac-ft)`,side:[`Peak Qp = ${f(r.Qpk,2)} cfs`,`i = ${f(r.i,2)} in/hr at tc = ${f(S.tc,1)} min`,`C = ${f(r.C,3)}, A = ${f(r.A,2)} ac`,r.pass?'BMP capacity adequate':'BMP capacity short']},
+   sections:[{h:'Inputs',kv:[['Impervious area',`${f(r.Ai,2)} ac, ${S.impM==='full'?'full rainfall depth':'CN '+f(S.cnI,0)}, C = ${f(S.Ci,2)}`],['Pervious area',`${f(r.Ap,2)} ac, CN ${f(S.cnP,0)}, C = ${f(S.Cp,2)}`],
+     ['Time of concentration',`${f(S.tc,1)} min`],['Intensity source',S.iM==='u'?`Entered ${f(S.iU,2)} in/hr`:'Derived from the distribution table (max average over tc)'],['BMP check',S.bm==='flow'?`Flow-through device, ${f(S.capQ,2)} cfs`:`Storage, ${f(S.capV,0)} ft3`],['Distribution table',r.edited?'Edited by user (see table)':'Rule values (5-min table)']]},
+    {h:'Results',table:{head:[['Cover','Area (ac)','CN / method','Runoff (in)','Volume (ft3)']],body:[['Impervious',f(r.Ai,2),S.impM==='full'?'Full depth':f(S.cnI,0),f(r.Qi,4),f(r.Vi,0)],['Pervious',f(r.Ap,2),f(S.cnP,0),f(r.Qp,4),f(r.Vp,0)]],foot:[['Total (separate covers)',f(r.A,2),'',f(r.Qeq,4),f(r.V,0)],['Composite CN (comparison)',f(r.A,2),f(r.CNc,1),f(r.Qc,4),f(r.Vc,0)]]},right:[1,2,3,4]},
+    fig&&{h:'Storm and drainage area',image:fig,caption:'Inset: 5-minute hyetograph and cumulative rainfall; shaded window is the maximum-intensity window of length tc. Covers drawn in proportion to area.',maxH:215},
+    {pagebreak:true},
+    {h:'Computation',lines:[`1. P = 1.25 in over 120 min; P(60) = ${f(Pof(r.d,60),4)}, P(65) = ${f(Pof(r.d,65),4)}, P(120) = ${f(r.Ptot,4)} in`,
+     S.impM==='full'?`2. Impervious: Q = P = 1.25 in (full depth)`:`2. Impervious: S = 1000/${S.cnI} - 10 = ${f(r.Si,4)} in, Ia = ${f(r.Iai,4)} in, Q = (P - Ia)^2/(P + 0.8S) = ${f(r.Qi,4)} in`,
+     `3. Pervious: S = 1000/${S.cnP} - 10 = ${f(r.Sp,4)} in, Ia = ${f(r.Iap,4)} in, Q = ${f(r.Qp,4)} in`,
+     `4. VWQ = 3630 (${f(r.Qi,4)} x ${f(r.Ai,2)} + ${f(r.Qp,4)} x ${f(r.Ap,2)}) = ${f(r.V,0)} ft3 = ${f(r.V/43560,4)} ac-ft`,
+     `5. Composite CN = ${f(r.CNc,2)} -> Q = ${f(r.Qc,4)} in, V = ${f(r.Vc,0)} ft3 (comparison only)`,
+     S.iM==='u'?`6. i entered = ${f(r.i,3)} in/hr (table-derived ${f(r.iCurve,3)})`:`6. iWQ(${f(S.tc,1)}) = 60 [P(${f(r.t0+S.tc,2)}) - P(${f(r.t0,2)})]/${f(S.tc,1)} = ${f(r.i,3)} in/hr`,
+     `7. C = (${f(S.Ci,2)} x ${f(r.Ai,2)} + ${f(S.Cp,2)} x ${f(r.Ap,2)})/${f(r.A,2)} = ${f(r.C,4)}`,`8. Qp = C i A = ${f(r.C,4)} x ${f(r.i,3)} x ${f(r.A,2)} = ${f(r.Qpk,3)} cfs`,
+     `9. Unrouted excess peak = ${f(r.qEx,3)} cfs at ${r.tEx} min`,S.bm==='flow'?`10. Device: ${f(r.Qpk,3)} ${r.pass?'<=':'>'} ${f(S.capQ,3)} cfs`:`10. Storage: ${f(r.V,0)} ${r.pass?'<=':'>'} ${f(S.capV,0)} ft3`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    {h:'Distribution used (cumulative inches)',table:{head:[['t (min)','P (in)','t (min)','P (in)']],body:tb},right:[0,1,2,3]},
+    c1&&{h:'Hyetograph and rainfall excess',image:{url:c1,w:640,h:280},maxH:210},c2&&{h:'Water quality intensity against duration',image:{url:c2,w:640,h:280},maxH:210},c3&&{h:'Runoff depth against curve number',image:{url:c3,w:640,h:280},maxH:210}],
+   footer:'Preliminary water quality calculation. Confirm the distribution table, CN and C values, intensity method and BMP rating against N.J.A.C. 7:8 and the reviewing agency.'}}
+});
+}
+</script>
+</body>
+</html>

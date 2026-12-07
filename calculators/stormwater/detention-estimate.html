@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Detention Storage Estimate | Alaimo Engineering Calculators</title>
+<meta name="description" content="Preliminary detention storage volume by the modified rational method (critical storm duration from an IDF curve) and triangular hydrograph methods, with inflow and outflow hydrographs and a basin stage check.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Stormwater &amp; Drainage</a><span class="sep">/</span><span>Detention storage estimate</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Stormwater &amp; Drainage</div>
+  <h1>Detention storage estimate</h1>
+  <p>Preliminary detention volume by the modified rational method, searching storm duration for the critical (maximum-storage) storm, compared with triangular hydrograph methods.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="V=60\left[C\,i(t_d)\,A\,t_d-\tfrac{1}{2}Q_o\,(t_d+t_c)\right]" data-inline></span><small>V in ft&sup3;, i in in/hr, A in ac, t in min, Q<sub>o</sub> in cfs; i(t) = a/(t+b)<sup>c</sup></small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Post-development area <span>Area draining to the basin</span></h2><div id="inPost"></div></div>
+  <div class="sec"><h2>Rainfall <span>IDF curve i = a/(t+b)<sup>c</sup>, i in in/hr, t in min</span></h2><div id="inIdf"></div></div>
+  <div class="sec"><h2>Allowable release <span id="qoOut">Peak outflow from the basin</span></h2><div id="inRel"></div></div>
+  <div class="sec"><h2>Comparison <span>Triangular hydrograph</span></h2><div id="inTri"></div></div>
+  <div class="sec"><h2>Basin <span>Rectangular bottom with side slopes</span></h2><div id="inBasin"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="sec" viewBox="0 0 800 520" role="img" aria-label="Basin cross-section at the required storage depth, with the inflow and outflow hydrographs"></svg>
+   <div class="qbox"><div class="k" id="rk">Required storage (modified rational)</div><div class="q"><span id="rv">-</span><small id="ru">ft&sup3;</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>Storage against storm duration, the design hydrographs, and storage against release rate for each method.</p>
+ <div class="charts">
+  <div class="card"><h3>Storage against storm duration</h3><p class="sub">Modified rational storage V(t<sub>d</sub>) for your release rate and &plusmn;25%. The dot is the critical duration (maximum storage).</p><div class="cfig"><canvas id="cDur"></canvas></div></div>
+  <div class="card"><h3>Inflow and outflow hydrographs</h3><p class="sub">Trapezoidal inflow at the critical duration and triangular inflow at t<sub>c</sub>, each with the outflow rising linearly to Q<sub>o</sub>. Storage is the area between inflow and outflow.</p><div class="cfig"><canvas id="cHyd"></canvas></div></div>
+  <div class="card"><h3>Storage against release rate</h3><p class="sub">Required storage by each method as Q<sub>o</sub> varies, same area and rainfall. The dots are your design release.</p><div class="cfig"><canvas id="cRel"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. Basin B-1 10-yr at 75%" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Release rate</b>Q<sub>o</sub> is either entered or taken as a percentage of the pre-development rational peak C<sub>pre</sub> i(t<sub>c,pre</sub>) A, using the same IDF curve and area.</div>
+  <div><b>2. Inflow hydrograph</b>For each storm duration t<sub>d</sub> &ge; t<sub>c</sub> the modified rational inflow is a trapezoid: rise over t<sub>c</sub> to Q<sub>i</sub> = C i(t<sub>d</sub>) A, hold to t<sub>d</sub>, recede over t<sub>c</sub>.</div>
+  <div><b>3. Critical duration</b>V(t<sub>d</sub>) is maximised by bisection on dV/dt<sub>d</sub> = 0 over t<sub>c</sub> &le; t<sub>d</sub> &le; 1,440 min to 10<sup>-10</sup> min. A 0.25-min grid scan of the same interval confirms the maximum (needed only if c &gt; 1, where V need not be concave). If dV/dt<sub>d</sub> &le; 0 at t<sub>c</sub>, the critical duration is t<sub>c</sub>.</div>
+  <div><b>4. Triangular methods</b>Inflow triangle with peak C i(t<sub>c</sub>) A at t<sub>c</sub> and base T<sub>b</sub>. Storage with a linear outflow rise is V<sub>r</sub>(1 &minus; &alpha;); with outflow that follows inflow until it reaches Q<sub>o</sub> (an ideal control) it is V<sub>r</sub>(1 &minus; &alpha;)<sup>2</sup>, &alpha; = Q<sub>o</sub>/Q<sub>p</sub>.</div>
+  <div><b>5. Basin stage</b>The required volume is placed in a rectangular basin with side slopes z:1; depth is found by bisection on the prismoidal stage-storage V(h) on 0 &le; h &le; 100 ft to 10<sup>-9</sup> ft.</div>
+  <div><b>6. Checks</b>Q<sub>o</sub> below the post-development peak; storage depth within your maximum ponding depth; critical duration inside the 24-hour search range; the governing volume compared with the triangular estimates.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) The rational method gives the inflow peak: uniform rainfall of constant intensity i(t<sub>d</sub>) for the storm duration, constant C. (2) The inflow hydrograph rises and recedes linearly over t<sub>c</sub>. (3) The outflow rises linearly from zero and peaks at the allowable rate Q<sub>o</sub> at the moment it meets the receding inflow. (4) The IDF curve is i = a/(t+b)<sup>c</sup> with a &gt; 0, b &ge; 0, 0 &lt; c &le; 1.</p>
+
+ <div class="thm"><b>1. Rational peak and units.</b> At equilibrium a fraction C of the rainfall supply iA leaves as runoff, Q = CiA. The unit conversion is
+  <div class="eq" data-tex="1\ \frac{\text{ac}\cdot\text{in}}{\text{hr}}=\frac{43{,}560\ \text{ft}^2\times\tfrac{1}{12}\ \text{ft}}{3600\ \text{s}}=1.00833\ \text{cfs}"></div>
+  Practice drops the 0.83% and writes Q = CiA in cfs; this page does the same. Volumes use cfs &times; min &times; 60 s/min = ft&sup3;, which is the 60 in the storage equation.</div>
+
+ <div class="thm"><b>2. Modified rational inflow volume.</b> The trapezoid has base t<sub>d</sub> + t<sub>c</sub> and top t<sub>d</sub> &minus; t<sub>c</sub>:
+  <div class="eq" data-tex="V_{in}=60\cdot\tfrac12\big[(t_d+t_c)+(t_d-t_c)\big]Q_i=60\,Q_i\,t_d=60\,C\,A\,i(t_d)\,t_d"></div>
+  With P = i t<sub>d</sub>/60 inches of rain, this is 3600 C A P ft&sup3;, i.e. C times the rainfall volume 3630 A P to the same 0.83% convention, so the trapezoid conserves mass.</div>
+
+ <div class="thm"><b>3. Storage equals the area between the hydrographs.</b> Storage grows while inflow exceeds outflow and peaks when they are equal, on the recession limb at
+  <div class="eq" data-tex="I(t)=Q_i\frac{t_d+t_c-t}{t_c}=Q_o\ \Longrightarrow\ t_p=t_d+t_c\Big(1-\frac{Q_o}{Q_i}\Big)"></div>
+  Inflow volume to t<sub>p</sub> is the whole trapezoid less the tail triangle beyond t<sub>p</sub>; outflow volume is the triangle under the linear rise:
+  <div class="eq" data-tex="\frac{V}{60}=\Big[Q_it_d-\tfrac12\,\frac{Q_o^2t_c}{Q_i}\Big]-\tfrac12Q_o\Big[t_d+t_c-\frac{Q_o t_c}{Q_i}\Big]=Q_i\,t_d-\tfrac12\,Q_o\,(t_d+t_c)"></div>
+  The Q<sub>o</sub>&sup2; terms cancel exactly, so the familiar formula is the exact area for the assumed hydrograph shapes.</div>
+
+ <div class="thm"><b>4. Theorem: V(t<sub>d</sub>) has exactly one maximum on t<sub>d</sub> &ge; t<sub>c</sub>, the critical duration.</b> Write V/60 = CAa&middot;g(t<sub>d</sub>) &minus; Q<sub>o</sub>(t<sub>d</sub>+t<sub>c</sub>)/2 with g(t) = t/(t+b)<sup>c</sup>. Differentiating twice:
+  <div class="eq" data-tex="g'(t)=\frac{(1-c)\,t+b}{(t+b)^{c+1}},\qquad g''(t)=-\,\frac{c\,\big[(1-c)\,t+2b\big]}{(t+b)^{c+2}}"></div>
+  For 0 &lt; c &le; 1 and b &gt; 0, g'' &lt; 0, so V is strictly concave (the outflow term is linear). Also V'(t) &rarr; &minus;30Q<sub>o</sub> &lt; 0 as t &rarr; &infin;, because g'(t) ~ (1 &minus; c)t<sup>&minus;c</sup> &rarr; 0. Hence:
+  <div class="eq" data-tex="V'(t_c)>0\ \Rightarrow\ \exists!\,t_d^*>t_c:\ CAa\,\frac{(1-c)\,t_d^*+b}{(t_d^*+b)^{c+1}}=\frac{Q_o}{2},\qquad V'(t_c)\le0\ \Rightarrow\ t_d^*=t_c"></div>
+  A strictly concave function has at most one stationary point and it is the global maximum, so V(t<sub>d</sub><sup>*</sup>) is the required storage.&nbsp;&#8718;<br>
+  For c = 1 the condition solves in closed form, t<sub>d</sub><sup>*</sup> = &radic;(2CAab/Q<sub>o</sub>) &minus; b, which is one of the verification cases. With Q<sub>o</sub> = 0 there is no maximum: storage keeps growing with duration and the calculator stops at 24 h.</div>
+
+ <div class="thm"><b>5. Triangular hydrograph methods.</b> Let the inflow be a triangle of peak Q<sub>p</sub> = C i(t<sub>c</sub>) A at t<sub>c</sub> and base T<sub>b</sub>, so runoff volume V<sub>r</sub> = 30Q<sub>p</sub>T<sub>b</sub> ft&sup3;, and &alpha; = Q<sub>o</sub>/Q<sub>p</sub>.
+  (a) Outflow rises linearly to meet the recession at Q<sub>o</sub>. The same algebra as section 3 gives
+  <div class="eq" data-tex="V=\tfrac12\,T_b\,(Q_p-Q_o)\cdot60=V_r\,(1-\alpha)"></div>
+  independent of the time to peak. (b) Outflow equals inflow until it reaches Q<sub>o</sub>, then holds Q<sub>o</sub> (an ideal control). Storage is the part of the triangle above Q<sub>o</sub>, a similar triangle scaled by (1 &minus; &alpha;):
+  <div class="eq" data-tex="V=V_r\,(1-\alpha)^2\ \le\ V_r\,(1-\alpha)"></div>
+  (b) is the least storage any outlet can achieve for that inflow; real orifice and weir outlets lie between (a) and (b). With T<sub>b</sub> = 2t<sub>c</sub>, (a) equals the modified rational storage at t<sub>d</sub> = t<sub>c</sub>, which is why the modified rational result is always at least the triangular estimate (a).</div>
+
+ <div class="thm"><b>6. Stage-storage of a rectangular basin.</b> At depth h a basin with bottom L &times; W and side slopes z:1 has plan area (L+2zh)(W+2zh). Integrating:
+  <div class="eq" data-tex="V(h)=\int_0^h(L+2z\eta)(W+2z\eta)\,d\eta=LWh+z(L+W)h^2+\tfrac43z^2h^3"></div>
+  V(h) is strictly increasing, so the depth for a given volume is unique and bisection converges.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Preliminary sizing only. Final design routes the inflow hydrograph through the actual outlet (storage-indication / modified Puls). The linear outflow rise can under- or over-state storage depending on the outlet.</li>
+  <li>The rational method applies to small, fairly uniform drainage areas; agency limits vary. Use NRCS hydrographs for larger or mixed areas.</li>
+  <li>The IDF fit a/(t+b)<sup>c</sup> must cover the durations searched. Sample coefficients are for illustration; fit them to NOAA Atlas 14 data for the site.</li>
+  <li>The modified rational method can understate storage for long-duration storms and multiple design storms. Check each return period that the ordinance controls.</li>
+  <li>Release fractions of the pre-development peak (for example the N.J.A.C. 7:8-5.6 percentage option) must be confirmed against the current rule and the municipal ordinance.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>Kuichling, E. (1889). The relation between the rainfall and the discharge of sewers in populous districts. Transactions of the ASCE, 20.</li>
+  <li>FHWA (2024). Urban Drainage Design Manual, HEC-22, 4th ed. (rational method; detention storage estimates). <a href="https://www.fhwa.dot.gov/engineering/hydraulics/library_arc.cfm?pub_number=22">fhwa.dot.gov</a></li>
+  <li>Debo, T. N., and Reese, A. J. (2003). Municipal Stormwater Management, 2nd ed. Lewis Publishers / CRC Press (modified rational method).</li>
+  <li>McCuen, R. H. (2016). Hydrologic Analysis and Design, 4th ed. Pearson (detention storage estimation).</li>
+  <li>NJDEP. N.J.A.C. 7:8, Stormwater Management (7:8-5.6 runoff quantity, 7:8-5.7 calculation methods). <a href="https://dep.nj.gov/stormwater/">dep.nj.gov/stormwater</a></li>
+  <li>NOAA Atlas 14 Precipitation Frequency Data Server (site IDF data). <a href="https://hdsc.nws.noaa.gov/pfds/">hdsc.nws.noaa.gov/pfds</a></li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,$$,f,tf,sig,svg,pal}=AK;
+/* Sample IDF coefficients (same set as the Rational Method calculator). Illustration only. */
+const PRE={2:[44,10,0.8],5:[54,10,0.8],10:[60,10,0.8],25:[72,10,0.8],100:[90,10,0.8]};
+const TMAX=1440,BLUE='#3f7cac';
+const fin=x=>Number.isFinite(x);
+const sci=x=>{if(!fin(x)||x===0)return tf(x,3);const e=Math.floor(Math.log10(Math.abs(x)));return `${tf(x/Math.pow(10,e),3)}\\times10^{${e}}`};
+
+/* ---------- pure calculation ---------- */
+const iOf=(S,t)=>S.a/Math.pow(t+S.b,S.ce);
+function bisect(fn,lo,hi,tol=1e-10,it=300){let flo=fn(lo);for(let k=0;k<it;k++){const m=(lo+hi)/2,fm=fn(m);if((fm>0)===(flo>0)){lo=m;flo=fm}else hi=m;if(hi-lo<tol)break}return(lo+hi)/2}
+const stage=(S,h)=>S.L*S.W*h+S.z*(S.L+S.W)*h*h+4/3*S.z*S.z*h*h*h;
+function mrm(S,A,C,tc,Qo){ // critical duration search
+ const V=t=>60*(C*A*iOf(S,t)*t-Qo*(t+tc)/2);
+ const dV=t=>60*(C*A*S.a*((1-S.ce)*t+S.b)/Math.pow(t+S.b,S.ce+1)-Qo/2);
+ let td,mode;
+ if(!(dV(tc)>0)){td=tc;mode='tc'}
+ else if(dV(TMAX)>0){td=TMAX;mode='cap'}
+ else{td=bisect(dV,tc,TMAX);mode='int'}
+ // grid confirmation (guards c > 1, where V need not be concave)
+ let gb=V(td),gt=td;for(let t=tc;t<=TMAX;t+=0.25){const v=V(t);if(v>gb+1e-9*Math.max(1,Math.abs(gb))){gb=v;gt=t}}
+ if(gt!==td){const lo=Math.max(tc,gt-0.25),hi=Math.min(TMAX,gt+0.25);const g=(Math.sqrt(5)-1)/2;let a=lo,b=hi;for(let k=0;k<120;k++){const c1=b-g*(b-a),d1=a+g*(b-a);if(V(c1)>V(d1))b=d1;else a=c1}td=(a+b)/2;mode='grid'}
+ return{td,V:V(td),mode,Vf:V,dV}}
+function calc(S){
+ const r={ok:false};const A=S.A,C=S.C,tc=S.tc;
+ if(!(A>0&&C>0&&C<=1&&tc>0&&S.a>0&&S.b>=0&&S.ce>0&&S.ce<=1.5))return Object.assign(r,{why:'Enter a positive area, 0 < C ≤ 1, tc > 0 and IDF coefficients a > 0, b ≥ 0, 0 < c ≤ 1.5.'});
+ r.ok=true;r.A=A;r.C=C;r.tc=tc;r.itc=iOf(S,tc);r.Qpost=C*r.itc*A;
+ r.itcp=S.tcPre>0?iOf(S,S.tcPre):NaN;r.Qpre=S.Cpre*r.itcp*A;
+ r.Qo=S.rel==='pre'?S.frac/100*r.Qpre:S.QoU;if(!(r.Qo>=0))r.Qo=0;
+ const m=mrm(S,A,C,tc,r.Qo);Object.assign(r,{td:m.td,Vm:Math.max(0,m.V),mode:m.mode});
+ r.itd=iOf(S,r.td);r.Qi=C*A*r.itd;r.Vin=60*r.Qi*r.td;r.P=r.itd*r.td/60;
+ r.dd=Math.max(0.5,0.02*r.td);r.Vlo=m.Vf(Math.max(tc,r.td-r.dd));r.Vhi=m.Vf(r.td+r.dd);
+ r.g2=-S.ce*((1-S.ce)*r.td+2*S.b)/Math.pow(r.td+S.b,S.ce+2);
+ r.noStore=r.Qo>=r.Qi&&r.Qo>=r.Qpost;
+ r.tp=r.Qi>0&&r.Qo<r.Qi?r.td+tc*(1-r.Qo/r.Qi):r.td+tc;
+ // triangular methods
+ r.Qp=r.Qpost;r.Tb=S.tb*tc;r.Vr=30*r.Qp*r.Tb;r.al=r.Qp>0?r.Qo/r.Qp:NaN;const om=Math.max(0,1-r.al);
+ r.Vlin=r.Vr*om;r.Vid=r.Vr*om*om;r.ttp=r.Qo<r.Qp?r.Tb-(r.Tb-tc)*r.al:tc;
+ // basin
+ r.bOk=S.L>0&&S.W>0&&S.z>=0&&S.dMax>0;
+ if(r.bOk){r.h=r.Vm>0?bisect(h=>stage(S,h)-r.Vm,0,100,1e-9):0;r.Vcap=stage(S,S.dMax);r.fits=r.Vm<=r.Vcap+1e-9;r.Ab=S.L*S.W;r.Atop=(S.L+2*S.z*r.h)*(S.W+2*S.z*r.h);
+  // bottom scale factor so the volume fits at max depth (same L:W)
+  const fk=k=>stage({L:S.L*k,W:S.W*k,z:S.z},S.dMax)-r.Vm;r.k=r.Vm>0?(fk(1e-6)>=0?1e-6:bisect(fk,1e-6,1e4,1e-10)):0;r.AbReq=r.Ab*r.k*r.k}
+ return r}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#sec');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const defs=svg('defs',{},s),mk=svg('marker',{id:'ar',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:P.ink},mk);
+ if(!r.ok){svg('text',{x:560,y:300,'text-anchor':'middle','font-size':16,fill:P.bad,text:'Check inputs'},s);AK.legend($('#legend'),[]);return}
+ // --- hydrograph inset (top right) ---
+ const hx=420,hy=24,hw=350,hh=150,T=Math.max(r.td+r.tc,r.tp)*1.12,Qm=Math.max(r.Qi,r.Qo,r.Qp)*1.1||1;
+ const X=t=>hx+hw*t/T,Y=q=>hy+hh-hh*q/Qm;
+ svg('rect',{x:hx-10,y:hy-14,width:hw+20,height:hh+40,rx:8,fill:P.card,stroke:P.line},s);
+ svg('line',{x1:hx,y1:hy+hh,x2:hx+hw,y2:hy+hh,stroke:P.mute,'stroke-width':1},s);svg('line',{x1:hx,y1:hy,x2:hx,y2:hy+hh,stroke:P.mute,'stroke-width':1},s);
+ const inP=[[0,0],[r.tc,r.Qi],[r.td,r.Qi],[r.td+r.tc,0]];
+ const qoAt=Math.min(r.Qo,r.Qi);
+ // storage area polygon: inflow up to tp minus outflow line
+ const iAt=t=>t<=r.tc?r.Qi*t/r.tc:t<=r.td?r.Qi:Math.max(0,r.Qi*(r.td+r.tc-t)/r.tc);
+ if(r.Vm>0){const pts=[];for(let k=0;k<=60;k++){const t=r.tp*k/60;pts.push(`${X(t)},${Y(iAt(t))}`)}pts.push(`${X(0)},${Y(0)}`);
+  svg('polygon',{points:pts.join(' '),fill:AK.alpha(BLUE,.28),stroke:'none'},s)}
+ svg('polyline',{points:inP.map(p=>`${X(p[0])},${Y(p[1])}`).join(' '),fill:'none',stroke:BLUE,'stroke-width':2.5},s);
+ svg('line',{x1:X(0),y1:Y(0),x2:X(r.tp),y2:Y(qoAt),stroke:P.gold,'stroke-width':2.5},s);
+ svg('text',{x:hx+4,y:hy-1,'font-size':12.5,fill:P.mute,text:`Q (cfs), peak ${f(r.Qi,2)}`},s);
+ svg('text',{x:hx+hw,y:hy+hh+16,'text-anchor':'end','font-size':12.5,fill:P.mute,text:`t (min), td = ${f(r.td,1)}`},s);
+ svg('text',{x:X(r.tp)+6,y:Y(qoAt)-6,'font-size':12.5,fill:P.ink,text:`Qo ${f(r.Qo,2)}`},s);
+ // --- basin section (bottom) across the width ---
+ if(!r.bOk){svg('text',{x:560,y:380,'text-anchor':'middle','font-size':15,fill:P.bad,text:'Enter basin dimensions'},s);return}
+ const Ht=Math.max(S.dMax+S.fb,r.h+0.3),Wt=S.W+2*S.z*Ht,sx=Math.min(520/Wt,1e9),sy=170/Ht,cx=470,by=480;
+ const xb=w=>cx+w*sx,yb=d=>by-d*sy;
+ const hl=S.W/2,top=hl+S.z*Ht;
+ // ground and embankment
+ svg('path',{d:`M30,${yb(Ht)} L${xb(-top)},${yb(Ht)} L${xb(-hl)},${by} L${xb(hl)},${by} L${xb(top)},${yb(Ht)} L790,${yb(Ht)} L790,505 L30,505 Z`,fill:P.dark?'#3a4658':'#d8cfbd',stroke:P.line},s);
+ // water
+ if(r.h>0){const wl=hl+S.z*r.h;svg('path',{d:`M${xb(-wl)},${yb(r.h)} L${xb(-hl)},${by} L${xb(hl)},${by} L${xb(wl)},${yb(r.h)} Z`,fill:r.fits?BLUE:P.bad,'fill-opacity':.55},s);
+  svg('line',{x1:xb(-wl),y1:yb(r.h),x2:xb(wl),y2:yb(r.h),stroke:r.fits?BLUE:P.bad,'stroke-width':3},s);
+  svg('path',{d:`M${xb(wl)-34},${yb(r.h)-14} l8,10 l8,-10 z`,fill:P.ink},s)}
+ // max depth line
+ const ml=hl+S.z*S.dMax;svg('line',{x1:xb(-ml),y1:yb(S.dMax),x2:xb(ml),y2:yb(S.dMax),stroke:P.gold,'stroke-width':2,'stroke-dasharray':'8 6'},s);
+ svg('text',{x:xb(ml)+8,y:yb(S.dMax)+4,'font-size':13,fill:P.ink,text:`max ${f(S.dMax,2)} ft`},s);
+ svg('text',{x:792,y:yb(Ht)-8,'text-anchor':'end','font-size':13,fill:P.mute,text:`top of berm, ${f(S.fb,1)} ft freeboard`},s);
+ // riser on right bottom
+ const rx=xb(hl)-26;svg('rect',{x:rx,y:yb(Math.min(S.dMax,Ht)),width:14,height:by-yb(Math.min(S.dMax,Ht)),fill:P.mute},s);
+ svg('rect',{x:rx+14,y:by-12,width:xb(top)-rx+40,height:10,fill:P.mute},s);
+ // inflow pipe on left
+ svg('rect',{x:xb(-top)-60,y:yb(Ht)+4,width:80,height:12,fill:P.mute},s);svg('text',{x:xb(-top)-60,y:yb(Ht)-6,'font-size':13,fill:P.mute,text:'inflow'},s);
+ // depth dimension
+ if(r.h>0){const dx=xb(-hl)-14;svg('line',{x1:dx,y1:by,x2:dx,y2:yb(r.h),stroke:P.ink,'stroke-width':1.5,'marker-start':'url(#ar)','marker-end':'url(#ar)'},s);
+  svg('text',{x:xb(-hl)+10,y:(by+yb(r.h))/2+5,'font-size':15,'font-weight':600,fill:P.ink,text:`h = ${f(r.h,2)} ft`},s)}
+ // bottom width dim
+ svg('line',{x1:xb(-hl),y1:by+14,x2:xb(hl),y2:by+14,stroke:P.ink,'stroke-width':1.2,'marker-start':'url(#ar)','marker-end':'url(#ar)'},s);
+ svg('text',{x:cx,y:by+30,'text-anchor':'middle','font-size':13,fill:P.ink,text:`W = ${f(S.W,0)} ft  (L = ${f(S.L,0)} ft)  ·  ${f(S.z,1)}:1 sides  ·  vertical scale ×${f(sy/sx,1)}`},s);
+ svg('text',{x:792,y:yb(Ht)-30,'text-anchor':'end','font-size':15,'font-weight':600,fill:P.ink,text:`V = ${f(r.Vm,0)} ft³ of ${f(r.Vcap,0)} ft³ at max depth`},s);
+ AK.legend($('#legend'),[[BLUE,'Inflow (modified rational, critical duration)'],[P.gold,'Outflow / max depth',true],[AK.alpha(BLUE,.35),'Storage'],[P.bad,'Exceeds basin']]);
+}
+
+/* ---------- live proof ---------- */
+function live(S,r){if(!r.ok){AK.steps($('#live'),[{t:'Inputs incomplete',x:r.why}]);return}
+ const st=[
+ {t:'Post-development rational peak at tc',tex:`i(t_c)=\\frac{${tf(S.a,2)}}{(${tf(r.tc,2)}+${tf(S.b,2)})^{${tf(S.ce,3)}}}=${tf(r.itc,3)}\\ \\tfrac{\\text{in}}{\\text{hr}},\\quad Q_{post}=C\\,i\\,A=${tf(r.C,2)}\\times${tf(r.itc,3)}\\times${tf(r.A,2)}=${tf(r.Qpost,2)}\\ \\text{cfs}`},
+ S.rel==='pre'?{t:'Allowable release from the pre-development peak',tex:`Q_{pre}=${tf(S.Cpre,2)}\\times\\frac{${tf(S.a,2)}}{(${tf(S.tcPre,2)}+${tf(S.b,2)})^{${tf(S.ce,3)}}}\\times${tf(r.A,2)}=${tf(r.Qpre,2)}\\ \\text{cfs},\\quad Q_o=${tf(S.frac,0)}\\%\\times Q_{pre}=${tf(r.Qo,3)}\\ \\text{cfs}`}
+  :{t:'Allowable release (entered)',tex:`Q_o=${tf(r.Qo,3)}\\ \\text{cfs}`},
+ {t:'Storage as a function of storm duration',tex:`V(t_d)=60\\Big[${tf(r.C*r.A,3)}\\,\\frac{${tf(S.a,2)}\\,t_d}{(t_d+${tf(S.b,2)})^{${tf(S.ce,3)}}}-\\tfrac12(${tf(r.Qo,3)})(t_d+${tf(r.tc,2)})\\Big]`,x:'Valid for t<sub>d</sub> ≥ t<sub>c</sub>.'},
+ r.mode==='tc'?{t:'Critical duration',tex:`V'(t_c)\\le0\\ \\Rightarrow\\ t_d^*=t_c=${tf(r.tc,2)}\\ \\text{min}`,x:'Release is large enough that longer storms need less storage.'}
+ :{t:'Critical duration: stationary point of V',tex:`${tf(r.C*r.A*S.a,3)}\\,\\frac{(1-${tf(S.ce,3)})\\,t_d+${tf(S.b,2)}}{(t_d+${tf(S.b,2)})^{${tf(S.ce+1,3)}}}=\\frac{${tf(r.Qo,3)}}{2}\\ \\Rightarrow\\ t_d^*=${tf(r.td,2)}\\ \\text{min}`,x:r.mode==='cap'?'No root below 24 h: storage still rising at the search limit.':r.mode==='grid'?'Grid scan found the maximum (c > 1, V not concave).':'Bisection on [t<sub>c</sub>, 1,440 min], tolerance 10<sup>-10</sup> min.'},
+ {t:'Proof of the maximum',tex:`V(${tf(Math.max(r.tc,r.td-r.dd),1)})=${tf(r.Vlo,0)}\\ <\\ V(${tf(r.td,1)})=${tf(r.Vm,0)}\\ >\\ V(${tf(r.td+r.dd,1)})=${tf(r.Vhi,0)},\\quad g''(t_d^*)=${sci(r.g2)}<0`,x:'Strict concavity (Part 2, section 4) makes this the only maximum.'},
+ {t:'Inflow at the critical duration',tex:`i(t_d^*)=${tf(r.itd,3)}\\ \\tfrac{\\text{in}}{\\text{hr}},\\quad Q_i=${tf(r.C,2)}\\times${tf(r.itd,3)}\\times${tf(r.A,2)}=${tf(r.Qi,2)}\\ \\text{cfs},\\quad V_{in}=60\\,Q_it_d=${tf(r.Vin,0)}\\ \\text{ft}^3`},
+ {t:'Required storage (modified rational)',tex:`V=60\\big[${tf(r.Qi,3)}\\times${tf(r.td,2)}-\\tfrac12(${tf(r.Qo,3)})(${tf(r.td,2)}+${tf(r.tc,2)})\\big]=${tf(r.Vm,0)}\\ \\text{ft}^3=${tf(r.Vm/43560,3)}\\ \\text{ac-ft}`,x:`Peak storage at t<sub>p</sub> = ${f(r.tp,1)} min.`},
+ {t:'Triangular hydrograph',tex:`T_b=${tf(S.tb,2)}\\,t_c=${tf(r.Tb,1)}\\ \\text{min},\\ V_r=30\\,Q_pT_b=30(${tf(r.Qp,2)})(${tf(r.Tb,1)})=${tf(r.Vr,0)}\\ \\text{ft}^3,\\ \\alpha=\\frac{${tf(r.Qo,3)}}{${tf(r.Qp,2)}}=${tf(r.al,3)}`},
+ {t:'Triangular storage estimates',tex:`V_{lin}=V_r(1-\\alpha)=${tf(r.Vlin,0)}\\ \\text{ft}^3,\\qquad V_{ideal}=V_r(1-\\alpha)^2=${tf(r.Vid,0)}\\ \\text{ft}^3`,x:`Modified rational / triangular (linear) = ${r.Vlin>0?f(r.Vm/r.Vlin,2):'-'}.`}];
+ if(r.bOk)st.push({t:'Basin depth for the required storage',tex:`${tf(S.L,0)}\\times${tf(S.W,0)}\\,h+${tf(S.z,2)}(${tf(S.L+S.W,0)})h^2+\\tfrac43(${tf(S.z,2)})^2h^3=${tf(r.Vm,0)}\\ \\Rightarrow\\ h=${tf(r.h,3)}\\ \\text{ft}`},
+  {t:'Capacity at the maximum ponding depth',tex:`V(${tf(S.dMax,2)})=${tf(r.Vcap,0)}\\ \\text{ft}^3\\ ${r.fits?'\\ge':'<'}\\ ${tf(r.Vm,0)}\\ \\text{ft}^3`,x:r.fits?'The basin holds the required storage.':`Bottom area needed at this depth (same L:W): ${f(r.AbReq,0)} ft².`});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgDur(P){const S=APP.S,r=APP.R;const o=AK.chartBase(P,'Storm duration td (min)','Storage V (ft³)');if(!r||!r.ok)return{type:'line',data:{datasets:[]},options:o};
+ const xm=Math.min(TMAX,Math.max(120,r.td*3)),ds=[];[[0.75,P.series[2]],[1,P.series[0]],[1.25,P.series[3]]].forEach(([k,c])=>{const Qo=r.Qo*k,pts=[];for(let j=0;j<=160;j++){const t=r.tc+(xm-r.tc)*j/160;pts.push({x:t,y:60*(r.C*r.A*iOf(S,t)*t-Qo*(t+r.tc)/2)})}
+  ds.push({label:`Qo = ${f(Qo,2)} cfs${k===1?' (design)':''}`,data:pts,borderColor:c,borderWidth:k===1?3:1.6,pointRadius:0,borderDash:k===1?[]:[5,4]})});
+ ds.push({label:'Critical duration',type:'scatter',data:[{x:r.td,y:r.Vm}],backgroundColor:P.bad,pointRadius:7});o.scales.y.min=0;
+ return{type:'line',data:{datasets:ds},options:o}}
+function cfgHyd(P){const r=APP.R;const o=AK.chartBase(P,'Time (min)','Flow (cfs)');if(!r||!r.ok)return{type:'line',data:{datasets:[]},options:o};
+ const qo=Math.min(r.Qo,r.Qi),tEnd=r.Qo>0?r.tp+2*r.Vm/(60*r.Qo):r.tp;
+ const ds=[{label:'Inflow, modified rational',data:[{x:0,y:0},{x:r.tc,y:r.Qi},{x:r.td,y:r.Qi},{x:r.td+r.tc,y:0}],borderColor:BLUE,backgroundColor:AK.alpha(BLUE,.18),fill:true,borderWidth:2.5,pointRadius:0},
+  {label:'Outflow, modified rational',data:[{x:0,y:0},{x:r.tp,y:qo},{x:tEnd,y:0}],borderColor:P.gold,borderWidth:2.5,pointRadius:0},
+  {label:'Inflow, triangular',data:[{x:0,y:0},{x:r.tc,y:r.Qp},{x:r.Tb,y:0}],borderColor:P.series[3],borderWidth:2,pointRadius:0,borderDash:[6,4]},
+  {label:'Outflow, triangular',data:[{x:0,y:0},{x:r.ttp,y:Math.min(r.Qo,r.Qp)}],borderColor:P.series[2],borderWidth:2,pointRadius:0,borderDash:[6,4]},
+  {label:'Allowable Qo',data:[{x:0,y:r.Qo},{x:Math.max(tEnd,r.Tb,r.td+r.tc),y:r.Qo}],borderColor:P.bad,borderWidth:1.5,borderDash:[3,4],pointRadius:0}];
+ o.scales.y.min=0;o.scales.x.min=0;return{type:'line',data:{datasets:ds},options:o}}
+function cfgRel(P){const S=APP.S,r=APP.R;const o=AK.chartBase(P,'Release rate Qo (cfs)','Storage (ft³)');if(!r||!r.ok)return{type:'line',data:{datasets:[]},options:o};
+ const qm=r.Qp,a=[],b=[],c=[];for(let j=0;j<=60;j++){const q=qm*j/60,al=q/r.Qp,om=Math.max(0,1-al);const m=mrm(S,r.A,r.C,r.tc,Math.max(q,qm*0.02));a.push({x:q,y:j===0?NaN:Math.max(0,m.V)});b.push({x:q,y:r.Vr*om});c.push({x:q,y:r.Vr*om*om})}
+ const ds=[{label:'Modified rational (critical td)',data:a,borderColor:BLUE,borderWidth:3,pointRadius:0,spanGaps:false},{label:'Triangular, linear outflow',data:b,borderColor:P.series[3],borderWidth:2,pointRadius:0,borderDash:[6,4]},{label:'Triangular, ideal outflow',data:c,borderColor:P.series[2],borderWidth:2,pointRadius:0,borderDash:[2,3]},
+  {label:'Design release',type:'scatter',data:[{x:r.Qo,y:r.Vm},{x:r.Qo,y:r.Vlin},{x:r.Qo,y:r.Vid}].filter(p=>r.Qo<=qm),backgroundColor:P.bad,pointRadius:6}];
+ o.scales.y.min=0;o.scales.x.min=0;return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- app ---------- */
+let APP;
+APP=AK.app({key:'stormwater.detention-estimate',
+ defaults:{proj:'Sample site plan, Basin B-1, 10-year storm',by:'',A:5.2,C:0.62,tc:12,rp:'10',a:60,b:10,ce:0.8,rel:'pre',Cpre:0.30,tcPre:28,frac:75,QoU:3.8,tb:2.0,L:110,W:50,z:3,dMax:3.0,fb:1.0},
+ forms:{
+  '#inPost':[{k:'A',label:'Drainage area A',unit:'ac',type:'range',min:0.01,max:500,smin:0.1,smax:50,step:0.01},
+   {k:'C',label:'Runoff coefficient C',type:'range',min:0.05,max:1,step:0.01,hint:'Area-weighted post-development C (typical table values; use your agency table).'},
+   {k:'tc',label:'Time of concentration t<sub>c</sub>',unit:'min',type:'range',min:1,max:300,smin:5,smax:90,step:0.5}],
+  '#inIdf':[{k:'rp',label:'Sample coefficients',type:'select',options:[['2','2-year (sample)'],['5','5-year (sample)'],['10','10-year (sample)'],['25','25-year (sample)'],['100','100-year (sample)'],['c','Custom (your fit)']]},
+   {grid:3,fields:[{k:'a',label:'a',type:'number',min:0.01,max:1000,step:0.1},{k:'b',label:'b',type:'number',min:0,max:120,step:0.1},{k:'ce',label:'c',type:'number',min:0.05,max:1.5,step:0.01}]},
+   {html:'<p class="note">Sample coefficients for illustration only (the same set as the Rational Method calculator). Fit a, b, c to NOAA Atlas 14 data for the site over 5 min to 24 h before design use.</p>'}],
+  '#inRel':[{k:'rel',type:'seg',label:'Release rate from',options:[['pre','% of pre-development peak'],['u','Enter Qo']]},
+   {k:'Cpre',label:'Pre-development C',type:'number',min:0.05,max:1,step:0.01,show:S=>S.rel==='pre'},{k:'tcPre',label:'Pre-development t<sub>c</sub>',unit:'min',type:'number',min:1,max:300,step:0.5,show:S=>S.rel==='pre'},
+   {k:'frac',label:'Allowable % of pre-development peak',unit:'%',type:'range',min:1,max:100,step:1,show:S=>S.rel==='pre',hint:'N.J.A.C. 7:8-5.6 offers 50 / 75 / 80% of the pre-construction peak for the 2 / 10 / 100-year storms as one option; confirm against the current rule and ordinance.'},
+   {k:'QoU',label:'Allowable release Q<sub>o</sub>',unit:'cfs',type:'range',min:0,max:500,smin:0,smax:30,step:0.01,show:S=>S.rel==='u'}],
+  '#inTri':[{k:'tb',label:'Base time T<sub>b</sub> / t<sub>c</sub>',type:'range',min:1.2,max:4,step:0.01,hint:'2.0 is the rational triangle; 2.67 matches the NRCS triangular unit hydrograph shape.'}],
+  '#inBasin':[{grid:2,fields:[{k:'L',label:'Bottom length L',unit:'ft',type:'number',min:1,max:5000,step:1},{k:'W',label:'Bottom width W',unit:'ft',type:'number',min:1,max:5000,step:1}]},
+   {grid:2,fields:[{k:'z',label:'Side slope z (H:1V)',type:'number',min:0,max:10,step:0.5},{k:'fb',label:'Freeboard',unit:'ft',type:'number',min:0,max:5,step:0.1}]},
+   {k:'dMax',label:'Maximum ponding depth',unit:'ft',type:'range',min:0.25,max:20,smin:0.5,smax:10,step:0.05,hint:'Depth available for this storm above the basin bottom (or above the permanent pool).'}]},
+ calc,
+ setup(S,update){const host=$('#inIdf'),sel=$('select',host);
+  sel.addEventListener('change',()=>{const p=PRE[S.rp];if(p){S.a=p[0];S.b=p[1];S.ce=p[2]}update()});
+  $$('input[type=number]',host).forEach(n=>n.addEventListener('input',()=>{const p=PRE[S.rp];if(p&&(S.a!==p[0]||S.b!==p[1]||S.ce!==p[2])&&S.rp!=='c'){S.rp='c';update()}}))},
+ render(S,r){
+  if(!r.ok){$('#rv').textContent='-';$('#rs').textContent=r.why;$('#rst').hidden=true;AK.kpis($('#kpis'),[]);AK.warns($('#warns'),[{t:r.why,cls:'bad'}]);draw(S,r);return}
+  $('#rv').textContent=f(r.Vm,0);$('#ru').textContent='ft³';
+  $('#rs').textContent=`${f(r.Vm/43560,3)} ac-ft · critical duration ${f(r.td,1)} min · Qo ${f(r.Qo,2)} cfs`;
+  $('#qoOut').textContent=`Qo = ${f(r.Qo,2)} cfs`;
+  const W=[];let bad=false;
+  if(r.Qo>=r.Qpost)W.push({t:r.Vm>0?`Release ${f(r.Qo,2)} cfs is at or above the post-development peak ${f(r.Qpost,2)} cfs; only longer storms need storage (${f(r.Vm,0)} ft³) under the linear-outflow assumption.`:`Release ${f(r.Qo,2)} cfs is at or above the post-development peak ${f(r.Qpost,2)} cfs; no detention is needed for this storm by these methods.`,cls:'warn'});
+  if(r.mode==='cap')W.push({t:'Storage is still increasing at the 24-hour search limit. Qo is very small relative to inflow; size by runoff volume (retention) or route a full hydrograph.',cls:'bad'}),bad=true;
+  if(r.mode==='grid')W.push('IDF exponent c > 1: storage curve is not concave; the maximum was taken from a grid scan. Check the IDF fit.');
+  if(r.bOk&&!r.fits){W.push({t:`Required ${f(r.Vm,0)} ft³ exceeds ${f(r.Vcap,0)} ft³ available at ${f(S.dMax,2)} ft depth. Enlarge the bottom to about ${f(r.AbReq,0)} ft² (${f(S.L*r.k,0)} x ${f(S.W*r.k,0)} ft) or deepen the basin.`,cls:'bad'});bad=true}
+  if(S.rel==='pre'&&S.tcPre<r.tc)W.push(`Pre-development t<sub>c</sub> (${f(S.tcPre,1)} min) is shorter than post-development (${f(r.tc,1)} min). Check the flow paths.`);
+  if(S.rel==='pre'&&S.Cpre>r.C)W.push(`Pre-development C ${f(S.Cpre,2)} exceeds post-development C ${f(r.C,2)}.`);
+  if(r.tc<5)W.push('t<sub>c</sub> below 5 min is outside most IDF fits; many agencies use 5 or 10 min minimum.');
+  if(r.td>180&&r.mode!=='cap'&&r.Vm>0)W.push(`Critical duration ${f(r.td,0)} min is long for the rational method. Confirm the IDF fit at that duration and compare with an NRCS 24-hour hydrograph routing.`);
+  if(r.Vlin>0&&r.Vm/r.Vlin>2)W.push(`Modified rational storage is ${f(r.Vm/r.Vlin,1)} times the triangular estimate; the long-duration storm governs. Route the outlet to confirm.`);
+  if(r.bOk&&S.dMax+S.fb>0&&r.h>0&&r.fits)W.push({t:`Required storage fits at ${f(r.h,2)} ft depth (${f(r.Vm/r.Vcap*100,0)}% of capacity at ${f(S.dMax,2)} ft).`,cls:'ok'});
+  AK.warns($('#warns'),W);const st=$('#rst');st.hidden=!r.bOk;st.className='status '+(bad?'bad':'ok');st.textContent=bad?'Does not meet: exceeds basin':'Meets: fits basin';
+  AK.kpis($('#kpis'),[{l:'Critical duration',v:f(r.td,1),u:'min'},{l:'Inflow peak at td',v:f(r.Qi,2),u:'cfs'},{l:'Post-dev peak at tc',v:f(r.Qpost,2),u:'cfs'},{l:'Allowable release',v:f(r.Qo,2),u:'cfs'},
+   {l:'Triangular (linear)',v:f(r.Vlin,0),u:'ft³'},{l:'Triangular (ideal)',v:f(r.Vid,0),u:'ft³'},r.bOk&&{l:'Storage depth',v:f(r.h,2),u:'ft',cls:r.fits?'':'bad'},r.bOk&&{l:'Capacity at max depth',v:f(r.Vcap,0),u:'ft³'}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cDur',cfgDur);AK.chart('cHyd',cfgHyd);AK.chart('cRel',cfgRel)},
+ scenarios:{cols:[['A (ac)',S=>f(S.A,2)],['C',S=>f(S.C,2)],['tc (min)',S=>f(S.tc,1)],['Qo (cfs)',(S,r)=>f(r.Qo,2)],['td* (min)',(S,r)=>f(r.td,1)],['V MRM (ft³)',(S,r)=>f(r.Vm,0)],['V tri (ft³)',(S,r)=>f(r.Vlin,0)],['Depth (ft)',(S,r)=>r.bOk?f(r.h,2):'-']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#sec'),1200);
+  const c1=await AK.chartPNG(cfgDur,640,280),c2=await AK.chartPNG(cfgHyd,640,280),c3=await AK.chartPNG(cfgRel,640,280);
+  if(!r.ok)return{title:'Detention Storage Estimate',short:'Detention storage estimate',filename:`Detention estimate ${S.proj||''}`,headline:{label:'Inputs incomplete',value:'-'},sections:[{h:'Note',notes:[r.why]}]};
+  return{title:'Detention Storage Estimate',short:'Detention storage estimate | modified rational',filename:`Detention estimate ${S.proj||''}`,
+   headline:{label:'Required storage, modified rational (critical duration)',value:`V = ${f(r.Vm,0)} ft3  (${f(r.Vm/43560,3)} ac-ft)`,side:[`td* = ${f(r.td,1)} min`,`Qi = ${f(r.Qi,2)} cfs, Qo = ${f(r.Qo,2)} cfs`,`Triangular: ${f(r.Vlin,0)} / ${f(r.Vid,0)} ft3`,r.bOk?`Depth ${f(r.h,2)} ft of ${f(S.dMax,2)} ft`:'']},
+   sections:[{h:'Inputs',kv:[['Drainage area / C / tc',`${f(S.A,2)} ac / ${f(S.C,2)} / ${f(S.tc,1)} min`],['IDF i = a/(t+b)^c',`a = ${S.a}, b = ${S.b} min, c = ${S.ce}  (${S.rp==='c'?'custom':'sample '+S.rp+'-year, replace with site fit'})`],
+     ['Release',S.rel==='pre'?`${f(S.frac,0)}% of pre-development peak (C = ${f(S.Cpre,2)}, tc = ${f(S.tcPre,1)} min)`:`Entered Qo = ${f(S.QoU,2)} cfs`],['Triangular base',`Tb = ${f(S.tb,2)} tc`],
+     ['Basin',`${f(S.L,0)} x ${f(S.W,0)} ft bottom, ${f(S.z,1)}:1 sides, max depth ${f(S.dMax,2)} ft, freeboard ${f(S.fb,1)} ft`]]},
+    {h:'Results',table:{head:[['Method','Peak inflow (cfs)','Qo (cfs)','Storage (ft3)','Storage (ac-ft)']],body:[['Modified rational, td* = '+f(r.td,1)+' min',f(r.Qi,2),f(r.Qo,2),f(r.Vm,0),f(r.Vm/43560,3)],['Triangular, linear outflow',f(r.Qp,2),f(r.Qo,2),f(r.Vlin,0),f(r.Vlin/43560,3)],['Triangular, ideal outflow',f(r.Qp,2),f(r.Qo,2),f(r.Vid,0),f(r.Vid/43560,3)]]},right:[1,2,3,4]},
+    fig&&{h:'Basin section and hydrograph',image:fig,caption:'Section across the basin width at the required storage depth (vertical exaggeration as noted). Inset: modified rational inflow and linear outflow; shaded area is storage.',maxH:240},
+    {pagebreak:true},
+    {h:'Computation',lines:[`1. i(tc) = ${S.a}/(${f(r.tc,2)}+${S.b})^${S.ce} = ${f(r.itc,4)} in/hr;  Qpost = C i A = ${f(r.Qpost,3)} cfs`,
+     S.rel==='pre'?`2. Qpre = ${f(S.Cpre,2)} x ${f(r.itcp,4)} x ${f(r.A,2)} = ${f(r.Qpre,3)} cfs;  Qo = ${f(S.frac,0)}% = ${f(r.Qo,3)} cfs`:`2. Qo entered = ${f(r.Qo,3)} cfs`,
+     `3. V(td) = 60 [C A a td/(td+b)^c - Qo (td + tc)/2]`,`4. dV/dtd = 0: C A a ((1-c) td + b)/(td+b)^(c+1) = Qo/2  ->  td* = ${f(r.td,3)} min (${r.mode==='int'?'bisection':r.mode==='tc'?'boundary td = tc':r.mode==='cap'?'24 h search limit':'grid scan'})`,
+     `5. Check: V(${f(Math.max(r.tc,r.td-r.dd),1)}) = ${f(r.Vlo,0)} < V(${f(r.td,1)}) = ${f(r.Vm,0)} > V(${f(r.td+r.dd,1)}) = ${f(r.Vhi,0)} ft3`,
+     `6. i(td*) = ${f(r.itd,4)} in/hr; Qi = ${f(r.Qi,3)} cfs; V = 60 [${f(r.Qi,3)} x ${f(r.td,2)} - 0.5 x ${f(r.Qo,3)} x (${f(r.td,2)} + ${f(r.tc,2)})] = ${f(r.Vm,0)} ft3`,
+     `7. Triangular: Qp = ${f(r.Qp,3)} cfs, Tb = ${f(r.Tb,1)} min, Vr = 30 Qp Tb = ${f(r.Vr,0)} ft3, alpha = ${f(r.al,4)}`,`8. Vlin = Vr (1 - alpha) = ${f(r.Vlin,0)} ft3;  Videal = Vr (1 - alpha)^2 = ${f(r.Vid,0)} ft3`,
+     r.bOk&&`9. LW h + z(L+W) h^2 + 4/3 z^2 h^3 = ${f(r.Vm,0)} -> h = ${f(r.h,3)} ft;  capacity at ${f(S.dMax,2)} ft = ${f(r.Vcap,0)} ft3`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Storage against storm duration',image:{url:c1,w:640,h:280},maxH:220},c2&&{h:'Inflow and outflow hydrographs',image:{url:c2,w:640,h:280},maxH:220},c3&&{h:'Storage against release rate',image:{url:c3,w:640,h:280},maxH:220}],
+   footer:'Preliminary storage estimate. Confirm IDF data, C, tc and the allowable release against governing agency criteria, and route the final outlet design.'}}
+});
+}
+</script>
+</body>
+</html>

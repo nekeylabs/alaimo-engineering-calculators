@@ -28,10 +28,10 @@ disciplines:[
  {slug:'orifice-weir',title:'Outlet structure rating',desc:'Stage-discharge for orifices and weirs in a multi-stage outlet.',tags:['HEC-22'],tex:'Q=C_dA\\sqrt{2gh}',status:'ready'},
  {slug:'gutter-inlet',title:'Gutter spread & inlet capacity',desc:'Spread, intercepted and bypass flow for grate and curb inlets.',tags:['HEC-22'],status:'planned'},
  {slug:'culvert',title:'Culvert inlet & outlet control',desc:'Headwater for box and pipe culverts by HDS-5.',tags:['HDS-5'],status:'planned'},
- {slug:'detention-estimate',title:'Detention storage estimate',desc:'Preliminary storage volume by modified rational and triangular hydrographs.',tags:['NJ'],status:'planned'},
- {slug:'water-quality-storm',title:'NJ water quality storm',desc:'Water quality design storm volume and peak (1.25 in / 2 hr).',tags:['N.J.A.C. 7:8'],status:'planned'},
+ {slug:'detention-estimate',title:'Detention storage estimate',desc:'Preliminary storage volume by modified rational and triangular hydrographs.',tags:['NJ'],tex:'V=60\\left[C\\,i(t_d)\\,A\\,t_d-\\tfrac{1}{2}Q_o\\,(t_d+t_c)\\right]',status:'ready'},
+ {slug:'water-quality-storm',title:'NJ water quality storm',desc:'Water quality design storm volume and peak (1.25 in / 2 hr).',tags:['N.J.A.C. 7:8'],tex:'Q=\\frac{(P-0.2S)^2}{P+0.8S},\\quad Q_p=C\\,i_{WQ}(t_c)\\,A',status:'ready'},
  {slug:'riprap-apron',title:'Riprap outlet protection',desc:'Apron length, width and stone size at pipe outlets.',tags:['NJ SESC'],status:'planned'},
- {slug:'infiltration-drain',title:'Infiltration basin drain time',desc:'Drain time and footprint from design permeability.',tags:['NJ BMP Manual'],status:'planned'}]},
+ {slug:'infiltration-drain',title:'Infiltration basin drain time',desc:'Drain time and footprint from design permeability.',tags:['NJ BMP Manual'],tex:'T=\\frac{V}{K_d\\,A_b},\\qquad K_d=\\frac{K_{test}}{FS}',status:'ready'}]},
 {id:'water',name:'Water & Wastewater',short:'Water/Wastewater',blurb:'Distribution, collection, pumping and fire protection for utilities.',
  icon:'drop',calcs:[
  {slug:'pipe-headloss',title:'Pipe friction head loss',desc:'Hazen-Williams and Darcy-Weisbach (Colebrook) losses with minor losses.',tags:['AWWA'],tex:'h_f=f\\frac{L}{D}\\frac{V^2}{2g}',status:'ready'},

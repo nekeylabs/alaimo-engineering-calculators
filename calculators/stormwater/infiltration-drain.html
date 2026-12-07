@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Infiltration Basin Drain Time | Alaimo Engineering Calculators</title>
+<meta name="description" content="Infiltration basin drain time, ponding depth, required bottom area and separation to the seasonal high water table from the tested permeability rate and a factor of safety, with the drawdown curve.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Stormwater &amp; Drainage</a><span class="sep">/</span><span>Infiltration basin drain time</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Stormwater &amp; Drainage</div>
+  <h1>Infiltration basin drain time</h1>
+  <p>Drain time, ponding depth and required bottom area of an infiltration basin from the tested permeability rate and a factor of safety, with the separation to the seasonal high water table.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="T=\frac{V}{K_d\,A_b},\qquad K_d=\frac{K_{test}}{FS}" data-inline></span><small>T in hr, V in ft&sup3;, K<sub>d</sub> in ft/hr (in/hr &divide; 12), A<sub>b</sub> in ft&sup2;</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Design volume <span>Runoff volume to infiltrate</span></h2><div id="inVol"></div></div>
+  <div class="sec"><h2>Soil <span>Tested rate and design criteria</span></h2><div id="inSoil"></div></div>
+  <div class="sec"><h2>Basin <span>Rectangular bottom with side slopes</span></h2><div id="inBasin"></div></div>
+  <div class="sec"><h2>Groundwater <span>Separation to the seasonal high water table</span></h2><div id="inGw"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="sec" viewBox="0 0 800 520" role="img" aria-label="Infiltration basin section with ponded water, infiltration and the seasonal high water table"></svg>
+   <div class="qbox"><div class="k" id="rk">Drain time at the design rate</div><div class="q"><span id="rv">-</span><small id="ru">hr</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>Drawdown of the ponded water, drain time against the tested rate, and the bottom area each criterion requires.</p>
+ <div class="charts">
+  <div class="card"><h3>Drawdown curve</h3><p class="sub">Ponded depth against time from the full design volume, for FS = 1 (tested rate), your FS and FS + 1. The dashed line is the maximum drain time.</p><div class="cfig"><canvas id="cDd"></canvas></div></div>
+  <div class="card"><h3>Drain time against tested rate</h3><p class="sub">Drain time of this basin as the tested permeability varies, for three factors of safety. The dot is your design.</p><div class="cfig"><canvas id="cKt"></canvas></div></div>
+  <div class="card"><h3>Required bottom area</h3><p class="sub">Bottom area needed to drain within the time limit and to hold the volume within the depth limit (same L:W and side slope). The dashed line is the area provided.</p><div class="cfig"><canvas id="cAr"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. IB-1 80 x 40 ft, K 2 in/hr" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Design rate</b>K<sub>d</sub> = K<sub>test</sub>/FS, converted from in/hr to ft/hr by dividing by 12. K<sub>d</sub> is compared with your minimum design rate.</div>
+  <div><b>2. Ponding depth</b>The design volume is placed in the basin; depth h<sub>0</sub> solves the prismoidal stage-storage V(h) = V by bisection on 0 &le; h &le; 200 ft to 10<sup>-9</sup> ft.</div>
+  <div><b>3. Drain time</b>Bottom only: T = V/(K<sub>d</sub>A<sub>b</sub>), exact. Bottom and sides: T = &int; A<sub>s</sub>(h)/(K<sub>d</sub>A<sub>inf</sub>(h)) dh from 0 to h<sub>0</sub> by Simpson's rule with 400 panels; the drawdown curve is the same integral to each intermediate depth.</div>
+  <div><b>4. Required area</b>The bottom is scaled by k at fixed L:W and z. Drain time and ponding depth both fall as k grows, so k for T = T<sub>max</sub> and k for h<sub>0</sub> = d<sub>max</sub> are each found by bisection on 10<sup>-4</sup> &le; k &le; 10<sup>3</sup>; the larger governs.</div>
+  <div><b>5. Checks</b>T &le; T<sub>max</sub>; h<sub>0</sub> &le; d<sub>max</sub>; K<sub>d</sub> &ge; minimum rate; bottom elevation minus SHWT elevation &ge; the required separation.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) The basin is filled instantly with the design volume (inflow during the storm is ignored, which is conservative for drain time). (2) The infiltration rate through each wetted surface equals the design rate K<sub>d</sub>, independent of ponded depth (unit hydraulic gradient, saturated soil). (3) No evaporation and no outlet discharge. (4) Groundwater does not mound into the infiltration zone.</p>
+
+ <div class="thm"><b>1. Darcy flux at unit gradient.</b> Darcy's law gives the vertical flux q = K (dH/dz). Below a ponded basin the wetted soil drains under gravity with a gradient close to 1, so q &asymp; K, a rate in length per time. The factor of safety covers test scatter, the difference between a small test and a large basin, and long-term clogging:
+  <div class="eq" data-tex="K_d=\frac{K_{test}}{FS},\qquad 1\ \frac{\text{in}}{\text{hr}}=\frac{1}{12}\ \frac{\text{ft}}{\text{hr}}=\frac{1}{12}\ \frac{\text{ft}^3}{\text{ft}^2\cdot\text{hr}}"></div>
+  The second form shows the rate as a volume per unit area per hour, which is how it enters the mass balance.</div>
+
+ <div class="thm"><b>2. Mass balance.</b> With V(h) stored and an infiltrating area A<sub>inf</sub>(h):
+  <div class="eq" data-tex="\frac{dV}{dt}=A_s(h)\frac{dh}{dt}=-K_d\,A_{inf}(h)\quad\Longrightarrow\quad T=\int_0^{h_0}\frac{A_s(h)}{K_d\,A_{inf}(h)}\,dh"></div>
+  where A<sub>s</sub>(h) = (L+2zh)(W+2zh) is the water surface area.</div>
+
+ <div class="thm"><b>3. Theorem: with bottom-only infiltration the drain time is V/(K<sub>d</sub>A<sub>b</sub>) for any side slope.</b> If A<sub>inf</sub> = A<sub>b</sub> = LW is constant, it leaves the integral:
+  <div class="eq" data-tex="T=\frac{1}{K_dA_b}\int_0^{h_0}A_s(h)\,dh=\frac{V(h_0)}{K_d\,A_b}=\frac{V}{K_d\,A_b}"></div>
+  The side slope changes the ponded depth and the shape of the drawdown curve, but not the total time. For vertical sides V = A<sub>b</sub>h<sub>0</sub> and T = h<sub>0</sub>/K<sub>d</sub>, so the deepest basin that drains in T<sub>max</sub> is K<sub>d</sub>T<sub>max</sub>.&nbsp;&#8718;</div>
+
+ <div class="thm"><b>4. Side-slope infiltration.</b> Each sloped face is a trapezoid of slant height s = h&radic;(1+z&sup2;), with parallel sides L (or W) and L+2zh (or W+2zh). The wetted area is
+  <div class="eq" data-tex="A_{inf}(h)=LW+2h\sqrt{1+z^2}\,\big(L+W+2zh\big)\ \ge\ LW"></div>
+  so including the sides can only shorten the drain time: T<sub>sides</sub> &le; T<sub>bottom</sub>. Many reviewers credit the bottom only because side slopes clog and the gradient across them is not vertical.</div>
+
+ <div class="thm"><b>5. Required area.</b> Scale the bottom by k (L&rarr;kL, W&rarr;kW). Bottom-only drain time is V/(K<sub>d</sub>k&sup2;LW), strictly decreasing in k, and the ponding depth for a fixed V also falls as k grows because V(h) increases with k at every h. Each criterion therefore has a single k, and
+  <div class="eq" data-tex="A_{b,req}=k^{*2}LW,\qquad k^*=\max\big(k_T,\ k_d\big),\qquad k_T=\sqrt{\frac{V}{K_dT_{max}LW}}\ \ (\text{bottom only})"></div></div>
+
+ <div class="thm"><b>6. Sensitivity.</b> From T = V FS/(K<sub>test</sub>A<sub>b</sub>):
+  <div class="eq" data-tex="\frac{\delta T}{T}=\frac{\delta V}{V}+\frac{\delta FS}{FS}-\frac{\delta K_{test}}{K_{test}}-\frac{\delta A_b}{A_b}"></div>
+  Drain time is directly proportional to FS and inversely proportional to the tested rate, so halving the rate (one poor test) doubles T.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>The tested rate must come from field tests at the basin bottom elevation by the method and frequency the reviewing agency requires (see the NJ BMP Manual soil testing chapter).</li>
+  <li>Constant-rate infiltration ignores the higher initial rate in dry soil and the decline as the wetting front deepens. Layered soils are governed by the least permeable layer within the zone of influence.</li>
+  <li>Groundwater mounding beneath the basin can reduce the separation and the drain rate; large basins or shallow water tables need a mounding analysis (e.g. Hantush 1967).</li>
+  <li>Inflow during the storm is ignored, which overstates drain time slightly; outlet discharge or overflow is not credited.</li>
+  <li>The factor of safety, maximum drain time, minimum design rate and required separation are entered values. Confirm them against the current NJ BMP Manual infiltration basin chapter and the reviewing agency.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>NJDEP. New Jersey Stormwater Best Management Practices Manual: infiltration basin chapter (Chapter 9.5 in the 2004 edition; renumbered in later editions) and soil testing criteria chapter. <a href="https://dep.nj.gov/stormwater/bmp-manual/">dep.nj.gov</a></li>
+  <li>N.J.A.C. 5:21-7.8, Residential Site Improvement Standards: detention basins and other stormwater management facilities (infiltration basin bottom at least 2 ft above the seasonal high water table).</li>
+  <li>NJDEP. N.J.A.C. 7:8, Stormwater Management. <a href="https://dep.nj.gov/stormwater/">dep.nj.gov/stormwater</a></li>
+  <li>Darcy, H. (1856). Les fontaines publiques de la ville de Dijon. Victor Dalmont, Paris.</li>
+  <li>Hantush, M. S. (1967). Growth and decay of groundwater-mounds in response to uniform percolation. Water Resources Research, 3(1), 227-234.</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,sig,svg,pal}=AK;
+const BLUE='#3f7cac',NS=400;
+const NICE=[0.1,0.2,0.5,1,2,5,10,20,50,100,200,500,1e3,2e3,5e3,1e4,2e4,5e4,1e5,2e5,5e5,1e6,2e6,5e6,1e7];
+const logAx=ax=>{ax.type='logarithmic';ax.ticks=Object.assign({},ax.ticks,{autoSkip:false,maxRotation:0,callback:v=>NICE.some(n=>Math.abs(v-n)<1e-9*n)?v.toLocaleString('en-US'):''})};
+
+/* ---------- pure calculation ---------- */
+function bisect(fn,lo,hi,tol=1e-10,it=300){let flo=fn(lo);for(let k=0;k<it;k++){const m=(lo+hi)/2,fm=fn(m);if((fm>0)===(flo>0)){lo=m;flo=fm}else hi=m;if(hi-lo<tol)break}return(lo+hi)/2}
+const volH=(L,W,z,h)=>L*W*h+z*(L+W)*h*h+4/3*z*z*h*h*h;
+const aS=(L,W,z,h)=>(L+2*z*h)*(W+2*z*h);
+const aInf=(L,W,z,h,sides)=>L*W+(sides?2*h*Math.sqrt(1+z*z)*(L+W+2*z*h):0);
+const depth=(L,W,z,V)=>V>0?bisect(h=>volH(L,W,z,h)-V,0,200,1e-9):0;
+/* time (hr) to drain from h0 down to h1, Simpson's rule */
+function tBetween(L,W,z,h1,h0,K,sides){if(!(h0>h1))return 0;if(!sides)return(volH(L,W,z,h0)-volH(L,W,z,h1))/(K*L*W);
+ const n=NS,dh=(h0-h1)/n,g=h=>aS(L,W,z,h)/(K*aInf(L,W,z,h,true));let s=g(h1)+g(h0);for(let i=1;i<n;i++)s+=(i%2?4:2)*g(h1+i*dh);return s*dh/3}
+function drainT(L,W,z,V,K,sides){const h0=depth(L,W,z,V);return{h0,T:tBetween(L,W,z,0,h0,K,sides)}}
+function calc(S){const r={ok:false};
+ if(!(S.V>0&&S.Kt>0&&S.FS>0&&S.L>0&&S.W>0&&S.z>=0&&S.Tmax>0&&S.dMax>0))return Object.assign(r,{why:'Enter a positive volume, tested rate, factor of safety, basin dimensions, drain time limit and depth limit.'});
+ r.ok=true;r.Kd=S.Kt/S.FS;r.K=r.Kd/12;r.Ab=S.L*S.W;
+ const d=drainT(S.L,S.W,S.z,S.V,r.K,S.sides);r.h0=d.h0;r.T=d.T;r.Tb=S.V/(r.K*r.Ab);
+ r.Vcap=volH(S.L,S.W,S.z,S.dMax);r.As0=aS(S.L,S.W,S.z,r.h0);r.Ainf0=aInf(S.L,S.W,S.z,r.h0,S.sides);
+ r.dDrain=r.Kd*S.Tmax/12; // ft, vertical-sided depth that drains in Tmax
+ // required scale factors
+ const TkFn=k=>drainT(S.L*k,S.W*k,S.z,S.V,r.K,S.sides).T-S.Tmax,dkFn=k=>depth(S.L*k,S.W*k,S.z,S.V)-S.dMax;
+ r.kT=TkFn(1e-4)<=0?1e-4:TkFn(1e3)>0?NaN:bisect(TkFn,1e-4,1e3,1e-9);
+ r.kD=dkFn(1e-4)<=0?1e-4:dkFn(1e3)>0?NaN:bisect(dkFn,1e-4,1e3,1e-9);
+ r.AreqT=r.Ab*r.kT*r.kT;r.AreqD=r.Ab*r.kD*r.kD;r.Areq=Math.max(r.AreqT,r.AreqD);r.kReq=Math.max(r.kT,r.kD);
+ r.sep=S.Ebot-S.Eshwt;
+ r.cT=r.T<=S.Tmax+1e-9;r.cD=r.h0<=S.dMax+1e-9;r.cK=r.Kd>=S.Kmin-1e-12;r.cS=r.sep>=S.sepReq-1e-9;r.pass=r.cT&&r.cD&&r.cK&&r.cS;
+ r.t50=r.h0>0?tBetween(S.L,S.W,S.z,r.h0/2,r.h0,r.K,S.sides):0;
+ return r}
+function drawdown(S,K){const L=S.L,W=S.W,z=S.z,h0=depth(L,W,z,S.V),pts=[];if(!(h0>0))return pts;
+ // t(h) accumulated from the top down; bottom-only is exact
+ const n=80;let t=0;pts.push({x:0,y:h0});for(let i=1;i<=n;i++){const ha=h0*(1-(i-1)/n),hb=h0*(1-i/n);t+=tBetween(L,W,z,hb,ha,K,S.sides);pts.push({x:t,y:hb})}return pts}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#sec');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const defs=svg('defs',{},s),mk=svg('marker',{id:'ar',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:P.ink},mk);
+ const mb=svg('marker',{id:'ab',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:6,markerHeight:6,orient:'auto'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:BLUE},mb);
+ if(!r.ok){svg('text',{x:560,y:320,'text-anchor':'middle','font-size':16,fill:P.bad,text:'Check inputs'},s);AK.legend($('#legend'),[]);return}
+ const Hb=Math.max(S.dMax,r.h0)+0.5,sepD=Math.max(0.3,Math.max(r.sep,S.sepReq)+0.6),Vt=Hb+sepD,sy=Math.min(250/Vt,120);
+ const Wt=S.W+2*S.z*Hb,sx=Math.min(470/Wt,40),cx=520,yg=225,yb=yg+Hb*sy,hl=S.W/2,top=hl+S.z*Hb;
+ const X=w=>cx+w*sx,Y=d=>yb-d*sy;
+ // soil
+ svg('rect',{x:0,y:yg,width:800,height:520-yg,fill:P.dark?'#3d3a33':'#e2d6bd'},s);
+ // saturated zone below SHWT
+ const ysh=Math.min(505,yb+Math.max(0,r.sep)*sy);if(r.sep>=0){svg('rect',{x:0,y:ysh,width:800,height:520-ysh,fill:BLUE,'fill-opacity':P.dark?.35:.22},s);
+  svg('line',{x1:0,y1:ysh,x2:800,y2:ysh,stroke:BLUE,'stroke-width':2,'stroke-dasharray':'10 6'},s);
+  svg('path',{d:`M${760},${ysh-14} l-8,-10 l16,0 z`,fill:BLUE},s);svg('text',{x:745,y:ysh-14,'text-anchor':'end','font-size':13,fill:P.ink,text:`SHWT el. ${f(S.Eshwt,2)}`},s)}
+ // basin cut
+ svg('path',{d:`M${X(-top)},${yg} L${X(-hl)},${yb} L${X(hl)},${yb} L${X(top)},${yg} Z`,fill:P.fig,stroke:P.mute,'stroke-width':1.5},s);
+ // water
+ if(r.h0>0){const wl=hl+S.z*r.h0;svg('path',{d:`M${X(-wl)},${Y(r.h0)} L${X(-hl)},${yb} L${X(hl)},${yb} L${X(wl)},${Y(r.h0)} Z`,fill:r.cD?BLUE:P.bad,'fill-opacity':.55},s);
+  svg('line',{x1:X(-wl),y1:Y(r.h0),x2:X(wl),y2:Y(r.h0),stroke:r.cD?BLUE:P.bad,'stroke-width':3},s);
+  svg('text',{x:X(0),y:(Y(r.h0)+yb)/2+5,'text-anchor':'middle','font-size':14,'font-weight':600,fill:P.ink,text:`h0 = ${f(r.h0,2)} ft  ·  ${f(S.V,0)} ft³`},s)}
+ // max depth
+ const ml=hl+S.z*S.dMax;svg('line',{x1:X(-ml),y1:Y(S.dMax),x2:X(ml),y2:Y(S.dMax),stroke:P.gold,'stroke-width':2,'stroke-dasharray':'8 6'},s);
+ svg('text',{x:X(ml)+8,y:Y(S.dMax)+4,'font-size':12.5,fill:P.ink,text:`max ${f(S.dMax,2)} ft`},s);
+ // infiltration arrows through bottom
+ const na=Math.max(3,Math.min(9,Math.floor(S.W*sx/40)));for(let i=0;i<na;i++){const x=X(-hl+S.W*(i+0.5)/na);svg('line',{x1:x,y1:yb+4,x2:x,y2:yb+Math.min(34,Math.max(14,(ysh-yb)*0.6)),stroke:BLUE,'stroke-width':2,'marker-end':'url(#ab)'},s)}
+ if(S.sides){const xs=[[-hl-S.z*r.h0/2,-1],[hl+S.z*r.h0/2,1]];xs.forEach(([w,sg])=>svg('line',{x1:X(w),y1:Y(r.h0/2),x2:X(w)+sg*16,y2:Y(r.h0/2)+14,stroke:BLUE,'stroke-width':2,'marker-end':'url(#ab)'},s))}
+ svg('text',{x:X(hl)+10,y:yb+24,'font-size':13,fill:P.ink,text:`Kd = ${f(r.Kd,2)} in/hr`},s);
+ // separation dimension (right of basin bottom)
+ if(r.sep>0){const dx=X(-hl)-24;svg('line',{x1:dx,y1:yb,x2:dx,y2:ysh,stroke:P.ink,'stroke-width':1.5,'marker-start':'url(#ar)','marker-end':'url(#ar)'},s);
+  svg('line',{x1:dx-10,y1:yb,x2:X(-hl),y2:yb,stroke:P.mute,'stroke-dasharray':'3 3'},s);
+  svg('text',{x:dx-8,y:(yb+ysh)/2,'text-anchor':'end','font-size':14,'font-weight':600,fill:r.cS?P.ink:P.bad,text:`separation ${f(r.sep,2)} ft`},s);
+  svg('text',{x:dx-8,y:(yb+ysh)/2+17,'text-anchor':'end','font-size':12.5,fill:r.cS?P.mute:P.bad,text:`min ${f(S.sepReq,1)} ft`},s)}
+ svg('text',{x:X(hl)+8,y:yb-6,'font-size':12.5,fill:P.mute,text:`bottom el. ${f(S.Ebot,2)}`},s);
+ svg('text',{x:X(0),y:Math.min(512,Math.max(ysh,yb+40)+16),'text-anchor':'middle','font-size':12.5,fill:P.mute,text:`W = ${f(S.W,0)} ft (L = ${f(S.L,0)} ft) · ${f(S.z,1)}:1 · vertical scale ×${f(sy/sx,1)}`},s);
+ AK.legend($('#legend'),[[BLUE,'Ponded water / infiltration'],[P.gold,'Maximum ponding depth',true],[AK.alpha(BLUE,.35),'Below SHWT'],[P.bad,'Fails a check']]);
+}
+
+/* ---------- live proof ---------- */
+function live(S,r){if(!r.ok){AK.steps($('#live'),[{t:'Inputs incomplete',x:r.why}]);return}
+ const st=[
+ {t:'Design permeability rate',tex:`K_d=\\frac{K_{test}}{FS}=\\frac{${tf(S.Kt,2)}}{${tf(S.FS,2)}}=${tf(r.Kd,3)}\\ \\tfrac{\\text{in}}{\\text{hr}}=${tf(r.K,4)}\\ \\tfrac{\\text{ft}}{\\text{hr}}`,x:`Minimum design rate entered: ${f(S.Kmin,2)} in/hr.`},
+ {t:'Ponding depth for the design volume',tex:`${tf(S.L,0)}\\times${tf(S.W,0)}\\,h+${tf(S.z,2)}(${tf(S.L+S.W,0)})h^2+\\tfrac43(${tf(S.z,2)})^2h^3=${tf(S.V,0)}\\ \\Rightarrow\\ h_0=${tf(r.h0,3)}\\ \\text{ft}`,x:`Surface area at h<sub>0</sub>: ${f(r.As0,0)} ft².`},
+ S.sides?{t:'Drain time, bottom and sides',tex:`T=\\int_0^{${tf(r.h0,3)}}\\frac{A_s(h)\\,dh}{${tf(r.K,4)}\\,A_{inf}(h)}=${tf(r.T,2)}\\ \\text{hr}`,x:`Simpson's rule, ${NS} panels. Bottom only would give ${f(r.Tb,2)} hr.`}
+  :{t:'Drain time, bottom only',tex:`T=\\frac{V}{K_dA_b}=\\frac{${tf(S.V,0)}}{${tf(r.K,4)}\\times${tf(r.Ab,0)}}=${tf(r.T,2)}\\ \\text{hr}`,x:'Exact for any side slope (Part 2, section 3).'},
+ {t:'Drain time check',tex:`T=${tf(r.T,2)}\\ ${r.cT?'\\le':'>'}\\ T_{max}=${tf(S.Tmax,0)}\\ \\text{hr}`,x:`Half the depth drains in ${f(r.t50,1)} hr.`},
+ {t:'Depth check',tex:`h_0=${tf(r.h0,3)}\\ ${r.cD?'\\le':'>'}\\ d_{max}=${tf(S.dMax,2)}\\ \\text{ft},\\quad K_dT_{max}=${tf(r.dDrain,2)}\\ \\text{ft}`,x:'K<sub>d</sub>T<sub>max</sub> is the deepest vertical-sided pond that drains in time.'},
+ {t:'Required bottom area (same L:W, z)',tex:`k_T=${tf(r.kT,4)},\\ k_d=${tf(r.kD,4)}\\ \\Rightarrow\\ A_{b,req}=${tf(r.Ab,0)}\\times${tf(r.kReq,4)}^2=${tf(r.Areq,0)}\\ \\text{ft}^2`,x:`Drain time needs ${f(r.AreqT,0)} ft², depth needs ${f(r.AreqD,0)} ft²; provided ${f(r.Ab,0)} ft².`},
+ {t:'Separation to the seasonal high water table',tex:`${tf(S.Ebot,2)}-${tf(S.Eshwt,2)}=${tf(r.sep,2)}\\ \\text{ft}\\ ${r.cS?'\\ge':'<'}\\ ${tf(S.sepReq,2)}\\ \\text{ft}`}];
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgDd(P){const S=APP.S,r=APP.R,o=AK.chartBase(P,'Time (hr)','Ponded depth (ft)');if(!r||!r.ok)return{type:'line',data:{datasets:[]},options:o};
+ const fams=[[1,P.series[2],'FS = 1 (tested rate)'],[S.FS,P.series[0],`FS = ${f(S.FS,2)} (design)`],[S.FS+1,P.series[3],`FS = ${f(S.FS+1,2)}`]];
+ const ds=fams.map(([fs,c,l])=>({label:l,data:drawdown(S,S.Kt/fs/12),borderColor:c,borderWidth:fs===S.FS?3:1.8,pointRadius:0,borderDash:fs===S.FS?[]:[5,4]}));
+ ds.push({label:`Tmax = ${f(S.Tmax,0)} hr`,data:[{x:S.Tmax,y:0},{x:S.Tmax,y:Math.max(r.h0,S.dMax)}],borderColor:P.bad,borderDash:[6,4],borderWidth:1.6,pointRadius:0});
+ o.scales.x.min=0;o.scales.y.min=0;return{type:'line',data:{datasets:ds},options:o}}
+function cfgKt(P){const S=APP.S,r=APP.R,o=AK.chartBase(P,'Tested permeability rate (in/hr)','Drain time (hr)');if(!r||!r.ok)return{type:'line',data:{datasets:[]},options:o};
+ const km=Math.max(10,S.Kt*2),ks=[];for(let j=0;j<=80;j++)ks.push(0.1*Math.pow(km/0.1,j/80));
+ const ds=[[1,P.series[2]],[S.FS,P.series[0]],[S.FS+1,P.series[3]]].map(([fs,c])=>({label:`FS = ${f(fs,2)}`,data:ks.map(k=>({x:k,y:drainT(S.L,S.W,S.z,S.V,k/fs/12,S.sides).T})),borderColor:c,borderWidth:fs===S.FS?3:1.8,pointRadius:0}));
+ ds.push({label:`Tmax`,data:[{x:ks[0],y:S.Tmax},{x:km,y:S.Tmax}],borderColor:P.bad,borderDash:[6,4],borderWidth:1.6,pointRadius:0},{label:'Design',type:'scatter',data:[{x:S.Kt,y:r.T}],backgroundColor:P.gold,pointRadius:7});
+ logAx(o.scales.x);o.scales.x.min=0.1;logAx(o.scales.y);return{type:'line',data:{datasets:ds},options:o}}
+function cfgAr(P){const S=APP.S,r=APP.R,o=AK.chartBase(P,'Tested permeability rate (in/hr)','Required bottom area (ft²)');if(!r||!r.ok)return{type:'line',data:{datasets:[]},options:o};
+ const km=Math.max(10,S.Kt*2),ks=[];for(let j=0;j<=50;j++)ks.push(0.1*Math.pow(km/0.1,j/50));
+ const aT=ks.map(k=>{const K=k/S.FS/12,fn=q=>drainT(S.L*q,S.W*q,S.z,S.V,K,S.sides).T-S.Tmax;const q=fn(1e-4)<=0?1e-4:fn(1e3)>0?NaN:bisect(fn,1e-4,1e3,1e-7);return{x:k,y:r.Ab*q*q}});
+ const ds=[{label:'For drain time',data:aT,borderColor:P.series[0],borderWidth:3,pointRadius:0},{label:'For depth limit',data:[{x:ks[0],y:r.AreqD},{x:km,y:r.AreqD}],borderColor:P.series[3],borderWidth:2,pointRadius:0,borderDash:[2,3]},
+  {label:'Provided',data:[{x:ks[0],y:r.Ab},{x:km,y:r.Ab}],borderColor:P.gold,borderDash:[6,4],borderWidth:2,pointRadius:0},{label:'Design',type:'scatter',data:[{x:S.Kt,y:r.AreqT}],backgroundColor:P.bad,pointRadius:7}];
+ logAx(o.scales.x);o.scales.x.min=0.1;logAx(o.scales.y);return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- app ---------- */
+let APP;
+APP=AK.app({key:'stormwater.infiltration-drain',
+ defaults:{proj:'Sample infiltration basin IB-1',by:'',V:6000,Kt:2.0,FS:2,Tmax:72,Kmin:0.5,L:80,W:40,z:3,dMax:2.0,sides:false,Ebot:102.0,Eshwt:99.0,sepReq:2.0},
+ forms:{
+  '#inVol':[{k:'V',label:'Volume to infiltrate',unit:'ft³',type:'range',min:1,max:1e7,smin:100,smax:50000,step:1,hint:'For example the water quality or recharge volume routed to the basin.'}],
+  '#inSoil':[{k:'Kt',label:'Tested permeability rate',unit:'in/hr',type:'range',min:0.01,max:100,smin:0.1,smax:20,step:0.01,hint:'Lowest representative field-test rate at the basin bottom elevation.'},
+   {k:'FS',label:'Factor of safety on tested rate',type:'number',min:1,max:10,step:0.1,hint:'Typical NJ BMP Manual value 2; confirm with your agency.'},
+   {grid:2,fields:[{k:'Tmax',label:'Max drain time',unit:'hr',type:'number',min:1,max:500,step:1},{k:'Kmin',label:'Min design rate',unit:'in/hr',type:'number',min:0,max:20,step:0.05}]},
+   {html:'<p class="note">72 hr and 0.5 in/hr are typical NJ BMP Manual criteria; confirm against the current manual chapter and the reviewing agency.</p>'}],
+  '#inBasin':[{grid:2,fields:[{k:'L',label:'Bottom length L',unit:'ft',type:'number',min:1,max:5000,step:1},{k:'W',label:'Bottom width W',unit:'ft',type:'number',min:1,max:5000,step:1}]},
+   {grid:2,fields:[{k:'z',label:'Side slope z (H:1V)',type:'number',min:0,max:10,step:0.5},{k:'dMax',label:'Max ponding depth',unit:'ft',type:'number',min:0.1,max:20,step:0.1}]},
+   {k:'sides',label:'Credit infiltration through wetted side slopes',type:'check',hint:'Off by default: bottom area only, the usual conservative assumption.'}],
+  '#inGw':[{grid:2,fields:[{k:'Ebot',label:'Basin bottom el.',unit:'ft',type:'number',min:-1000,max:10000,step:0.01},{k:'Eshwt',label:'SHWT el.',unit:'ft',type:'number',min:-1000,max:10000,step:0.01}]},
+   {k:'sepReq',label:'Required separation',unit:'ft',type:'number',min:0,max:20,step:0.5,hint:'2 ft is typical (e.g. N.J.A.C. 5:21-7.8 for infiltration basins); confirm the criterion that governs the project.'}]},
+ calc,
+ render(S,r){
+  if(!r.ok){$('#rv').textContent='-';$('#rs').textContent=r.why;$('#rst').hidden=true;AK.kpis($('#kpis'),[]);AK.warns($('#warns'),[{t:r.why,cls:'bad'}]);draw(S,r);return}
+  $('#rv').textContent=f(r.T,1);$('#ru').textContent='hr';
+  $('#rs').textContent=`Kd = ${f(r.Kd,2)} in/hr · ponding ${f(r.h0,2)} ft · limit ${f(S.Tmax,0)} hr`;
+  const W=[];
+  if(!r.cT)W.push({t:`Drain time ${f(r.T,1)} hr exceeds ${f(S.Tmax,0)} hr. Enlarge the bottom to at least ${f(r.AreqT,0)} ft² or reduce the volume.`,cls:'bad'});
+  if(!r.cD)W.push({t:`Ponding depth ${f(r.h0,2)} ft exceeds ${f(S.dMax,2)} ft. Bottom area of ${f(r.AreqD,0)} ft² is needed at this depth limit.`,cls:'bad'});
+  if(!r.cK)W.push({t:`Design rate ${f(r.Kd,2)} in/hr is below the ${f(S.Kmin,2)} in/hr minimum. Infiltration is not suitable at this location without a different BMP or deeper testing.`,cls:'bad'});
+  if(!r.cS)W.push({t:`Separation ${f(r.sep,2)} ft to the SHWT is less than ${f(S.sepReq,1)} ft. Raise the basin bottom by ${f(S.sepReq-r.sep,2)} ft or relocate.`,cls:'bad'});
+  if(S.FS<2)W.push(`Factor of safety ${f(S.FS,2)} is below the typical value of 2. Document the agency acceptance.`);
+  if(S.Kt>20)W.push(`Tested rate ${f(S.Kt,1)} in/hr is high. Confirm any agency maximum rate and the pretreatment needed to protect groundwater.`);
+  if(S.sides)W.push(`Side-slope infiltration is credited (bottom only: ${f(r.Tb,1)} hr). Confirm the reviewer accepts it.`);
+  if(r.pass)W.push({t:`Basin drains in ${f(r.T,1)} hr (${f(r.T/S.Tmax*100,0)}% of the limit) and meets the depth, rate and separation checks.`,cls:'ok'});
+  AK.warns($('#warns'),W);const st=$('#rst');st.hidden=false;st.className='status '+(r.pass?'ok':'bad');st.textContent=r.pass?'Meets criteria':'Does not meet criteria';
+  AK.kpis($('#kpis'),[{l:'Design rate Kd',v:f(r.Kd,3),u:'in/hr',cls:r.cK?'':'bad'},{l:'Ponding depth',v:f(r.h0,2),u:'ft',cls:r.cD?'':'bad'},{l:'Bottom area',v:f(r.Ab,0),u:'ft²'},{l:'Required area',v:f(r.Areq,0),u:'ft²',cls:r.Areq>r.Ab*1.000001?'bad':''},
+   {l:'Time to half depth',v:f(r.t50,1),u:'hr'},{l:'Separation',v:f(r.sep,2),u:'ft',cls:r.cS?'':'bad'},{l:'Capacity at max depth',v:f(r.Vcap,0),u:'ft³'},{l:'Kd x Tmax',v:f(r.dDrain,2),u:'ft'}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cDd',cfgDd);AK.chart('cKt',cfgKt);AK.chart('cAr',cfgAr)},
+ scenarios:{cols:[['V (ft³)',S=>f(S.V,0)],['K test (in/hr)',S=>f(S.Kt,2)],['FS',S=>f(S.FS,1)],['Bottom (ft)',S=>`${f(S.L,0)} x ${f(S.W,0)}`],['Depth (ft)',(S,r)=>f(r.h0,2)],['Drain (hr)',(S,r)=>f(r.T,1)],['Req. area (ft²)',(S,r)=>f(r.Areq,0)],['Sep. (ft)',(S,r)=>f(r.sep,2)]]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#sec'),1200);const c1=await AK.chartPNG(cfgDd,640,280),c2=await AK.chartPNG(cfgKt,640,280),c3=await AK.chartPNG(cfgAr,640,280);
+  if(!r.ok)return{title:'Infiltration Basin Drain Time',short:'Infiltration basin drain time',filename:`Infiltration drain ${S.proj||''}`,headline:{label:'Inputs incomplete',value:'-'},sections:[{h:'Note',notes:[r.why]}]};
+  const ck=(ok)=>ok?'OK':'FAILS';
+  return{title:'Infiltration Basin Drain Time',short:'Infiltration basin drain time',filename:`Infiltration drain ${S.proj||''}`,
+   headline:{label:'Drain time at the design permeability rate',value:`T = ${f(r.T,1)} hr  (limit ${f(S.Tmax,0)} hr)`,side:[`Kd = ${f(S.Kt,2)}/${f(S.FS,2)} = ${f(r.Kd,3)} in/hr`,`Ponding ${f(r.h0,2)} ft of ${f(S.dMax,2)} ft`,`Separation ${f(r.sep,2)} ft (min ${f(S.sepReq,1)})`,r.pass?'Meets criteria':'Does not meet criteria']},
+   sections:[{h:'Inputs',kv:[['Volume to infiltrate',`${f(S.V,0)} ft3`],['Tested rate / FS',`${f(S.Kt,3)} in/hr / ${f(S.FS,2)}`],['Criteria (entered; confirm)',`Tmax ${f(S.Tmax,0)} hr, min Kd ${f(S.Kmin,2)} in/hr, separation ${f(S.sepReq,1)} ft`],
+     ['Basin',`${f(S.L,0)} x ${f(S.W,0)} ft bottom, ${f(S.z,1)}:1 sides, max ponding ${f(S.dMax,2)} ft`],['Infiltrating surface',S.sides?'Bottom and wetted side slopes':'Bottom only'],['Elevations',`bottom ${f(S.Ebot,2)}, SHWT ${f(S.Eshwt,2)}`]]},
+    {h:'Checks',table:{head:[['Check','Value','Criterion','Result']],body:[['Drain time',`${f(r.T,2)} hr`,`<= ${f(S.Tmax,0)} hr`,ck(r.cT)],['Ponding depth',`${f(r.h0,3)} ft`,`<= ${f(S.dMax,2)} ft`,ck(r.cD)],['Design rate',`${f(r.Kd,3)} in/hr`,`>= ${f(S.Kmin,2)} in/hr`,ck(r.cK)],['Separation to SHWT',`${f(r.sep,2)} ft`,`>= ${f(S.sepReq,2)} ft`,ck(r.cS)],['Bottom area',`${f(r.Ab,0)} ft2`,`>= ${f(r.Areq,0)} ft2`,ck(r.Ab>=r.Areq*(1-1e-6))]]}},
+    fig&&{h:'Basin section',image:fig,caption:'Section across the basin width at the design ponding depth (vertical exaggeration as noted), with infiltration and the seasonal high water table.',maxH:230},
+    {pagebreak:true},
+    {h:'Computation',lines:[`1. Kd = Ktest/FS = ${f(S.Kt,3)}/${f(S.FS,2)} = ${f(r.Kd,4)} in/hr = ${f(r.K,5)} ft/hr`,
+     `2. LW h + z(L+W) h^2 + 4/3 z^2 h^3 = ${f(S.V,0)} -> h0 = ${f(r.h0,4)} ft`,
+     S.sides?`3. T = integral As(h)/(Kd Ainf(h)) dh, 0 to h0 (Simpson, ${NS} panels) = ${f(r.T,3)} hr; bottom only ${f(r.Tb,3)} hr`:`3. T = V/(Kd Ab) = ${f(S.V,0)}/(${f(r.K,5)} x ${f(r.Ab,0)}) = ${f(r.T,3)} hr`,
+     `4. Time to half depth = ${f(r.t50,2)} hr;  Kd x Tmax = ${f(r.dDrain,3)} ft`,
+     `5. Required bottom area: drain time ${f(r.AreqT,0)} ft2, depth ${f(r.AreqD,0)} ft2 -> ${f(r.Areq,0)} ft2 (provided ${f(r.Ab,0)} ft2)`,
+     `6. Separation = ${f(S.Ebot,2)} - ${f(S.Eshwt,2)} = ${f(r.sep,2)} ft`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Drawdown curve',image:{url:c1,w:640,h:280},maxH:210},c2&&{h:'Drain time against tested rate',image:{url:c2,w:640,h:280},maxH:210},c3&&{h:'Required bottom area',image:{url:c3,w:640,h:280},maxH:210}],
+   footer:'Preliminary infiltration calculation. Confirm the factor of safety, drain time, minimum rate, separation and soil testing against the NJ BMP Manual and the reviewing agency.'}}
+});
+}
+</script>
+</body>
+</html>

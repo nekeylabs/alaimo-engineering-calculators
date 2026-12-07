@@ -11,10 +11,7 @@ Shown as "Planned" on the site. To build one, follow [BUILDING-A-CALCULATOR.md](
 
 - **Gutter spread & inlet capacity**: Spread, intercepted and bypass flow for grate and curb inlets. (HEC-22)
 - **Culvert inlet & outlet control**: Headwater for box and pipe culverts by HDS-5. (HDS-5)
-- **Detention storage estimate**: Preliminary storage volume by modified rational and triangular hydrographs. (NJ)
-- **NJ water quality storm**: Water quality design storm volume and peak (1.25 in / 2 hr). (N.J.A.C. 7:8)
 - **Riprap outlet protection**: Apron length, width and stone size at pipe outlets. (NJ SESC)
-- **Infiltration basin drain time**: Drain time and footprint from design permeability. (NJ BMP Manual)
 ### Water & Wastewater
 
 - **Water hammer surge**: Joukowsky surge pressure and wave speed for valve closure. (AWWA M11)
