@@ -24,7 +24,7 @@ const ready=all.filter(x=>x.c.status==='ready');
 
 function card({d,c}){const r=c.status==='ready',tag=r?'a':'div';
  return `<${tag} class="ccard ${r?'':'planned'}" ${r?`href="${href(d,c)}"`:'aria-disabled="true"'} data-d="${d.id}" data-s="${c.status}" data-q="${esc((c.title+' '+c.desc+' '+(c.tags||[]).join(' ')+' '+d.name).toLowerCase())}">
-  <div class="top2"><span class="dl">${ICONS[d.icon]}${esc(d.short)}</span><span class="badge ${c.status}">${r?'Ready':'Coming soon'}</span></div>
+  <div class="top2"><span class="dl">${ICONS[d.icon]}${esc(d.short)}</span><span class="badge ${c.status}">${r?'Available':'Planned'}</span></div>
   <h3>${esc(c.title)}</h3><p>${esc(c.desc)}</p>
   ${r&&c.tex?`<div class="fx" data-tex="${esc(c.tex)}"></div>`:''}
   <div class="tags">${(c.tags||[]).map(t=>`<span>${esc(t)}</span>`).join('')}</div></${tag}>`}
@@ -32,7 +32,7 @@ function card({d,c}){const r=c.status==='ready',tag=r?'a':'div';
 function dcard(d){const n=d.calcs.filter(c=>c.status==='ready').length,t=d.calcs.length;
  return `<a class="dcard" href="${dhref(d)}"><div class="ic">${ICONS[d.icon]}</div><h3>${esc(d.name)}</h3><p>${esc(d.blurb)}</p>
   <ul>${d.calcs.filter(c=>c.status==='ready').slice(0,4).map(c=>`<li>${esc(c.title)}</li>`).join('')}</ul>
-  <div class="meta"><span><b>${n}</b> ready · ${t-n} coming</span><span class="go">Open &rarr;</span></div><div class="bar"><i style="width:${Math.round(100*n/t)}%"></i></div></a>`}
+  <div class="meta"><span><b>${n}</b> available · ${t-n} planned</span><span class="go">Open &rarr;</span></div><div class="bar"><i style="width:${Math.round(100*n/t)}%"></i></div></a>`}
 
 function renderTex(root=document){if(!window.katex)return;$$('[data-tex]',root).forEach(el=>{try{katex.render(el.dataset.tex,el,{throwOnError:false,displayMode:false})}catch(e){el.textContent=el.dataset.tex}})}
 
@@ -57,7 +57,7 @@ if(PAGE==='home'){
 if(PAGE==='discipline'){const d=C.disciplines.find(x=>x.id===body.dataset.discipline);if(!d)return;
  document.title=`${d.name} | Alaimo Engineering Calculators`;
  $('#dIcon').innerHTML=ICONS[d.icon];$('#dName').textContent=d.name;$('#dBlurb').textContent=d.blurb;$('#crumbName').textContent=d.name;
- const n=d.calcs.filter(c=>c.status==='ready').length;$('#dStats').innerHTML=`<div><b>${n}</b><span>calculators ready</span></div><div><b>${d.calcs.length-n}</b><span>coming soon</span></div>`;
+ const n=d.calcs.filter(c=>c.status==='ready').length;$('#dStats').innerHTML=`<div><b>${n}</b><span>calculators</span></div><div><b>${d.calcs.length-n}</b><span>planned</span></div>`;
  $('#dnav').innerHTML=C.disciplines.map(x=>`<a href="${dhref(x)}" ${x.id===d.id?'aria-current="page"':''}>${esc(x.short)}</a>`).join('');
  $('#cgrid').innerHTML=d.calcs.map(c=>card({d,c})).join('');
  $('#searchIc').innerHTML=SEARCH;filters(document,$('#cgrid'),{});

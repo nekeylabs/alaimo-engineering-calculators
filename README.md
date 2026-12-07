@@ -2,14 +2,11 @@
 
 **Live site: https://nekeylabs.github.io/alaimo-engineering-calculators/**
 
-Engineering calculators for Alaimo Group's disciplines. Every calculator works the same way and shows its work:
+Engineering calculators for Alaimo Group disciplines. Each calculator includes:
 
-- **Live drawing.** A scaled figure (pipe section, road curve, beam, traverse, trench...) redraws as you type, with dimensions and a pass/fail status.
-- **Charts** that show how the answer responds to the inputs, with the design point marked.
-- **Mathematical proof and breakdown.** Part 1 substitutes your numbers into every equation. "How the calculator works" explains the algorithm and its checks. Part 2 derives each equation from first principles, states its assumptions and limits, and cites the standard it comes from.
-- **PDF calc report**, Alaimo-branded, with inputs, results, the computation listing, the figure and the charts.
-- **Saved scenarios** to compare alternatives, and **share links** that open the calculator with your exact inputs.
-- Light and dark themes; works on phones and tablets.
+- A scaled figure and charts that update with the inputs, with checks against the stated criteria.
+- The computation, with the inputs substituted into each equation, followed by the derivation, assumptions, limits of applicability and references.
+- PDF output (inputs, results, computation listing, figures), saved scenarios, and links that reproduce a set of inputs.
 
 <!-- COUNTS -->**50 calculators ready** across 9 disciplines, with 58 more on the roadmap.<!-- /COUNTS -->
 
@@ -114,11 +111,11 @@ Engineering calculators for Alaimo Group's disciplines. Every calculator works t
 | [Earned value & performance](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/construction/earned-value.html) | CPI, SPI, estimate at completion and variance. | PMI, AACE |
 <!-- /CALCS -->
 
-The suggested next calculators for each discipline are listed in [docs/ROADMAP.md](docs/ROADMAP.md) and shown on the site as "Coming soon".
+Planned calculators are listed in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Important
 
-These are **design aids for preliminary engineering**. Results must be reviewed by a licensed professional engineer (or land surveyor, or planner, as applicable) against the governing codes, agency criteria and project conditions. Sample values (IDF coefficients, runoff coefficients, ordinance limits, soil properties, etc.) are labelled as such in each calculator and must be replaced with project-specific values.
+Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions. Sample values (IDF coefficients, runoff coefficients, ordinance limits, soil properties, etc.) are labelled as such in each calculator and must be replaced with project-specific values.
 
 Inputs are stored only in the user's browser (localStorage). No data is sent to any server. The only external request is the Google Fonts stylesheet; every library is vendored in this repository.
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Alaimo Engineering Calculators</title>
-<meta name="description" content="Engineering calculators for Alaimo Group disciplines: transportation, stormwater, water and wastewater, site, structural, surveying, planning, environmental and construction management. Every calculator shows its math.">
+<meta name="description" content="Alaimo Group engineering calculators: transportation, stormwater, water and wastewater, site, structural, surveying, planning, environmental and construction management.">
 <link rel="icon" href="assets/img/favicon.svg">
 <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
 <link rel="stylesheet" href="assets/css/alaimo.css">
@@ -14,17 +14,17 @@
 <a class="skip" href="#all">Skip to calculators</a>
 <header class="top"><div class="wrap">
  <a class="brand" href="./index.html"><img src="assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
- <nav class="links" aria-label="Primary"><a href="#disciplines">Disciplines</a><a href="#all">All calculators</a><a href="#method">How they work</a>
+ <nav class="links" aria-label="Primary"><a href="#disciplines">Disciplines</a><a href="#all">All calculators</a><a href="#about">About</a>
   <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
 </div></header>
 
 <section class="band lhero"><div class="wrap">
  <div>
-  <div class="eyebrow">Alaimo Group &middot; Engineering toolkit</div>
-  <h1>Calculators that <em>show their work</em>.</h1>
-  <p class="lead">Design aids for every Alaimo discipline. Each one has live drawings and charts, a step-by-step proof with your numbers substituted, a derivation from first principles, and a stamped-style PDF report.</p>
-  <div class="search"><span id="searchIc"></span><input id="q" type="search" placeholder="Search calculators: pipe, curve, footing, traverse, parking..." aria-label="Search calculators" autocomplete="off"></div>
-  <div class="stats"><div><b id="statReady">-</b><span>calculators ready</span></div><div><b id="statDisc">-</b><span>disciplines</span></div><div><b id="statPlanned">-</b><span>more on the roadmap</span></div></div>
+  <div class="eyebrow">Alaimo Group</div>
+  <h1>Engineering Calculators</h1>
+  <p class="lead">Design calculations by discipline, with step-by-step computations, derivations, references and PDF output.</p>
+  <div class="search"><span id="searchIc"></span><input id="q" type="search" placeholder="Search calculators" aria-label="Search calculators" autocomplete="off"></div>
+  <div class="stats"><div><b id="statReady">-</b><span>calculators</span></div><div><b id="statDisc">-</b><span>disciplines</span></div><div><b id="statPlanned">-</b><span>planned</span></div></div>
  </div>
  <div class="heroart" aria-hidden="true">
   <svg viewBox="0 0 560 520">
@@ -73,31 +73,31 @@
 
 <main>
 <section class="band" id="disciplines"><div class="wrap">
- <div class="shead"><div><div class="kicker">Browse by discipline</div><h2>Nine practice areas, one standard</h2><p>Each discipline has up to twelve of the tools its engineers reach for most. The first wave is ready now; the rest are on the roadmap.</p></div></div>
+ <div class="shead"><div><h2>Disciplines</h2></div></div>
  <div class="dgrid" id="dgrid"></div>
 </div></section>
 
 <section class="band" id="all" style="padding-top:0"><div class="wrap">
- <div class="shead"><div><div class="kicker">Every calculator</div><h2>Find the right tool</h2></div><span id="count" style="color:var(--mute);font-size:14px"></span></div>
+ <div class="shead"><div><h2>Calculators</h2></div><span id="count" style="color:var(--mute);font-size:14px"></span></div>
  <div class="filters" id="chips"></div>
- <div class="filters" style="margin-top:10px"><label class="ctoggle" style="margin-left:0"><input type="checkbox" id="withPlanned"> Include the roadmap (calculators coming soon)</label></div>
+ <div class="filters" style="margin-top:10px"><label class="ctoggle" style="margin-left:0"><input type="checkbox" id="withPlanned"> Show planned calculators</label></div>
  <div class="cgrid" id="cgrid"></div>
- <p class="none" id="none">No calculators match. Try another word, or clear the discipline filter.</p>
+ <p class="none" id="none">No matching calculators.</p>
 </div></section>
 
-<section class="band" id="method" style="background:var(--soft);border-top:1px solid var(--line)"><div class="wrap">
- <div class="shead"><div><div class="kicker">The Alaimo calc sheet</div><h2>Every calculator works the same way</h2><p>Learn one, and you know them all. Each is built for review: the reasoning is on the page, not hidden in a spreadsheet cell.</p></div></div>
+<section class="band" id="about" style="background:var(--soft);border-top:1px solid var(--line)"><div class="wrap">
+ <div class="shead"><div><h2>About</h2></div></div>
  <div class="feat">
-  <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 20h18M5 16l4-6 4 3 6-8"/></svg><h3>Live drawing</h3><p>A scaled figure of the pipe, curve, beam or traverse redraws as you type, with dimensions and pass/fail status.</p></div>
-  <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6h10M4 12h16M4 18h7"/><path d="M17 4l3 3-3 3"/></svg><h3>Proof with your numbers</h3><p>Part 1 substitutes your inputs into every equation. Part 2 derives each equation from first principles, with assumptions and limits stated.</p></div>
-  <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg><h3>PDF calc report</h3><p>One click produces a branded report with inputs, results, the computation listing, the figure and the charts, ready for the project file.</p></div>
-  <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg><h3>Scenarios and share links</h3><p>Save alternatives side by side, and send a colleague a link that opens the calculator with your exact inputs.</p></div>
+  <div><h3>Computation</h3><p>Governing equations with the current inputs substituted at each step, followed by the derivation, assumptions, limits of applicability and references.</p></div>
+  <div><h3>Checks</h3><p>Results are compared against the criteria entered or cited in each calculator. Default values are examples and are labelled where they are agency- or site-specific.</p></div>
+  <div><h3>Output</h3><p>PDF report with inputs, results, computation listing and figures. Scenarios can be saved for comparison, and a link reproduces the inputs.</p></div>
+  <div><h3>Data</h3><p>Inputs are stored in the browser only. Nothing is sent to a server.</p></div>
  </div>
- <p class="note" style="max-width:none;margin-top:22px">These calculators are design aids for preliminary engineering. Results must be reviewed by a licensed professional against the governing codes, agency criteria and project-specific conditions. Inputs stay in your browser; nothing is sent to a server.</p>
+ <p class="note" style="max-width:none;margin-top:22px">Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</p>
 </div></section>
 </main>
 
-<footer class="band foot" style="padding-block:26px"><div class="wrap"><span>Alaimo Group &middot; Engineering Calculators &middot; Catalog updated <span id="updated"></span></span><span>Preliminary design aids. Verify with a licensed professional engineer.</span></div></footer>
+<footer class="band foot" style="padding-block:26px"><div class="wrap"><span>Alaimo Group &middot; Engineering Calculators &middot; Catalog updated <span id="updated"></span></span><span>For design support. Review against governing codes and criteria.</span></div></footer>
 
 <script src="assets/vendor/katex/katex.min.js"></script>
 <script src="assets/js/calc-kit.js"></script>

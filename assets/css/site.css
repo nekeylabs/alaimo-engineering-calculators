@@ -70,7 +70,7 @@ a.ccard:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(0,30,70,.12
 .feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
 .feat div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
 .feat svg{width:34px;height:34px;color:var(--goldT)}
-.feat h3{font-size:20px;margin:10px 0 6px}.feat p{color:var(--mute);font-size:15px;margin:0}
+.feat h3{font-size:19px;margin:0 0 6px}.feat p{color:var(--mute);font-size:15px;margin:0}
 
 /* discipline page hero */
 .dhero .ic{width:64px;height:64px;border-radius:16px;display:grid;place-items:center;background:#ffffff14;border:1px solid #ffffff26;color:var(--gold);margin-bottom:16px}
