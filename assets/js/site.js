@@ -32,7 +32,7 @@ function card({d,c}){const r=c.status==='ready',tag=r?'a':'div';
 function dcard(d){const n=d.calcs.filter(c=>c.status==='ready').length,t=d.calcs.length;
  return `<a class="dcard" href="${dhref(d)}"><div class="ic">${ICONS[d.icon]}</div><h3>${esc(d.name)}</h3><p>${esc(d.blurb)}</p>
   <ul>${d.calcs.filter(c=>c.status==='ready').slice(0,4).map(c=>`<li>${esc(c.title)}</li>`).join('')}</ul>
-  <div class="meta"><span><b>${n}</b> available · ${t-n} planned</span><span class="go">Open &rarr;</span></div><div class="bar"><i style="width:${Math.round(100*n/t)}%"></i></div></a>`}
+  <div class="meta"><span><b>${n}</b> ${t-n?`available · ${t-n} planned`:'calculators'}</span><span class="go">Open &rarr;</span></div>${t-n?`<div class="bar"><i style="width:${Math.round(100*n/t)}%"></i></div>`:''}</a>`}
 
 function renderTex(root=document){if(!window.katex)return;$$('[data-tex]',root).forEach(el=>{try{katex.render(el.dataset.tex,el,{throwOnError:false,displayMode:false})}catch(e){el.textContent=el.dataset.tex}})}
 
@@ -46,7 +46,7 @@ function filters(list,grid,opts={}){let D='all',q='',onlyReady=!!opts.onlyReady;
  apply()}
 
 if(PAGE==='home'){
- $('#statReady').textContent=ready.length;$('#statDisc').textContent=C.disciplines.length;$('#statPlanned').textContent=all.length-ready.length;
+ $('#statReady').textContent=ready.length;$('#statDisc').textContent=C.disciplines.length;$('#statPlanned').textContent=all.length-ready.length;if(all.length===ready.length){$('#statPlanned').parentElement.hidden=true;const w=$('#withPlanned');if(w)w.closest('.filters').hidden=true}
  $('#dgrid').innerHTML=C.disciplines.map(dcard).join('');
  $('#chips').innerHTML=`<button class="chip" data-d="all" aria-pressed="true">All</button>`+C.disciplines.map(d=>`<button class="chip" data-d="${d.id}" aria-pressed="false">${esc(d.short)}</button>`).join('');
  $('#cgrid').innerHTML=all.map(card).join('');
@@ -57,7 +57,7 @@ if(PAGE==='home'){
 if(PAGE==='discipline'){const d=C.disciplines.find(x=>x.id===body.dataset.discipline);if(!d)return;
  document.title=`${d.name} | Alaimo Engineering Calculators`;
  $('#dIcon').innerHTML=ICONS[d.icon];$('#dName').textContent=d.name;$('#dBlurb').textContent=d.blurb;$('#crumbName').textContent=d.name;
- const n=d.calcs.filter(c=>c.status==='ready').length;$('#dStats').innerHTML=`<div><b>${n}</b><span>calculators</span></div><div><b>${d.calcs.length-n}</b><span>planned</span></div>`;
+ const n=d.calcs.filter(c=>c.status==='ready').length;$('#dStats').innerHTML=`<div><b>${n}</b><span>calculators</span></div>`+(d.calcs.length-n?`<div><b>${d.calcs.length-n}</b><span>planned</span></div>`:'');{const t=$('#onlyReady');if(t&&n===d.calcs.length)t.closest('label').hidden=true}
  $('#dnav').innerHTML=C.disciplines.map(x=>`<a href="${dhref(x)}" ${x.id===d.id?'aria-current="page"':''}>${esc(x.short)}</a>`).join('');
  $('#cgrid').innerHTML=d.calcs.map(c=>card({d,c})).join('');
  $('#searchIc').innerHTML=SEARCH;filters(document,$('#cgrid'),{});

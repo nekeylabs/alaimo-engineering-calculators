@@ -8,7 +8,7 @@ Engineering calculators for Alaimo Group disciplines. Each calculator includes:
 - The computation, with the inputs substituted into each equation, followed by the derivation, assumptions, limits of applicability and references.
 - PDF output (inputs, results, computation listing, figures), saved scenarios, and links that reproduce a set of inputs.
 
-<!-- COUNTS -->**108 calculators ready** across 9 disciplines, with 0 more on the roadmap.<!-- /COUNTS -->
+<!-- COUNTS -->**108 calculators** across 9 disciplines.<!-- /COUNTS -->
 
 ## Calculators
 
@@ -169,7 +169,7 @@ Engineering calculators for Alaimo Group disciplines. Each calculator includes:
 | [Pay estimate & retainage](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/construction/pay-estimate.html) | Progress payment, retainage and balance to finish. | N.J.S.A. 40A:11-16.3 |
 <!-- /CALCS -->
 
-Planned calculators are listed in [docs/ROADMAP.md](docs/ROADMAP.md).
+Values that could not be checked against primary sources are listed in [docs/VALUES-TO-CONFIRM.md](docs/VALUES-TO-CONFIRM.md); review them before relying on a calculator. Planned additions go in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Important
 
