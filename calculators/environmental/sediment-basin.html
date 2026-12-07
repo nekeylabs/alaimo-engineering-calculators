@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sediment Basin Sizing | Alaimo Engineering Calculators</title>
+<meta name="description" content="Temporary sediment basin sizing: wet and dry storage per acre of drainage, surface area from the design particle settling velocity (As = 1.2 Q/Vs), length to width ratio, basin dimensions and dewatering time, with the full derivation.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Environmental</a><span class="sep">/</span><span>Sediment basin sizing</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Environmental</div>
+  <h1>Sediment basin sizing</h1>
+  <p>Storage, surface area, dimensions and dewatering time of a temporary sediment basin: wet and dry storage per acre of drainage, settling area from the design particle, and drawdown through a skimmer or orifice.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="A_s=\frac{1.2\,Q}{V_s},\qquad V_s=\frac{g(\rho_s-\rho)d^2}{18\mu}" data-inline></span><small>A<sub>s</sub> in ft&sup2;, Q in cfs, V<sub>s</sub> in ft/s; storage in cf per acre of drainage</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Drainage and storage <span>Contributing area and storage per acre (typical values; confirm with the governing standard)</span></h2><div id="inSto"></div></div>
+  <div class="sec"><h2>Settling <span>Design flow and design particle</span></h2><div id="inSet"></div></div>
+  <div class="sec"><h2>Basin geometry <span>Size the basin, or check given dimensions</span></h2><div id="inGeo"></div></div>
+  <div class="sec"><h2>Dewatering <span>Drawdown of the dry storage</span></h2><div id="inDew"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="sec" viewBox="0 0 800 520" role="img" aria-label="Plan and section of the sediment basin with wet and dry storage zones"></svg>
+   <div class="qbox"><div class="k" id="rk">Surface area at spillway crest</div><div class="q"><span id="rv">-</span><small id="ru">sf</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>Stage&ndash;storage of the basin, the settling area each particle size needs, and dewatering time against orifice size.</p>
+ <div class="charts">
+  <div class="card"><h3>Stage&ndash;storage</h3><p class="sub">Volume below each depth. Horizontal lines are the required wet and total storage; the dot marks the dewatering orifice (top of wet storage).</p><div class="cfig"><canvas id="cStage"></canvas></div></div>
+  <div class="card"><h3>Settling area against particle size</h3><p class="sub">Required surface area 1.2Q/V<sub>s</sub> by Stokes' law at the design flow and temperature. The dashed line is the area provided; the dot is the design particle.</p><div class="cfig"><canvas id="cPart"></canvas></div></div>
+  <div class="card"><h3>Dewatering time against orifice size</h3><p class="sub">Drawdown time of the dry storage for each orifice diameter. The shaded band is the allowed range; the dot is the design orifice.</p><div class="cfig"><canvas id="cDew"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. 4 ft deep, 3:1 slopes" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Storage</b>Required wet (sediment) storage and dry (dewatering) storage are the per-acre rates times the drainage area. Total storage is their sum.</div>
+  <div><b>2. Settling area</b>The design particle's settling velocity comes from Stokes' law with water density and viscosity at the design temperature (Vogel equation for viscosity), or is entered directly. A<sub>s</sub> = 1.2Q/V<sub>s</sub>.</div>
+  <div><b>3. Geometry</b>The basin is a rectangular frustum with side slopes z:1 and L = rW at the principal spillway crest. In sizing mode the crest width W is found by bisection on [2zD + 1, 10<sup>5</sup>] ft so that the volume below the crest equals the required storage (tolerance 10<sup>-9</sup> ft); if a 1 ft bottom width already holds more, that minimum is used; the crest area is then raised if A<sub>s</sub> governs. The top of wet storage h<sub>w</sub> is found by bisection on [0, D] so that V(h<sub>w</sub>) = wet storage.</div>
+  <div><b>4. Dewatering</b>A skimmer holds a constant head on its orifice, so t = V<sub>dry</sub>/Q. A fixed orifice at h<sub>w</sub> has a falling head; t = &int;A(h)dh/Q(h), integrated by Simpson's rule (400 panels) after the substitution u = &radic;(h &minus; h<sub>w</sub>), which removes the singularity at the orifice.</div>
+  <div><b>5. Checks</b>Storage provided &ge; required; crest area &ge; A<sub>s</sub>; L/W &ge; the minimum; bottom dimensions positive; dewatering time within the allowed range; Stokes particle Reynolds number &lt; 1.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Discrete particles settle independently at their terminal velocity (no flocculation or hindered settling). (2) Flow through the basin is steady at the design peak and evenly spread across the width; the factor 1.2 allows for turbulence, short-circuiting and dead zones. (3) Laminar settling (particle Reynolds number &lt; 1), so Stokes' drag applies. (4) The basin is a rectangular frustum with uniform side slopes. (5) Dewatering by a single orifice with a constant discharge coefficient C<sub>d</sub>.</p>
+
+ <div class="thm"><b>1. Stokes' settling velocity.</b> A sphere of diameter d falling at constant velocity V<sub>s</sub> has zero acceleration, so its submerged weight balances the viscous drag 3&pi;&mu;dV<sub>s</sub> (Stokes, Re &lt; 1):
+  <div class="eq" data-tex="(\rho_s-\rho)\,g\,\frac{\pi d^3}{6}=3\pi\mu d\,V_s\quad\Longrightarrow\quad V_s=\frac{g(\rho_s-\rho)\,d^2}{18\,\mu}"></div>
+  <b>Units.</b> (m/s&sup2;)(kg/m&sup3;)(m&sup2;)/(kg/(m&middot;s)) = m/s. The calculator works in SI and converts with 1 ft = 0.3048 m exactly, so V<sub>s</sub>(ft/s) = V<sub>s</sub>(m/s)/0.3048. The constant 18 is 3&pi; &times; 6/&pi;.</div>
+
+ <div class="thm"><b>2. Theorem (Hazen): in an ideal settling basin the removal of a particle depends on surface area, not depth.</b> Let the basin have plan area A and depth D, carrying flow Q. The detention time is t<sub>d</sub> = AD/Q. A particle entering at the surface reaches the bottom in D/V<sub>s</sub>. It is captured if
+  <div class="eq" data-tex="\frac{D}{V_s}\le\frac{A\,D}{Q}\quad\Longleftrightarrow\quad V_s\ge\frac{Q}{A}"></div>
+  D cancels, so the critical settling velocity is the overflow rate Q/A. Particles entering lower fall a shorter distance and are captured with probability V<sub>s</sub>A/Q when V<sub>s</sub> &lt; Q/A. Setting the overflow rate equal to the design particle's V<sub>s</sub> and adding the 1.2 allowance gives A<sub>s</sub> = 1.2Q/V<sub>s</sub>. &#8718;</div>
+
+ <div class="thm"><b>3. Volume of a rectangular frustum.</b> With bottom dimensions L<sub>b</sub> &times; W<sub>b</sub> and side slope z (horizontal per vertical), the plan area at height h is (L<sub>b</sub> + 2zh)(W<sub>b</sub> + 2zh). Integrating,
+  <div class="eq" data-tex="V(h)=\int_0^h(L_b+2z\eta)(W_b+2z\eta)\,d\eta=L_bW_b\,h+z(L_b+W_b)\,h^2+\tfrac{4}{3}z^2h^3"></div>
+  with L<sub>b</sub> = L &minus; 2zD and W<sub>b</sub> = W &minus; 2zD for crest dimensions L &times; W at depth D. V(D) is strictly increasing in W for fixed r, z and D, so the bisection for W has a unique root.</div>
+
+ <div class="thm"><b>4. Dewatering time.</b> Orifice flow is Q = C<sub>d</sub>a&radic;(2gH). With a skimmer the head H is held constant, so t = V<sub>dry</sub>/Q. With a fixed orifice at h<sub>w</sub>, continuity gives A(h)dh = &minus;Q dt, so
+  <div class="eq" data-tex="t=\int_{h_w}^{D}\frac{A(h)\,dh}{C_d\,a\sqrt{2g(h-h_w)}}=\frac{2}{C_d\,a\sqrt{2g}}\int_0^{\sqrt{D-h_w}}A(h_w+u^2)\,du"></div>
+  For a prismatic basin (A constant) this reduces to t = 2A&radic;H<sub>0</sub>/(C<sub>d</sub>a&radic;(2g)). In both cases t &prop; 1/a &prop; 1/d<sup>2</sup>, so the orifice for a target time t* is d* = d&radic;(t/t*). <b>Units.</b> g = 32.174 ft/s&sup2;; a in ft&sup2;; 1 day = 86,400 s; 1 ac = 43,560 ft&sup2;.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Stokes' law holds for particle Reynolds number below about 1, roughly d &lt; 0.1 mm for quartz in water. Fine silts and clays settle slower than Stokes predicts when dispersed and faster when flocculated; clay-rich sites may need flocculant or a larger basin.</li>
+  <li>The 1.2Q/V<sub>s</sub> area is a design approximation of ideal settling. Baffles, inlet spreading and a long flow path are needed for the basin to approach it.</li>
+  <li>Per-acre storage, L:W, dewatering limits and the design storm for Q are set by the governing standard and the soil conservation district. The values shown are typical and must be confirmed.</li>
+  <li>Spillway capacity, embankment stability, the emergency spillway and the dam safety thresholds (embankment height and storage) are not checked here.</li>
+  <li>Skimmer discharge depends on the manufacturer's head; use the published rating where available.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>New Jersey State Soil Conservation Committee. Standards for Soil Erosion and Sediment Control in New Jersey, 7th ed., January 2014 (revised 2017): Standard for Sediment Basin and Standard for Dewatering. NJ Department of Agriculture. <a href="https://www.nj.gov/agriculture/divisions/anr/nrc/njerosion.html">nj.gov/agriculture</a></li>
+  <li>Barfield, B. J., Warner, R. C. and Haan, C. T. (1981). Applied Hydrology and Sedimentology for Disturbed Areas. Oklahoma Technical Press.</li>
+  <li>Hazen, A. (1904). On sedimentation. Transactions of the American Society of Civil Engineers, 53, 45-88.</li>
+  <li>Stokes, G. G. (1851). On the effect of the internal friction of fluids on the motion of pendulums. Transactions of the Cambridge Philosophical Society, 9, 8-106.</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,sig,svg,pal}=AK;
+const G=32.174,FT=0.3048,GS=9.80665,SF_AC=43560,DAY=86400;
+
+/* ---------- pure calculation ---------- */
+const rhoW=T=>1000*(1-(T+288.9414)*(T-3.9863)**2/(508929.2*(T+68.12963)));   // kg/m3
+const muW=T=>2.414e-5*Math.pow(10,247.8/(T+273.15-140));                        // Pa s (Vogel)
+function stokes(dmm,Gs,T){const d=dmm/1000,rho=rhoW(T),mu=muW(T),v=GS*(Gs*1000-rho)*d*d/(18*mu);return{v,vft:v/FT,rho,mu,Re:rho*v*d/mu}}
+function bisect(fn,lo,hi,tol=1e-9,it=200){let flo=fn(lo);for(let i=0;i<it;i++){const m=(lo+hi)/2,fm=fn(m);if((fm>0)===(flo>0)){lo=m;flo=fm}else hi=m;if(hi-lo<tol)break}return(lo+hi)/2}
+const frV=(Lb,Wb,z,h)=>Lb*Wb*h+z*(Lb+Wb)*h*h+4/3*z*z*h*h*h;
+const frA=(Lb,Wb,z,h)=>(Lb+2*z*h)*(Wb+2*z*h);
+function dewTime(S,g,hw,dIn){const a=Math.PI*(dIn/12)**2/4,cd=S.cd;if(!(a>0&&cd>0))return NaN;
+ const Vdry=frV(g.Lb,g.Wb,g.z,g.D)-frV(g.Lb,g.Wb,g.z,hw);if(!(Vdry>0))return 0;
+ if(S.dm==='sk'){const q=cd*a*Math.sqrt(2*G*S.hs/12);return Vdry/q/DAY}
+ const U=Math.sqrt(Math.max(0,g.D-hw)),n=400,hU=U/n;let s=0;
+ for(let i=0;i<=n;i++){const u=i*hU,w=i===0||i===n?1:i%2?4:2;s+=w*frA(g.Lb,g.Wb,g.z,hw+u*u)}
+ return 2/(cd*a*Math.sqrt(2*G))*s*hU/3/DAY}
+function calc(S){
+ const Ad=Math.max(0,S.Ad),Vw=S.wet*Ad,Vd=S.dry*Ad,Vr=Vw+Vd;
+ const st=S.vm==='d'?{vft:S.vs,v:S.vs*FT,Re:NaN,rho:rhoW(S.T),mu:muW(S.T)}:stokes(S.dmm,S.Gs,S.T);
+ const As=st.vft>0&&S.Q>0?1.2*S.Q/st.vft:NaN;
+ const z=Math.max(0,S.z),D=S.D,rr=Math.max(1,S.r);
+ let L,W,mode=S.gm,Avol=NaN,Wvol=NaN,over=false;
+ if(mode==='size'){
+  if(D>0&&Vr>0){const fn=w=>frV(rr*w-2*z*D,w-2*z*D,z,D)-Vr,lo=2*z*D+1;if(fn(lo)>=0){Wvol=lo;over=true}else Wvol=bisect(fn,lo,1e5);Avol=rr*Wvol*Wvol}
+  const Agov=Math.max(Number.isFinite(Avol)?Avol:0,Number.isFinite(As)?As:0);
+  W=Math.max(Math.sqrt(Agov/rr),Number.isFinite(Wvol)?Wvol:0);L=rr*W}
+ else{L=S.L;W=S.W}
+ const Lb=L-2*z*D,Wb=W-2*z*D,geomOK=Lb>0&&Wb>0&&D>0&&L>0&&W>0;
+ const g={L,W,Lb,Wb,z,D};
+ const A=L*W,Vp=geomOK?frV(Lb,Wb,z,D):NaN;
+ const hw=geomOK&&Vw>0?(Vw>=Vp?D:bisect(h=>frV(Lb,Wb,z,h)-Vw,0,D,1e-10)):0;
+ const VdP=geomOK?Vp-frV(Lb,Wb,z,hw):NaN;
+ const t=geomOK?dewTime(S,g,hw,S.od):NaN;
+ const dReq=Number.isFinite(t)&&t>0&&S.tT>0?S.od*Math.sqrt(t/S.tT):NaN;
+ const ratio=W>0?L/W:NaN,OR=A>0?S.Q/A:NaN;
+ const okSto=Vp>=Vr*(1-1e-9),okA=!(As>A*(1+1e-9)),okLW=ratio>=S.rMin-1e-9,okT=t>=S.tMin-1e-9&&t<=S.tMax+1e-9,okRe=!(st.Re>=1);
+ const pass=geomOK&&okSto&&okA&&okLW&&okT&&Vr>0&&S.Q>0;
+ return{over,Ad,Vw,Vd,Vr,st,As,L,W,Lb,Wb,z,D,A,Vp,hw,VdP,t,dReq,ratio,OR,Avol,Wvol,geomOK,okSto,okA,okLW,okT,okRe,pass,g}}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#sec');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const defs=svg('defs',{},s),m=svg('marker',{id:'ar',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:P.ink},m);
+ const water='#3f7cac',sed=P.dark?'#8a7a5c':'#b49a6a';
+ if(!r.geomOK){svg('text',{x:560,y:260,'text-anchor':'middle','font-size':18,fill:P.bad,text:'Geometry not valid: bottom width ≤ 0'},s);svg('text',{x:560,y:286,'text-anchor':'middle','font-size':15,fill:P.mute,text:'Reduce the depth or side slope, or enlarge the crest'},s);return}
+ // plan view (top right), to scale
+ const bx={x0:460,y0:38,w:210,h:180},sc=Math.min(bx.w/r.L,bx.h/r.W),pl=r.L*sc,pw=r.W*sc,px=bx.x0+(bx.w-pl)/2+10,py=bx.y0+(bx.h-pw)/2+10;
+ svg('text',{x:bx.x0+bx.w/2+10,y:22,'text-anchor':'middle','font-size':14,fill:P.mute,text:'Plan at principal spillway crest (to scale)'},s);
+ svg('rect',{x:px,y:py,width:pl,height:pw,fill:water,'fill-opacity':.25,stroke:P.ink,'stroke-width':1.5},s);
+ const bLx=r.Lb*sc,bWy=r.Wb*sc;svg('rect',{x:px+(pl-bLx)/2,y:py+(pw-bWy)/2,width:bLx,height:bWy,fill:sed,'fill-opacity':.45,stroke:P.mute,'stroke-dasharray':'4 3'},s);
+ // inflow and riser
+ svg('line',{x1:px-34,y1:py+pw/2,x2:px+4,y2:py+pw/2,stroke:P.ink,'stroke-width':2,'marker-end':'url(#ar)'},s);
+ svg('text',{x:px-38,y:py+pw/2-8,'text-anchor':'end','font-size':13,fill:P.ink,text:'inflow'},s);
+ svg('circle',{cx:px+pl-Math.max(6,pl*0.06),cy:py+pw/2,r:6,fill:P.card,stroke:P.ink,'stroke-width':2},s);
+ svg('text',{x:px+pl-Math.max(6,pl*0.06),y:py+pw/2+22,'text-anchor':'end','font-size':12,fill:P.ink,text:'riser'},s);
+ // dimensions
+ const dy=py+pw+18;svg('line',{x1:px,y1:dy,x2:px+pl,y2:dy,stroke:P.ink,'stroke-width':1.2,'marker-start':'url(#ar)','marker-end':'url(#ar)'},s);
+ svg('text',{x:px+pl/2,y:dy+18,'text-anchor':'middle','font-size':15,'font-weight':600,fill:P.ink,text:`L = ${f(r.L,1)} ft`},s);
+ const dx=px+pl+16;svg('line',{x1:dx,y1:py,x2:dx,y2:py+pw,stroke:P.ink,'stroke-width':1.2,'marker-start':'url(#ar)','marker-end':'url(#ar)'},s);
+ svg('text',{x:dx+6,y:py+pw/2+5,'font-size':15,'font-weight':600,fill:P.ink,text:`W = ${f(r.W,1)} ft`},s);
+ svg('text',{x:px+pl/2,y:py+pw/2+5,'text-anchor':'middle','font-size':13,fill:P.ink,text:`L:W = ${f(r.ratio,2)}`},s);
+ // section (bottom), vertical exaggeration
+ const sx0=40,sx1=770,sy0=322,sy1=492,hs=(sy1-sy0)/(r.D*1.25),xs=(sx1-sx0)/(r.L+2*r.z*r.D*0.25+1e-9),zx=r.z*r.D*xs;
+ const ve=hs/xs;const crestY=sy1-r.D*hs,botY=sy1,wY=sy1-r.hw*hs;
+ const Lx0=sx0+(sx1-sx0-r.L*xs)/2,Lx1=Lx0+r.L*xs,bx0=Lx0+zx,bx1=Lx1-zx;
+ const atY=y=>{const h=(botY-y)/hs,o=r.z*(r.D-h)*xs;return[Lx0+o,Lx1-o]};
+ svg('text',{x:sx0,y:sy0-30,'font-size':14,fill:P.mute,text:`Section along the flow path (vertical exaggeration ${f(ve,1)}×)`},s);
+ // embankment / ground
+ const gy=crestY-0.2*r.D*hs;svg('path',{d:`M${sx0-30},${gy} L${Lx0-(gy<crestY?r.z*0.2*r.D*xs:0)},${gy} L${bx0},${botY} L${bx1},${botY} L${Lx1+r.z*0.2*r.D*xs},${gy} L${sx1+30},${gy} L${sx1+30},${botY+30} L${sx0-30},${botY+30} Z`,fill:P.dark?'#3a4658':'#d8cfbd',stroke:P.line},s);
+ // wet storage (sediment / permanent pool)
+ const [w0,w1]=atY(wY);svg('path',{d:`M${bx0},${botY} L${bx1},${botY} L${w1},${wY} L${w0},${wY} Z`,fill:sed,'fill-opacity':.75},s);
+ const [c0,c1]=atY(crestY);svg('path',{d:`M${w0},${wY} L${w1},${wY} L${c1},${crestY} L${c0},${crestY} Z`,fill:water,'fill-opacity':.45},s);
+ svg('line',{x1:c0,y1:crestY,x2:c1,y2:crestY,stroke:water,'stroke-width':2.5},s);
+ svg('line',{x1:w0,y1:wY,x2:w1,y2:wY,stroke:P.gold,'stroke-width':2,'stroke-dasharray':'7 5'},s);
+ // riser + skimmer / orifice
+ const rx=bx1-12;svg('rect',{x:rx-5,y:crestY-4,width:10,height:botY-crestY+4,fill:P.card,stroke:P.ink,'stroke-width':1.5},s);
+ if(S.dm==='sk'){svg('line',{x1:rx-5,y1:wY+6,x2:rx-60,y2:crestY+8,stroke:P.ink,'stroke-width':2},s);svg('rect',{x:rx-74,y:crestY+2,width:22,height:10,rx:3,fill:P.gold},s)}
+ else svg('circle',{cx:rx-5,cy:wY,r:4,fill:P.gold,stroke:P.ink},s);
+ // labels
+ svg('text',{x:(c0+c1)/2,y:(crestY+wY)/2+5,'text-anchor':'middle','font-size':14,'font-weight':600,fill:P.ink,text:`Dry ${f(r.VdP,0)} cf`},s);
+ if(r.hw*hs>16)svg('text',{x:(w0+w1)/2,y:(wY+botY)/2+5,'text-anchor':'middle','font-size':14,'font-weight':600,fill:P.ink,text:`Wet ${f(Math.min(r.Vw,r.Vp),0)} cf`},s);
+ const ddx=Math.max(sx0+6,Lx0-34);svg('line',{x1:ddx,y1:botY,x2:ddx,y2:crestY,stroke:P.ink,'stroke-width':1.2,'marker-start':'url(#ar)','marker-end':'url(#ar)'},s);
+ svg('text',{x:ddx+6,y:crestY-8,'font-size':14,fill:P.ink,'font-weight':600,text:`D = ${f(r.D,2)} ft`},s);
+ svg('text',{x:c1-4,y:crestY-8,'text-anchor':'end','font-size':13,fill:P.mute,text:`crest · side slopes ${f(r.z,1)}:1 · hw = ${f(r.hw,2)} ft`},s);
+ AK.legend($('#legend'),[[water,'Dry (dewatering) storage'],[sed,'Wet (sediment) storage'],[P.gold,'Top of wet storage / dewatering orifice',true]]);
+}
+
+/* ---------- live proof (Part 1) ---------- */
+function live(S,r){const st=[];
+ st.push({t:'Required storage',tex:`V_{wet}=${tf(S.wet,0)}\\times${tf(r.Ad,2)}=${tf(r.Vw,0)}\\ \\text{cf},\\quad V_{dry}=${tf(S.dry,0)}\\times${tf(r.Ad,2)}=${tf(r.Vd,0)}\\ \\text{cf},\\quad V_{req}=${tf(r.Vr,0)}\\ \\text{cf}`,x:'Per-acre rates times drainage area.'});
+ if(S.vm==='d')st.push({t:'Settling velocity (entered)',tex:`V_s=${tf(S.vs,5)}\\ \\text{ft/s}`});
+ else st.push({t:'Settling velocity by Stokes\' law',tex:`V_s=\\frac{g(\\rho_s-\\rho)d^2}{18\\mu}=\\frac{9.807(${tf(S.Gs*1000,0)}-${tf(r.st.rho,1)})(${sig(S.dmm/1000,3)})^2}{18(${sig(r.st.mu,4)})}=${sig(r.st.v,4)}\\ \\text{m/s}=${sig(r.st.vft,4)}\\ \\text{ft/s}`,x:`Water at ${f(S.T,1)} °C: ρ = ${f(r.st.rho,1)} kg/m³, μ = ${sig(r.st.mu,4)} Pa·s. Particle Reynolds number ${sig(r.st.Re,3)}${r.st.Re<1?' < 1, Stokes valid':' ≥ 1, Stokes not valid'}.`});
+ st.push({t:'Required surface area',tex:`A_s=\\frac{1.2\\,Q}{V_s}=\\frac{1.2(${tf(S.Q,2)})}{${sig(r.st.vft,4)}}=${tf(r.As,0)}\\ \\text{ft}^2`,x:`Overflow rate at the design flow: Q/A = ${sig(r.OR,3)} ft/s with the area provided.`});
+ if(S.gm==='size'&&Number.isFinite(r.Wvol))st.push({t:'Crest width for the storage',tex:`V(W)=L_bW_bD+z(L_b+W_b)D^2+\\tfrac43z^2D^3=${tf(r.Vr,0)}\\ \\Rightarrow\\ W=${tf(r.Wvol,2)}\\ \\text{ft},\\ A=rW^2=${tf(r.Avol,0)}\\ \\text{ft}^2`,x:`L = ${f(S.r,2)}W, L<sub>b</sub> = L − 2zD, W<sub>b</sub> = W − 2zD; bisection. ${r.As>r.Avol?'Settling area governs, so the crest area is raised to A<sub>s</sub>.':'Storage governs the crest area.'}`});
+ st.push({t:'Crest and bottom dimensions',tex:`L\\times W=${tf(r.L,1)}\\times${tf(r.W,1)}\\ \\text{ft},\\ A=${tf(r.A,0)}\\ \\text{ft}^2;\\quad L_b\\times W_b=${tf(r.Lb,1)}\\times${tf(r.Wb,1)}\\ \\text{ft},\\quad L/W=${tf(r.ratio,2)}`});
+ if(r.geomOK){st.push({t:'Storage provided',tex:`V(D)=(${tf(r.Lb,1)})(${tf(r.Wb,1)})(${tf(r.D,2)})+${tf(r.z,1)}(${tf(r.Lb+r.Wb,1)})(${tf(r.D,2)})^2+\\tfrac43(${tf(r.z,1)})^2(${tf(r.D,2)})^3=${tf(r.Vp,0)}\\ \\text{cf}`,x:`${r.okSto?'≥':'<'} required ${f(r.Vr,0)} cf.`});
+  st.push({t:'Top of wet storage',tex:`V(h_w)=${tf(Math.min(r.Vw,r.Vp),0)}\\ \\text{cf}\\ \\Rightarrow\\ h_w=${tf(r.hw,3)}\\ \\text{ft},\\quad V_{dry,prov}=V(D)-V(h_w)=${tf(r.VdP,0)}\\ \\text{cf}`});
+  const a=Math.PI*(S.od/12)**2/4;
+  st.push(S.dm==='sk'?{t:'Dewatering time (skimmer, constant head)',tex:`Q=C_da\\sqrt{2gH}=${tf(S.cd,2)}(${sig(a,4)})\\sqrt{2(32.174)(${tf(S.hs/12,3)})}=${sig(S.cd*a*Math.sqrt(2*G*S.hs/12),4)}\\ \\text{cfs},\\quad t=\\frac{${tf(r.VdP,0)}}{Q\\times 86{,}400}=${tf(r.t,2)}\\ \\text{d}`,x:`Orifice ${f(S.od,2)} in, head ${f(S.hs,2)} in. Allowed ${f(S.tMin,1)} to ${f(S.tMax,1)} days.`}
+   :{t:'Dewatering time (orifice, falling head)',tex:`t=\\frac{2}{C_da\\sqrt{2g}}\\int_0^{\\sqrt{D-h_w}}A(h_w+u^2)\\,du=${tf(r.t,2)}\\ \\text{d}`,x:`Orifice ${f(S.od,2)} in at h<sub>w</sub>, a = ${sig(a,4)} ft², C<sub>d</sub> = ${f(S.cd,2)}; Simpson's rule, 400 panels. Allowed ${f(S.tMin,1)} to ${f(S.tMax,1)} days.`});
+  st.push({t:'Orifice for the target time',tex:`d^*=d\\sqrt{t/t^*}=${tf(S.od,2)}\\sqrt{${tf(r.t,2)}/${tf(S.tT,2)}}=${tf(r.dReq,2)}\\ \\text{in}`,x:'t is proportional to 1/d² (theorem 4).'})}
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgStage(P){const r=APP.R,o=AK.chartBase(P,'Depth above bottom h (ft)','Storage below h (cf)');if(!r.geomOK)return{type:'line',data:{datasets:[]},options:o};
+ const pts=Array.from({length:41},(_,i)=>{const h=r.D*i/40;return{x:h,y:frV(r.Lb,r.Wb,r.z,h)}});
+ o.scales.x.min=0;o.scales.x.max=r.D;o.scales.y.min=0;
+ return{type:'line',data:{datasets:[{label:'V(h)',data:pts,borderColor:P.series[0],borderWidth:2.5,pointRadius:0},
+  {label:'Wet storage required',data:[{x:0,y:r.Vw},{x:r.D,y:r.Vw}],borderColor:P.gold,borderDash:[6,4],borderWidth:2,pointRadius:0},
+  {label:'Total storage required',data:[{x:0,y:r.Vr},{x:r.D,y:r.Vr}],borderColor:P.bad,borderDash:[6,4],borderWidth:2,pointRadius:0},
+  {label:'Dewatering orifice h_w',type:'scatter',data:[{x:r.hw,y:frV(r.Lb,r.Wb,r.z,r.hw)}],backgroundColor:P.gold,borderColor:P.ink,pointRadius:7}]},options:o}}
+function cfgPart(P){const S=APP.S,r=APP.R,ds=[0.005,0.0075,0.01,0.015,0.02,0.03,0.04,0.05,0.06,0.08,0.1];
+ const pts=[];for(let k=0;k<=60;k++){const d=0.005*Math.pow(20,k/60),v=stokes(d,S.Gs,S.T).vft;pts.push({x:d,y:1.2*S.Q/v})}
+ const o=AK.chartBase(P,'Design particle diameter d (mm)','Required surface area (ft²)');o.scales.x={type:'logarithmic',min:0.005,max:0.1,ticks:{color:P.mute,callback:v=>ds.includes(+v.toPrecision(2))?v:''},grid:{color:P.line},border:{color:P.line},title:{display:true,text:'Design particle diameter d (mm, log scale)',color:P.mute}};
+ o.scales.y.type='logarithmic';o.scales.y.ticks={color:P.mute,callback:v=>{const l=Math.log10(v);return Math.abs(l-Math.round(l))<1e-6||Math.abs(Math.log10(v/3)-Math.round(Math.log10(v/3)))<1e-6?f(v,0):''}};
+ const out=[{label:`1.2Q/Vs at ${f(S.T,0)} °C`,data:pts,borderColor:P.series[0],borderWidth:2.5,pointRadius:0},{label:'Area provided',data:[{x:0.005,y:r.A},{x:0.1,y:r.A}],borderColor:P.ok,borderDash:[6,4],borderWidth:2,pointRadius:0}];
+ if(S.vm==='s')out.push({label:'Design particle',type:'scatter',data:[{x:S.dmm,y:r.As}],backgroundColor:P.gold,borderColor:P.ink,pointRadius:7});
+ return{type:'line',data:{datasets:out},options:o}}
+function cfgDew(P){const S=APP.S,r=APP.R,o=AK.chartBase(P,'Orifice diameter (in)','Dewatering time (days)');if(!r.geomOK)return{type:'line',data:{datasets:[]},options:o};
+ const xs=[];for(let k=0;k<=50;k++)xs.push(0.5+k*(Math.max(4,S.od*2)-0.5)/50);
+ const pts=xs.map(d=>({x:d,y:dewTime(S,r.g,r.hw,d)})),ymax=Math.max(S.tMax*2.5,r.t*1.3,1);o.scales.y.min=0;o.scales.x.min=xs[0];o.scales.x.max=xs[xs.length-1];
+ return{type:'line',data:{datasets:[{label:'Allowed range',data:[{x:xs[0],y:S.tMax},{x:xs[xs.length-1],y:S.tMax}],borderColor:AK.alpha(P.ok,.5),backgroundColor:AK.alpha(P.ok,.15),fill:{target:{value:S.tMin}},borderWidth:1,pointRadius:0},
+  {label:'Drawdown time',data:pts.filter(p=>p.y<=ymax),borderColor:P.series[0],borderWidth:2.5,pointRadius:0},
+  {label:'Design orifice',type:'scatter',data:[{x:S.od,y:r.t}],backgroundColor:P.gold,borderColor:P.ink,pointRadius:7}]},options:o}}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'environmental.sediment-basin',
+ defaults:{proj:'Sample municipal park improvements, sediment basin SB-1',by:'',Ad:8,wet:1800,dry:1800,Q:6,vm:'s',dmm:0.02,Gs:2.65,T:15,vs:0.001,
+  gm:'size',r:2,rMin:2,z:3,D:5,L:130,W:65,dm:'sk',od:2,hs:2,cd:0.6,tMin:2,tMax:5,tT:3},
+ forms:{
+  '#inSto':[{k:'Ad',label:'Drainage area to the basin',unit:'ac',type:'range',min:0,max:500,smin:0.5,smax:50,step:0.1},
+   {grid:2,fields:[{k:'wet',label:'Wet storage',unit:'cf/ac',type:'number',min:0,max:20000,step:100},{k:'dry',label:'Dry storage',unit:'cf/ac',type:'number',min:0,max:20000,step:100}]},
+   {html:'<p class="note">Typical values (1,800 + 1,800 = 3,600 cf/ac is common in mid-Atlantic standards). Replace with the per-acre storage of the NJ Standard for Sediment Basin or the soil conservation district.</p>'}],
+  '#inSet':[{k:'Q',label:'Design peak flow through the basin Q',unit:'cfs',type:'range',min:0,max:500,smin:0.5,smax:60,step:0.1,hint:'Use the storm and inflow or outflow that the governing standard specifies.'},
+   {k:'vm',label:'Settling velocity',type:'seg',options:[['s','From particle size (Stokes)'],['d','Enter directly']]},
+   {grid:3,show:S=>S.vm==='s',fields:[{k:'dmm',label:'Particle d',unit:'mm',type:'number',min:0.001,max:2,step:0.001},{k:'Gs',label:'Specific gravity',type:'number',min:1.1,max:4,step:0.01},{k:'T',label:'Water temp.',unit:'°C',type:'number',min:0,max:40,step:1}]},
+   {k:'vs',label:'Settling velocity V<sub>s</sub>',unit:'ft/s',type:'number',min:0.00001,max:1,step:0.0001,show:S=>S.vm==='d'},
+   {html:'<p class="note">Design particle 0.02 mm (fine silt) at 15 &deg;C is a sample. Use the particle size and temperature the reviewing agency requires.</p>'}],
+  '#inGeo':[{k:'gm',label:'Mode',type:'seg',options:[['size','Size the basin'],['check','Check dimensions']]},
+   {k:'D',label:'Depth, bottom to principal spillway crest D',unit:'ft',type:'range',min:0.5,max:20,smin:1,smax:10,step:0.1},
+   {grid:2,fields:[{k:'z',label:'Side slope z (H:1V)',type:'number',min:0,max:10,step:0.5},{k:'rMin',label:'Minimum L:W',type:'number',min:1,max:10,step:0.5}]},
+   {k:'r',label:'Length to width ratio L:W',type:'number',min:1,max:10,step:0.1,show:S=>S.gm==='size'},
+   {grid:2,show:S=>S.gm==='check',fields:[{k:'L',label:'Crest length L',unit:'ft',type:'number',min:1,max:5000,step:1},{k:'W',label:'Crest width W',unit:'ft',type:'number',min:1,max:5000,step:1}]},
+   {html:'<p class="note">L:W of at least 2:1 measured along the flow path is typical; confirm with the standard. Baffles can lengthen the effective flow path.</p>'}],
+  '#inDew':[{k:'dm',label:'Device',type:'seg',options:[['sk','Skimmer (constant head)'],['or','Orifice at top of wet storage']]},
+   {grid:2,fields:[{k:'od',label:'Orifice diameter',unit:'in',type:'number',min:0.25,max:24,step:0.125},{k:'cd',label:'Discharge coeff. C<sub>d</sub>',type:'number',min:0.3,max:1,step:0.01}]},
+   {k:'hs',label:'Head on the skimmer orifice',unit:'in',type:'number',min:0.25,max:24,step:0.25,show:S=>S.dm==='sk',hint:'Take from the skimmer manufacturer\'s rating.'},
+   {grid:3,fields:[{k:'tMin',label:'Min time',unit:'days',type:'number',min:0,max:30,step:0.5},{k:'tMax',label:'Max time',unit:'days',type:'number',min:0.1,max:60,step:0.5},{k:'tT',label:'Target',unit:'days',type:'number',min:0.1,max:60,step:0.5}]},
+   {html:'<p class="note">Dewatering range is typical (2 to 5 days); confirm with the Standard for Dewatering and the district.</p>'}]},
+ calc,
+ render(S,r){
+  $('#rv').textContent=f(r.A,0);$('#ru').textContent='sf';
+  $('#rk').textContent=S.gm==='size'?'Surface area at spillway crest':'Surface area provided';
+  $('#rs').textContent=r.geomOK?`${f(r.L,0)} × ${f(r.W,0)} × ${f(r.D,1)} ft deep · dewaters in ${f(r.t,1)} d`:'Bottom width is zero or negative';
+  const W=[];
+  if(!r.geomOK)W.push({t:`Bottom dimensions ${f(r.Lb,1)} × ${f(r.Wb,1)} ft are not positive. Reduce the depth or side slope, or enlarge the crest.`,cls:'bad'});
+  if(r.geomOK&&!r.okSto)W.push({t:`Storage ${f(r.Vp,0)} cf is below the required ${f(r.Vr,0)} cf. Deepen the basin or enlarge the crest by about ${f((r.Vr/r.Vp-1)*100,0)}%.`,cls:'bad'});
+  if(!r.okA)W.push({t:`Surface area ${f(r.A,0)} sf is below 1.2Q/Vs = ${f(r.As,0)} sf. Enlarge the crest area or reduce the flow routed through the basin.`,cls:'bad'});
+  if(!r.okLW)W.push({t:`L:W = ${f(r.ratio,2)} is below the ${f(S.rMin,1)}:1 minimum. Lengthen the basin or add baffles to lengthen the flow path.`,cls:'bad'});
+  if(r.Vr<=0)W.push({t:'No storage is required: enter the drainage area and per-acre storage.',cls:'bad'});
+  if(!(S.Q>0))W.push({t:'Enter the design peak flow to size the settling area.',cls:'bad'});
+  if(r.over)W.push(`At ${f(r.D,1)} ft deep with ${f(r.z,1)}:1 slopes even a 1 ft wide bottom holds ${f(r.Vp,0)} cf, more than the ${f(r.Vr,0)} cf required. Reduce the depth.`);
+  if(r.geomOK&&r.VdP>1&&Number.isFinite(r.t)&&r.t<S.tMin)W.push({t:`Dewatering in ${f(r.t,2)} days is faster than the ${f(S.tMin,1)}-day minimum; fines will pass. Use a ${f(r.dReq,2)} in orifice for ${f(S.tT,1)} days.`,cls:'bad'});
+  if(r.geomOK&&r.VdP>1&&r.t>S.tMax)W.push({t:`Dewatering takes ${f(r.t,1)} days, longer than ${f(S.tMax,1)}. Use a ${f(r.dReq,2)} in orifice for ${f(S.tT,1)} days.`,cls:'bad'});
+  if(S.vm==='s'&&!r.okRe)W.push(`Particle Reynolds number ${sig(r.st.Re,3)} ≥ 1: Stokes' law overstates the settling velocity. Enter V<sub>s</sub> directly from a drag-corrected source.`);
+  if(r.geomOK&&r.hw>=r.D-1e-9)W.push({t:'Wet storage fills the whole depth; no dry storage is left above the orifice.',cls:'bad'});
+  if(S.gm==='size'&&Number.isFinite(r.Avol)&&r.As>r.Avol)W.push(`Settling area governs: the basin holds ${f(r.Vp-r.Vr,0)} cf more than required at ${f(r.D,1)} ft. A shallower basin with the same area would also work.`);
+  if(r.D>10)W.push('Basin deeper than 10 ft: check the embankment height and impounded storage against the NJ Dam Safety Standards (N.J.A.C. 7:20).');
+  if(S.dm==='or')W.push('Fixed orifice: it draws from below the surface and passes more suspended sediment than a floating skimmer.');
+  if(r.pass&&!W.some(w=>w.cls==='bad'))W.unshift({t:'Basin meets the storage, settling area, L:W and dewatering criteria entered.',cls:'ok'});
+  AK.warns($('#warns'),W);
+  const st=$('#rst');st.hidden=false;st.className='status '+(r.pass?'ok':'bad');st.textContent=r.pass?'Meets criteria':'Does not meet criteria';
+  AK.kpis($('#kpis'),[{l:'Storage required',v:f(r.Vr,0),u:'cf'},{l:'Storage provided',v:f(r.Vp,0),u:'cf',cls:r.okSto?'ok':'bad'},{l:'Settling area 1.2Q/Vs',v:f(r.As,0),u:'sf',cls:r.okA?'':'bad'},
+   {l:'Top of wet storage',v:f(r.hw,2),u:'ft'},{l:'Dewatering time',v:f(r.t,2),u:'days',cls:r.okT?'ok':'bad'}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cStage',cfgStage);AK.chart('cPart',cfgPart);AK.chart('cDew',cfgDew)},
+ scenarios:{cols:[['Area (ac)',S=>f(S.Ad,1)],['V req (cf)',(S,r)=>f(r.Vr,0)],['L x W (ft)',(S,r)=>`${f(r.L,0)} x ${f(r.W,0)}`],['D (ft)',S=>f(S.D,1)],['A (sf)',(S,r)=>f(r.A,0)],['As (sf)',(S,r)=>f(r.As,0)],['Dewater (d)',(S,r)=>f(r.t,1)],['Result',(S,r)=>r.pass?'Meets':'Fails']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#sec'),1200);const c1=await AK.chartPNG(cfgStage,640,260),c2=await AK.chartPNG(cfgPart,640,260),c3=await AK.chartPNG(cfgDew,640,260);
+  const a=Math.PI*(S.od/12)**2/4;
+  return{title:'Sediment Basin Sizing',short:'Sediment basin sizing | temporary basin',filename:`Sediment basin ${S.proj||''}`,
+   headline:{label:'Basin at principal spillway crest',value:`${f(r.L,1)} x ${f(r.W,1)} ft, D ${f(r.D,1)} ft`,side:[`A = ${f(r.A,0)} sf (As ${f(r.As,0)} sf)`,`Storage ${f(r.Vp,0)} cf (req. ${f(r.Vr,0)})`,`Dewatering ${f(r.t,2)} days`,r.pass?'Meets criteria':'Does not meet criteria']},
+   sections:[{h:'Inputs',kv:[['Drainage area',`${f(S.Ad,2)} ac`],['Wet / dry storage rate',`${f(S.wet,0)} / ${f(S.dry,0)} cf/ac (typical, confirm)`],['Design flow Q',`${f(S.Q,2)} cfs`],
+     ['Settling velocity',S.vm==='d'?`${S.vs} ft/s (entered)`:`Stokes: d = ${S.dmm} mm, Gs = ${S.Gs}, T = ${S.T} C`],['Geometry',`${S.gm==='size'?'Sized':'Checked'}; z = ${f(S.z,1)}:1, D = ${f(S.D,2)} ft, L:W ${S.gm==='size'?f(S.r,2):'given'} (min ${f(S.rMin,1)})`],
+     ['Dewatering',`${S.dm==='sk'?`Skimmer, head ${f(S.hs,2)} in`:'Orifice at top of wet storage'}; d = ${f(S.od,3)} in, Cd = ${f(S.cd,2)}; allowed ${f(S.tMin,1)} to ${f(S.tMax,1)} d`]]},
+    fig&&{h:'Plan and section',image:fig,caption:'Plan to scale at the crest; section with vertical exaggeration.',maxH:250},
+    {pagebreak:true},
+    {h:'Results',kv:[['Required storage (wet + dry)',`${f(r.Vw,0)} + ${f(r.Vd,0)} = ${f(r.Vr,0)} cf`],['Settling velocity Vs',`${sig(r.st.vft,4)} ft/s${S.vm==='s'?` (Re ${sig(r.st.Re,3)})`:''}`],['Required area 1.2Q/Vs',`${f(r.As,0)} sf`],
+     ['Crest L x W, area',`${f(r.L,1)} x ${f(r.W,1)} ft, ${f(r.A,0)} sf (L:W ${f(r.ratio,2)})`],['Bottom Lb x Wb',`${f(r.Lb,1)} x ${f(r.Wb,1)} ft`],['Storage provided',`${f(r.Vp,0)} cf`],['Top of wet storage hw',`${f(r.hw,3)} ft`],['Dewatering time',`${f(r.t,2)} days; ${f(r.dReq,2)} in orifice for ${f(S.tT,1)} days`]]},
+    {h:'Computation',lines:[`1. Vwet = ${f(S.wet,0)} x ${f(r.Ad,2)} = ${f(r.Vw,0)} cf; Vdry = ${f(S.dry,0)} x ${f(r.Ad,2)} = ${f(r.Vd,0)} cf; Vreq = ${f(r.Vr,0)} cf`,
+     S.vm==='d'?`2. Vs = ${S.vs} ft/s (entered)`:`2. Vs = g (rho_s - rho) d^2 / (18 mu) = 9.807 (${f(S.Gs*1000,0)} - ${f(r.st.rho,2)}) (${S.dmm/1000})^2 / (18 x ${sig(r.st.mu,4)}) = ${sig(r.st.v,4)} m/s = ${sig(r.st.vft,4)} ft/s; Re = ${sig(r.st.Re,3)}`,
+     `3. As = 1.2 Q / Vs = 1.2 x ${f(S.Q,2)} / ${sig(r.st.vft,4)} = ${f(r.As,0)} sf`,
+     S.gm==='size'&&Number.isFinite(r.Wvol)?`4. Solve V(W) = Lb Wb D + z (Lb + Wb) D^2 + 4/3 z^2 D^3 = ${f(r.Vr,0)} with L = ${f(S.r,2)} W: W = ${f(r.Wvol,2)} ft, A = ${f(r.Avol,0)} sf; governing A = ${f(r.A,0)} sf`:`4. Given L x W = ${f(r.L,1)} x ${f(r.W,1)} ft`,
+     `5. Lb = L - 2zD = ${f(r.Lb,2)} ft; Wb = W - 2zD = ${f(r.Wb,2)} ft; V(D) = ${f(r.Vp,0)} cf`,
+     `6. V(hw) = ${f(Math.min(r.Vw,r.Vp),0)} cf -> hw = ${f(r.hw,3)} ft; dry storage provided = ${f(r.VdP,0)} cf`,
+     S.dm==='sk'?`7. Q = Cd a sqrt(2gH) = ${f(S.cd,2)} x ${sig(a,4)} x sqrt(2 x 32.174 x ${f(S.hs/12,3)}) = ${sig(S.cd*a*Math.sqrt(2*G*S.hs/12),4)} cfs; t = ${f(r.VdP,0)} / Q / 86400 = ${f(r.t,2)} days`:`7. t = 2/(Cd a sqrt(2g)) Int A(hw+u^2) du (Simpson, 400 panels) = ${f(r.t,2)} days`,
+     `8. Orifice for ${f(S.tT,1)} days: d* = d sqrt(t/t*) = ${f(r.dReq,2)} in`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Stage-storage',image:{url:c1,w:640,h:260},maxH:200},c2&&{h:'Settling area against particle size',image:{url:c2,w:640,h:260},maxH:200},c3&&{h:'Dewatering time against orifice size',image:{url:c3,w:640,h:260},maxH:200}],
+   footer:'Preliminary design calculation. Confirm storage rates, design flow, particle, L:W and dewatering limits with the NJ SESC Standards and the soil conservation district.'}}
+});
+}
+</script>
+</body>
+</html>

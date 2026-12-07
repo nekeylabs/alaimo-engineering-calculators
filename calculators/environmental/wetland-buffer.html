@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wetland Buffer and Transition Area | Alaimo Engineering Calculators</title>
+<meta name="description" content="NJ freshwater wetland transition area by resource value (N.J.A.C. 7:7A), buffer area on a wetland polygon by offset or perimeter x width, and the transition area averaging check (compensation at least equal to reduction, minimum width), with the full derivation.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+<style>
+.vt{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+.vt th{font-size:12px;color:var(--mute);font-weight:600;text-align:left;padding:4px}
+.vt td{padding:3px 3px}
+.vt td.n{color:var(--mute);font-size:13px;white-space:nowrap}
+.vt input{width:100%;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--soft);font-size:15px;min-height:40px;text-align:right}
+.vt input.chg{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.vt .x{min-height:40px;min-width:36px;border:1px solid var(--line);background:transparent;border-radius:6px;color:var(--mute);font-size:18px;line-height:1}
+.vt .l{font-size:13px;color:var(--mute);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Environmental</a><span class="sep">/</span><span>Buffer &amp; transition area</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Environmental</div>
+  <h1>Buffer &amp; transition area</h1>
+  <p>Freshwater wetland transition area by resource value, its area around a wetland polygon, and the transition area averaging check: the reduced area must be matched by an equal or larger compensation area, with no width below the minimum.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="A_{TA}\approx\sum_i L_i\,w_i,\qquad A_{TA}=P\,w+\pi w^2\ \text{(convex, uniform }w)" data-inline></span><small>Lengths and widths in ft, areas in sf and ac; averaging: A<sub>compensation</sub> &ge; A<sub>reduced</sub>, w<sub>i</sub> &ge; w<sub>min</sub></small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Resource value <span>Standard transition area width and averaging minimum</span></h2><div id="inRv"></div></div>
+  <div class="sec"><h2>Wetland boundary <span id="geoHead">Vertices in local ft; width applies to the edge from that vertex to the next</span></h2>
+   <div id="inMode"></div>
+   <div id="polyBox"><table class="vt"><thead><tr><th>#</th><th>x (ft)</th><th>y (ft)</th><th>Width to next (ft)</th><th class="l">Edge</th><th></th></tr></thead><tbody id="vtx"></tbody></table>
+    <div class="row" style="margin-top:8px"><button class="btn alt mini" id="addV" type="button">+ Add vertex</button><button class="btn alt mini" id="stdW" type="button">Set all widths to standard</button></div></div>
+   <div id="segBox"><table class="vt"><thead><tr><th>#</th><th>Boundary length (ft)</th><th>Width (ft)</th><th></th></tr></thead><tbody id="seg"></tbody></table>
+    <div class="row" style="margin-top:8px"><button class="btn alt mini" id="addS" type="button">+ Add segment</button></div></div>
+   <div class="tot"><span id="totL">Wetland</span><b id="totA">-</b></div>
+   <p class="note" id="geoNote"></p>
+  </div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="sec" viewBox="0 0 800 520" role="img" aria-label="Wetland polygon with the standard and proposed transition areas, reduction and compensation areas"></svg>
+   <div class="qbox"><div class="k" id="rk">Proposed transition area</div><div class="q"><span id="rv">-</span><small id="ru">ac</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>How the transition area grows with width under each method, and the width along each part of the boundary.</p>
+ <div class="charts">
+  <div class="card"><h3>Transition area against width</h3><p class="sub">Uniform-width transition area around this boundary: perimeter &times; width, the corner-corrected offset, and (polygon mode) the numerical offset. The dot is the standard width.</p><div class="cfig"><canvas id="cW"></canvas></div></div>
+  <div class="card"><h3>Width by edge</h3><p class="sub">Proposed width on each edge or segment. Dashed lines: the standard width and the averaging minimum. Bar labels give the edge length.</p><div class="cfig"><canvas id="cE"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. reduce south edge to 30 ft" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Widths</b>The standard width follows the resource value: exceptional 150 ft, intermediate 50 ft, ordinary none (N.J.A.C. 7:7A, editable). Each edge carries its own proposed width; an edge left at the standard width is unchanged.</div>
+  <div><b>2. Polygon geometry</b>Wetland area by the shoelace formula, perimeter as the sum of edge lengths, and turning angles at each vertex, which give the corner-corrected offset area P w + w&sup2;(&Sigma;&theta;/2 &minus; &Sigma;tan(&phi;/2)) for a uniform width.</div>
+  <div><b>3. Numerical offset</b>The transition area is the set of points outside the wetland within w<sub>i</sub> of edge i. It is integrated on a grid of about 300 cells across the longer side (cell centres; point-in-polygon by ray casting, point-to-segment distance). The same grid gives the standard area, the proposed area, the reduced area (standard but not proposed) and the compensation area (proposed but not standard). Grid error is reported from a second, half-resolution pass.</div>
+  <div><b>4. Perimeter mode</b>With only boundary segment lengths, each segment is treated as straight: area &asymp; &Sigma;L<sub>i</sub>w<sub>i</sub>, reduction &asymp; &Sigma;L<sub>i</sub>(w<sub>0</sub> &minus; w<sub>i</sub>)<sup>+</sup>, compensation &asymp; &Sigma;L<sub>i</sub>(w<sub>i</sub> &minus; w<sub>0</sub>)<sup>+</sup>. Corners are ignored, so the area is a lower bound for a convex wetland.</div>
+  <div><b>5. Checks</b>Averaging is acceptable here when the compensation area is at least the reduced area (proposed total &ge; standard total) and no width is below the minimum. Other waiver conditions (function, forest cover, conservation restriction, trout waters) are listed, not computed.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) The wetland boundary is a simple (non-self-intersecting) polygon, or a set of boundary segments that are close to straight. (2) The transition area is measured horizontally, outward, perpendicular to the delineated boundary. (3) Each edge's width applies along that edge; at a vertex the wider of the adjacent widths governs (union of the edge offsets). (4) For averaging, equal areas are taken as equivalent; function and cover are judged separately.</p>
+
+ <div class="thm"><b>1. Perimeter &times; width.</b> A straight edge of length L offset outward by w sweeps a rectangle of area Lw. Summing over edges gives &Sigma;L<sub>i</sub>w<sub>i</sub>, or Pw for a uniform width. This counts neither the wedges at convex corners nor the overlaps at reflex corners.</div>
+
+ <div class="thm"><b>2. Theorem (Steiner): the area within distance w outside a convex polygon is exactly Pw + &pi;w&sup2;.</b> Outside a convex polygon, each point within w of the boundary has a unique nearest boundary point, either inside an edge or at a vertex. Points nearest an edge interior form the rectangle of that edge, area L<sub>i</sub>w. Points nearest vertex k form a circular sector of radius w whose angle is the exterior (turning) angle &theta;<sub>k</sub>, area w&sup2;&theta;<sub>k</sub>/2. These pieces do not overlap. A closed convex polygon turns through a total of 2&pi;, so
+  <div class="eq" data-tex="A_{TA}=\sum_i L_iw+\sum_k\frac{w^2\theta_k}{2}=Pw+\frac{w^2}{2}\cdot2\pi=Pw+\pi w^2\qquad\blacksquare"></div>
+  For a non-convex polygon (small w), a reflex vertex with turning angle &minus;&phi; makes the two edge rectangles overlap in a kite of two right triangles with legs w and w tan(&phi;/2), so
+  <div class="eq" data-tex="A_{TA}=Pw+w^2\Big(\sum_{\text{convex}}\frac{\theta_k}{2}-\sum_{\text{reflex}}\tan\frac{\varphi_j}{2}\Big),\qquad \sum\theta_k-\sum\varphi_j=2\pi"></div>
+  This holds until offsets from different parts of the boundary meet (narrow coves, w larger than half a cove width); beyond that only the numerical offset is exact. The relative error of Pw is therefore about &pi;w/P for a compact wetland: for w = 150 ft and P = 1,500 ft it is 31%.</div>
+
+ <div class="thm"><b>3. Averaging balance.</b> Let T<sub>0</sub> be the standard transition area and T the proposed one. The reduced area is T<sub>0</sub> \ T and the compensation area is T \ T<sub>0</sub>. Then
+  <div class="eq" data-tex="|T|-|T_0|=|T\setminus T_0|-|T_0\setminus T|"></div>
+  because the intersection is counted in both. So "compensation &ge; reduction" is the same as "proposed total &ge; standard total". <b>Units.</b> 1 ac = 43,560 ft&sup2;.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>The transition area is measured from the NJDEP-verified wetland line (letter of interpretation), not a field sketch. Use the surveyed boundary.</li>
+  <li>The widths, minimum widths and averaging conditions here must be confirmed against N.J.A.C. 7:7A as currently in effect. Averaging also requires that the reshaped area still serves the transition area functions (for example forest replaced by forest), a conservation restriction on the compensation area, and it is limited near trout production waters.</li>
+  <li>Where a transition area is cut by an existing road, building or property line, the regulated area may differ from the geometric offset.</li>
+  <li>Perimeter mode treats every segment as straight. It underestimates a convex wetland by about &pi;w&sup2; and is unreliable for strongly curved or narrow features.</li>
+  <li>Other buffers (riparian zones under N.J.A.C. 7:13, the 300 ft special water resource protection area under N.J.A.C. 7:8) follow different rules and are not checked here.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>Freshwater Wetlands Protection Act, N.J.S.A. 13:9B-1 et seq.; transition areas at 13:9B-16 and 13:9B-18.</li>
+  <li>N.J.A.C. 7:7A, Freshwater Wetlands Protection Act Rules (recodified effective December 18, 2017): transition area widths and purposes, and subchapter 8, transition area waivers, including 7:7A-8.2 transition area averaging plan.</li>
+  <li>Santal&oacute;, L. A. (1976). Integral Geometry and Geometric Probability. Addison-Wesley (Steiner formula for parallel bodies).</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,sig,svg,pal}=AK;
+const SF_AC=43560;
+const CLS={E:['Exceptional resource value',150,75],I:['Intermediate resource value',50,25],O:['Ordinary resource value',0,0],C:['Custom',50,25]};
+
+/* ---------- pure geometry ---------- */
+const fin=x=>Number.isFinite(x);
+function polyGeom(P){const n=P.length;let A2=0,Per=0;const L=[];
+ for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n];A2+=a.x*b.y-b.x*a.y;const l=Math.hypot(b.x-a.x,b.y-a.y);L.push(l);Per+=l}
+ const sgn=A2>=0?1:-1;let cv=0,rf=0,nRef=0;const turn=[];
+ for(let i=0;i<n;i++){const p=P[(i-1+n)%n],c=P[i],q=P[(i+1)%n];const ax=c.x-p.x,ay=c.y-p.y,bx=q.x-c.x,by=q.y-c.y;
+  const t=Math.atan2(ax*by-ay*bx,ax*bx+ay*by)*sgn;turn.push(t);if(t>=0)cv+=t/2;else{rf+=Math.tan(-t/2);nRef++}}
+ return{A:Math.abs(A2)/2,P:Per,L,turn,cv,rf,nRef,ccw:sgn>0}}
+function segDist(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy;let t=l2>0?((px-ax)*dx+(py-ay)*dy)/l2:0;t=t<0?0:t>1?1:t;const x=ax+t*dx-px,y=ay+t*dy-py;return Math.sqrt(x*x+y*y)}
+function pip(px,py,P){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a.y>py)!==(b.y>py)&&px<(b.x-a.x)*(py-a.y)/(b.y-a.y)+a.x)c=!c}return c}
+/* grid integration of the standard (uniform w0) and proposed (per-edge w) offsets */
+function gridAreas(P,w0,ws,N){const n=P.length,wm=Math.max(w0,...ws,0);
+ let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;P.forEach(p=>{x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y)});
+ x0-=wm;x1+=wm;y0-=wm;y1+=wm;const h=Math.max(x1-x0,y1-y0)/N;if(!(h>0))return{std:0,prop:0,red:0,comp:0,h:0};
+ const nx=Math.ceil((x1-x0)/h),ny=Math.ceil((y1-y0)/h);let cs=0,cp=0,cr=0,cc=0;const E=[];for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n];E.push([a.x,a.y,b.x,b.y,ws[i]])}
+ for(let j=0;j<ny;j++){const py=y0+(j+0.5)*h;for(let i=0;i<nx;i++){const px=x0+(i+0.5)*h;if(pip(px,py,P))continue;
+  let s=false,pr=false;for(let k=0;k<n;k++){const e=E[k];const d=segDist(px,py,e[0],e[1],e[2],e[3]);if(d<=w0)s=true;if(d<=e[4])pr=true;if(s&&pr)break}
+  if(s)cs++;if(pr)cp++;if(s&&!pr)cr++;if(pr&&!s)cc++}}
+ const a=h*h;return{std:cs*a,prop:cp*a,red:cr*a,comp:cc*a,h}}
+function selfX(P){const n=P.length;const cr=(a,b,c,d)=>{const o=(p,q,r)=>Math.sign((q.x-p.x)*(r.y-p.y)-(q.y-p.y)*(r.x-p.x));return o(a,b,c)*o(a,b,d)<0&&o(c,d,a)*o(c,d,b)<0};
+ for(let i=0;i<n;i++)for(let j=i+2;j<n;j++){if(i===0&&j===n-1)continue;if(cr(P[i],P[(i+1)%n],P[j],P[(j+1)%n]))return true}return false}
+
+/* ---------- pure calculation ---------- */
+function stdW(S){return S.cls==='C'?S.wC:CLS[S.cls]?CLS[S.cls][1]:50}
+function minW(S){return S.cls==='C'?S.wMinC:S.cls==='O'?0:S.wMin}
+function calc(S){const w0=Math.max(0,fin(stdW(S))?stdW(S):0),wmin=Math.max(0,fin(minW(S))?minW(S):0);
+ if(S.mode==='poly'){const P=(Array.isArray(S.pts)?S.pts:[]).filter(p=>fin(p.x)&&fin(p.y));const n=P.length;
+  if(n<3)return{mode:'poly',ok:false,w0,wmin,n};
+  const ws=P.map(p=>Math.max(0,fin(p.w)?p.w:w0));const g=polyGeom(P);if(!(g.A>0))return{mode:'poly',ok:false,w0,wmin,n,self:selfX(P)};
+  const gr=gridAreas(P,w0,ws,300),gr2=gridAreas(P,w0,ws,150);
+  const Pw=g.P*w0,corr=g.P*w0+w0*w0*(g.cv-g.rf),Sw=ws.reduce((s,w,i)=>s+w*g.L[i],0);
+  const changed=w0>0&&ws.some(w=>Math.abs(w-w0)>1e-9),wlo=Math.min(...ws),err=Math.abs(gr.prop-gr2.prop);
+  const okMin=!changed||wlo>=wmin-1e-9,okBal=!changed||gr.comp>=gr.red-Math.max(err,1e-6*gr.std),pass=okMin&&okBal&&!selfX(P);
+  return{mode:'poly',ok:true,w0,wmin,n,P,ws,g,gr,err,Pw,corr,Sw,changed,wlo,okMin,okBal,pass,self:selfX(P),
+   Wa:g.A,Per:g.P,Astd:gr.std,Aprop:gr.prop,red:gr.red,comp:gr.comp}}
+ const segs=(Array.isArray(S.segs)?S.segs:[]).map(s=>({L:Math.max(0,fin(s.L)?s.L:0),w:Math.max(0,fin(s.w)?s.w:w0)}));
+ const Per=segs.reduce((s,x)=>s+x.L,0);if(!(Per>0))return{mode:'perim',ok:false,w0,wmin,n:segs.length};
+ const Astd=Per*w0,Aprop=segs.reduce((s,x)=>s+x.L*x.w,0),red=segs.reduce((s,x)=>s+x.L*Math.max(0,w0-x.w),0),comp=segs.reduce((s,x)=>s+x.L*Math.max(0,x.w-w0),0);
+ const changed=w0>0&&segs.some(x=>x.L>0&&Math.abs(x.w-w0)>1e-9),wlo=Math.min(...segs.filter(x=>x.L>0).map(x=>x.w));
+ const okMin=!changed||wlo>=wmin-1e-9,okBal=!changed||comp>=red-1e-9;
+ return{mode:'perim',ok:true,w0,wmin,segs,Per,Astd,Aprop,red,comp,changed,wlo,okMin,okBal,pass:okMin&&okBal,steiner:Per*w0+Math.PI*w0*w0,Wa:S.Aw*SF_AC,
+  ws:segs.map(x=>x.w),Ls:segs.map(x=>x.L)}}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#sec');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const dk=P.dark,cKeep=dk?'#2f5a3a':'#cfe5c6',cRed=dk?'#6a2e2e':'#f2c4bd',cComp=dk?'#6b5a2c':'#f1dca6',cWet=dk?'#2d5f6e':'#7fb8c8',cLine=dk?'#9fd0dc':'#1f5f70';
+ AK.legend($('#legend'),[[cKeep,'Transition area kept'],[cRed,'Reduced (standard, not proposed)'],[cComp,'Compensation (added)'],[cWet,'Wetland'],[P.ink,'Standard limit',true]]);
+ if(!r.ok){svg('text',{x:560,y:260,'text-anchor':'middle','font-size':17,fill:P.bad,text:r.mode==='poly'?'Enter at least 3 vertices enclosing an area':'Enter boundary segment lengths'},s);return}
+ if(r.mode==='perim'){drawPerim(S,r,P,s,{cKeep,cRed,cComp,cWet,cLine});return}
+ const wm=Math.max(r.w0,...r.ws);let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;r.P.forEach(p=>{x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y)});
+ x0-=wm;x1+=wm;y0-=wm;y1+=wm;const bx0=345,bx1=790,by0=14,by1=508,sc=Math.min((bx1-bx0)/(x1-x0),(by1-by0)/(y1-y0));
+ const ox=bx0+((bx1-bx0)-(x1-x0)*sc)/2,oy=by0+((by1-by0)-(y1-y0)*sc)/2;const X=x=>ox+(x-x0)*sc,Y=y=>oy+(y1-y)*sc;
+ const pd=r.P.map((p,i)=>(i?'L':'M')+X(p.x).toFixed(1)+','+Y(p.y).toFixed(1)).join(' ')+' Z';
+ const defs=svg('defs',{},s);const mk=svg('mask',{id:'mStd',maskUnits:'userSpaceOnUse',x:0,y:0,width:800,height:520},defs);svg('rect',{x:0,y:0,width:800,height:520,fill:'black'},mk);
+ const shape=(g,wf,col)=>{r.P.forEach((p,i)=>{const q=r.P[(i+1)%r.P.length],w=wf(i);if(w>0)svg('line',{x1:X(p.x),y1:Y(p.y),x2:X(q.x),y2:Y(q.y),stroke:col,'stroke-width':2*w*sc,'stroke-linecap':'round'},g)});svg('path',{d:pd,fill:col},g)};
+ shape(mk,()=>r.w0,'white');
+ const gR=svg('g',{},s);if(r.w0>0)shape(gR,()=>r.w0,cRed);
+ const gC=svg('g',{},s);shape(gC,i=>r.ws[i],cComp);
+ const gK=svg('g',{mask:'url(#mStd)'},s);shape(gK,i=>r.ws[i],cKeep);
+ // standard limit outline: draw the standard shape as a thin stroked band edge using a second mask trick is costly; mark it with dashed offset lines per edge
+ if(r.w0>0)r.P.forEach((p,i)=>{const q=r.P[(i+1)%r.P.length],dx=q.x-p.x,dy=q.y-p.y,l=Math.hypot(dx,dy)||1,nx=(r.g.ccw?dy:-dy)/l,ny=(r.g.ccw?-dx:dx)/l;
+  svg('line',{x1:X(p.x+nx*r.w0),y1:Y(p.y+ny*r.w0),x2:X(q.x+nx*r.w0),y2:Y(q.y+ny*r.w0),stroke:P.ink,'stroke-width':1,'stroke-dasharray':'5 4','stroke-opacity':.7},s)});
+ svg('path',{d:pd,fill:cWet,stroke:cLine,'stroke-width':2},s);
+ // vertex numbers and edge width labels
+ r.P.forEach((p,i)=>{const q=r.P[(i+1)%r.P.length],mx=(p.x+q.x)/2,my=(p.y+q.y)/2,dx=q.x-p.x,dy=q.y-p.y,l=Math.hypot(dx,dy)||1,nx=(r.g.ccw?dy:-dy)/l,ny=(r.g.ccw?-dx:dx)/l;
+  const off=Math.max(r.ws[i],r.w0)*0.5;const tx=X(mx+nx*off),ty=Y(my+ny*off);const chg=Math.abs(r.ws[i]-r.w0)>1e-9;
+  if(r.g.L[i]*sc>40)svg('text',{x:tx,y:ty+5,'text-anchor':'middle','font-size':13,'font-weight':chg?700:500,fill:chg?(r.ws[i]<r.w0?P.bad:P.goldT):P.ink,text:`${f(r.ws[i],0)}′`},s);
+  svg('circle',{cx:X(p.x),cy:Y(p.y),r:3.5,fill:cLine},s);svg('text',{x:X(p.x)+5,y:Y(p.y)-5,'font-size':11,fill:P.mute,text:i+1},s)});
+ const c=r.P.reduce((a,p)=>({x:a.x+p.x/r.P.length,y:a.y+p.y/r.P.length}),{x:0,y:0});
+ if(pip(c.x,c.y,r.P))svg('text',{x:X(c.x),y:Y(c.y)+5,'text-anchor':'middle','font-size':14,'font-weight':600,fill:dk?'#e6f2f5':'#0f3340',text:`Wetland ${f(r.Wa/SF_AC,2)} ac`},s);
+ // scale bar
+ const sb=[50,100,200,500,1000].find(v=>v*sc>=60)||1000;svg('line',{x1:bx1-sb*sc,y1:by1,x2:bx1,y2:by1,stroke:P.ink,'stroke-width':3},s);svg('text',{x:bx1-sb*sc/2,y:by1-6,'text-anchor':'middle','font-size':12,fill:P.ink,text:`${sb} ft`},s);
+ summary(S,r,P,s)}
+function summary(S,r,P,s){const x=22,y0=232,rows=[['Standard width',`${f(r.w0,0)} ft`],['Standard area',`${f(r.Astd/SF_AC,3)} ac`],['Proposed area',`${f(r.Aprop/SF_AC,3)} ac`],['Reduced',`${f(r.red,0)} sf`],['Compensation',`${f(r.comp,0)} sf`],['Narrowest width',`${f(r.wlo,0)} ft (min ${f(r.wmin,0)})`]];
+ svg('text',{x,y:y0,'font-size':14,'font-weight':600,fill:P.ink,text:r.mode==='poly'?'Numerical offset':'Perimeter × width'},s);
+ rows.forEach(([a,b],i)=>{svg('text',{x,y:y0+24+i*22,'font-size':13,fill:P.mute,text:a},s);svg('text',{x:x+290,y:y0+24+i*22,'text-anchor':'end','font-size':13,'font-weight':600,fill:P.ink,text:b},s)})}
+function drawPerim(S,r,P,s,C){const bx0=30,bx1=780,base=455,sx=(bx1-bx0)/r.Per,wm=Math.max(r.w0,...r.ws,1),sy=Math.min(1.2,165/wm);
+ svg('text',{x:bx0,y:base+40,'font-size':13,fill:P.mute,text:`Boundary unrolled to a straight line, P = ${f(r.Per,0)} ft (widths ×${f(sy/sx,1)} relative to lengths)`},s);
+ let x=bx0;r.segs.forEach((g,i)=>{const w=g.L*sx;if(w<=0)return;const hk=Math.min(g.w,r.w0)*sy,hs=r.w0*sy,hp=g.w*sy;
+  if(hk>0)svg('rect',{x,y:base-hk,width:w,height:hk,fill:C.cKeep},s);
+  if(hs>hp)svg('rect',{x,y:base-hs,width:w,height:hs-hp,fill:C.cRed},s);
+  if(hp>hs)svg('rect',{x,y:base-hp,width:w,height:hp-hs,fill:C.cComp},s);
+  svg('line',{x1:x,y1:base,x2:x,y2:base-Math.max(hs,hp),stroke:P.card,'stroke-width':1},s);
+  if(w>36)svg('text',{x:x+w/2,y:base-Math.max(hs,hp)-6,'text-anchor':'middle','font-size':12,fill:P.ink,text:`${f(g.w,0)}′ × ${f(g.L,0)}′`},s);
+  x+=w});
+ if(r.w0>0)svg('line',{x1:bx0,y1:base-r.w0*sy,x2:bx1,y2:base-r.w0*sy,stroke:P.ink,'stroke-dasharray':'6 4'},s);
+ svg('rect',{x:bx0,y:base,width:bx1-bx0,height:16,fill:C.cWet,stroke:C.cLine},s);
+ svg('text',{x:(bx0+bx1)/2,y:base+12,'text-anchor':'middle','font-size':11,fill:P.dark?'#e6f2f5':'#0f3340',text:'wetland boundary'},s);
+ const g=svg('g',{transform:'translate(430,-196)'},s);summary(S,r,P,g)}
+
+/* ---------- live proof (Part 1) ---------- */
+function live(S,r){const st=[];if(!r.ok){AK.steps($('#live'),[{t:'Geometry incomplete',x:r.mode==='poly'?'Enter at least three vertices that enclose an area.':'Enter at least one boundary segment length.'}]);return}
+ st.push({t:'Standard width and averaging minimum',tex:`w_0=${tf(r.w0,0)}\\ \\text{ft},\\qquad w_{min}=${tf(r.wmin,0)}\\ \\text{ft}`,x:`${S.cls==='C'?'Custom values':CLS[S.cls][0]}.`});
+ if(r.mode==='poly'){const g=r.g;
+  st.push({t:'Wetland area and perimeter',tex:`A_w=\\tfrac12\\Big|\\sum(x_iy_{i+1}-x_{i+1}y_i)\\Big|=${tf(g.A,0)}\\ \\text{ft}^2=${tf(g.A/SF_AC,3)}\\ \\text{ac},\\quad P=\\sum L_i=${tf(g.P,1)}\\ \\text{ft}`,x:`${r.n} vertices, ${g.nRef} reflex.`});
+  st.push({t:'Perimeter × width (standard)',tex:`A\\approx P\\,w_0=${tf(g.P,1)}\\times${tf(r.w0,0)}=${tf(r.Pw,0)}\\ \\text{ft}^2=${tf(r.Pw/SF_AC,3)}\\ \\text{ac}`});
+  st.push({t:'Corner-corrected offset (standard)',tex:`A=Pw_0+w_0^2\\Big(\\sum\\tfrac{\\theta}{2}-\\sum\\tan\\tfrac{\\varphi}{2}\\Big)=${tf(r.Pw,0)}+${tf(r.w0,0)}^2(${tf(g.cv,4)}-${tf(g.rf,4)})=${tf(r.corr,0)}\\ \\text{ft}^2`,x:'Exact while offsets from different parts of the boundary do not meet.'});
+  st.push({t:'Numerical offset (standard and proposed)',tex:`A_{std}=${tf(r.Astd,0)}\\ \\text{ft}^2\\ (${tf(r.Astd/SF_AC,3)}\\ \\text{ac}),\\quad A_{prop}=${tf(r.Aprop,0)}\\ \\text{ft}^2\\ (${tf(r.Aprop/SF_AC,3)}\\ \\text{ac})`,x:`Grid cell ${f(r.gr.h,2)} ft; difference from a half-resolution pass ${f(r.err,0)} sf (${f(r.err/Math.max(r.Aprop,1)*100,2)}%). Σ L<sub>i</sub>w<sub>i</sub> = ${f(r.Sw,0)} sf for comparison.`})}
+ else{st.push({t:'Perimeter',tex:`P=\\sum L_i=${tf(r.Per,1)}\\ \\text{ft}`});
+  st.push({t:'Standard and proposed area (perimeter × width)',tex:`A_{std}=Pw_0=${tf(r.Astd,0)}\\ \\text{ft}^2,\\quad A_{prop}=\\sum L_iw_i=${tf(r.Aprop,0)}\\ \\text{ft}^2`,x:`Convex-wetland upper reference P w<sub>0</sub> + πw<sub>0</sub>² = ${f(r.steiner,0)} sf.`})}
+ st.push({t:'Reduction and compensation',tex:`A_{red}=${tf(r.red,0)}\\ \\text{ft}^2,\\quad A_{comp}=${tf(r.comp,0)}\\ \\text{ft}^2,\\quad A_{comp}-A_{red}=${tf(r.comp-r.red,0)}=A_{prop}-A_{std}`,x:r.changed?(r.okBal?'Compensation is at least the reduction.':'Compensation is less than the reduction.'):'No width changed: standard transition area.'});
+ st.push({t:'Minimum width',tex:`\\min_i w_i=${tf(r.wlo,0)}\\ \\text{ft}\\ ${r.wlo>=r.wmin-1e-9?'\\ge':'<'}\\ w_{min}=${tf(r.wmin,0)}\\ \\text{ft}`});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgW(P){const S=APP.S,r=APP.R,o=AK.chartBase(P,'Uniform width w (ft)','Transition area (ac)');if(!r.ok)return{type:'line',data:{datasets:[]},options:o};
+ const wmax=Math.max(200,r.w0*1.4),xs=Array.from({length:41},(_,i)=>wmax*i/40),Per=r.mode==='poly'?r.g.P:r.Per;
+ const ds=[{label:'P × w',data:xs.map(w=>({x:w,y:Per*w/SF_AC})),borderColor:P.series[2],borderWidth:2,pointRadius:0,borderDash:[6,4]}];
+ if(r.mode==='poly'){ds.push({label:'Corner-corrected',data:xs.map(w=>({x:w,y:(Per*w+w*w*(r.g.cv-r.g.rf))/SF_AC})),borderColor:P.series[3],borderWidth:2,pointRadius:0});
+  const gx=Array.from({length:9},(_,i)=>wmax*i/8);ds.push({label:'Numerical offset',data:gx.map(w=>({x:w,y:gridAreas(r.P,w,r.P.map(()=>w),110).std/SF_AC})),borderColor:P.series[0],borderWidth:2.5,pointRadius:3})}
+ else ds.push({label:'P w + πw² (convex)',data:xs.map(w=>({x:w,y:(Per*w+Math.PI*w*w)/SF_AC})),borderColor:P.series[3],borderWidth:2,pointRadius:0});
+ ds.push({label:'Standard width',type:'scatter',data:[{x:r.w0,y:r.Astd/SF_AC}],backgroundColor:P.gold,borderColor:P.ink,pointRadius:7});
+ o.scales.x.min=0;o.scales.x.max=wmax;o.scales.y.min=0;return{type:'line',data:{datasets:ds},options:o}}
+function cfgE(P){const r=APP.R,o=AK.chartBase(P,'','Width (ft)');if(!r.ok)return{type:'bar',data:{labels:[],datasets:[]},options:o};
+ const Ls=r.mode==='poly'?r.g.L:r.Ls,labels=r.ws.map((_,i)=>r.mode==='poly'?`${i+1}-${i+2>r.ws.length?1:i+2} (${f(Ls[i],0)}′)`:`S${i+1} (${f(Ls[i],0)}′)`);
+ o.scales.x={type:'category',ticks:{color:P.mute,autoSkip:false,maxRotation:40},grid:{display:false},border:{color:P.line}};o.scales.y.min=0;o.scales.y.suggestedMax=Math.max(r.w0,...r.ws)*1.15;
+ return{type:'bar',data:{labels,datasets:[{label:'Proposed width',data:r.ws,backgroundColor:r.ws.map(w=>w<r.wmin-1e-9?AK.alpha(P.bad,.8):w<r.w0-1e-9?AK.alpha(P.warn,.7):w>r.w0+1e-9?AK.alpha(P.gold,.8):AK.alpha(P.series[0],.75)),borderRadius:3,order:3},
+  {type:'line',label:`Standard ${f(r.w0,0)} ft`,data:labels.map(()=>r.w0),borderColor:P.ink,borderDash:[6,4],borderWidth:2,pointRadius:0,order:1},
+  {type:'line',label:`Minimum ${f(r.wmin,0)} ft`,data:labels.map(()=>r.wmin),borderColor:P.bad,borderDash:[3,3],borderWidth:2,pointRadius:0,order:2}]},options:o}}
+
+/* ---------- vertex / segment tables ---------- */
+let UPD=()=>{};
+function buildV(S){const tb=$('#vtx');tb.innerHTML='';const w0=stdW(S);
+ S.pts.forEach((p,i)=>{const tr=document.createElement('tr');tr.innerHTML=`<td class="n">${i+1}</td><td><input type="number" inputmode="decimal" step="1" aria-label="Vertex ${i+1} x, ft"></td><td><input type="number" inputmode="decimal" step="1" aria-label="Vertex ${i+1} y, ft"></td><td><input type="number" inputmode="decimal" min="0" max="2000" step="1" aria-label="Width of edge ${i+1}, ft"></td><td class="l" id="el${i}">-</td><td><button class="x" type="button" aria-label="Remove vertex ${i+1}" ${S.pts.length<4?'disabled':''}>&times;</button></td>`;
+  tb.appendChild(tr);const [ix,iy,iw]=tr.querySelectorAll('input');ix.value=p.x;iy.value=p.y;iw.value=p.w;iw.classList.toggle('chg',Math.abs(p.w-w0)>1e-9);
+  const bind=(inp,k,lo,hi)=>inp.addEventListener('input',()=>{const v=parseFloat(inp.value);const g=fin(v)&&v>=lo&&v<=hi;inp.setAttribute('aria-invalid',!g);if(g){p[k]=v;if(k==='w')inp.classList.toggle('chg',Math.abs(v-stdW(S))>1e-9);UPD()}});
+  bind(ix,'x',-1e6,1e6);bind(iy,'y',-1e6,1e6);bind(iw,'w',0,2000);
+  $('.x',tr).addEventListener('click',()=>{if(S.pts.length<4)return;S.pts.splice(i,1);buildV(S);UPD()})});
+ $('#addV').disabled=S.pts.length>=16}
+function buildS(S){const tb=$('#seg');tb.innerHTML='';const w0=stdW(S);
+ S.segs.forEach((g,i)=>{const tr=document.createElement('tr');tr.innerHTML=`<td class="n">${i+1}</td><td><input type="number" inputmode="decimal" min="0" step="1" aria-label="Segment ${i+1} length, ft"></td><td><input type="number" inputmode="decimal" min="0" max="2000" step="1" aria-label="Segment ${i+1} width, ft"></td><td><button class="x" type="button" aria-label="Remove segment ${i+1}" ${S.segs.length<2?'disabled':''}>&times;</button></td>`;
+  tb.appendChild(tr);const [il,iw]=tr.querySelectorAll('input');il.value=g.L;iw.value=g.w;iw.classList.toggle('chg',Math.abs(g.w-w0)>1e-9);
+  il.addEventListener('input',()=>{const v=parseFloat(il.value);const ok=fin(v)&&v>=0&&v<=1e6;il.setAttribute('aria-invalid',!ok);if(ok){g.L=v;UPD()}});
+  iw.addEventListener('input',()=>{const v=parseFloat(iw.value);const ok=fin(v)&&v>=0&&v<=2000;iw.setAttribute('aria-invalid',!ok);if(ok){g.w=v;iw.classList.toggle('chg',Math.abs(v-stdW(S))>1e-9);UPD()}});
+  $('.x',tr).addEventListener('click',()=>{if(S.segs.length<2)return;S.segs.splice(i,1);buildS(S);UPD()})});
+ $('#addS').disabled=S.segs.length>=16}
+function showMode(S){$('#polyBox').hidden=S.mode!=='poly';$('#segBox').hidden=S.mode==='poly';
+ $('#geoHead').textContent=S.mode==='poly'?'Vertices in local ft; width applies to the edge from that vertex to the next':'Boundary split into segments; each segment treated as straight';
+ $('#geoNote').innerHTML=S.mode==='poly'?'Area by numerical offset of the polygon (exact up to grid resolution, including corners and overlaps). Perimeter &times; width and the corner-corrected formula are shown for comparison.':'Approximation: area = &Sigma; length &times; width, with every segment treated as straight and corners ignored. For a convex wetland the true offset is larger by about &pi;w&sup2;. Use polygon mode where the boundary is known.'}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'environmental.wetland-buffer',
+ defaults:{proj:'Sample municipal recreation complex, wetland W-1',by:'',cls:'I',wC:50,wMin:25,wMinC:25,mode:'poly',Aw:2.5,
+  pts:[{x:0,y:0,w:30},{x:420,y:-30,w:50},{x:560,y:120,w:50},{x:500,y:300,w:50},{x:330,y:260,w:90},{x:250,y:380,w:90},{x:40,y:330,w:50},{x:-60,y:160,w:50}],
+  segs:[{L:420,w:30},{L:900,w:50},{L:360,w:90},{L:420,w:50}]},
+ forms:{'#inRv':[{k:'cls',label:'Wetland resource value classification',type:'select',options:[['E','Exceptional: 150 ft'],['I','Intermediate: 50 ft'],['O','Ordinary: no transition area'],['C','Custom width']]},
+   {k:'wC',label:'Custom standard width',unit:'ft',type:'number',min:0,max:1000,step:5,show:S=>S.cls==='C'},
+   {k:'wMin',label:'Minimum width after averaging',unit:'ft',type:'number',min:0,max:1000,step:5,show:S=>S.cls==='E'||S.cls==='I',hint:'Typical: 75 ft (exceptional), 25 ft (intermediate). Confirm against N.J.A.C. 7:7A-8.2.'},
+   {k:'wMinC',label:'Custom minimum width',unit:'ft',type:'number',min:0,max:1000,step:5,show:S=>S.cls==='C'},
+   {html:'<p class="note">Widths 150 / 50 / 0 ft by resource value per the Freshwater Wetlands Protection Act and N.J.A.C. 7:7A. The classification comes from the NJDEP letter of interpretation.</p>'}],
+  '#inMode':[{k:'mode',label:'Boundary input',type:'seg',options:[['poly','Polygon vertices'],['perim','Perimeter segments only']]},
+   {k:'Aw',label:'Wetland area (for reference)',unit:'ac',type:'number',min:0,max:100000,step:0.01,show:S=>S.mode==='perim'}]},
+ calc,
+ setup(S,update){UPD=update;buildV(S);buildS(S);showMode(S);
+  $('#addV').addEventListener('click',()=>{if(S.pts.length>=16)return;const a=S.pts[S.pts.length-1],b=S.pts[0];S.pts.push({x:Math.round((a.x+b.x)/2),y:Math.round((a.y+b.y)/2),w:stdW(S)});buildV(S);update()});
+  $('#addS').addEventListener('click',()=>{if(S.segs.length>=16)return;S.segs.push({L:200,w:stdW(S)});buildS(S);update()});
+  $('#stdW').addEventListener('click',()=>{const w=stdW(S);S.pts.forEach(p=>p.w=w);S.segs.forEach(g=>g.w=w);buildV(S);buildS(S);update()});
+  let last=S.cls;document.getElementById('inRv').addEventListener('change',()=>{if(S.cls!==last){const w=stdW(S),old=last==='C'?S.wC:CLS[last][1];
+   if(S.cls==='E')S.wMin=75;if(S.cls==='I')S.wMin=25;S.pts.forEach(p=>{if(Math.abs(p.w-old)<1e-9)p.w=w});S.segs.forEach(g=>{if(Math.abs(g.w-old)<1e-9)g.w=w});last=S.cls;buildV(S);buildS(S);update()}});
+  document.getElementById('inMode').addEventListener('click',()=>setTimeout(()=>showMode(S),0))},
+ onSync(S){buildV(S);buildS(S);showMode(S)},
+ render(S,r){showMode(S);
+  if(r.mode==='poly'&&r.ok)r.g.L.forEach((l,i)=>{const e=document.getElementById('el'+i);if(e)e.textContent=`${f(l,0)} ft`});
+  $('#totL').textContent=r.mode==='poly'?'Wetland area / perimeter':'Perimeter';
+  $('#totA').textContent=!r.ok?'-':r.mode==='poly'?`${f(r.Wa/SF_AC,3)} ac / ${f(r.Per,0)} ft`:`${f(r.Per,0)} ft`;
+  if(!r.ok){$('#rv').textContent='-';$('#rs').textContent='Geometry incomplete';AK.warns($('#warns'),[{t:r.mode==='poly'?(r.self?'Boundary edges cross. Reorder the vertices so they run around the wetland in order.':'Enter at least three vertices that enclose an area.'):'Enter at least one boundary segment length.',cls:'bad'}]);$('#rst').hidden=true;AK.kpis($('#kpis'),[]);draw(S,r);return}
+  $('#rv').textContent=f(r.Aprop/SF_AC,3);$('#ru').textContent='ac';
+  $('#rs').textContent=r.w0>0?`Standard ${f(r.w0,0)} ft: ${f(r.Astd/SF_AC,3)} ac · ${r.mode==='poly'?'numerical offset':'perimeter × width'}`:'Ordinary resource value: no transition area';
+  const W=[];
+  if(r.w0===0&&S.cls==='O')W.push({t:'Ordinary resource value wetlands have no transition area; other buffers may still apply.',cls:'ok'});
+  if(r.self)W.push({t:'Boundary edges cross. Reorder the vertices so they run around the wetland in order.',cls:'bad'});
+  if(r.changed&&!r.okBal)W.push({t:`Compensation ${f(r.comp,0)} sf is less than the reduction ${f(r.red,0)} sf. Add ${f(r.red-r.comp,0)} sf: widen another edge or reduce less.`,cls:'bad'});
+  if(r.changed&&!r.okMin)W.push({t:`Narrowest width ${f(r.wlo,0)} ft is below the ${f(r.wmin,0)} ft minimum. Widen it to at least ${f(r.wmin,0)} ft.`,cls:'bad'});
+  if(r.mode==='poly'&&r.changed&&r.okBal&&r.comp-r.red<Math.max(2*r.err,0.01*r.red))W.push(`Compensation exceeds the reduction by only ${f(r.comp-r.red,0)} sf, close to the grid accuracy (±${f(r.err,0)} sf). Add margin or confirm in CAD.`);
+  if(r.changed&&r.pass)W.unshift({t:`Averaging balances: compensation ${f(r.comp,0)} sf ≥ reduction ${f(r.red,0)} sf, narrowest width ${f(r.wlo,0)} ft ≥ ${f(r.wmin,0)} ft.`,cls:'ok'});
+  if(r.changed)W.push('Averaging also needs: the reshaped area must keep the transition area functions (forest for forest), a recorded conservation restriction on the compensation area, and it is limited near trout production waters.');
+  if(r.mode==='poly'&&r.w0>0){const e=(r.Astd-r.Pw)/r.Astd*100;if(Math.abs(e)>5)W.push(`Perimeter × width would ${e>0?'understate':'overstate'} the standard area by ${f(Math.abs(e),0)}%; use the offset area.`)}
+  if(r.mode==='perim')W.push(`Perimeter approximation: corners ignored. For a convex wetland the standard area is about ${f(r.steiner/SF_AC,3)} ac (P w + πw²), ${f((r.steiner/Math.max(r.Astd,1)-1)*100,0)}% more.`);
+  AK.warns($('#warns'),W);
+  const st=$('#rst');st.hidden=false;const ok=r.mode==='poly'?r.pass:r.pass;st.className='status '+(ok?'ok':'bad');st.textContent=r.w0===0?'No transition area required':!r.changed?'Standard width throughout':ok?'Averaging meets':'Averaging does not meet';
+  AK.kpis($('#kpis'),[{l:'Standard area',v:f(r.Astd/SF_AC,3),u:'ac'},{l:'Reduced',v:f(r.red,0),u:'sf'},{l:'Compensation',v:f(r.comp,0),u:'sf',cls:r.changed?(r.okBal?'ok':'bad'):''},
+   {l:'Narrowest width',v:f(r.wlo,0),u:'ft',cls:r.changed?(r.okMin?'ok':'bad'):''},r.mode==='poly'?{l:'P × w0 estimate',v:f(r.Pw/SF_AC,3),u:'ac'}:{l:'P w + πw² (convex)',v:f(r.steiner/SF_AC,3),u:'ac'}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cW',cfgW);AK.chart('cE',cfgE)},
+ scenarios:{cols:[['Class',S=>S.cls==='C'?'Custom':CLS[S.cls][0].split(' ')[0]],['w0 (ft)',(S,r)=>f(r.w0,0)],['Mode',S=>S.mode==='poly'?'Polygon':'Perimeter'],['Standard (ac)',(S,r)=>r.ok?f(r.Astd/SF_AC,3):'-'],['Proposed (ac)',(S,r)=>r.ok?f(r.Aprop/SF_AC,3):'-'],['Comp - red (sf)',(S,r)=>r.ok?f(r.comp-r.red,0):'-'],['Min w (ft)',(S,r)=>r.ok?f(r.wlo,0):'-'],['Result',(S,r)=>!r.ok?'-':!r.changed?'Standard':r.pass?'Meets':'Fails']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#sec'),1200);const c1=await AK.chartPNG(cfgW,640,260),c2=await AK.chartPNG(cfgE,640,260);
+  if(!r.ok)return{title:'Wetland Buffer and Transition Area',filename:`Transition area ${S.proj||''}`,sections:[{h:'Inputs',notes:['Geometry incomplete.']}]};
+  const geo=r.mode==='poly'?{h:'Wetland boundary and edge widths',table:{head:[['Edge','From (x, y)','To (x, y)','Length (ft)','Width (ft)']],body:r.P.map((p,i)=>{const q=r.P[(i+1)%r.n];return[`${i+1}-${(i+1)%r.n+1}`,`${f(p.x,1)}, ${f(p.y,1)}`,`${f(q.x,1)}, ${f(q.y,1)}`,f(r.g.L[i],1),f(r.ws[i],0)]}),foot:[['Total','','',f(r.Per,1),'']]},right:[3,4]}
+   :{h:'Boundary segments',table:{head:[['Segment','Length (ft)','Width (ft)','Area L x w (sf)']],body:r.segs.map((g,i)=>[`S${i+1}`,f(g.L,1),f(g.w,0),f(g.L*g.w,0)]),foot:[['Total',f(r.Per,1),'',f(r.Aprop,0)]]},right:[1,2,3]};
+  return{title:'Wetland Buffer and Transition Area',short:'Buffer & transition area | N.J.A.C. 7:7A',filename:`Transition area ${S.proj||''}`,
+   headline:{label:'Proposed transition area',value:`${f(r.Aprop/SF_AC,3)} ac`,side:[`Standard ${f(r.w0,0)} ft: ${f(r.Astd/SF_AC,3)} ac`,`Reduced ${f(r.red,0)} sf, compensation ${f(r.comp,0)} sf`,`Narrowest ${f(r.wlo,0)} ft (min ${f(r.wmin,0)} ft)`,!r.changed?'Standard width throughout':r.pass?'Averaging meets':'Averaging does not meet']},
+   sections:[{h:'Classification and method',kv:[['Resource value',S.cls==='C'?'Custom':CLS[S.cls][0]],['Standard width',`${f(r.w0,0)} ft`],['Minimum width after averaging',`${f(r.wmin,0)} ft (confirm N.J.A.C. 7:7A-8.2)`],
+     ['Area method',r.mode==='poly'?`Numerical offset of the polygon, grid cell ${f(r.gr.h,2)} ft (half-resolution difference ${f(r.err,0)} sf)`:'Perimeter x width: segments straight, corners ignored'],
+     r.mode==='poly'?['Wetland area / perimeter',`${f(r.Wa/SF_AC,3)} ac / ${f(r.Per,1)} ft`]:['Perimeter',`${f(r.Per,1)} ft`]]},
+    geo,
+    fig&&{h:'Plan',image:fig,caption:r.mode==='poly'?'Plan to scale. Dashed lines: standard width offset of each edge.':'Boundary unrolled; widths exaggerated relative to lengths.',maxH:250},
+    {pagebreak:true},
+    {h:'Results',kv:[['Standard transition area',`${f(r.Astd,0)} sf = ${f(r.Astd/SF_AC,3)} ac`],['Proposed transition area',`${f(r.Aprop,0)} sf = ${f(r.Aprop/SF_AC,3)} ac`],['Reduced area',`${f(r.red,0)} sf`],['Compensation area',`${f(r.comp,0)} sf`],
+     r.mode==='poly'?['Perimeter x width (standard)',`${f(r.Pw,0)} sf`]:['P w + pi w^2 (convex reference)',`${f(r.steiner,0)} sf`],r.mode==='poly'&&['Corner-corrected offset (standard)',`${f(r.corr,0)} sf`],['Narrowest width',`${f(r.wlo,0)} ft`]].filter(Boolean)},
+    {h:'Computation',lines:r.mode==='poly'?[`1. Aw = 1/2 |Sum(xi yi+1 - xi+1 yi)| = ${f(r.g.A,0)} sf = ${f(r.g.A/SF_AC,3)} ac; P = ${f(r.g.P,1)} ft`,`2. P x w0 = ${f(r.g.P,1)} x ${f(r.w0,0)} = ${f(r.Pw,0)} sf`,
+      `3. Corner-corrected: P w0 + w0^2 (Sum theta/2 - Sum tan(phi/2)) = ${f(r.Pw,0)} + ${f(r.w0,0)}^2 x (${f(r.g.cv,4)} - ${f(r.g.rf,4)}) = ${f(r.corr,0)} sf`,
+      `4. Numerical offset (grid ${f(r.gr.h,2)} ft): standard ${f(r.Astd,0)} sf, proposed ${f(r.Aprop,0)} sf`,`5. Reduced ${f(r.red,0)} sf; compensation ${f(r.comp,0)} sf; comp - red = ${f(r.comp-r.red,0)} sf = proposed - standard`,`6. Narrowest width ${f(r.wlo,0)} ft vs minimum ${f(r.wmin,0)} ft`]
+     :[`1. P = Sum Li = ${f(r.Per,1)} ft`,`2. Standard = P w0 = ${f(r.Astd,0)} sf; proposed = Sum Li wi = ${f(r.Aprop,0)} sf`,`3. Reduced = Sum Li (w0 - wi)+ = ${f(r.red,0)} sf; compensation = Sum Li (wi - w0)+ = ${f(r.comp,0)} sf`,`4. Narrowest width ${f(r.wlo,0)} ft vs minimum ${f(r.wmin,0)} ft`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Transition area against width',image:{url:c1,w:640,h:260},maxH:200},c2&&{h:'Width by edge',image:{url:c2,w:640,h:260},maxH:200}],
+   footer:'Preliminary design calculation. Confirm the classification, widths and averaging conditions with NJDEP under N.J.A.C. 7:7A.'}}
+});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Groundwater Recharge Deficit | Alaimo Engineering Calculators</title>
+<meta name="description" content="Average annual groundwater recharge before and after development by the NJGS GSR-32 method (recharge factor, climate factor, recharge constant), the deficit in cf/yr against N.J.A.C. 7:8-5.4, and the recharge BMP volume to offset it, with the full derivation.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+<style>
+.rw{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0;background:var(--soft)}
+.rw .r1{display:grid;grid-template-columns:minmax(0,1fr) 90px 36px;gap:6px;align-items:end}
+.rw .r2{display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr;gap:6px;margin-top:6px;align-items:end}
+.rw label{display:block;font-size:12px;color:var(--mute);font-weight:600}
+.rw input,.rw select{width:100%;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--card);font-size:14px;min-height:40px}
+.rw input[type=number]{text-align:right}
+.rw .x{min-height:40px;min-width:36px;border:1px solid var(--line);background:transparent;border-radius:6px;color:var(--mute);font-size:18px;line-height:1}
+.rw .rr{font-size:14px;font-variant-numeric:tabular-nums;padding:8px 4px;text-align:right;color:var(--navyT);font-weight:600}
+.rw input:disabled{opacity:.5}
+@media(max-width:600px){.rw .r2{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Environmental</a><span class="sep">/</span><span>Groundwater recharge</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Environmental</div>
+  <h1>Groundwater recharge</h1>
+  <p>Average annual recharge before and after development by the NJGS GSR-32 method, the recharge deficit in cf/yr, and the infiltration BMP volume needed to make it up.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="R=F_R\,C\,B-K_R,\qquad \Delta V=3630\Big(\sum A_iR_i\Big)_{pre}-3630\Big(\sum A_iR_i\Big)_{post}" data-inline></span><small>R in in/yr, A in ac, &Delta;V in cf/yr; impervious cover recharges 0</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Climate <span>Municipal climate factor and calibration factor (sample values)</span></h2><div id="inClim"></div></div>
+  <div class="sec"><h2>Pre-development cover <span>Soil and land cover combinations; R-factor and constant per GSR-32 Appendix 5</span></h2>
+   <div id="rowsPre"></div><div class="row" style="margin-top:8px"><button class="btn alt mini" id="addPre" type="button">+ Add cover</button></div>
+   <div class="tot"><span>Area / recharge</span><b id="totPre">-</b></div></div>
+  <div class="sec"><h2>Post-development cover <span>Same site area, after construction</span></h2>
+   <div id="rowsPost"></div><div class="row" style="margin-top:8px"><button class="btn alt mini" id="addPost" type="button">+ Add cover</button></div>
+   <div class="tot"><span>Area / recharge</span><b id="totPost">-</b></div>
+   <p class="note">The R-factors and constants shown are sample values to illustrate the method, not GSR-32 table values. Enter the values for the mapped soil series and land cover from GSR-32 Appendix 5 or the NJGS recharge spreadsheet.</p></div>
+  <div class="sec"><h2>Recharge BMP <span>Impervious area routed to the BMP and rainfall statistics</span></h2><div id="inBmp"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="sec" viewBox="0 0 800 520" role="img" aria-label="Pre and post development cover with annual recharge arrows and the recharge BMP"></svg>
+   <div class="qbox"><div class="k" id="rk">Annual recharge deficit</div><div class="q"><span id="rv">-</span><small id="ru">cf/yr</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>How much of the annual runoff a BMP of a given size captures, how the BMP volume depends on the impervious area routed to it, and where the recharge is lost.</p>
+ <div class="charts">
+  <div class="card"><h3>Capture fraction against capture depth</h3><p class="sub">Share of the annual runoff volume captured by a BMP that holds depth d over its impervious drainage area, for event runoff depths with mean R<sub>v</sub>&mu;. The dashed line is the fraction needed; the dot is the design.</p><div class="cfig"><canvas id="cCap"></canvas></div></div>
+  <div class="card"><h3>BMP volume against impervious area routed</h3><p class="sub">Storage needed to make up the deficit as more impervious area drains to the BMP. The vertical dashed line is the minimum area that can supply the deficit; the dot is the design.</p><div class="cfig"><canvas id="cAc"></canvas></div></div>
+  <div class="card"><h3>Recharge by cover</h3><p class="sub">Annual recharge volume of each cover row before and after development.</p><div class="cfig"><canvas id="cCov"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. roofs only to dry wells" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Recharge rates</b>Each pervious cover row gets R = F<sub>R</sub>&middot;C&middot;B &minus; K<sub>R</sub> in/yr, floored at 0. Impervious rows recharge 0. F<sub>R</sub> and K<sub>R</sub> belong to the soil series and land cover; C to the municipality; B is the basin calibration factor.</div>
+  <div><b>2. Deficit</b>Annual volumes are &Sigma;A<sub>i</sub>R<sub>i</sub> in in&middot;ac/yr times 3,630 cf per in&middot;ac. The deficit is pre minus post; the standard is met with no BMP if it is zero or negative.</div>
+  <div><b>3. BMP volume</b>The fraction of the BMP's annual inflow that must infiltrate is &eta; = &Delta;V / (A<sub>c</sub>P R<sub>v</sub>). With exponentially distributed event depths, the capture depth is d = &minus;R<sub>v</sub>&mu; ln(1 &minus; &eta;) (closed form, no solver) and V = dA<sub>c</sub>. If &eta; &ge; 1 the routed area cannot supply the deficit.</div>
+  <div><b>4. Checks</b>Pre and post areas must agree; footprint = V/(n&middot;h); drain time t = 12nh/K must not exceed the allowed time, nor the mean interval between events (365&mu;/P days), which the capture model assumes.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) GSR-32 recharge rates are long-term averages for normal climate; they are not event values. (2) Impervious surfaces recharge nothing directly; their runoff recharges only through a BMP. (3) Event rainfall depths are independent and exponentially distributed with mean &mu;; event runoff from impervious area is R<sub>v</sub> times rainfall. (4) The BMP is empty at the start of each event and infiltrates all it captures; overflow is lost.</p>
+
+ <div class="thm"><b>1. GSR-32 recharge rate (empirical).</b> GSR-32 simulated a monthly soil-water budget, recharge = precipitation &minus; surface runoff &minus; evapotranspiration &minus; soil-moisture deficit, for New Jersey climate records and each soil and land-cover combination, and fitted the annual result to a linear function of a municipal climate factor:
+  <div class="eq" data-tex="R\ (\text{in/yr})=F_R\cdot C\cdot B-K_R"></div>
+  F<sub>R</sub> (recharge factor) and K<sub>R</sub> (recharge constant, in/yr) are tabulated by soil series and land cover; C (climate factor) by municipality; B is a basin calibration factor (later NJGS mapping used 1.0; GSR-32 originally recommended 1.3). The form is a regression, not a physical law; use the published coefficients with it.</div>
+
+ <div class="thm"><b>2. Annual volume and deficit.</b> One inch over one acre is
+  <div class="eq" data-tex="1\ \text{in}\cdot\text{ac}=\frac{1}{12}\ \text{ft}\times43{,}560\ \text{ft}^2=3{,}630\ \text{ft}^3"></div>
+  so V = 3630&Sigma;A<sub>i</sub>R<sub>i</sub> cf/yr, and the deficit is &Delta;V = V<sub>pre</sub> &minus; V<sub>post</sub>. N.J.A.C. 7:8-5.4 requires the site to maintain 100% of the average annual pre-construction recharge, so a positive &Delta;V must be made up by infiltration.</div>
+
+ <div class="thm"><b>3. Theorem: capture fraction of a BMP with exponential event depths.</b> Let event runoff depth over the contributing area be Y, exponential with mean m = R<sub>v</sub>&mu;, so P(Y &gt; y) = e<sup>&minus;y/m</sup>. A BMP holding depth d captures min(Y, d) per event. Using E[min(Y, d)] = &int;<sub>0</sub><sup>d</sup>P(Y &gt; y)dy,
+  <div class="eq" data-tex="E[\min(Y,d)]=\int_0^d e^{-y/m}\,dy=m\big(1-e^{-d/m}\big),\qquad \eta=\frac{E[\min(Y,d)]}{E[Y]}=1-e^{-d/m}"></div>
+  Inverting, d = &minus;m ln(1 &minus; &eta;). The function is increasing and convex: each extra inch of storage captures less than the one before, and &eta; &rarr; 1 only as d &rarr; &infin;, so a finite BMP never captures all the runoff. &#8718;</div>
+
+ <div class="thm"><b>4. BMP storage, footprint and drain time.</b> The annual inflow to the BMP is V<sub>in</sub> = 3630A<sub>c</sub>PR<sub>v</sub> cf/yr, so the fraction that must infiltrate is &eta; = &Delta;V/V<sub>in</sub>. The storage is
+  <div class="eq" data-tex="V_{BMP}=\frac{d}{12}\,A_c\times43{,}560=3630\,A_c\,d,\qquad A_{fp}=\frac{V_{BMP}}{n\,h},\qquad t_d=\frac{12\,n\,h}{K}"></div>
+  with d in inches, n the void ratio of the storage (1.0 for open water), h the storage depth in ft and K the design infiltration rate in in/hr. Rainfall P comes from &mu; times the number of events, so the mean interval between events is 365&mu;/P days.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>The exponential event-depth model is a screening tool. Real daily rainfall has more large events than an exponential tail predicts and events cluster; a BMP that has not drained before the next event captures less. Confirm the BMP with the NJGS recharge spreadsheet or a continuous simulation.</li>
+  <li>GSR-32 rates are for normal climate. Drought-condition factors (Hoffman and French, 2008) give lower values.</li>
+  <li>The method ignores recharge from disconnected impervious runoff onto pervious areas, and losses to evapotranspiration from shallow BMPs.</li>
+  <li>N.J.A.C. 7:8-5.4 also allows meeting the standard by infiltrating the increase in 2-year runoff volume, and exempts some sites (urban redevelopment areas, certain soils and hotspots). Check applicability and the soil testing requirements before relying on infiltration.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>Charles, E. G., Behroozi, C., Schooley, J. and Hoffman, J. L. (1993). A Method for Evaluating Ground-Water-Recharge Areas in New Jersey. NJ Geological Survey Report GSR-32. <a href="https://nj.gov/dep/njgs/pricelst/gsreport/gsr32.pdf">nj.gov/dep/njgs</a></li>
+  <li>NJ Geological Survey. DGS99-2, Ground-water recharge spreadsheet (GSR-32 method by municipality), with user guide. <a href="https://nj.gov/dep/njgs/geodata/dgs99-2ug.pdf">nj.gov/dep/njgs</a></li>
+  <li>Hoffman, J. L. and French, M. A. (2008). Revised climate factors for the GSR-32 method (normal and drought conditions), NJ Geological Survey.</li>
+  <li>N.J.A.C. 7:8-5.4, Groundwater recharge standards, Stormwater Management rules as amended March 2, 2020. <a href="https://dep.nj.gov/wp-content/uploads/rules/rules/njac7_8.pdf">dep.nj.gov</a></li>
+  <li>Schueler, T. R. (1987). Controlling Urban Runoff: A Practical Manual for Planning and Designing Urban BMPs. Metropolitan Washington Council of Governments (Simple Method, R<sub>v</sub> = 0.05 + 0.009I).</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,sig,esc,svg,pal}=AK;
+const CF=3630; // cf per in-ac
+const COVC=['#5b8c5a','#a7c06a','#7aa6c2','#c9a96e','#9b8bb4','#d08770','#88b0a8','#b5b5b5'];
+
+/* ---------- pure calculation ---------- */
+const nz=x=>Number.isFinite(x)?x:0;
+function rowsOf(rows,S){return(Array.isArray(rows)?rows:[]).map((r,i)=>{const a=Math.max(0,nz(r.a));const raw=r.imp?0:nz(r.F)*S.C*S.B-nz(r.K);const R=Math.max(0,raw);return{i,n:r.n||('Cover '+(i+1)),a,imp:!!r.imp,F:nz(r.F),K:nz(r.K),raw,R,ia:a*R,V:a*R*CF}})}
+function calc(S){
+ const pre=rowsOf(S.pre,S),post=rowsOf(S.post,S);
+ const Apre=pre.reduce((s,r)=>s+r.a,0),Apost=post.reduce((s,r)=>s+r.a,0);
+ const Vpre=pre.reduce((s,r)=>s+r.V,0),Vpost=post.reduce((s,r)=>s+r.V,0),dV=Vpre-Vpost;
+ const Aimp=post.filter(r=>r.imp).reduce((s,r)=>s+r.a,0);
+ const m=S.Rv*S.mu; // mean event runoff depth, in
+ const Vin=CF*S.Ac*S.P*S.Rv,eta=dV>0&&Vin>0?dV/Vin:dV>0?Infinity:0;
+ const feas=eta<1;
+ const d=dV<=0?0:feas&&m>0?-m*Math.log(1-eta):NaN;           // capture depth, in
+ const Vb=Number.isFinite(d)?CF*S.Ac*d:NaN;
+ const fp=Vb/(S.nv*S.h),td=S.K>0?12*S.nv*S.h/S.K:Infinity,ti=S.P>0?365*S.mu/S.P*24:NaN; // hours
+ const AcMin=S.P*S.Rv>0?Math.max(0,dV)/(CF*S.P*S.Rv):NaN;
+ const areaOK=Math.abs(Apre-Apost)<=0.005*Math.max(Apre,Apost,1e-9)+1e-9;
+ const okTd=td<=S.tMax+1e-9,okTi=!(td>ti);
+ const pass=Apre>0&&S.C>0&&S.B>0&&areaOK&&(dV<=0||(feas&&okTd&&Number.isFinite(Vb)));
+ return{pre,post,Apre,Apost,Vpre,Vpost,dV,Aimp,m,Vin,eta,feas,d,Vb,fp,td,ti,AcMin,areaOK,okTd,okTi,pass,
+  Rpre:Apre>0?Vpre/CF/Apre:NaN,Rpost:Apost>0?Vpost/CF/Apost:NaN,pct:Vpre>0?Vpost/Vpre*100:NaN}}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#sec');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const defs=svg('defs',{},s),m=svg('marker',{id:'ah',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:4,markerHeight:4,orient:'auto'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:'#3f7cac'},m);
+ const imp=P.dark?'#6b7280':'#9aa0a6';
+ const names=[...new Set([...r.pre,...r.post].filter(x=>!x.imp).map(x=>x.n))];const col=rw=>rw.imp?imp:COVC[names.indexOf(rw.n)%COVC.length];
+ // stacked cover bars, pre and post (top right)
+ const top=40,H=220,maxA=Math.max(r.Apre,r.Apost,1e-9),cols=[[r.pre,420,'Pre-development',r.Vpre],[r.post,610,'Post-development',r.Vpost]],bw=160;
+ const maxV=Math.max(r.Vpre,r.Vpost+Math.max(0,r.dV),1e-9);
+ cols.forEach(([rows,x,lab,V],c)=>{svg('text',{x:x+bw/2,y:top-14,'text-anchor':'middle','font-size':15,'font-weight':600,fill:P.ink,text:lab},s);
+  let y=top;rows.forEach((rw,j)=>{const h=H*rw.a/maxA;if(h<=0)return;svg('rect',{x,y,width:bw,height:h,fill:col(rw),'fill-opacity':.85,stroke:P.card,'stroke-width':1},s);
+   if(h>=18){svg('text',{x:x+6,y:y+h/2+5,'font-size':13,fill:'#13233a',text:(rw.n.length>14?rw.n.slice(0,13)+'…':rw.n)},s);svg('text',{x:x+bw-6,y:y+h/2+5,'text-anchor':'end','font-size':13,'font-weight':600,fill:'#13233a',text:rw.imp?'0':f(rw.R,1)},s)}
+   y+=h});
+  svg('text',{x:x+bw/2,y:top+H+20,'text-anchor':'middle','font-size':13,fill:P.mute,text:`${f(c?r.Apost:r.Apre,2)} ac · ${f(c?r.Rpost:r.Rpre,2)} in/yr avg.`},s)});
+ svg('text',{x:415,y:top+H+38,'font-size':12,fill:P.mute,text:'Numbers in bars: recharge in/yr'},s);
+ // ground section with recharge arrows (bottom)
+ const gy=332,wt=478;svg('rect',{x:0,y:gy,width:800,height:520-gy,fill:P.dark?'#4a3f30':'#e3d6bd'},s);
+ svg('line',{x1:0,y1:gy,x2:800,y2:gy,stroke:'#6b8f4e','stroke-width':4},s);
+ svg('rect',{x:0,y:wt,width:800,height:520-wt,fill:'#3f7cac','fill-opacity':.35},s);
+ svg('line',{x1:0,y1:wt,x2:800,y2:wt,stroke:'#3f7cac','stroke-width':2,'stroke-dasharray':'10 6'},s);
+ svg('text',{x:790,y:wt+18,'text-anchor':'end','font-size':13,fill:P.ink,text:'water table'},s);
+ const arrow=(x,V,c,lab)=>{const w=Math.max(2,34*V/maxV);if(!(V>0))return;svg('line',{x1:x,y1:gy+8,x2:x,y2:wt-14,stroke:c,'stroke-width':w,'stroke-opacity':.8},s);
+  svg('path',{d:`M${x-w/2-7},${wt-16} L${x+w/2+7},${wt-16} L${x},${wt-2} Z`,fill:c},s);
+  svg('text',{x:x+w/2+10,y:(gy+wt)/2,'font-size':14,'font-weight':600,fill:P.ink,text:lab},s);svg('text',{x:x+w/2+10,y:(gy+wt)/2+18,'font-size':13,fill:P.mute,text:`${f(V,0)} cf/yr`},s)};
+ arrow(470,r.Vpre,'#3f7cac','Pre');arrow(640,r.Vpost,'#3f7cac','Post');
+ // BMP (bottom left) and its arrow
+ const bx=140,bwid=Math.min(200,Math.max(60,Math.sqrt(Math.max(0,r.fp))*3)),bh=Math.min(90,Math.max(24,S.h*24));
+ if(r.dV>0&&Number.isFinite(r.Vb)){svg('rect',{x:bx-bwid/2,y:gy+6,width:bwid,height:bh,fill:P.card,stroke:P.gold,'stroke-width':2.5},s);
+  for(let yy=gy+14;yy<gy+bh;yy+=12)for(let xx=bx-bwid/2+8+((yy/12)%2)*6;xx<bx+bwid/2-4;xx+=12)svg('circle',{cx:xx,cy:yy,r:4,fill:P.mute,'fill-opacity':.4},s);
+  svg('text',{x:bx,y:gy-30,'text-anchor':'middle','font-size':15,'font-weight':600,fill:P.ink,text:`Recharge BMP ${f(r.Vb,0)} cf`},s);
+  svg('text',{x:bx,y:gy-12,'text-anchor':'middle','font-size':13,fill:P.mute,text:`${f(r.fp,0)} sf × ${f(S.h,1)} ft, n = ${f(S.nv,2)}`},s);
+  const V=Math.max(0,r.dV),w=Math.max(2,34*V/maxV);svg('line',{x1:bx,y1:gy+6+bh,x2:bx,y2:wt-14,stroke:P.gold,'stroke-width':w,'stroke-opacity':.9},s);
+  svg('path',{d:`M${bx-w/2-7},${wt-16} L${bx+w/2+7},${wt-16} L${bx},${wt-2} Z`,fill:P.gold},s);
+  svg('text',{x:bx+w/2+10,y:wt-26,'font-size':13,fill:P.ink,text:`+${f(V,0)} cf/yr`},s)}
+ else if(r.dV>0)svg('text',{x:40,y:gy-14,'font-size':15,fill:P.bad,text:'Routed area cannot supply the deficit'},s);
+ else svg('text',{x:40,y:gy-14,'font-size':15,fill:P.ok,text:'No deficit: post ≥ pre recharge'},s);
+ AK.legend($('#legend'),[['#3f7cac','Recharge through pervious cover (width ∝ cf/yr)'],[P.gold,'Recharge through the BMP'],[imp,'Impervious (no recharge)']]);
+}
+
+/* ---------- live proof (Part 1) ---------- */
+function live(S,r){const st=[],lst=(rows)=>rows.filter(x=>x.a>0).slice(0,6);
+ const one=r.pre.concat(r.post).find(x=>!x.imp&&x.a>0);
+ if(one)st.push({t:`Recharge rate, e.g. ${one.n}`,tex:`R=F_R\\,C\\,B-K_R=${tf(one.F,2)}(${tf(S.C,2)})(${tf(S.B,2)})-${tf(one.K,2)}=${tf(one.raw,2)}\\ \\text{in/yr}`,x:'Every pervious row is computed the same way (values shown in the input rows); impervious rows are 0; negative results are set to 0.'});
+ const sumT=rows=>lst(rows).map(x=>`(${tf(x.a,2)})(${tf(x.R,2)})`).join('+')+(rows.filter(x=>x.a>0).length>6?'+\\cdots':'');
+ st.push({t:'Pre-development recharge volume',tex:`V_{pre}=3630\\sum A_iR_i=3630\\,[${sumT(r.pre)}]=${tf(r.Vpre,0)}\\ \\text{cf/yr}`,x:`${f(r.Apre,2)} ac, area-average ${f(r.Rpre,2)} in/yr.`});
+ st.push({t:'Post-development recharge volume',tex:`V_{post}=3630\\,[${sumT(r.post)}]=${tf(r.Vpost,0)}\\ \\text{cf/yr}`,x:`${f(r.Apost,2)} ac including ${f(r.Aimp,2)} ac impervious (R = 0).`});
+ st.push({t:'Recharge deficit',tex:`\\Delta V=V_{pre}-V_{post}=${tf(r.Vpre,0)}-${tf(r.Vpost,0)}=${tf(r.dV,0)}\\ \\text{cf/yr}`,x:r.dV>0?`Post-development keeps ${f(r.pct,1)}% of pre-development recharge.`:'No deficit; the recharge standard is met without a BMP.'});
+ if(r.dV>0){st.push({t:'Annual runoff to the BMP',tex:`V_{in}=3630\\,A_cPR_v=3630(${tf(S.Ac,2)})(${tf(S.P,1)})(${tf(S.Rv,2)})=${tf(r.Vin,0)}\\ \\text{cf/yr}`});
+  st.push({t:'Fraction to be captured',tex:`\\eta=\\frac{\\Delta V}{V_{in}}=\\frac{${tf(r.dV,0)}}{${tf(r.Vin,0)}}=${tf(r.eta,4)}`,x:r.feas?'Less than 1, so a finite BMP can supply it.':`At least 1: route at least ${f(r.AcMin,2)} ac of impervious area to recharge BMPs.`});
+  if(r.feas){st.push({t:'Capture depth',tex:`d=-R_v\\mu\\,\\ln(1-\\eta)=-(${tf(S.Rv,2)})(${tf(S.mu,2)})\\ln(1-${tf(r.eta,4)})=${tf(r.d,3)}\\ \\text{in}`,x:'Exponential event depths (theorem 3).'});
+   st.push({t:'BMP storage, footprint and drain time',tex:`V_{BMP}=3630A_cd=3630(${tf(S.Ac,2)})(${tf(r.d,3)})=${tf(r.Vb,0)}\\ \\text{cf},\\quad A_{fp}=\\frac{${tf(r.Vb,0)}}{(${tf(S.nv,2)})(${tf(S.h,2)})}=${tf(r.fp,0)}\\ \\text{ft}^2,\\quad t_d=\\frac{12(${tf(S.nv,2)})(${tf(S.h,2)})}{${tf(S.K,2)}}=${tf(r.td,1)}\\ \\text{h}`,x:`Allowed drain time ${f(S.tMax,0)} h; mean interval between events ${f(r.ti,0)} h.`})}}
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgCap(P){const S=APP.S,r=APP.R,mm=Math.max(1e-6,r.m),xm=Math.max(2,Math.ceil((Number.isFinite(r.d)?r.d:0)*2));
+ const pts=Array.from({length:61},(_,i)=>{const d=xm*i/60;return{x:d,y:100*(1-Math.exp(-d/mm))}});
+ const o=AK.chartBase(P,'Capture depth d over contributing area (in)','Annual runoff captured (%)');o.scales.y.min=0;o.scales.y.max=100;o.scales.x.min=0;o.scales.x.max=xm;
+ const ds=[{label:`η = 1 − e^(−d/${f(mm,3)})`,data:pts,borderColor:P.series[0],borderWidth:2.5,pointRadius:0}];
+ if(r.dV>0&&Number.isFinite(r.eta)&&r.eta<=1.5)ds.push({label:'Fraction needed',data:[{x:0,y:Math.min(100,r.eta*100)},{x:xm,y:Math.min(100,r.eta*100)}],borderColor:P.bad,borderDash:[6,4],borderWidth:2,pointRadius:0});
+ if(r.dV>0&&Number.isFinite(r.d))ds.push({label:'Design',type:'scatter',data:[{x:r.d,y:r.eta*100}],backgroundColor:P.gold,borderColor:P.ink,pointRadius:7});
+ return{type:'line',data:{datasets:ds},options:o}}
+function cfgAc(P){const S=APP.S,r=APP.R,o=AK.chartBase(P,'Impervious area routed to the BMP Ac (ac)','BMP storage (cf)');
+ if(!(r.dV>0))return{type:'line',data:{datasets:[]},options:o};
+ const a0=r.AcMin,a1=Math.max(S.Ac*2,a0*3,0.5),pts=[];
+ for(let i=1;i<=80;i++){const ac=a0+(a1-a0)*Math.pow(i/80,1.6);const eta=r.dV/(CF*ac*S.P*S.Rv);if(eta<1)pts.push({x:ac,y:CF*ac*(-r.m*Math.log(1-eta))})}
+ const ymax=Math.max(...pts.map(p=>p.y).filter(Number.isFinite),Number.isFinite(r.Vb)?r.Vb:0);const cap=Number.isFinite(r.Vb)?r.Vb*4:ymax;
+ o.scales.x.min=0;o.scales.x.max=a1;o.scales.y.min=0;const ym=Math.min(ymax,Math.max(cap,1)),pw=Math.pow(10,Math.floor(Math.log10(ym)))/2;o.scales.y.max=Math.ceil(ym/pw)*pw;
+ const ds=[{label:'V_BMP(Ac)',data:pts.filter(p=>p.y<=o.scales.y.max*1.05),borderColor:P.series[0],borderWidth:2.5,pointRadius:0},
+  {label:`Minimum Ac ${f(a0,2)} ac`,data:[{x:a0,y:0},{x:a0,y:o.scales.y.max}],borderColor:P.bad,borderDash:[6,4],borderWidth:2,pointRadius:0}];
+ if(Number.isFinite(r.Vb))ds.push({label:'Design',type:'scatter',data:[{x:S.Ac,y:r.Vb}],backgroundColor:P.gold,borderColor:P.ink,pointRadius:7});
+ return{type:'line',data:{datasets:ds},options:o}}
+function cfgCov(P){const r=APP.R,names=[...new Set([...r.pre,...r.post].map(x=>x.n))];
+ const val=(rows,n)=>rows.filter(x=>x.n===n).reduce((s,x)=>s+x.V,0);
+ const o=AK.chartBase(P,'','Recharge (cf/yr)');o.scales.x={type:'category',ticks:{color:P.mute,autoSkip:false,maxRotation:30},grid:{display:false},border:{color:P.line}};o.scales.y.min=0;
+ return{type:'bar',data:{labels:names,datasets:[{label:'Pre-development',data:names.map(n=>val(r.pre,n)),backgroundColor:AK.alpha(P.series[1],.75),borderRadius:3},{label:'Post-development',data:names.map(n=>val(r.post,n)),backgroundColor:AK.alpha(P.series[0],.8),borderRadius:3}]},options:o}}
+
+/* ---------- cover rows ---------- */
+let UPD=()=>{};
+function buildRows(S,key,host,addBtn){const el=$(host);el.innerHTML='';const rows=S[key];
+ rows.forEach((r,i)=>{const d=document.createElement('div');d.className='rw';const id=key+i;
+  d.innerHTML=`<div class="r1"><div><label for="${id}n">Soil / cover ${i+1}</label><input id="${id}n" type="text" maxlength="28" autocomplete="off"></div>
+   <div><label for="${id}a">Area (ac)</label><input id="${id}a" type="number" inputmode="decimal" min="0" step="0.01"></div>
+   <button class="x" type="button" aria-label="Remove cover ${i+1}" ${rows.length<2?'disabled':''}>&times;</button></div>
+   <div class="r2"><div><label for="${id}t">Surface</label><select id="${id}t"><option value="0">Pervious</option><option value="1">Impervious</option></select></div>
+   <div><label for="${id}f">R-factor</label><input id="${id}f" type="number" inputmode="decimal" step="0.01"></div>
+   <div><label for="${id}k">Constant (in)</label><input id="${id}k" type="number" inputmode="decimal" step="0.01"></div>
+   <div><span class="rr" id="${id}r" aria-live="polite">-</span></div></div>`;
+  el.appendChild(d);const nn=$('#'+id+'n',d),ia=$('#'+id+'a',d),it=$('#'+id+'t',d),iF=$('#'+id+'f',d),iK=$('#'+id+'k',d);
+  nn.value=r.n;ia.value=r.a;it.value=r.imp?1:0;iF.value=r.F;iK.value=r.K;iF.disabled=iK.disabled=!!r.imp;
+  nn.addEventListener('input',()=>{r.n=nn.value;UPD()});
+  const num=(inp,k,lo,hi)=>inp.addEventListener('input',()=>{const v=parseFloat(inp.value);const g=Number.isFinite(v)&&v>=lo&&v<=hi;inp.setAttribute('aria-invalid',!g);if(g){r[k]=v;UPD()}});
+  num(ia,'a',0,100000);num(iF,'F',0,100);num(iK,'K',-50,100);
+  it.addEventListener('change',()=>{r.imp=it.value==='1';iF.disabled=iK.disabled=r.imp;UPD()});
+  $('.x',d).addEventListener('click',()=>{if(rows.length<2)return;rows.splice(i,1);buildRows(S,key,host,addBtn);UPD()})});
+ $(addBtn).disabled=rows.length>=8}
+function paintRows(r){[['pre',r.pre],['post',r.post]].forEach(([k,rows])=>rows.forEach((x,i)=>{const e=document.getElementById(k+i+'r');if(e)e.textContent=x.imp?'0 in/yr':`${f(x.R,2)} in/yr`}))}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'environmental.groundwater-recharge',
+ defaults:{proj:'Sample 5.0 ac municipal community center site',by:'',C:1.30,B:1.0,
+  pre:[{n:'Woods, HSG B (sample)',a:3.2,imp:false,F:11.0,K:3.0},{n:'Meadow, HSG B (sample)',a:1.8,imp:false,F:10.0,K:3.5}],
+  post:[{n:'Building, parking',a:1.6,imp:true,F:0,K:0},{n:'Lawn, HSG B (sample)',a:2.2,imp:false,F:9.5,K:3.5},{n:'Woods, HSG B (sample)',a:1.2,imp:false,F:11.0,K:3.0}],
+  Ac:1.2,P:46,Rv:0.95,mu:0.5,nv:0.4,h:3,K:1.0,tMax:72},
+ forms:{
+  '#inClim':[{grid:2,fields:[{k:'C',label:'Climate factor C',type:'number',min:0,max:5,step:0.01},{k:'B',label:'Calibration factor B',type:'number',min:0,max:3,step:0.05}]},
+   {html:'<p class="note">Sample C. Take the municipal climate factor from GSR-32 (or the revised NJGS factors). B = 1.0 as used in later NJGS recharge mapping; GSR-32 originally recommended 1.3. Confirm which the reviewing agency accepts.</p>'}],
+  '#inBmp':[{k:'Ac',label:'Impervious area routed to the BMP A<sub>c</sub>',unit:'ac',type:'range',min:0,max:1000,smin:0,smax:10,step:0.01},
+   {grid:3,fields:[{k:'P',label:'Annual rain P',unit:'in',type:'number',min:1,max:120,step:0.5},{k:'Rv',label:'Runoff coeff. R<sub>v</sub>',type:'number',min:0.05,max:1,step:0.01},{k:'mu',label:'Mean event &mu;',unit:'in',type:'number',min:0.05,max:5,step:0.01}]},
+   {grid:3,fields:[{k:'nv',label:'Void ratio n',type:'number',min:0.05,max:1,step:0.01},{k:'h',label:'Storage depth h',unit:'ft',type:'number',min:0.1,max:20,step:0.1},{k:'K',label:'Infiltration K',unit:'in/hr',type:'number',min:0.01,max:100,step:0.01}]},
+   {k:'tMax',label:'Maximum drain time',unit:'h',type:'number',min:1,max:500,step:1},
+   {html:'<p class="note">Sample rainfall statistics: P and &mu; (mean depth per rain event) should come from a long local daily record. R<sub>v</sub> = 0.95 for fully impervious cover (Simple Method). n = 0.4 for clean stone, 1.0 for an open basin. Use the design (factored) infiltration rate from soil testing and the drain time your agency requires.</p>'}]},
+ calc,
+ setup(S,update){UPD=update;buildRows(S,'pre','#rowsPre','#addPre');buildRows(S,'post','#rowsPost','#addPost');
+  $('#addPre').addEventListener('click',()=>{if(S.pre.length>=8)return;S.pre.push({n:'Cover '+(S.pre.length+1),a:0.5,imp:false,F:10,K:3});buildRows(S,'pre','#rowsPre','#addPre');update()});
+  $('#addPost').addEventListener('click',()=>{if(S.post.length>=8)return;S.post.push({n:'Cover '+(S.post.length+1),a:0.5,imp:false,F:10,K:3});buildRows(S,'post','#rowsPost','#addPost');update()})},
+ onSync(S){buildRows(S,'pre','#rowsPre','#addPre');buildRows(S,'post','#rowsPost','#addPost')},
+ render(S,r){
+  paintRows(r);$('#totPre').textContent=`${f(r.Apre,2)} ac · ${f(r.Vpre,0)} cf/yr`;$('#totPost').textContent=`${f(r.Apost,2)} ac · ${f(r.Vpost,0)} cf/yr`;
+  $('#rv').textContent=f(Math.max(0,r.dV),0);$('#ru').textContent='cf/yr';
+  $('#rs').textContent=r.dV>0?(Number.isFinite(r.Vb)?`BMP storage ${f(r.Vb,0)} cf · ${f(r.pct,0)}% of pre recharge kept`:`Routed area too small: need ≥ ${f(r.AcMin,2)} ac`):'Post-development recharge meets or exceeds pre';
+  const W=[];
+  if(!(r.Apre>0))W.push({t:'Enter the pre-development cover areas.',cls:'bad'});
+  if(!(S.C>0&&S.B>0))W.push({t:'Climate factor and calibration factor must be above 0.',cls:'bad'});
+  if(!r.areaOK)W.push({t:`Pre (${f(r.Apre,3)} ac) and post (${f(r.Apost,3)} ac) areas differ. Both must cover the same site.`,cls:'bad'});
+  if(r.dV>0&&!r.feas)W.push({t:`The ${f(S.Ac,2)} ac routed to the BMP produces ${f(r.Vin,0)} cf/yr of runoff, less than the ${f(r.dV,0)} cf/yr deficit. Route at least ${f(r.AcMin,2)} ac (more in practice) to recharge BMPs.`,cls:'bad'});
+  if(r.dV>0&&r.feas&&!r.okTd)W.push({t:`Drain time ${f(r.td,0)} h exceeds ${f(S.tMax,0)} h. Reduce the storage depth to ${f(S.tMax*S.K/(12*S.nv),2)} ft and enlarge the footprint.`,cls:'bad'});
+  if(r.dV>0&&r.feas&&r.okTd&&!r.okTi)W.push(`Drain time ${f(r.td,0)} h is longer than the mean interval between events (${f(r.ti,0)} h). The BMP will often be partly full; the capture model overstates recharge. Make it shallower or check by continuous simulation.`);
+  if(r.dV>0&&r.feas&&r.eta>0.8)W.push(`The BMP must capture ${f(r.eta*100,0)}% of its annual inflow; results are sensitive to the rainfall statistics. Route more impervious area to it if possible.`);
+  if(S.K<0.5)W.push(`Design infiltration rate ${f(S.K,2)} in/hr is low for an infiltration BMP. Confirm the soil testing and the agency minimum.`);
+  [...r.pre,...r.post].forEach(x=>{if(!x.imp&&x.raw<0)W.push(`${esc(x.n)}: F·C·B − K is negative (${f(x.raw,2)} in/yr); set to 0. Check the factors.`)});
+  if(r.pass&&r.dV>0)W.unshift({t:`A ${f(r.Vb,0)} cf recharge BMP fed by ${f(S.Ac,2)} ac of impervious area makes up the ${f(r.dV,0)} cf/yr deficit.`,cls:'ok'});
+  if(r.pass&&r.dV<=0)W.unshift({t:'No recharge deficit: post-development recharge equals or exceeds pre-development.',cls:'ok'});
+  AK.warns($('#warns'),W);
+  const st=$('#rst');st.hidden=false;st.className='status '+(r.pass?'ok':'bad');st.textContent=r.pass?(r.dV>0?'Deficit offset by BMP':'Meets recharge standard'):'Does not meet';
+  AK.kpis($('#kpis'),[{l:'Pre recharge',v:f(r.Vpre,0),u:'cf/yr'},{l:'Post recharge',v:f(r.Vpost,0),u:'cf/yr'},{l:'BMP storage',v:r.dV>0?f(r.Vb,0):'0',u:'cf',cls:r.dV>0&&!r.feas?'bad':''},{l:'BMP footprint',v:r.dV>0?f(r.fp,0):'0',u:'sf'},{l:'Drain time',v:f(r.td,0),u:'h',cls:r.okTd?'':'bad'}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cCap',cfgCap);AK.chart('cAc',cfgAc);AK.chart('cCov',cfgCov)},
+ scenarios:{cols:[['Pre (cf/yr)',(S,r)=>f(r.Vpre,0)],['Post (cf/yr)',(S,r)=>f(r.Vpost,0)],['Deficit (cf/yr)',(S,r)=>f(Math.max(0,r.dV),0)],['Ac (ac)',S=>f(S.Ac,2)],['BMP (cf)',(S,r)=>r.dV>0?f(r.Vb,0):'0'],['Footprint (sf)',(S,r)=>r.dV>0?f(r.fp,0):'0'],['Result',(S,r)=>r.pass?'Meets':'Fails']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#sec'),1200);const c1=await AK.chartPNG(cfgCap,640,260),c2=await AK.chartPNG(cfgAc,640,260),c3=await AK.chartPNG(cfgCov,640,260);
+  const tb=(rows)=>rows.map(x=>[x.n,f(x.a,3),x.imp?'Impervious':'Pervious',x.imp?'-':f(x.F,2),x.imp?'-':f(x.K,2),f(x.R,2),f(x.V,0)]);
+  return{title:'Groundwater Recharge Deficit',short:'Groundwater recharge | GSR-32',filename:`Groundwater recharge ${S.proj||''}`,
+   headline:{label:'Annual recharge deficit',value:`${f(Math.max(0,r.dV),0)} cf/yr`,side:[`Pre ${f(r.Vpre,0)} cf/yr, post ${f(r.Vpost,0)} cf/yr`,r.dV>0?(Number.isFinite(r.Vb)?`BMP storage ${f(r.Vb,0)} cf`:'Routed area too small'):'No BMP needed',r.dV>0&&Number.isFinite(r.Vb)?`Footprint ${f(r.fp,0)} sf x ${f(S.h,1)} ft`:'',r.pass?'Meets':'Does not meet']},
+   sections:[{h:'Climate',kv:[['Climate factor C',`${f(S.C,3)} (sample unless replaced)`],['Calibration factor B',f(S.B,2)],['Recharge equation','R = F x C x B - K (in/yr), 0 for impervious']]},
+    {h:'Pre-development cover',table:{head:[['Cover','Area (ac)','Surface','R-factor','Constant','R (in/yr)','V (cf/yr)']],body:tb(r.pre),foot:[['Total',f(r.Apre,3),'','','',f(r.Rpre,2),f(r.Vpre,0)]]},right:[1,3,4,5,6]},
+    {h:'Post-development cover',table:{head:[['Cover','Area (ac)','Surface','R-factor','Constant','R (in/yr)','V (cf/yr)']],body:tb(r.post),foot:[['Total',f(r.Apost,3),'','','',f(r.Rpost,2),f(r.Vpost,0)]]},right:[1,3,4,5,6]},
+    fig&&{h:'Recharge schematic',image:fig,caption:'Cover bars to scale by area; arrow widths proportional to annual recharge volume.',maxH:230},
+    {h:'Recharge BMP',kv:[['Impervious area routed Ac',`${f(S.Ac,3)} ac`],['Annual rain P / Rv / mean event mu',`${f(S.P,1)} in / ${f(S.Rv,2)} / ${f(S.mu,2)} in (sample unless replaced)`],['Storage n / depth / K',`${f(S.nv,2)} / ${f(S.h,2)} ft / ${f(S.K,2)} in/hr`],
+     ['Fraction to capture eta',r.dV>0?f(r.eta,4):'-'],['Capture depth d',r.dV>0?`${f(r.d,3)} in`:'-'],['BMP storage',r.dV>0?`${f(r.Vb,0)} cf`:'0'],['Footprint',r.dV>0?`${f(r.fp,0)} sf`:'0'],['Drain time',`${f(r.td,1)} h (max ${f(S.tMax,0)} h; mean event interval ${f(r.ti,0)} h)`]]},
+    {h:'Computation',lines:[`1. R = F x C x B - K for each pervious row (see tables); impervious R = 0`,`2. Vpre = 3630 x Sum(Ai Ri) = 3630 x ${f(r.Vpre/CF,3)} = ${f(r.Vpre,0)} cf/yr`,`3. Vpost = 3630 x ${f(r.Vpost/CF,3)} = ${f(r.Vpost,0)} cf/yr`,`4. Deficit = ${f(r.Vpre,0)} - ${f(r.Vpost,0)} = ${f(r.dV,0)} cf/yr`,
+     r.dV>0&&`5. Vin = 3630 Ac P Rv = 3630 x ${f(S.Ac,3)} x ${f(S.P,1)} x ${f(S.Rv,2)} = ${f(r.Vin,0)} cf/yr; eta = ${f(r.dV,0)}/${f(r.Vin,0)} = ${f(r.eta,4)}`,
+     r.dV>0&&r.feas&&`6. d = -Rv mu ln(1 - eta) = -${f(S.Rv,2)} x ${f(S.mu,2)} x ln(1 - ${f(r.eta,4)}) = ${f(r.d,4)} in`,
+     r.dV>0&&r.feas&&`7. V_BMP = 3630 Ac d = ${f(r.Vb,0)} cf; footprint = V/(n h) = ${f(r.fp,0)} sf; drain time = 12 n h / K = ${f(r.td,1)} h`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Capture fraction against capture depth',image:{url:c1,w:640,h:260},maxH:200},c2&&{h:'BMP volume against impervious area routed',image:{url:c2,w:640,h:260},maxH:200},c3&&{h:'Recharge by cover',image:{url:c3,w:640,h:260},maxH:200}],
+   footer:'Preliminary design calculation. GSR-32 factors shown are samples unless replaced; confirm the BMP with the NJGS recharge spreadsheet and the agency.'}}
+});
+}
+</script>
+</body>
+</html>

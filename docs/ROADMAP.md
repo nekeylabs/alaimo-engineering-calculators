@@ -36,10 +36,7 @@ Shown as "Planned" on the site. To build one, follow [BUILDING-A-CALCULATOR.md](
 
 ### Environmental
 
-- **TSS removal in series**: Combined removal efficiency for BMPs in series. (N.J.A.C. 7:8)
-- **Sediment basin sizing**: Storage and surface area for temporary sediment basins. (NJ SESC)
-- **Groundwater recharge**: Annual recharge deficit for new development. (NJGRS)
-- **Buffer & transition area**: Buffer areas and averaging for regulated features. (N.J.A.C. 7:7A)
+
 ### Construction Management & Inspection
 
 

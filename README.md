@@ -8,7 +8,7 @@ Engineering calculators for Alaimo Group disciplines. Each calculator includes:
 - The computation, with the inputs substituted into each equation, followed by the derivation, assumptions, limits of applicability and references.
 - PDF output (inputs, results, computation listing, figures), saved scenarios, and links that reproduce a set of inputs.
 
-<!-- COUNTS -->**91 calculators ready** across 9 disciplines, with 17 more on the roadmap.<!-- /COUNTS -->
+<!-- COUNTS -->**95 calculators ready** across 9 disciplines, with 13 more on the roadmap.<!-- /COUNTS -->
 
 ## Calculators
 
@@ -121,7 +121,7 @@ Engineering calculators for Alaimo Group disciplines. Each calculator includes:
 | [Open space ratio](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/planning/open-space.html) | Open space and recreation area requirements. | Ordinance |
 | [Lot averaging](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/planning/lot-averaging.html) | Average lot size for clustered subdivisions. | MLUL |
 
-### Environmental (8 ready)
+### Environmental (12 ready)
 
 | Calculator | What it does | Basis |
 |---|---|---|
@@ -130,8 +130,12 @@ Engineering calculators for Alaimo Group disciplines. Each calculator includes:
 | [Stream mixing & dilution](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/environmental/stream-mixing.html) | Fully mixed downstream concentration and allowable discharge. | Mass balance |
 | [Groundwater velocity & travel time](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/environmental/groundwater-velocity.html) | Darcy flux, seepage velocity and plume travel time. | Darcy's law |
 | [Noise propagation](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/environmental/noise.html) | Point and line source attenuation and decibel addition. | FHWA TNM |
+| [TSS removal in series](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/environmental/tss-removal.html) | Combined removal efficiency for BMPs in series. | N.J.A.C. 7:8 |
+| [Sediment basin sizing](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/environmental/sediment-basin.html) | Storage and surface area for temporary sediment basins. | NJ SESC |
+| [Groundwater recharge](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/environmental/groundwater-recharge.html) | Annual recharge deficit for new development. | NJGRS |
 | [First-order decay](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/environmental/first-order-decay.html) | Concentration and half-life for decaying contaminants. | Kinetics |
 | [Tank volume](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/environmental/tank-volume.html) | Volume of horizontal and vertical tanks at a gauged depth. | UST |
+| [Buffer & transition area](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/environmental/wetland-buffer.html) | Buffer areas and averaging for regulated features. | N.J.A.C. 7:7A |
 | [Air emissions estimate](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/environmental/air-emissions.html) | Emissions from activity data and emission factors. | AP-42 |
 
 ### Construction Management & Inspection (12 ready)
