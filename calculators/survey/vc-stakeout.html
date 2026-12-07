@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vertical Curve Stakeout | Alaimo Engineering Calculators</title>
+<meta name="description" content="Grade-stake elevations along a parabolic vertical curve at a stake interval, edge elevations from offsets and cross slopes, cut and fill against existing ground shots, and the high or low point.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+<style>
+[hidden]{display:none!important}
+.fld input[aria-invalid=true]{border-color:var(--bad)}
+.rows.vs{table-layout:fixed}
+.rows.vs th,.rows.vs td{padding:3px 2px}
+.rows.vs input{padding:5px 4px;font-size:14px;min-height:40px;-moz-appearance:textfield;appearance:textfield}
+.rows.vs input::-webkit-inner-spin-button,.rows.vs input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.rows.vs .c-x{width:36px}
+.rows.vs input[type=text]{text-align:left}
+.rows.vs input[aria-invalid=true]{border-color:var(--bad)}
+.addrow{margin-top:8px}
+#stkWrap td,#cfWrap td{white-space:nowrap}
+#stkWrap tr.key td{font-weight:600;background:color-mix(in srgb,var(--gold) 14%,transparent)}
+#cfWrap td.cut{color:var(--bad)}#cfWrap td.fill{color:var(--navyT)}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Surveying &amp; Geomatics</a><span class="sep">/</span><span>Vertical curve stakeout</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Surveying &amp; Geomatics</div>
+  <h1>Vertical curve stakeout</h1>
+  <p>Grade-stake elevations along a parabolic vertical curve at a stake interval, with edge elevations from offsets and cross slopes, cut and fill against existing ground shots, and the high or low point.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="z(x)=z_{PVC}+g_1x+\frac{g_2-g_1}{2L}x^2,\quad z_{edge}=z+s\,w" data-inline></span><small>x = distance from the PVC (ft); g, s as decimals; w = offset from centerline (ft)</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Vertical curve <span>PVI, grades and length</span></h2><div id="inCurve"></div></div>
+  <div class="sec"><h2>Stakeout <span id="stOut">Interval and cross-section</span></h2><div id="inStake"></div></div>
+  <div class="sec"><h2>Existing ground shots <span>Station, offset (left negative), elevation</span></h2><div id="shots"></div></div>
+  <div class="sec"><h2>Criteria <span>Drainage near the high or low point</span></h2><div id="inCrit"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="prof" viewBox="0 0 800 520" role="img" aria-label="Profile of the vertical curve with grade stakes and ground shots, and a cross-section"></svg>
+   <div class="qbox"><div class="k" id="rk">High point</div><div class="q"><span id="rv">-</span><small id="ru">ft</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap"><div class="card">
+ <h3>Grade stakes</h3>
+ <p class="sub" id="stkSub">Centerline and edge elevations at each stake station.</p>
+ <div class="scroll" id="stkWrap"></div>
+</div></div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap"><div class="card">
+ <h3>Cut and fill at ground shots</h3>
+ <p class="sub">Cut (C) = existing ground above design; fill (F) = below. Design at the shot's offset uses the cross slope of its side.</p>
+ <div class="scroll" id="cfWrap"></div>
+</div></div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>Where the profile is flat, and how the curve length moves the grade and the cut and fill.</p>
+ <div class="charts">
+  <div class="card"><h3>Grade along the curve</h3><p class="sub">Centerline grade against station. Grade changes linearly from g<sub>1</sub> to g<sub>2</sub>. The band is &plusmn; your minimum grade; the dots are the stakes.</p><div class="cfig"><canvas id="cGr"></canvas></div></div>
+  <div class="card"><h3>Profile for other curve lengths</h3><p class="sub">Centerline elevation for 0.5L, L and 1.5L with the same PVI and grades. Dots are centerline ground shots.</p><div class="cfig"><canvas id="cL"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. L = 300 ft, PVI El 104.62" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Curve points</b>PVC = PVI &minus; L/2 and PVT = PVI + L/2; their elevations follow from the tangent grades. The rate of grade change is r = (g<sub>2</sub> &minus; g<sub>1</sub>)/L.</div>
+  <div><b>2. Stakes</b>Even stations at the interval between the PVC and PVT, plus the PVC, PVT and the high or low point. Centerline elevation from the parabola; tangent offset y = (r/2)x&sup2;; edges from z + s&middot;w on each side.</div>
+  <div><b>3. Ground shots</b>Design elevation at each shot's station and offset (on the tangents outside the curve), then cut/fill = ground &minus; design. Shots beyond the edge are extrapolated at the edge cross slope and flagged.</div>
+  <div><b>4. Checks</b>Second differences of the centerline elevations at the full interval must equal r&middot;h&sup2; (arithmetic check on the table). Drainage: the grade must reach your minimum within your distance of the high or low point, i.e. K &le; distance/g<sub>min</sub>. No iterative solver is needed: the high or low point is closed form.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Equal-tangent parabolic curve: the PVI is midway between the PVC and PVT. (2) Grades are small, so elevations are measured vertically and distances horizontally along the stationing. (3) Cross slopes are constant from the centerline to each edge (no superelevation transition within the curve).</p>
+
+ <div class="thm"><b>1. The parabola.</b> A vertical curve is chosen so its grade changes at a constant rate, d&sup2;z/dx&sup2; = r. Integrating twice with z(0) = z<sub>PVC</sub> and z&prime;(0) = g<sub>1</sub>, and requiring z&prime;(L) = g<sub>2</sub>:
+  <div class="eq" data-tex="z'(x)=g_1+rx,\quad r=\frac{g_2-g_1}{L},\qquad z(x)=z_{PVC}+g_1x+\frac{r}{2}x^2"></div>
+  Grades in percent are divided by 100. r is in (ft/ft)/ft; with grades in percent, r = (g<sub>2</sub> &minus; g<sub>1</sub>)/(100L) and K = L/|g<sub>2</sub> &minus; g<sub>1</sub>| is the horizontal distance in ft for a 1% change of grade.</div>
+
+ <div class="thm"><b>2. Offsets from the tangent and the middle ordinate.</b> The back tangent is z<sub>PVC</sub> + g<sub>1</sub>x, so the vertical offset from it is y = (r/2)x&sup2;, proportional to the square of the distance from the PVC. At the PVI, x = L/2:
+  <div class="eq" data-tex="e=\frac{r}{2}\Big(\frac{L}{2}\Big)^2=\frac{(g_2-g_1)L}{8}\ \text{(decimal grades)}=\frac{A\,L}{800}\ \text{(A in percent)}"></div>
+  The 800 is 8 &times; 100: the 8 from (1/2)(1/2)&sup2;, the 100 from percent to decimal. Units: % &times; ft / 800 = ft.</div>
+
+ <div class="thm"><b>3. Theorem: the high or low point is at x<sub>t</sub> = g<sub>1</sub>L/(g<sub>1</sub> &minus; g<sub>2</sub>) from the PVC, and exists on the curve only when g<sub>1</sub> and g<sub>2</sub> have opposite signs.</b>
+  <br><i>Proof.</i> z&prime;(x) = g<sub>1</sub> + (g<sub>2</sub> &minus; g<sub>1</sub>)x/L = 0 gives x<sub>t</sub> = g<sub>1</sub>L/(g<sub>1</sub> &minus; g<sub>2</sub>). 0 &le; x<sub>t</sub> &le; L requires g<sub>1</sub>/(g<sub>1</sub> &minus; g<sub>2</sub>) &isin; [0, 1], which holds exactly when g<sub>1</sub> and g<sub>2</sub> differ in sign (or one is zero). z&Prime; = r &lt; 0 makes it a maximum on a crest, r &gt; 0 a minimum on a sag. Substituting,
+  <div class="eq" data-tex="z_t=z_{PVC}+g_1x_t+\frac{r}{2}x_t^2=z_{PVC}-\frac{g_1^2L}{2(g_2-g_1)}\qquad\blacksquare"></div>
+  The high point is not under the PVI unless g<sub>1</sub> = &minus;g<sub>2</sub>; it lies on the side of the flatter grade.</div>
+
+ <div class="thm"><b>4. Theorem: at equal station intervals h, the second differences of curve elevations are constant and equal r&middot;h&sup2;.</b>
+  <br><i>Proof.</i> For any x on the curve, z(x+h) &minus; 2z(x) + z(x&minus;h) = g<sub>1</sub>(h &minus; 2&middot;0 &minus; h) + (r/2)[(x+h)&sup2; &minus; 2x&sup2; + (x&minus;h)&sup2;] = (r/2)(2h&sup2;) = rh&sup2;. &#8718;
+  <br>This is the classical arithmetic check on a grade-stake table, applied here to every run of three consecutive full-interval stations on the curve.</div>
+
+ <div class="thm"><b>5. Edges, cut and fill.</b> With cross slope s (decimal, negative falling away from the centerline) and offset w, the edge elevation is z + s&middot;w. For a ground shot at elevation z<sub>g</sub>, cut/fill = z<sub>g</sub> &minus; z<sub>design</sub>: positive is cut (C), negative is fill (F). The drainage check follows from Theorem 3: the grade is |z&prime;| = |x &minus; x<sub>t</sub>|/(100K) in percent per ft, so a grade of g<sub>min</sub> is reached a distance K&middot;g<sub>min</sub> from the level point; this must not exceed the distance you allow.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Equal-tangent parabolas only. Unequal-tangent (unsymmetrical) curves need two parabolas joined at the PVI with a common grade there.</li>
+  <li>Cross slopes are taken constant. In superelevation transitions the edge profiles differ from the centerline profile and must be computed from the runoff diagram.</li>
+  <li>Elevations are design finished grade at the centerline and edges. Subtract the pavement section, or apply curb heights, before marking stakes for subgrade or curb.</li>
+  <li>Shots beyond the edge are compared with the cross slope extended; the real design there is a shoulder, curb, sidewalk or slope.</li>
+  <li>The drainage criterion is a sample value; agencies set their own minimum gutter grades for curbed streets.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>Ghilani, C. D., and Wolf, P. R. (2018). Elementary Surveying: An Introduction to Geomatics, 15th ed. Pearson. Ch. 25 (vertical curves: equal-tangent parabola, high and low points, staking).</li>
+  <li>AASHTO (2018). A Policy on Geometric Design of Highways and Streets, 7th ed. Ch. 3 (vertical alignment, crest and sag curves, drainage of curbed roadways).</li>
+  <li>Hickerson, T. F. (1967). Route Location and Design, 5th ed. McGraw-Hill. Vertical curves and the second-difference check.</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,svg,pal,esc,f,tf}=AK;const MAXROWS=1000;
+const num=v=>typeof v==='number'&&Number.isFinite(v);
+function parseSta(s){if(typeof s==='number')return s;const t=String(s??'').trim();const m=t.match(/^(-?)\s*(\d+)\s*\+\s*(\d+(?:\.\d*)?)$/);if(m){const rem=parseFloat(m[3]);if(rem>=100)return NaN;const v=parseInt(m[2])*100+rem;return m[1]?-v:v}
+ return /^-?\d*\.?\d+$/.test(t)?parseFloat(t):NaN}
+function sta(x,d=2){if(!Number.isFinite(x))return'-';const v=Math.round(Math.abs(x)*10**d)/10**d,h=Math.floor(v/100+1e-12),r=v-h*100;return`${x<0&&v>0?'-':''}${h}+${r.toFixed(d).padStart(d?3+d:2,'0')}`}
+const cf=x=>!Number.isFinite(x)?'-':Math.abs(x)<0.005?'0.00':(x>0?'C ':'F ')+f(Math.abs(x),2);
+const sgn=x=>(x>=0?'+':'')+f(x,2);
+
+/* ---------- pure calculation ---------- */
+function curve(pvi,pviE,g1,g2,L){const c={pvi,pviE,g1,g2,L,pvc:pvi-L/2,pvt:pvi+L/2};c.pvcE=pviE-g1/100*L/2;c.pvtE=pviE+g2/100*L/2;c.r=L>0?(g2-g1)/(100*L):0;
+ c.z=s=>{const x=s-c.pvc;if(x<=0)return c.pvcE+g1/100*x;if(x>=L)return c.pvtE+g2/100*(s-c.pvt);return c.pvcE+g1/100*x+c.r/2*x*x};
+ c.g=s=>{const x=s-c.pvc;if(x<=0)return g1;if(x>=L)return g2;return g1+(g2-g1)*x/L};
+ c.tan=s=>s<=pvi?pviE+g1/100*(s-pvi):pviE+g2/100*(s-pvi);return c}
+function calc(S){const r={};r.pvi=parseSta(S.pvi);r.g1=+S.g1;r.g2=+S.g2;r.L=+S.L;r.pviE=num(S.pviE)?S.pviE:NaN;r.A=r.g2-r.g1;r.type=Math.abs(r.A)<1e-12?'none':r.A<0?'crest':'sag';
+ r.err=!Number.isFinite(r.pvi)?`PVI station "${S.pvi}" not read (use 12+80.00 or 1280.00).`:!num(r.pviE)?'Enter the PVI elevation.':!(r.L>0)?'Curve length must be greater than zero.':!(num(r.g1)&&num(r.g2))?'Enter both grades.':'';
+ r.valid=!r.err;if(!r.valid)return r;
+ const c=curve(r.pvi,r.pviE,r.g1,r.g2,r.L);Object.assign(r,{pvc:c.pvc,pvt:c.pvt,pvcE:c.pvcE,pvtE:c.pvtE,rate:c.r});r.z=c.z;r.gr=c.g;r.tan=c.tan;
+ r.K=Math.abs(r.A)>1e-12?r.L/Math.abs(r.A):Infinity;r.e=r.A*r.L/800;
+ r.xt=NaN;if(Math.abs(r.A)>1e-12&&r.g1*r.g2<=0){const xt=r.g1*r.L/(r.g1-r.g2);if(xt>=-1e-9&&xt<=r.L+1e-9){r.xt=xt;r.st=r.pvc+xt;r.zt=r.z(r.st)}}
+ r.hasT=Number.isFinite(r.xt);r.tName=r.type==='crest'?'High point':'Low point';
+ r.wL=+S.wL||0;r.wR=+S.wR||0;r.sL=+S.sL||0;r.sR=+S.sR||0;
+ const des=(s,o)=>{const z=r.z(s);if(o<0)return z+r.sL/100*(-o);return z+r.sR/100*o};r.des=des;
+ // stakes
+ const iv=+S.iv||25,eps=1e-6,list=[{s:r.pvc,tag:'PVC'}];let k=Math.floor(r.pvc/iv+eps)+1;const keys=[];if(S.keyT&&r.hasT&&r.xt>eps&&r.xt<r.L-eps)keys.push({s:r.st,tag:r.type==='crest'?'HP':'LP'});
+ while(k*iv<r.pvt-eps&&list.length<MAXROWS){const s=k*iv;while(keys.length&&keys[0].s<s-eps)list.push(keys.shift());if(!keys.some(q=>Math.abs(q.s-s)<0.005))list.push({s,tag:''});else{keys[0].s=s;}k++}
+ r.capped=k*iv<r.pvt-eps;keys.forEach(q=>list.push(q));list.push({s:r.pvt,tag:'PVT'});r.iv=iv;
+ r.rows=list.map(q=>{const x=q.s-r.pvc,z=r.z(q.s),t=r.tan(q.s);return{s:q.s,tag:q.tag,x,zt:t,y:t-z,z,g:r.gr(q.s),zl:z+r.sL/100*r.wL,zr:z+r.sR/100*r.wR,d2:NaN}});
+ // second differences at full interval
+ const full=r.rows.filter(w=>Math.abs(w.s/iv-Math.round(w.s/iv))<1e-6);r.d2Exp=r.rate*iv*iv;r.d2Max=0;r.d2N=0;
+ for(let i=1;i<full.length-1;i++){const a=full[i-1],b=full[i],cc=full[i+1];if(Math.abs(b.s-a.s-iv)<1e-6&&Math.abs(cc.s-b.s-iv)<1e-6&&a.s>=r.pvc-eps&&cc.s<=r.pvt+eps){b.d2=a.z-2*b.z+cc.z;r.d2Max=Math.max(r.d2Max,Math.abs(b.d2-r.d2Exp));r.d2N++}}
+ // ground shots
+ r.shots=(S.shots||[]).map((w,i)=>{const s=parseSta(w.sta),o=num(w.off)?w.off:0,zg=w.z;const q={i,staTxt:w.sta,s,o,zg,valid:Number.isFinite(s)&&num(zg)};if(!q.valid)return q;
+  q.zd=des(s,o);q.cf=zg-q.zd;q.beyond=o<-r.wL-1e-9||o>r.wR+1e-9;q.outside=s<r.pvc-eps||s>r.pvt+eps;return q});
+ r.vs=r.shots.filter(q=>q.valid);r.maxCut=Math.max(0,...r.vs.map(q=>q.cf));r.maxFill=Math.max(0,...r.vs.map(q=>-q.cf));
+ r.meanCF=r.vs.length?r.vs.reduce((a,q)=>a+q.cf,0)/r.vs.length:NaN;
+ // drainage check
+ r.chk=!!S.chkD;r.gmin=+S.gmin;r.dmin=+S.dmin;r.Kmax=r.gmin>0?r.dmin/r.gmin:Infinity;r.dReach=r.K*r.gmin;
+ r.flatLen=r.hasT?Math.min(r.L,2*r.K*r.gmin):0;
+ r.okD=!r.chk||!r.hasT||r.K<=r.Kmax+1e-9;r.ok=r.okD&&!r.capped&&r.d2Max<1e-6;
+ r.secS=parseSta(S.secSta);
+ return r}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#prof');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ if(!r.valid){svg('text',{x:530,y:260,'text-anchor':'middle','font-size':16,fill:P.bad,text:r.err},s);AK.legend($('#legend'),[]);return}
+ const ext=Math.max(0.12*r.L,20);let xs=r.pvc-ext,xe=r.pvt+ext;r.vs.forEach(q=>{xs=Math.min(xs,q.s-10);xe=Math.max(xe,q.s+10)});
+ let zmin=Infinity,zmax=-Infinity;for(let i=0;i<=120;i++){const x=xs+(xe-xs)*i/120,z=r.z(x);zmin=Math.min(zmin,z,z+r.sL/100*r.wL,z+r.sR/100*r.wR);zmax=Math.max(zmax,z,z+r.sL/100*r.wL,z+r.sR/100*r.wR)}
+ zmax=Math.max(zmax,r.pviE);r.vs.forEach(q=>{zmin=Math.min(zmin,q.zg);zmax=Math.max(zmax,q.zg)});if(zmax-zmin<2){const m=(zmax+zmin)/2;zmax=m+1;zmin=m-1}
+ const pad=(zmax-zmin)*0.12;zmax+=pad;zmin-=pad*1.6;
+ const X0=318,X1=742,Y0=70,Y1=440,sx=(X1-X0)/(xe-xs),sz=(Y1-Y0)/(zmax-zmin),X=x=>X0+(x-xs)*sx,Y=z=>Y1-(z-zmin)*sz;
+ // grid and axes
+ const nice=v=>{const p=10**Math.floor(Math.log10(v)),m2=v/p;return(m2<1.5?1:m2<3.5?2:m2<7.5?5:10)*p};const dz=nice((zmax-zmin)/4);
+ for(let z=Math.ceil(zmin/dz)*dz;z<=zmax;z+=dz){svg('line',{x1:X0,y1:Y(z),x2:X1,y2:Y(z),stroke:P.line,'stroke-width':1},s);svg('text',{x:X1+5,y:Y(z)+4,'text-anchor':'start','font-size':10.5,fill:P.mute,text:f(z,dz<1?1:0)},s)}
+ svg('line',{x1:X0,y1:Y1,x2:X1,y2:Y1,stroke:P.mute,'stroke-width':1},s);
+ // tangents to PVI
+ svg('polyline',{points:`${X(xs)},${Y(r.z(xs))} ${X(r.pvc)},${Y(r.pvcE)} ${X(r.pvi)},${Y(r.pviE)} ${X(r.pvt)},${Y(r.pvtE)} ${X(xe)},${Y(r.z(xe))}`,fill:'none',stroke:P.gold,'stroke-width':1.6,'stroke-dasharray':'7 5'},s);
+ const prof=(fn,at)=>{let d='';for(let i=0;i<=160;i++){const x=xs+(xe-xs)*i/160;d+=(i?'L':'M')+X(x)+','+Y(fn(x))}svg('path',Object.assign({d,fill:'none'},at),s)};
+ if(r.wL>0)prof(x=>r.z(x)+r.sL/100*r.wL,{stroke:P.series[2],'stroke-width':1.4,'stroke-dasharray':'5 4'});
+ if(r.wR>0)prof(x=>r.z(x)+r.sR/100*r.wR,{stroke:P.series[3],'stroke-width':1.4,'stroke-dasharray':'2 3'});
+ prof(r.z,{stroke:P.navyT,'stroke-width':3.2});
+ // stakes
+ const n=r.rows.length,every=n<=13?1:Math.ceil(n/12);
+ r.rows.forEach((w,i)=>{const x=X(w.s);svg('line',{x1:x,y1:Y(w.z),x2:x,y2:Y1,stroke:w.tag?P.ink:P.mute,'stroke-width':w.tag?1.2:0.8,'stroke-dasharray':w.tag?null:'2 3'},s);
+  svg('circle',{cx:x,cy:Y(w.z),r:w.tag?4:2.8,fill:P.navyT},s);
+  if(!w.tag&&i%every===0&&Math.abs(X(w.s)-X(r.pvc))>58&&Math.abs(X(w.s)-X(r.pvt))>58)svg('text',{x,y:Y1+14,'text-anchor':'middle','font-size':10.5,fill:P.mute,text:sta(w.s,0)},s)});
+ // ground shots
+ r.vs.forEach(q=>{const x=X(q.s),yg=Y(q.zg),yd=Y(q.zd),col=q.cf>=0?P.bad:(P.dark?'#6fa8d6':'#2f6fa3');svg('line',{x1:x+3,y1:yg,x2:x+3,y2:yd,stroke:col,'stroke-width':3,'stroke-opacity':.75},s);
+  const sh=q.o<-0.01?'M-5,-5 L5,0 L-5,5 Z':q.o>0.01?'M5,-5 L-5,0 L5,5 Z':'M-4,-4 L4,4 M-4,4 L4,-4';svg('path',{d:sh,transform:`translate(${x+3},${yg})`,fill:q.o===0?'none':P.ink,stroke:P.ink,'stroke-width':1.6},s)});
+ // key labels
+ const lab=(x,y,t,anc,b)=>svg('text',{x,y,'text-anchor':anc||'middle','font-size':12,'font-weight':b?700:500,fill:P.ink,stroke:P.fig,'stroke-width':3,'paint-order':'stroke',text:t},s);
+ const up=r.type!=='sag';
+ lab(X(r.pvc),Y1+14,`PVC ${sta(r.pvc)}`,'middle',true);lab(X(r.pvt),Y1+14,`PVT ${sta(r.pvt)}`,'middle',true);
+ svg('circle',{cx:X(r.pvi),cy:Y(r.pviE),r:4.5,fill:P.card,stroke:P.ink,'stroke-width':1.8},s);
+ lab(X(r.pvi),Y(r.pviE)+(up?-12:20),`PVI ${sta(r.pvi)}  El ${f(r.pviE,2)}`,'middle',true);
+ if(r.hasT){const x=X(r.st),y=Y(r.zt);svg('path',{d:`M${x-6},${y+(up?-10:10)} L${x+6},${y+(up?-10:10)} L${x},${y} Z`,fill:P.gold},s);
+  lab(x,y+(up?26:-18),`${r.type==='crest'?'HP':'LP'} ${sta(r.st)}  El ${f(r.zt,2)}`,'middle',true)}
+ lab(X(r.pvc)-6,Y(r.pvcE)-10,`${sgn(r.g1)}%`,'end');lab(X(r.pvt)+6,Y(r.pvtE)-10,`${sgn(r.g2)}%`,'start');
+ svg('text',{x:X1,y:Y1+32,'text-anchor':'end','font-size':11,fill:P.mute,text:`Vertical exaggeration ×${f(sz/sx,0)}`},s);
+ svg('text',{x:X0,y:Y1+32,'font-size':11,fill:P.mute,text:'Ground shots: × centerline  ▸ left  ◂ right'},s);
+ // cross-section inset
+ const bx=20,by=262,bw=284,bh=244;svg('rect',{x:bx,y:by,width:bw,height:bh,rx:8,fill:P.card,stroke:P.line},s);
+ const ss=Number.isFinite(r.secS)?r.secS:r.pvi,zc=r.z(ss);svg('text',{x:bx+12,y:by+21,'font-size':13,'font-weight':700,fill:P.ink,text:`Section at ${sta(ss)}`},s);
+ svg('text',{x:bx+12,y:by+38,'font-size':11.5,fill:P.mute,text:`CL ${f(zc,2)}  ·  looking ahead on stations`},s);
+ const sh=r.vs.filter(q=>Math.abs(q.s-ss)<0.5);const oL=Math.max(r.wL,...sh.map(q=>-q.o),5)*1.15,oR=Math.max(r.wR,...sh.map(q=>q.o),5)*1.15;
+ const zs=[zc,zc+r.sL/100*r.wL,zc+r.sR/100*r.wR,...sh.map(q=>q.zg)];let a0=Math.min(...zs),a1=Math.max(...zs);if(a1-a0<0.6){const m=(a1+a0)/2;a0=m-0.3;a1=m+0.3}const pz=(a1-a0)*0.25;a0-=pz;a1+=pz;
+ const ix0=bx+18,ix1=bx+bw-18,iy0=by+56,iy1=by+bh-48,hx=(ix1-ix0)/(oL+oR),hz=(iy1-iy0)/(a1-a0),XI=o=>ix0+(o+oL)*hx,YI=z=>iy1-(z-a0)*hz;
+ svg('line',{x1:XI(0),y1:iy0-4,x2:XI(0),y2:iy1+6,stroke:P.mute,'stroke-width':1,'stroke-dasharray':'3 3'},s);
+ svg('polyline',{points:`${XI(-r.wL)},${YI(zc+r.sL/100*r.wL)} ${XI(0)},${YI(zc)} ${XI(r.wR)},${YI(zc+r.sR/100*r.wR)}`,fill:'none',stroke:P.navyT,'stroke-width':3},s);
+ [[-r.wL,zc+r.sL/100*r.wL,`${f(r.sL,1)}%`,'end'],[r.wR,zc+r.sR/100*r.wR,`${f(r.sR,1)}%`,'start']].forEach(([o,z,t,a])=>{if(Math.abs(o)<1e-9)return;svg('circle',{cx:XI(o),cy:YI(z),r:3,fill:P.navyT},s);svg('text',{x:XI(o/2),y:YI((z+zc)/2)-8,'text-anchor':'middle','font-size':11,fill:P.mute,text:t},s);const q0=sh.find(q=>Math.abs(q.o-o)<0.5),below=q0?q0.cf>=0:true;svg('text',{x:XI(o),y:YI(z)+(below?16:-8),'text-anchor':'middle','font-size':11,fill:P.ink,stroke:P.card,'stroke-width':3,'paint-order':'stroke',text:f(z,2)},s)});
+ sh.forEach(q=>{const x=XI(q.o),yg=YI(q.zg),yd=YI(q.zd),col=q.cf>=0?P.bad:(P.dark?'#6fa8d6':'#2f6fa3');svg('line',{x1:x,y1:yg,x2:x,y2:yd,stroke:col,'stroke-width':3},s);svg('circle',{cx:x,cy:yg,r:3.5,fill:P.card,stroke:P.ink,'stroke-width':1.5},s);
+  svg('text',{x:x+(q.o<0?-5:5),y:yg+(q.cf>=0?-6:12),'text-anchor':q.o<0?'end':q.o>0?'start':'middle','font-size':11.5,'font-weight':600,fill:col,stroke:P.card,'stroke-width':3,'paint-order':'stroke',text:cf(q.cf)},s)});
+ svg('text',{x:bx+12,y:by+bh-12,'font-size':11,fill:P.mute,text:(sh.length?`${sh.length} shot${sh.length>1?'s':''} at this station`:'No ground shots at this station')+`  ·  vertical ×${f(hz/hx,0)}`},s);
+ AK.legend($('#legend'),[[P.navyT,'Centerline grade'],[P.series[2],'Left edge',true],[P.series[3],'Right edge',true],[P.gold,'Tangents',true],[P.bad,'Cut to design'],[P.dark?'#6fa8d6':'#2f6fa3','Fill to design']]);
+}
+
+/* ---------- tables ---------- */
+function tables(S,r){const el=$('#stkWrap'),cw=$('#cfWrap');if(!r.valid){el.innerHTML=`<p class="empty">${esc(r.err)}</p>`;cw.innerHTML='';return}
+ el.innerHTML=`<table class="tbl stack"><thead><tr><th>Station</th><th></th><th class="r">x from PVC</th><th class="r">Tangent El</th><th class="r">Offset y</th><th class="r">CL grade El</th><th class="r">Grade (%)</th><th class="r">Left edge El</th><th class="r">Right edge El</th><th class="r">2nd diff.</th></tr></thead><tbody>${r.rows.map(w=>`<tr${w.tag?' class="key"':''}><td>${sta(w.s)}</td><td>${w.tag}</td><td class="r">${f(w.x,2)}</td><td class="r">${f(w.zt,3)}</td><td class="r">${f(w.y,3)}</td><td class="r">${f(w.z,3)}</td><td class="r">${sgn(w.g)}</td><td class="r">${f(w.zl,3)}</td><td class="r">${f(w.zr,3)}</td><td class="r">${Number.isFinite(w.d2)?f(w.d2,4):''}</td></tr>`).join('')}</tbody></table>`;
+ $('#stkSub').textContent=`${r.rows.length} stakes at ${r.iv} ft. Left edge ${f(r.wL,1)} ft at ${f(r.sL,2)}%, right edge ${f(r.wR,1)} ft at ${f(r.sR,2)}%. Offset y is tangent minus curve. Second differences at the full interval should equal r·h² = ${f(r.d2Exp,4)} ft.`;
+ cw.innerHTML=r.shots.length?`<table class="tbl stack"><thead><tr><th>Station</th><th class="r">Offset (ft)</th><th class="r">Ground El</th><th class="r">Design El</th><th class="r">Cut / fill (ft)</th><th>Note</th></tr></thead><tbody>${r.shots.map(q=>q.valid?`<tr><td>${sta(q.s)}</td><td class="r">${q.o===0?'CL':(q.o<0?'L ':'R ')+f(Math.abs(q.o),1)}</td><td class="r">${f(q.zg,2)}</td><td class="r">${f(q.zd,3)}</td><td class="r ${q.cf>0.005?'cut':q.cf<-0.005?'fill':''}">${cf(q.cf)}</td><td>${[q.outside?'on tangent':'',q.beyond?'beyond edge':''].filter(Boolean).join(', ')}</td></tr>`:`<tr><td>${esc(q.staTxt)||'?'}</td><td colspan="5">Station or elevation not read</td></tr>`).join('')}</tbody></table>`:'<p class="empty">No ground shots entered.</p>'}
+
+/* ---------- shots table input ---------- */
+let UPD=null;
+function buildShots(S){const box=$('#shots');
+ box.innerHTML=`<table class="rows vs"><colgroup><col><col><col><col class="c-x"></colgroup><thead><tr><th>Station</th><th>Offset (ft)</th><th>Ground El (ft)</th><th></th></tr></thead><tbody>${S.shots.map((w,i)=>`<tr><td><input type="text" data-i="${i}" data-k="sta" value="${esc(w.sta)}" autocomplete="off" spellcheck="false" aria-label="Shot ${i+1} station"></td><td><input type="number" step="0.1" inputmode="decimal" data-i="${i}" data-k="off" value="${num(w.off)?w.off:''}" aria-label="Shot ${i+1} offset, left negative"></td><td><input type="number" step="0.01" inputmode="decimal" data-i="${i}" data-k="z" value="${num(w.z)?w.z:''}" aria-label="Shot ${i+1} ground elevation"></td><td><button type="button" class="x" data-del="${i}" aria-label="Delete shot ${i+1}">&times;</button></td></tr>`).join('')}</tbody></table>
+ <div class="row addrow"><button type="button" class="btn alt mini" id="addS">Add shot</button></div><p class="hint">Offset 0 is the centerline; negative left, positive right, looking ahead on stations.</p>`;
+ box.querySelectorAll('input').forEach(inp=>inp.addEventListener('input',()=>{const i=+inp.dataset.i,k=inp.dataset.k;if(k==='sta'){S.shots[i].sta=inp.value;inp.setAttribute('aria-invalid',!Number.isFinite(parseSta(inp.value)))}else{const v=parseFloat(inp.value);S.shots[i][k]=Number.isFinite(v)?v:null}UPD&&UPD()}));
+ box.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{S.shots.splice(+b.dataset.del,1);buildShots(S);UPD&&UPD()}));
+ $('#addS').addEventListener('click',()=>{const l=S.shots[S.shots.length-1];S.shots.push({sta:l?l.sta:'',off:0,z:null});buildShots(S);UPD&&UPD()})}
+
+/* ---------- live proof ---------- */
+function live(S,r){if(!r.valid){AK.steps($('#live'),[{t:'Inputs not valid',x:esc(r.err)}]);return}
+ const st=[];
+ st.push({t:'Curve points',tex:`PVC=${tf(r.pvi,2)}-\\tfrac{${tf(r.L,2)}}{2}=\\text{${sta(r.pvc)}},\\quad PVT=\\text{${sta(r.pvt)}}`},
+ {t:'PVC and PVT elevations',tex:`z_{PVC}=${tf(r.pviE,3)}-(${tf(r.g1/100,4)})(${tf(r.L/2,2)})=${tf(r.pvcE,3)},\\quad z_{PVT}=${tf(r.pviE,3)}+(${tf(r.g2/100,4)})(${tf(r.L/2,2)})=${tf(r.pvtE,3)}`},
+ {t:'Rate of change of grade and K',tex:`r=\\frac{g_2-g_1}{100L}=\\frac{${tf(r.g2,2)}-(${tf(r.g1,2)})}{100\\times${tf(r.L,2)}}=${tf(r.rate*1e6,3)}\\times10^{-6}\\ \\text{ft}^{-1},\\quad K=\\frac{L}{|A|}=${Number.isFinite(r.K)?tf(r.K,1):'\\infty'}`,x:`${r.type==='crest'?'Crest':r.type==='sag'?'Sag':'No grade change'} curve, A = ${f(r.A,2)}%.`},
+ {t:'Middle ordinate at the PVI',tex:`e=\\frac{A\\,L}{800}=\\frac{${tf(r.A,2)}\\times${tf(r.L,2)}}{800}=${tf(r.e,3)}\\ \\text{ft},\\quad z(PVI)=${tf(r.pviE,3)}${r.e<0?'-':'+'}${tf(Math.abs(r.e),3)}=${tf(r.z(r.pvi),3)}`});
+ const w=r.rows.find(q=>!q.tag&&q.x>0)||r.rows[0];
+ st.push({t:`Stake at ${sta(w.s)}`,tex:`z=${tf(r.pvcE,3)}+(${tf(r.g1/100,4)})(${tf(w.x,2)})+\\frac{${tf(r.rate*1e6,3)}\\times10^{-6}}{2}(${tf(w.x,2)})^2=${tf(w.z,3)}`,x:`Tangent ${f(w.zt,3)} − offset ${f(w.y,3)} = ${f(w.z,3)} ft.`},
+ {t:`Edges at ${sta(w.s)}`,tex:`z_L=${tf(w.z,3)}+(${tf(r.sL/100,4)})(${tf(r.wL,2)})=${tf(w.zl,3)},\\quad z_R=${tf(w.z,3)}+(${tf(r.sR/100,4)})(${tf(r.wR,2)})=${tf(w.zr,3)}`});
+ if(r.hasT)st.push({t:r.tName,tex:`x_t=\\frac{g_1L}{g_1-g_2}=\\frac{${tf(r.g1,2)}\\times${tf(r.L,2)}}{${tf(r.g1,2)}-(${tf(r.g2,2)})}=${tf(r.xt,2)}\\ \\text{ft},\\quad \\text{Sta ${sta(r.st)}},\\quad z_t=${tf(r.zt,3)}`});
+ else st.push({t:'High or low point',x:'Grades have the same sign: the highest or lowest point of the curve is at the PVC or PVT.'});
+ if(r.d2N)st.push({t:'Second-difference check',tex:`r\\,h^2=${tf(r.rate*1e6,3)}\\times10^{-6}\\times${r.iv}^2=${tf(r.d2Exp,4)}\\ \\text{ft},\\quad \\max|\\Delta^2z-rh^2|=\\text{${r.d2Max.toExponential(1)} ft}`,x:`${r.d2N} triples of full-interval stakes.`});
+ if(r.chk&&r.hasT)st.push({t:'Drainage near the level point',tex:`K\\,g_{min}=${tf(r.K,1)}\\times${tf(r.gmin,2)}=${tf(r.dReach,1)}\\ \\text{ft}\\ ${r.okD?'\\le':'>'}\\ ${tf(r.dmin,1)}\\ \\text{ft}\\quad(K_{max}=${tf(r.Kmax,1)})`});
+ const q=r.vs[0];if(q)st.push({t:`Ground shot ${sta(q.s)}, ${q.o===0?'CL':(q.o<0?'L ':'R ')+f(Math.abs(q.o),1)}`,tex:`z_{design}=${tf(q.zd,3)},\\quad \\text{cut/fill}=${tf(q.zg,2)}-${tf(q.zd,3)}=${tf(q.cf,3)}\\ \\text{ft (${q.cf>=0?'cut':'fill'})}`});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgGr(P){const r=APP.R,o=AK.chartBase(P,'Station','Grade (%)');o.scales.x.ticks.callback=v=>sta(v,0);if(!r||!r.valid)return{type:'line',data:{datasets:[]},options:o};
+ const ext=Math.max(0.12*r.L,20),stp=r.L>600?100:50,xs=Math.floor((r.pvc-ext)/stp)*stp,xe=Math.ceil((r.pvt+ext)/stp)*stp;
+ const ds=[{label:'Grade',data:[{x:xs,y:r.g1},{x:r.pvc,y:r.g1},{x:r.pvt,y:r.g2},{x:xe,y:r.g2}],borderColor:P.series[0],borderWidth:2.5,pointRadius:0},
+  {label:'Stakes',type:'scatter',data:r.rows.map(w=>({x:w.s,y:w.g})),backgroundColor:P.gold,pointRadius:4.5}];
+ if(r.chk){ds.push({label:'± min grade',data:[{x:xs,y:r.gmin},{x:xe,y:r.gmin}],borderColor:P.bad,borderDash:[6,5],borderWidth:1.6,pointRadius:0,fill:false},{label:'',data:[{x:xs,y:-r.gmin},{x:xe,y:-r.gmin}],borderColor:P.bad,borderDash:[6,5],borderWidth:1.6,pointRadius:0,fill:'-1',backgroundColor:AK.alpha(P.bad,.08)})}
+ o.plugins.legend.labels.filter=it=>!!it.text;o.scales.x.min=xs;o.scales.x.max=xe;o.scales.x.ticks.stepSize=stp;return{type:'line',data:{datasets:ds},options:o}}
+function cfgL(P){const r=APP.R,o=AK.chartBase(P,'Station','Centerline elevation (ft)');o.scales.x.ticks.callback=v=>sta(v,0);if(!r||!r.valid)return{type:'line',data:{datasets:[]},options:o};
+ const Ls=[0.5*r.L,r.L,1.5*r.L],ext=0.75*r.L+Math.max(0.1*r.L,20),stp=r.L>400?100:50,xs=Math.floor((r.pvi-ext)/stp)*stp,xe=Math.ceil((r.pvi+ext)/stp)*stp,cols=[P.series[2],P.series[0],P.series[3]];
+ const ds=Ls.map((L,j)=>{const c=curve(r.pvi,r.pviE,r.g1,r.g2,L),pts=[];for(let i=0;i<=80;i++){const x=xs+(xe-xs)*i/80;pts.push({x,y:c.z(x)})}return{label:`L = ${f(L,0)} ft`,data:pts,borderColor:cols[j],borderWidth:j===1?3:1.6,borderDash:j===1?[]:[5,4],pointRadius:0}});
+ const cl=r.vs.filter(q=>Math.abs(q.o)<0.01);if(cl.length)ds.push({label:'CL ground shots',type:'scatter',data:cl.map(q=>({x:q.s,y:q.zg})),backgroundColor:P.bad,pointStyle:'crossRot',borderColor:P.bad,borderWidth:2,pointRadius:6});
+ if(r.hasT)ds.push({label:r.tName,type:'scatter',data:[{x:r.st,y:r.zt}],backgroundColor:P.gold,pointRadius:7});
+ o.scales.x.min=xs;o.scales.x.max=xe;o.scales.x.ticks.stepSize=stp;return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'survey.vc-stakeout',
+ defaults:{proj:'Sample Oak Avenue reconstruction, Sta 11+00 to 14+60',by:'',pvi:'12+80.00',pviE:104.62,g1:2.10,g2:-1.60,L:300,iv:25,keyT:true,wL:15,sL:-2.0,wR:15,sR:-2.0,secSta:'13+00',chkD:true,gmin:0.30,dmin:50,
+  shots:[{sta:'11+50',off:0,z:101.45},{sta:'11+50',off:-15,z:101.39},{sta:'12+00',off:0,z:102.29},{sta:'12+00',off:15,z:101.82},{sta:'12+50',off:0,z:103.22},{sta:'13+00',off:0,z:103.57},{sta:'13+00',off:-15,z:103.02},{sta:'13+00',off:15,z:103.40},{sta:'13+50',off:0,z:103.38},{sta:'14+00',off:0,z:102.56},{sta:'14+00',off:-15,z:102.13},{sta:'14+30',off:0,z:102.07}]},
+ forms:{
+  '#inCurve':[{grid:2,fields:[{k:'pvi',label:'PVI station',type:'text'},{k:'pviE',label:'PVI elevation',unit:'ft',type:'number',min:-1000,max:30000,step:0.01}]},
+   {grid:2,fields:[{k:'g1',label:'Back grade g<sub>1</sub>',unit:'%',type:'number',min:-30,max:30,step:0.01},{k:'g2',label:'Forward grade g<sub>2</sub>',unit:'%',type:'number',min:-30,max:30,step:0.01}]},
+   {k:'L',label:'Curve length L',unit:'ft',type:'range',min:0.01,max:10000,smin:25,smax:1500,step:0.01,hint:'Horizontal length, PVC to PVT. Size it with the vertical curve design calculator.'}],
+  '#inStake':[{k:'iv',label:'Stake interval',type:'seg',options:[[10,'10 ft'],[25,'25 ft'],[50,'50 ft'],[100,'100 ft']]},
+   {k:'keyT',label:'Stake the high or low point',type:'check'},
+   {grid:2,fields:[{k:'wL',label:'Left edge offset',unit:'ft',type:'number',min:0,max:200,step:0.1},{k:'sL',label:'Left cross slope',unit:'%',type:'number',min:-20,max:20,step:0.1}]},
+   {grid:2,fields:[{k:'wR',label:'Right edge offset',unit:'ft',type:'number',min:0,max:200,step:0.1},{k:'sR',label:'Right cross slope',unit:'%',type:'number',min:-20,max:20,step:0.1}]},
+   {html:'<p class="hint">Cross slope is negative when the edge is lower than the centerline. Use the curb-line offset for gutter grade stakes.</p>'},
+   {k:'secSta',label:'Cross-section shown at station',type:'text'}],
+  '#inCrit':[{k:'chkD',label:'Check grade near the high or low point',type:'check'},
+   {grid:2,show:S=>S.chkD,fields:[{k:'gmin',label:'Minimum grade',unit:'%',type:'number',min:0.01,max:5,step:0.01},{k:'dmin',label:'Reached within',unit:'ft',type:'number',min:1,max:1000,step:1}]},
+   {html:'<p class="note">Typical curbed-street criterion 0.30% within 50 ft of the level point (K &le; 167); sample values, confirm with your agency.</p>',show:S=>S.chkD}]},
+ setup(S,update){UPD=update;buildShots(S)},
+ onSync(S){buildShots(S)},
+ calc,
+ render(S,r){
+  const pi=document.querySelector('#inCurve input[type=text]');if(pi)pi.setAttribute('aria-invalid',!Number.isFinite(parseSta(S.pvi)));
+  const ss=document.querySelectorAll('#inStake input[type=text]')[0];if(ss)ss.setAttribute('aria-invalid',!Number.isFinite(parseSta(S.secSta)));
+  const st=$('#rst');st.hidden=false;const W=[];
+  if(!r.valid){$('#rv').textContent='-';$('#rs').textContent='';st.className='status bad';st.textContent='Cannot compute';AK.warns($('#warns'),[{t:esc(r.err),cls:'bad'}]);AK.kpis($('#kpis'),[]);draw(S,r);tables(S,r);return}
+  if(r.hasT){$('#rk').textContent=`${r.tName} elevation`;$('#rv').textContent=f(r.zt,2);$('#ru').textContent='ft';$('#rs').textContent=`Sta ${sta(r.st)}, ${f(r.xt,2)} ft from PVC`}
+  else{$('#rk').textContent='CL elevation at the PVI station';$('#rv').textContent=f(r.z(r.pvi),2);$('#ru').textContent='ft';$('#rs').textContent='No high or low point within the curve'}
+  if(r.chk&&r.hasT){st.className='status '+(r.okD?'ok':'bad');st.textContent=r.okD?'Meets drainage grade':'Flat zone too long'}else{st.className='status '+(r.ok?'ok':'bad');st.textContent=r.ok?'Table checks':'Check failed'}
+  if(r.chk&&r.hasT&&!r.okD)W.push({t:`Grade reaches ${f(r.gmin,2)}% only ${f(r.dReach,0)} ft from the ${r.tName.toLowerCase()} (limit ${f(r.dmin,0)} ft). K = ${f(r.K,0)} exceeds ${f(r.Kmax,0)}: shorten L to ${f(r.Kmax*Math.abs(r.A),0)} ft or less, check sight distance, or add inlets in the flat zone.`,cls:'bad'});
+  if(r.d2Max>1e-6)W.push({t:`Second-difference check failed by ${r.d2Max.toExponential(1)} ft.`,cls:'bad'});
+  if(r.capped)W.push({t:`Table limited to ${MAXROWS} stakes; increase the interval.`,cls:'bad'});
+  if(r.type==='none')W.push('g1 = g2: no grade change; the profile is a straight grade.');
+  const big=r.vs.filter(q=>Math.abs(q.cf)>1.0);if(big.length)W.push(`${big.length} shot${big.length>1?'s':''} over 1.0 ft cut or fill (largest ${cf(big.reduce((a,q)=>Math.abs(q.cf)>Math.abs(a.cf)?q:a).cf)}); confirm the shot, the datum and the PVI elevation.`);
+  const bey=r.vs.filter(q=>q.beyond);if(bey.length)W.push(`${bey.length} shot${bey.length>1?'s are':' is'} beyond the edge offset; design there is the cross slope extended.`);
+  const out=r.vs.filter(q=>q.outside);if(out.length)W.push(`${out.length} shot${out.length>1?'s are':' is'} outside the curve; compared with the tangent grade.`);
+  const badS=r.shots.filter(q=>!q.valid);if(badS.length)W.push(`${badS.length} ground shot${badS.length>1?'s':''} with a station or elevation not read; ignored.`);
+  if(Math.abs(r.g1)>12||Math.abs(r.g2)>12)W.push('A grade over 12% was entered; check the sign and units (percent).');
+  if(!W.some(w=>w.cls==='bad'))W.push({t:`Second differences equal r·h² = ${f(r.d2Exp,4)} ft${r.chk&&r.hasT?`; grade reaches ${f(r.gmin,2)}% within ${f(r.dReach,0)} ft of the ${r.tName.toLowerCase()}`:''}.`,cls:'ok'});
+  AK.warns($('#warns'),W);
+  $('#stOut').textContent=`${r.rows.length} stakes, PVC ${sta(r.pvc,0)} to PVT ${sta(r.pvt,0)}`;
+  AK.kpis($('#kpis'),[{l:`PVC, El ${f(r.pvcE,2)}`,v:sta(r.pvc)},{l:`PVT, El ${f(r.pvtE,2)}`,v:sta(r.pvt)},{l:'K (ft per %)',v:Number.isFinite(r.K)?f(r.K,1):'-',cls:r.okD?'':'bad'},{l:'Max cut',v:r.vs.length?f(r.maxCut,2):'-',u:'ft'},{l:'Max fill',v:r.vs.length?f(r.maxFill,2):'-',u:'ft'}]);
+  draw(S,r);tables(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cGr',cfgGr);AK.chart('cL',cfgL)},
+ scenarios:{cols:[['g1 / g2 (%)',S=>`${sgn(+S.g1)} / ${sgn(+S.g2)}`],['L (ft)',S=>f(+S.L,0)],['K',(S,r)=>r.valid&&Number.isFinite(r.K)?f(r.K,1):'-'],['HP / LP',(S,r)=>r.valid&&r.hasT?`${sta(r.st)}, ${f(r.zt,2)}`:'-'],['Max cut (ft)',(S,r)=>r.valid&&r.vs.length?f(r.maxCut,2):'-'],['Max fill (ft)',(S,r)=>r.valid&&r.vs.length?f(r.maxFill,2):'-'],['Drainage',(S,r)=>!r.valid?'-':!r.chk||!r.hasT?'n/a':r.okD?'Meets':'Fails']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#prof'),1200);const c1=await AK.chartPNG(cfgGr,640,280),c2=await AK.chartPNG(cfgL,640,280);
+  if(!r.valid)return{title:'Vertical Curve Stakeout',short:'Vertical curve stakeout',filename:`VC stakeout ${S.proj||''}`,sections:[{h:'Inputs',notes:[r.err]}]};
+  return{title:'Vertical Curve Stakeout',short:'Vertical curve stakeout | grade stakes and cut/fill',filename:`VC stakeout ${S.proj||''}`,
+   headline:{label:r.hasT?`${r.tName}`:'CL elevation at PVI station',value:r.hasT?`El ${f(r.zt,2)} at ${sta(r.st)}`:`El ${f(r.z(r.pvi),2)}`,side:[`PVC ${sta(r.pvc)}  El ${f(r.pvcE,2)}`,`PVT ${sta(r.pvt)}  El ${f(r.pvtE,2)}`,`K = ${Number.isFinite(r.K)?f(r.K,1):'-'}, e = ${f(r.e,3)} ft`,r.vs.length?`Max cut ${f(r.maxCut,2)} / fill ${f(r.maxFill,2)} ft`:'']},
+   sections:[{h:'Inputs',kv:[['PVI',`Sta ${sta(r.pvi)}, El ${f(r.pviE,3)}`],['Grades g1 / g2',`${sgn(r.g1)} % / ${sgn(r.g2)} %`],['Curve length',`${f(r.L,2)} ft`],['Stake interval',`${r.iv} ft${S.keyT&&r.hasT?', plus '+(r.type==='crest'?'high':'low')+' point':''}`],['Left edge',`${f(r.wL,1)} ft at ${f(r.sL,2)} %`],['Right edge',`${f(r.wR,1)} ft at ${f(r.sR,2)} %`],r.chk&&['Drainage criterion (sample)',`${f(r.gmin,2)} % within ${f(r.dmin,0)} ft of level point`]].filter(Boolean)},
+    fig&&{h:'Profile and cross-section',image:fig,caption:'Centerline profile with grade stakes, edge profiles and ground shots (bars show cut in red, fill in blue). Inset: cross-section at the station noted.',maxH:280},
+    {pagebreak:true},
+    {h:'Grade stakes',table:{head:[['Station','Pt','x','Tangent El','Offset y','CL El','Grade %','Left El','Right El','2nd diff']],body:r.rows.map(w=>[sta(w.s),w.tag,f(w.x,2),f(w.zt,3),f(w.y,3),f(w.z,3),sgn(w.g),f(w.zl,3),f(w.zr,3),Number.isFinite(w.d2)?f(w.d2,4):''])},right:[2,3,4,5,6,7,8,9]},
+    r.shots.length&&{h:'Cut and fill at ground shots',table:{head:[['Station','Offset','Ground El','Design El','Cut / fill','Note']],body:r.shots.map(q=>q.valid?[sta(q.s),q.o===0?'CL':(q.o<0?'L ':'R ')+f(Math.abs(q.o),1),f(q.zg,2),f(q.zd,3),cf(q.cf),[q.outside?'on tangent':'',q.beyond?'beyond edge':''].filter(Boolean).join(', ')]:[q.staTxt||'?','not read','','','',''])},right:[1,2,3,4]},
+    {h:'Computation',lines:[`1. PVC = PVI - L/2 = ${sta(r.pvc)}, El = ${f(r.pviE,3)} - ${f(r.g1/100,4)} x ${f(r.L/2,2)} = ${f(r.pvcE,3)}`,`2. PVT = PVI + L/2 = ${sta(r.pvt)}, El = ${f(r.pviE,3)} + ${f(r.g2/100,4)} x ${f(r.L/2,2)} = ${f(r.pvtE,3)}`,
+     `3. r = (g2 - g1)/(100 L) = ${(r.rate).toExponential(5)} /ft;  K = L/|A| = ${Number.isFinite(r.K)?f(r.K,2):'-'};  e = AL/800 = ${f(r.e,3)} ft`,`4. z(x) = z_PVC + g1 x + (r/2) x^2;  edges z + s w`,
+     r.hasT?`5. x_t = g1 L/(g1 - g2) = ${f(r.xt,2)} ft -> Sta ${sta(r.st)}, El ${f(r.zt,3)}`:'5. Grades have the same sign: no high or low point within the curve',`6. Second differences at ${r.iv} ft = r h^2 = ${f(r.d2Exp,4)} ft (max deviation ${r.d2Max.toExponential(1)})`,
+     r.chk&&r.hasT?`7. Drainage: K gmin = ${f(r.dReach,1)} ft vs ${f(r.dmin,0)} ft -> ${r.okD?'meets':'does not meet'}`:'']},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Grade along the curve',image:{url:c1,w:640,h:280},maxH:210},c2&&{h:'Profile for other curve lengths',image:{url:c2,w:640,h:280},maxH:210}],
+   footer:'Equal-tangent parabolic vertical curve, constant cross slopes. Elevations are finished grade; drainage criterion is a sample value.'}}
+});
+}
+</script>
+</body>
+</html>

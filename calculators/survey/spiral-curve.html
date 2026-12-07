@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spiral Curves | Alaimo Engineering Calculators</title>
+<meta name="description" content="Clothoid spiral, circular curve, spiral: theta s, Xs and Ys by series, p, k, Ts, Es, LT, ST and long chord, TS, SC, CS and ST stations, and a deflection and chord stakeout table at even stations.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+<style>
+[hidden]{display:none!important}
+.fld input[aria-invalid=true]{border-color:var(--bad)}
+#stkWrap .tbl{font-size:14px}
+#stkWrap td{white-space:nowrap}
+#stkWrap tr.key td{font-weight:600;background:color-mix(in srgb,var(--gold) 14%,transparent)}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Surveying &amp; Geomatics</a><span class="sep">/</span><span>Spiral curves</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Surveying &amp; Geomatics</div>
+  <h1>Spiral curves</h1>
+  <p>Elements of a symmetric spiral, circular curve, spiral (clothoid, arc definition): &theta;<sub>s</sub>, X<sub>s</sub>, Y<sub>s</sub>, p, k, T<sub>s</sub>, E<sub>s</sub>, LT, ST and long chord, the TS, SC, CS and ST stations, and a deflection and chord stakeout table at even stations.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="\theta=\frac{l^2}{2R_cL_s},\quad T_s=(R_c+p)\tan\frac{\Delta}{2}+k" data-inline></span><small>l = distance from the TS along the spiral; R<sub>c</sub>, L<sub>s</sub>, p, k, T<sub>s</sub> in ft; &theta; in rad</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Curve definition <span>Circular curve and spiral length</span></h2><div id="inCurve"></div></div>
+  <div class="sec"><h2>Stationing <span id="staOut">PI station and stakeout interval</span></h2><div id="inSta"></div></div>
+  <div class="sec"><h2>Coordinates <span>Optional, from the TS</span></h2><div id="inXY"></div></div>
+  <div class="sec"><h2>Criteria <span>Spiral throw limits</span></h2><div id="inCrit"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="plan" viewBox="0 0 800 520" role="img" aria-label="Plan of the spiral, circular curve, spiral with tangents and key stations"></svg>
+   <div class="qbox"><div class="k" id="rk">Total length TS to ST</div><div class="q"><span id="rv">-</span><small id="ru">ft</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap"><div class="card">
+ <h3>Stakeout table</h3>
+ <p class="sub" id="stkSub">Deflections from the tangent at each setup.</p>
+ <div class="scroll" id="stkWrap"></div>
+</div></div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>Curvature along the alignment, and how the throw and tangent distance respond to the spiral length.</p>
+ <div class="charts">
+  <div class="card"><h3>Curvature diagram</h3><p class="sub">Degree of curve (arc) against station. Curvature rises linearly through each spiral and is constant on the circular arc. Dots are the stakeout stations.</p><div class="cfig"><canvas id="cCurv"></canvas></div></div>
+  <div class="card"><h3>Throw and tangent against spiral length</h3><p class="sub">Throw p (left axis) and tangent distance T<sub>s</sub> (right axis) for this R<sub>c</sub> and &Delta;. Dashed lines are your p limits; the dot is your design.</p><div class="cfig"><canvas id="cLs"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. Rc 900, Ls 150" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Spiral angle</b>&theta;<sub>s</sub> = L<sub>s</sub>/(2R<sub>c</sub>) rad. The central angle of the circular arc is &Delta;<sub>c</sub> = &Delta; &minus; 2&theta;<sub>s</sub>; the input is rejected if &Delta;<sub>c</sub> &lt; 0 (the spirals would overlap).</div>
+  <div><b>2. Spiral coordinates</b>X and Y at distance l from the TS are summed from their power series in &theta; = l&sup2;/(2R<sub>c</sub>L<sub>s</sub>) until the next term is below 10<sup>-15</sup> of the first (at most 30 terms). No iterative solver is needed.</div>
+  <div><b>3. Curve elements</b>p, k, T<sub>s</sub>, E<sub>s</sub>, LT, ST and the spiral long chord follow in closed form from X<sub>s</sub>, Y<sub>s</sub>, &theta;<sub>s</sub>. Stations: TS = PI &minus; T<sub>s</sub>, SC = TS + L<sub>s</sub>, CS = SC + L<sub>c</sub>, ST = CS + L<sub>s</sub>.</div>
+  <div><b>4. Stakeout</b>Even stations at the interval plus TS, SC, CS and ST. Entering spiral from the TS (backsight PI), deflection atan(Y/X); circular arc from the SC (oriented on the tangent at the SC), deflection l/(2R<sub>c</sub>); exit spiral from the ST (backsight PI). Chords are straight-line distances from the setup.</div>
+  <div><b>5. Checks</b>The CS is computed twice, along the arc from the SC and back along the exit spiral from the ST, and must agree to 10<sup>-6</sup> ft. The throw p is compared with your limits, the series truncation is reported, and the deflection to the SC is compared with &theta;<sub>s</sub>/3.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) The spiral is a clothoid: curvature varies linearly with length, 1/r = l/(R<sub>c</sub>L<sub>s</sub>), from zero at the TS to 1/R<sub>c</sub> at the SC. (2) Equal spirals at both ends. (3) Plane geometry; stationing runs along the alignment. (4) Arc definition of degree of curve, 100 ft stations.</p>
+
+ <div class="thm"><b>1. Spiral angle.</b> The tangent direction &theta; changes at the rate of curvature, d&theta;/dl = 1/r = l/(R<sub>c</sub>L<sub>s</sub>). Integrating from the TS:
+  <div class="eq" data-tex="\theta(l)=\frac{l^2}{2R_cL_s},\qquad \theta_s=\theta(L_s)=\frac{L_s}{2R_c}\ \text{rad}=\frac{L_sD_c}{200}\ \text{deg}"></div>
+  The spiral turns the tangent half as much as a circular arc of the same length and radius R<sub>c</sub>, because its average curvature is half of 1/R<sub>c</sub>.</div>
+
+ <div class="thm"><b>2. Coordinates by series.</b> With x along the back tangent and y toward the curve, dx = cos&theta; dl and dy = sin&theta; dl. Expanding cos and sin and integrating term by term with &theta; &prop; l&sup2;:
+  <div class="eq" data-tex="X=l\sum_{n\ge0}\frac{(-1)^n\theta^{2n}}{(4n+1)(2n)!}=l\Big(1-\frac{\theta^2}{10}+\frac{\theta^4}{216}-\frac{\theta^6}{9360}+\cdots\Big)"></div>
+  <div class="eq" data-tex="Y=l\sum_{n\ge0}\frac{(-1)^n\theta^{2n+1}}{(4n+3)(2n+1)!}=l\Big(\frac{\theta}{3}-\frac{\theta^3}{42}+\frac{\theta^5}{1320}-\frac{\theta^7}{75600}+\cdots\Big)"></div>
+  Each term of &int;&theta;<sup>m</sup>dl with &theta; = cl&sup2; gives c<sup>m</sup>l<sup>2m+1</sup>/(2m+1) = l&theta;<sup>m</sup>/(2m+1), which is where the 4n+1 and 4n+3 come from. The series are alternating with rapidly falling terms, so the truncation error is less than the first omitted term.</div>
+
+ <div class="thm"><b>3. Throw, shift and tangent distance.</b> Extend the circular arc back past the SC to the point where its tangent is parallel to the back tangent. Its centre O is at (k, R<sub>c</sub> + p) from the TS, so at the SC:
+  <div class="eq" data-tex="X_s=k+R_c\sin\theta_s,\quad Y_s=R_c+p-R_c\cos\theta_s\ \Longrightarrow\ p=Y_s-R_c(1-\cos\theta_s),\quad k=X_s-R_c\sin\theta_s"></div>
+  The shifted circle of radius R<sub>c</sub> + p is tangent to both main tangents, so the simple-curve relations apply to it with the PI on its bisector:
+  <div class="eq" data-tex="T_s=(R_c+p)\tan\frac{\Delta}{2}+k,\qquad E_s=\frac{R_c+p}{\cos(\Delta/2)}-R_c,\qquad L_c=R_c(\Delta-2\theta_s)"></div>
+  In triangle TS-SC and the tangent at the SC, the long and short spiral tangents and the long chord are
+  <div class="eq" data-tex="LT=X_s-\frac{Y_s}{\tan\theta_s},\qquad ST=\frac{Y_s}{\sin\theta_s},\qquad LC=\sqrt{X_s^2+Y_s^2}"></div></div>
+
+ <div class="thm"><b>4. Theorem: for a short spiral, p &asymp; L<sub>s</sub>&sup2;/(24R<sub>c</sub>) and k &asymp; L<sub>s</sub>/2; the shifted circle bisects the spiral and the throw.</b>
+  <br><i>Proof.</i> Keep terms to &theta;<sub>s</sub><sup>3</sup>. With L<sub>s</sub> = 2R<sub>c</sub>&theta;<sub>s</sub>:
+  <div class="eq" data-tex="Y_s=2R_c\theta_s\Big(\frac{\theta_s}{3}-\frac{\theta_s^3}{42}\Big),\quad R_c(1-\cos\theta_s)=R_c\Big(\frac{\theta_s^2}{2}-\frac{\theta_s^4}{24}\Big)\ \Rightarrow\ p=R_c\Big(\frac{\theta_s^2}{6}-\frac{\theta_s^4}{84}\Big)\approx\frac{R_c\theta_s^2}{6}=\frac{L_s^2}{24R_c}"></div>
+  <div class="eq" data-tex="X_s=2R_c\theta_s\Big(1-\frac{\theta_s^2}{10}\Big),\quad R_c\sin\theta_s=R_c\Big(\theta_s-\frac{\theta_s^3}{6}\Big)\ \Rightarrow\ k=R_c\Big(\theta_s-\frac{2\theta_s^3}{15}\Big)\approx\frac{L_s}{2}"></div>
+  At l = L<sub>s</sub>/2 the spiral offset is Y = (L<sub>s</sub>/2)(&theta;<sub>s</sub>/4)/3 = L<sub>s</sub>&sup2;/(48R<sub>c</sub>) = p/2 to the same order, so the shifted circle crosses the spiral at its midpoint and splits the throw equally. &#8718;</div>
+
+ <div class="thm"><b>5. Deflection angles.</b> From the TS with the back tangent as reference, the deflection to a point is &phi; = atan(Y/X). Dividing the series and expanding the arctangent:
+  <div class="eq" data-tex="\frac{Y}{X}=\frac{\theta}{3}+\frac{\theta^3}{105}+\cdots,\qquad \varphi=\frac{\theta}{3}+\frac{\theta^3}{105}-\frac{\theta^3}{81}+\cdots=\frac{\theta}{3}-\frac{8\theta^3}{2835}+\cdots"></div>
+  So the deflection is one third of the spiral angle less a small correction, and since &theta; &prop; l&sup2;, deflections grow with the square of the distance from the TS. On the circular arc the simple-curve rule applies from the SC once the instrument is oriented on the tangent there: the angle from the chord SC-TS to that tangent is &theta;<sub>s</sub> &minus; &phi;<sub>s</sub> &asymp; 2&theta;<sub>s</sub>/3.</div>
+
+ <div class="thm"><b>6. Units of the constants.</b> 5729.578 = 100 ft &times; 180/&pi; deg per rad, in ft&middot;deg, so R<sub>c</sub> = 5729.578/D<sub>c</sub> ft for D<sub>c</sub> in degrees per 100 ft of arc. In &theta;<sub>s</sub> = L<sub>s</sub>D<sub>c</sub>/200, the 200 is 2 &times; 100 ft: &theta;<sub>s</sub> = L<sub>s</sub>/(2R<sub>c</sub>) rad = L<sub>s</sub>D<sub>c</sub>/(2 &times; 100 ft) deg. In p &asymp; L<sub>s</sub>&sup2;/(24R<sub>c</sub>), ft&sup2;/ft = ft and the 24 is dimensionless (6 from the series, 4 from L<sub>s</sub>&sup2; = 4R<sub>c</sub>&sup2;&theta;<sub>s</sub>&sup2;).</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Symmetric spirals of equal length only. Unequal spirals give different tangent distances on each side and need their own element computation.</li>
+  <li>Clothoid (Euler) spirals. Some railroad practice uses the AREMA ten-chord spiral or cubic parabola approximations; their offsets differ slightly.</li>
+  <li>Deflections assume the instrument is on the TS, SC or ST and oriented as stated. For other setups, or for GNSS stakeout, use the coordinates column.</li>
+  <li>Coordinates are plane. With State Plane coordinates, stake with grid distances or apply the combined factor.</li>
+  <li>The throw limits are sample values. Spiral length is normally set by the superelevation runoff and the agency's transition criteria; check them separately.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>Ghilani, C. D., and Wolf, P. R. (2018). Elementary Surveying: An Introduction to Geomatics, 15th ed. Pearson. Ch. 24 (horizontal curves, including spirals).</li>
+  <li>Hickerson, T. F. (1967). Route Location and Design, 5th ed. McGraw-Hill. Transition spirals.</li>
+  <li>Meyer, C. F., and Gibson, D. W. (1980). Route Surveying and Design, 5th ed. Harper &amp; Row. Spiral curves and stakeout.</li>
+  <li>AASHTO (2018). A Policy on Geometric Design of Highways and Streets, 7th ed. Ch. 3 (horizontal alignment, transition design).</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,svg,pal,esc,f,tf}=AK;
+const D2R=Math.PI/180,KD=18000/Math.PI,MAXROWS=1000;
+
+/* ---------- angle / station parsing and formatting ---------- */
+const norm=a=>((a%360)+360)%360;
+function parseAng(s){let t=String(s??'').trim().toUpperCase();if(!t)return NaN;
+ t=t.replace(/[°º˚]/g,' ').replace(/[′’‘`']/g,' ').replace(/[″”“"]/g,' ').replace(/[DMS]/g,' ').replace(/[-:,;\/]/g,' ').trim();
+ const tk=t.split(/\s+/).filter(Boolean);if(!tk.length||tk.length>3||!tk.every(x=>/^\d*\.?\d+$/.test(x)))return NaN;
+ const v=tk.map(Number);if(v.length===1)return v[0];
+ if(!Number.isInteger(v[0])||v[1]>=60)return NaN;if(v.length===3&&(!Number.isInteger(v[1])||v[2]>=60))return NaN;
+ return v[0]+v[1]/60+(v[2]||0)/3600}
+function parseDir(s){const t=String(s??'').trim().toUpperCase().replace(/\s+/g,' ');if(!t)return{ok:false};
+ const m=t.match(/^([NS])\s*(.*?)\s*([EW])$/);
+ if(m){const a=parseAng(m[2]);if(!(a>=0&&a<=90))return{ok:false};
+  const az=m[1]==='N'?(m[3]==='E'?a:360-a):(m[3]==='E'?180-a:180+a);return{ok:true,az:norm(az)}}
+ const t2=t.replace(/^AZ(IMUTH)?\s*[:=]?\s*/,'');if(/[NSEW]/.test(t2))return{ok:false};
+ const a=parseAng(t2);if(!(a>=0&&a<=360))return{ok:false};return{ok:true,az:norm(a)}}
+function dmsParts(x,sd=0){const p=10**sd,tot=Math.round(Math.abs(x)*3600*p),d=Math.floor(tot/(3600*p)),rem=tot-d*3600*p,m=Math.floor(rem/(60*p)),s=(rem-m*60*p)/p;return{neg:x<0&&tot>0,d,m,s}}
+const p2=n=>String(n).padStart(2,'0'),ps=(s,sd)=>sd?s.toFixed(sd).padStart(3+sd,'0'):p2(Math.round(s));
+function dms(x,sd=0){if(!Number.isFinite(x))return'-';const q=dmsParts(x,sd);return`${q.neg?'-':''}${q.d}°${p2(q.m)}'${ps(q.s,sd)}"`}
+function tdms(x,sd=0){if(!Number.isFinite(x))return'\\text{-}';const q=dmsParts(x,sd);return`${q.neg?'-':''}${q.d}^{\\circ}${p2(q.m)}'${ps(q.s,sd)}''`}
+function quad(az){az=norm(az);if(az<=90)return['N',az,'E'];if(az<=180)return['S',180-az,'E'];if(az<270)return['S',az-180,'W'];return['N',360-az,'W']}
+function brg(az,sd=0){if(!Number.isFinite(az))return'-';const[a,t,b]=quad(az);return`${a} ${dms(t,sd)} ${b}`}
+function parseSta(s){const t=String(s??'').trim();const m=t.match(/^(-?)\s*(\d+)\s*\+\s*(\d+(?:\.\d*)?)$/);if(m){const rem=parseFloat(m[3]);if(rem>=100)return NaN;const v=parseInt(m[2])*100+rem;return m[1]?-v:v}
+ return /^-?\d*\.?\d+$/.test(t)?parseFloat(t):NaN}
+function sta(x,d=2){if(!Number.isFinite(x))return'-';const v=Math.round(Math.abs(x)*10**d)/10**d,h=Math.floor(v/100+1e-12),r=v-h*100;return`${x<0&&v>0?'-':''}${h}+${r.toFixed(d).padStart(d?3+d:2,'0')}`}
+
+/* ---------- clothoid by series ---------- */
+// X = l sum (-1)^n th^(2n)/((4n+1)(2n)!),  Y = l sum (-1)^n th^(2n+1)/((4n+3)(2n+1)!)
+function spiralXY(l,th){let X=0,Y=0,tx=1,ty=th,n=0,lastX=0,lastY=0;   // tx = th^(2n)/(2n)!, ty = th^(2n+1)/(2n+1)!
+ for(n=0;n<30;n++){const ax=(n%2?-1:1)*tx/(4*n+1),ay=(n%2?-1:1)*ty/(4*n+3);X+=ax;Y+=ay;lastX=ax;lastY=ay;
+  if(Math.abs(ax)<1e-15&&Math.abs(ay)<1e-15*Math.max(th/3,1e-300))break;
+  tx*=th*th/((2*n+1)*(2*n+2));ty*=th*th/((2*n+2)*(2*n+3))}
+ return{X:l*X,Y:l*Y,terms:n+1,tail:l*Math.max(Math.abs(lastX),Math.abs(lastY))}}
+
+/* ---------- pure calculation ---------- */
+function calc(S){
+ const r={};const dl=parseAng(S.delta);r.Dlt=dl;
+ r.R=S.def==='D'?(S.Dc>0?KD/S.Dc:NaN):+S.R;r.D=r.R>0?KD/r.R:NaN;r.Ls=+S.Ls;
+ r.PI=parseSta(S.pi);r.iv=+S.iv||50;r.right=S.dir!=='L';r.sg=r.right?1:-1;
+ r.err=!(r.R>0)?'Radius must be greater than zero.':!(dl>0&&dl<180)?`Δ "${S.delta}" not read or out of range (0° < Δ < 180°).`:!(r.Ls>0)?'Spiral length must be greater than zero. For a simple curve use the horizontal curve stakeout calculator.':!Number.isFinite(r.PI)?`PI station "${S.pi}" not read (use 28+65.40 or 2865.40).`:'';
+ if(!r.err){r.ths=r.Ls/(2*r.R);r.Dc_=dl*D2R-2*r.ths;if(r.Dc_<-1e-12)r.err=`Spirals overlap: 2θs = ${dms(2*r.ths/D2R)} exceeds Δ = ${dms(dl)}. Shorten Ls to ${f(r.R*dl*D2R,1)} ft or less, or increase Rc.`}
+ r.valid=!r.err;if(!r.valid)return r;
+ const R=r.R,Ls=r.Ls,ths=r.ths,h=dl*D2R/2;r.Dcr=Math.max(0,r.Dc_);
+ const sp=spiralXY(Ls,ths);r.Xs=sp.X;r.Ys=sp.Y;r.terms=sp.terms;r.tail=sp.tail;
+ r.p=r.Ys-R*(1-Math.cos(ths));r.k=r.Xs-R*Math.sin(ths);
+ r.Ts=(R+r.p)*Math.tan(h)+r.k;r.Es=(R+r.p)/Math.cos(h)-R;r.Lc=R*r.Dcr;
+ r.LT=r.Xs-r.Ys/Math.tan(ths);r.ST=r.Ys/Math.sin(ths);r.LCs=Math.hypot(r.Xs,r.Ys);r.phis=Math.atan2(r.Ys,r.Xs);r.orient=ths-r.phis;
+ r.LCc=2*R*Math.sin(r.Dcr/2);r.Ltot=2*Ls+r.Lc;r.pApprox=Ls*Ls/(24*R);r.kApprox=Ls/2;
+ r.TS=r.PI-r.Ts;r.SC=r.TS+Ls;r.CS=r.SC+r.Lc;r.ST_=r.CS+Ls;
+ // local frame: origin TS, x along back tangent toward PI, y toward the curve centre
+ const cD=Math.cos(2*h),sD=Math.sin(2*h);r.PIl={x:r.Ts,y:0};r.STl={x:r.Ts+r.Ts*cD,y:r.Ts*sD};r.Ol={x:r.k,y:R+r.p};
+ r.ptS1=l=>{const q=spiralXY(l,l*l/(2*R*Ls));return{x:q.X,y:q.Y}};
+ r.ptC=a=>{const ps_=ths+a/R;return{x:r.Ol.x+R*Math.sin(ps_),y:r.Ol.y-R*Math.cos(ps_)}};
+ r.ptS2=l=>{const q=spiralXY(l,l*l/(2*R*Ls));return{x:r.STl.x-q.X*cD-q.Y*sD,y:r.STl.y-q.X*sD+q.Y*cD}};
+ const csA=r.ptC(r.Lc),csB=r.ptS2(Ls);r.csCheck=Math.hypot(csA.x-csB.x,csA.y-csB.y);
+ // orientation and coordinates
+ const bd=parseDir(S.bt);r.btOK=bd.ok;r.azBT=bd.ok?bd.az:90;r.coords=!!S.xy&&bd.ok&&Number.isFinite(+S.N)&&Number.isFinite(+S.E);
+ r.N0=+S.N||0;r.E0=+S.E||0;const a=r.azBT*D2R,b=(r.azBT+r.sg*90)*D2R;
+ r.toNE=q=>({N:r.N0+q.x*Math.cos(a)+q.y*Math.cos(b),E:r.E0+q.x*Math.sin(a)+q.y*Math.sin(b)});
+ r.azFT=norm(r.azBT+r.sg*dl);
+ // stakeout stations
+ const eps=1e-6,iv=r.iv,list=[{s:r.TS,tag:'TS'}];let kk=Math.floor(r.TS/iv+eps)+1;
+ const keys=[{s:r.SC,tag:'SC'},{s:r.CS,tag:'CS'}];
+ while(kk*iv<r.ST_-eps&&list.length<MAXROWS){const s=kk*iv;while(keys.length&&keys[0].s<s-eps)list.push(keys.shift());if(!keys.some(q=>Math.abs(q.s-s)<eps))list.push({s,tag:''});kk++}
+ r.capped=kk*iv<r.ST_-eps;keys.forEach(q=>list.push(q));list.push({s:r.ST_,tag:'ST'});
+ // de-duplicate SC=CS when Lc = 0
+ const L2=[];list.forEach(q=>{const last=L2[L2.length-1];if(last&&Math.abs(last.s-q.s)<eps){if(q.tag&&!last.tag.includes(q.tag))last.tag=last.tag?last.tag+'/'+q.tag:q.tag}else L2.push(Object.assign({},q))});
+ let prev=null;
+ r.rows=L2.map(q=>{let seg,setup,l,th,defl,C,loc;const s=q.s;
+  if(s<=r.SC+eps){seg='Spiral in';setup='TS';l=s-r.TS;th=l*l/(2*R*Ls);loc=r.ptS1(l);defl=l>0?Math.atan2(loc.y,loc.x):0;C=Math.hypot(loc.x,loc.y)}
+  else if(s<=r.CS+eps){seg='Circular';setup='SC';l=s-r.SC;th=ths+l/R;loc=r.ptC(l);defl=l/(2*R);C=2*R*Math.sin(defl)}
+  else{seg='Spiral out';setup='ST';l=r.ST_-s;th=l*l/(2*R*Ls);loc=r.ptS2(l);const qq=spiralXY(l,th);defl=l>0?Math.atan2(qq.Y,qq.X):0;C=Math.hypot(qq.X,qq.Y)}
+  const sub=prev?Math.hypot(loc.x-prev.x,loc.y-prev.y):0;prev=loc;const ne=r.toNE(loc);
+  return{s,tag:q.tag,seg,setup,l,th:th/D2R,defl:defl/D2R,C,sub,loc,N:ne.N,E:ne.E}});
+ r.pmin=+S.pmin;r.pmax=+S.pmax;r.chkP=!!S.chkP;
+ r.okP=!r.chkP||(r.p>=r.pmin-1e-9&&r.p<=r.pmax+1e-9);
+ r.ok=r.okP&&r.csCheck<1e-6&&!r.capped;
+ return r}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#plan');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ if(!r.valid){const w=r.err.length>60;svg('text',{x:530,y:250,'text-anchor':'middle','font-size':16,fill:P.bad,text:w?r.err.slice(0,r.err.indexOf('.')+1):r.err},s);if(w)svg('text',{x:530,y:275,'text-anchor':'middle','font-size':15,fill:P.mute,text:r.err.slice(r.err.indexOf('.')+2)},s);AK.legend($('#legend'),[]);return}
+ const defs=svg('defs',{},s),m=svg('marker',{id:'spN',viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:P.ink},m);
+ const a=r.azBT*D2R,b=(r.azBT+r.sg*90)*D2R,G=q=>({E:q.x*Math.sin(a)+q.y*Math.sin(b),N:q.x*Math.cos(a)+q.y*Math.cos(b)});
+ const ext=Math.max(0.25*r.Ts,40),cD=Math.cos(r.Dlt*D2R),sD=Math.sin(r.Dlt*D2R);
+ const pts={TS:G({x:0,y:0}),PI:G(r.PIl),ST:G(r.STl),O:G(r.Ol),B0:G({x:-ext,y:0}),B1:G({x:r.STl.x+ext*cD,y:r.STl.y+ext*sD})};
+ const s1=[],cc=[],s2=[];for(let i=0;i<=40;i++){s1.push(G(r.ptS1(r.Ls*i/40)));s2.push(G(r.ptS2(r.Ls*(40-i)/40)))}for(let i=0;i<=80;i++)cc.push(G(r.ptC(r.Lc*i/80)));
+ pts.SC=s1[40];pts.CS=s2[0];
+ const showO=r.R<=2.2*Math.max(r.Ts,r.LCs);const bb0=[pts.TS,pts.PI,pts.ST,pts.B0,pts.B1,...s1,...cc,...s2].concat(showO?[pts.O]:[]);
+ // drawing frame: long chord TS-ST horizontal with the PI above (plan rotated; see north arrow)
+ let cE=pts.ST.E-pts.TS.E,cN=pts.ST.N-pts.TS.N;const cl=Math.hypot(cE,cN)||1;cE/=cl;cN/=cl;if(!r.right){cE=-cE;cN=-cN}
+ const U=p=>p.E*cE+p.N*cN,V=p=>-p.E*cN+p.N*cE;const bb=bb0.map(p=>({E:U(p),N:V(p)}));
+ const X0=290,X1=760,Y0=190,Y1=330;
+ const mnE=Math.min(...bb.map(p=>p.E)),mxE=Math.max(...bb.map(p=>p.E)),mnN=Math.min(...bb.map(p=>p.N)),mxN=Math.max(...bb.map(p=>p.N));
+ const sc=Math.min((X1-X0)/Math.max(mxE-mnE,1e-6),(Y1-Y0)/Math.max(mxN-mnN,1e-6)),cx=(X0+X1)/2,cy=(Y0+Y1)/2,Ec=(mnE+mxE)/2,Nc=(mnN+mxN)/2;
+ const X=p=>cx+(U(p)-Ec)*sc,Y=p=>cy-(V(p)-Nc)*sc,L=(p,q,at)=>svg('line',Object.assign({x1:X(p),y1:Y(p),x2:X(q),y2:Y(q)},at),s);
+ const path=(arr,at)=>svg('path',Object.assign({d:arr.map((p,i)=>`${i?'L':'M'}${X(p)},${Y(p)}`).join(' '),fill:'none'},at),s);
+ const lab=(p,txt,dx,dy,at)=>svg('text',Object.assign({x:X(p)+dx,y:Y(p)+dy,'font-size':13,fill:P.ink,stroke:P.fig,'stroke-width':3,'paint-order':'stroke',text:txt},at||{}),s);
+ // data box
+ const ix=20,iy=318,iw=240,ih=188;svg('rect',{x:ix,y:iy,width:iw,height:ih,rx:8,fill:P.card,stroke:P.line},s);
+ svg('text',{x:ix+12,y:iy+22,'font-size':13,'font-weight':700,fill:P.ink,text:'Spiral curve data'},s);
+ [['Δ',`${dms(r.Dlt)} ${r.right?'Rt':'Lt'}`],['Rc / Ls',`${f(r.R,2)}' / ${f(r.Ls,2)}'`],['θs / Δc',`${dms(r.ths/D2R)} / ${dms(r.Dcr/D2R)}`],['Ts',`${f(r.Ts,2)}'`],['Es',`${f(r.Es,2)}'`],['p / k',`${f(r.p,3)}' / ${f(r.k,2)}'`],['Lc',`${f(r.Lc,2)}'`],['LT / ST',`${f(r.LT,2)}' / ${f(r.ST,2)}'`],['LC (spiral)',`${f(r.LCs,2)}'`]].forEach((t,i)=>{
+  svg('text',{x:ix+14,y:iy+42+i*16.5,'font-size':12.5,fill:P.mute,text:t[0]},s);svg('text',{x:ix+iw-14,y:iy+42+i*16.5,'text-anchor':'end','font-size':12.5,'font-weight':600,fill:P.ink,text:t[1]},s)});
+ // centre and radii
+ if(showO){L(pts.O,pts.SC,{stroke:P.mute,'stroke-width':1,'stroke-dasharray':'4 4'});L(pts.O,pts.CS,{stroke:P.mute,'stroke-width':1,'stroke-dasharray':'4 4'});svg('circle',{cx:X(pts.O),cy:Y(pts.O),r:3,fill:P.mute},s);
+  lab({E:(pts.O.E+pts.SC.E)/2,N:(pts.O.N+pts.SC.N)/2},`Rc = ${f(r.R,0)}'`,6,-6,{fill:P.mute,'font-size':12})}
+ // tangents
+ L(pts.B0,pts.PI,{stroke:P.mute,'stroke-width':1.6});L(pts.PI,pts.B1,{stroke:P.mute,'stroke-width':1.6});
+ // chords from setups
+ const ch=P.series[2];r.rows.forEach(w=>{if(!w.l)return;const o=w.setup==='TS'?pts.TS:w.setup==='SC'?pts.SC:pts.ST;L(o,G(w.loc),{stroke:ch,'stroke-width':0.9,'stroke-opacity':.7})});
+ // alignment
+ path(s1,{stroke:P.gold,'stroke-width':4});path(s2,{stroke:P.gold,'stroke-width':4});if(r.Lc>0)path(cc,{stroke:P.navyT,'stroke-width':4});
+ // ticks and labels (key points first, then even stations that do not collide)
+ const n=r.rows.length,placed=[],T=[];
+ r.rows.forEach((w,i)=>{const q=G(w.loc);let tz;if(w.seg==='Spiral out')tz=r.Dlt*D2R-w.th*D2R;else tz=w.th*D2R;
+  const o=G({x:Math.sin(tz),y:-Math.cos(tz)}),sx=(X(o)-X({E:0,N:0})),sy=(Y(o)-Y({E:0,N:0})),sl=Math.hypot(sx,sy)||1,ux=sx/sl,uy=sy/sl,x=X(q),y=Y(q);// unit vector away from the centre, screen
+  svg('line',{x1:x-ux*6,y1:y-uy*6,x2:x+ux*8,y2:y+uy*8,stroke:w.seg==='Circular'?P.navyT:P.goldT,'stroke-width':2},s);
+  T.push({w,x,y,ux,uy,key:!!w.tag})});
+ const hit=(tx,ty,wd)=>placed.some(p=>Math.abs(p.x-tx)<(wd+p.w)/2&&Math.abs(p.y-ty)<16);
+ const put=t=>{const wd=t.key?150:60;let k=1;const pos=k=>{const d=t.key?18:14,ux=t.ux*k,uy=t.uy*k,anc=ux>0.3?'start':ux<-0.3?'end':'middle',tx=t.x+ux*d,ty=t.y+uy*d+(uy>0.3?10:uy<-0.3?-2:4);return{tx,ty,anc,cx:anc==='start'?tx+wd/2:anc==='end'?tx-wd/2:tx}};
+  let q=pos(1);if(hit(q.cx,q.ty,wd)){if(!t.key)return;q=pos(-1);if(hit(q.cx,q.ty,wd))return}placed.push({x:q.cx,y:q.ty,w:wd});
+  svg('text',{x:q.tx,y:q.ty,'text-anchor':q.anc,'font-size':t.key?13:11.5,'font-weight':t.key?700:400,fill:t.key?P.ink:P.mute,stroke:P.fig,'stroke-width':3,'paint-order':'stroke',text:(t.key?t.w.tag+' ':'')+sta(t.w.s,t.key?2:0)},s)};
+ placed.push({x:X(pts.PI),y:Y(pts.PI)-30,w:130},{x:X(pts.PI),y:Y(pts.PI)-13,w:130},{x:X(pts.PI),y:Y(pts.PI)+4,w:20});
+ T.filter(t=>t.key).forEach(put);T.filter(t=>!t.key).forEach(put);
+ // PI
+ svg('circle',{cx:X(pts.PI),cy:Y(pts.PI),r:5,fill:P.card,stroke:P.ink,'stroke-width':2},s);
+ svg('text',{x:X(pts.PI),y:Y(pts.PI)-30,'text-anchor':'middle','font-size':13,'font-weight':700,fill:P.ink,stroke:P.fig,'stroke-width':3,'paint-order':'stroke',text:`PI ${sta(r.PI)}`},s);
+ svg('text',{x:X(pts.PI),y:Y(pts.PI)-13,'text-anchor':'middle','font-size':12.5,fill:P.ink,stroke:P.fig,'stroke-width':3,'paint-order':'stroke',text:`Δ = ${dms(r.Dlt)} ${r.right?'Rt':'Lt'}`},s);
+ // detail inset: entering spiral with offsets exaggerated
+ {const bx=290,by=350,bw=330,bh=158;svg('rect',{x:bx,y:by,width:bw,height:bh,rx:8,fill:P.card,stroke:P.line},s);
+  const xa=-0.12*r.Ls,xb=Math.max(r.Xs,r.k)*1.08,hx=(bw-40)/(xb-xa),ex=Math.max(1,Math.round(78/(r.Ys*hx))),vy=hx*ex,t0=by+54;
+  const Xi=x=>bx+20+(x-xa)*hx,Yi=y=>t0+y*vy;
+  svg('text',{x:bx+12,y:by+20,'font-size':12.5,'font-weight':700,fill:P.ink,text:`Detail at TS (offsets ×${ex})`},s);
+  svg('line',{x1:Xi(xa),y1:Yi(0),x2:Xi(xb),y2:Yi(0),stroke:P.mute,'stroke-width':1.4},s);
+  let d='';for(let i=0;i<=40;i++){const q=r.ptS1(r.Ls*i/40);d+=(i?'L':'M')+Xi(q.x)+','+Yi(q.y)}svg('path',{d,fill:'none',stroke:P.gold,'stroke-width':3},s);
+  let d2='';const ps0=Math.max(0,Math.min(r.ths*1.05,r.ths+r.Dcr));for(let i=0;i<=30;i++){const ps_=ps0*i/30;d2+=(i?'L':'M')+Xi(r.k+r.R*Math.sin(ps_))+','+Yi(r.Ol.y-r.R*Math.cos(ps_))}
+  svg('path',{d:d2,fill:'none',stroke:P.navyT,'stroke-width':1.6,'stroke-dasharray':'6 4'},s);
+  const tk=(x,y,t,anc,dy)=>{svg('circle',{cx:Xi(x),cy:Yi(y),r:3.2,fill:P.ink},s);svg('text',{x:Xi(x),y:Yi(y)+dy,'text-anchor':anc,'font-size':11.5,'font-weight':700,fill:P.ink,text:t},s)};
+  tk(0,0,'TS','middle',-8);tk(r.Xs,r.Ys,'SC','start',16);
+  const dim=(x1,y1,x2,y2,t,tx,ty,anc)=>{svg('line',{x1,y1,x2,y2,stroke:P.series[2],'stroke-width':1.3},s);svg('text',{x:tx,y:ty,'text-anchor':anc||'middle','font-size':11.5,fill:P.ink,stroke:P.card,'stroke-width':3,'paint-order':'stroke',text:t},s)};
+  dim(Xi(0),Yi(0)-12,Xi(r.Xs),Yi(0)-12,`Xs = ${f(r.Xs,2)}`,Xi(r.Xs)-4,Yi(0)-17,'end');
+  dim(Xi(r.Xs)+12,Yi(0),Xi(r.Xs)+12,Yi(r.Ys),`Ys = ${f(r.Ys,3)}`,Xi(r.Xs)+17,Yi(r.Ys/2)+4,'start');
+  dim(Xi(r.k),Yi(0),Xi(r.k),Yi(r.p),`p = ${f(r.p,3)}`,Xi(r.k)-5,Yi(r.p)+15,'end');
+  svg('line',{x1:Xi(0),y1:Yi(r.p)+28,x2:Xi(r.k),y2:Yi(r.p)+28,stroke:P.series[2],'stroke-width':1.3},s);svg('text',{x:Xi(r.k/2),y:Yi(r.p)+42,'text-anchor':'middle','font-size':11.5,fill:P.ink,text:`k = ${f(r.k,2)}`},s);
+  [0,r.k].forEach(x=>svg('line',{x1:Xi(x),y1:Yi(0),x2:Xi(x),y2:Yi(r.p)+32,stroke:P.mute,'stroke-width':0.8,'stroke-dasharray':'2 3'},s))}
+ // north arrow and scale bar
+ const nr=Math.atan2(V({E:0,N:1}),U({E:0,N:1}))/D2R,na=svg('g',{transform:`translate(765,${Y0-40}) rotate(${90-nr})`},s);svg('line',{x1:0,y1:26,x2:0,y2:-22,stroke:P.ink,'stroke-width':2,'marker-end':'url(#spN)'},na);svg('text',{x:0,y:-28,'text-anchor':'middle','font-size':15,'font-weight':700,fill:P.ink,text:'N',transform:`rotate(${nr-90},0,-33)`},na);
+ const nice=v=>{const p=10**Math.floor(Math.log10(v)),m2=v/p;return(m2<1.5?1:m2<3.5?2:m2<7.5?5:10)*p};const sbL=nice(100/sc),sbP=sbL*sc;
+ svg('line',{x1:X1-sbP,y1:506,x2:X1,y2:506,stroke:P.ink,'stroke-width':3},s);svg('text',{x:X1-sbP/2,y:499,'text-anchor':'middle','font-size':12,fill:P.mute,text:`${f(sbL,0)} ft`},s);
+ AK.legend($('#legend'),[[P.gold,'Spirals'],[P.navyT,'Circular arc'],[P.mute,'Tangents'],[P.series[2],'Chords from setup'],[P.navyT,'Shifted circle (detail)',true]]);
+}
+
+/* ---------- stakeout table ---------- */
+function table(S,r){const el=$('#stkWrap');if(!r.valid){el.innerHTML=`<p class="empty">${esc(r.err)}</p>`;$('#stkSub').textContent='';return}const xy=r.coords;
+ el.innerHTML=`<table class="tbl stack"><thead><tr><th>Station</th><th></th><th>Segment</th><th>Setup</th><th class="r">Distance from setup (ft)</th><th class="r">Deflection</th><th class="r">Chord from setup (ft)</th><th class="r">Sub-chord (ft)</th>${xy?'<th class="r">North</th><th class="r">East</th>':''}</tr></thead><tbody>${r.rows.map(w=>`<tr${w.tag?' class="key"':''}><td>${sta(w.s)}</td><td>${w.tag}</td><td>${w.seg}</td><td>${w.setup}</td><td class="r">${f(w.l,2)}</td><td class="r">${dms(w.defl,1)}</td><td class="r">${f(w.C,3)}</td><td class="r">${w.sub?f(w.sub,3):''}</td>${xy?`<td class="r">${f(w.N,3)}</td><td class="r">${f(w.E,3)}</td>`:''}</tr>`).join('')}</tbody></table>`;
+ const t=r.right?'right':'left',u=r.right?'left':'right';
+ $('#stkSub').textContent=`${r.rows.length} points at ${r.iv} ft even stations plus TS, SC, CS and ST. Spiral in: occupy TS, backsight PI, turn deflections ${t}. Circular arc: occupy SC, backsight TS, turn ${dms(r.orient/D2R+180,1)} ${t} (the tangent at the SC is ${dms(r.orient/D2R,1)} from the chord to the TS), then deflections ${t}. Spiral out: occupy ST, backsight PI, turn deflections ${u}.`}
+
+/* ---------- live proof ---------- */
+function live(S,r){if(!r.valid){AK.steps($('#live'),[{t:'Inputs not valid',x:esc(r.err)}]);return}
+ const st=[],ths=r.ths;
+ if(S.def==='D')st.push({t:'Radius from degree of curve',tex:`R_c=\\frac{5729.578}{D_c}=\\frac{5729.578}{${tf(+S.Dc,4)}}=${tf(r.R,3)}\\ \\text{ft}`});
+ else st.push({t:'Degree of curve (arc definition)',tex:`D_c=\\frac{5729.578}{R_c}=\\frac{5729.578}{${tf(r.R,2)}}=${tf(r.D,4)}^{\\circ}`});
+ st.push({t:'Spiral angle',tex:`\\theta_s=\\frac{L_s}{2R_c}=\\frac{${tf(r.Ls,2)}}{2(${tf(r.R,2)})}=${tf(ths,6)}\\ \\text{rad}=${tdms(ths/D2R,1)}`,x:`Same as Ls·Dc/200 = ${f(r.Ls,2)} × ${f(r.D,4)} / 200 = ${f(r.Ls*r.D/200,5)}°.`},
+ {t:'Circular arc',tex:`\\Delta_c=\\Delta-2\\theta_s=${tf(r.Dlt,5)}^{\\circ}-2(${tf(ths/D2R,5)}^{\\circ})=${tf(r.Dcr/D2R,5)}^{\\circ},\\quad L_c=R_c\\Delta_c=${tf(r.R,2)}\\times${tf(r.Dcr,6)}=${tf(r.Lc,3)}\\ \\text{ft}`},
+ {t:'Spiral coordinates at the SC',tex:`X_s=L_s\\Big(1-\\frac{\\theta_s^2}{10}+\\frac{\\theta_s^4}{216}-\\cdots\\Big)=${tf(r.Ls,2)}\\big(1-${tf(ths*ths/10,7)}+${tf(ths**4/216,9)}\\big)=${tf(r.Xs,4)}\\ \\text{ft}`,x:`${r.terms} series terms; last term ${r.tail.toExponential(1)} ft.`},
+ {t:'',tex:`Y_s=L_s\\Big(\\frac{\\theta_s}{3}-\\frac{\\theta_s^3}{42}+\\frac{\\theta_s^5}{1320}-\\cdots\\Big)=${tf(r.Ls,2)}\\big(${tf(ths/3,7)}-${tf(ths**3/42,8)}+\\cdots\\big)=${tf(r.Ys,4)}\\ \\text{ft}`});
+ st[st.length-1].t='Spiral offset at the SC';
+ st.push({t:'Throw and shift',tex:`p=Y_s-R_c(1-\\cos\\theta_s)=${tf(r.Ys,4)}-${tf(r.R*(1-Math.cos(ths)),4)}=${tf(r.p,4)}\\ \\text{ft},\\quad k=X_s-R_c\\sin\\theta_s=${tf(r.k,4)}\\ \\text{ft}`,x:`Short-spiral check: Ls²/(24Rc) = ${f(r.pApprox,4)} ft, Ls/2 = ${f(r.kApprox,2)} ft.`},
+ {t:'Tangent distance',tex:`T_s=(R_c+p)\\tan\\frac{\\Delta}{2}+k=(${tf(r.R+r.p,3)})\\tan(${tf(r.Dlt/2,5)}^{\\circ})+${tf(r.k,3)}=${tf(r.Ts,3)}\\ \\text{ft}`},
+ {t:'External distance',tex:`E_s=\\frac{R_c+p}{\\cos(\\Delta/2)}-R_c=\\frac{${tf(r.R+r.p,3)}}{${tf(Math.cos(r.Dlt*D2R/2),6)}}-${tf(r.R,2)}=${tf(r.Es,3)}\\ \\text{ft}`},
+ {t:'Spiral tangents and long chord',tex:`LT=X_s-\\frac{Y_s}{\\tan\\theta_s}=${tf(r.LT,3)},\\quad ST=\\frac{Y_s}{\\sin\\theta_s}=${tf(r.ST,3)},\\quad LC=\\sqrt{X_s^2+Y_s^2}=${tf(r.LCs,3)}\\ \\text{ft}`},
+ {t:'Stations',tex:`\\begin{aligned}TS&=${tf(r.PI,2)}-${tf(r.Ts,2)}=\\text{${sta(r.TS)}},&SC&=TS+L_s=\\text{${sta(r.SC)}}\\\\CS&=SC+L_c=\\text{${sta(r.CS)}},&ST&=CS+L_s=\\text{${sta(r.ST_)}}\\end{aligned}`,x:`Length along the alignment 2Ls + Lc = ${f(r.Ltot,3)} ft against 2Ts = ${f(2*r.Ts,3)} ft along the tangents.`},
+ {t:'Deflection to the SC from the TS',tex:`\\varphi_s=\\tan^{-1}\\frac{Y_s}{X_s}=\\tan^{-1}\\frac{${tf(r.Ys,4)}}{${tf(r.Xs,4)}}=${tdms(r.phis/D2R,1)},\\quad \\frac{\\theta_s}{3}=${tdms(ths/3/D2R,1)}`,x:`Difference ${f((ths/3-r.phis)/D2R*3600,2)}", matching 8θs³/2835 = ${f(8*ths**3/2835/D2R*3600,2)}".`},
+ {t:'Orientation at the SC',tex:`\\theta_s-\\varphi_s=${tdms(ths/D2R,1)}-${tdms(r.phis/D2R,1)}=${tdms(r.orient/D2R,1)}`,x:'Angle between the chord SC to TS and the tangent at the SC.'});
+ const fc=r.rows.find(w=>w.seg==='Circular'&&!w.tag);if(fc)st.push({t:`Circular arc point ${sta(fc.s)}`,tex:`\\delta=\\frac{l}{2R_c}=\\frac{${tf(fc.l,2)}}{2(${tf(r.R,2)})}=${tdms(fc.defl,1)},\\quad C=2R_c\\sin\\delta=${tf(fc.C,3)}\\ \\text{ft}`});
+ const fs=r.rows.filter(w=>w.seg==='Spiral in'&&w.l>0&&!w.tag).pop();if(fs)st.push({t:`Spiral point ${sta(fs.s)}`,tex:`\\theta=\\frac{l^2}{2R_cL_s}=\\frac{${tf(fs.l,2)}^2}{2(${tf(r.R,2)})(${tf(r.Ls,2)})}=${tf(fs.th*D2R,6)},\\quad \\varphi=\\tan^{-1}\\frac{Y}{X}=${tdms(fs.defl,1)},\\quad C=${tf(fs.C,3)}\\ \\text{ft}`});
+ st.push({t:'Closure at the CS',tex:`\\lVert CS_{\\text{arc}}-CS_{\\text{exit spiral}}\\rVert=\\text{${r.csCheck.toExponential(1)} ft}`,x:'CS located along the arc from the SC and back along the exit spiral from the ST, through the PI.'});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgCurv(P){const r=APP.R,o=AK.chartBase(P,'Station','Degree of curve D (°)');o.scales.x.ticks.callback=v=>sta(v,0);
+ if(!r||!r.valid)return{type:'line',data:{datasets:[]},options:o};
+ const Dc=r.D,Df=w=>w.seg==='Circular'?Dc:Dc*w.l/r.Ls;o.scales.y.min=0;
+ return{type:'line',data:{datasets:[{label:'Curvature',data:[{x:r.TS-r.iv,y:0},{x:r.TS,y:0},{x:r.SC,y:Dc},{x:r.CS,y:Dc},{x:r.ST_,y:0},{x:r.ST_+r.iv,y:0}],borderColor:P.series[0],borderWidth:2.5,pointRadius:0,fill:false},
+  {label:'Stakeout stations',type:'scatter',data:r.rows.map(w=>({x:w.s,y:Df(w)})),backgroundColor:P.gold,pointRadius:4.5}]},options:o}}
+function cfgLs(P){const r=APP.R,o=AK.chartBase(P,'Spiral length Ls (ft)','Throw p (ft)');
+ o.scales.y2={position:'right',ticks:{color:P.mute},grid:{drawOnChartArea:false},border:{color:P.line},title:{display:true,text:'Tangent distance Ts (ft)',color:P.mute}};
+ if(!r||!r.valid)return{type:'line',data:{datasets:[]},options:o};
+ const Lmax=Math.min(r.R*r.Dlt*D2R,Math.max(3*r.Ls,Math.sqrt(24*r.R*(r.pmax||3.3))*1.2)),xs=[];for(let i=1;i<=60;i++)xs.push(Lmax*i/60);
+ const el=L=>{const th=L/(2*r.R),q=spiralXY(L,th),p=q.Y-r.R*(1-Math.cos(th)),k=q.X-r.R*Math.sin(th);return{p,T:(r.R+p)*Math.tan(r.Dlt*D2R/2)+k}};
+ const ds=[{label:'Throw p',data:xs.map(x=>({x,y:el(x).p})),borderColor:P.series[0],borderWidth:2.5,pointRadius:0,yAxisID:'y'},
+  {label:'Tangent Ts',data:xs.map(x=>({x,y:el(x).T})),borderColor:P.series[3],borderWidth:2,pointRadius:0,borderDash:[4,3],yAxisID:'y2'}];
+ if(r.chkP){ds.push({label:'p limits',data:[{x:0,y:r.pmin},{x:Lmax,y:r.pmin}],borderColor:P.bad,borderDash:[7,5],borderWidth:1.6,pointRadius:0,yAxisID:'y'},{label:'',data:[{x:0,y:r.pmax},{x:Lmax,y:r.pmax}],borderColor:P.bad,borderDash:[7,5],borderWidth:1.6,pointRadius:0,yAxisID:'y'})}
+ ds.push({label:'This design',type:'scatter',data:[{x:r.Ls,y:r.p}],backgroundColor:P.gold,pointRadius:7,yAxisID:'y'});
+ o.plugins.legend.labels.filter=it=>!!it.text;o.scales.x.min=0;o.scales.x.max=Lmax;o.scales.y.min=0;
+ return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'survey.spiral-curve',
+ defaults:{proj:'Sample county road realignment, Curve 4',by:'',def:'R',R:900,Dc:6.3662,Ls:150,delta:'36°24\'30"',dir:'R',pi:'28+65.40',iv:50,xy:true,N:512340.215,E:468905.880,bt:'N 48°12\'40" E',chkP:true,pmin:0.66,pmax:3.3},
+ forms:{
+  '#inCurve':[{k:'def',label:'Define circular curve by',type:'seg',options:[['R','Radius Rc'],['D','Degree of curve Dc']]},
+   {k:'R',label:'Radius R<sub>c</sub>',unit:'ft',type:'range',min:1,max:100000,smin:100,smax:5000,step:0.01,show:S=>S.def!=='D'},
+   {k:'Dc',label:'Degree of curve D<sub>c</sub> (arc)',unit:'deg',type:'number',min:0.01,max:120,step:0.0001,show:S=>S.def==='D',hint:'Decimal degrees per 100 ft of arc. Rc = 5729.578 / Dc.'},
+   {k:'Ls',label:'Spiral length L<sub>s</sub>',unit:'ft',type:'range',min:0.01,max:5000,smin:20,smax:600,step:0.01,hint:'Each spiral. Usually the superelevation runoff length.'},
+   {k:'delta',label:'Total intersection angle Δ',type:'text',hint:'Deg min sec, e.g. <code>36°24\'30"</code> or <code>36-24-30</code>; a single number is decimal degrees.'},
+   {k:'dir',label:'Curve direction',type:'seg',options:[['R','Right'],['L','Left']]}],
+  '#inSta':[{k:'pi',label:'PI station',type:'text',hint:'e.g. <code>28+65.40</code> or <code>2865.40</code>'},
+   {k:'iv',label:'Stakeout interval',type:'seg',options:[[25,'25 ft'],[50,'50 ft'],[100,'100 ft']]}],
+  '#inXY':[{k:'xy',label:'Compute station coordinates',type:'check'},
+   {grid:2,show:S=>S.xy,fields:[{k:'N',label:'TS northing',unit:'ft',type:'number',step:0.001},{k:'E',label:'TS easting',unit:'ft',type:'number',step:0.001}]},
+   {k:'bt',label:'Back tangent bearing (TS toward PI)',type:'text',hint:'Bearing or azimuth in the direction of stationing. Also orients the plan.'}],
+  '#inCrit':[{k:'chkP',label:'Check throw p against limits',type:'check'},
+   {grid:2,show:S=>S.chkP,fields:[{k:'pmin',label:'Min p',unit:'ft',type:'number',min:0,max:20,step:0.01},{k:'pmax',label:'Max p',unit:'ft',type:'number',min:0.01,max:50,step:0.01}]},
+   {html:'<p class="note">Typical values 0.66 ft and 3.3 ft; confirm with the AASHTO Green Book edition and agency criteria in use. p &asymp; L<sub>s</sub>&sup2;/(24R<sub>c</sub>), so the limits bound L<sub>s</sub> for a given R<sub>c</sub>.</p>',show:S=>S.chkP}]},
+ calc,
+ render(S,r){
+  const di=document.querySelector('#inCurve input[type=text]');if(di)di.setAttribute('aria-invalid',!(parseAng(S.delta)>0&&parseAng(S.delta)<180));
+  const pi=document.querySelector('#inSta input[type=text]');if(pi)pi.setAttribute('aria-invalid',!Number.isFinite(parseSta(S.pi)));
+  const bt=document.querySelector('#inXY input[type=text]');if(bt)bt.setAttribute('aria-invalid',!parseDir(S.bt).ok);
+  const W=[];const st=$('#rst');st.hidden=false;
+  if(!r.valid){$('#rv').textContent='-';$('#rs').textContent='';st.className='status bad';st.textContent='Cannot compute';AK.warns($('#warns'),[{t:esc(r.err),cls:'bad'}]);AK.kpis($('#kpis'),[]);$('#staOut').textContent='PI station and stakeout interval';draw(S,r);table(S,r);return}
+  $('#rk').textContent='Total length TS to ST';$('#rv').textContent=f(r.Ltot,2);$('#ru').textContent='ft';$('#rs').textContent=`TS ${sta(r.TS)} to ST ${sta(r.ST_)}`;
+  $('#staOut').textContent=`TS ${sta(r.TS)}, ST ${sta(r.ST_)}`;
+  if(r.chkP&&r.p<r.pmin-1e-9)W.push({t:`Throw p = ${f(r.p,3)} ft is below the ${f(r.pmin,2)} ft minimum; the spiral is too short to matter. Lengthen Ls to at least ${f(Math.sqrt(24*r.pmin*r.R),0)} ft or omit the spiral.`,cls:'bad'});
+  if(r.chkP&&r.p>r.pmax+1e-9)W.push({t:`Throw p = ${f(r.p,3)} ft exceeds the ${f(r.pmax,2)} ft maximum. Shorten Ls to about ${f(Math.sqrt(24*r.pmax*r.R),0)} ft or less.`,cls:'bad'});
+  if(r.Dcr<1e-9)W.push(`Δc = 0: spiral to spiral with no circular arc. Check that a circular arc is not required by the agency.`);
+  else if(r.Lc<r.Ls*0.3)W.push(`Circular arc Lc = ${f(r.Lc,1)} ft is short relative to Ls = ${f(r.Ls,0)} ft; check the curvature and superelevation transitions.`);
+  if(r.Dlt>120)W.push(`Δ = ${dms(r.Dlt)} gives Ts = ${f(r.Ts,1)} ft; confirm the tangents can accommodate it.`);
+  if(r.ths/D2R>15)W.push(`θs = ${dms(r.ths/D2R)} is large; check the design intent (θs above about 15° is unusual on highways).`);
+  if(!r.btOK)W.push(`Back tangent bearing "${esc(S.bt)}" not read; plan drawn with an east tangent and coordinates omitted.`);
+  if(r.TS<0)W.push(`TS station is negative (${sta(r.TS)}); check the PI station.`);
+  if(r.capped)W.push({t:`Table limited to ${MAXROWS} stations; increase the interval.`,cls:'bad'});
+  if(r.csCheck>1e-6)W.push({t:`Internal check failed: CS by two routes differs by ${r.csCheck.toExponential(1)} ft.`,cls:'bad'});
+  if(!W.some(w=>w.cls==='bad'))W.push({t:`CS closes by both routes${r.chkP?`; throw p = ${f(r.p,3)} ft is within ${f(r.pmin,2)} to ${f(r.pmax,2)} ft`:''}.`,cls:'ok'});
+  AK.warns($('#warns'),W);const bad=!r.ok;st.className='status '+(bad?'bad':'ok');st.textContent=bad?(r.okP?'Check failed':'Throw outside limits'):(r.chkP?'Throw within limits':'Geometry closes');
+  AK.kpis($('#kpis'),[{l:'Tangent Ts',v:f(r.Ts,2),u:'ft'},{l:'External Es',v:f(r.Es,2),u:'ft'},{l:'Spiral angle θs',v:dms(r.ths/D2R)},{l:'Throw p',v:f(r.p,3),u:'ft',cls:r.okP?'':'bad'},{l:'Shift k',v:f(r.k,2),u:'ft'},{l:'Circular arc Lc',v:f(r.Lc,2),u:'ft'},{l:'Deflection to SC',v:dms(r.phis/D2R,1)},{l:'Spiral long chord',v:f(r.LCs,2),u:'ft'}]);
+  draw(S,r);table(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cCurv',cfgCurv);AK.chart('cLs',cfgLs)},
+ scenarios:{cols:[['Rc (ft)',(S,r)=>f(r.R,2)],['Ls (ft)',(S,r)=>f(r.Ls,1)],['Δ',(S,r)=>dms(r.Dlt)],['θs',(S,r)=>r.valid?dms(r.ths/D2R):'-'],['p (ft)',(S,r)=>r.valid?f(r.p,3):'-'],['Ts (ft)',(S,r)=>r.valid?f(r.Ts,2):'-'],['TS',(S,r)=>r.valid?sta(r.TS):'-'],['ST',(S,r)=>r.valid?sta(r.ST_):'-']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#plan'),1200);const c1=await AK.chartPNG(cfgCurv,640,280),c2=await AK.chartPNG(cfgLs,640,280);
+  if(!r.valid)return{title:'Spiral Curves',short:'Spiral curves',filename:`Spiral curve ${S.proj||''}`,sections:[{h:'Inputs',notes:[r.err]}]};
+  const xy=r.coords;
+  return{title:'Spiral Curves',short:'Spiral curve | elements and stakeout',filename:`Spiral curve ${S.proj||''}`,
+   headline:{label:'Total length TS to ST',value:`${f(r.Ltot,2)} ft`,side:[`TS ${sta(r.TS)}   SC ${sta(r.SC)}`,`CS ${sta(r.CS)}   ST ${sta(r.ST_)}`,`Rc = ${f(r.R,2)} ft, Ls = ${f(r.Ls,2)} ft`,`Ts = ${f(r.Ts,2)} ft, p = ${f(r.p,3)} ft`]},
+   sections:[{h:'Inputs',kv:[['Circular curve',S.def==='D'?`Dc = ${f(+S.Dc,4)} deg (arc), Rc = ${f(r.R,3)} ft`:`Rc = ${f(r.R,3)} ft (Dc = ${dms(r.D,1)})`],['Spiral length Ls',`${f(r.Ls,2)} ft each`],['Total intersection angle',`${dms(r.Dlt,1)} ${r.right?'right':'left'}`],['PI station',sta(r.PI)],['Stakeout interval',`${r.iv} ft`],xy&&['TS coordinates',`N ${f(r.N0,3)}, E ${f(r.E0,3)}`],['Back tangent',r.btOK?brg(r.azBT):'not given'],r.chkP&&['Throw limits (sample)',`${f(r.pmin,2)} to ${f(r.pmax,2)} ft`]].filter(Boolean)},
+    fig&&{h:'Plan',image:fig,caption:'Spirals, circular arc and tangents with stations at the stakeout interval and chords from each setup.',maxH:280},
+    {pagebreak:true},
+    {h:'Curve elements',kv:[['Spiral angle theta s',`${dms(r.ths/D2R,1)} (${f(r.ths,6)} rad)`],['Circular arc Delta c / Lc',`${dms(r.Dcr/D2R,1)} / ${f(r.Lc,3)} ft`],['Xs / Ys',`${f(r.Xs,4)} / ${f(r.Ys,4)} ft`],['Throw p / shift k',`${f(r.p,4)} / ${f(r.k,4)} ft`],['Tangent distance Ts',`${f(r.Ts,3)} ft`],['External Es',`${f(r.Es,3)} ft`],['LT / ST / spiral LC',`${f(r.LT,3)} / ${f(r.ST,3)} / ${f(r.LCs,3)} ft`],['Deflection to SC / orientation at SC',`${dms(r.phis/D2R,1)} / ${dms(r.orient/D2R,1)}`],['Stations',`TS ${sta(r.TS)}, SC ${sta(r.SC)}, CS ${sta(r.CS)}, ST ${sta(r.ST_)}`],xy&&['Forward tangent',brg(r.azFT)]].filter(Boolean)},
+    {h:'Stakeout table',table:{head:[['Station','Pt','Segment','Setup','Dist.','Deflection','Chord','Sub-chord'].concat(xy?['North','East']:[])],body:r.rows.map(w=>[sta(w.s),w.tag,w.seg,w.setup,f(w.l,2),dms(w.defl,1),f(w.C,3),w.sub?f(w.sub,3):''].concat(xy?[f(w.N,3),f(w.E,3)]:[]))},right:xy?[4,5,6,7,8,9]:[4,5,6,7]},
+    {h:'Setups',notes:[$('#stkSub').textContent]},
+    {h:'Computation',lines:[`1. theta s = Ls/(2Rc) = ${f(r.Ls,2)}/(2 x ${f(r.R,3)}) = ${f(r.ths,6)} rad = ${dms(r.ths/D2R,1)}`,`2. Delta c = Delta - 2 theta s = ${f(r.Dcr/D2R,5)} deg;  Lc = Rc Delta c = ${f(r.Lc,3)} ft`,
+     `3. Xs = Ls(1 - th^2/10 + th^4/216 - ...) = ${f(r.Xs,4)} ft;  Ys = Ls(th/3 - th^3/42 + th^5/1320 - ...) = ${f(r.Ys,4)} ft (${r.terms} terms)`,
+     `4. p = Ys - Rc(1 - cos th s) = ${f(r.p,4)} ft;  k = Xs - Rc sin th s = ${f(r.k,4)} ft`,`5. Ts = (Rc + p) tan(Delta/2) + k = ${f(r.Ts,3)} ft;  Es = (Rc + p)/cos(Delta/2) - Rc = ${f(r.Es,3)} ft`,
+     `6. LT = Xs - Ys/tan th s = ${f(r.LT,3)} ft;  ST = Ys/sin th s = ${f(r.ST,3)} ft;  LC = sqrt(Xs^2 + Ys^2) = ${f(r.LCs,3)} ft`,
+     `7. TS = PI - Ts = ${sta(r.TS)};  SC = TS + Ls = ${sta(r.SC)};  CS = SC + Lc = ${sta(r.CS)};  ST = CS + Ls = ${sta(r.ST_)}`,
+     `8. Spiral deflection phi = atan(Y/X); at SC ${dms(r.phis/D2R,1)} (theta s/3 = ${dms(r.ths/3/D2R,1)});  arc deflection l/(2Rc) from SC`,`9. CS by two routes agrees to ${r.csCheck.toExponential(1)} ft`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Curvature diagram',image:{url:c1,w:640,h:280},maxH:210},c2&&{h:'Throw and tangent against spiral length',image:{url:c2,w:640,h:280},maxH:210}],
+   footer:'Symmetric clothoid spirals, arc definition, plane coordinates. Throw limits are sample values; apply agency transition criteria.'}}
+});
+}
+</script>
+</body>
+</html>

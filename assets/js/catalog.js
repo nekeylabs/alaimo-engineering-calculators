@@ -84,10 +84,10 @@ disciplines:[
  {slug:'slope-reduction',title:'Slope reduction & trig heights',desc:'Horizontal distance and elevation difference with curvature and refraction.',tags:['Geodesy'],tex:'h_{cr}=0.0206\\,M^2',status:'ready'},
  {slug:'area-subdivision',title:'Area & lot subdivision',desc:'Area by coordinates and cut-off lines for a required area.',tags:['COGO'],status:'planned'},
  {slug:'intersections',title:'Line intersections',desc:'Bearing-bearing, bearing-distance and distance-distance intersections.',tags:['COGO'],status:'planned'},
- {slug:'spiral-curve',title:'Spiral curves',desc:'Clothoid elements and stakeout.',tags:['AREMA'],status:'planned'},
+ {slug:'spiral-curve',title:'Spiral curves',desc:'Clothoid elements and stakeout.',tags:['AREMA'],tex:'\\theta=\\frac{l^2}{2R_cL_s},\\quad T_s=(R_c+p)\\tan\\frac{\\Delta}{2}+k',status:'ready'},
  {slug:'unit-conversions',title:'Angle & unit conversions',desc:'DMS, decimal degrees, gons and US survey vs international foot.',tags:['NIST'],status:'planned'},
- {slug:'alta-rpp',title:'ALTA relative positional precision',desc:'RPP check of measured ties against the 2 cm + 50 ppm standard.',tags:['ALTA/NSPS'],status:'planned'},
- {slug:'vc-stakeout',title:'Vertical curve stakeout',desc:'Grade-stake elevations at stations along a vertical curve.',tags:['Layout'],status:'planned'}]},
+ {slug:'alta-rpp',title:'ALTA relative positional precision',desc:'RPP check of measured ties against the 2 cm + 50 ppm standard.',tags:['ALTA/NSPS'],tex:'a_{95}=\\sqrt{-2\\ln 0.05}\\;\\sqrt{\\lambda_{max}(\\Sigma_{\\Delta})}\\le 0.07+50\\times10^{-6}D',status:'ready'},
+ {slug:'vc-stakeout',title:'Vertical curve stakeout',desc:'Grade-stake elevations at stations along a vertical curve.',tags:['Layout'],tex:'z(x)=z_{PVC}+g_1x+\\frac{g_2-g_1}{2L}x^2,\\quad z_{edge}=z+s\\,w',status:'ready'}]},
 {id:'planning',name:'Planning & Zoning',short:'Planning',blurb:'Zoning reviews, parking, density and growth for boards and municipalities.',
  icon:'map',calcs:[
  {slug:'zoning-bulk',title:'Zoning bulk compliance',desc:'Lot coverage, FAR, setbacks and height against ordinance limits.',tags:['MLUL'],tex:'FAR=\\frac{GFA}{A_{lot}}',status:'ready'},

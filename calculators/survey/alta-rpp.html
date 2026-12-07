@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ALTA Relative Positional Precision | Alaimo Engineering Calculators</title>
+<meta name="description" content="Relative Positional Precision check for ALTA/NSPS Land Title Surveys: 95% relative error ellipse between corners from tie standard errors, error ellipses or covariances, compared with 2 cm (0.07 ft) plus 50 ppm.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+<style>
+[hidden]{display:none!important}
+.rows.rp{table-layout:fixed}
+.rows.rp th,.rows.rp td{padding:3px 2px}
+.rows.rp input{padding:5px 4px;font-size:14px;min-height:40px;-moz-appearance:textfield;appearance:textfield}
+.rows.rp input::-webkit-inner-spin-button,.rows.rp input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.rows.rp .c-x{width:36px}.rows.rp .c-id{width:17%}
+.rows.rp input[type=text]{text-align:left}
+.rows.rp input[aria-invalid=true]{border-color:var(--bad)}
+.addrow{margin-top:8px}
+#resWrap td{white-space:nowrap}
+#resWrap tr.bad td{background:color-mix(in srgb,var(--bad) 10%,transparent)}
+#resWrap tr.gov td{font-weight:600}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Surveying &amp; Geomatics</a><span class="sep">/</span><span>ALTA relative positional precision</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Surveying &amp; Geomatics</div>
+  <h1>ALTA relative positional precision</h1>
+  <p>Relative error ellipse at 95% confidence between pairs of property corners, from tie standard errors, error ellipses or covariances, checked against the ALTA/NSPS maximum of 2 cm (0.07 ft) plus 50 ppm of the distance between the corners.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="a_{95}=\sqrt{-2\ln 0.05}\;\sqrt{\lambda_{max}(\Sigma_{\Delta})}\le 0.07+50\times10^{-6}D" data-inline></span><small>&Sigma;<sub>&Delta;</sub> relative covariance of the corner pair (ft&sup2;); D, a<sub>95</sub> in ft</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Standard <span>Maximum allowable RPP</span></h2><div id="inStd"></div></div>
+  <div class="sec"><h2>Corners <span>Coordinates, same units</span></h2><div id="corners"></div></div>
+  <div class="sec"><h2>Ties between corners <span id="tieOut">Relative precision of each pair</span></h2><div id="inMode"></div><div id="ties"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="plan" viewBox="0 0 800 520" role="img" aria-label="Plan of the corners and ties with relative error ellipses and allowable circles"></svg>
+   <div class="qbox"><div class="k" id="rk">Governing tie, a95 / allowable</div><div class="q"><span id="rv">-</span><small id="ru"></small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap"><div class="card">
+ <h3>Results by tie</h3>
+ <p class="sub" id="resSub">95% relative error ellipse of each corner pair against the allowable RPP for its length.</p>
+ <div class="scroll" id="resWrap"></div>
+</div></div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>How the allowable grows with distance, and the standard errors a tie can carry and still pass.</p>
+ <div class="charts">
+  <div class="card"><h3>RPP against distance</h3><p class="sub">Allowable RPP (2 cm + 50 ppm line) and the 95% semi-major axis of each tie. Points above the line fail.</p><div class="cfig"><canvas id="cDist"></canvas></div></div>
+  <div class="card"><h3>Largest standard errors that pass</h3><p class="sub">Maximum 1&sigma; error along the tie (right axis) and maximum direction error (left axis) for a tie of each length. Points are your ties; each must sit below both curves.</p><div class="cfig"><canvas id="cSig"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. Adjustment run 2, rear line re-observed" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Geometry</b>The distance D and azimuth &alpha; of each tie come from the corner coordinates. The allowable RPP for the pair is c + ppm &times; 10<sup>-6</sup> &times; D, with c = 0.07 ft (0.02 m) and 50 ppm by default.</div>
+  <div><b>2. Relative covariance</b>Each tie gives a 2&times;2 covariance &Sigma;<sub>&Delta;</sub> of the coordinate differences (&Delta;N, &Delta;E): from &sigma; along the line and &sigma; of direction, from a 1&sigma; or 95% ellipse (a, b, azimuth of a), or from &sigma;<sub>&Delta;N</sub>, &sigma;<sub>&Delta;E</sub> and their correlation.</div>
+  <div><b>3. Ellipse</b>The eigenvalues of &Sigma;<sub>&Delta;</sub> are found in closed form; their square roots are the 1&sigma; semi-axes and the major-axis azimuth is &frac12;atan2(2&sigma;<sub>NE</sub>, &sigma;<sub>N</sub>&sup2; &minus; &sigma;<sub>E</sub>&sup2;). The 95% semi-major axis is a<sub>95</sub> = 2.4477a. No iteration is needed.</div>
+  <div><b>4. Checks</b>a<sub>95</sub> against the allowable for every tie; ties referring to unknown or duplicate corners; corner pairs with no tie (the standard applies between any two corners); very short ties where the 2 cm term dominates; direction errors that look like degrees rather than seconds.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Random errors only, normally distributed with zero mean; blunders and systematic errors have been removed. (2) The covariances are correctly scaled (a minimally constrained least-squares adjustment that passes its variance-factor test, or realistic a priori standard errors). (3) Plane coordinates of the corner monuments or witnesses.</p>
+
+ <div class="thm"><b>1. Relative covariance of two corners.</b> The relative position of corners i and j is &Delta; = x<sub>j</sub> &minus; x<sub>i</sub> = J[x<sub>i</sub>; x<sub>j</sub>] with J = [&minus;I &nbsp; I]. By propagation of covariance,
+  <div class="eq" data-tex="\Sigma_\Delta=J\begin{bmatrix}\Sigma_{ii}&\Sigma_{ij}\\\Sigma_{ji}&\Sigma_{jj}\end{bmatrix}J^{T}=\Sigma_{ii}+\Sigma_{jj}-\Sigma_{ij}-\Sigma_{ji}"></div>
+  The cross-covariance &Sigma;<sub>ij</sub> matters: corners located from the same setups are positively correlated and their relative ellipse is smaller than either absolute ellipse. That is why the standard is stated as a relative precision and why the covariance must come from the adjustment, not from the two absolute ellipses alone.</div>
+
+ <div class="thm"><b>2. Covariance of a single tie.</b> For a direct tie of length D with independent standard errors &sigma;<sub>D</sub> along the line and &sigma;<sub>&alpha;</sub> in direction, the error across the line is D&sigma;<sub>&alpha;</sub> (small angle). With u = (cos&alpha;, sin&alpha;) and v = (&minus;sin&alpha;, cos&alpha;) in (N, E):
+  <div class="eq" data-tex="\Sigma_\Delta=\sigma_D^2\,uu^{T}+(D\sigma_\alpha)^2\,vv^{T},\qquad \sigma_\alpha\ [\text{rad}]=\frac{\sigma_\alpha\ ['']}{206\,264.8}"></div>
+  206 264.8 = 180 &times; 3600/&pi; arc-seconds per radian. For a 1&sigma; or 95% ellipse with semi-axes a, b and major-axis azimuth &phi;, the same form applies with (a, b, &phi;) in place of (&sigma;<sub>D</sub>, D&sigma;<sub>&alpha;</sub>, &alpha;); a 95% ellipse is first divided by 2.4477.</div>
+
+ <div class="thm"><b>3. Theorem: the semi-major axis of the standard ellipse is the largest standard deviation of the relative position in any direction.</b>
+  <br><i>Proof.</i> The standard deviation of the component of &Delta; along a unit vector t is &sigma;<sub>t</sub>&sup2; = t<sup>T</sup>&Sigma;<sub>&Delta;</sub>t. &Sigma;<sub>&Delta;</sub> is symmetric, so it has orthonormal eigenvectors e<sub>1</sub>, e<sub>2</sub> with eigenvalues &lambda;<sub>1</sub> &ge; &lambda;<sub>2</sub> &ge; 0. Write t = c<sub>1</sub>e<sub>1</sub> + c<sub>2</sub>e<sub>2</sub> with c<sub>1</sub>&sup2; + c<sub>2</sub>&sup2; = 1. Then t<sup>T</sup>&Sigma;t = &lambda;<sub>1</sub>c<sub>1</sub>&sup2; + &lambda;<sub>2</sub>c<sub>2</sub>&sup2; &le; &lambda;<sub>1</sub>, with equality at t = e<sub>1</sub>. So a = &radic;&lambda;<sub>1</sub> and the major axis lies along e<sub>1</sub>:
+  <div class="eq" data-tex="\lambda_{1,2}=\frac{\sigma_N^2+\sigma_E^2}{2}\pm\sqrt{\Big(\frac{\sigma_N^2-\sigma_E^2}{2}\Big)^2+\sigma_{NE}^2},\qquad \tan 2\phi=\frac{2\sigma_{NE}}{\sigma_N^2-\sigma_E^2}\qquad\blacksquare"></div></div>
+
+ <div class="thm"><b>4. Theorem: the 95% ellipse is 2.4477 times the standard ellipse.</b>
+  <br><i>Proof.</i> For a bivariate normal error &Delta; with covariance &Sigma;, the quadratic form q = &Delta;<sup>T</sup>&Sigma;<sup>&minus;1</sup>&Delta; is the sum of squares of two independent standard normal variables (rotate to the eigenvectors and divide by &radic;&lambda;), so q is &chi;&sup2; with 2 degrees of freedom. Its density is &frac12;e<sup>&minus;q/2</sup>, so
+  <div class="eq" data-tex="P(q\le k^2)=\int_0^{k^2}\tfrac12e^{-q/2}\,dq=1-e^{-k^2/2}=0.95\ \Longrightarrow\ k=\sqrt{-2\ln 0.05}=\sqrt{5.9915}=2.4477\qquad\blacksquare"></div>
+  The region q &le; k&sup2; is the ellipse with semi-axes k&radic;&lambda;<sub>1</sub> and k&radic;&lambda;<sub>2</sub>. The one-dimensional 95% factor is 1.960; using it for a two-dimensional ellipse would understate the uncertainty by 20%.</div>
+
+ <div class="thm"><b>5. The allowable and its units.</b> The ALTA/NSPS maximum is 2 cm (0.07 ft) plus 50 parts per million of the direct distance between the two corners tested:
+  <div class="eq" data-tex="\text{RPP}_{allow}=c+\frac{50}{10^{6}}D,\qquad c=0.02\ \text{m}=0.0656\ \text{ft}\to0.07\ \text{ft (as published)}"></div>
+  50 ppm is 0.005 ft per 100 ft. The constant term governs short ties: at D = 1400 ft the two terms are equal, so on most urban lots the allowable is 0.07 to 0.10 ft.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>The result is only as good as the standard errors. Covariances from an adjustment whose variance factor fails its &chi;&sup2; test, or from unrealistic a priori errors, give meaningless ellipses. Include centring and target errors, not only instrument specifications.</li>
+  <li>Check how your adjustment software scales its 95% ellipses. Some use the &chi;&sup2; factor 2.4477 shown here; others use an F-distribution factor that depends on the degrees of freedom, or a one-dimensional factor near 2. Enter the 1&sigma; ellipse when in doubt.</li>
+  <li>Simple tie mode assumes the along-line and direction errors are uncorrelated and the tie is measured directly. For corners connected through a traverse or network, use the relative ellipses or covariances from the adjustment report.</li>
+  <li>RPP covers random errors in locating the monuments or witnesses. It does not cover the uncertainty of the boundary location itself (record conflicts, monument disturbance) or systematic errors such as scale and datum.</li>
+  <li>The standard allows the maximum to be exceeded where the size, configuration, relief, vegetation or improvements of the property prevent it, but the surveyor must state the reason. Check the edition cited in the contract.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>American Land Title Association and National Society of Professional Surveyors (2026). Minimum Standard Detail Requirements for ALTA/NSPS Land Title Surveys, effective February 23, 2026. <a href="https://www.alta.org/">alta.org</a></li>
+  <li>American Land Title Association and National Society of Professional Surveyors (2021). Minimum Standard Detail Requirements for ALTA/NSPS Land Title Surveys, effective February 23, 2021, Section 3.E (measurement standards, Relative Positional Precision).</li>
+  <li>Ghilani, C. D. (2017). Adjustment Computations: Spatial Data Analysis, 6th ed. Wiley. Error propagation, error ellipses and confidence regions.</li>
+  <li>Mikhail, E. M., and Gracie, G. (1981). Analysis and Adjustment of Survey Measurements. Van Nostrand Reinhold. Relative error ellipses.</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,svg,pal,esc,f,tf}=AK;
+const D2R=Math.PI/180,RHO=180*3600/Math.PI,K95=Math.sqrt(-2*Math.log(0.05));
+const num=v=>typeof v==='number'&&Number.isFinite(v);
+const MODES={tie:{lab:'Tie σ',cols:[['sd','σ along','u'],['sa','σ dir','″']]},
+ ell:{lab:'1σ ellipse',cols:[['a1','a (1σ)','u'],['b1','b (1σ)','u'],['az1','Az of a','°']]},
+ e95:{lab:'95% ellipse',cols:[['a9','a95','u'],['b9','b95','u'],['az9','Az of a','°']]},
+ cov:{lab:'Covariance',cols:[['sN','σΔN','u'],['sE','σΔE','u'],['rho','ρ','']]}};
+const niceUp=v=>{const p=10**Math.floor(Math.log10(v)),h=p/2;return Math.ceil(v/h-1e-9)*h};
+const key=s=>String(s??'').trim().toUpperCase();
+const norm=a=>((a%360)+360)%360,az180=a=>((a%180)+180)%180;
+function dms(x){if(!Number.isFinite(x))return'-';const t=Math.round(Math.abs(x)*3600),d=Math.floor(t/3600),m=Math.floor((t-d*3600)/60),s=t-d*3600-m*60;return`${d}°${String(m).padStart(2,'0')}'${String(s).padStart(2,'0')}"`}
+
+/* ---------- pure calculation ---------- */
+function ellOf(nn,ee,ne){const m=(nn+ee)/2,d=Math.sqrt(((nn-ee)/2)**2+ne*ne),l1=m+d,l2=Math.max(0,m-d);return{l1,l2,a:Math.sqrt(l1),b:Math.sqrt(l2),az:az180(0.5*Math.atan2(2*ne,nn-ee)/D2R)}}
+function calc(S){const r={u:S.unit==='m'?'m':'ft',mode:MODES[S.mode]?S.mode:'tie',errs:[]};
+ r.c=S.unit==='m'?+S.cM:+S.cF;r.ppm=+S.ppm;r.k=K95;
+ const C={},dup=[];r.corners=[];(S.corners||[]).forEach((c,i)=>{const id=key(c.id);if(!id||!num(c.N)||!num(c.E))return;if(C[id]){dup.push(c.id);return}C[id]={id:String(c.id).trim(),N:c.N,E:c.E};r.corners.push(C[id])});
+ r.dup=dup;const pairs=new Set();
+ r.lines=(S.ties||[]).map((t,i)=>{const o={i,from:String(t.from??'').trim(),to:String(t.to??'').trim(),ok:false,valid:false,err:''};
+  const A=C[key(t.from)],B=C[key(t.to)];
+  if(!A||!B){o.err=`corner ${!A?`"${t.from}"`:`"${t.to}"`} not found`;return o}
+  if(A===B){o.err='same corner at both ends';return o}
+  o.dN=B.N-A.N;o.dE=B.E-A.E;o.D=Math.hypot(o.dN,o.dE);if(!(o.D>1e-6)){o.err='corners have the same coordinates';return o}o.alpha=norm(Math.atan2(o.dE,o.dN)/D2R);
+  const al=o.alpha*D2R,u=[Math.cos(al),Math.sin(al)],v=[-Math.sin(al),Math.cos(al)];let nn,ee,ne;
+  const rot=(p,q,phi)=>{const w=[Math.cos(phi*D2R),Math.sin(phi*D2R)],z=[-w[1],w[0]];nn=p*p*w[0]*w[0]+q*q*z[0]*z[0];ee=p*p*w[1]*w[1]+q*q*z[1]*z[1];ne=p*p*w[0]*w[1]+q*q*z[0]*z[1]};
+  const m=r.mode;
+  if(m==='tie'){if(!(num(t.sd)&&t.sd>=0&&num(t.sa)&&t.sa>=0)){o.err='enter σ along and σ direction';return o}o.sT=o.D*t.sa/RHO;o.sL=t.sd;rot(t.sd,o.sT,o.alpha)}
+  else if(m==='ell'||m==='e95'){const a=m==='ell'?t.a1:t.a9,b=m==='ell'?t.b1:t.b9,az=m==='ell'?t.az1:t.az9;
+   if(!(num(a)&&a>=0&&num(b)&&b>=0&&num(az))){o.err='enter a, b and azimuth of a';return o}const s=m==='e95'?K95:1;rot(a/s,b/s,az)}
+  else{if(!(num(t.sN)&&t.sN>=0&&num(t.sE)&&t.sE>=0&&num(t.rho)&&Math.abs(t.rho)<=1)){o.err='enter σΔN, σΔE and ρ (−1 to 1)';return o}nn=t.sN*t.sN;ee=t.sE*t.sE;ne=t.rho*t.sN*t.sE}
+  Object.assign(o,{nn,ee,ne},ellOf(nn,ee,ne));o.a95=K95*o.a;o.b95=K95*o.b;o.allow=r.c+r.ppm*1e-6*o.D;o.ratio=o.allow>0?o.a95/o.allow:Infinity;
+  o.sAlong=Math.sqrt(Math.max(0,u[0]*u[0]*nn+2*u[0]*u[1]*ne+u[1]*u[1]*ee));o.sAcross=Math.sqrt(Math.max(0,v[0]*v[0]*nn+2*v[0]*v[1]*ne+v[1]*v[1]*ee));o.sDir=o.D>0?o.sAcross/o.D*RHO:NaN;
+  o.valid=true;o.ok=o.ratio<=1+1e-12;pairs.add([key(t.from),key(t.to)].sort().join('|'));return o});
+ r.valid=r.lines.filter(o=>o.valid);r.bad=r.valid.filter(o=>!o.ok);r.invalid=r.lines.filter(o=>!o.valid);
+ r.gov=r.valid.reduce((g,o)=>!g||o.ratio>g.ratio?o:g,null);
+ const n=r.corners.length;r.nPairs=n*(n-1)/2;r.nCovered=pairs.size;r.missing=[];
+ for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){if(!pairs.has([key(r.corners[i].id),key(r.corners[j].id)].sort().join('|')))r.missing.push(`${r.corners[i].id}–${r.corners[j].id}`)}
+ r.pass=r.valid.length>0&&r.bad.length===0;
+ return r}
+
+/* ---------- figure ---------- */
+function ellPath(cx,cy,a,b,az,sc){const pts=[];for(let i=0;i<=72;i++){const t=2*Math.PI*i/72,x=a*Math.cos(t),y=b*Math.sin(t),p=az*D2R;// x along major (azimuth p), y across
+  const N=x*Math.cos(p)-y*Math.sin(p),E=x*Math.sin(p)+y*Math.cos(p);pts.push(`${i?'L':'M'}${cx+E*sc},${cy-N*sc}`)}return pts.join(' ')+'Z'}
+function draw(S,r){const P=pal(),s=$('#plan');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ if(r.corners.length<2){svg('text',{x:540,y:260,'text-anchor':'middle','font-size':17,fill:P.mute,text:'Enter at least two corners with coordinates'},s);AK.legend($('#legend'),[]);return}
+ const X0=372,X1=752,Y0=56,Y1=470,cs=r.corners;
+ const mnE=Math.min(...cs.map(p=>p.E)),mxE=Math.max(...cs.map(p=>p.E)),mnN=Math.min(...cs.map(p=>p.N)),mxN=Math.max(...cs.map(p=>p.N));
+ const sc=Math.min((X1-X0)/Math.max(mxE-mnE,1e-6),(Y1-Y0)/Math.max(mxN-mnN,1e-6)),cx=(X0+X1)/2,cy=(Y0+Y1)/2,Ec=(mnE+mxE)/2,Nc=(mnN+mxN)/2;
+ const X=p=>cx+(p.E-Ec)*sc,Y=p=>cy-(p.N-Nc)*sc;
+ // parcel outline in corner order
+ if(cs.length>2)svg('path',{d:cs.map((p,i)=>`${i?'L':'M'}${X(p)},${Y(p)}`).join(' ')+'Z',fill:P.dark?'#24324a':'#ece6d8',stroke:'none'},s);
+ const mxAllow=Math.max(1e-9,...r.valid.map(o=>Math.max(o.allow,o.a95))),ex=30/mxAllow;// px per unit for ellipses
+ const C={};cs.forEach(c=>C[key(c.id)]=c);
+ r.valid.forEach(o=>{const A=C[key(o.from)],B=C[key(o.to)];svg('line',{x1:X(A),y1:Y(A),x2:X(B),y2:Y(B),stroke:o.ok?P.series[0]:P.bad,'stroke-width':o===r.gov?3:1.8,'stroke-dasharray':o.ok?null:'7 4'},s)});
+ const spots=[];
+ r.valid.forEach(o=>{const A=C[key(o.from)],B=C[key(o.to)],rr=Math.max(o.allow,o.a95)*ex;let best=null;
+  for(const t of [0.5,0.38,0.62,0.28,0.72]){const mx=X(A)+(X(B)-X(A))*t,my=Y(A)+(Y(B)-Y(A))*t,clr=Math.min(Infinity,...spots.map(q=>Math.hypot(q.x-mx,q.y-my)-q.r-rr));if(!best||clr>best.clr+1e-9&&best.clr<16){best={mx,my,clr}}if(clr>=16)break}
+  const mx=best.mx,my=best.my;spots.push({x:mx,y:my,r:rr+12});
+  svg('circle',{cx:mx,cy:my,r:o.allow*ex,fill:AK.alpha(P.fig,.6),stroke:P.mute,'stroke-width':1.2,'stroke-dasharray':'4 3'},s);
+  svg('path',{d:ellPath(mx,my,o.a95,o.b95,o.az,ex),fill:AK.alpha(o.ok?P.ok:P.bad,.28),stroke:o.ok?P.ok:P.bad,'stroke-width':1.8},s);
+  svg('text',{x:mx,y:my+rr+14,'text-anchor':'middle','font-size':11.5,'font-weight':600,fill:o.ok?P.ink:P.bad,stroke:P.fig,'stroke-width':3,'paint-order':'stroke',text:f(o.ratio,2)},s)});
+ const gx=(mnE+mxE)/2,gy=(mnN+mxN)/2;
+ cs.forEach(c=>{const x=X(c),y=Y(c);svg('circle',{cx:x,cy:y,r:5,fill:P.card,stroke:P.ink,'stroke-width':2},s);
+  const dx=c.E-gx,dy=c.N-gy,l=Math.hypot(dx,dy)||1;svg('text',{x:x+dx/l*14,y:y-dy/l*14+5,'text-anchor':dx>0.2*l?'start':dx<-0.2*l?'end':'middle','font-size':14,'font-weight':700,fill:P.ink,stroke:P.fig,'stroke-width':3,'paint-order':'stroke',text:c.id},s)});
+ // north arrow and scale bar
+ const defs=svg('defs',{},s),m=svg('marker',{id:'rpN',viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:P.ink},m);
+ const na=svg('g',{transform:'translate(775,52)'},s);svg('line',{x1:0,y1:26,x2:0,y2:-18,stroke:P.ink,'stroke-width':2,'marker-end':'url(#rpN)'},na);svg('text',{x:0,y:-24,'text-anchor':'middle','font-size':14,'font-weight':700,fill:P.ink,text:'N'},na);
+ const nice=v=>{const p=10**Math.floor(Math.log10(v)),m2=v/p;return(m2<1.5?1:m2<3.5?2:m2<7.5?5:10)*p};const sbL=nice(100/sc),sbP=sbL*sc;
+ svg('line',{x1:X1-sbP,y1:506,x2:X1,y2:506,stroke:P.ink,'stroke-width':3},s);svg('text',{x:X1-sbP/2,y:499,'text-anchor':'middle','font-size':12,fill:P.mute,text:`${f(sbL,0)} ${r.u} (plan)`},s);
+ svg('text',{x:X1-sbP-14,y:510,'text-anchor':'end','font-size':12,fill:P.mute,text:`Ellipses and circles ×${f(ex/sc,0)}`},s);
+ // governing detail
+ const g=r.gov;if(g){const bx=20,by=262,bw=300,bh=244;svg('rect',{x:bx,y:by,width:bw,height:bh,rx:8,fill:P.card,stroke:P.line},s);
+  svg('text',{x:bx+12,y:by+22,'font-size':13,'font-weight':700,fill:P.ink,text:`Governing tie ${g.from}–${g.to}`},s);
+  svg('text',{x:bx+12,y:by+40,'font-size':12,fill:P.mute,text:`D = ${f(g.D,2)} ${r.u}, Az ${dms(g.alpha)}`},s);
+  const ccx=bx+bw/2,ccy=by+130,R0=66,k=R0/Math.max(g.allow,g.a95);
+  svg('line',{x1:ccx-R0-12,y1:ccy,x2:ccx+R0+12,y2:ccy,stroke:P.line,'stroke-width':1},s);svg('line',{x1:ccx,y1:ccy-R0-12,x2:ccx,y2:ccy+R0+12,stroke:P.line,'stroke-width':1},s);
+  svg('text',{x:ccx,y:ccy-R0-14,'text-anchor':'middle','font-size':11,fill:P.mute,text:'N'},s);
+  // tie direction
+  const ta=g.alpha*D2R;svg('line',{x1:ccx-Math.sin(ta)*(R0+10),y1:ccy+Math.cos(ta)*(R0+10),x2:ccx+Math.sin(ta)*(R0+10),y2:ccy-Math.cos(ta)*(R0+10),stroke:P.series[0],'stroke-width':1.2,'stroke-dasharray':'2 3'},s);
+  svg('circle',{cx:ccx,cy:ccy,r:g.allow*k,fill:'none',stroke:P.mute,'stroke-width':1.5,'stroke-dasharray':'5 4'},s);
+  svg('path',{d:ellPath(ccx,ccy,g.a95,g.b95,g.az,k),fill:AK.alpha(g.ok?P.ok:P.bad,.25),stroke:g.ok?P.ok:P.bad,'stroke-width':2},s);
+  const p=g.az*D2R;svg('line',{x1:ccx,y1:ccy,x2:ccx+Math.sin(p)*g.a95*k,y2:ccy-Math.cos(p)*g.a95*k,stroke:P.ink,'stroke-width':1.6},s);
+  svg('text',{x:bx+12,y:by+bh-28,'font-size':12,fill:P.ink,text:`a95 = ${f(g.a95,3)} ${r.u}  ·  b95 = ${f(g.b95,3)} ${r.u}`},s);
+  svg('text',{x:bx+12,y:by+bh-11,'font-size':12,fill:P.ink,text:`Allowable ${f(g.allow,3)} ${r.u}  ·  ratio ${f(g.ratio,2)}`},s)}
+ AK.legend($('#legend'),[[P.ok,'95% relative ellipse, passes'],[P.bad,'Fails'],[P.mute,'Allowable RPP circle',true],[P.series[0],'Tie']]);
+}
+
+/* ---------- row tables ---------- */
+let UPD=null,builtMode=null,builtUnit=null;const lastCov=[];
+function buildCorners(S){const box=$('#corners');const u=S.unit==='m'?'m':'ft';
+ box.innerHTML=`<table class="rows rp"><colgroup><col class="c-id"><col><col><col class="c-x"></colgroup><thead><tr><th>ID</th><th>North (${u})</th><th>East (${u})</th><th></th></tr></thead><tbody>${S.corners.map((c,i)=>`<tr><td><input type="text" data-i="${i}" data-k="id" value="${esc(c.id)}" autocomplete="off" spellcheck="false" aria-label="Corner ${i+1} ID"></td><td><input type="number" step="0.001" inputmode="decimal" data-i="${i}" data-k="N" value="${num(c.N)?c.N:''}" aria-label="Corner ${i+1} north"></td><td><input type="number" step="0.001" inputmode="decimal" data-i="${i}" data-k="E" value="${num(c.E)?c.E:''}" aria-label="Corner ${i+1} east"></td><td><button type="button" class="x" data-del="${i}" aria-label="Delete corner ${i+1}">&times;</button></td></tr>`).join('')}</tbody></table>
+ <div class="row addrow"><button type="button" class="btn alt mini" id="addC">Add corner</button></div>`;
+ box.querySelectorAll('input').forEach(inp=>inp.addEventListener('input',()=>{const i=+inp.dataset.i,k=inp.dataset.k;if(k==='id')S.corners[i].id=inp.value;else{const v=parseFloat(inp.value);S.corners[i][k]=Number.isFinite(v)?v:null}UPD&&UPD()}));
+ box.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{S.corners.splice(+b.dataset.del,1);buildCorners(S);UPD&&UPD()}));
+ $('#addC').addEventListener('click',()=>{const ids=new Set(S.corners.map(c=>key(c.id)));let n=S.corners.length+1;while(ids.has(String(n)))n++;S.corners.push({id:String(n),N:null,E:null});buildCorners(S);UPD&&UPD()})}
+function buildTies(S){const box=$('#ties');const u=S.unit==='m'?'m':'ft',M=MODES[S.mode]||MODES.tie;builtMode=S.mode;builtUnit=S.unit;
+ const head=M.cols.map(c=>`<th>${c[1]}${c[2]?` (${c[2]==='u'?u:c[2]})`:''}</th>`).join('');
+ box.innerHTML=`<table class="rows rp"><colgroup><col class="c-id"><col class="c-id">${M.cols.map(()=>'<col>').join('')}<col class="c-x"></colgroup><thead><tr><th>From</th><th>To</th>${head}<th></th></tr></thead><tbody>${S.ties.map((t,i)=>`<tr><td><input type="text" data-i="${i}" data-k="from" value="${esc(t.from)}" autocomplete="off" spellcheck="false" aria-label="Tie ${i+1} from corner"></td><td><input type="text" data-i="${i}" data-k="to" value="${esc(t.to)}" autocomplete="off" spellcheck="false" aria-label="Tie ${i+1} to corner"></td>${M.cols.map(c=>`<td><input type="number" step="${c[0]==='rho'?'0.01':c[0].startsWith('az')?'0.1':c[0]==='sa'?'0.1':'0.001'}" inputmode="decimal" data-i="${i}" data-k="${c[0]}" value="${num(t[c[0]])?t[c[0]]:''}" aria-label="Tie ${i+1} ${c[1]}"></td>`).join('')}<td><button type="button" class="x" data-del="${i}" aria-label="Delete tie ${i+1}">&times;</button></td></tr>`).join('')}</tbody></table>
+ <div class="row addrow"><button type="button" class="btn alt mini" id="addT">Add tie</button><button type="button" class="btn alt mini" id="allPairs">Add all missing pairs</button></div>
+ <p class="hint">${S.mode==='tie'?'Standard errors (1σ) of the measured distance and direction of each tie, including centring and target errors.':S.mode==='ell'?'Relative standard (1σ) error ellipse from the adjustment report: semi-major a, semi-minor b and azimuth of a.':S.mode==='e95'?'Relative 95% error ellipse from the adjustment report (often listed directly). RPP is its semi-major axis.':'Standard errors of ΔN and ΔE between the two corners and their correlation coefficient, from the adjustment covariance matrix.'}</p>`;
+ box.querySelectorAll('input').forEach(inp=>inp.addEventListener('input',()=>{const i=+inp.dataset.i,k=inp.dataset.k;if(k==='from'||k==='to')S.ties[i][k]=inp.value;else{const v=parseFloat(inp.value);S.ties[i][k]=Number.isFinite(v)?v:null}UPD&&UPD()}));
+ box.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{S.ties.splice(+b.dataset.del,1);lastCov.splice(+b.dataset.del,1);buildTies(S);UPD&&UPD()}));
+ $('#addT').addEventListener('click',()=>{S.ties.push({from:'',to:''});buildTies(S);UPD&&UPD()});
+ $('#allPairs').addEventListener('click',()=>{const r=calc(S);r.missing.forEach(p=>{const[a,b]=p.split('–');S.ties.push({from:a,to:b})});buildTies(S);UPD&&UPD()})}
+// when the input mode changes, fill blank fields of the new mode from the last valid covariance of each tie
+function convert(S){S.ties.forEach((t,i)=>{const c=lastCov[i];if(!c)return;const M=MODES[S.mode];if(!M||M.cols.some(k=>num(t[k[0]])))return;const e=ellOf(c.nn,c.ee,c.ne),r4=x=>Math.round(x*1e4)/1e4;
+ if(S.mode==='tie'){t.sd=r4(c.sAlong);t.sa=Math.round(c.sDir*10)/10}else if(S.mode==='ell'){t.a1=r4(e.a);t.b1=r4(e.b);t.az1=Math.round(e.az*10)/10}
+ else if(S.mode==='e95'){t.a9=r4(K95*e.a);t.b9=r4(K95*e.b);t.az9=Math.round(e.az*10)/10}else{t.sN=r4(Math.sqrt(c.nn));t.sE=r4(Math.sqrt(c.ee));const d=Math.sqrt(c.nn*c.ee);t.rho=d>0?Math.round(c.ne/d*1000)/1000:0}})}
+
+/* ---------- results table ---------- */
+function table(S,r){const el=$('#resWrap'),u=r.u;if(!r.lines.length){el.innerHTML='<p class="empty">No ties entered.</p>';return}
+ el.innerHTML=`<table class="tbl stack"><thead><tr><th>Tie</th><th class="r">Distance (${u})</th><th class="r">a 1σ (${u})</th><th class="r">b 1σ (${u})</th><th class="r">Az of a</th><th class="r">a95 (${u})</th><th class="r">Allowable (${u})</th><th class="r">Ratio</th><th>Result</th></tr></thead><tbody>${r.lines.map(o=>o.valid?`<tr class="${o.ok?'':'bad'} ${o===r.gov?'gov':''}"><td>${esc(o.from)}–${esc(o.to)}</td><td class="r">${f(o.D,2)}</td><td class="r">${f(o.a,4)}</td><td class="r">${f(o.b,4)}</td><td class="r">${dms(o.az)}</td><td class="r">${f(o.a95,3)}</td><td class="r">${f(o.allow,3)}</td><td class="r">${f(o.ratio,2)}</td><td>${o.ok?'Meets':'Exceeds'}</td></tr>`:`<tr class="bad"><td>${esc(o.from)||'?'}–${esc(o.to)||'?'}</td><td colspan="8">${esc(o.err)}</td></tr>`).join('')}</tbody></table>`;
+ $('#resSub').textContent=`${r.valid.length} ties checked; ${r.nCovered} of ${r.nPairs} corner pairs covered. Allowable = ${f(r.c,3)} ${u} + ${f(r.ppm,0)} ppm × D; a95 = 2.4477 × a.`}
+
+/* ---------- live proof ---------- */
+function live(S,r){const st=[],u=r.u,g=r.gov;
+ st.push({t:'95% factor for a two-dimensional error',tex:`k=\\sqrt{-2\\ln(1-0.95)}=\\sqrt{${tf(-2*Math.log(0.05),4)}}=${tf(K95,4)}`,x:'Chi-square with 2 degrees of freedom.'});
+ if(!g){st.push({t:'No valid tie',x:'Enter corners and at least one tie with its standard errors.'});AK.steps($('#live'),st);return}
+ st.push({t:`Governing tie ${esc(g.from)}–${esc(g.to)}: geometry`,tex:`D=\\sqrt{\\Delta N^2+\\Delta E^2}=\\sqrt{(${tf(g.dN,3)})^2+(${tf(g.dE,3)})^2}=${tf(g.D,3)}\\ \\text{${u}},\\quad \\alpha=${tf(g.alpha,4)}^{\\circ}`});
+ const t=S.ties[g.i];
+ if(r.mode==='tie')st.push({t:'Errors along and across the tie',tex:`\\sigma_D=${tf(t.sd,4)}\\ \\text{${u}},\\quad \\sigma_\\perp=D\\frac{\\sigma_\\alpha''}{206\\,264.8}=${tf(g.D,2)}\\times\\frac{${tf(t.sa,1)}}{206\\,264.8}=${tf(g.sT,4)}\\ \\text{${u}}`});
+ else if(r.mode==='ell'||r.mode==='e95'){const a=r.mode==='ell'?t.a1:t.a9,b=r.mode==='ell'?t.b1:t.b9,az=r.mode==='ell'?t.az1:t.az9;
+  st.push({t:r.mode==='ell'?'Standard ellipse entered':'95% ellipse entered, scaled to 1σ',tex:r.mode==='ell'?`a=${tf(a,4)},\\ b=${tf(b,4)}\\ \\text{${u}},\\ \\phi=${tf(az,2)}^{\\circ}`:`a=\\frac{${tf(a,4)}}{2.4477}=${tf(a/K95,4)},\\ b=\\frac{${tf(b,4)}}{2.4477}=${tf(b/K95,4)}\\ \\text{${u}},\\ \\phi=${tf(az,2)}^{\\circ}`})}
+ else st.push({t:'Covariance entered',tex:`\\sigma_{\\Delta N}=${tf(t.sN,4)},\\ \\sigma_{\\Delta E}=${tf(t.sE,4)},\\ \\rho=${tf(t.rho,3)}\\ \\Rightarrow\\ \\sigma_{NE}=\\rho\\sigma_N\\sigma_E`});
+ st.push({t:'Relative covariance matrix',tex:`\\Sigma_\\Delta=\\begin{bmatrix}${tf(g.nn*1e4,4)}&${tf(g.ne*1e4,4)}\\\\${tf(g.ne*1e4,4)}&${tf(g.ee*1e4,4)}\\end{bmatrix}\\times10^{-4}\\ \\text{${u}}^2`,x:'Order (ΔN, ΔE).'},
+ {t:'Eigenvalues',tex:`\\lambda_{1,2}=\\frac{${tf(g.nn*1e4,4)}+${tf(g.ee*1e4,4)}}{2}\\pm\\sqrt{\\Big(\\frac{${tf(g.nn*1e4,4)}-${tf(g.ee*1e4,4)}}{2}\\Big)^2+(${tf(g.ne*1e4,4)})^2}=${tf(g.l1*1e4,4)},\\ ${tf(g.l2*1e4,4)}\\ (\\times10^{-4})`},
+ {t:'Standard ellipse',tex:`a=\\sqrt{\\lambda_1}=${tf(g.a,4)},\\quad b=\\sqrt{\\lambda_2}=${tf(g.b,4)}\\ \\text{${u}},\\quad \\phi=\\tfrac12\\operatorname{atan2}(2\\sigma_{NE},\\sigma_N^2-\\sigma_E^2)=${tf(g.az,2)}^{\\circ}`},
+ {t:'95% relative ellipse (RPP)',tex:`a_{95}=${tf(K95,4)}\\times${tf(g.a,4)}=${tf(g.a95,4)}\\ \\text{${u}},\\quad b_{95}=${tf(g.b95,4)}\\ \\text{${u}}`},
+ {t:'Allowable RPP',tex:`${tf(r.c,3)}+${tf(r.ppm,0)}\\times10^{-6}\\times${tf(g.D,2)}=${tf(r.c,3)}+${tf(r.ppm*1e-6*g.D,4)}=${tf(g.allow,4)}\\ \\text{${u}}`},
+ {t:'Check',tex:`\\frac{a_{95}}{\\text{allowable}}=\\frac{${tf(g.a95,4)}}{${tf(g.allow,4)}}=${tf(g.ratio,3)}\\ ${g.ok?'\\le':'>'}\\ 1`,x:g.ok?'Governing tie meets the standard, so every tie does.':'Governing tie exceeds the standard.'});
+ r.valid.filter(o=>o!==g).forEach(o=>st.push({t:`Tie ${esc(o.from)}–${esc(o.to)}`,tex:`a=${tf(o.a,4)},\\ a_{95}=${tf(o.a95,4)},\\ \\text{allow}=${tf(r.c,3)}+${tf(r.ppm*1e-6*o.D,4)}=${tf(o.allow,4)}\\ \\Rightarrow\\ ${tf(o.ratio,3)}`}));
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgDist(P){const r=APP.R,o=AK.chartBase(P,`Distance between corners (${r?r.u:'ft'})`,`RPP (${r?r.u:'ft'})`);if(!r)return{type:'line',data:{datasets:[]},options:o};
+ const xm=niceUp(Math.max(100,...r.valid.map(q=>q.D))*1.2),xs=[0,xm];
+ o.plugins.tooltip.callbacks={label:c=>c.raw.lab?`${c.raw.lab}: a95 ${f(c.parsed.y,3)}, D ${f(c.parsed.x,1)}`:`Allowable ${f(c.parsed.y,3)}`};
+ o.scales.x.min=0;o.scales.x.max=xm;o.scales.y.min=0;
+ return{type:'line',data:{datasets:[{label:'Allowable RPP',data:xs.map(x=>({x,y:r.c+r.ppm*1e-6*x})),borderColor:P.bad,borderWidth:2.2,borderDash:[7,5],pointRadius:0},
+  {label:'Ties, pass',type:'scatter',data:r.valid.filter(q=>q.ok).map(q=>({x:q.D,y:q.a95,lab:`${q.from}–${q.to}`})),backgroundColor:P.ok,pointRadius:6},
+  {label:'Ties, fail',type:'scatter',data:r.bad.map(q=>({x:q.D,y:q.a95,lab:`${q.from}–${q.to}`})),backgroundColor:P.bad,pointStyle:'triangle',pointRadius:8}]},options:o}}
+function cfgSig(P){const r=APP.R,o=AK.chartBase(P,`Tie length (${r?r.u:'ft'})`,'Max direction σ (″)');if(!r)return{type:'line',data:{datasets:[]},options:o};
+ o.scales.y2={position:'right',ticks:{color:P.mute},grid:{drawOnChartArea:false},border:{color:P.line},title:{display:true,text:`Max σ along tie (${r.u})`,color:P.mute},min:0};
+ const xm=niceUp(Math.max(100,...r.valid.map(q=>q.D))*1.2),x0=xm*0.04,xs=[];for(let i=0;i<=60;i++)xs.push(x0+(xm-x0)*i/60);
+ const al=x=>(r.c+r.ppm*1e-6*x)/K95;const ym=Math.ceil(Math.min(120,Math.max(20,...r.valid.map(q=>q.sDir*1.3),al(xm*0.25)/(xm*0.25)*RHO))/5)*5;
+ o.scales.x.min=0;o.scales.x.max=xm;o.scales.y.min=0;o.scales.y.max=ym;
+ return{type:'line',data:{datasets:[{label:'Max σ direction',data:xs.map(x=>({x,y:Math.min(ym*1.5,al(x)/x*RHO)})),borderColor:P.series[0],borderWidth:2.5,pointRadius:0,yAxisID:'y'},
+  {label:'Max σ along',data:xs.map(x=>({x,y:al(x)})),borderColor:P.gold,borderWidth:2.2,borderDash:[6,4],pointRadius:0,yAxisID:'y2'},
+  {label:'Your ties, σ direction',type:'scatter',data:r.valid.map(q=>({x:q.D,y:q.sDir})),backgroundColor:P.series[0],pointRadius:6,yAxisID:'y'},
+  {label:'Your ties, σ along',type:'scatter',data:r.valid.map(q=>({x:q.D,y:q.sAlong})),backgroundColor:P.gold,pointStyle:'rectRot',pointRadius:7,yAxisID:'y2'}]},options:o}}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'survey.alta-rpp',
+ defaults:{proj:'Sample ALTA/NSPS survey, Block 1205 Lot 7',by:'',unit:'ft',cF:0.07,cM:0.02,ppm:50,mode:'tie',
+  corners:[{id:'A',N:452118.402,E:571903.226},{id:'B',N:452305.118,E:572021.774},{id:'C',N:452214.661,E:572322.519},{id:'D',N:452012.334,E:572190.005}],
+  ties:[{from:'A',to:'B',sd:0.012,sa:4},{from:'B',to:'C',sd:0.015,sa:5},{from:'C',to:'D',sd:0.018,sa:6},{from:'D',to:'A',sd:0.028,sa:14},{from:'A',to:'C',sd:0.020,sa:8},{from:'B',to:'D',sd:0.022,sa:9}]},
+ forms:{
+  '#inStd':[{k:'unit',label:'Units',type:'seg',options:[['ft','US survey / international feet'],['m','Metres']]},
+   {grid:2,fields:[{k:'cF',label:'Constant term',unit:'ft',type:'number',min:0,max:1,step:0.005,show:S=>S.unit!=='m'},{k:'cM',label:'Constant term',unit:'m',type:'number',min:0,max:0.5,step:0.001,show:S=>S.unit==='m'},{k:'ppm',label:'Distance term',unit:'ppm',type:'number',min:0,max:1000,step:1}]},
+   {html:'<p class="note">ALTA/NSPS 2026 (and 2021): 2 cm (0.07 ft) + 50 ppm at 95% confidence. Use other values only if the contract specifies them.</p>'}],
+  '#inMode':[{k:'mode',label:'Precision entered as',type:'select',options:[['tie','Tie standard errors: σ distance and σ direction'],['ell','Relative standard ellipse (1σ): a, b, azimuth'],['e95','Relative 95% ellipse: a95, b95, azimuth'],['cov','Covariance: σΔN, σΔE, correlation ρ']]}]},
+ setup(S,update){UPD=update;buildCorners(S);buildTies(S)},
+ onSync(S){buildCorners(S);buildTies(S)},
+ calc,
+ render(S,r){const u=r.u;
+  if(S.mode!==builtMode||S.unit!==builtUnit){if(S.mode!==builtMode)convert(S);buildCorners(S);buildTies(S);setTimeout(()=>UPD&&UPD(),0)}
+  r.lines.forEach(o=>{if(o.valid)lastCov[o.i]={nn:o.nn,ee:o.ee,ne:o.ne,sAlong:o.sAlong,sDir:o.sDir}});
+  const C=new Set(r.corners.map(c=>key(c.id)));document.querySelectorAll('#ties input[data-k=from],#ties input[data-k=to]').forEach(i=>i.setAttribute('aria-invalid',!C.has(key(i.value))));
+  const st=$('#rst');const g=r.gov,W=[];
+  if(!g){$('#rv').textContent='-';$('#ru').textContent='';$('#rs').textContent='Enter corners and ties';st.hidden=false;st.className='status bad';st.textContent='Cannot check';}
+  else{$('#rk').textContent=`Governing tie ${g.from}–${g.to}, a95 / allowable`;$('#rv').textContent=f(g.ratio,Math.abs(g.ratio-1)<0.005?3:2);$('#ru').textContent='';
+   $('#rs').textContent=`a95 ${f(g.a95,3)} ${u} vs ${f(g.allow,3)} ${u} allowable`;st.hidden=false;st.className='status '+(r.pass?'ok':'bad');st.textContent=r.pass?'Meets ALTA RPP':`Exceeds on ${r.bad.length} tie${r.bad.length>1?'s':''}`}
+  r.bad.forEach(o=>W.push({t:`Tie ${esc(o.from)}–${esc(o.to)}: a95 = ${f(o.a95,3)} ${u} exceeds ${f(o.allow,3)} ${u} (ratio ${f(o.ratio,2)}). ${o.sAlong>=o.sAcross?`Along-line error governs; reduce σ along below ${f(o.allow/K95,3)} ${u}`:`Direction error governs; reduce σ direction below ${f(o.allow/K95/o.D*RHO,1)}″`} with added redundant ties, or state the reason on the survey as the standard requires.`,cls:'bad'}));
+  r.invalid.forEach(o=>W.push(`Tie ${o.i+1} (${esc(o.from)||'?'}–${esc(o.to)||'?'}): ${esc(o.err)}.`));
+  if(r.dup.length)W.push({t:`Duplicate corner ID ${esc(r.dup.join(', '))}; only the first is used.`,cls:'bad'});
+  if(r.missing.length)W.push(`${r.missing.length} of ${r.nPairs} corner pairs have no tie (${esc(r.missing.slice(0,6).join(', '))}${r.missing.length>6?', …':''}). RPP applies between any two corners; take the relative ellipses for these pairs from the adjustment.`);
+  if(r.mode==='tie'&&r.valid.some(o=>S.ties[o.i].sa>120))W.push('A direction σ above 120″ was entered; the field is in arc-seconds, not degrees or minutes.');
+  if(r.valid.some(o=>o.a95>0&&o.D>0&&o.a95<0.002*(r.u==='m'?0.3048:1)))W.push(`A tie has a95 under ${r.u==='m'?'0.6 mm':'0.002 ft'}; check that the standard errors include centring and are correctly scaled.`);
+  if(r.u==='ft'&&Math.abs(r.c-0.07)>1e-9||r.u==='m'&&Math.abs(r.c-0.02)>1e-9||r.ppm!==50)W.push(`Allowable differs from the ALTA/NSPS 2 cm (0.07 ft) + 50 ppm; confirm it is a contract requirement.`);
+  if(g&&r.pass)W.push({t:`All ${r.valid.length} ties meet 2 cm + 50 ppm at 95%. Largest ratio ${f(g.ratio,2)} on ${esc(g.from)}–${esc(g.to)}.`,cls:'ok'});
+  AK.warns($('#warns'),W);
+  $('#tieOut').textContent=`${r.valid.length} ties, ${r.nCovered} of ${r.nPairs} pairs`;
+  AK.kpis($('#kpis'),[g&&{l:'Largest a95',v:f(Math.max(...r.valid.map(o=>o.a95)),3),u},g&&{l:'Governing allowable',v:f(g.allow,3),u},{l:'Ties failing',v:String(r.bad.length),cls:r.bad.length?'bad':''},{l:'Pairs covered',v:`${r.nCovered} / ${r.nPairs}`},g&&{l:'Max σ along, governing tie',v:f(g.allow/K95,3),u}]);
+  draw(S,r);table(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cDist',cfgDist);AK.chart('cSig',cfgSig)},
+ scenarios:{cols:[['Mode',(S,r)=>MODES[r.mode].lab],['Ties',(S,r)=>r.valid.length],['Pairs',(S,r)=>`${r.nCovered}/${r.nPairs}`],['Governing',(S,r)=>r.gov?`${r.gov.from}–${r.gov.to}`:'-'],[`Max a95`,(S,r)=>r.gov?`${f(Math.max(...r.valid.map(o=>o.a95)),3)} ${r.u}`:'-'],['Max ratio',(S,r)=>r.gov?f(r.gov.ratio,2):'-'],['Result',(S,r)=>r.pass?'Meets':'Exceeds']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#plan'),1200);const c1=await AK.chartPNG(cfgDist,640,280),c2=await AK.chartPNG(cfgSig,640,280);const u=r.u,g=r.gov,M=MODES[r.mode];
+  return{title:'ALTA/NSPS Relative Positional Precision',short:'ALTA relative positional precision',filename:`ALTA RPP ${S.proj||''}`,
+   headline:{label:g?`Governing tie ${g.from}-${g.to}: a95 / allowable`:'No valid tie',value:g?`${f(g.ratio,2)}  ${r.pass?'MEETS':'EXCEEDS'}`:'-',side:g?[`a95 = ${f(g.a95,3)} ${u}`,`Allowable = ${f(g.allow,3)} ${u}`,`${r.valid.length} ties, ${r.bad.length} failing`,`${r.nCovered} of ${r.nPairs} corner pairs tested`]:[]},
+   sections:[{h:'Standard and inputs',kv:[['Allowable RPP',`${f(r.c,3)} ${u} + ${f(r.ppm,0)} ppm x D, 95% confidence`],['Standard','ALTA/NSPS Minimum Standard Detail Requirements (2026; same limit in 2021)'],['Precision entered as',M.lab],['95% factor (2D)',`k = sqrt(-2 ln 0.05) = ${f(K95,4)}`],['Corners',r.corners.map(c=>`${c.id} (${f(c.N,3)}, ${f(c.E,3)})`).join('; ')]]},
+    fig&&{h:'Plan',image:fig,caption:'Ties with 95% relative ellipses (solid) and allowable circles (dashed) at each midpoint, enlarged as noted; inset shows the governing tie.',maxH:280},
+    {pagebreak:true},
+    {h:'Results by tie',table:{head:[['Tie','D','a 1s','b 1s','Az of a','a95','Allowable','Ratio','Result']],body:r.lines.map(o=>o.valid?[`${o.from}-${o.to}`,f(o.D,2),f(o.a,4),f(o.b,4),dms(o.az),f(o.a95,3),f(o.allow,3),f(o.ratio,2),o.ok?'Meets':'Exceeds']:[`${o.from||'?'}-${o.to||'?'}`,o.err,'','','','','','',''])},right:[1,2,3,4,5,6,7]},
+    {h:'Inputs by tie',table:{head:[['Tie',...M.cols.map(c=>`${c[1]}${c[2]?` (${c[2]==='u'?u:c[2]==='″'?'sec':c[2]})`:''}`)]],body:S.ties.map(t=>[`${t.from}-${t.to}`,...M.cols.map(c=>num(t[c[0]])?String(t[c[0]]):'')])},right:M.cols.map((c,i)=>i+1)},
+    g&&{h:'Computation (governing tie)',lines:[`1. D = sqrt(dN^2 + dE^2) = sqrt(${f(g.dN,3)}^2 + ${f(g.dE,3)}^2) = ${f(g.D,3)} ${u}; azimuth ${f(g.alpha,4)} deg`,`2. Relative covariance (dN, dE): sNN = ${g.nn.toExponential(4)}, sEE = ${g.ee.toExponential(4)}, sNE = ${g.ne.toExponential(4)} ${u}^2`,
+     `3. lambda1,2 = (sNN+sEE)/2 +/- sqrt(((sNN-sEE)/2)^2 + sNE^2) = ${g.l1.toExponential(4)}, ${g.l2.toExponential(4)}`,`4. a = sqrt(lambda1) = ${f(g.a,4)}; b = ${f(g.b,4)} ${u}; azimuth of a = ${f(g.az,2)} deg`,
+     `5. a95 = 2.4477 a = ${f(g.a95,4)} ${u}`,`6. Allowable = ${f(r.c,3)} + ${f(r.ppm,0)}e-6 x ${f(g.D,2)} = ${f(g.allow,4)} ${u}`,`7. Ratio = ${f(g.ratio,3)} -> ${g.ok?'meets':'exceeds'}`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'RPP against distance',image:{url:c1,w:640,h:280},maxH:210},c2&&{h:'Largest standard errors that pass',image:{url:c2,w:640,h:280},maxH:210}],
+   footer:'RPP from the entered standard errors at 95% (k = 2.4477). Results depend on correctly scaled covariances; confirm the edition of the standard cited in the contract.'}}
+});
+}
+</script>
+</body>
+</html>

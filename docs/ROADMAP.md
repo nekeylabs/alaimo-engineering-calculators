@@ -32,10 +32,7 @@ Shown as "Planned" on the site. To build one, follow [BUILDING-A-CALCULATOR.md](
 
 - **Area & lot subdivision**: Area by coordinates and cut-off lines for a required area. (COGO)
 - **Line intersections**: Bearing-bearing, bearing-distance and distance-distance intersections. (COGO)
-- **Spiral curves**: Clothoid elements and stakeout. (AREMA)
 - **Angle & unit conversions**: DMS, decimal degrees, gons and US survey vs international foot. (NIST)
-- **ALTA relative positional precision**: RPP check of measured ties against the 2 cm + 50 ppm standard. (ALTA/NSPS)
-- **Vertical curve stakeout**: Grade-stake elevations at stations along a vertical curve. (Layout)
 ### Planning & Zoning
 
 
