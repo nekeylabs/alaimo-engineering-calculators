@@ -1,6 +1,6 @@
-# Roadmap: suggested next calculators
+# Roadmap: planned calculators
 
-These calculators appear as "Coming soon" cards on the site. They are the next most-used tools for each discipline, chosen to round each discipline out to twelve. To build one, follow [BUILDING-A-CALCULATOR.md](BUILDING-A-CALCULATOR.md), then set its `status` to `'ready'` in `assets/js/catalog.js` and run `python3 tools/gen-readme.py`.
+Shown as "Planned" on the site. To build one, follow [BUILDING-A-CALCULATOR.md](BUILDING-A-CALCULATOR.md), then set its `status` to `'ready'` in `assets/js/catalog.js` and run `python3 tools/gen-readme.py`.
 
 ### Transportation & Traffic
 
