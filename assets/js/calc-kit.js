@@ -178,7 +178,7 @@ async function pdf(opts){if(!window.jspdf){toast('PDF library is still loading, 
   doc.setTextColor(201,214,230);doc.setFontSize(9);doc.text(clean(hl.label),M+16,y+20);
   doc.setFont('helvetica','bold');doc.setFontSize(24);doc.setTextColor(255);doc.text(clean(hl.value),M+16,y+52);
   doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.setTextColor(...GD);if(hl.side)doc.text(hl.side.map(clean).slice(0,4),W-M-16,y+20,{align:'right'});y+=88}
- for(const s of (opts.sections||[]).filter(Boolean)){
+ for(const s of (opts.sections||[]).filter(s=>s&&!(s.notes&&!s.notes.length&&!s.kv&&!s.table&&!s.lines&&!s.image))){
   if(s.pagebreak){doc.addPage();head();y=80;continue}
   // keep a heading with the start of its content (no orphaned headings)
   let first=40;if(s.image&&s.image.url){const bw0=W-2*M,mh=s.maxH||260;first=Math.min(bw0*s.image.h/s.image.w,mh)+30}else if(s.table||s.kv)first=70;

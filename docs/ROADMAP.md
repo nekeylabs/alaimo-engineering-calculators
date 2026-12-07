@@ -19,9 +19,7 @@ Shown as "Planned" on the site. To build one, follow [BUILDING-A-CALCULATOR.md](
 - **Segmental wall quantities**: Block count, cap and geogrid for segmental retaining walls. (Quantities)
 ### Structural
 
-- **Snow load & drift**: Flat roof snow and leeward drift surcharge. (ASCE 7-22)
-- **Wind pressure**: Velocity pressure and design pressures for MWFRS. (ASCE 7-22)
-- **Anchor bolt checks**: Steel and concrete breakout strength in tension and shear. (ACI 318-19)
+
 ### Surveying & Geomatics
 
 

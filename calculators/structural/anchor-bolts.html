@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Anchor Bolt Checks, Cast-in Headed Anchors (ACI 318-19 Ch. 17) | Alaimo Engineering Calculators</title>
+<meta name="description" content="ACI 318-19 Chapter 17 design strength of cast-in headed anchors and anchor groups: steel, concrete breakout, pullout and side-face blowout in tension; steel, breakout and pryout in shear; tension-shear interaction.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Structural</a><span class="sep">/</span><span>Anchor bolt checks</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Structural</div>
+  <h1>Anchor bolt checks</h1>
+  <p>Design strength of a cast-in headed anchor or rectangular anchor group by ACI 318-19 Chapter 17, in tension, in shear toward one edge, and in combined tension and shear. Supplementary reinforcement, adhesive and post-installed anchors, and seismic provisions are excluded.</p>
+  <div class="proj">
+   <div><label for="proj">Project / connection</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="N_{cbg}=\frac{A_{Nc}}{A_{Nco}}\psi_{ec,N}\psi_{ed,N}\psi_{c,N}\psi_{cp,N}\,k_c\lambda_a\sqrt{f'_c}\,h_{ef}^{1.5}" data-inline></span><small>Forces in lb (shown in kips), lengths in in., f&prime;<sub>c</sub> in psi, k<sub>c</sub> = 24 for cast-in anchors</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Anchors <span>Cast-in headed bolts or studs</span></h2><div id="inAnc"></div></div>
+  <div class="sec"><h2>Layout <span>Rectangular group; shear acts toward the front edge</span></h2><div id="inLay"></div></div>
+  <div class="sec"><h2>Concrete <span>Strength, weight and cracking</span></h2><div id="inCon"></div></div>
+  <div class="sec"><h2>Factored loads <span>Total on the group, strength level</span></h2><div id="inLoad"></div></div>
+  <div class="sec"><h2>Strength reduction factors <span>ACI 318-19 Table 17.5.3, Condition B</span></h2><div id="inPhi"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="sec" viewBox="0 0 800 520" role="img" aria-label="Plan of the anchor group with projected breakout areas, and a section through the embedment"></svg>
+   <div class="qbox"><div class="k" id="rk">Governing utilisation</div><div class="q"><span id="rv">-</span><small id="ru"></small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="scroll" style="padding:4px 16px 0"><table class="tbl" id="mtab"></table></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>How each failure mode responds to embedment and edge distance, and where the design sits on the interaction diagram.</p>
+ <div class="charts">
+  <div class="card"><h3>Tension strengths against embedment</h3><p class="sub">Group design strengths in tension as h<sub>ef</sub> varies, other inputs fixed. The dashed line is N<sub>ua</sub>; the dot is your h<sub>ef</sub>.</p><div class="cfig"><canvas id="cHef"></canvas></div></div>
+  <div class="card"><h3>Shear strengths against edge distance</h3><p class="sub">Group design strengths in shear as the front edge distance varies. Breakout is the governing row case, scaled to total V; the drop where c<sub>F</sub> passes s<sub>y</sub> is the front-row full-shear case. The dashed line is V<sub>ua</sub>.</p><div class="cfig"><canvas id="cEdge"></canvas></div></div>
+  <div class="card"><h3>Tension-shear interaction</h3><p class="sub">ACI 318-19 Section 17.8 trilinear limit in terms of N<sub>ua</sub>/&phi;N<sub>n</sub> and V<sub>ua</sub>/&phi;V<sub>n</sub>. The dot is your design.</p><div class="cfig"><canvas id="cInt"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. 4 x 3/4 in, hef 9 in, 6 in edge" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Anchor forces</b>The base plate is rigid. Tension N<sub>ua</sub> is shared equally, plus an elastic share of N<sub>ua</sub>e&prime;<sub>N</sub> about the group centroid for the outermost anchor. Shear V<sub>ua</sub> is shared equally by all anchors for the steel check.</div>
+  <div><b>2. Tension modes</b>Steel (per anchor), concrete breakout (group, projected area A<sub>Nc</sub> with &psi; factors), pullout (per anchor), and side-face blowout where h<sub>ef</sub> &gt; 2.5c<sub>a1</sub>. If three or more edges are closer than 1.5h<sub>ef</sub>, h<sub>ef</sub> is replaced by max(c<sub>a,max</sub>/1.5, s/3).</div>
+  <div><b>3. Shear modes</b>Steel (per anchor, 0.6A<sub>se</sub>f<sub>uta</sub> for headed bolts, &times;0.8 with a grout pad), pryout (k<sub>cp</sub>N<sub>cpg</sub>), and breakout toward the front edge for three cases: front row with V/rows, back row with full V, and front row with full V where the row spacing is less than the front edge distance (the load-distribution cases in the ACI 318-19 commentary on shear breakout of groups; confirm the case selection for the attachment). Anchors welded to the plate use the back-row case only.</div>
+  <div><b>4. Narrow members</b>Where both side edges and the thickness are less than 1.5c<sub>a1</sub>, c<sub>a1</sub> is limited to max(c<sub>a2,max</sub>/1.5, h<sub>a</sub>/1.5, s/3). Projected areas use each gap capped at 3h<sub>ef</sub> (tension) or 3c<sub>a1</sub> (shear), so widely spaced anchors are not double counted.</div>
+  <div><b>5. Interaction</b>&zeta;<sub>N</sub> and &zeta;<sub>V</sub> are the largest demand/strength ratios in tension and shear. If either is &le; 0.2 the other alone must be &le; 1.0; otherwise &zeta;<sub>N</sub> + &zeta;<sub>V</sub> &le; 1.2. The headline utilisation is the largest of &zeta;<sub>N</sub>, &zeta;<sub>V</sub> and (&zeta;<sub>N</sub> + &zeta;<sub>V</sub>)/1.2. All values are closed form; no iteration.</div>
+  <div><b>6. Checks</b>Status passes when every mode is &le; 1.0 and the interaction holds. Warnings flag spacing below 4d<sub>a</sub>, f&prime;<sub>c</sub> above 10,000 psi, h<sub>ef</sub> above 25 in., eccentricity on a single line of anchors, and the excluded cases.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Cast-in headed anchors in normal or lightweight concrete, with no supplementary reinforcement (Condition B). (2) Rectangular group, rigid attachment. (3) Shear acts perpendicular to the front edge, toward it. (4) Static or wind loading; the seismic requirements of Section 17.10 are not applied. (5) The concrete is cracked unless the analysis shows f<sub>t</sub> &lt; f<sub>r</sub> at service loads.</p>
+
+ <div class="thm"><b>1. Basic breakout strength and the 35&deg; cone.</b> The Concrete Capacity Design (CCD) method idealises the breakout body as a pyramid whose sides slope at about 35&deg; to the surface, so it reaches 1.5h<sub>ef</sub> from the anchor (tan 35&deg; &asymp; 1/1.5). For a single anchor far from edges the projected area is a square of side 3h<sub>ef</sub>:
+  <div class="eq" data-tex="A_{Nco}=(3h_{ef})^2=9h_{ef}^2"></div>
+  The failure is governed by concrete tensile strength (&prop; &radic;f&prime;<sub>c</sub>) acting over an area &prop; h<sub>ef</sub>&sup2;, reduced by a size effect &prop; h<sub>ef</sub><sup>&minus;1/2</sup> from fracture mechanics, giving
+  <div class="eq" data-tex="N_b=k_c\lambda_a\sqrt{f'_c}\,h_{ef}^{1.5},\qquad k_c=24\ \Big[\tfrac{\text{lb}}{\text{psi}^{1/2}\,\text{in.}^{1.5}}\Big]"></div>
+  k<sub>c</sub> = 24 is a 5% fractile of tests on cast-in anchors in cracked concrete, in US units; &radic;psi &times; in.<sup>1.5</sup> &times; 24 gives lb. For 11 &le; h<sub>ef</sub> &le; 25 in. ACI permits N<sub>b</sub> = 16&lambda;<sub>a</sub>&radic;f&prime;<sub>c</sub>h<sub>ef</sub><sup>5/3</sup>.</div>
+
+ <div class="thm"><b>2. Edge, eccentricity and cracking factors.</b> An edge closer than 1.5h<sub>ef</sub> truncates the pyramid (captured by A<sub>Nc</sub>) and also disturbs the stress field, so ACI adds a linear reduction to 0.7 at the edge:
+  <div class="eq" data-tex="\psi_{ed,N}=0.7+0.3\frac{c_{a,min}}{1.5h_{ef}}\ \ (c_{a,min}<1.5h_{ef}),\qquad \psi_{ec,N}=\frac{1}{1+\frac{2e'_N}{3h_{ef}}}"></div>
+  &psi;<sub>c,N</sub> = 1.25 for cast-in anchors in uncracked concrete, since k<sub>c</sub> is calibrated to cracked concrete.</div>
+
+ <div class="thm"><b>3. Theorem: anchors spaced at 3h<sub>ef</sub> or more act independently in breakout.</b> For two anchors at spacing s far from edges, the projected area is the union of two squares of side 3h<sub>ef</sub>:
+  <div class="eq" data-tex="A_{Nc}=3h_{ef}\,(3h_{ef}+\min(s,3h_{ef}))\quad\Longrightarrow\quad \frac{A_{Nc}}{A_{Nco}}=1+\frac{\min(s,3h_{ef})}{3h_{ef}}"></div>
+  The ratio grows linearly with s until s = 3h<sub>ef</sub>, where it reaches 2 = n and stays there. So N<sub>cbg</sub> = 2N<sub>cb</sub> for s &ge; 3h<sub>ef</sub>: the cones no longer overlap and each anchor develops its full single-anchor strength. This is why each gap in A<sub>Nc</sub> is capped at 3h<sub>ef</sub>, and A<sub>Nc</sub> &le; nA<sub>Nco</sub> follows. &#8718;</div>
+
+ <div class="thm"><b>4. Pullout and side-face blowout.</b> A headed anchor pulls out when the bearing stress under the head crushes the concrete; tests give about 8f&prime;<sub>c</sub> at the 5% fractile in cracked concrete:
+  <div class="eq" data-tex="N_p=8A_{brg}f'_c,\qquad N_{pn}=\psi_{c,P}N_p\ \ (\psi_{c,P}=1.4\ \text{uncracked})"></div>
+  Near an edge the lateral bursting force from the head can split off the side cover first. For h<sub>ef</sub> &gt; 2.5c<sub>a1</sub>:
+  <div class="eq" data-tex="N_{sb}=160\,c_{a1}\sqrt{A_{brg}}\,\lambda_a\sqrt{f'_c},\qquad N_{sbg}=\Big(1+\frac{s}{6c_{a1}}\Big)N_{sb}"></div>
+  multiplied by (1 + c<sub>a2</sub>/c<sub>a1</sub>)/4 when c<sub>a2</sub> &lt; 3c<sub>a1</sub>. 160 carries lb/(in.<sup>2</sup>&middot;psi<sup>1/2</sup>): in. &times; in. &times; &radic;psi &times; 160 = lb. A<sub>brg</sub> of a heavy hex head is (&radic;3/2)F&sup2; &minus; &pi;d<sub>a</sub>&sup2;/4 with F = 1.5d<sub>a</sub> + 1/8 in. across flats.</div>
+
+ <div class="thm"><b>5. Shear breakout.</b> The breakout toward a free edge is a half-pyramid on the side face, 1.5c<sub>a1</sub> each side of the anchor and 1.5c<sub>a1</sub> deep, so A<sub>Vco</sub> = 2(1.5c<sub>a1</sub>)(1.5c<sub>a1</sub>) = 4.5c<sub>a1</sub>&sup2;. The basic strength is
+  <div class="eq" data-tex="V_b=\min\Big[7\Big(\frac{l_e}{d_a}\Big)^{0.2}\sqrt{d_a}\,\lambda_a\sqrt{f'_c}\,c_{a1}^{1.5},\ \ 9\lambda_a\sqrt{f'_c}\,c_{a1}^{1.5}\Big],\qquad l_e=\min(h_{ef},8d_a)"></div>
+  with &psi;<sub>ed,V</sub> = 0.7 + 0.3c<sub>a2</sub>/(1.5c<sub>a1</sub>), &psi;<sub>c,V</sub> = 1.4 uncracked (1.0 cracked without edge reinforcement), and &psi;<sub>h,V</sub> = &radic;(1.5c<sub>a1</sub>/h<sub>a</sub>) &ge; 1 for thin members. Pryout behind the anchor mobilises a tension-like cone: V<sub>cpg</sub> = k<sub>cp</sub>N<sub>cpg</sub>, k<sub>cp</sub> = 1.0 for h<sub>ef</sub> &lt; 2.5 in., 2.0 otherwise.</div>
+
+ <div class="thm"><b>6. Steel strength and the threaded area.</b> The tensile stress area of a UNC thread with n<sub>t</sub> threads per inch is
+  <div class="eq" data-tex="A_{se}=\frac{\pi}{4}\Big(d_a-\frac{0.9743}{n_t}\Big)^2,\qquad N_{sa}=A_{se,N}f_{uta},\quad V_{sa}=0.6A_{se,V}f_{uta}\ (\text{headed bolt})"></div>
+  with f<sub>uta</sub> &le; min(1.9f<sub>ya</sub>, 125,000 psi). The 0.6 factor is the shear-to-tension strength ratio of steel with threads in the shear plane; headed studs welded to a plate use 1.0.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Cast-in headed bolts and headed studs only. Hooked bolts (different pullout), adhesive anchors (bond strength, Section 17.6.5), and post-installed expansion, undercut and screw anchors (product-specific values) are excluded.</li>
+  <li>No supplementary or anchor reinforcement (Condition B, &psi;<sub>c,V</sub> &le; 1.0 in cracked concrete). Where reinforcement is detailed to carry the load, use the anchor reinforcement provisions of Chapter 17 and Condition A.</li>
+  <li>Not for Seismic Design Category C to F where Section 17.10 applies (the 0.75 factor on concrete modes and the ductility requirements).</li>
+  <li>Shear perpendicular to one edge only. Shear parallel to an edge, shear at an angle, corner conditions with two edges in shear, and torsion on the group are not checked.</li>
+  <li>The rigid-plate elastic distribution is for tension eccentricity in one direction. Base plates with compression bearing under moment need a separate plate analysis to find the anchor tension.</li>
+  <li>Minimum edge distance, spacing and thickness (Section 17.9) and the concrete cover required for durability are not enforced, only flagged.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>ACI Committee 318 (2019). Building Code Requirements for Structural Concrete (ACI 318-19) and Commentary (ACI 318R-19). American Concrete Institute. Chapter 17, Anchoring to Concrete.</li>
+  <li>Fuchs, W., Eligehausen, R., and Breen, J. E. (1995). Concrete Capacity Design (CCD) approach for fastening to concrete. ACI Structural Journal, 92(1), 73-94.</li>
+  <li>ASTM F1554 (current edition). Standard Specification for Anchor Bolts, Steel, 36, 55, and 105-ksi Yield Strength. ASTM International.</li>
+  <li>ASME B18.2.2 (current edition). Nuts for General Applications: Machine Screw Nuts, and Hex, Square, Hex Flange, and Coupling Nuts. ASME (heavy hex nut dimensions).</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,svg,pal}=AK;
+const DIA=[[0.5,13,'1/2'],[0.625,11,'5/8'],[0.75,10,'3/4'],[0.875,9,'7/8'],[1,8,'1'],[1.125,7,'1-1/8'],[1.25,7,'1-1/4'],[1.5,6,'1-1/2']];
+const MAT=[[36000,58000,'ASTM F1554 Gr. 36 (fy 36, fu 58 ksi)'],[55000,75000,'ASTM F1554 Gr. 55 (fy 55, fu 75 ksi)'],[105000,125000,'ASTM F1554 Gr. 105 (fy 105, fu 125 ksi)'],[0,0,'Custom']];
+const LAM=[[1,'Normal weight, λ = 1.0'],[0.85,'Sand-lightweight, λ = 0.85'],[0.75,'All-lightweight, λ = 0.75']];
+
+/* ---------- pure calculation ---------- */
+const kip=x=>x/1000;
+function anchorProps(S){const d=DIA[S.dia]||DIA[2],da=d[0],nt=d[1];const Ase=Math.PI/4*Math.pow(da-0.9743/nt,2);
+ const F=1.5*da+0.125,AbrgHex=Math.sqrt(3)/2*F*F-Math.PI*da*da/4;const Abrg=S.abrgUser?S.abrg:AbrgHex;
+ const m=MAT[S.mat]||MAT[0],fya=S.mat===3?S.fy*1000:m[0],fu=S.mat===3?S.fu*1000:m[1],futa=Math.min(fu,1.9*fya,125000);
+ return{da,nt,lab:d[2],Ase,F,AbrgHex,Abrg,fya,fu,futa}}
+/** tension breakout of the group for embedment h (after any hef' substitution) */
+function breakoutN(S,h,lam,psiEc){const nx=S.nx,ny=S.ny,e=[S.cL,S.cR,S.cB,S.cF];
+ const wid=Math.min(S.cL,1.5*h)+(nx-1)*Math.min(S.sx,3*h)+Math.min(S.cR,1.5*h),dep=Math.min(S.cB,1.5*h)+(ny-1)*Math.min(S.sy,3*h)+Math.min(S.cF,1.5*h);
+ const ANc=wid*dep,ANco=9*h*h,camin=Math.min(...e),psiEd=camin>=1.5*h?1:0.7+0.3*camin/(1.5*h),psiC=S.crack?1.0:1.25;
+ const big=h>=11&&h<=25,Nb=big?16*lam*Math.sqrt(S.fc)*Math.pow(h,5/3):24*lam*Math.sqrt(S.fc)*Math.pow(h,1.5);
+ return{wid,dep,ANc,ANco,camin,psiEd,psiC,psiEc,big,Nb,N:ANc/ANco*psiEc*psiEd*psiC*1.0*Nb}}
+/** shear breakout toward the front edge for edge distance ca1 (measured from the row considered) */
+function breakoutV(S,ca1in,lam,A){const nx=S.nx,cL=S.cL,cR=S.cR,ha=S.ha;let ca1=ca1in,narrow=false;
+ if(cL<1.5*ca1&&cR<1.5*ca1&&ha<1.5*ca1){const sp=nx>1?S.sx:0;const c=Math.max(Math.max(cL,cR)/1.5,ha/1.5,sp/3);if(c<ca1){ca1=c;narrow=true}}
+ const wid=Math.min(cL,1.5*ca1)+(nx-1)*Math.min(S.sx,3*ca1)+Math.min(cR,1.5*ca1),hgt=Math.min(1.5*ca1,ha);
+ const AVc=wid*hgt,AVco=4.5*ca1*ca1,ca2=Math.min(cL,cR),psiEd=ca2>=1.5*ca1?1:0.7+0.3*ca2/(1.5*ca1),psiC=S.crack?1.0:1.4,psiH=Math.max(1,Math.sqrt(1.5*ca1/ha));
+ const psiEc=1/(1+2*Math.max(S.eV,0)/(3*ca1)),le=Math.min(S.hef,8*A.da);
+ const Vb1=7*Math.pow(le/A.da,0.2)*Math.sqrt(A.da)*lam*Math.sqrt(S.fc)*Math.pow(ca1,1.5),Vb2=9*lam*Math.sqrt(S.fc)*Math.pow(ca1,1.5),Vb=Math.min(Vb1,Vb2);
+ return{ca1in,ca1,narrow,wid,hgt,AVc,AVco,ca2,psiEd,psiC,psiH,psiEc,le,Vb1,Vb2,Vb,V:AVc/AVco*psiEc*psiEd*psiC*psiH*Vb}}
+function calc(S){
+ const A=anchorProps(S),nx=Math.max(1,Math.round(S.nx)),ny=Math.max(1,Math.round(S.ny)),n=nx*ny,lam=S.lam,Nua=Math.max(S.Nua,0)*1000,Vua=Math.max(S.Vua,0)*1000;
+ const fcE=Math.min(S.fc,10000),S2=Object.assign({},S,{nx,ny,fc:fcE});
+ // anchor forces (rigid plate, eccentricity along x)
+ let sumx2=0;for(let i=0;i<nx;i++){const x=(i-(nx-1)/2)*S.sx;sumx2+=ny*x*x}
+ const xmax=(nx-1)/2*S.sx,eN=Math.max(S.eN,0),Ni=Nua/n+(sumx2>0?Nua*eN*xmax/sumx2:0),Vi=Vua/n;
+ // effective embedment for breakout (three or more edges within 1.5hef)
+ const edges=[S.cL,S.cR,S.cB,S.cF],near=edges.filter(c=>c<1.5*S.hef);let hefB=S.hef,hefMod=false;
+ if(near.length>=3){const smax=Math.max(nx>1?S.sx:0,ny>1?S.sy:0);const h2=Math.max(Math.max(...near)/1.5,smax/3);if(h2<S.hef){hefB=h2;hefMod=true}}
+ // tension
+ const Nsa=A.Ase*A.futa,psiEcN=1/(1+2*eN/(3*hefB));
+ const cb=breakoutN(S2,hefB,lam,psiEcN),cb0=breakoutN(S2,hefB,lam,1);
+ const Np=8*A.Abrg*fcE,psiCP=S.crack?1.0:1.4,Npn=psiCP*Np;
+ // side-face blowout at the nearest edge
+ const c1=Math.min(...edges),iMin=edges.indexOf(c1);let sb=null;
+ if(S.hef>2.5*c1&&c1>0){const alongX=iMin>=2,nAl=alongX?nx:ny,s=alongX?(nx-1)*S.sx:(ny-1)*S.sy,ca2=alongX?Math.min(S.cL,S.cR):Math.min(S.cB,S.cF);
+  const r2=Math.min(Math.max(ca2/c1,1),3),fac=ca2<3*c1?(1+r2)/4:1,Nsb=160*c1*Math.sqrt(A.Abrg)*lam*Math.sqrt(fcE)*fac;
+  const grp=nAl>1&&s<6*c1,Nsbg=grp?(1+s/(6*c1))*Nsb:Nsb,dem=grp?Nua*nAl/n:Ni;
+  sb={c1,edge:['left','right','back','front'][iMin],nAl,s,ca2,fac,Nsb,grp,Nsbg,dem}}
+ // shear
+ const Vsa=(S.stud?1.0:0.6)*A.Ase*A.futa*(S.grout?0.8:1);
+ const cases=[];const rowsV=ny,front=S.cF,back=S.cF+(ny-1)*S.sy;
+ if(S.welded||ny===1)cases.push({n:ny===1?'Single row, full V':'Back row, full V (welded)',ca:ny===1?front:back,V:Vua});
+ else{cases.push({n:`Front row, V/${rowsV}`,ca:front,V:Vua/rowsV});cases.push({n:'Back row, full V',ca:back,V:Vua});if(S.sy<front)cases.push({n:'Front row, full V (s < ca1)',ca:front,V:Vua})}
+ cases.forEach(c=>{c.b=breakoutV(S2,c.ca,lam,A);c.phiV=S.phiC*c.b.V;c.ratio=c.phiV>0?c.V/c.phiV:Infinity});
+ const gov=cases.reduce((a,b)=>b.ratio>a.ratio?b:a,cases[0]);
+ const kcp=S.hef<2.5?1:2,Vcp=kcp*cb0.N;
+ // ratios
+ const M=[
+  {k:'Ns',g:'T',n:'Steel, tension (per anchor)',d:Ni,phi:S.phiNs,R:Nsa},
+  {k:'Ncb',g:'T',n:`Concrete breakout, tension (${n>1?'group':'single'})`,d:Nua,phi:S.phiC,R:cb.N},
+  {k:'Np',g:'T',n:'Pullout (per anchor)',d:Ni,phi:S.phiC,R:Npn},
+  sb&&{k:'Nsb',g:'T',n:`Side-face blowout, ${sb.edge} edge`,d:sb.dem,phi:S.phiC,R:sb.Nsbg},
+  {k:'Vs',g:'V',n:`Steel, shear (per anchor)${S.grout?', grout pad':''}`,d:Vi,phi:S.phiVs,R:Vsa},
+  {k:'Vcb',g:'V',n:`Concrete breakout, shear (${gov.n})`,d:gov.V,phi:S.phiC,R:gov.b.V},
+  {k:'Vcp',g:'V',n:'Concrete pryout',d:Vua,phi:S.phiC,R:Vcp}].filter(Boolean);
+ M.forEach(m=>{m.phiR=m.phi*m.R;m.ratio=m.phiR>0?m.d/m.phiR:(m.d>0?Infinity:0)});
+ const T=M.filter(m=>m.g==='T'),V=M.filter(m=>m.g==='V');
+ const zN=Nua>0?Math.max(...T.map(m=>m.ratio)):0,zV=Vua>0?Math.max(...V.map(m=>m.ratio)):0;
+ const govT=T.reduce((a,b)=>b.ratio>a.ratio?b:a,T[0]),govV=V.reduce((a,b)=>b.ratio>a.ratio?b:a,V[0]);
+ let inter,interOK,interTxt;
+ if(zV<=0.2){inter=zN;interOK=zN<=1;interTxt='ζV ≤ 0.2: tension alone'}
+ else if(zN<=0.2){inter=zV;interOK=zV<=1;interTxt='ζN ≤ 0.2: shear alone'}
+ else{inter=(zN+zV)/1.2;interOK=zN+zV<=1.2;interTxt='ζN + ζV ≤ 1.2'}
+ const util=Math.max(zN,zV,inter);
+ const pass=M.every(m=>m.ratio<=1+1e-9)&&interOK;
+ return{fcE,A,n,nx,ny,Nua,Vua,Ni,Vi,eN,sumx2,hefB,hefMod,near:near.length,Nsa,cb,cb0,psiEcN,Np,psiCP,Npn,sb,Vsa,cases,gov,kcp,Vcp,M,zN,zV,govT,govV,inter,interOK,interTxt,util,pass,lam}}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#sec');s.innerHTML='';
+ svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const defs=svg('defs',{},s),mk=(id,c)=>{const m=svg('marker',{id,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:6,markerHeight:6,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:c},m)};
+ mk('ak',P.ink);mk('ab',P.bad);mk('an',P.series[0]);
+ const conC=P.dark?'#3a4658':'#d9d4c8',conE=P.dark?'#5b6b80':'#a9a294',nC=P.series[0],vC=P.gold;
+ const nx=r.nx,ny=r.ny,X=(nx-1)*S.sx,Y=(ny-1)*S.sy,h=r.hefB,ca1=r.gov.b.ca1;
+ /* plan view: x right, y up toward the front edge (shear direction) */
+ const ext=Math.max(1.5*h,1.5*ca1,6)+3;
+ const vx0=-Math.min(S.cL,ext),vx1=X+Math.min(S.cR,ext),vy0=-Math.min(S.cB,ext),vy1=Y+Math.min(S.cF,ext)+0;
+ const PX0=462,PX1=785,PY0=62,PY1=470,sc=Math.min((PX1-PX0)/(vx1-vx0),(PY1-PY0)/(vy1-vy0)),ox=PX0+((PX1-PX0)-(vx1-vx0)*sc)/2,oy=PY1-((PY1-PY0)-(vy1-vy0)*sc)/2;
+ const tx=x=>ox+(x-vx0)*sc,ty=y=>oy-(y-vy0)*sc;
+ svg('rect',{x:tx(vx0),y:ty(vy1),width:(vx1-vx0)*sc,height:(vy1-vy0)*sc,fill:conC,'fill-opacity':.55},s);
+ // edges: solid where a real edge lies in view, dashed break where the concrete continues
+ const ed=(x1,y1,x2,y2,real)=>svg('line',{x1:tx(x1),y1:ty(y1),x2:tx(x2),y2:ty(y2),stroke:real?P.ink:conE,'stroke-width':real?2.5:1.2,'stroke-dasharray':real?null:'7 5'},s);
+ ed(vx0,vy0,vx0,vy1,S.cL<=ext);ed(vx1,vy0,vx1,vy1,S.cR<=ext);ed(vx0,vy0,vx1,vy0,S.cB<=ext);ed(vx0,vy1,vx1,vy1,S.cF<=ext);
+ // tension projected area
+ const ax0=-Math.min(S.cL,1.5*h),ay0=-Math.min(S.cB,1.5*h);
+ svg('rect',{x:tx(ax0),y:ty(ay0+r.cb.dep),width:r.cb.wid*sc,height:r.cb.dep*sc,fill:nC,'fill-opacity':.10,stroke:nC,'stroke-width':1.8,'stroke-dasharray':'6 4'},s);
+ svg('text',{x:tx(ax0)+5,y:ty(ay0)-6,'font-size':12.5,fill:nC,'font-weight':600,text:`ANc = ${f(r.cb.ANc,0)} in²`},s);
+ // shear breakout wedge for the governing case
+ const rowY=r.gov.ca>=S.cF+Y-1e-9&&ny>1?0:Y,yEdge=Y+S.cF;
+ if(S.cF<=ext+1e-9&&r.Vua>0){const g=r.gov.b,wl=Math.min(S.cL,1.5*g.ca1),wr=Math.min(S.cR,1.5*g.ca1);
+  svg('path',{d:`M${tx(0)},${ty(rowY)} L${tx(X)},${ty(rowY)} L${tx(X+wr)},${ty(yEdge)} L${tx(-wl)},${ty(yEdge)} Z`,fill:vC,'fill-opacity':.22,stroke:vC,'stroke-width':1.6},s)}
+ // anchors
+ const rA=Math.max(4,r.A.da/2*sc);
+ for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){svg('circle',{cx:tx(i*S.sx),cy:ty(j*S.sy),r:rA+2,fill:P.card,stroke:P.ink,'stroke-width':1.5},s);svg('circle',{cx:tx(i*S.sx),cy:ty(j*S.sy),r:rA*0.55,fill:P.ink},s)}
+ // shear arrow toward the front edge
+ if(r.Vua>0){const xc=ny>1?tx(X/2)+(nx>1?0:-rA-18):tx(X)+rA+46,y0=ny>1?ty(Y/2)+20:ty(0)+20;svg('line',{x1:xc,y1:y0,x2:xc,y2:y0-40,stroke:P.bad,'stroke-width':3,'marker-end':'url(#ab)'},s);
+  svg('text',{x:ny>1?xc-8:xc+8,y:y0-8,'text-anchor':ny>1?'end':'start','font-size':14,'font-weight':600,fill:P.bad,text:`Vua ${f(S.Vua,1)} k`},s)}
+ // dimensions
+ const dim=(x1,y1,x2,y2,t,off,anchor)=>{svg('line',{x1,y1,x2,y2,stroke:P.mute,'stroke-width':1.1,'marker-start':'url(#ak)','marker-end':'url(#ak)'},s);svg('text',{x:(x1+x2)/2+(off||0),y:(y1+y2)/2-5,'text-anchor':anchor||'middle','font-size':12.5,fill:P.ink,text:t},s)};
+ if(S.cF<=ext)dim(tx(X)+rA+16,ty(Y),tx(X)+rA+16,ty(yEdge),`cF ${f(S.cF,1)}`,6,'start');
+ if(S.cL<=ext)dim(tx(-S.cL),ty(0)+rA+18,tx(0),ty(0)+rA+18,`cL ${f(S.cL,1)}`);
+ if(S.cR<=ext)dim(tx(X),ty(0)+rA+18,tx(X+S.cR),ty(0)+rA+18,`cR ${f(S.cR,1)}`);
+ if(S.cB<=ext){const xb=nx>1?tx(X/2):tx(0)+rA+16;dim(xb,ty(-S.cB),xb,ty(0)+rA,`cB ${f(S.cB,1)}`,6,'start')}
+ if(nx>1)dim(tx(0),ty(Y)-rA-12,tx(S.sx),ty(Y)-rA-12,`sx ${f(S.sx,1)}`);
+ if(ny>1)dim(tx(0)-rA-34,ty(0),tx(0)-rA-34,ty(S.sy),`sy ${f(S.sy,1)}`,-6,'end');
+ svg('text',{x:PX1,y:PY0-36,'text-anchor':'end','font-size':13,fill:P.mute,text:`Plan, in. · ${nx} × ${ny} anchors, ${r.A.lab} in.`},s);
+ if(S.cF<=ext)svg('text',{x:(tx(vx0)+tx(vx1))/2,y:ty(vy1)-8,'text-anchor':'middle','font-size':12.5,fill:P.mute,text:'Front edge (shear toward)'},s);
+ /* section: embedment, cone and thickness, cut perpendicular to the front edge */
+ const SX0=24,SX1=425,SY0=228,SY1=492,hv=Math.max(S.hef*1.25,Math.min(S.ha,S.hef*1.8)),wv=Math.min(S.cB,1.5*h+4)+Y+Math.min(S.cF,1.5*h+4);
+ const k=Math.min((SX1-SX0)/wv,(SY1-SY0-40)/hv),top=SY0+32,x0=SX0+((SX1-SX0)-wv*k)/2+Math.min(S.cB,1.5*h+4)*k;
+ const yb=y=>x0+y*k,depth=d=>top+d*k,secR=Math.min(SX1,x0+(Y+Math.min(S.cF,1.5*h+4))*k),secL=Math.max(SX0,x0-Math.min(S.cB,1.5*h+4)*k),secB=Math.min(SY1,top+S.ha*k);
+ svg('rect',{x:secL,y:top,width:secR-secL,height:secB-top,fill:conC,'fill-opacity':.55},s);
+ svg('line',{x1:secL,y1:top,x2:secR,y2:top,stroke:P.ink,'stroke-width':2},s);
+ if(S.cF<=1.5*h+4)svg('line',{x1:secR,y1:top,x2:secR,y2:secB,stroke:P.ink,'stroke-width':2.5},s);
+ if(top+S.ha*k<=SY1)svg('line',{x1:secL,y1:secB,x2:secR,y2:secB,stroke:P.ink,'stroke-width':2},s);
+ // cone from the head at 1.5 h (35 degrees), using the effective embedment
+ const yh=depth(S.hef),ya=depth(S.hef-h);
+ const cl=Math.max(secL,yb(0)-1.5*h*k),cr=Math.min(secR,yb(Y)+1.5*h*k);
+ svg('path',{d:`M${yb(0)},${yh} L${cl},${top} L${cr},${top} L${yb(Y)},${yh} Z`,fill:nC,'fill-opacity':.14,stroke:nC,'stroke-width':1.5,'stroke-dasharray':'6 4'},s);
+ // base plate and anchors
+ svg('rect',{x:yb(0)-14,y:top-9,width:Y*k+28,height:9,fill:P.mute},s);
+ for(let j=0;j<ny;j++){const xa=yb(j*S.sy);svg('line',{x1:xa,y1:top-18,x2:xa,y2:yh,stroke:P.ink,'stroke-width':Math.max(2,r.A.da*k)},s);svg('rect',{x:xa-Math.max(5,r.A.F/2*k),y:yh-3,width:Math.max(10,r.A.F*k),height:6,fill:P.ink},s)}
+ // hef dimension
+ const dx=Math.max(SX0+70,cl-12);svg('line',{x1:dx,y1:top,x2:dx,y2:yh,stroke:P.mute,'stroke-width':1.1,'marker-start':'url(#ak)','marker-end':'url(#ak)'},s);
+ svg('text',{x:dx-6,y:(top+yh)/2+4,'text-anchor':'end','font-size':13,'font-weight':600,fill:P.ink,text:`hef ${f(S.hef,1)}`},s);
+ if(r.hefMod)svg('text',{x:dx-6,y:(top+yh)/2+20,'text-anchor':'end','font-size':12,fill:nC,text:`h'ef ${f(h,2)}`},s);
+ if(top+S.ha*k<=SY1)svg('text',{x:secR-4,y:secB-6,'text-anchor':'end','font-size':12,fill:P.mute,text:`ha ${f(S.ha,1)}`},s);
+ // loads
+ if(r.Nua>0){svg('line',{x1:yb(Y/2),y1:top-14,x2:yb(Y/2),y2:top-50,stroke:nC,'stroke-width':3,'marker-end':'url(#an)'},s);svg('text',{x:yb(Y/2)+8,y:top-38,'font-size':13,'font-weight':600,fill:nC,text:`Nua ${f(S.Nua,1)} k`},s)}
+ svg('text',{x:SX0,y:SY1+14,'font-size':12.5,fill:P.mute,text:'Section, cut toward the front edge'},s);
+ AK.legend($('#legend'),[[nC,'Tension breakout area / cone',true],[vC,`Shear breakout (${r.gov.n})`],[P.ink,'Concrete edge'],[conE,'Concrete continues',true]]);
+}
+
+/* ---------- mode table ---------- */
+function table(r){$('#mtab').innerHTML=`<thead><tr><th>Mode</th><th class="r">Demand (k)</th><th class="r">&phi;</th><th class="r">&phi;R<sub>n</sub> (k)</th><th class="r">Ratio</th></tr></thead><tbody>${r.M.map(m=>`<tr${m===r.govT||m===r.govV?' class="hi"':''}><td>${m.n}</td><td class="r">${f(kip(m.d),2)}</td><td class="r">${f(m.phi,2)}</td><td class="r">${f(kip(m.phiR),2)}</td><td class="r" style="color:${m.ratio>1?'var(--bad)':'inherit'}">${f(m.ratio,2)}</td></tr>`).join('')}<tr><td>Interaction (${r.interTxt})</td><td class="r">-</td><td class="r">-</td><td class="r">-</td><td class="r" style="color:${r.interOK?'inherit':'var(--bad)'}">${f(r.inter,2)}</td></tr></tbody>`}
+
+/* ---------- live proof (Part 1) ---------- */
+function live(S,r){const A=r.A,st=[],L=tf(r.lam,2),fc=tf(r.fcE,0),cb=r.cb;
+ st.push({t:'Effective area and steel strength',tex:`A_{se}=\\frac{\\pi}{4}\\Big(${tf(A.da,3)}-\\frac{0.9743}{${A.nt}}\\Big)^2=${tf(A.Ase,4)}\\ \\text{in.}^2,\\quad f_{uta}=\\min(${tf(A.fu,0)},\\,1.9(${tf(A.fya,0)}),\\,125{,}000)=${tf(A.futa,0)}\\ \\text{psi}`});
+ st.push({t:'Steel in tension',tex:`\\phi N_{sa}=${tf(S.phiNs,2)}(${tf(A.Ase,4)})(${tf(A.futa,0)})=${tf(kip(S.phiNs*r.Nsa),2)}\\ \\text{k}\\ ${r.M[0].ratio<=1?'\\ge':'<'}\\ N_{ua,i}=${tf(kip(r.Ni),2)}\\ \\text{k}`,x:`Highest anchor tension: N<sub>ua</sub>/n${r.eN>0&&r.sumx2>0?` + N<sub>ua</sub>e′<sub>N</sub>x<sub>max</sub>/Σx²`:''} = ${f(kip(r.Ni),3)} k. Ratio ${f(r.M[0].ratio,2)}.`});
+ if(r.hefMod)st.push({t:'Effective embedment (three or more edges within 1.5h_ef)',tex:`h'_{ef}=\\max\\Big(\\frac{c_{a,max}}{1.5},\\frac{s}{3}\\Big)=${tf(r.hefB,3)}\\ \\text{in.}`,x:`${r.near} edges closer than 1.5h<sub>ef</sub> = ${f(1.5*S.hef,2)} in.`});
+ const h=tf(r.hefB,2);
+ st.push({t:'Projected breakout area',tex:`A_{Nc}=${tf(cb.wid,2)}\\times${tf(cb.dep,2)}=${tf(cb.ANc,1)}\\ \\text{in.}^2,\\quad A_{Nco}=9h_{ef}^2=9(${h})^2=${tf(cb.ANco,1)}\\ \\text{in.}^2`,x:'Widths: edge distances capped at 1.5h<sub>ef</sub>, gaps capped at 3h<sub>ef</sub>.'});
+ st.push({t:'Basic breakout strength',tex:cb.big?`N_b=16\\lambda_a\\sqrt{f'_c}h_{ef}^{5/3}=16(${L})\\sqrt{${fc}}(${h})^{5/3}=${tf(kip(cb.Nb),2)}\\ \\text{k}`:`N_b=24\\lambda_a\\sqrt{f'_c}h_{ef}^{1.5}=24(${L})\\sqrt{${fc}}(${h})^{1.5}=${tf(kip(cb.Nb),2)}\\ \\text{k}`});
+ st.push({t:'Modification factors',tex:`\\psi_{ec,N}=${tf(cb.psiEc,3)},\\ \\psi_{ed,N}=${cb.camin>=1.5*r.hefB?'1.0':`0.7+0.3\\frac{${tf(cb.camin,2)}}{1.5(${h})}=${tf(cb.psiEd,3)}`},\\ \\psi_{c,N}=${tf(cb.psiC,2)},\\ \\psi_{cp,N}=1.0`,x:S.crack?'Cracked concrete.':'Uncracked concrete, cast-in.'});
+ st.push({t:'Concrete breakout in tension',tex:`\\phi N_{cbg}=${tf(S.phiC,2)}\\cdot\\frac{${tf(cb.ANc,1)}}{${tf(cb.ANco,1)}}(${tf(cb.psiEc,3)})(${tf(cb.psiEd,3)})(${tf(cb.psiC,2)})(${tf(kip(cb.Nb),2)})=${tf(kip(S.phiC*cb.N),2)}\\ \\text{k}`,x:`N<sub>ua</sub> = ${f(S.Nua,2)} k; ratio ${f(r.M[1].ratio,2)}.`});
+ st.push({t:'Pullout',tex:`\\phi N_{pn}=${tf(S.phiC,2)}(${tf(r.psiCP,1)})(8)(${tf(A.Abrg,3)})(${fc})=${tf(kip(S.phiC*r.Npn),2)}\\ \\text{k per anchor}`,x:`A<sub>brg</sub> ${S.abrgUser?'entered':`heavy hex: 0.866(${f(A.F,3)})² − π(${f(A.da,3)})²/4`} = ${f(A.Abrg,3)} in.²`});
+ if(r.sb){const b=r.sb;st.push({t:'Side-face blowout',tex:`N_{sb}=160(${tf(b.c1,2)})\\sqrt{${tf(A.Abrg,3)}}(${L})\\sqrt{${fc}}${b.fac<1?`\\cdot${tf(b.fac,3)}`:''}=${tf(kip(b.Nsb),2)}\\ \\text{k}${b.grp?`,\\ N_{sbg}=\\Big(1+\\frac{${tf(b.s,1)}}{6(${tf(b.c1,2)})}\\Big)N_{sb}=${tf(kip(b.Nsbg),2)}\\ \\text{k}`:''}`,x:`h<sub>ef</sub> = ${f(S.hef,2)} > 2.5c<sub>a1</sub> = ${f(2.5*b.c1,2)} in. at the ${b.edge} edge; demand ${f(kip(b.dem),2)} k.`})}
+ else st.push({t:'Side-face blowout',tex:`h_{ef}=${tf(S.hef,2)}\\le2.5c_{a1}=${tf(2.5*Math.min(S.cL,S.cR,S.cB,S.cF),2)}\\ \\text{in.}`,x:'Not applicable.'});
+ st.push({t:'Steel in shear',tex:`\\phi V_{sa}=${tf(S.phiVs,2)}(${S.stud?'1.0':'0.6'})(${tf(A.Ase,4)})(${tf(A.futa,0)})${S.grout?'(0.8)':''}=${tf(kip(S.phiVs*r.Vsa),2)}\\ \\text{k}\\ ${r.Vi<=S.phiVs*r.Vsa?'\\ge':'<'}\\ V_{ua,i}=${tf(kip(r.Vi),2)}\\ \\text{k}`});
+ r.cases.forEach(c=>{const b=c.b;st.push({t:`Shear breakout: ${c.n}`,tex:`c_{a1}=${tf(b.ca1,2)}${b.narrow?'\\ (\\text{limited})':''},\\ \\frac{A_{Vc}}{A_{Vco}}=\\frac{${tf(b.wid,2)}\\times${tf(b.hgt,2)}}{4.5(${tf(b.ca1,2)})^2}=${tf(b.AVc/b.AVco,3)},\\ V_b=\\min(${tf(kip(b.Vb1),2)},${tf(kip(b.Vb2),2)})=${tf(kip(b.Vb),2)}\\ \\text{k}`,
+  x:`ψ<sub>ed,V</sub> ${f(b.psiEd,3)}, ψ<sub>c,V</sub> ${f(b.psiC,2)}, ψ<sub>h,V</sub> ${f(b.psiH,3)}, ψ<sub>ec,V</sub> ${f(b.psiEc,3)}: φV<sub>cbg</sub> = ${f(kip(c.phiV),2)} k against ${f(kip(c.V),2)} k, ratio ${f(c.ratio,2)}.`})});
+ st.push({t:'Pryout',tex:`\\phi V_{cpg}=${tf(S.phiC,2)}\\,k_{cp}N_{cpg}=${tf(S.phiC,2)}(${r.kcp})(${tf(kip(r.cb0.N),2)})=${tf(kip(S.phiC*r.Vcp),2)}\\ \\text{k}`,x:'N<sub>cpg</sub> is the tension breakout strength with ψ<sub>ec,N</sub> = 1.'});
+ st.push({t:'Interaction',tex:`\\zeta_N=${tf(r.zN,3)},\\ \\zeta_V=${tf(r.zV,3)}:\\ ${r.zV<=0.2?`\\zeta_V\\le0.2\\Rightarrow\\zeta_N=${tf(r.zN,3)}\\le1.0`:r.zN<=0.2?`\\zeta_N\\le0.2\\Rightarrow\\zeta_V=${tf(r.zV,3)}\\le1.0`:`\\zeta_N+\\zeta_V=${tf(r.zN+r.zV,3)}\\ ${r.interOK?'\\le':'>'}\\ 1.2`}`,x:`Governing tension: ${r.govT.n}; governing shear: ${r.govV.n}.`});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgHef(P){const S=APP.S,r=APP.R,hs=[];const hm=Math.max(24,S.hef*1.6);for(let i=0;i<=60;i++)hs.push(3+i*(hm-3)/60);
+ const rs=hs.map(h=>calc(Object.assign({},S,{hef:h})));const pick=(x,k)=>{const m=x.M.find(m=>m.k===k);return m?kip(m.phiR):null};
+ const ds=[['Ns','Steel (per anchor × n)',0,v=>v*r.n],['Ncb','Concrete breakout',1],['Np','Pullout (per anchor × n)',2,v=>v*r.n],['Nsb','Side-face blowout',3]].map(([k,l,j,fn])=>({label:l,data:hs.map((h,i)=>{const v=pick(rs[i],k);return{x:h,y:v==null?null:(fn?fn(v):v)}}),borderColor:P.series[j],borderWidth:k==='Ncb'?3:2,pointRadius:0,spanGaps:false}));
+ ds.push({label:'Nua',data:[{x:hs[0],y:S.Nua},{x:hm,y:S.Nua}],borderColor:P.bad,borderDash:[6,5],borderWidth:2,pointRadius:0});
+ ds.push({label:'Your hef',type:'scatter',data:[{x:S.hef,y:kip(r.M[1].phiR)}],backgroundColor:P.bad,pointRadius:7});
+ const o=AK.chartBase(P,'Embedment hef (in.)','Group design strength (kips)');o.scales.y.min=0;return{type:'line',data:{datasets:ds},options:o}}
+function cfgEdge(P){const S=APP.S,r=APP.R,cs=[];const cm=Math.max(30,S.cF*2);for(let i=0;i<=60;i++)cs.push(1.5+i*(cm-1.5)/60);
+ const rs=cs.map(c=>calc(Object.assign({},S,{cF:c})));
+ const cb=rs.map(x=>{const g=x.gov;return g.V>0?kip(g.phiV*(r.Vua/g.V)):kip(g.phiV)});
+ const ds=[{label:'Breakout (equivalent on total V)',data:cs.map((c,i)=>({x:c,y:cb[i]})),borderColor:P.series[0],borderWidth:3,pointRadius:0},
+  {label:'Steel (per anchor × n)',data:cs.map((c,i)=>({x:c,y:kip(rs[i].M.find(m=>m.k==='Vs').phiR)*r.n})),borderColor:P.series[1],borderWidth:2,pointRadius:0},
+  {label:'Pryout',data:cs.map((c,i)=>({x:c,y:kip(rs[i].M.find(m=>m.k==='Vcp').phiR)})),borderColor:P.series[2],borderWidth:2,pointRadius:0},
+  {label:'Vua',data:[{x:cs[0],y:S.Vua},{x:cm,y:S.Vua}],borderColor:P.bad,borderDash:[6,5],borderWidth:2,pointRadius:0},
+  {label:'Your edge',type:'scatter',data:[{x:S.cF,y:r.gov.V>0?kip(r.gov.phiV*r.Vua/r.gov.V):kip(r.gov.phiV)}],backgroundColor:P.bad,pointRadius:7}];
+ const o=AK.chartBase(P,'Front edge distance cF (in.)','Design strength on total V (kips)');o.scales.y.min=0;return{type:'line',data:{datasets:ds},options:o}}
+function cfgInt(P){const r=APP.R,lim=[{x:0,y:1},{x:0.2,y:1},{x:1,y:0.2},{x:1,y:0}];
+ const o=AK.chartBase(P,'ζV = Vua / φVn','ζN = Nua / φNn');o.scales.x.min=0;o.scales.y.min=0;const mx=Math.ceil(Math.min(Math.max(1.4,r.zN*1.1,r.zV*1.1),6)*5)/5;o.scales.x.max=mx;o.scales.y.max=mx;
+ return{type:'scatter',data:{datasets:[{label:'ACI 17.8 limit',data:lim,showLine:true,borderColor:P.series[0],borderWidth:2.5,pointRadius:0,fill:{target:'origin'},backgroundColor:AK.alpha(P.series[0],.10)},
+  {label:'Without interaction (1.0, 1.0)',data:[{x:0,y:1},{x:1,y:1},{x:1,y:0}],showLine:true,borderColor:P.mute,borderDash:[5,5],borderWidth:1.5,pointRadius:0},
+  {label:'Design',data:[{x:r.zV,y:r.zN}],backgroundColor:r.pass?P.ok:P.bad,pointRadius:8}]},options:o}}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'structural.anchor-bolts',
+ defaults:{proj:'Sample canopy column C-2 base plate at foundation wall edge',by:'',dia:2,mat:0,fy:36,fu:58,stud:false,abrgUser:false,abrg:0.911,hef:9,nx:2,ny:2,sx:8,sy:8,cL:36,cR:36,cB:36,cF:6,ha:24,fc:4000,lam:1,crack:true,Nua:8,Vua:5,eN:0,eV:0,grout:true,welded:false,phiNs:0.75,phiVs:0.65,phiC:0.70},
+ forms:{
+  '#inAnc':[{k:'dia',label:'Anchor diameter d<sub>a</sub>',type:'select',options:DIA.map((d,i)=>[i,`${d[2]} in. (${d[1]} UNC)`])},
+   {k:'mat',label:'Material',type:'select',options:MAT.map((m,i)=>[i,m[2]])},
+   {grid:2,show:S=>S.mat===3,fields:[{k:'fy',label:'f<sub>ya</sub>',unit:'ksi',type:'number',min:20,max:150,step:1},{k:'fu',label:'f<sub>uta</sub>',unit:'ksi',type:'number',min:30,max:200,step:1}]},
+   {k:'stud',label:'Headed stud welded to plate (V<sub>sa</sub> = A<sub>se</sub>f<sub>uta</sub>)',type:'check'},
+   {k:'hef',label:'Effective embedment h<sub>ef</sub>',unit:'in.',type:'range',min:2,max:40,smin:3,smax:30,step:0.25},
+   {k:'abrgUser',label:'Enter bearing area A<sub>brg</sub> (default heavy hex)',type:'check'},
+   {k:'abrg',label:'Bearing area A<sub>brg</sub>',unit:'in.²',type:'number',min:0.05,max:20,step:0.001,show:S=>S.abrgUser}],
+  '#inLay':[{grid:2,fields:[{k:'nx',label:'Anchors along edge n<sub>x</sub>',type:'number',min:1,max:6,step:1},{k:'ny',label:'Rows n<sub>y</sub>',type:'number',min:1,max:4,step:1},
+    {k:'sx',label:'Spacing s<sub>x</sub>',unit:'in.',type:'number',min:1,max:120,step:0.25},{k:'sy',label:'Row spacing s<sub>y</sub>',unit:'in.',type:'number',min:1,max:120,step:0.25}]},
+   {grid:2,fields:[{k:'cF',label:'Front edge c<sub>F</sub>',unit:'in.',type:'number',min:1,max:1000,step:0.25},{k:'cB',label:'Back edge c<sub>B</sub>',unit:'in.',type:'number',min:1,max:1000,step:0.25},
+    {k:'cL',label:'Left edge c<sub>L</sub>',unit:'in.',type:'number',min:1,max:1000,step:0.25},{k:'cR',label:'Right edge c<sub>R</sub>',unit:'in.',type:'number',min:1,max:1000,step:0.25}]},
+   {k:'ha',label:'Member thickness h<sub>a</sub>',unit:'in.',type:'number',min:2,max:200,step:0.5},
+   {html:'<p class="note">Edge distances are from the outermost anchors. Enter 100 or more where there is no edge. Shear acts toward the front edge.</p>'}],
+  '#inCon':[{k:'fc',label:'f&prime;<sub>c</sub>',unit:'psi',type:'number',min:2500,max:15000,step:250},
+   {k:'lam',label:'Concrete',type:'select',options:LAM},
+   {k:'crack',label:'Cracked concrete (assume unless shown uncracked at service)',type:'check'}],
+  '#inLoad':[{grid:2,fields:[{k:'Nua',label:'Tension N<sub>ua</sub>',unit:'k',type:'number',min:0,max:2000,step:0.1},{k:'Vua',label:'Shear V<sub>ua</sub>',unit:'k',type:'number',min:0,max:2000,step:0.1},
+    {k:'eN',label:'e&prime;<sub>N</sub> (along x)',unit:'in.',type:'number',min:0,max:100,step:0.25},{k:'eV',label:'e&prime;<sub>V</sub>',unit:'in.',type:'number',min:0,max:100,step:0.25}]},
+   {k:'grout',label:'Grout pad under the plate (V<sub>sa</sub> &times; 0.8)',type:'check'},
+   {k:'welded',label:'Anchors welded to the plate (back-row shear case only)',type:'check'}],
+  '#inPhi':[{grid:3,fields:[{k:'phiNs',label:'Steel, N',type:'number',min:0.4,max:1,step:0.05},{k:'phiVs',label:'Steel, V',type:'number',min:0.4,max:1,step:0.05},{k:'phiC',label:'Concrete',type:'number',min:0.4,max:1,step:0.05}]},
+   {html:'<p class="note">Typical, confirm: ductile steel 0.75 tension and 0.65 shear; cast-in concrete breakout, pullout, side-face blowout and pryout 0.70 without supplementary reinforcement. Use 0.65 and 0.60 for brittle steel.</p>'}]},
+ calc,
+ render(S,r){
+  $('#rv').textContent=f(r.util,2);$('#ru').textContent='';
+  const gm=r.zN>=r.zV?r.govT:r.govV;$('#rs').textContent=`ζN ${f(r.zN,2)}, ζV ${f(r.zV,2)}; ${r.inter>Math.max(r.zN,r.zV)?'interaction governs':gm.k==='Ncb'||gm.k==='Vcb'?'breakout governs':gm.k==='Ns'||gm.k==='Vs'?'steel governs':gm.k==='Np'?'pullout governs':gm.k==='Nsb'?'blowout governs':'pryout governs'}`;
+  const W=[];
+  r.M.filter(m=>m.ratio>1).forEach(m=>W.push({t:`${m.n}: demand ${f(kip(m.d),2)} k exceeds ${f(kip(m.phiR),2)} k (ratio ${f(m.ratio,2)}).${m.k==='Ncb'?' Deepen the embedment, move away from edges, or add anchor reinforcement (outside this calculator).':m.k==='Vcb'?' Increase the edge distance, use anchor reinforcement for shear, or transfer shear by a shear lug.':m.k==='Np'?' Use a larger head or plate washer.':m.k==='Nsb'?' Increase the side cover or reduce embedment depth near the edge.':' Use a larger diameter or higher grade.'}`,cls:'bad'}));
+  if(!r.interOK)W.push({t:`Tension-shear interaction ζN + ζV = ${f(r.zN+r.zV,2)} > 1.2.`,cls:'bad'});
+  if(r.hefMod)W.push(`Three or more edges are within 1.5h<sub>ef</sub>; breakout uses h′<sub>ef</sub> = ${f(r.hefB,2)} in. instead of ${f(S.hef,2)} in.`);
+  if(r.nx>1&&S.sx<4*r.A.da||r.ny>1&&S.sy<4*r.A.da)W.push(`Spacing below 4d<sub>a</sub> = ${f(4*r.A.da,2)} in., the minimum for untorqued cast-in anchors (6d<sub>a</sub> if torqued).`);
+  if(S.fc>10000)W.push('f′<sub>c</sub> above 10,000 psi: limited to 10,000 psi for cast-in anchors (ACI 318-19 Ch. 17).');
+  if(S.hef>25)W.push('h<sub>ef</sub> above 25 in. is outside the range of the breakout equations.');
+  if(r.eN>0&&r.sumx2===0)W.push('Tension eccentricity with a single line of anchors along x: the moment is not resisted by the anchors. Revise the layout or analyse the plate.');
+  if(r.gov.b.narrow)W.push(`Narrow member: c<sub>a1</sub> limited to ${f(r.gov.b.ca1,2)} in. for shear breakout.`);
+  if(!S.crack)W.push('Uncracked concrete assumed; confirm f<sub>t</sub> &lt; f<sub>r</sub> under service loads.');
+  if(S.mat===3&&S.fu>1.9*S.fy)W.push(`f<sub>uta</sub> limited to 1.9f<sub>ya</sub> = ${f(1.9*S.fy,1)} ksi.`);
+  W.push('Excluded: supplementary reinforcement, adhesive and post-installed anchors, seismic (SDC C to F), shear parallel to an edge.');
+  if(r.pass)W.unshift({t:`All modes ≤ 1.0 and interaction satisfied (${r.interTxt}).`,cls:'ok'});
+  AK.warns($('#warns'),W);
+  const st=$('#rst');st.hidden=false;st.className='status '+(r.pass?'ok':'bad');st.textContent=r.pass?'Meets ACI 318-19 Ch. 17':'Does not meet ACI 318-19 Ch. 17';
+  AK.kpis($('#kpis'),[{l:'Governing tension',v:f(r.zN,2),cls:r.zN>1?'bad':''},{l:'Governing shear',v:f(r.zV,2),cls:r.zV>1?'bad':''},{l:'Interaction',v:f(r.inter,2),cls:r.interOK?'':'bad'},
+   {l:'φNcbg',v:f(kip(S.phiC*r.cb.N),2),u:'k'},{l:'φVcbg',v:f(kip(r.gov.phiV),2),u:'k'},{l:'φNsa / anchor',v:f(kip(S.phiNs*r.Nsa),2),u:'k'},{l:'φVsa / anchor',v:f(kip(S.phiVs*r.Vsa),2),u:'k'},{l:'Ase',v:f(r.A.Ase,3),u:'in.²'}]);
+  table(r);draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cHef',cfgHef);AK.chart('cEdge',cfgEdge);AK.chart('cInt',cfgInt)},
+ scenarios:{cols:[['Anchors',(S,r)=>`${r.nx}×${r.ny} ${r.A.lab} in.`],['hef (in.)',S=>f(S.hef,2)],['cF (in.)',S=>f(S.cF,1)],['Nua / Vua (k)',S=>`${f(S.Nua,1)} / ${f(S.Vua,1)}`],['ζN',(S,r)=>f(r.zN,2)],['ζV',(S,r)=>f(r.zV,2)],['Interaction',(S,r)=>f(r.inter,2)],['Status',(S,r)=>r.pass?'OK':'NG']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#sec'),1200);const c1=await AK.chartPNG(cfgHef,640,280),c2=await AK.chartPNG(cfgEdge,640,280),c3=await AK.chartPNG(cfgInt,640,280);
+  const A=r.A,cb=r.cb;
+  const L=[`1. Ase = pi/4 (da - 0.9743/nt)^2 = pi/4 (${f(A.da,3)} - 0.9743/${A.nt})^2 = ${f(A.Ase,4)} in2;  futa = ${f(A.futa,0)} psi`,
+   `2. phi Nsa = ${f(S.phiNs,2)} x ${f(A.Ase,4)} x ${f(A.futa,0)} = ${f(kip(S.phiNs*r.Nsa),3)} k per anchor;  Nua,i = ${f(kip(r.Ni),3)} k`,
+   r.hefMod&&`3. Three or more edges < 1.5hef: h'ef = ${f(r.hefB,3)} in.`,
+   `4. ANc = ${f(cb.wid,2)} x ${f(cb.dep,2)} = ${f(cb.ANc,1)} in2;  ANco = 9 hef^2 = ${f(cb.ANco,1)} in2`,
+   `5. Nb = ${cb.big?'16':'24'} lambda sqrt(fc) hef^${cb.big?'(5/3)':'1.5'} = ${f(kip(cb.Nb),3)} k;  psi ec,N ${f(cb.psiEc,3)}, ed,N ${f(cb.psiEd,3)}, c,N ${f(cb.psiC,2)}, cp,N 1.0`,
+   `6. phi Ncbg = ${f(S.phiC,2)} x ${f(cb.ANc/cb.ANco,3)} x ${f(cb.psiEc*cb.psiEd*cb.psiC,3)} x ${f(kip(cb.Nb),3)} = ${f(kip(S.phiC*cb.N),3)} k`,
+   `7. Pullout: phi Npn = ${f(S.phiC,2)} x ${f(r.psiCP,1)} x 8 x ${f(A.Abrg,3)} x ${f(r.fcE,0)} = ${f(kip(S.phiC*r.Npn),3)} k per anchor`,
+   r.sb?`8. Side-face blowout (${r.sb.edge} edge, ca1 ${f(r.sb.c1,2)}): Nsb = ${f(kip(r.sb.Nsb),3)} k${r.sb.grp?`, Nsbg = ${f(kip(r.sb.Nsbg),3)} k`:''}`:'8. Side-face blowout: hef <= 2.5 ca1, not applicable',
+   `9. phi Vsa = ${f(S.phiVs,2)} x ${S.stud?'1.0':'0.6'} x ${f(A.Ase,4)} x ${f(A.futa,0)}${S.grout?' x 0.8':''} = ${f(kip(S.phiVs*r.Vsa),3)} k per anchor;  Vua,i = ${f(kip(r.Vi),3)} k`,
+   ...r.cases.map((c,i)=>`10.${i+1} ${c.n}: ca1 = ${f(c.b.ca1,2)} in., AVc/AVco = ${f(c.b.AVc/c.b.AVco,3)}, Vb = ${f(kip(c.b.Vb),3)} k, psi ed ${f(c.b.psiEd,3)} c ${f(c.b.psiC,2)} h ${f(c.b.psiH,3)} ec ${f(c.b.psiEc,3)} -> phi Vcbg = ${f(kip(c.phiV),3)} k vs ${f(kip(c.V),3)} k`),
+   `11. Pryout: phi Vcpg = ${f(S.phiC,2)} x ${r.kcp} x ${f(kip(r.cb0.N),3)} = ${f(kip(S.phiC*r.Vcp),3)} k`,
+   `12. Interaction: zetaN = ${f(r.zN,3)}, zetaV = ${f(r.zV,3)}; ${r.interTxt} -> ${r.interOK?'OK':'NG'}`];
+  return{title:'Anchor Bolt Checks: ACI 318-19 Chapter 17',short:'Anchor bolts | ACI 318-19 Ch. 17',filename:`Anchor bolts ${S.proj||''}`,
+   headline:{label:'Governing utilisation',value:f(r.util,2),side:[`${r.nx} x ${r.ny} anchors, ${A.lab} in., hef ${f(S.hef,2)} in.`,`Nua ${f(S.Nua,2)} k, Vua ${f(S.Vua,2)} k`,`zetaN ${f(r.zN,2)}, zetaV ${f(r.zV,2)}`,r.pass?'Meets ACI 318-19 Ch. 17':'Does not meet ACI 318-19 Ch. 17']},
+   sections:[{h:'Design strengths',table:{head:[['Mode','Demand (k)','phi','phi Rn (k)','Ratio']],body:[...r.M.map(m=>[m.n,f(kip(m.d),2),f(m.phi,2),f(kip(m.phiR),2),f(m.ratio,2)]),[`Interaction (${r.interTxt})`,'-','-','-',f(r.inter,2)]]},right:[1,2,3,4]},
+    fig&&{h:'Plan and section',image:fig,caption:'Plan: dashed blue rectangle is ANc; gold wedge is the governing shear breakout. Section: 35 degree tension cone from the head.',maxH:240},
+    {h:'Inputs',kv:[['Anchors',`${r.nx} x ${r.ny}, ${A.lab} in. ${A.nt} UNC, ${S.mat===3?`custom fy ${f(S.fy,0)} / fu ${f(S.fu,0)} ksi`:MAT[S.mat][2]}${S.stud?', headed stud':', headed bolt'}`],['Embedment hef / bearing area',`${f(S.hef,2)} in. / ${f(A.Abrg,3)} in2`],['Spacing sx / sy',`${f(S.sx,2)} / ${f(S.sy,2)} in.`],
+     ['Edges front / back / left / right',`${f(S.cF,2)} / ${f(S.cB,2)} / ${f(S.cL,2)} / ${f(S.cR,2)} in.`],['Member thickness ha',`${f(S.ha,1)} in.`],['Concrete',`f'c ${f(S.fc,0)} psi, lambda ${f(S.lam,2)}, ${S.crack?'cracked':'uncracked'}`],
+     ['Loads',`Nua ${f(S.Nua,2)} k (e'N ${f(S.eN,2)} in.), Vua ${f(S.Vua,2)} k (e'V ${f(S.eV,2)} in.)`],['Options',`${S.grout?'grout pad':'no grout pad'}; ${S.welded?'anchors welded':'standard holes'}`],['phi factors',`steel N ${f(S.phiNs,2)}, steel V ${f(S.phiVs,2)}, concrete ${f(S.phiC,2)} (Condition B)`]]},
+    {h:'Computation',lines:L},
+    document.querySelector('#warns p')&&{h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Tension strengths against embedment',image:{url:c1,w:640,h:280},maxH:190},c2&&{h:'Shear strengths against edge distance',image:{url:c2,w:640,h:280},maxH:190},c3&&{h:'Tension-shear interaction',image:{url:c3,w:640,h:280},maxH:190}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.'}}
+});
+}
+</script>
+</body>
+</html>

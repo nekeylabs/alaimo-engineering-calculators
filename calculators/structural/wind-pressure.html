@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wind Pressure, MWFRS Directional Procedure (ASCE 7) | Alaimo Engineering Calculators</title>
+<meta name="description" content="ASCE 7 velocity pressure and MWFRS design pressures on the walls and flat roof of an enclosed low-rise building by the directional procedure, with base shear and the 16 psf minimum.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Structural</a><span class="sep">/</span><span>Wind pressure</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Structural</div>
+  <h1>Wind pressure</h1>
+  <p>Velocity pressure and MWFRS design pressures on the walls and flat roof of an enclosed or partially enclosed low-rise building, by the ASCE 7 directional procedure (Chapters 26 and 27, Part 1).</p>
+  <div class="proj">
+   <div><label for="proj">Project / building</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="q_z=0.00256\,K_zK_{zt}K_dK_e V^2,\quad p=qGC_p-q_i(GC_{pi})" data-inline></span><small>q, p in psf, V in mph (ASCE 7-16 form; 7-22 moves K<sub>d</sub> into p)</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Wind <span>Basic wind speed and site factors</span></h2><div id="inWind"></div></div>
+  <div class="sec"><h2>Building <span>Enclosed, rectangular, flat roof (&theta; &lt; 10&deg;)</span></h2><div id="inBldg"></div></div>
+  <div class="sec"><h2>Factors <span>Directionality, gust and terrain constants</span></h2><div id="inFac"></div></div>
+  <div class="sec"><h2>Design check <span>Optional net wall pressure used in design</span></h2><div id="inChk"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="sec" viewBox="0 0 800 520" role="img" aria-label="Building section along the wind with velocity pressure profile and design pressures on the walls and roof, and a plan inset"></svg>
+   <div class="qbox"><div class="k" id="rk">Net wall pressure at h (windward + leeward)</div><div class="q"><span id="rv">-</span><small id="ru">psf</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="scroll" style="padding:4px 16px 0"><table class="tbl" id="ptab"></table></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>Velocity pressure profiles by exposure, and net wall pressure against wind speed.</p>
+ <div class="charts">
+  <div class="card"><h3>Velocity pressure profile</h3><p class="sub">q<sub>z</sub> against height for Exposures B, C and D at your V and factors. The dot is q<sub>h</sub> at your mean roof height.</p><div class="cfig"><canvas id="cProf"></canvas></div></div>
+  <div class="card"><h3>Net wall pressure against wind speed</h3><p class="sub">Windward plus leeward pressure at h for each exposure. The dashed line is the 16 psf minimum; the dot is your design point.</p><div class="cfig"><canvas id="cV"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. DPW garage, Exp. B, 115 mph" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Exposure</b>K<sub>z</sub> = c(z/z<sub>g</sub>)<sup>2/&alpha;</sup> for 15 ft &le; z &le; z<sub>g</sub>, with z = 15 ft below that. Default constants are ASCE 7-16 Table 26.11-1 (c = 2.01; B: &alpha; 7.0, z<sub>g</sub> 1,200 ft; C: 9.5, 900 ft; D: 11.5, 700 ft). Custom constants can be entered for 7-22.</div>
+  <div><b>2. Velocity pressure</b>q<sub>z</sub> = 0.00256K<sub>z</sub>K<sub>zt</sub>K<sub>d</sub>K<sub>e</sub>V&sup2;. K<sub>e</sub> = e<sup>&minus;0.0000362z<sub>g</sub></sup> if ground elevation is applied, else 1.0. In 7-22 K<sub>d</sub> multiplies p instead of q; the product is the same.</div>
+  <div><b>3. Pressure coefficients</b>Windward wall C<sub>p</sub> = 0.8 with q<sub>z</sub>; leeward wall interpolated on L/B (&minus;0.5, &minus;0.3, &minus;0.2 at 1, 2, 4) and side walls &minus;0.7 with q<sub>h</sub>. Roof zones from the windward edge, interpolated on h/L between 0.5 and 1.0.</div>
+  <div><b>4. Design pressure</b>p = qGC<sub>p</sub> &minus; q<sub>h</sub>(GC<sub>pi</sub>) for both signs of GC<sub>pi</sub>; G = 0.85 (rigid). Net horizontal wall pressure and base shear exclude internal pressure, which cancels on opposite walls.</div>
+  <div><b>5. Base shear</b>F = B&int;<sub>0</sub><sup>h</sup>(p<sub>w</sub>(z) &minus; p<sub>l</sub>)dz by Simpson's rule with 400 intervals (q<sub>z</sub> is smooth above 15 ft; error &lt; 10<sup>&minus;6</sup> relative). Compared with the 16 psf minimum on the projected wall area.</div>
+  <div><b>6. Checks</b>Low-rise scope (h &le; 60 ft and h &le; least plan dimension), the 16 psf wall minimum, and, if entered, the net wall pressure used in design. Warnings flag values that need confirmation.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Rectangular, enclosed (or partially enclosed) building with a flat roof (&theta; &lt; 10&deg;) and a rigid structure (G = 0.85). (2) Wind normal to one face; the other direction is a separate case. (3) Standard air density at sea level (0.0765 lb/ft&sup3;), corrected for elevation by K<sub>e</sub>. (4) Mean wind profile follows a power law over uniform upwind terrain.</p>
+
+ <div class="thm"><b>1. Velocity pressure and the constant 0.00256.</b> The stagnation pressure of a moving fluid is q = &frac12;&rho;V&sup2;. With &rho; = 0.0765 lb/ft&sup3; &divide; 32.174 ft/s&sup2; = 0.0023776 slug/ft&sup3; and V in mph (1 mph = 5280/3600 = 1.4667 ft/s):
+  <div class="eq" data-tex="q=\tfrac12(0.0023776)\,(1.4667V)^2=0.002557\,V^2\approx0.00256\,V^2\quad\Big[\tfrac{\text{slug}}{\text{ft}^3}\cdot\tfrac{\text{ft}^2}{\text{s}^2}=\tfrac{\text{lb}}{\text{ft}^2}\Big]"></div>
+  The wind speed at height z over the site terrain, and the effects of topography, direction and air density, enter as factors on V&sup2;: q<sub>z</sub> = 0.00256K<sub>z</sub>K<sub>zt</sub>K<sub>d</sub>K<sub>e</sub>V&sup2;.</div>
+
+ <div class="thm"><b>2. Exposure coefficient from the power law.</b> The mean speed grows with height as V<sub>z</sub> &prop; z<sup>1/&alpha;</sup> up to the gradient height z<sub>g</sub>. Pressure goes with speed squared, so
+  <div class="eq" data-tex="K_z=c\Big(\frac{z}{z_g}\Big)^{2/\alpha},\qquad c=2.01\ \text{(7-16)}"></div>
+  c normalises K<sub>z</sub> to 1.0 at 33 ft in open terrain (Exposure C): 2.01(33/900)<sup>2/9.5</sup> = 2.01 &times; 0.4987 = 1.002. Below 15 ft the profile is held at its 15 ft value.</div>
+
+ <div class="thm"><b>3. Ground elevation factor.</b> Air density falls with altitude roughly as &rho; = &rho;<sub>0</sub>e<sup>&minus;z/H</sup> with scale height H &asymp; 27,600 ft in the lower atmosphere. Since q &prop; &rho;:
+  <div class="eq" data-tex="K_e=\frac{\rho(z_g)}{\rho_0}=e^{-z_g/H}=e^{-0.0000362\,z_g}\qquad[z_g\ \text{in ft},\ 1/27{,}600=0.0000362\ \text{ft}^{-1}]"></div>
+  Taking K<sub>e</sub> = 1.0 is always conservative.</div>
+
+ <div class="thm"><b>4. Theorem: internal pressure does not change the net horizontal load on the building.</b> The internal pressure q<sub>h</sub>(GC<sub>pi</sub>) acts outward on every wall. On the windward wall it subtracts from p<sub>w</sub>; on the leeward wall it adds to the outward suction. Taking the net force in the wind direction per unit area at height z:
+  <div class="eq" data-tex="p_{net}=\big[q_zGC_{p,w}-q_h(GC_{pi})\big]-\big[q_hGC_{p,l}-q_h(GC_{pi})\big]=q_zGC_{p,w}-q_hGC_{p,l}\qquad\blacksquare"></div>
+  So the MWFRS base shear uses external pressures only, while the internal pressure governs the design of each wall, the roof and the cladding connections. With C<sub>p,w</sub> = 0.8 and C<sub>p,l</sub> = &minus;0.5, p<sub>net</sub> = 1.3Gq at roof height.</div>
+
+ <div class="thm"><b>5. Pressure coefficients.</b> C<sub>p</sub> values are wind-tunnel results for rectangular buildings: positive stagnation on the windward face, separated flow (suction) on the side walls and roof, and a wake on the leeward face whose suction weakens as the building gets deeper in the wind direction (L/B). Roof suction is strongest near the windward edge, where the flow separates, and decays downwind; taller buildings relative to their depth (larger h/L) separate more strongly. The calculator interpolates linearly between the tabulated L/B and h/L values, as the standard permits.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Enclosed or partially enclosed, rectangular buildings with flat roofs (&theta; &lt; 10&deg;). Gable, hip, monoslope and arched roofs, open buildings and parapets are not covered.</li>
+  <li>Rigid buildings (G = 0.85). Flexible buildings (fundamental frequency below 1 Hz) need the flexible gust factor.</li>
+  <li>MWFRS only. Components and cladding (Chapter 30) give larger pressures on small areas and must be checked separately.</li>
+  <li>K<sub>zt</sub> must be computed (Section 26.8) for buildings on hills, ridges and escarpments; 1.0 is for flat terrain. The ASCE 7-22 K<sub>z</sub> constants differ from 7-16 for Exposures B and C; enter them under custom constants when designing to 7-22.</li>
+  <li>The &minus;1.3 roof coefficient may be reduced for large areas in ASCE 7; it is applied unreduced here (conservative). The alternative roof case with C<sub>p</sub> = &minus;0.18 is not tabulated; check it where it governs with roof live load.</li>
+  <li>The directional procedure requires the MWFRS design wind load cases of Chapter 27, including the torsional cases; this calculator provides the pressures, not the load cases.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>ASCE/SEI 7-16 (2017). Minimum Design Loads and Associated Criteria for Buildings and Other Structures. American Society of Civil Engineers. Ch. 26 (general requirements) and Ch. 27 Part 1 (directional procedure).</li>
+  <li>ASCE/SEI 7-22 (2022). Minimum Design Loads and Associated Criteria for Buildings and Other Structures. American Society of Civil Engineers. Ch. 26 and 27.</li>
+  <li>ASCE Hazard Tool (basic wind speed by site, risk category and edition). <a href="https://ascehazardtool.org">ascehazardtool.org</a></li>
+  <li>Simiu, E., and Yeo, D. (2019). Wind Effects on Structures: Modern Structural Design for Wind, 4th ed. Wiley.</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,svg,pal,esc}=AK;
+const EXP={B:{a:7.0,zg:1200},C:{a:9.5,zg:900},D:{a:11.5,zg:700}};
+const ED={16:'ASCE 7-16',22:'ASCE 7-22'};
+const G=0.85;
+
+/* ---------- pure calculation ---------- */
+function consts(S,ex){return S.custom?{c:S.cc,a:S.ca,zg:S.czg,zmin:S.czmin}:{c:2.01,a:EXP[ex].a,zg:EXP[ex].zg,zmin:15}}
+function Kz(z,k){const zz=Math.min(Math.max(z,k.zmin),k.zg);return k.c*Math.pow(zz/k.zg,2/k.a)}
+function interp(x,X,Y){if(x<=X[0])return Y[0];for(let i=1;i<X.length;i++)if(x<=X[i])return Y[i-1]+(Y[i]-Y[i-1])*(x-X[i-1])/(X[i]-X[i-1]);return Y[Y.length-1]}
+const cpLee=LB=>interp(LB,[1,2,4],[-0.5,-0.3,-0.2]);
+/** roof Cp zones (theta < 10 deg), distance from windward edge in multiples of h */
+function roofZones(hL){const t=Math.min(Math.max((hL-0.5)/0.5,0),1),lo=[-0.9,-0.9,-0.5,-0.3],hi=[-1.3,-0.7,-0.7,-0.7];
+ return[[0,0.5],[0.5,1],[1,2],[2,Infinity]].map((z,i)=>({x0:z[0],x1:z[1],cp:lo[i]+(hi[i]-lo[i])*t}))}
+function calc(S){
+ const ed=S.ed===22?22:16,ex=EXP[S.exp]?S.exp:'B',k=consts(S,ex);
+ const B=S.dir==='L'?S.L:S.B,L=S.dir==='L'?S.B:S.L,h=S.h;
+ const Ke=S.useKe?Math.exp(-0.0000362*Math.max(S.zgnd,0)):1;
+ const q0=0.00256*S.Kzt*S.Kd*Ke*S.V*S.V;      // q per unit Kz (Kd included, as 7-16)
+ const Kh=Kz(h,k),qh=q0*Kh,GCpi=S.encl==='P'?0.55:0.18;
+ const LB=B>0?L/B:NaN,hL=L>0?h/L:NaN;
+ const cl=cpLee(LB),cs=-0.7,cw=0.8;
+ const qi=qh*GCpi;
+ const pw=z=>q0*Kz(z,k)*G*cw,pl=qh*G*cl,ps=qh*G*cs;
+ const zones=roofZones(hL).map(zn=>{const a=zn.x0*h,b=Math.min(zn.x1*h,L);return Object.assign(zn,{a,b,on:b>a+1e-9,p:qh*G*zn.cp})});
+ const net=pw(h)-pl;
+ // base shear: Simpson's rule on windward profile, leeward uniform
+ let F=NaN;if(h>0&&B>0){const n=400,dz=h/n;let s=pw(0)+pw(h);for(let i=1;i<n;i++)s+=(i%2?4:2)*pw(i*dz);F=B*(s*dz/3-pl*h)}
+ const Fmin=16*B*h,low=h<=60&&h<=Math.min(S.B,S.L),pass=S.pdes>0?net<=S.pdes+1e-9:null;
+ return{qhv:ed===22?qh/S.Kd:qh,ed,ex,k,B,L,h,Ke,q0,Kh,qh,GCpi,qi,LB,hL,cw,cl,cs,pwh:pw(h),pw0:pw(0),pl,ps,zones,net,F,Fmin,minGov:net<16,low,pass,pwf:pw,
+  kd:S.Kd}}
+
+/* ---------- figure ---------- */
+function arrow(s,x1,y1,x2,y2,col,w=2,dash){const P=pal();svg('line',{x1,y1,x2,y2,stroke:col,'stroke-width':w,'stroke-dasharray':dash||null,'marker-end':`url(#m${col.replace(/[^a-z0-9]/gi,'')})`},s)}
+function draw(S,r){const P=pal(),s=$('#sec');s.innerHTML='';
+ svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const cW=P.series[0],cS=P.bad,cI=P.gold;
+ const defs=svg('defs',{},s);[cW,cS,cI,P.ink].forEach(c=>{const m=svg('marker',{id:'m'+c.replace(/[^a-z0-9]/gi,''),viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:6,markerHeight:6,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:c},m)});
+ const gy=462,bx0=330,maxW=320,maxH=220;
+ const sc=Math.min(maxW/Math.max(r.L,1),maxH/Math.max(r.h,1)),bw=r.L*sc,bh=r.h*sc,bx1=bx0+bw,by=gy-bh;
+ // ground
+ svg('line',{x1:20,y1:gy,x2:790,y2:gy,stroke:P.line,'stroke-width':2},s);
+ for(let x=24;x<790;x+=16)svg('line',{x1:x,y1:gy,x2:x-8,y2:gy+9,stroke:P.line,'stroke-width':1.2},s);
+ // building
+ svg('rect',{x:bx0,y:by,width:bw,height:bh,fill:P.card,stroke:P.ink,'stroke-width':2},s);
+ const pmax=Math.max(Math.abs(r.pwh),Math.abs(r.pl),...r.zones.filter(z=>z.on).map(z=>Math.abs(z.p)),r.qi,1),ks=62/pmax;
+ // windward profile arrows
+ const N=Math.max(3,Math.min(8,Math.round(bh/26)));const pts=[];
+ for(let i=0;i<=40;i++){const z=r.h*i/40;pts.push(`${bx0-6-r.pwf(z)*ks},${gy-z*sc}`)}
+ svg('polygon',{points:[`${bx0-6},${gy}`,...pts,`${bx0-6},${by}`].join(' '),fill:cW,'fill-opacity':.12,stroke:cW,'stroke-width':1.5},s);
+ for(let i=1;i<=N;i++){const z=r.h*(i-0.5)/N;arrow(s,bx0-6-r.pwf(z)*ks,gy-z*sc,bx0-6,gy-z*sc,cW,2)}
+ svg('text',{x:bx0-12-r.pwh*ks,y:by-10,'text-anchor':'middle','font-size':14,'font-weight':600,fill:cW,text:`+${f(r.pwh,1)}`},s);
+ svg('text',{x:bx0-12-r.pw0*ks,y:gy+24,'text-anchor':'middle','font-size':12,fill:cW,text:`+${f(r.pw0,1)} at 0-${f(r.k.zmin,0)} ft`},s);
+ // leeward suction (arrows away from wall)
+ const lL=Math.abs(r.pl)*ks;for(let i=1;i<=N;i++){const y=gy-bh*(i-0.5)/N;arrow(s,bx1+6,y,bx1+6+lL,y,cS,2)}
+ svg('text',{x:bx1+10+lL/2,y:by-10,'text-anchor':'middle','font-size':14,'font-weight':600,fill:cS,text:`${f(r.pl,1)}`},s);
+ // roof zones (uplift)
+ r.zones.filter(z=>z.on).forEach((z,i)=>{const xa=bx0+z.a*sc,xb=bx0+z.b*sc,L=Math.abs(z.p)*ks;svg('rect',{x:xa,y:by-L-4,width:xb-xa,height:L,fill:cS,'fill-opacity':.10,stroke:'none'},s);
+  const nA=Math.max(1,Math.round((xb-xa)/32));for(let j=0;j<nA;j++){const x=xa+(xb-xa)*(j+0.5)/nA;arrow(s,x,by-4,x,by-4-L,cS,1.6)}
+  svg('line',{x1:xa,y1:by-4-L,x2:xb,y2:by-4-L,stroke:cS,'stroke-width':1.5},s);
+  if(xb-xa>34)svg('text',{x:(xa+xb)/2,y:by-L-10,'text-anchor':'middle','font-size':13,'font-weight':600,fill:cS,text:f(z.p,1)},s);
+  if(i>0)svg('line',{x1:xa,y1:by,x2:xa,y2:by-L-4,stroke:P.mute,'stroke-width':1,'stroke-dasharray':'3 3'},s)});
+ // internal pressure (dashed, both signs)
+ const iL=Math.min(r.qi*ks,bw/3,bh/3);const cx=bx0+bw/2,cy=gy-bh/2;
+ [[1,0],[-1,0],[0,-1]].forEach(([dx,dy])=>arrow(s,cx+dx*6,cy+dy*6,cx+dx*(6+Math.max(iL,10)),cy+dy*(6+Math.max(iL,10)),cI,1.8,'4 3'));
+ svg('text',{x:cx,y:cy+28,'text-anchor':'middle','font-size':12.5,fill:P.ink,text:`±${f(r.qi,1)} internal`},s);
+ // dimensions
+ svg('text',{x:(bx0+bx1)/2,y:gy+24,'text-anchor':'middle','font-size':13,fill:P.mute,text:`L = ${f(r.L,0)} ft`},s);
+ const hx=bx0-6-Math.max(r.pwh,r.pw0)*ks-24,mI=`url(#m${P.ink.replace(/[^a-z0-9]/gi,'')})`;
+ svg('line',{x1:hx,y1:gy,x2:hx,y2:by,stroke:P.ink,'stroke-width':1.2,'marker-start':mI,'marker-end':mI},s);
+ svg('text',{x:hx-8,y:(gy+by)/2+5,'text-anchor':'end','font-size':14,'font-weight':600,fill:P.ink,text:`h = ${f(r.h,1)} ft`},s);
+ // wind label
+ const wy=Math.max(by-58,196);arrow(s,bx0-190,wy,bx0-100,wy,cW,3);svg('text',{x:bx0-145,y:wy-10,'text-anchor':'middle','font-size':14,'font-weight':600,fill:cW,text:'Wind'},s);
+ // plan inset (top right)
+ const ix=610,iy=56,iw=150,ih2=Math.max(40,Math.min(110,150*r.L/Math.max(r.B,1)));const ihh=Math.min(110,ih2),iww=Math.min(150,110*r.B/Math.max(r.L,1));
+ const pw2=Math.max(iww,40),ph2=Math.max(ihh,30),px=ix+(iw-pw2)/2,py=iy+18;
+ 
+ svg('rect',{x:px,y:py,width:pw2,height:ph2,fill:P.card,stroke:P.ink,'stroke-width':1.5},s);
+ arrow(s,px+pw2/2,py-34,px+pw2/2,py-4,cW,2.4);svg('text',{x:px+pw2/2+8,y:py-20,'font-size':12,fill:P.mute,text:'Plan, wind'},s);
+ svg('text',{x:px+pw2/2,y:py+ph2+16,'text-anchor':'middle','font-size':12,fill:P.ink,text:`B = ${f(r.B,0)} ft`},s);
+ svg('text',{x:px-6,y:py+ph2/2+4,'text-anchor':'end','font-size':12,fill:cS,text:f(r.ps,1)},s);
+ svg('text',{x:px+pw2+6,y:py+ph2/2+4,'font-size':12,fill:cS,text:f(r.ps,1)},s);
+ svg('text',{x:px+pw2/2,y:py+ph2+32,'text-anchor':'middle','font-size':11.5,fill:P.mute,text:'side walls (psf)'},s);
+ AK.legend($('#legend'),[[cW,'Windward wall (qz G Cp)'],[cS,'Suction: leeward, side, roof'],[cI,'Internal ±qh GCpi',true]]);
+}
+
+/* ---------- pressure table ---------- */
+function rows(r){const R=[['Windward wall at h','q<sub>h</sub>',r.cw,r.pwh],['Windward wall at 0-'+f(r.k.zmin,0)+' ft','q<sub>z</sub>',r.cw,r.pw0],['Leeward wall','q<sub>h</sub>',r.cl,r.pl],['Side walls','q<sub>h</sub>',r.cs,r.ps]];
+ r.zones.filter(z=>z.on).forEach(z=>R.push([`Roof ${f(z.a,1)} to ${f(z.b,1)} ft`,'q<sub>h</sub>',z.cp,z.p]));
+ return R.map(([n,q,cp,pe])=>({n,q,cp,pe,pp:pe-r.qi,pm:pe+r.qi}))}
+function table(r){$('#ptab').innerHTML=`<thead><tr><th>Surface</th><th class="r">C<sub>p</sub></th><th class="r">qGC<sub>p</sub></th><th class="r">p, +GC<sub>pi</sub></th><th class="r">p, &minus;GC<sub>pi</sub></th></tr></thead><tbody>${rows(r).map(x=>`<tr><td>${x.n}</td><td class="r">${f(x.cp,2)}</td><td class="r">${f(x.pe,2)}</td><td class="r">${f(x.pp,2)}</td><td class="r">${f(x.pm,2)}</td></tr>`).join('')}</tbody>`}
+
+/* ---------- live proof (Part 1) ---------- */
+function live(S,r){const k=r.k,st=[],kd=r.ed===22?'':'K_d';
+ st.push({t:'Velocity pressure exposure coefficient',tex:`K_h=${tf(k.c,2)}\\Big(\\frac{${tf(Math.max(Math.min(r.h,k.zg),k.zmin),1)}}{${tf(k.zg,0)}}\\Big)^{2/${tf(k.a,1)}}=${tf(r.Kh,3)}`,x:`Exposure ${r.ex}${S.custom?' (custom constants)':''}; z held at ${f(k.zmin,0)} ft below that height.`});
+ st.push({t:'Ground elevation factor',tex:S.useKe?`K_e=e^{-0.0000362(${tf(S.zgnd,0)})}=${tf(r.Ke,4)}`:'K_e=1.0',x:S.useKe?'':'Taken as 1.0 (conservative).'});
+ if(r.ed===22)st.push({t:'Velocity pressure at h (7-22 form)',tex:`q_h=0.00256K_hK_{zt}K_eV^2=0.00256(${tf(r.Kh,3)})(${tf(S.Kzt,2)})(${tf(r.Ke,3)})(${tf(S.V,0)})^2=${tf(r.qh/S.Kd,2)}\\ \\text{psf}`,x:`K<sub>d</sub> = ${f(S.Kd,2)} is applied in the pressure equation: K<sub>d</sub>q<sub>h</sub> = ${f(r.qh,2)} psf, used below as q.`});
+ else st.push({t:'Velocity pressure at h',tex:`q_h=0.00256K_hK_{zt}K_dK_eV^2=0.00256(${tf(r.Kh,3)})(${tf(S.Kzt,2)})(${tf(S.Kd,2)})(${tf(r.Ke,3)})(${tf(S.V,0)})^2=${tf(r.qh,2)}\\ \\text{psf}`});
+ const q=r.ed===22?'K_dq':'q';
+ st.push({t:'Windward wall',tex:`p_w(h)=${q}_hGC_p=${tf(r.qh,2)}(0.85)(0.8)=${tf(r.pwh,2)}\\ \\text{psf};\\quad p_w(0)=${tf(r.pw0,2)}\\ \\text{psf}`,x:'Windward pressure uses q<sub>z</sub> and varies with height.'});
+ st.push({t:'Leeward wall',tex:`\\frac{L}{B}=\\frac{${tf(r.L,1)}}{${tf(r.B,1)}}=${tf(r.LB,3)}\\Rightarrow C_p=${tf(r.cl,3)},\\quad p_l=${tf(r.qh,2)}(0.85)(${tf(r.cl,3)})=${tf(r.pl,2)}\\ \\text{psf}`});
+ st.push({t:'Side walls',tex:`p_s=${tf(r.qh,2)}(0.85)(-0.7)=${tf(r.ps,2)}\\ \\text{psf}`});
+ const zs=r.zones.filter(z=>z.on);
+ st.push({t:'Roof (θ < 10°)',tex:`\\frac{h}{L}=${tf(r.hL,3)}:\\quad C_p=${zs.map(z=>tf(z.cp,2)).join(',\\ ')}\\quad\\Rightarrow\\quad p=q_hGC_p=${zs.map(z=>tf(z.p,2)).join(',\\ ')}\\ \\text{psf}`,x:`Zones from the windward edge: ${zs.map(z=>`${f(z.a,1)} to ${f(z.b,1)} ft`).join('; ')}. C<sub>p</sub> interpolated between h/L 0.5 and 1.0.`});
+ st.push({t:'Internal pressure',tex:`${q}_h(GC_{pi})=${tf(r.qh,2)}(\\pm${tf(r.GCpi,2)})=\\pm${tf(r.qi,2)}\\ \\text{psf}`,x:S.encl==='P'?'Partially enclosed.':'Enclosed.'});
+ st.push({t:'Design pressure on each surface',tex:`p=${q}GC_p-${q}_h(GC_{pi}):\\ p_w(h)=${tf(r.pwh-r.qi,2)}\\ \\text{to}\\ ${tf(r.pwh+r.qi,2)},\\ p_l=${tf(r.pl-r.qi,2)}\\ \\text{to}\\ ${tf(r.pl+r.qi,2)}\\ \\text{psf}`});
+ st.push({t:'Net horizontal wall pressure at h',tex:`p_{net}=p_w(h)-p_l=${tf(r.pwh,2)}-(${tf(r.pl,2)})=${tf(r.net,2)}\\ \\text{psf}`,x:'Internal pressure cancels (Part 2, item 4).'});
+ st.push({t:'Base shear on the MWFRS',tex:`F=B\\int_0^h\\big(p_w(z)-p_l\\big)dz=${tf(r.B,0)}\\times${tf(r.F/r.B,1)}=${tf(r.F/1000,2)}\\ \\text{kips}`,x:`16 psf minimum: 16 × ${f(r.B,0)} × ${f(r.h,1)} = ${f(r.Fmin/1000,2)} kips. ${r.F>=r.Fmin?'Computed load governs.':'Minimum governs.'}`});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgProf(P){const S=APP.S,r=APP.R,top=Math.max(60,r.h*2),zs=[];for(let i=0;i<=60;i++)zs.push(top*i/60);
+ const ds=['B','C','D'].map((e,j)=>{const k=S.custom&&e===r.ex?consts(S,e):{c:2.01,a:EXP[e].a,zg:EXP[e].zg,zmin:15};return{label:`Exposure ${e}`,data:zs.map(z=>({x:r.q0*Kz(z,k)*r.qhv/r.qh,y:z})),borderColor:P.series[j],borderWidth:e===r.ex?3:1.8,pointRadius:0}});
+ ds.push({label:'qh at h',type:'scatter',data:[{x:r.qhv,y:r.h}],backgroundColor:P.bad,pointRadius:7});
+ const o=AK.chartBase(P,'Velocity pressure qz (psf)','Height z (ft)');o.scales.y.type='linear';o.scales.y.min=0;o.scales.x.min=0;
+ return{type:'scatter',data:{datasets:ds.map(d=>Object.assign({showLine:true},d))},options:o}}
+function cfgV(P){const S=APP.S,r=APP.R,vs=[];for(let v=90;v<=180;v+=2)vs.push(v);
+ const ds=['B','C','D'].map((e,j)=>({label:`Exposure ${e}`,data:vs.map(V=>{const x=calc(Object.assign({},S,{V,exp:e,custom:S.custom&&e===r.ex}));return{x:V,y:x.net}}),borderColor:P.series[j],borderWidth:e===r.ex?3:1.8,pointRadius:0}));
+ ds.push({label:'16 psf minimum',data:[{x:90,y:16},{x:180,y:16}],borderColor:P.bad,borderDash:[6,5],borderWidth:2,pointRadius:0});
+ if(S.pdes>0)ds.push({label:'Design pressure',data:[{x:90,y:S.pdes},{x:180,y:S.pdes}],borderColor:P.gold,borderDash:[3,4],borderWidth:2,pointRadius:0});
+ ds.push({label:'This design',type:'scatter',data:[{x:S.V,y:r.net}],backgroundColor:P.bad,pointRadius:7});
+ return{type:'line',data:{datasets:ds},options:AK.chartBase(P,'Basic wind speed V (mph)','Net wall pressure at h (psf)')}}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'structural.wind-pressure',
+ defaults:{proj:'Sample DPW vehicle storage building',by:'',ed:16,V:115,exp:'B',Kzt:1.0,useKe:false,zgnd:100,B:100,L:60,h:20,dir:'B',encl:'E',Kd:0.85,custom:false,cc:2.01,ca:7.0,czg:1200,czmin:15,pdes:0},
+ forms:{
+  '#inWind':[{k:'ed',label:'Edition',type:'seg',options:[[16,'ASCE 7-16'],[22,'ASCE 7-22']]},
+   {k:'V',label:'Basic wind speed V',unit:'mph',type:'range',min:60,max:250,smin:90,smax:180,step:1,hint:'Typical for central NJ, Risk Category II; confirm V for the site, risk category and edition in the ASCE Hazard Tool.'},
+   {k:'exp',label:'Exposure category',type:'seg',options:[['B','B'],['C','C'],['D','D']],hint:'B: suburban and wooded terrain; C: open terrain and scattered obstructions; D: flat unobstructed areas and water surfaces (coastal NJ).'},
+   {k:'Kzt',label:'Topographic factor K<sub>zt</sub>',type:'number',min:1,max:3,step:0.01,hint:'1.0 for flat terrain; compute per Section 26.8 near hills and escarpments.'},
+   {k:'useKe',label:'Apply ground elevation factor K<sub>e</sub>',type:'check'},
+   {k:'zgnd',label:'Ground elevation above sea level',unit:'ft',type:'number',min:0,max:12000,step:10,show:S=>S.useKe}],
+  '#inBldg':[{grid:2,fields:[{k:'B',label:'Plan dimension B',unit:'ft',type:'number',min:5,max:2000,step:1},{k:'L',label:'Plan dimension L',unit:'ft',type:'number',min:5,max:2000,step:1}]},
+   {k:'h',label:'Mean roof height h',unit:'ft',type:'range',min:5,max:200,smin:8,smax:80,step:0.5},
+   {k:'dir',label:'Wind direction',type:'seg',options:[['B','Normal to the B face'],['L','Normal to the L face']]},
+   {k:'encl',label:'Enclosure classification',type:'seg',options:[['E','Enclosed (±0.18)'],['P','Partially enclosed (±0.55)']]}],
+  '#inFac':[{grid:2,fields:[{k:'Kd',label:'K<sub>d</sub>',type:'number',min:0.5,max:1,step:0.01},{html:'<div class="fld"><div class="sh"><label>Gust G</label><span class="nv"><b>0.85</b></span></div></div>'}]},
+   {html:'<p class="note">K<sub>d</sub> = 0.85 for buildings (MWFRS). G = 0.85 for rigid buildings. GC<sub>pi</sub> = &plusmn;0.18 enclosed, &plusmn;0.55 partially enclosed. ASCE 7-22 adds a reduction factor for partially enclosed buildings with large volumes; not applied.</p>'},
+   {k:'custom',label:'Custom terrain constants (e.g. ASCE 7-22)',type:'check'},
+   {grid:2,show:S=>S.custom,fields:[{k:'cc',label:'Coefficient c',type:'number',min:0.5,max:4,step:0.01},{k:'ca',label:'&alpha;',type:'number',min:3,max:20,step:0.1},{k:'czg',label:'z<sub>g</sub>',unit:'ft',type:'number',min:100,max:5000,step:10},{k:'czmin',label:'z min',unit:'ft',type:'number',min:0,max:50,step:1}]},
+   {html:'<p class="note">Defaults are ASCE 7-16 Table 26.11-1 with K<sub>z</sub> = 2.01(z/z<sub>g</sub>)<sup>2/&alpha;</sup>. ASCE 7-22 revised K<sub>z</sub> for Exposures B and C: enter its constants here and confirm K<sub>h</sub> against Table 26.10-1.</p>',show:S=>S.ed===22||S.custom}],
+  '#inChk':[{k:'pdes',label:'Net wall pressure used in design',unit:'psf',type:'number',min:0,max:500,step:0.5,hint:'Windward plus leeward pressure the lateral system was designed for. 0 to skip.'}]},
+ calc,
+ render(S,r){
+  $('#rv').textContent=f(r.net,1);
+  $('#rs').textContent=`qh = ${f(r.qhv,2)} psf, Kh = ${f(r.Kh,3)}; windward +${f(r.pwh,1)}, leeward ${f(r.pl,1)}, side ${f(r.ps,1)} psf`;
+  const W=[];
+  if(!r.low)W.push({t:`Not a low-rise building (h = ${f(r.h,1)} ft; low-rise needs h ≤ 60 ft and h ≤ least plan dimension ${f(Math.min(S.B,S.L),0)} ft). Confirm the building is rigid before using G = 0.85.`,cls:'bad'});
+  if(r.minGov)W.push(`Net wall pressure ${f(r.net,1)} psf is below the 16 psf minimum; design the MWFRS for 16 psf on the projected wall area (${f(r.Fmin/1000,1)} kips in this direction).`);
+  if(r.ed===22&&!S.custom)W.push('ASCE 7-22 selected with 7-16 K<sub>z</sub> constants. Enter the 7-22 terrain constants or confirm K<sub>h</sub> against 7-22 Table 26.10-1.');
+  if(S.Kd!==0.85)W.push(`K<sub>d</sub> = ${f(S.Kd,2)}; ASCE 7 uses 0.85 for building MWFRS.`);
+  if(S.exp==='B'&&r.h>30)W.push('Exposure B for h > 30 ft requires the surface roughness B to prevail upwind for 20h or 2,600 ft, whichever is greater; confirm.');
+  if(r.zones[0].cp<=-1.0)W.push(`Roof zone at the windward edge has C<sub>p</sub> = ${f(r.zones[0].cp,2)}; the area reduction in ASCE 7 may reduce it for large tributary areas (not applied).`);
+  if(S.encl==='P')W.push('Partially enclosed: internal pressure ±0.55 governs the roof uplift; check the volume reduction factor in ASCE 7-22.');
+  if(r.pass!==null){if(r.pass)W.push({t:`Net wall pressure ${f(r.net,1)} psf ≤ ${f(S.pdes,1)} psf used in design.`,cls:'ok'});else W.push({t:`Net wall pressure ${f(r.net,1)} psf exceeds the ${f(S.pdes,1)} psf used in design. Recheck the lateral system for ${f(Math.max(r.net,16),1)} psf.`,cls:'bad'})}
+  AK.warns($('#warns'),W);
+  const st=$('#rst');st.hidden=false;
+  if(r.pass!==null){st.className='status '+(r.pass?'ok':'bad');st.textContent=r.pass?'Within design pressure':'Exceeds design pressure'}
+  else if(!r.low){st.className='status bad';st.textContent='Outside low-rise scope'}
+  else{st.className='status '+(r.minGov?'warn':'ok');st.textContent=r.minGov?'16 psf minimum governs':'Above 16 psf minimum'}
+  AK.kpis($('#kpis'),[{l:'Kh / qh',v:`${f(r.Kh,3)} / ${f(r.qhv,2)}`,u:'psf'},{l:'Windward at h',v:f(r.pwh,2),u:'psf'},{l:'Leeward',v:f(r.pl,2),u:'psf'},{l:'Side walls',v:f(r.ps,2),u:'psf'},
+   {l:'Roof, windward edge',v:f(r.zones[0].p,2),u:'psf'},{l:'Internal ±',v:f(r.qi,2),u:'psf'},{l:'Base shear F',v:f(r.F/1000,2),u:'kips',cls:r.minGov?'bad':''},{l:'16 psf minimum',v:f(r.Fmin/1000,2),u:'kips'}]);
+  table(r);draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cProf',cfgProf);AK.chart('cV',cfgV)},
+ scenarios:{cols:[['Edition',(S,r)=>ED[r.ed]],['V (mph)',S=>f(S.V,0)],['Exp.',S=>S.exp],['h (ft)',S=>f(S.h,1)],['B × L (ft)',(S,r)=>`${f(r.B,0)} × ${f(r.L,0)}`],['qh (psf)',(S,r)=>f(r.qhv,2)],['Net (psf)',(S,r)=>f(r.net,1)],['Roof edge (psf)',(S,r)=>f(r.zones[0].p,1)],['F (kips)',(S,r)=>f(r.F/1000,1)]]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#sec'),1200);const c1=await AK.chartPNG(cfgProf,640,280),c2=await AK.chartPNG(cfgV,640,280);
+  const R=rows(r),k=r.k;
+  return{title:'Wind Pressure: MWFRS Directional Procedure',short:`Wind pressure | ${ED[r.ed]}`,filename:`Wind pressure ${S.proj||''}`,
+   headline:{label:'Net wall pressure at h (windward + leeward)',value:`${f(r.net,1)} psf`,side:[`${ED[r.ed]}, V = ${f(S.V,0)} mph, Exp. ${r.ex}`,`qh = ${f(r.qhv,2)} psf, Kh = ${f(r.Kh,3)}`,`Base shear ${f(r.F/1000,2)} kips (min ${f(r.Fmin/1000,2)})`,$('#rst').textContent]},
+   sections:[{h:'Design pressures (psf)',table:{head:[['Surface','Cp','qGCp','p, +GCpi','p, -GCpi']],body:R.map(x=>[x.n,f(x.cp,2),f(x.pe,2),f(x.pp,2),f(x.pm,2)])},right:[1,2,3,4]},
+    fig&&{h:'Section along the wind and plan',image:fig,caption:'Building to scale. Arrows proportional to pressure; dashed arrows are internal pressure (both signs act).',maxH:240},
+    {h:'Inputs',kv:[['Edition',ED[r.ed]],['Basic wind speed V',`${f(S.V,0)} mph`],['Exposure',`${r.ex}${S.custom?` (custom: c ${f(k.c,2)}, alpha ${f(k.a,1)}, zg ${f(k.zg,0)} ft)`:''}`],['Kzt / Kd / Ke',`${f(S.Kzt,2)} / ${f(S.Kd,2)} / ${f(r.Ke,4)}`],
+     ['Plan B (normal to wind) x L',`${f(r.B,1)} x ${f(r.L,1)} ft`],['Mean roof height h',`${f(r.h,1)} ft`],['Enclosure / GCpi',`${S.encl==='P'?'Partially enclosed':'Enclosed'} / +/-${f(r.GCpi,2)}`],['Gust factor G','0.85 (rigid)'],['Net pressure used in design',S.pdes>0?`${f(S.pdes,1)} psf`:'not checked']]},
+    {h:'Computation',lines:[`1. Kh = ${f(k.c,2)} (max(h, ${f(k.zmin,0)})/${f(k.zg,0)})^(2/${f(k.a,1)}) = ${f(r.Kh,4)}`,
+     r.ed===22?`2. qh = 0.00256 Kh Kzt Ke V^2 = ${f(r.qh/S.Kd,3)} psf; with Kd: Kd qh = ${f(r.qh,3)} psf`:`2. qh = 0.00256 Kh Kzt Kd Ke V^2 = 0.00256 x ${f(r.Kh,4)} x ${f(S.Kzt,2)} x ${f(S.Kd,2)} x ${f(r.Ke,4)} x ${f(S.V,0)}^2 = ${f(r.qh,3)} psf`,
+     `3. Windward p = qz G Cp = qz x 0.85 x 0.8: ${f(r.pw0,2)} psf (z <= ${f(k.zmin,0)} ft) to ${f(r.pwh,2)} psf (z = h)`,
+     `4. L/B = ${f(r.LB,3)} -> leeward Cp = ${f(r.cl,3)}; p = ${f(r.pl,2)} psf;  side Cp = -0.7, p = ${f(r.ps,2)} psf`,
+     `5. h/L = ${f(r.hL,3)} -> roof Cp ${r.zones.filter(z=>z.on).map(z=>`${f(z.cp,3)} (${f(z.a,1)}-${f(z.b,1)} ft)`).join(', ')}`,
+     `6. Internal: qh GCpi = ${f(r.qh,2)} x ${f(r.GCpi,2)} = +/-${f(r.qi,2)} psf;  p = qGCp - qh(GCpi)`,
+     `7. Net wall pressure at h = ${f(r.pwh,2)} - (${f(r.pl,2)}) = ${f(r.net,2)} psf`,
+     `8. Base shear F = B integral(pw(z) - pl)dz = ${f(r.F/1000,3)} kips; 16 psf minimum = ${f(r.Fmin/1000,3)} kips`]},
+    document.querySelector('#warns p')&&{h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Velocity pressure profile',image:{url:c1,w:640,h:280},maxH:200},c2&&{h:'Net wall pressure against wind speed',image:{url:c2,w:640,h:280},maxH:200}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.'}}
+});
+}
+</script>
+</body>
+</html>

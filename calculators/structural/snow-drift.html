@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Snow Load and Drift at a Roof Step (ASCE 7) | Alaimo Engineering Calculators</title>
+<meta name="description" content="ASCE 7 flat roof snow load and leeward and windward drift at a roof step: drift height, width and surcharge, with an equivalent uniform load check of the lower-roof framing.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Structural</a><span class="sep">/</span><span>Snow load &amp; drift</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Structural</div>
+  <h1>Snow load &amp; drift</h1>
+  <p>Flat roof snow load and the leeward and windward drift on a lower roof at a roof step, by ASCE 7-16 or ASCE 7-22 Chapter 7, with an equivalent uniform load check of the lower-roof framing.</p>
+  <div class="proj">
+   <div><label for="proj">Project / roof</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="p_f=0.7\,C_eC_tI_s\,p_g,\qquad p_d=\gamma\,h_d" data-inline></span><small>p in psf, h<sub>d</sub> in ft, &gamma; in pcf (I<sub>s</sub> = 1 in ASCE 7-22)</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Code and ground snow <span>Edition and site value</span></h2><div id="inCode"></div></div>
+  <div class="sec"><h2>Roof factors <span>Exposure, thermal and importance</span></h2><div id="inFac"></div></div>
+  <div class="sec"><h2>Roof step geometry <span>Lengths measured along the wind direction</span></h2><div id="inGeo"></div></div>
+  <div class="sec"><h2>Lower-roof framing <span>Optional check of members spanning away from the step</span></h2><div id="inMem"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="sec" viewBox="0 0 800 520" role="img" aria-label="Elevation of the roof step with balanced snow, drift and the surcharge diagram on the lower roof"></svg>
+   <div class="qbox"><div class="k" id="rk">Peak snow load at the step</div><div class="q"><span id="rv">-</span><small id="ru">psf</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>Drift height against fetch for a range of ground snow loads, the drift against step height, and the framing demand against span.</p>
+ <div class="charts">
+  <div class="card"><h3>Leeward drift height against fetch</h3><p class="sub">h<sub>d</sub> before the h<sub>c</sub> cap, for the selected edition, at several p<sub>g</sub>. The dot is your design point; the dashed line is the other edition at your p<sub>g</sub>.</p><div class="cfig"><canvas id="cFetch"></canvas></div></div>
+  <div class="card"><h3>Drift against step height</h3><p class="sub">Governing drift height, width and peak surcharge as the step height changes, other inputs fixed. The drift is capped where h<sub>d</sub> reaches h<sub>c</sub>.</p><div class="cfig"><canvas id="cStep"></canvas></div></div>
+  <div class="card"><h3>Framing demand against span</h3><p class="sub">Equivalent uniform load (moment and end shear) on a simple-span member running away from the step. The dashed line is the uniform capacity entered.</p><div class="cfig"><canvas id="cSpan"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. addition 8 ft step, pg 25" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Balanced load</b>Flat roof snow p<sub>f</sub> = 0.7C<sub>e</sub>C<sub>t</sub>I<sub>s</sub>p<sub>g</sub> (I<sub>s</sub> = 1 in 7-22, where p<sub>g</sub> is already risk-category specific). The low-slope minimum p<sub>m</sub> is reported as a separate uniform case; it is not combined with drift.</div>
+  <div><b>2. Clear height</b>Snow density &gamma; = 0.13p<sub>g</sub> + 14 &le; 30 pcf converts p<sub>f</sub> to the balanced depth h<sub>b</sub>. The clear height above it is h<sub>c</sub> = h &minus; h<sub>b</sub>. If h<sub>c</sub>/h<sub>b</sub> &lt; 0.2 no drift is required.</div>
+  <div><b>3. Drift heights</b>Leeward drift uses the upper-roof fetch l<sub>u</sub>; windward drift uses the lower-roof length and 0.75 of the drift equation. Fetches below the minimum entered are raised to it. The larger height governs; both are reported.</div>
+  <div><b>4. Width and cap</b>If h<sub>d</sub> &le; h<sub>c</sub>, w = 4h<sub>d</sub> (windward 7-22: 8h<sub>d</sub>). Otherwise h<sub>d</sub> = h<sub>c</sub> and w is set by equal drift area, capped at 8h<sub>c</sub>. If w exceeds the lower roof, the drift is truncated at the far edge, not reduced to zero there.</div>
+  <div><b>5. Framing check</b>Load per foot q(x) = p<sub>f</sub> + p<sub>d</sub>(1 &minus; x/w) on a simple span L from the step. Reactions and M(x) are closed-form integrals of q; M<sub>max</sub> is located by scanning M(x) at 2,001 points along the span (position to L/2000). Equivalent uniform loads 8M/L&sup2; and 2R/L are compared with the uniform capacity.</div>
+  <div><b>6. Checks</b>Status is the framing check when a capacity is entered, otherwise whether a drift is required. Warnings flag the h<sub>c</sub> cap, truncation, the rain-on-snow range (p<sub>g</sub> &le; 20 psf) and values outside the usual ranges of the factors.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Both roofs are flat or low-slope (C<sub>s</sub> = 1), so p<sub>s</sub> = p<sub>f</sub>. (2) The lower roof has the same p<sub>f</sub> as the upper roof. (3) Wind is perpendicular to the step; the drift is a triangle against the step wall with its peak at the wall. (4) The drifted snow has the same density &gamma; as the balanced snow. (5) The roofs are adjacent (no horizontal separation).</p>
+
+ <div class="thm"><b>1. Flat roof snow load.</b> ASCE 7 converts the ground snow load to a roof load with an empirical ratio of measured roof to ground loads, 0.7 for a typical exposed, heated roof, then adjusts for wind exposure (C<sub>e</sub>), heat loss (C<sub>t</sub>) and, in 7-16, importance (I<sub>s</sub>):
+  <div class="eq" data-tex="p_f=0.7\,C_e\,C_t\,I_s\,p_g\qquad[\text{psf}]"></div>
+  The density relation &gamma; = 0.13p<sub>g</sub> + 14 is also empirical. The constant 0.13 carries units of pcf per psf, that is ft<sup>&minus;1</sup>, so &gamma; is in lb/ft&sup3; when p<sub>g</sub> is in lb/ft&sup2;. The balanced depth follows from load = density &times; depth:
+  <div class="eq" data-tex="h_b=\frac{p_f}{\gamma}\quad\Big[\frac{\text{lb/ft}^2}{\text{lb/ft}^3}=\text{ft}\Big],\qquad h_c=h-h_b"></div></div>
+
+ <div class="thm"><b>2. Drift height, ASCE 7-16.</b> The drift equation is a fit to measured roof-step drifts (O'Rourke et al. 1986). The snow transported off the upper roof grows with the fetch and the ground load:
+  <div class="eq" data-tex="h_d=\sqrt{I_s}\Big(0.43\sqrt[3]{l_u}\,\sqrt[4]{p_g+10}-1.5\Big)\qquad[\text{ft}]"></div>
+  It is dimensional: with l<sub>u</sub> in ft and p<sub>g</sub> in psf, 0.43 carries ft<sup>2/3</sup>/psf<sup>1/4</sup> and 1.5 carries ft. The &radic;I<sub>s</sub> factor makes the drift load scale with I<sub>s</sub>, because the load is proportional to h<sub>d</sub>&sup2; (item 4).</div>
+
+ <div class="thm"><b>3. Drift height, ASCE 7-22.</b> The 7-22 equation adds the winter wind parameter W<sub>2</sub> (fraction of October to April time with wind &ge; 10 mph) and divides by the density, so it is a volume of snow rather than a depth fit:
+  <div class="eq" data-tex="h_d=1.5\sqrt{\frac{p_g^{0.74}\,l_u^{0.70}\,W_2^{1.7}}{\gamma}}\qquad[\text{ft}]"></div>
+  Read it with item 4: the transported snow mass per foot of step is proportional to p<sub>g</sub><sup>0.74</sup>l<sub>u</sub><sup>0.70</sup>W<sub>2</sub><sup>1.7</sup>; dividing by &gamma; gives the drift area A = 2h<sub>d</sub>&sup2;, hence h<sub>d</sub> &prop; &radic;(A). The fetch exponent under the root is 0.35, so quadrupling l<sub>u</sub> raises h<sub>d</sub> by 4<sup>0.35</sup> = 1.62.</div>
+
+ <div class="thm"><b>4. Theorem: when the drift reaches the upper roof, w = 4h<sub>d</sub>&sup2;/h<sub>c</sub>.</b> An unconstrained leeward drift is a triangle of height h<sub>d</sub> and run 4h<sub>d</sub> (slope 1:4). Its cross-sectional area per foot of step is
+  <div class="eq" data-tex="A=\tfrac12\,h_d\,(4h_d)=2h_d^2"></div>
+  If h<sub>d</sub> &gt; h<sub>c</sub>, the drift fills the step to h<sub>c</sub>. The same transported volume must be stored, so the triangle of height h<sub>c</sub> must have the same area:
+  <div class="eq" data-tex="\tfrac12\,h_c\,w=2h_d^2\quad\Longrightarrow\quad w=\frac{4h_d^2}{h_c}\qquad\blacksquare"></div>
+  The drift load per foot of step is &frac12;p<sub>d</sub>w = &frac12;&gamma;h<sub>d</sub>(4h<sub>d</sub>) = 2&gamma;h<sub>d</sub>&sup2;, which is why the load scales with h<sub>d</sub>&sup2;. The 8h<sub>c</sub> cap limits the run where very large fetches would otherwise spread the drift across most of the lower roof. The 7-22 windward drift uses a 1:8 run, so its unconstrained width is 8h<sub>d</sub>.</div>
+
+ <div class="thm"><b>5. Framing demand.</b> For a simple span L starting at the step, with q(x) = p<sub>f</sub> + p<sub>d</sub>(1 &minus; x/w) for x &lt; w, moment equilibrium about the far support gives the reaction at the step:
+  <div class="eq" data-tex="R_1=\frac{1}{L}\int_0^L q(x)\,(L-x)\,dx,\qquad R_2=\int_0^L q\,dx-R_1,\qquad M(x)=R_1x-\int_0^x q(\xi)(x-\xi)\,d\xi"></div>
+  A uniform load w<sub>e</sub> producing the same maximum moment satisfies w<sub>e</sub>L&sup2;/8 = M<sub>max</sub>; producing the same end shear, w<sub>e</sub>L/2 = R<sub>1</sub>. Comparing these with the uniform capacity is valid for prismatic members designed for uniform load.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Flat or low-slope roofs only. Sloped-roof factor C<sub>s</sub>, unbalanced gable loads, sliding snow, parapet drifts, rain-on-snow and ponding are not computed.</li>
+  <li>Roof steps with the lower roof directly adjacent. For a horizontal gap between buildings, ASCE 7 reduces the drift; use the separated-structure provisions.</li>
+  <li>Wind perpendicular to the step. Re-entrant corners and the 7-22 three-dimensional drift provisions are not included.</li>
+  <li>The 7-22 windward drift is capped at h<sub>c</sub> here as for the leeward drift; confirm the treatment in the 7-22 text. The minimum fetch, W<sub>2</sub> and the 7-22 minimum load are inputs or labelled checks; confirm them in the edition adopted for the project.</li>
+  <li>The framing check is an equivalent uniform load screen for prismatic, simply supported members running perpendicular to the step. Members parallel to the step at the wall carry the full p<sub>f</sub> + p<sub>d</sub> and need their own check.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>ASCE/SEI 7-16 (2017). Minimum Design Loads and Associated Criteria for Buildings and Other Structures. American Society of Civil Engineers. Ch. 7, Snow Loads.</li>
+  <li>ASCE/SEI 7-22 (2022). Minimum Design Loads and Associated Criteria for Buildings and Other Structures. American Society of Civil Engineers. Ch. 7, Snow Loads.</li>
+  <li>ASCE Hazard Tool (ground snow load and W<sub>2</sub> by site and edition). <a href="https://ascehazardtool.org">ascehazardtool.org</a></li>
+  <li>O'Rourke, M., Tobiasson, W., and Wood, E. (1986). Proposed code provisions for drifted snow loads. Journal of Structural Engineering, 112(9), 2080-2092.</li>
+  <li>O'Rourke, M., and Duntemann, J. (2022). Snow and rain loads in ASCE 7-22, Parts 1 and 2. STRUCTURE magazine. <a href="https://www.structuremag.org/article/snow-and-rain-loads-in-asce-7-22/">structuremag.org</a></li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,svg,pal}=AK;
+const ED={16:'ASCE 7-16',22:'ASCE 7-22'};
+
+/* ---------- pure calculation ---------- */
+const dens=pg=>Math.min(0.13*pg+14,30);
+/** unconstrained drift height (ft) for fetch lu, before the hc cap and the windward 0.75 factor */
+function hdRaw(ed,pg,lu,Is,W2,gam){
+ if(!(pg>0)||!(lu>0))return 0;
+ if(ed===22)return 1.5*Math.sqrt(Math.pow(pg,0.74)*Math.pow(lu,0.70)*Math.pow(Math.max(W2,0),1.7)/gam);
+ return Math.max(0,Math.sqrt(Math.max(Is,0))*(0.43*Math.cbrt(lu)*Math.pow(pg+10,0.25)-1.5))}
+/** apply the hc cap and width rule; k = run per unit rise (4 or 8) */
+function shape(hd0,hc,k){let hd=hd0,w,cap=false;
+ if(!(hd0>0)||!(hc>0))return{hd:0,w:0,cap:false};
+ if(hd0<=hc)w=k*hd0;else{cap=true;hd=hc;w=k*hd0*hd0/hc}
+ const w8=8*hc;if(w>w8)w=w8;return{hd,w,cap}}
+/** simple-span member from the step: reactions, Mmax, equivalent uniform loads */
+function member(pf,pd,w,L){if(!(L>0))return null;
+ const a=w>0&&pd>0?Math.min(w,L):0,Fd=a>0?pd*(a-a*a/(2*w)):0,Md0=a>0?pd*(a*a/2-a*a*a/(3*w)):0;
+ const R2=(pf*L*L/2+Md0)/L,R1=pf*L+Fd-R2;
+ const Mx=x=>R1*x-pf*x*x/2-(a>0?(x<=a?pd*(x*x/2-x*x*x/(6*w)):x*Fd-Md0):0);
+ let M=0,xm=0;const N=2000;for(let i=0;i<=N;i++){const x=L*i/N,m=Mx(x);if(m>M){M=m;xm=x}}
+ return{R1,R2,W:pf*L+Fd,M,xm,weM:8*M/(L*L),weV:2*Math.max(R1,R2)/L}}
+function calc(S){
+ const ed=S.ed===22?22:16,Is=ed===22?1:S.Is,pg=Math.max(0,S.pg);
+ const gam=S.gUser?S.gam:dens(pg);
+ const pf=0.7*S.Ce*S.Ct*Is*pg;
+ const pm=ed===22?(pg<=20?pg:20):(pg<=20?Is*pg:20*Is);
+ const hb=gam>0?pf/gam:NaN,hc=S.h-hb,ratio=hb>0?hc/hb:Infinity;
+ const none=!(pg>0);
+ const req=!none&&hc>0&&ratio>=0.2;
+ const luL=Math.max(S.lu,S.luMin),luW=Math.max(S.ll,S.luMin);
+ const hdL0=hdRaw(ed,pg,luL,Is,S.W2,gam),hdW0=0.75*hdRaw(ed,pg,luW,Is,S.W2,gam);
+ const L=shape(hdL0,hc,4),Wd=shape(hdW0,hc,ed===22?8:4);
+ const lee=L.hd>=Wd.hd;const G=req?(lee?L:Wd):{hd:0,w:0,cap:false};
+ const pd=G.hd*gam,peak=pf+pd,trunc=req&&G.w>S.ll,pEnd=trunc?pf+pd*(1-S.ll/G.w):pf;
+ const dLoad=req?(trunc?0.5*(pd+pd*(1-S.ll/G.w))*S.ll:0.5*pd*G.w):0;
+ const mem=S.Lm>0?member(pf,req?pd:0,req?G.w:0,S.Lm):null,memB=S.Lm>0?member(pf,0,0,S.Lm):null;
+ let ratioM=NaN,ratioV=NaN,pass=null;
+ if(mem&&S.cap>0){ratioM=mem.weM/S.cap;ratioV=mem.weV/S.cap;pass=ratioM<=1+1e-9&&ratioV<=1+1e-9}
+ return{ed,Is,pg,gam,pf,pm,hb,hc,ratio,none,req,luL,luW,hdL0,hdW0,L,Wd,lee,G,pd,peak,trunc,pEnd,dLoad,mem,memB,ratioM,ratioV,pass,
+  pdL:L.hd*gam,pdW:Wd.hd*gam}}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#sec');s.innerHTML='';
+ svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const defs=svg('defs',{},s),mk=(id,c)=>{const m=svg('marker',{id,viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:c},m)};
+ mk('ar',P.ink);mk('aw',P.series[0]);
+ const xs=340,xe=770,yLow=332,yCut=356;     // step at xs, lower roof xs..xe
+ const Ll=Math.max(S.ll,1),sx=(xe-xs)/Ll;
+ const hb=Number.isFinite(r.hb)?r.hb:0,vmax=Math.max(S.h,hb+(r.G.hd||0),0.5),sy=Math.min(128/vmax,sx*8);
+ const yUp=yLow-S.h*sy,ex=sy/sx;
+ const wallC=P.dark?'#3a4658':'#c9c4b8',snowC=P.dark?'#c9d6e6':'#ffffff',snowE=P.dark?'#8fa6c2':'#9fb4cc',drC='#3f7cac';
+ // buildings (cut below the roofs)
+ svg('rect',{x:40,y:yUp,width:xs-40,height:yCut-yUp,fill:P.card,stroke:P.line,'stroke-width':1.5},s);
+ svg('rect',{x:xs,y:yLow,width:xe-xs,height:yCut-yLow,fill:P.card,stroke:P.line,'stroke-width':1.5},s);
+ svg('rect',{x:40,y:yUp-5,width:xs-40,height:5,fill:wallC},s);svg('rect',{x:xs,y:yLow-5,width:xe-xs,height:5,fill:wallC},s);
+ svg('rect',{x:xs-6,y:yUp-5,width:6,height:yCut-yUp+5,fill:wallC},s);
+ svg('path',{d:`M30,${yCut} L${xs-20},${yCut} l6,-8 l6,16 l6,-8 L790,${yCut}`,fill:'none',stroke:P.mute,'stroke-width':1.2},s);
+ // balanced snow
+ const hbPx=Math.max(0,hb*sy);
+ if(r.pf>0){svg('rect',{x:40,y:yUp-5-hbPx,width:xs-46,height:hbPx,fill:snowC,stroke:snowE,'stroke-width':1},s);
+  svg('rect',{x:xs,y:yLow-5-hbPx,width:xe-xs,height:hbPx,fill:snowC,stroke:snowE,'stroke-width':1},s)}
+ const base=yLow-5-hbPx;
+ const tri=(d,col,dash,op)=>{if(!(d.hd>0))return;const wPx=d.w*sx,hPx=d.hd*sy,xEnd=Math.min(xs+wPx,xe),hEnd=wPx>xe-xs?hPx*(1-(xe-xs)/wPx):0;
+  svg('path',{d:`M${xs},${base} L${xs},${base-hPx} L${xEnd},${base-hEnd} L${xEnd},${base} Z`,fill:op?col:'none','fill-opacity':op||0,stroke:col,'stroke-width':dash?1.8:2.2,'stroke-dasharray':dash?'6 5':null},s)};
+ if(r.req){tri(r.lee?r.Wd:r.L,P.gold,true,0);tri(r.G,drC,false,0.45)}
+ // step height dimension (left of the wall)
+ const dx0=xs-22;svg('line',{x1:dx0,y1:yLow-5,x2:dx0,y2:yUp-5,stroke:P.ink,'stroke-width':1.3,'marker-start':'url(#ar)','marker-end':'url(#ar)'},s);
+ const ym=Math.max((yLow+yUp)/2,yUp+18);
+ svg('text',{x:dx0-8,y:ym,'text-anchor':'end','font-size':15,fill:P.ink,'font-weight':600,text:`h = ${f(S.h,1)} ft`},s);
+ svg('text',{x:dx0-8,y:ym+17,'text-anchor':'end','font-size':13,fill:P.mute,text:`hc = ${f(r.hc,2)} ft, hb = ${f(hb,2)} ft`},s);
+ svg('text',{x:50,y:yCut-8,'font-size':13,fill:P.mute,text:`Upper roof, lu = ${f(S.lu,0)} ft (not to scale)`},s);
+ svg('text',{x:xe-6,y:yCut-8,'text-anchor':'end','font-size':13,fill:P.mute,text:`Lower roof, ${f(S.ll,0)} ft · vertical ×${f(ex,1)}`},s);
+ // drift dimensions
+ if(r.req&&r.G.hd>0){const hPx=r.G.hd*sy,wPx=Math.min(r.G.w*sx,xe-xs);
+  const xd=xs+8;svg('line',{x1:xd,y1:base,x2:xd,y2:base-hPx,stroke:P.ink,'stroke-width':1.3,'marker-start':hPx>14?'url(#ar)':null,'marker-end':hPx>14?'url(#ar)':null},s);
+  svg('text',{x:Math.max(xs+wPx*0.5,xs+60),y:Math.min(base-hPx*0.5-8,base-hPx-6>yUp?base-hPx-6:base-hPx*0.5-8),'font-size':15,'font-weight':600,fill:P.ink,text:`hd = ${f(r.G.hd,2)} ft`},s);
+  const yw=Math.min(yUp,base-hPx)-28;svg('line',{x1:xs,y1:yw,x2:xs+wPx,y2:yw,stroke:P.ink,'stroke-width':1.3,'marker-start':'url(#ar)','marker-end':'url(#ar)'},s);
+  svg('line',{x1:xs+wPx,y1:yw-6,x2:xs+wPx,y2:base,stroke:P.mute,'stroke-width':1,'stroke-dasharray':'3 3'},s);
+  svg('text',{x:xs+4,y:yw-9,'font-size':15,'font-weight':600,fill:P.ink,text:`w = ${f(r.G.w,1)} ft${r.trunc?' (truncated)':''}`},s)}
+ // wind arrow, top right
+ const lee=r.lee||!r.req,ya=58;
+ svg('line',{x1:lee?520:740,y1:ya,x2:lee?640:620,y2:ya,stroke:P.series[0],'stroke-width':3,'marker-end':'url(#aw)'},s);
+ svg('text',{x:630,y:ya-12,'text-anchor':'middle','font-size':13,fill:P.series[0],'font-weight':600,text:lee?'Wind for leeward drift':'Wind for windward drift'},s);
+ // load diagram on the lower roof
+ const yB=486,pmax=Math.max(r.req?r.peak:r.pf,1),ps=Math.min(108/pmax,108/20);
+ const pfPx=r.pf*ps,pdPx=(r.req?r.pd:0)*ps;
+ let d=`M${xs},${yB} L${xs},${yB-pfPx-pdPx}`;
+ if(r.req&&r.G.w>0){const wPx=r.G.w*sx;if(wPx<xe-xs)d+=` L${xs+wPx},${yB-pfPx} L${xe},${yB-pfPx}`;else d+=` L${xe},${yB-pfPx-(r.pEnd-r.pf)*ps}`}else d+=` L${xe},${yB-pfPx}`;
+ d+=` L${xe},${yB} Z`;
+ svg('line',{x1:xs-10,y1:yB,x2:xe+10,y2:yB,stroke:P.line,'stroke-width':1.5},s);
+ svg('path',{d,fill:P.bad,'fill-opacity':.16,stroke:P.bad,'stroke-width':1.8},s);
+ svg('text',{x:xs+6,y:yB-pfPx-pdPx-7,'font-size':14,'font-weight':600,fill:P.bad,text:`${f(r.req?r.peak:r.pf,1)} psf`},s);
+ svg('text',{x:xe-6,y:yB-pfPx-6,'text-anchor':'end','font-size':13,fill:P.bad,text:`pf = ${f(r.pf,1)} psf`},s);
+ svg('text',{x:xs-14,y:yB-30,'text-anchor':'end','font-size':13,fill:P.mute,text:'Load on'},s);
+ svg('text',{x:xs-14,y:yB-14,'text-anchor':'end','font-size':13,fill:P.mute,text:'lower roof'},s);
+ if(S.Lm>0&&S.Lm<=S.ll*1.5){const xm=xs+Math.min(S.Lm,S.ll)*sx;svg('line',{x1:xs,y1:yB+12,x2:xm,y2:yB+12,stroke:P.mute,'stroke-width':1.2,'marker-start':'url(#ar)','marker-end':'url(#ar)'},s);
+  svg('text',{x:(xs+xm)/2,y:yB+29,'text-anchor':'middle','font-size':13,fill:P.mute,text:`Member span L = ${f(S.Lm,1)} ft`},s)}
+ AK.legend($('#legend'),[[snowE,'Balanced snow'],[drC,r.lee?'Leeward drift (governs)':'Windward drift (governs)'],[P.gold,r.lee?'Windward drift':'Leeward drift',true],[P.bad,'Load on lower roof']]);
+}
+
+/* ---------- live proof (Part 1) ---------- */
+function live(S,r){const ed=r.ed,st=[];
+ st.push({t:'Flat roof snow load',tex:`p_f=0.7\\,C_eC_tI_sp_g=0.7(${tf(S.Ce,2)})(${tf(S.Ct,2)})(${tf(r.Is,2)})(${tf(r.pg,1)})=${tf(r.pf,2)}\\ \\text{psf}`,x:ed===22?'ASCE 7-22: I<sub>s</sub> = 1; p<sub>g</sub> is the risk-category value from the Hazard Tool.':'ASCE 7-16 Eq. 7.3-1.'});
+ st.push({t:'Low-slope minimum (separate load case)',tex:`p_m=${r.pg<=20?(ed===22?'p_g':'I_sp_g'):(ed===22?'20':'20\\,I_s')}=${tf(r.pm,1)}\\ \\text{psf}`,x:'Not combined with drift.'});
+ st.push({t:'Snow density',tex:S.gUser?`\\gamma=${tf(r.gam,2)}\\ \\text{pcf (entered)}`:`\\gamma=0.13p_g+14=0.13(${tf(r.pg,1)})+14=${tf(0.13*r.pg+14,2)}${0.13*r.pg+14>30?'>30\\Rightarrow 30':''}\\ \\text{pcf}`});
+ st.push({t:'Balanced depth and clear height',tex:`h_b=\\frac{p_f}{\\gamma}=\\frac{${tf(r.pf,2)}}{${tf(r.gam,2)}}=${tf(r.hb,3)}\\ \\text{ft},\\quad h_c=h-h_b=${tf(S.h,2)}-${tf(r.hb,3)}=${tf(r.hc,3)}\\ \\text{ft}`});
+ st.push({t:'Is a drift load required?',tex:`\\frac{h_c}{h_b}=${Number.isFinite(r.ratio)?tf(r.ratio,2):'\\infty'}\\ ${r.req?'\\ge':'<'}\\ 0.2`,x:r.none?'p<sub>g</sub> = 0: no snow load.':r.req?'Drift required.':'Drift not required; design for balanced load.'});
+ if(r.req){const f22=(lu,k)=>`${k}\\cdot1.5\\sqrt{\\frac{(${tf(r.pg,1)})^{0.74}(${tf(lu,1)})^{0.70}(${tf(S.W2,2)})^{1.7}}{${tf(r.gam,2)}}}`;
+  const f16=(lu,k)=>`${k}\\sqrt{${tf(r.Is,2)}}\\big(0.43\\sqrt[3]{${tf(lu,1)}}\\sqrt[4]{${tf(r.pg,1)}+10}-1.5\\big)`;
+  st.push({t:'Leeward drift height (upper-roof fetch)',tex:`h_{d}=${ed===22?f22(r.luL,''):f16(r.luL,'')}=${tf(r.hdL0,3)}\\ \\text{ft}`,x:`l<sub>u</sub> = max(${f(S.lu,1)}, ${f(S.luMin,1)}) = ${f(r.luL,1)} ft.`});
+  st.push({t:'Leeward width',tex:r.L.cap?`h_d>h_c:\\ h_d=${tf(r.hc,3)},\\ w=\\frac{4h_{d0}^2}{h_c}=\\frac{4(${tf(r.hdL0,3)})^2}{${tf(r.hc,3)}}=${tf(r.L.w,2)}\\ \\text{ft}\\ (\\le 8h_c=${tf(8*r.hc,2)})`:`w=4h_d=4(${tf(r.L.hd,3)})=${tf(r.L.w,2)}\\ \\text{ft}`});
+  st.push({t:'Windward drift height (lower-roof fetch)',tex:`h_{dw}=${ed===22?f22(r.luW,'0.75'):f16(r.luW,'0.75')}=${tf(r.hdW0,3)}\\ \\text{ft}`,x:`Lower-roof fetch = max(${f(S.ll,1)}, ${f(S.luMin,1)}) = ${f(r.luW,1)} ft.`});
+  const k=ed===22?8:4;
+  st.push({t:'Windward width',tex:r.Wd.cap?`h_{dw}>h_c:\\ h_{dw}=${tf(r.hc,3)},\\ w=\\frac{${k}h_{dw0}^2}{h_c}=${tf(r.Wd.w,2)}\\ \\text{ft}`:`w=${k}h_{dw}=${k}(${tf(r.Wd.hd,3)})=${tf(r.Wd.w,2)}\\ \\text{ft}`});
+  st.push({t:'Governing drift and surcharge',tex:`h_d=\\max(${tf(r.L.hd,3)},\\ ${tf(r.Wd.hd,3)})=${tf(r.G.hd,3)}\\ \\text{ft},\\quad p_d=\\gamma h_d=${tf(r.gam,2)}\\times${tf(r.G.hd,3)}=${tf(r.pd,1)}\\ \\text{psf}`,x:r.lee?'Leeward governs.':'Windward governs.'});
+  st.push({t:'Peak load at the step',tex:`p_{max}=p_f+p_d=${tf(r.pf,2)}+${tf(r.pd,2)}=${tf(r.peak,1)}\\ \\text{psf}`,x:r.trunc?`w = ${f(r.G.w,1)} ft exceeds the lower roof (${f(S.ll,1)} ft); load at the far edge = ${f(r.pEnd,1)} psf.`:''});
+  st.push({t:'Drift load per foot of step',tex:`\\tfrac12p_dw=${r.trunc?'(\\text{truncated})':`\\tfrac12(${tf(r.pd,1)})(${tf(r.G.w,2)})`}=${tf(r.dLoad,0)}\\ \\text{lb/ft}`})}
+ if(r.mem){const m=r.mem;st.push({t:'Framing: reactions and maximum moment',tex:`R_1=${tf(m.R1,0)},\\ R_2=${tf(m.R2,0)}\\ \\text{lb/ft},\\quad M_{max}=${tf(m.M,0)}\\ \\text{lb·ft/ft at } x=${tf(m.xm,1)}\\ \\text{ft}`,x:`Simple span L = ${f(S.Lm,1)} ft from the step, per foot of member spacing.`});
+  st.push({t:'Equivalent uniform loads',tex:`w_M=\\frac{8M}{L^2}=${tf(m.weM,1)}\\ \\text{psf},\\quad w_V=\\frac{2R_{max}}{L}=${tf(m.weV,1)}\\ \\text{psf}`,x:S.cap>0?`Capacity ${f(S.cap,1)} psf: ratios ${f(r.ratioM,2)} (moment), ${f(r.ratioV,2)} (shear).`:'No capacity entered.'})}
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgFetch(P){const S=APP.S,r=APP.R,ed=r.ed,PG=[15,25,35,50],xs=[];for(let i=0;i<=60;i++)xs.push(20+i*(Math.max(300,S.lu*1.5)-20)/60);
+ const ds=PG.map((pg,j)=>({label:`pg = ${pg} psf`,data:xs.map(x=>({x,y:hdRaw(ed,pg,x,r.Is,S.W2,S.gUser?S.gam:dens(pg))})),borderColor:P.series[j%6],borderWidth:2,pointRadius:0}));
+ const oth=ed===22?16:22;ds.push({label:`${ED[oth]}, pg = ${f(r.pg,0)}`,data:xs.map(x=>({x,y:hdRaw(oth,r.pg,x,oth===22?1:S.Is,S.W2,r.gam)})),borderColor:P.mute,borderDash:[6,5],borderWidth:2,pointRadius:0});
+ ds.push({label:'Design point',type:'scatter',data:[{x:r.luL,y:r.hdL0}],backgroundColor:P.bad,pointRadius:7});
+ return{type:'line',data:{datasets:ds},options:AK.chartBase(P,'Upper-roof fetch lu (ft)','Leeward drift height hd (ft)')}}
+function cfgStep(P){const S=APP.S,r=APP.R,H=[],hm=Math.max(16,S.h*2);for(let i=0;i<=80;i++)H.push(0.25+i*(hm-0.25)/80);
+ const rs=H.map(h=>calc(Object.assign({},S,{h})));
+ const o=AK.chartBase(P,'Step height h (ft)','Height / width (ft)');o.scales.y2={position:'right',grid:{drawOnChartArea:false},ticks:{color:P.mute},title:{display:true,text:'Peak load (psf)',color:P.mute},border:{color:P.line}};
+ return{type:'line',data:{datasets:[{label:'hd',data:H.map((h,i)=>({x:h,y:rs[i].G.hd})),borderColor:P.series[0],borderWidth:2.5,pointRadius:0},
+  {label:'w',data:H.map((h,i)=>({x:h,y:rs[i].G.w})),borderColor:P.gold,borderWidth:2.5,pointRadius:0,borderDash:[6,4]},
+  {label:'Peak pf + pd',data:H.map((h,i)=>({x:h,y:rs[i].peak})),borderColor:P.bad,borderWidth:2,pointRadius:0,yAxisID:'y2'},
+  {label:'Design point',type:'scatter',data:[{x:S.h,y:r.G.hd}],backgroundColor:P.series[0],pointRadius:7}]},options:o}}
+function cfgSpan(P){const S=APP.S,r=APP.R,Ls=[];const Lm=Math.max(S.Lm||30,10);for(let i=0;i<=50;i++)Ls.push(4+i*(Math.max(60,Lm*1.6)-4)/50);
+ const ms=Ls.map(L=>member(r.pf,r.req?r.pd:0,r.req?r.G.w:0,L));
+ const ds=[{label:'8M/L² (moment)',data:Ls.map((L,i)=>({x:L,y:ms[i].weM})),borderColor:P.series[0],borderWidth:2.5,pointRadius:0},
+  {label:'2R/L (end shear)',data:Ls.map((L,i)=>({x:L,y:ms[i].weV})),borderColor:P.gold,borderWidth:2.5,pointRadius:0,borderDash:[6,4]},
+  {label:'Balanced pf',data:Ls.map(L=>({x:L,y:r.pf})),borderColor:P.mute,borderWidth:1.5,pointRadius:0}];
+ if(S.cap>0)ds.push({label:'Capacity',data:[{x:Ls[0],y:S.cap},{x:Ls[Ls.length-1],y:S.cap}],borderColor:P.bad,borderDash:[6,5],borderWidth:2,pointRadius:0});
+ if(r.mem)ds.push({label:'This member',type:'scatter',data:[{x:S.Lm,y:Math.max(r.mem.weM,r.mem.weV)}],backgroundColor:P.bad,pointRadius:7});
+ const o=AK.chartBase(P,'Member span from the step L (ft)','Equivalent uniform load (psf)');o.scales.y.min=0;
+ return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'structural.snow-drift',
+ defaults:{proj:'Sample municipal building addition, roof step at grid line 4',by:'',ed:16,pg:25,W2:0.55,Ce:1.0,Ct:1.0,Is:1.0,gUser:false,gam:17.25,lu:100,ll:60,h:8,luMin:20,Lm:24,cap:30},
+ forms:{
+  '#inCode':[{k:'ed',label:'Edition',type:'seg',options:[[16,'ASCE 7-16'],[22,'ASCE 7-22']]},
+   {k:'pg',label:'Ground snow load p<sub>g</sub>',unit:'psf',type:'range',min:0,max:300,smin:0,smax:100,step:1,hint:'Sample central NJ value. Get p<sub>g</sub> for the site and edition from the ASCE Hazard Tool; 7-22 values are risk-category specific.'},
+   {k:'W2',label:'Winter wind parameter W<sub>2</sub>',type:'number',min:0.1,max:1,step:0.01,show:S=>S.ed===22,hint:'Typical, confirm: read W<sub>2</sub> for the site from ASCE 7-22 or the Hazard Tool (Northeast commonly 0.45 to 0.65).'},
+   {k:'gUser',label:'Enter snow density instead of 0.13p<sub>g</sub> + 14',type:'check'},
+   {k:'gam',label:'Snow density &gamma;',unit:'pcf',type:'number',min:5,max:40,step:0.1,show:S=>S.gUser}],
+  '#inFac':[{grid:2,fields:[{k:'Ce',label:'C<sub>e</sub>',type:'number',min:0.5,max:1.5,step:0.05},{k:'Ct',label:'C<sub>t</sub>',type:'number',min:0.8,max:1.5,step:0.05}]},
+   {k:'Is',label:'Importance factor I<sub>s</sub>',type:'number',min:0.8,max:1.2,step:0.05,show:S=>S.ed!==22,hint:'ASCE 7-16 Table 1.5-2: Risk Category I 0.8, II 1.0, III 1.1, IV 1.2.'},
+   {html:'<p class="note">Typical 7-16 values: C<sub>e</sub> = 1.0 partially exposed, 0.9 fully exposed (Terrain B or C), 1.1 to 1.2 sheltered. C<sub>t</sub> = 1.0 heated, 1.1 cold ventilated, 1.2 unheated. 7-22 revised C<sub>t</sub>; confirm both in the adopted edition.</p>'}],
+  '#inGeo':[{k:'lu',label:'Upper roof length l<sub>u</sub> (leeward fetch)',unit:'ft',type:'range',min:1,max:2000,smin:10,smax:400,step:1},
+   {k:'ll',label:'Lower roof length (windward fetch)',unit:'ft',type:'range',min:1,max:2000,smin:10,smax:300,step:1},
+   {k:'h',label:'Step height h (lower roof to upper roof)',unit:'ft',type:'range',min:0.1,max:60,smin:0.5,smax:30,step:0.1},
+   {k:'luMin',label:'Minimum fetch',unit:'ft',type:'number',min:0,max:50,step:1,hint:'Typical, confirm in the drift figure note of the adopted edition (20 ft; older editions used 25 ft).'}],
+  '#inMem':[{grid:2,fields:[{k:'Lm',label:'Span L',unit:'ft',type:'number',min:0,max:200,step:0.5},{k:'cap',label:'Uniform capacity',unit:'psf',type:'number',min:0,max:500,step:1}]},
+   {html:'<p class="note">Members spanning perpendicular to the step, with one support at the step wall. Capacity is the uniform snow load the members carry. Set either to 0 to skip.</p>'}]},
+ calc,
+ render(S,r){
+  $('#rv').textContent=f(r.req?r.peak:r.pf,1);
+  $('#rk').textContent=r.req?'Peak snow load at the step':'Balanced flat roof snow load';
+  $('#rs').textContent=r.none?'pg = 0: no snow load':r.req?`pf ${f(r.pf,1)} + pd ${f(r.pd,1)} psf, hd ${f(r.G.hd,2)} ft, w ${f(r.G.w,1)} ft`:`No drift required (hc/hb = ${f(r.ratio,2)} < 0.2)`;
+  const W=[];
+  if(r.req&&r.G.cap)W.push(`Drift reaches the upper roof (h<sub>d</sub> = h<sub>c</sub> = ${f(r.hc,2)} ft); width widened to ${f(r.G.w,1)} ft by equal area.`);
+  if(r.trunc)W.push(`Drift width ${f(r.G.w,1)} ft exceeds the lower roof (${f(S.ll,1)} ft). Load is truncated at the far edge at ${f(r.pEnd,1)} psf, not zero.`);
+  if(r.hc<=0&&!r.none)W.push({t:`Balanced snow depth ${f(r.hb,2)} ft exceeds the step height. The step is buried; check the upper roof as part of one roof.`,cls:'bad'});
+  if(r.pg>0&&r.pg<=20)W.push('p<sub>g</sub> ≤ 20 psf: check the rain-on-snow surcharge for low-slope roofs as a separate balanced case.');
+  if(r.pm>r.pf)W.push(`Minimum low-slope load p<sub>m</sub> = ${f(r.pm,1)} psf exceeds p<sub>f</sub>; use it as a separate uniform case (not with drift).`);
+  if(S.Ce<0.7||S.Ce>1.3)W.push(`C<sub>e</sub> = ${f(S.Ce,2)} is outside the usual 0.7 to 1.3 range.`);
+  if(S.Ct<0.85||S.Ct>1.3)W.push(`C<sub>t</sub> = ${f(S.Ct,2)} is outside the usual 0.85 to 1.3 range.`);
+  if(S.Lm>S.ll)W.push(`Member span ${f(S.Lm,1)} ft exceeds the lower roof length ${f(S.ll,1)} ft; check the inputs.`);
+  if(r.ed===22)W.push('ASCE 7-22: confirm p<sub>g</sub>, W<sub>2</sub>, C<sub>t</sub> and the minimum load from the 7-22 text and Hazard Tool.');
+  if(r.mem&&S.cap>0){if(r.pass)W.push({t:`Lower-roof members (L = ${f(S.Lm,1)} ft) carry the drift: equivalent ${f(Math.max(r.mem.weM,r.mem.weV),1)} psf ≤ ${f(S.cap,1)} psf.`,cls:'ok'});
+   else W.push({t:`Lower-roof members over-stressed by the drift: ${r.ratioM>1?`moment equivalent ${f(r.mem.weM,1)} psf`:''}${r.ratioM>1&&r.ratioV>1?', ':''}${r.ratioV>1?`end shear equivalent ${f(r.mem.weV,1)} psf`:''} > ${f(S.cap,1)} psf. Reinforce members within ${f(r.G.w,0)} ft of the step or add framing.`,cls:'bad'})}
+  AK.warns($('#warns'),W);
+  const st=$('#rst');st.hidden=false;
+  if(r.pass!==null){st.className='status '+(r.pass?'ok':'bad');st.textContent=r.pass?'Framing meets drift load':'Framing does not meet drift load'}
+  else{st.className='status '+(r.req?'warn':'ok');st.textContent=r.none?'No snow load':r.req?'Drift load required':'Drift not required'}
+  AK.kpis($('#kpis'),[{l:'Flat roof pf',v:f(r.pf,1),u:'psf'},{l:'Density γ',v:f(r.gam,2),u:'pcf'},{l:'hb / hc',v:`${f(r.hb,2)} / ${f(r.hc,2)}`,u:'ft'},
+   {l:`Leeward hd / w${r.req&&r.lee?' (governs)':''}`,v:`${f(r.L.hd,2)} / ${f(r.L.w,1)}`,u:'ft'},{l:`Windward hd / w${r.req&&!r.lee?' (governs)':''}`,v:`${f(r.Wd.hd,2)} / ${f(r.Wd.w,1)}`,u:'ft'},
+   {l:'Surcharge pd',v:r.req?f(r.pd,1):'-',u:'psf'},{l:'Min. load pm',v:f(r.pm,1),u:'psf'},
+   r.mem&&{l:'Equiv. uniform (M / V)',v:`${f(r.mem.weM,1)} / ${f(r.mem.weV,1)}`,u:'psf',cls:r.pass===null?'':r.pass?'ok':'bad'}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cFetch',cfgFetch);AK.chart('cStep',cfgStep);AK.chart('cSpan',cfgSpan)},
+ scenarios:{cols:[['Edition',(S,r)=>ED[r.ed]],['pg (psf)',S=>f(S.pg,0)],['h (ft)',S=>f(S.h,1)],['lu (ft)',S=>f(S.lu,0)],['pf (psf)',(S,r)=>f(r.pf,1)],['hd (ft)',(S,r)=>r.req?f(r.G.hd,2):'-'],['w (ft)',(S,r)=>r.req?f(r.G.w,1):'-'],['Peak (psf)',(S,r)=>f(r.req?r.peak:r.pf,1)],['Framing',(S,r)=>r.pass===null?'-':r.pass?'OK':'NG']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#sec'),1200);
+  const c1=await AK.chartPNG(cfgFetch,640,280),c2=await AK.chartPNG(cfgStep,640,280),c3=await AK.chartPNG(cfgSpan,640,280);
+  const L=[`1. pf = 0.7 Ce Ct Is pg = 0.7 x ${f(S.Ce,2)} x ${f(S.Ct,2)} x ${f(r.Is,2)} x ${f(r.pg,1)} = ${f(r.pf,2)} psf;  pm = ${f(r.pm,1)} psf (separate case)`,
+   `2. gamma = ${S.gUser?'entered':'0.13 pg + 14 <= 30'} = ${f(r.gam,2)} pcf;  hb = pf/gamma = ${f(r.hb,3)} ft;  hc = h - hb = ${f(S.h,2)} - ${f(r.hb,3)} = ${f(r.hc,3)} ft`,
+   `3. hc/hb = ${Number.isFinite(r.ratio)?f(r.ratio,2):'inf'} -> ${r.req?'drift required':'drift not required'}`];
+  if(r.req){const eq=r.ed===22?'1.5 sqrt(pg^0.74 lu^0.70 W2^1.7 / gamma)':'sqrt(Is) (0.43 lu^(1/3) (pg+10)^(1/4) - 1.5)';
+   L.push(`4. Leeward: hd = ${eq}, lu = ${f(r.luL,1)} ft -> ${f(r.hdL0,3)} ft; ${r.L.cap?`capped at hc, w = 4hd^2/hc`:'w = 4hd'} -> hd = ${f(r.L.hd,3)} ft, w = ${f(r.L.w,2)} ft`,
+    `5. Windward: 0.75 x same with lu = ${f(r.luW,1)} ft -> ${f(r.hdW0,3)} ft; ${r.Wd.cap?'capped at hc':`w = ${r.ed===22?8:4}hd`} -> hd = ${f(r.Wd.hd,3)} ft, w = ${f(r.Wd.w,2)} ft`,
+    `6. Governing (${r.lee?'leeward':'windward'}): pd = gamma hd = ${f(r.gam,2)} x ${f(r.G.hd,3)} = ${f(r.pd,1)} psf;  peak = pf + pd = ${f(r.peak,1)} psf${r.trunc?`; truncated at far edge, ${f(r.pEnd,1)} psf`:''}`)}
+  if(r.mem)L.push(`7. Member L = ${f(S.Lm,1)} ft: R1 = ${f(r.mem.R1,0)}, R2 = ${f(r.mem.R2,0)} lb/ft; Mmax = ${f(r.mem.M,0)} lb-ft/ft at x = ${f(r.mem.xm,1)} ft`,
+   `8. Equivalent uniform: 8M/L^2 = ${f(r.mem.weM,1)} psf; 2Rmax/L = ${f(r.mem.weV,1)} psf${S.cap>0?`; capacity ${f(S.cap,1)} psf -> ${r.pass?'OK':'NG'}`:''}`);
+  return{title:'Snow Load and Drift at a Roof Step',short:`Snow drift | ${ED[r.ed]}`,filename:`Snow drift ${S.proj||''}`,
+   headline:{label:r.req?'Peak snow load at the step':'Balanced flat roof snow load',value:r.req?`${f(r.peak,1)} psf`:`pf = ${f(r.pf,1)} psf`,side:[`${ED[r.ed]}, pf = ${f(r.pf,1)} psf`,r.req?`pd = ${f(r.pd,1)} psf (${r.lee?'leeward':'windward'})`:'No drift required',r.req?`hd = ${f(r.G.hd,2)} ft, w = ${f(r.G.w,1)} ft`:'',r.pass===null?'':r.pass?'Framing meets drift load':'Framing does not meet drift load']},
+   sections:[{h:'Results',kv:[['Flat roof snow load pf',`${f(r.pf,2)} psf`],['Minimum low-slope load pm (separate case)',`${f(r.pm,1)} psf`],['Density / hb / hc',`${f(r.gam,2)} pcf / ${f(r.hb,3)} ft / ${f(r.hc,3)} ft`],
+     ['Leeward drift hd / w',`${f(r.L.hd,3)} ft / ${f(r.L.w,2)} ft`],['Windward drift hd / w',`${f(r.Wd.hd,3)} ft / ${f(r.Wd.w,2)} ft`],['Governing surcharge pd',r.req?`${f(r.pd,1)} psf`:'-'],['Peak load at step',`${f(r.req?r.peak:r.pf,1)} psf`],
+     ...(r.mem?[['Equivalent uniform load (moment / shear)',`${f(r.mem.weM,1)} / ${f(r.mem.weV,1)} psf`]]:[])]},
+    fig&&{h:'Roof step elevation and load diagram',image:fig,caption:'Elevation with vertical exaggeration. Shaded triangle: governing drift; dashed: the other drift. Red: load on the lower roof.',maxH:250},
+    {h:'Inputs',kv:[['Edition',ED[r.ed]],['Ground snow load pg',`${f(S.pg,1)} psf`],r.ed===22&&['Winter wind parameter W2',f(S.W2,2)],['Ce / Ct / Is',`${f(S.Ce,2)} / ${f(S.Ct,2)} / ${f(r.Is,2)}`],['Snow density',S.gUser?`${f(S.gam,2)} pcf (entered)`:'0.13 pg + 14 <= 30 pcf'],
+     ['Upper roof length lu',`${f(S.lu,1)} ft`],['Lower roof length',`${f(S.ll,1)} ft`],['Step height h',`${f(S.h,2)} ft`],['Minimum fetch',`${f(S.luMin,1)} ft`],['Member span / uniform capacity',S.Lm>0?`${f(S.Lm,1)} ft / ${S.cap>0?f(S.cap,1)+' psf':'not checked'}`:'not checked']].filter(Boolean)},
+    {h:'Computation',lines:L},
+    document.querySelector('#warns p')&&{h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Leeward drift height against fetch',image:{url:c1,w:640,h:280},maxH:190},c2&&{h:'Drift against step height',image:{url:c2,w:640,h:280},maxH:190},c3&&{h:'Framing demand against span',image:{url:c3,w:640,h:280},maxH:190}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.'}}
+});
+}
+</script>
+</body>
+</html>

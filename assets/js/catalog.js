@@ -70,10 +70,10 @@ disciplines:[
  {slug:'steel-column',title:'Steel column axial capacity',desc:'Flexural buckling strength by AISC 360 Chapter E.',tags:['AISC 360-22'],tex:'F_e=\\frac{\\pi^2E}{(KL/r)^2}',status:'ready'},
  {slug:'steel-beam',title:'Steel beam flexure',desc:'Lateral-torsional buckling and yielding for W-shapes.',tags:['AISC 360-22'],tex:'M_n=C_b\\Big[M_p-(M_p-0.7F_yS_x)\\frac{L_b-L_p}{L_r-L_p}\\Big]\\le M_p=F_yZ_x',status:'ready'},
  {slug:'wood-beam',title:'Wood beam design',desc:'Sawn lumber and glulam bending, shear and deflection.',tags:['NDS 2024'],tex:'f_b=\\frac{M}{S}\\le F\'_b=F_b\\,C_DC_MC_tC_LC_FC_r,\\qquad f_v=\\frac{3V}{2bd}\\le F\'_v',status:'ready'},
- {slug:'snow-drift',title:'Snow load & drift',desc:'Flat roof snow and leeward drift surcharge.',tags:['ASCE 7-22'],status:'planned'},
- {slug:'wind-pressure',title:'Wind pressure',desc:'Velocity pressure and design pressures for MWFRS.',tags:['ASCE 7-22'],status:'planned'},
+ {slug:'snow-drift',title:'Snow load & drift',desc:'Flat roof snow and leeward drift surcharge.',tags:['ASCE 7-16','ASCE 7-22'],tex:'p_f=0.7\\,C_eC_tI_s\\,p_g,\\qquad p_d=\\gamma\\,h_d',status:'ready'},
+ {slug:'wind-pressure',title:'Wind pressure',desc:'Velocity pressure and design pressures for MWFRS.',tags:['ASCE 7-16','ASCE 7-22'],tex:'q_z=0.00256\\,K_zK_{zt}K_dK_e V^2,\\quad p=qGC_p-q_i(GC_{pi})',status:'ready'},
  {slug:'one-way-slab',title:'One-way slab',desc:'Thickness, flexure and shrinkage steel for one-way slabs.',tags:['ACI 318-19'],tex:'\\phi M_n=\\phi A_sf_y\\Big(d-\\frac{a}{2}\\Big),\\quad a=\\frac{A_sf_y}{0.85f\'_c\\,(12)},\\quad A_s=\\frac{12A_b}{s}',status:'ready'},
- {slug:'anchor-bolts',title:'Anchor bolt checks',desc:'Steel and concrete breakout strength in tension and shear.',tags:['ACI 318-19'],status:'planned'}]},
+ {slug:'anchor-bolts',title:'Anchor bolt checks',desc:'Steel and concrete breakout strength in tension and shear.',tags:['ACI 318-19'],tex:'N_{cbg}=\\frac{A_{Nc}}{A_{Nco}}\\psi_{ec,N}\\psi_{ed,N}\\psi_{c,N}\\psi_{cp,N}\\,k_c\\lambda_a\\sqrt{f\'_c}\\,h_{ef}^{1.5}',status:'ready'}]},
 {id:'survey',name:'Surveying & Geomatics',short:'Survey',blurb:'Field reductions, coordinate geometry and adjustments for survey crews and office.',
  icon:'compass',calcs:[
  {slug:'traverse',title:'Traverse closure & adjustment',desc:'Latitudes, departures, precision, compass rule adjustment and area.',tags:['Compass rule'],tex:'\\frac{1}{P/\\sqrt{e_N^2+e_E^2}}',status:'ready'},
