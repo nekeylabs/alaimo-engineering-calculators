@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One-Way Slab (ACI 318-19) | Alaimo Engineering Calculators</title>
+<meta name="description" content="Design check of a nonprestressed one-way concrete slab per foot of width by ACI 318-19: minimum thickness, flexure with the Whitney block and phi from net tensile strain, minimum and shrinkage and temperature steel, bar spacing and one-way shear with the size effect.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Structural</a><span class="sep">/</span><span>One-way slab</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Structural</div>
+  <h1>One-way slab</h1>
+  <p>Nonprestressed one-way slab checked per 12 in strip by ACI 318-19: minimum thickness (Table 7.3.1.1), flexure, minimum and shrinkage and temperature steel, bar spacing and one-way shear.</p>
+  <div class="proj">
+   <div><label for="proj">Project / slab</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="\phi M_n=\phi A_sf_y\Big(d-\frac{a}{2}\Big),\quad a=\frac{A_sf_y}{0.85f'_c\,(12)},\quad A_s=\frac{12A_b}{s}" data-inline></span><small>Per 12 in strip: A<sub>s</sub> in in&sup2;/ft, f<sub>y</sub> and f&prime;<sub>c</sub> in psi, d, a and s in inches, M in lb-in (&divide;12,000 for kip-ft)</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Span and support <span>Table 7.3.1.1 case and design section</span></h2><div id="inSpan"></div></div>
+  <div class="sec"><h2>Slab and materials <span>Thickness, concrete and steel</span></h2><div id="inSlab"></div></div>
+  <div class="sec"><h2>Reinforcement <span id="asOut">Main bars and temperature bars</span></h2><div id="inBars"></div></div>
+  <div class="sec"><h2>Loads <span>Service area loads; factored 1.2D + 1.6L</span></h2><div id="inLoad"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="sl" viewBox="0 0 800 520" role="img" aria-label="Slab cross-section with reinforcement and the span elevation with the design section marked"></svg>
+   <div class="qbox"><div class="k" id="rk">Design moment strength &phi;M<sub>n</sub></div><div class="q"><span id="rv">-</span><small id="ru">kip-ft/ft</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>Moment strength against bar spacing for common bar sizes, and the governing ratios against slab thickness.</p>
+ <div class="charts">
+  <div class="card"><h3>Moment strength against bar spacing</h3><p class="sub">&phi;M<sub>n</sub> per foot for #4, #5 and #6 bars (your size bold) at this thickness and cover. Red dashed: M<sub>u</sub>. Gold: maximum spacing. Grey: spacing at which A<sub>s</sub> = A<sub>s,min</sub> for your bar. The dot is your design.</p><div class="cfig"><canvas id="cSp"></canvas></div></div>
+  <div class="card"><h3>Ratios against slab thickness</h3><p class="sub">Flexure M<sub>u</sub>/&phi;M<sub>n</sub>, shear V<sub>u</sub>/&phi;V<sub>c</sub> and h<sub>min</sub>/h as h varies, same bars, spacing, cover and loads (self-weight follows h). Ratios above 1.0 fail; the vertical line is your h.</p><div class="cfig"><canvas id="cH"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. 6 in slab, #4 at 12 top" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Thickness</b>h<sub>min</sub> = &ell;/20, &ell;/24, &ell;/28 or &ell;/10 by support condition (Table 7.3.1.1), times (0.4 + f<sub>y</sub>/100,000) for f<sub>y</sub> other than 60,000 psi, and times the larger of 1.65 &minus; 0.005w<sub>c</sub> and 1.09 for lightweight concrete with w<sub>c</sub> from 90 to 115 pcf. Slabs at least h<sub>min</sub> thick need no deflection calculation (7.3.1).</div>
+  <div><b>2. Demand</b>w<sub>u</sub> = 1.2(self-weight + superimposed dead) + 1.6 live, per foot of width. M<sub>u</sub> = C<sub>m</sub>w<sub>u</sub>&ell;<sub>n</sub>&sup2; with the ACI 6.5 coefficient for the chosen section (simple spans use wu&ell;&sup2;/8 with the centre-to-centre span). V<sub>u</sub> at the support face is 1.15w<sub>u</sub>&ell;<sub>n</sub>/2 at the first interior support of an end span, w<sub>u</sub>&ell;<sub>n</sub>/2 elsewhere, w<sub>u</sub>&ell;<sub>n</sub> for a cantilever, then reduced to the critical section at d from the face.</div>
+  <div><b>3. Flexure</b>A<sub>s</sub> = 12A<sub>b</sub>/s, d = h &minus; cover &minus; d<sub>b</sub>/2. The neutral axis c solves C = T with the Whitney block and steel stress min(E<sub>s</sub>&epsilon;<sub>s</sub>, f<sub>y</sub>), by bisection on 0 &lt; c &le; h to 10<sup>-10</sup> in; with yielding steel this equals a = A<sub>s</sub>f<sub>y</sub>/(0.85f&prime;<sub>c</sub>b). &phi; follows from &epsilon;<sub>t</sub> by Table 21.2.2.</div>
+  <div><b>4. Steel and spacing</b>A<sub>s,min</sub> = 0.0018A<sub>g</sub> (7.6.1.1) and the same ratio for shrinkage and temperature steel perpendicular to the span (24.4.3.2). Flexural bars: s &le; min(3h, 18 in) (7.7.2.3) and the crack-control limit of 24.3.2 with f<sub>s</sub> = 2/3f<sub>y</sub>. Temperature bars: s &le; min(5h, 18 in) (24.4.3.3).</div>
+  <div><b>5. One-way shear</b>Slabs without shear reinforcement use V<sub>c</sub> = 8&lambda;<sub>s</sub>&lambda;(&rho;<sub>w</sub>)<sup>1/3</sup>&radic;f&prime;<sub>c</sub>bd (Table 22.5.5.1(c), N<sub>u</sub> = 0), &lambda;<sub>s</sub> = &radic;(2/(1 + d/10)) &le; 1, capped at 5&lambda;&radic;f&prime;<sub>c</sub>bd, with &radic;f&prime;<sub>c</sub> &le; 100 psi; &phi; = 0.75.</div>
+  <div><b>6. Suggestions</b>The steel needed for M<sub>u</sub> comes from the closed-form quadratic with &phi; = 0.90, then the largest spacing in &frac12; in steps that satisfies strength, A<sub>s,min</sub> and the spacing limits is reported for your bar size.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) A one-way slab bends in one direction only (long side at least twice the short side, or supported on two opposite edges), so a 12 in strip behaves as a rectangular beam with b = 12 in. (2) Plane sections remain plane; perfect bond; &epsilon;<sub>cu</sub> = 0.003 at nominal strength; concrete tension neglected (22.2). (3) Steel elastic-perfectly plastic, E<sub>s</sub> = 29,000,000 psi. (4) Uniform load; the ACI 6.5 coefficients require at least two spans, adjacent spans within 20%, L &le; 3D and prismatic members. (5) No axial load and no shear reinforcement.</p>
+
+ <div class="thm"><b>1. Flexural strength.</b> Equilibrium of the Whitney block 0.85f&prime;<sub>c</sub> over depth a = &beta;<sub>1</sub>c with the yielding steel gives
+  <div class="eq" data-tex="0.85f'_c\,b\,a=A_sf_y\ \Rightarrow\ a=\frac{A_sf_y}{0.85f'_cb},\qquad M_n=A_sf_y\Big(d-\frac{a}{2}\Big)"></div>
+  &beta;<sub>1</sub> = 0.85 up to 4000 psi, less 0.05 per 1000 psi, not below 0.65 (Table 22.2.2.4.3). Strain compatibility gives &epsilon;<sub>t</sub> = 0.003(d &minus; c)/c; &phi; = 0.90 when &epsilon;<sub>t</sub> &ge; &epsilon;<sub>ty</sub> + 0.003, 0.65 when &epsilon;<sub>t</sub> &le; &epsilon;<sub>ty</sub>, linear between (Table 21.2.2).</div>
+
+ <div class="thm"><b>2. Steel for a given moment.</b> Setting &phi;M<sub>n</sub> = M<sub>u</sub> with &phi; = 0.90 and a = &rho;f<sub>y</sub>d/(0.85f&prime;<sub>c</sub>), and dividing by bd&sup2;:
+  <div class="eq" data-tex="R_n=\frac{M_u}{\phi bd^2}=\rho f_y\Big(1-\frac{\rho f_y}{1.7f'_c}\Big)\ \Longrightarrow\ \rho=\frac{0.85f'_c}{f_y}\Big(1-\sqrt{1-\frac{2R_n}{0.85f'_c}}\Big)"></div>
+  The smaller root is the physical one; no real root means the slab is too thin for M<sub>u</sub>.</div>
+
+ <div class="thm"><b>3. Minimum thickness.</b> Table 7.3.1.1 is empirical: span-to-depth ratios at which ordinary slabs have shown acceptable deflection. The steel factor (0.4 + f<sub>y</sub>/100,000) equals 1.0 at f<sub>y</sub> = 60,000 psi; it reflects that a higher service steel stress means higher curvature, so a thicker slab. 100,000 carries units of psi so that the factor is dimensionless. The ratios do not cover slabs supporting partitions likely to be damaged by deflection; those need the deflection calculation of 24.2.</div>
+
+ <div class="thm"><b>4. Theorem: the size-effect factor reduces V<sub>c</sub> only when d &gt; 10 in.</b>
+  <div class="eq" data-tex="\lambda_s=\sqrt{\frac{2}{1+d/10}}<1\iff 1+\frac{d}{10}>2\iff d>10\ \text{in}\qquad\blacksquare"></div>
+  The 10 in in d/10 has units of inches, so &lambda;<sub>s</sub> is dimensionless. Most building slabs have d &lt; 10 in and &lambda;<sub>s</sub> = 1; thick transfer and foundation slabs do not. The coefficient 8 multiplies &radic;f&prime;<sub>c</sub> in psi and the dimensionless &rho;<sub>w</sub><sup>1/3</sup>, so 8 has units of psi<sup>1/2</sup>, as do 2 and 5 in the other Table 22.5.5.1 expressions. Note that &rho;<sub>w</sub><sup>1/3</sup> makes V<sub>c</sub> depend on the flexural steel: a lightly reinforced slab (&rho;<sub>w</sub> = 0.002) gets 8(0.126) = 1.0&radic;f&prime;<sub>c</sub>, half of the old 2&radic;f&prime;<sub>c</sub>.</div>
+
+ <div class="thm"><b>5. Shrinkage and temperature steel.</b> Concrete shrinks about 0.0005 to 0.0008 strain as it dries; restraint by supports puts the slab in tension perpendicular to the span, where no flexural steel is needed. ACI 318-19 sets &rho; &ge; 0.0018 on the gross area for all deformed bar grades (24.4.3.2), with spacing &le; min(5h, 18 in). The ratio is dimensionless, and in a 12 in strip A<sub>s,st</sub> = 0.0018 &times; 12h in&sup2;/ft.</div>
+
+ <div class="thm"><b>6. Crack-control spacing.</b> 24.3.2 limits the spacing of the bars nearest the tension face to s &le; 15(40,000/f<sub>s</sub>) &minus; 2.5c<sub>c</sub> and &le; 12(40,000/f<sub>s</sub>). 40,000 is a reference stress in psi, so 40,000/f<sub>s</sub> is dimensionless and 15 and 12 are in inches; c<sub>c</sub> is the clear cover. With f<sub>s</sub> = 2/3 &times; 60,000 = 40,000 psi and c<sub>c</sub> = 0.75 in, s &le; min(13.1, 12) = 12 in.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>One-way action only. Two-way slabs (aspect ratio under 2 with support on all sides) need ACI 318-19 Ch. 8.</li>
+  <li>ACI 6.5 coefficients require two or more nearly equal spans, uniform load with L &le; 3D and prismatic members; otherwise run an elastic analysis and enter M<sub>u</sub> and V<sub>u</sub> directly.</li>
+  <li>Thickness below h<sub>min</sub>, or slabs supporting partitions likely to be damaged, need calculated deflections (24.2). Not done here.</li>
+  <li>Cover default 3/4 in is for slabs not exposed to weather or in contact with ground (Table 20.5.1.3.1). Exposed and ground-contact slabs, parking decks with de-icing salts and fire-rated slabs need more cover and durability checks (Ch. 19 and 20).</li>
+  <li>No development, splice or bar-cutoff checks (Ch. 25 and 7.7.3), no structural integrity steel (7.7.7), no concentrated loads, openings or punching shear.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>ACI Committee 318 (2019). Building Code Requirements for Structural Concrete (ACI 318-19) and Commentary. American Concrete Institute. &sect;6.5, Table 7.3.1.1, &sect;7.6.1.1, &sect;7.7.2.3, Table 20.5.1.3.1, Table 21.2.2, &sect;22.2, Table 22.5.5.1, &sect;24.3.2, &sect;24.4.3. <a href="https://www.concrete.org/store/productdetail.aspx?ItemID=318U19">concrete.org</a></li>
+  <li>ASCE (2022). Minimum Design Loads and Associated Criteria for Buildings and Other Structures, ASCE/SEI 7-22, Section 2.3 and Table 4.3-1 (live loads).</li>
+  <li>ASTM A615/A615M. Standard Specification for Deformed and Plain Carbon-Steel Bars for Concrete Reinforcement (nominal bar areas and diameters).</li>
+  <li>Wight, J. K. (2016). Reinforced Concrete: Mechanics and Design, 7th ed. Pearson. Ch. 5 (one-way slabs) and Ch. 6 (shear).</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,sig,svg,pal}=AK;
+/* ASTM A615 nominal bar diameters (in) and areas (in^2) */
+const BAR={3:[0.375,0.11],4:[0.500,0.20],5:[0.625,0.31],6:[0.750,0.44],7:[0.875,0.60],8:[1.000,0.79]};
+const ECU=0.003,ES=29e6,B=12;
+/* Table 7.3.1.1 denominators */
+const COND={ss:[20,'Simply supported'],one:[24,'One end continuous (end span)'],both:[28,'Both ends continuous (interior span)'],cant:[10,'Cantilever']};
+/* ACI 318-19 6.5.2 moment coefficients; sign: +1 positive (bottom steel), -1 negative (top steel) */
+const LOC={
+ ss:[['mid','Midspan positive, wu·ℓ²/8',1/8,1]],
+ one:[['p11','Positive, discontinuous end unrestrained, 1/11',1/11,1],['p14','Positive, discontinuous end integral with support, 1/14',1/14,1],['n9','Negative, first interior support, two spans, 1/9',1/9,-1],['n10','Negative, first interior support, more than two spans, 1/10',1/10,-1],['n24','Negative, exterior support, spandrel beam, 1/24',1/24,-1],['n16','Negative, exterior support, column, 1/16',1/16,-1]],
+ both:[['p16','Positive, interior span, 1/16',1/16,1],['n11','Negative, interior supports, 1/11',1/11,-1],['n10b','Negative, first interior support, more than two spans, 1/10',1/10,-1]],
+ cant:[['c2','Negative at support, wu·ℓn²/2',1/2,-1]]};
+const locOf=S=>{const L=LOC[S.cond]||LOC.ss;return L.find(x=>x[0]===S['loc_'+S.cond])||L[0]};
+
+/* ---------- pure calculation ---------- */
+const beta1=fc=>fc<=4000?0.85:Math.max(0.65,0.85-0.05*(fc-4000)/1000);
+const phiOf=(et,ety)=>et<=ety?0.65:et>=ety+0.003?0.90:0.65+0.25*(et-ety)/0.003;
+function bisect(fn,lo,hi,tol=1e-10,it=300){let flo=fn(lo);for(let i=0;i<it;i++){const m=(lo+hi)/2,fm=fn(m);if((fm>0)===(flo>0)){lo=m;flo=fm}else hi=m;if(hi-lo<tol)break}return(lo+hi)/2}
+function flex(As,d,h,fc,fy){const b1=beta1(fc),fs=e=>Math.min(fy,ES*e);
+ const F=c=>0.85*fc*B*Math.min(b1*c,h)-As*fs(ECU*(d-c)/c);const c=bisect(F,1e-9*h,h);const a=Math.min(b1*c,h),et=ECU*(d-c)/c,fsv=fs(et),Mn=As*fsv*(d-a/2);
+ const ety=fy/ES,phi=phiOf(et,ety);return{b1,c,a,et,ety,fs:fsv,Mn,phi,phiMn:phi*Mn,yld:et>=ety}}
+function calc(S){const r={ok:false};const h=+S.h,fc=+S.fc,fy=+S.fy,cov=+S.cover,s=+S.s,st=+S.st,l=+S.span,sup=+S.sup/12,wc=+S.wc,lam=+S.lam;
+ const [db,Ab]=BAR[S.bar]||BAR[4],[dbt,Abt]=BAR[S.tbar]||BAR[4];Object.assign(r,{h,fc,fy,cov,s,st,l,db,Ab,dbt,Abt,wc,lam});
+ r.ln=l-sup;r.d=h-cov-db/2;
+ if(!(h>0&&fc>0&&fy>0&&s>0&&st>0&&l>0&&r.ln>0&&wc>0&&lam>0&&r.d>0)){r.err=r.d<=0?'Cover and bar size leave no effective depth; increase h.':r.ln<=0?'Support width exceeds the span.':'Thickness, span, spacing and material values must be positive.';return r}
+ r.ok=true;
+ // minimum thickness
+ r.den=(COND[S.cond]||COND.ss)[0];r.kfy=0.4+fy/100000;r.klw=wc>=90&&wc<=115?Math.max(1.65-0.005*wc,1.09):1;r.hmin=l*12/r.den*r.kfy*r.klw;r.thkOK=h>=r.hmin-1e-9;
+ // loads (psf -> plf per ft)
+ r.sw=h/12*wc;r.wD=r.sw+(+S.sdl);r.wL=+S.ll;r.wu=1.2*r.wD+1.6*r.wL;r.wu14=1.4*r.wD;if(r.wu14>r.wu){r.wu=r.wu14;r.combo='1.4D'}else r.combo='1.2D + 1.6L';
+ const lc=locOf(S);r.loc=lc;r.Cm=lc[2];r.sign=lc[3];
+ if(S.mmode==='cust'){r.Mu=+S.MuC;r.VuFace=+S.VuC;r.Vu=r.VuFace}
+ else{const lm=S.cond==='ss'?l:r.ln;r.lm=lm;r.Mu=r.Cm*r.wu*lm*lm/1000;// kip-ft per ft
+  r.kv=S.cond==='cant'?1:S.cond==='one'?1.15/2:1/2;const lv=S.cond==='cant'?r.ln:r.ln;r.VuFace=r.kv*r.wu*lv;r.Vu=Math.max(0,r.VuFace-r.wu*r.d/12)}// lb per ft
+ // flexure
+ r.As=B*Ab/s;Object.assign(r,flex(r.As,r.d,h,fc,fy));r.MnK=r.Mn/12000;r.phiMnK=r.phiMn/12000;r.uM=r.Mu/r.phiMnK;r.tc=r.et>=r.ety+0.003-1e-12;
+ // steel limits
+ r.Ag=B*h;r.Asmin=0.0018*r.Ag;r.minOK=r.As>=r.Asmin-1e-9;r.Ast=B*Abt/st;r.tOK=r.Ast>=r.Asmin-1e-9;
+ r.fsS=2/3*fy;r.cc=cov;r.sCr=Math.min(15*(40000/r.fsS)-2.5*r.cc,12*(40000/r.fsS));r.sMax=Math.min(3*h,18,r.sCr);r.sOK=s<=r.sMax+1e-9;r.stMax=Math.min(5*h,18);r.stOK=st<=r.stMax+1e-9;
+ // shear
+ r.rhow=r.As/(B*r.d);r.lams=Math.min(1,Math.sqrt(2/(1+r.d/10)));r.sqf=Math.min(Math.sqrt(fc),100);
+ r.Vc1=8*r.lams*lam*Math.cbrt(r.rhow)*r.sqf*B*r.d;r.VcMax=5*lam*r.sqf*B*r.d;r.Vc=Math.min(r.Vc1,r.VcMax);r.phiVc=0.75*r.Vc;r.uV=r.Vu/r.phiVc;
+ // required steel
+ const dd=r.d,Rn=r.Mu*12000/(0.9*B*dd*dd),q=1-2*Rn/(0.85*fc);r.Rn=Rn;r.AsReq=q>=0?0.85*fc/fy*(1-Math.sqrt(q))*B*dd:NaN;
+ r.AsNeed=Math.max(r.AsReq,r.Asmin);
+ r.sSug=Number.isFinite(r.AsReq)?Math.floor(Math.min(B*Ab/r.AsNeed,r.sMax)*2)/2:NaN;
+ r.checks=[['Strength',r.uM<=1+1e-9],['Tension-controlled',r.tc],['Minimum thickness',r.thkOK],['As,min',r.minOK],['Bar spacing',r.sOK],['Temperature steel',r.tOK&&r.stOK],['Shear',r.uV<=1+1e-9]];
+ r.pass=r.checks.every(c=>c[1]);r.maxU=Math.max(r.uM,r.uV,r.hmin/h);
+ return r}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#sl');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const H={stroke:P.fig,'stroke-width':4,'paint-order':'stroke','stroke-linejoin':'round'};
+ if(!r.ok){svg('text',{x:520,y:300,'text-anchor':'middle','font-size':18,fill:P.bad,text:r.err},s);return}
+ const CON=P.dark?'#56647a':'#cfcac0',STL=P.bad,TMP=P.series[2],BC=P.series[0];
+ const defs=svg('defs',{},s),m=svg('marker',{id:'sk',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:P.ink},m);
+ // --- section (right/top): strip of width Wi in, drawn to scale
+ const Wi=Math.max(24,Math.min(48,2.5*r.s)),x0=380,x1=760,k=(x1-x0)/Wi,hp=r.h*k>150?150:r.h*k,sc=hp/r.h,yT=96,yB=yT+hp;
+ svg('text',{x:(x0+x1)/2,y:yT-52,'text-anchor':'middle','font-size':15,'font-weight':700,fill:P.ink,text:`Section across the span (${f(Wi,0)} in shown), ${r.sign>0?'bottom':'top'} bars in tension`},s);
+ svg('rect',{x:x0,y:yT,width:x1-x0,height:hp,fill:CON,stroke:P.ink,'stroke-width':1.5},s);
+ for(let i=0;i<40;i++){const px=x0+((i*53)%97)/97*(x1-x0),py=yT+((i*31)%89)/89*hp;svg('circle',{cx:px,cy:py,r:1.2,fill:P.mute,'fill-opacity':.5},s)}
+ if(r.a>0){const ya=r.sign>0?yT:yB-Math.min(hp,r.a*sc);svg('rect',{x:x0,y:ya,width:x1-x0,height:Math.min(hp,r.a*sc),fill:AK.alpha(BC,.25)},s)}
+ const cxm=(x0+x1)/2,sx0=cxm-6*k;svg('rect',{x:sx0,y:yT-5,width:12*k,height:hp+10,fill:'none',stroke:P.gold,'stroke-width':2,'stroke-dasharray':'6 4'},s);
+ svg('text',{x:cxm,y:yT-12,'text-anchor':'middle','font-size':12,fill:P.goldT,...H,text:'12 in design strip'},s);
+ const yb=r.sign>0?yB-(r.cov+r.db/2)*sc:yT+(r.cov+r.db/2)*sc,rb=Math.max(3,r.db/2*sc);
+ const yt=r.sign>0?yb-rb-Math.max(2,r.dbt/2*sc):yb+rb+Math.max(2,r.dbt/2*sc);svg('line',{x1:x0+6,y1:yt,x2:x1-6,y2:yt,stroke:TMP,'stroke-width':Math.max(3,r.dbt*sc)},s);
+ for(let x=cxm-Math.floor((cxm-x0)/(r.s*k))*r.s*k;x<=x1-rb;x+=r.s*k)if(x>x0+rb)svg('circle',{cx:x,cy:yb,r:rb,fill:STL},s);
+ const dx=x0-12;svg('line',{x1:dx,y1:yT,x2:dx,y2:yB,stroke:P.ink,'stroke-width':1.2,'marker-start':'url(#sk)','marker-end':'url(#sk)'},s);
+ svg('text',{x:x0+8,y:(yT+yB)/2+5,'font-size':13.5,'font-weight':600,fill:P.ink,...H,text:`h = ${f(r.h,2)} in`},s);
+ const ex=x1+12,ycomp=r.sign>0?yT:yB;svg('line',{x1:ex,y1:ycomp,x2:ex,y2:yb,stroke:BC,'stroke-width':1.2,'marker-start':'url(#sk)','marker-end':'url(#sk)'},s);
+ svg('text',{x:x1+16,y:yT-12,'text-anchor':'end','font-size':12,fill:BC,...H,text:`d = ${f(r.d,2)} in`},s);
+ const xs1=cxm,xs2=cxm+r.s*k,ysd=yB+24;if(xs2<x1+1){svg('line',{x1:xs1,y1:ysd,x2:xs2,y2:ysd,stroke:STL,'stroke-width':1.2,'marker-start':'url(#sk)','marker-end':'url(#sk)'},s);
+  [xs1,xs2].forEach(x=>svg('line',{x1:x,y1:yb,x2:x,y2:ysd+4,stroke:STL,'stroke-width':0.8,'stroke-dasharray':'3 3'},s))}
+ svg('text',{x:cxm,y:ysd+20,'text-anchor':'middle','font-size':13,'font-weight':600,fill:STL,...H,text:`#${S.bar} @ ${f(r.s,1)} in = ${f(r.As,3)} in²/ft, cover ${f(r.cov,2)} in`},s);
+ // --- elevation (bottom)
+ const e0=70,e1=730,ey=330,th=16,L=r.l;svg('text',{x:e1,y:ey-30,'text-anchor':'end','font-size':14,'font-weight':600,fill:P.ink,...H,text:`${COND[S.cond][1]}: ℓ = ${f(L,2)} ft, ℓn = ${f(r.ln,2)} ft, hmin = ${f(r.hmin,2)} in`},s);
+ const cant=S.cond==='cant';
+ svg('rect',{x:e0,y:ey-th/2,width:e1-e0,height:th,fill:CON,stroke:P.ink,'stroke-width':1.2},s);
+ const sup=x=>{svg('rect',{x:x-10,y:ey+th/2,width:20,height:30,fill:P.dark?'#3a4658':'#b9b3a6',stroke:P.ink,'stroke-width':1},s)};
+ const cont=x=>svg('line',{x1:x,y1:ey,x2:x+(x<400?-40:40),y2:ey,stroke:P.mute,'stroke-width':th,'stroke-opacity':.35},s);
+ if(cant){svg('rect',{x:e0-24,y:ey-50,width:24,height:96,fill:P.dark?'#3a4658':'#b9b3a6',stroke:P.ink,'stroke-width':1.2},s)}
+ else{sup(e0);sup(e1);if(S.cond==='one')cont(e1);if(S.cond==='both'){cont(e0);cont(e1)}}
+ const N=80,mm=t=>{if(cant)return-(1-t)*(1-t)/2;const ss=t*(1-t)/2;if(S.cond==='ss')return ss;if(S.cond==='one')return ss-(1/10)*t;return ss-1/12};
+ let mx=0;for(let i=0;i<=N;i++)mx=Math.max(mx,Math.abs(mm(i/N)));const mh=38/mx,ym=ey+th/2+74;let dpath=`M${e0},${ym}`;for(let i=0;i<=N;i++)dpath+=` L${(e0+(e1-e0)*i/N).toFixed(1)},${(ym+mm(i/N)*mh).toFixed(1)}`;dpath+=` L${e1},${ym} Z`;
+ svg('path',{d:dpath,fill:AK.alpha(BC,.14),stroke:BC,'stroke-width':1.6},s);svg('line',{x1:e0,y1:ym,x2:e1,y2:ym,stroke:P.mute,'stroke-width':1},s);
+ svg('text',{x:e0-6,y:ym+4,'text-anchor':'end','font-size':12,fill:P.mute,text:'M'},s);
+ const id=r.loc[0],xt=S.mmode==='cust'?0.5:id==='mid'||id==='p16'?0.5:id==='p11'||id==='p14'?0.42:id[0]==='c'?0:id==='n24'||id==='n16'?0:1;const xm=e0+(e1-e0)*xt;
+ svg('line',{x1:xm,y1:ey-th/2-12,x2:xm,y2:ym+46,stroke:P.gold,'stroke-width':2.5,'stroke-dasharray':'5 4'},s);
+ svg('text',{x:Math.min(e1,Math.max(e0,xm)),y:ym+64,'text-anchor':xt>0.8?'end':xt<0.2?'start':'middle','font-size':13.5,'font-weight':600,fill:P.goldT,...H,text:`Design section: Mu = ${f(r.Mu,2)} kip-ft/ft (${r.sign>0?'positive, bottom bars':'negative, top bars'})`},s);
+ AK.legend($('#legend'),[[STL,`Main bars #${S.bar} @ ${f(r.s,1)} in`],[TMP,`Temperature bars #${S.tbar} @ ${f(r.st,1)} in`],[AK.alpha(BC,.5),'Compression block a'],[P.gold,'12 in strip / design section',true]])}
+
+/* ---------- live proof ---------- */
+function live(S,r){if(!r.ok){AK.steps($('#live'),[{t:'Inputs cannot be evaluated',x:r.err}]);return}
+ const st=[
+ {t:'Minimum thickness (Table 7.3.1.1)',tex:`h_{min}=\\frac{\\ell}{${r.den}}\\Big(0.4+\\frac{f_y}{100{,}000}\\Big)${r.klw!==1?`(${tf(r.klw,3)})`:''}=\\frac{${tf(r.l*12,1)}}{${r.den}}(${tf(r.kfy,2)})${r.klw!==1?`(${tf(r.klw,3)})`:''}=${tf(r.hmin,2)}\\ \\text{in}\\ ${r.thkOK?'\\le':'>'}\\ h=${tf(r.h,2)}\\ \\text{in}`,x:`${COND[S.cond][1]}; ℓ = ${f(r.l,2)} ft centre to centre.`},
+ {t:'Factored load per foot of width',tex:`w_u=1.2\\Big(\\frac{${tf(r.h,2)}}{12}(${tf(r.wc,0)})+${tf(+S.sdl,0)}\\Big)+1.6(${tf(r.wL,0)})=${tf(r.wu,1)}\\ \\text{psf}=${tf(r.wu,1)}\\ \\text{lb/ft per ft}`,x:r.combo==='1.4D'?'1.4D governs.':''}];
+ if(S.mmode!=='cust')st.push({t:'Factored moment and shear',tex:`M_u=C_mw_u\\ell_${S.cond==='ss'?'{}':'n'}^2=${r.Cm===0.5?'\\tfrac12':`\\tfrac{1}{${Math.round(1/r.Cm)}}`}(${tf(r.wu,1)})(${tf(r.lm,2)})^2=${tf(r.Mu*1000,0)}\\ \\text{lb-ft}=${tf(r.Mu,3)}\\ \\text{kip-ft/ft},\\quad V_u=${S.cond==='cant'?'w_u\\ell_n':S.cond==='one'?'1.15\\tfrac{w_u\\ell_n}{2}':'\\tfrac{w_u\\ell_n}{2}'}-w_u\\tfrac{d}{12}=${tf(r.Vu,0)}\\ \\text{lb/ft}`,x:`${r.loc[1]}. V<sub>u</sub> at the face = ${f(r.VuFace,0)} lb/ft, reduced to d from the face.`});
+ else st.push({t:'Factored moment and shear (entered)',tex:`M_u=${tf(r.Mu,3)}\\ \\text{kip-ft/ft},\\quad V_u=${tf(r.Vu,0)}\\ \\text{lb/ft}`});
+ st.push({t:'Steel and effective depth',tex:`A_s=\\frac{12A_b}{s}=\\frac{12(${tf(r.Ab,2)})}{${tf(r.s,2)}}=${tf(r.As,3)}\\ \\text{in}^2/\\text{ft},\\quad d=h-c_c-\\frac{d_b}{2}=${tf(r.h,2)}-${tf(r.cov,2)}-${tf(r.db/2,4)}=${tf(r.d,3)}\\ \\text{in}`},
+ {t:'Stress block',tex:`a=\\frac{A_sf_y}{0.85f'_cb}=\\frac{${tf(r.As,3)}(${tf(r.fy,0)})}{0.85(${tf(r.fc,0)})(12)}=${tf(r.a,4)}\\ \\text{in},\\quad c=\\frac{a}{\\beta_1}=\\frac{${tf(r.a,4)}}{${tf(r.b1,3)}}=${tf(r.c,4)}\\ \\text{in}`,x:r.yld?'Steel yields (checked by strain compatibility).':'<b>Steel does not yield; stress from strain compatibility.</b>'},
+ {t:'Net tensile strain and φ (Table 21.2.2)',tex:`\\varepsilon_t=0.003\\frac{d-c}{c}=0.003\\frac{${tf(r.d,3)}-${tf(r.c,4)}}{${tf(r.c,4)}}=${tf(r.et,5)}\\ ${r.tc?'\\ge':'<'}\\ \\varepsilon_{ty}+0.003=${tf(r.ety+0.003,5)}\\ \\Rightarrow\\ \\phi=${tf(r.phi,3)}`},
+ {t:'Design moment strength',tex:`\\phi M_n=\\phi A_sf_s\\Big(d-\\frac{a}{2}\\Big)=${tf(r.phi,3)}(${tf(r.As,3)})(${tf(r.fs,0)})\\Big(${tf(r.d,3)}-\\frac{${tf(r.a,4)}}{2}\\Big)=${tf(r.phiMn,0)}\\ \\text{lb-in}=${tf(r.phiMnK,3)}\\ \\text{kip-ft/ft}`,x:`M<sub>u</sub>/φM<sub>n</sub> = ${f(r.uM,3)}.`},
+ {t:'Steel required for Mu',tex:Number.isFinite(r.AsReq)?`R_n=\\frac{M_u}{0.9bd^2}=${tf(r.Rn,1)}\\ \\text{psi},\\quad A_{s,req}=\\frac{0.85f'_c}{f_y}\\Big(1-\\sqrt{1-\\frac{2R_n}{0.85f'_c}}\\Big)bd=${tf(r.AsReq,3)}\\ \\text{in}^2/\\text{ft}`:`R_n=${tf(r.Rn,1)}>0.425f'_c:\\ \\text{no solution at this thickness}`},
+ {t:'Minimum and temperature steel (7.6.1.1, 24.4.3.2)',tex:`A_{s,min}=0.0018(12)(${tf(r.h,2)})=${tf(r.Asmin,3)},\\quad A_{s,st}=\\frac{12(${tf(r.Abt,2)})}{${tf(r.st,2)}}=${tf(r.Ast,3)}\\ \\text{in}^2/\\text{ft}`,x:`Main ${r.minOK?'≥':'&lt;'} A<sub>s,min</sub>; temperature steel ${r.tOK?'≥':'&lt;'} 0.0018A<sub>g</sub>.`},
+ {t:'Bar spacing limits (7.7.2.3, 24.3.2, 24.4.3.3)',tex:`s_{max}=\\min\\Big(3h,\\ 18,\\ 15\\tfrac{40{,}000}{f_s}-2.5c_c,\\ 12\\tfrac{40{,}000}{f_s}\\Big)=\\min(${tf(3*r.h,1)},\\ 18,\\ ${tf(15*40000/r.fsS-2.5*r.cc,2)},\\ ${tf(12*40000/r.fsS,2)})=${tf(r.sMax,2)}\\ \\text{in},\\quad s_{t,max}=\\min(5h,18)=${tf(r.stMax,1)}\\ \\text{in}`,x:`f<sub>s</sub> = 2/3 f<sub>y</sub> = ${f(r.fsS,0)} psi. Main s = ${f(r.s,2)} in, temperature s = ${f(r.st,2)} in.`},
+ {t:'One-way shear (Table 22.5.5.1(c))',tex:`\\lambda_s=\\sqrt{\\frac{2}{1+d/10}}=${tf(r.lams,3)},\\ \\rho_w=${tf(r.rhow,5)},\\ V_c=8\\lambda_s\\lambda\\rho_w^{1/3}\\sqrt{f'_c}\\,bd=8(${tf(r.lams,3)})(${tf(r.lam,2)})(${tf(Math.cbrt(r.rhow),4)})(${tf(r.sqf,1)})(12)(${tf(r.d,3)})=${tf(r.Vc1,0)}\\ \\text{lb}`,x:`Cap 5λ√f′c bd = ${f(r.VcMax,0)} lb. φV<sub>c</sub> = 0.75 × ${f(r.Vc,0)} = ${f(r.phiVc,0)} lb/ft vs V<sub>u</sub> = ${f(r.Vu,0)} lb/ft (ratio ${f(r.uV,3)}).`});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgSp(P){const r=APP.R,S=APP.S;const o=AK.chartBase(P,'Bar spacing s (in)','φMn (kip-ft/ft)');if(!r||!r.ok)return{type:'line',data:{datasets:[]},options:o};
+ const xs=[];for(let x=3;x<=18.001;x+=0.25)xs.push(x);const bars=[...new Set([4,5,6,+S.bar])].sort((a,b)=>a-b),cols=[P.series[2],P.series[3],P.series[4],P.series[5]];
+ const ds=bars.map((n,i)=>({label:`#${n}`,data:xs.map(x=>({x,y:flex(B*BAR[n][1]/x,r.h-r.cov-BAR[n][0]/2,r.h,r.fc,r.fy).phiMn/12000})),borderColor:n===+S.bar?P.series[0]:cols[i%4],borderWidth:n===+S.bar?3:1.6,borderDash:n===+S.bar?[]:[6,4],pointRadius:0}));
+ const ymax=Math.max(5,Math.ceil(Math.max(...ds.map(d=>d.data[0].y),r.Mu)*1.05/5)*5);
+ ds.push({label:'Mu',data:[{x:3,y:r.Mu},{x:18,y:r.Mu}],borderColor:P.bad,borderDash:[8,5],borderWidth:1.8,pointRadius:0});
+ ds.push({label:'s max',data:[{x:r.sMax,y:0},{x:r.sMax,y:ymax}],borderColor:P.gold,borderWidth:2,pointRadius:0});
+ const sAm=B*r.Ab/r.Asmin;if(sAm<=18)ds.push({label:'As,min',data:[{x:sAm,y:0},{x:sAm,y:ymax}],borderColor:P.mute,borderDash:[2,3],borderWidth:1.5,pointRadius:0});
+ ds.push({label:'This design',type:'scatter',data:[{x:Math.min(r.s,18),y:r.phiMnK}],backgroundColor:P.bad,pointRadius:7});
+ o.scales.x.min=3;o.scales.x.max=18;o.scales.y.min=0;o.scales.y.max=ymax;return{type:'line',data:{datasets:ds},options:o}}
+function cfgH(P){const r=APP.R,S=APP.S;const o=AK.chartBase(P,'Slab thickness h (in)','Ratio');if(!r||!r.ok)return{type:'line',data:{datasets:[]},options:o};
+ const a=Math.max(3,Math.floor(r.h*0.5)),b=Math.ceil(r.h*1.6),xs=[];for(let i=0;i<=60;i++)xs.push(a+(b-a)*i/60);
+ const rs=xs.map(h=>[h,calc(Object.assign({},S,{h}))]);const cap=v=>Math.min(v,3);
+ const ds=[{label:'Mu/φMn',data:rs.map(([x,q])=>({x,y:q.ok?cap(q.uM):NaN})),borderColor:P.series[0],borderWidth:3,pointRadius:0},
+  {label:'Vu/φVc',data:rs.map(([x,q])=>({x,y:q.ok?cap(q.uV):NaN})),borderColor:P.series[2],borderWidth:2,borderDash:[6,4],pointRadius:0},
+  {label:'hmin/h',data:rs.map(([x,q])=>({x,y:q.ok?cap(q.hmin/x):NaN})),borderColor:P.series[3],borderWidth:2,borderDash:[2,3],pointRadius:0},
+  {label:'Limit 1.0',data:[{x:a,y:1},{x:b,y:1}],borderColor:P.bad,borderWidth:1.5,pointRadius:0},
+  {label:'This h',data:[{x:r.h,y:0},{x:r.h,y:Math.min(3,Math.max(1.3,r.maxU*1.15))}],borderColor:P.gold,borderWidth:1.6,pointRadius:0}];
+ o.scales.x.min=a;o.scales.x.max=b;o.scales.y.min=0;return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- app ---------- */
+const barOpts=Object.keys(BAR).map(n=>[+n,`#${n}  (${BAR[n][1].toFixed(2)} in²)`]);
+const APP=AK.app({key:'structural.one-way-slab',
+ defaults:{proj:'Firehouse apparatus bay mezzanine slab S-1 (sample)',by:'',cond:'one',loc_ss:'mid',loc_one:'n10',loc_both:'p16',loc_cant:'c2',span:12,sup:12,mmode:'coef',MuC:4,VuC:2000,
+  h:6,fc:4000,fy:60000,wc:150,lam:1,cover:0.75,bar:4,s:12,tbar:4,st:18,sdl:15,ll:125},
+ forms:{
+  '#inSpan':[{k:'cond',label:'Support condition (Table 7.3.1.1)',type:'select',options:Object.entries(COND).map(([k,v])=>[k,`${v[1]}, ℓ/${v[0]}`])},
+   {grid:2,fields:[{k:'span',label:'Span ℓ (c/c)',unit:'ft',type:'number',min:1,max:40,step:0.25},{k:'sup',label:'Support width',unit:'in',type:'number',min:0,max:48,step:1}]},
+   {k:'mmode',label:'Moment and shear',type:'seg',options:[['coef','ACI 6.5 coefficients'],['cust','Enter Mu, Vu']]},
+   ...Object.keys(LOC).map(c=>({k:'loc_'+c,label:'Design section',type:'select',options:LOC[c].map(x=>[x[0],x[1]]),show:S=>S.cond===c&&S.mmode==='coef'})),
+   {grid:2,show:S=>S.mmode==='cust',fields:[{k:'MuC',label:'M<sub>u</sub>',unit:'k-ft/ft',type:'number',min:0,max:200,step:0.01},{k:'VuC',label:'V<sub>u</sub> at d',unit:'lb/ft',type:'number',min:0,max:100000,step:10}]},
+   {html:'<p class="hint">Coefficients need two or more spans of nearly equal length (within 20%), uniform load with L &le; 3D. Use the governing section; negative moment means top bars.</p>'}],
+  '#inSlab':[{k:'h',label:'Thickness h',unit:'in',type:'range',min:2,max:24,smin:3.5,smax:14,step:0.25},
+   {grid:2,fields:[{k:'fc',label:'f′<sub>c</sub>',unit:'psi',type:'number',min:2500,max:12000,step:250},{k:'fy',label:'f<sub>y</sub>',unit:'psi',type:'number',min:40000,max:80000,step:1000}]},
+   {grid:2,fields:[{k:'wc',label:'Unit weight w<sub>c</sub>',unit:'pcf',type:'number',min:90,max:160,step:1},{k:'lam',label:'λ (lightweight)',type:'number',min:0.75,max:1,step:0.05}]},
+   {html:'<p class="hint">Normalweight concrete: w<sub>c</sub> = 150 pcf (self-weight), &lambda; = 1.0. Lightweight: enter its unit weight and &lambda; per Table 19.2.4.1.</p>'}],
+  '#inBars':[{grid:2,fields:[{k:'bar',label:'Main bar',type:'select',options:barOpts},{k:'s',label:'Spacing',unit:'in',type:'number',min:2,max:36,step:0.5}]},
+   {k:'cover',label:'Clear cover to main bars',unit:'in',type:'number',min:0.5,max:4,step:0.125,hint:'3/4 in: slabs not exposed to weather or ground (Table 20.5.1.3.1). Exposed: 1-1/2 in for #5 and smaller, 2 in for #6 and larger.'},
+   {grid:2,fields:[{k:'tbar',label:'Temperature bar',type:'select',options:barOpts},{k:'st',label:'Spacing',unit:'in',type:'number',min:2,max:36,step:0.5}]}],
+  '#inLoad':[{grid:2,fields:[{k:'sdl',label:'Superimposed dead',unit:'psf',type:'number',min:0,max:1000,step:1},{k:'ll',label:'Live load',unit:'psf',type:'number',min:0,max:2000,step:5}]},
+   {html:'<p class="hint">Self-weight is added from h and w<sub>c</sub>. ASCE 7-22 Table 4.3-1 values, e.g. light storage 125 psf, offices 50 psf plus partitions; confirm for the occupancy.</p>'}]},
+ calc,
+ render(S,r){
+  if(!r.ok){$('#rv').textContent='-';$('#rs').textContent=r.err;const st=$('#rst');st.hidden=false;st.className='status bad';st.textContent='Cannot evaluate';AK.kpis($('#kpis'),[]);AK.warns($('#warns'),[{t:r.err,cls:'bad'}]);AK.legend($('#legend'),[]);$('#asOut').textContent='Main bars and temperature bars';draw(S,r);return}
+  $('#rv').textContent=f(r.phiMnK,2);$('#rs').textContent=`Mu = ${f(r.Mu,2)} kip-ft/ft, ratio ${f(r.uM,2)} · φ = ${f(r.phi,2)}`;
+  $('#asOut').textContent=`As = ${f(r.As,3)} in²/ft, d = ${f(r.d,2)} in`;
+  const W=[];
+  if(r.uM>1)W.push({t:`φMn = ${f(r.phiMnK,2)} kip-ft/ft is below Mu = ${f(r.Mu,2)}. ${Number.isFinite(r.AsReq)?`Needs As ≥ ${f(r.AsReq,3)} in²/ft: #${S.bar} @ ${f(r.sSug,1)} in would work.`:'No solution at this thickness; increase h.'}`,cls:'bad'});
+  if(!r.tc)W.push({t:`Not tension-controlled: εt = ${f(r.et,5)} < εty + 0.003 = ${f(r.ety+0.003,5)} (ACI 318-19 7.3.3.1). Reduce steel or increase h.`,cls:'bad'});
+  if(!r.thkOK)W.push({t:`h = ${f(r.h,2)} in is below hmin = ${f(r.hmin,2)} in (Table 7.3.1.1). Increase h or calculate deflections per 24.2.`,cls:'bad'});
+  if(!r.minOK)W.push({t:`As = ${f(r.As,3)} in²/ft is below As,min = 0.0018Ag = ${f(r.Asmin,3)} in²/ft. Use #${S.bar} @ ${f(Math.floor(B*r.Ab/r.Asmin*2)/2,1)} in or closer.`,cls:'bad'});
+  if(!r.sOK)W.push({t:`Main bar spacing ${f(r.s,1)} in exceeds ${f(r.sMax,2)} in (${r.sMax===r.sCr?'crack control, 24.3.2':r.sMax===3*r.h?'3h, 7.7.2.3':'18 in, 7.7.2.3'}).`,cls:'bad'});
+  if(!r.tOK)W.push({t:`Temperature steel ${f(r.Ast,3)} in²/ft is below 0.0018Ag = ${f(r.Asmin,3)} in²/ft. Use #${S.tbar} @ ${f(Math.floor(B*r.Abt/r.Asmin*2)/2,1)} in or closer.`,cls:'bad'});
+  if(!r.stOK)W.push({t:`Temperature bar spacing ${f(r.st,1)} in exceeds min(5h, 18 in) = ${f(r.stMax,1)} in.`,cls:'bad'});
+  if(r.uV>1)W.push({t:`Vu = ${f(r.Vu,0)} lb/ft exceeds φVc = ${f(r.phiVc,0)} lb/ft. Increase h or flexural steel (ρw raises Vc); slabs rarely use stirrups.`,cls:'bad'});
+  if(r.uM<=1&&Number.isFinite(r.sSug)&&r.sSug>r.s+0.49&&r.pass)W.push({t:`Spacing could open to ${f(r.sSug,1)} in with #${S.bar} and still meet strength, As,min and spacing limits.`,cls:'ok'});
+  if(r.fc>10000)W.push('√f′c capped at 100 psi for shear (22.5.3.1).');
+  if(r.lam<1)W.push('Lightweight concrete: confirm λ and the min-thickness factor for the actual unit weight.');
+  if(r.pass)W.push({t:`All checks pass: flexure ${f(r.uM,2)}, shear ${f(r.uV,2)}, hmin/h ${f(r.hmin/r.h,2)}.`,cls:'ok'});
+  AK.warns($('#warns'),W);
+  const st=$('#rst');st.hidden=false;st.className='status '+(r.pass?'ok':'bad');st.textContent=r.pass?'Meets all checks':'Does not meet checks';
+  AK.kpis($('#kpis'),[{l:'Mu',v:f(r.Mu,2),u:'k-ft/ft'},{l:'Flexure ratio',v:f(r.uM,2),cls:r.uM>1?'bad':'ok'},{l:'hmin · h',v:`${f(r.hmin,2)} · ${f(r.h,2)}`,u:'in',cls:r.thkOK?'':'bad'},
+   {l:'As (As,min)',v:f(r.As,3),u:`in²/ft (${f(r.Asmin,3)})`,cls:r.minOK?'':'bad'},{l:'φ',v:f(r.phi,2),u:`εt = ${f(r.et,4)}`,cls:r.tc?'':'bad'},{l:'s · s max',v:`${f(r.s,1)} · ${f(r.sMax,1)}`,u:'in',cls:r.sOK?'':'bad'},
+   {l:'Shear Vu/φVc',v:f(r.uV,2),u:`${f(r.Vu,0)} / ${f(r.phiVc,0)} lb/ft`,cls:r.uV>1?'bad':''},{l:'Temp. steel',v:f(r.Ast,3),u:'in²/ft',cls:r.tOK&&r.stOK?'':'bad'}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cSp',cfgSp);AK.chart('cH',cfgH)},
+ scenarios:{cols:[['h (in)',(S,r)=>f(+S.h,2)],['Main bars',S=>`#${S.bar} @ ${f(+S.s,1)}`],['Mu (k-ft/ft)',(S,r)=>r.ok?f(r.Mu,2):'-'],['φMn',(S,r)=>r.ok?f(r.phiMnK,2):'-'],['Vu/φVc',(S,r)=>r.ok?f(r.uV,2):'-'],['hmin (in)',(S,r)=>r.ok?f(r.hmin,2):'-'],['Result',(S,r)=>r.ok?(r.pass?'Pass':'Fail')+` (${f(r.uM,2)})`:'-']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#sl'),1200);const [c1,c2]=await Promise.all([AK.chartPNG(cfgSp,640,280),AK.chartPNG(cfgH,640,280)]);
+  const lines=r.ok?[`hmin = l/${r.den} x (0.4 + fy/100000)${r.klw!==1?` x ${f(r.klw,3)}`:''} = ${f(r.l*12,1)}/${r.den} x ${f(r.kfy,2)} = ${f(r.hmin,2)} in vs h = ${f(r.h,2)} in`,
+   `wu = 1.2 (${f(r.sw,1)} + ${f(+S.sdl,1)}) + 1.6 (${f(r.wL,1)}) = ${f(r.wu,1)} psf (${r.combo})`,
+   S.mmode!=='cust'?`Mu = ${r.Cm===0.5?'1/2':'1/'+Math.round(1/r.Cm)} x ${f(r.wu,1)} x ${f(r.lm,3)}^2 = ${f(r.Mu*1000,0)} lb-ft/ft; Vu,face = ${f(r.VuFace,0)} lb/ft; Vu at d = ${f(r.Vu,0)} lb/ft`:`Mu = ${f(r.Mu,3)} kip-ft/ft, Vu = ${f(r.Vu,0)} lb/ft (entered)`,
+   `As = 12 Ab/s = 12 x ${r.Ab}/${f(r.s,2)} = ${f(r.As,4)} in2/ft; d = ${f(r.h,3)} - ${f(r.cov,3)} - ${f(r.db/2,4)} = ${f(r.d,4)} in`,
+   `a = As fy/(0.85 f'c b) = ${f(r.a,4)} in; c = a/beta1 = ${f(r.c,4)} in (beta1 = ${f(r.b1,3)})`,
+   `eps_t = 0.003 (d - c)/c = ${f(r.et,5)}; eps_ty + 0.003 = ${f(r.ety+0.003,5)} -> phi = ${f(r.phi,3)}`,
+   `phi Mn = ${f(r.phi,3)} x ${f(r.As,4)} x ${f(r.fs,0)} x (${f(r.d,4)} - ${f(r.a/2,4)}) = ${f(r.phiMn,0)} lb-in = ${f(r.phiMnK,3)} kip-ft/ft; ratio ${f(r.uM,3)}`,
+   Number.isFinite(r.AsReq)?`Rn = Mu/(0.9 b d^2) = ${f(r.Rn,1)} psi; As,req = ${f(r.AsReq,4)} in2/ft`:`Rn = ${f(r.Rn,1)} psi: no solution`,
+   `As,min = 0.0018 x 12 x ${f(r.h,2)} = ${f(r.Asmin,4)} in2/ft; temperature As = 12 x ${r.Abt}/${f(r.st,2)} = ${f(r.Ast,4)} in2/ft`,
+   `s max = min(3h, 18, 15(40000/fs) - 2.5cc, 12(40000/fs)) = ${f(r.sMax,2)} in (fs = ${f(r.fsS,0)} psi); temperature s max = min(5h, 18) = ${f(r.stMax,1)} in`,
+   `lambda_s = sqrt(2/(1 + d/10)) = ${f(r.lams,3)}; rho_w = ${f(r.rhow,5)}; Vc = 8 lambda_s lambda rho_w^(1/3) sqrt(f'c) b d = ${f(r.Vc1,0)} lb <= 5 lambda sqrt(f'c) b d = ${f(r.VcMax,0)}`,
+   `phi Vc = 0.75 x ${f(r.Vc,0)} = ${f(r.phiVc,0)} lb/ft vs Vu = ${f(r.Vu,0)} lb/ft; ratio ${f(r.uV,3)}`]:[];
+  return{title:'One-Way Slab: ACI 318-19',short:'One-way slab | ACI 318-19',filename:`One-way slab ${S.proj||''} ${f(+S.h,2)}in`,
+   headline:{label:'Design moment strength phi Mn per foot',value:r.ok?`${f(r.phiMnK,2)} kip-ft/ft  (ratio ${f(r.uM,2)})`:'-',side:r.ok?[`h = ${f(r.h,2)} in, #${S.bar} @ ${f(r.s,1)} in ${r.sign>0?'bottom':'top'}`,`Mu = ${f(r.Mu,2)} kip-ft/ft; Vu/phiVc = ${f(r.uV,2)}`,r.pass?'MEETS ALL CHECKS':'DOES NOT MEET']:[]},
+   sections:[fig&&{h:'Section and span',image:fig,caption:'Section across the span drawn to scale with the 12 in design strip; elevation shows the qualitative moment diagram and the design section.',maxH:250},
+    {h:'Inputs',kv:[['Support condition',COND[S.cond][1]],['Span (c/c) / support width',`${f(r.l,2)} ft / ${f(+S.sup,1)} in`],['Design section',S.mmode==='cust'?'Mu and Vu entered':r.loc[1]],['Thickness',`${f(r.h,2)} in`],['Concrete',`f'c = ${f(r.fc,0)} psi, wc = ${f(r.wc,0)} pcf, lambda = ${f(r.lam,2)}`],['Reinforcement',`fy = ${f(r.fy,0)} psi; main #${S.bar} @ ${f(r.s,2)} in, cover ${f(r.cov,3)} in; temperature #${S.tbar} @ ${f(r.st,2)} in`],['Loads',`SDL ${f(+S.sdl,0)} psf, LL ${f(+S.ll,0)} psf, self-weight ${f(r.sw||0,1)} psf`]]},
+    r.ok&&{h:'Results',table:{head:[['Check','Value','Limit','Result']],body:[['Flexure Mu / phiMn (kip-ft/ft)',f(r.Mu,3),f(r.phiMnK,3),r.uM<=1?'OK':'NG'],['Net tensile strain',f(r.et,5),`>= ${f(r.ety+0.003,5)}`,r.tc?'OK':'NG'],['Thickness (in)',f(r.h,2),`>= ${f(r.hmin,2)}`,r.thkOK?'OK':'NG'],['As (in2/ft)',f(r.As,3),`>= ${f(r.Asmin,3)}`,r.minOK?'OK':'NG'],['Main bar spacing (in)',f(r.s,2),`<= ${f(r.sMax,2)}`,r.sOK?'OK':'NG'],['Temperature steel (in2/ft) / spacing',`${f(r.Ast,3)} / ${f(r.st,1)}`,`>= ${f(r.Asmin,3)} / <= ${f(r.stMax,1)}`,r.tOK&&r.stOK?'OK':'NG'],['Shear Vu / phiVc (lb/ft)',f(r.Vu,0),f(r.phiVc,0),r.uV<=1?'OK':'NG']]},right:[1,2]},
+    {pagebreak:true},
+    r.ok&&{h:'Computation',lines},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Moment strength against bar spacing',image:{url:c1,w:640,h:280},maxH:220},c2&&{h:'Ratios against slab thickness',image:{url:c2,w:640,h:280},maxH:220}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions. ACI 318-19 one-way slab; deflection not calculated.'}}
+});
+}
+</script>
+</body>
+</html>

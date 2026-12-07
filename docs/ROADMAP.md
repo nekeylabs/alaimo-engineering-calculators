@@ -19,11 +19,8 @@ Shown as "Planned" on the site. To build one, follow [BUILDING-A-CALCULATOR.md](
 - **Segmental wall quantities**: Block count, cap and geogrid for segmental retaining walls. (Quantities)
 ### Structural
 
-- **Steel beam flexure**: Lateral-torsional buckling and yielding for W-shapes. (AISC 360-22)
-- **Wood beam design**: Sawn lumber and glulam bending, shear and deflection. (NDS 2024)
 - **Snow load & drift**: Flat roof snow and leeward drift surcharge. (ASCE 7-22)
 - **Wind pressure**: Velocity pressure and design pressures for MWFRS. (ASCE 7-22)
-- **One-way slab**: Thickness, flexure and shrinkage steel for one-way slabs. (ACI 318-19)
 - **Anchor bolt checks**: Steel and concrete breakout strength in tension and shear. (ACI 318-19)
 ### Surveying & Geomatics
 

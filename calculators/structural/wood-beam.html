@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wood Beam Design (NDS ASD) | Alaimo Engineering Calculators</title>
+<meta name="description" content="Bending, shear, bearing and deflection of a simply supported sawn lumber, timber or glulam beam by the NDS allowable stress method, with CD, CM, Ct, CL, CF, Cr and CV adjustment factors and the full derivation.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Structural</a><span class="sep">/</span><span>Wood beam design</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Structural</div>
+  <h1>Wood beam design</h1>
+  <p>Bending, shear, bearing and deflection of a simply supported sawn lumber, timber or glulam beam by the NDS allowable stress design method, with the adjustment factors C<sub>D</sub>, C<sub>M</sub>, C<sub>t</sub>, C<sub>L</sub>, C<sub>F</sub>, C<sub>r</sub> and C<sub>V</sub>.</p>
+  <div class="proj">
+   <div><label for="proj">Project / member</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="f_b=\frac{M}{S}\le F'_b=F_b\,C_DC_MC_tC_LC_FC_r,\qquad f_v=\frac{3V}{2bd}\le F'_v" data-inline></span><small>Stresses in psi, M in lb-in, S in in&sup3;, V in lb, b and d in inches</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Member <span>Product, size and plies</span></h2><div id="inMem"></div></div>
+  <div class="sec"><h2>Reference design values <span>Sample values; confirm with the NDS Supplement</span></h2><div id="inGrade"></div><div id="inRef"></div></div>
+  <div class="sec"><h2>Span and loads <span>Simple span, uniform service loads</span></h2><div id="inLoad"></div></div>
+  <div class="sec"><h2>Service conditions <span>Load duration, moisture, temperature</span></h2><div id="inCond"></div></div>
+  <div class="sec"><h2>Bracing, bearing and limits <span>C<sub>L</sub>, end bearing and deflection</span></h2><div id="inBr"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="wb" viewBox="0 0 800 520" role="img" aria-label="Beam elevation with load, deflected shape and bearing, and the cross-section with bending stress"></svg>
+   <div class="qbox"><div class="k" id="rk">Governing ratio</div><div class="q"><span id="rv">-</span><small id="ru"></small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>Governing check ratio against span for this size and its neighbours, and the beam stability factor against unbraced length.</p>
+ <div class="charts">
+  <div class="card"><h3>Governing ratio against span</h3><p class="sub">Largest of bending, shear, bearing and deflection ratios for this member (bold) and adjacent depths, same reference values, loads and conditions. Ratios above 1.0 fail; the dot is your design.</p><div class="cfig"><canvas id="cSp"></canvas></div></div>
+  <div class="card"><h3>Beam stability factor against unbraced length</h3><p class="sub">C<sub>L</sub> for this section and the governing load duration as the compression edge unbraced length l<sub>u</sub> grows. For glulam the dashed line is C<sub>V</sub>; the lesser applies. The dot is your design.</p><div class="cfig"><canvas id="cCL"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. 2x12 DF-L No.2 at 16 in" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Section</b>Dressed dimensions: 2x and 3x lumber are &frac12; in under nominal in thickness, 4x and nominal widths up to 6 in are &frac12; in under, wider dimension lumber &frac34; in under, and timbers 5 in and larger &frac12; in under in both directions. Plies of 2x or 3x lumber add to b. Glulam takes b and d directly. S = bd&sup2;/6, I = bd&sup3;/12.</div>
+  <div><b>2. Loads and durations</b>w = (dead psf &times; tributary width) + self-weight, and live psf &times; tributary width. Two ASD combinations are checked, D alone with C<sub>D</sub> = 0.9 and D + L with the C<sub>D</sub> of the live load you select, because a lower load can govern under a lower C<sub>D</sub>. The combination with the highest ratio governs.</div>
+  <div><b>3. Adjustment factors</b>C<sub>M</sub> and C<sub>t</sub> from the service conditions; C<sub>F</sub> from the size (dimension lumber by nominal width and thickness, timbers (12/d)<sup>1/9</sup>); C<sub>r</sub> for repetitive 2x to 4x members; C<sub>V</sub> for glulam. F<sub>b</sub>* is F<sub>b</sub> times every factor except C<sub>L</sub> and C<sub>V</sub>. C<sub>L</sub> follows from F<sub>bE</sub> = 1.20E&prime;<sub>min</sub>/R<sub>B</sub>&sup2; and the closed-form beam stability equation; for glulam the lesser of C<sub>L</sub> and C<sub>V</sub> is used.</div>
+  <div><b>4. Checks</b>f<sub>b</sub> &le; F&prime;<sub>b</sub>; f<sub>v</sub> &le; F&prime;<sub>v</sub> with V taken at d from the support when selected (NDS 3.4.3.1); end bearing f<sub>c&perp;</sub> = R/(b l<sub>b</sub>) &le; F&prime;<sub>c&perp;</sub>; live and total immediate deflection against your L/n limits with E&prime; = E C<sub>M</sub>C<sub>t</sub>. Long-term deflection K<sub>cr</sub>&Delta;<sub>D</sub> + &Delta;<sub>L</sub> is reported. All closed form; no iteration.</div>
+  <div><b>5. Suggestions</b>The largest span that satisfies every check is found by bisection on 0.5 ft &lt; L &lt; 4 &times; your span to 0.01 ft; the governing ratio increases with span, so the root is unique.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Prismatic rectangular section, simple span, uniform load. (2) Linear-elastic behaviour to the allowable stress, plane sections remain plane. (3) Reference design values are for normal load duration (10 years), dry service and temperatures up to 100&deg;F; the adjustment factors convert them to the actual conditions. (4) Lateral bracing restrains the compression edge at the spacing l<sub>u</sub>; the ends are restrained against rotation. (5) Shear deformation and notches are ignored.</p>
+
+ <div class="thm"><b>1. Flexure formula.</b> With linear strain and stress &sigma; = My/I, the extreme fibre stress at y = d/2 is
+  <div class="eq" data-tex="f_b=\frac{M\,(d/2)}{bd^3/12}=\frac{M}{bd^2/6}=\frac{M}{S},\qquad M=\frac{wL^2}{8}\ \text{(lb-ft)}\times12\ \text{(in/ft)}"></div></div>
+
+ <div class="thm"><b>2. Theorem: in a rectangular section the peak shear stress is 1.5 times the average.</b> From equilibrium of a slice above level y, &tau; = VQ/(Ib), with Q the first moment of the area above y:
+  <div class="eq" data-tex="Q(y)=b\Big(\frac{d}{2}-y\Big)\frac{1}{2}\Big(\frac{d}{2}+y\Big)=\frac{b}{2}\Big(\frac{d^2}{4}-y^2\Big),\qquad \tau(y)=\frac{V}{2I}\Big(\frac{d^2}{4}-y^2\Big)"></div>
+  &tau; is a parabola with its maximum at the neutral axis y = 0:
+  <div class="eq" data-tex="\tau_{max}=\frac{Vd^2}{8I}=\frac{Vd^2}{8\,bd^3/12}=\frac{3V}{2bd}=1.5\,\frac{V}{A}\qquad\blacksquare"></div></div>
+
+ <div class="thm"><b>3. Load duration factor.</b> Wood carries a higher stress for a short time than for a long one (Madison curve). Reference values are set for a cumulative 10-year load, C<sub>D</sub> = 1.0. NDS Table 2.3.2 gives 0.9 for permanent load, 1.15 for snow (two months), 1.25 for construction or roof live load (seven days) and 1.6 for wind or earthquake (ten minutes). In a combination the factor of the shortest-duration load applies, so D alone with 0.9 must also be checked: it governs when D &gt; 0.9(D + L)/C<sub>D,L</sub>.</div>
+
+ <div class="thm"><b>4. Lateral stability of a rectangular beam.</b> For a deep, narrow section the elastic critical moment is M<sub>cr</sub> = (&pi;/l<sub>e</sub>)&radic;(EI<sub>y</sub>GJ). With I<sub>y</sub> = db&sup3;/12, J &asymp; db&sup3;/3 for d &#8811; b, and E/G &asymp; 16:
+  <div class="eq" data-tex="M_{cr}=\frac{\pi E}{l_e}\sqrt{\frac{1}{16}\cdot\frac{db^3}{12}\cdot\frac{db^3}{3}}=\frac{\pi E\,db^3}{24\,l_e},\qquad F_{cr}=\frac{M_{cr}}{bd^2/6}=\frac{\pi}{4}\,\frac{E\,b^2}{l_ed}=\frac{0.785E}{R_B^2},\quad R_B=\sqrt{\frac{l_ed}{b^2}}"></div>
+  NDS writes the same form with the fifth-percentile stiffness E&prime;<sub>min</sub> and a calibrated coefficient, F<sub>bE</sub> = 1.20E&prime;<sub>min</sub>/R<sub>B</sub>&sup2;. R<sub>B</sub> is dimensionless, so 1.20 is a pure number and F<sub>bE</sub> has the units of E. The effective length l<sub>e</sub> (Table 3.3.3, single span, any load) is 2.06l<sub>u</sub> for l<sub>u</sub>/d &lt; 7, 1.63l<sub>u</sub> + 3d for 7 &le; l<sub>u</sub>/d &le; 14.3 and 1.84l<sub>u</sub> beyond.</div>
+
+ <div class="thm"><b>5. Beam stability factor.</b> C<sub>L</sub> blends material strength F<sub>b</sub>* with buckling strength F<sub>bE</sub> by the Ylinen interaction with c = 0.95. With &alpha; = F<sub>bE</sub>/F<sub>b</sub>*:
+  <div class="eq" data-tex="C_L=\frac{1+\alpha}{1.9}-\sqrt{\Big(\frac{1+\alpha}{1.9}\Big)^2-\frac{\alpha}{0.95}}"></div>
+  Property: as &alpha; &rarr; &infin; (stocky or well braced), expanding the root gives C<sub>L</sub> &rarr; 1, and as &alpha; &rarr; 0 (slender), C<sub>L</sub> &rarr; &alpha;, i.e. F&prime;<sub>b</sub> &rarr; F<sub>bE</sub>, the elastic buckling stress. At &alpha; = 1, C<sub>L</sub> = (2 &minus; &radic;(4 &minus; 3.61))/1.9 = 0.724.</div>
+
+ <div class="thm"><b>6. Size and volume factors.</b> Larger members have a higher chance of containing a critical defect (weakest-link theory). For timbers C<sub>F</sub> = (12/d)<sup>1/9</sup> for d &gt; 12 in. For glulam C<sub>V</sub> = (21/L)<sup>1/x</sup>(12/d)<sup>1/x</sup>(5.125/b)<sup>1/x</sup> &le; 1.0, x = 20 for Southern Pine and 10 otherwise: each ratio is a member dimension over the 21 ft &times; 12 in &times; 5-1/8 in reference beam, so the factor is dimensionless. Dimension lumber uses the tabulated C<sub>F</sub> by width.</div>
+
+ <div class="thm"><b>7. Deflection and creep.</b> Integrating EIv&Prime; = &minus;M twice with v(0) = v(L) = 0:
+  <div class="eq" data-tex="\Delta=\frac{5wL^4}{384E'I}=\frac{5\,(w/12)\,(12L)^4}{384E'I}\ \text{in},\qquad \Delta_{LT}=K_{cr}\Delta_D+\Delta_L"></div>
+  w in plf is divided by 12 to lb/in and L in ft multiplied by 12. K<sub>cr</sub> = 1.5 for seasoned lumber and glulam in dry service and 2.0 in wet service (NDS 3.5.2).</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Simple span, uniform load, rectangular solid sections only. Continuous spans, cantilevers, concentrated loads, notched or tapered members and I-joists or SCL (use the manufacturer's values) are not covered.</li>
+  <li>Reference design values shown are samples. Use the NDS Supplement table for the species, grade, size and grading agency stamped on the material, and the manufacturer's values for glulam layups.</li>
+  <li>C<sub>r</sub> applies only to 2x to 4x members at 24 in on centre or less, at least three in number, joined by a load-distributing element. Built-up beams need the plies fastened per NDS to act together.</li>
+  <li>Incising (C<sub>i</sub>), flat use (C<sub>fu</sub>), curvature (C<sub>c</sub>) and fire-retardant treatment factors are taken as 1.0. Preservative-treated material may need C<sub>i</sub> and the treater's reductions.</li>
+  <li>Bearing is checked at the ends with C<sub>b</sub> = 1.0; it does not cover the supporting member or the connection. Wind and seismic (C<sub>D</sub> = 1.6) and uplift are not checked.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>American Wood Council (2018). National Design Specification (NDS) for Wood Construction, ANSI/AWC NDS-2018, Sections 2.3, 3.2 to 3.5, 4.3 and 5.3, and Table 3.3.3. <a href="https://awc.org/publications/2018-nds/">awc.org</a></li>
+  <li>American Wood Council (2018). NDS Supplement: Design Values for Wood Construction, Tables 4A, 4B, 4D and 5A, and their adjustment-factor footnotes.</li>
+  <li>American Wood Council (2024). NDS for Wood Construction, 2024 edition. Check whether your jurisdiction has adopted it; the factor framework used here is unchanged in concept.</li>
+  <li>ICC (2021). International Building Code, Table 1604.3 (deflection limits), as adopted by the NJ Uniform Construction Code, N.J.A.C. 5:23.</li>
+  <li>Breyer, D. E., Cobeen, K. E. and Martin, Z. (2020). Design of Wood Structures, ASD/LRFD, 8th ed. McGraw-Hill. Ch. 6 (beam design).</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,$$,f,tf,sig,svg,pal}=AK;
+/* Sawn sizes: nominal [thickness, width] -> dressed (in). Timbers 5x and larger: nominal - 0.5. */
+const dressT=t=>t<5?t-0.5:t-0.5,dressW=(w,t)=>t>=5?w-0.5:w<=6?w-0.5:w-0.75;
+const SAWN=['2x6','2x8','2x10','2x12','2x14','3x8','3x10','3x12','4x6','4x8','4x10','4x12','4x14'];
+const TIMB=['6x8','6x10','6x12','6x14','6x16','8x10','8x12','8x14','8x16','8x18','10x12','10x14','10x16','10x18','12x16','12x20'];
+const nom=k=>k.split('x').map(Number);
+/* Sample reference design values (psi): Fb, Fv, Fc_perp, E, Emin. Labelled sample in the UI; confirm with the NDS Supplement. */
+const GR={
+ sawn:{dflss:['Douglas Fir-Larch Select Structural',1500,180,625,1.9e6,690000],dfl1:['Douglas Fir-Larch No.1',1000,180,625,1.7e6,620000],dfl2:['Douglas Fir-Larch No.2',900,180,625,1.6e6,580000],
+  hf2:['Hem-Fir No.2',850,150,405,1.3e6,470000],spf:['Spruce-Pine-Fir No.1/No.2',875,135,425,1.4e6,510000],sp2:['Southern Pine No.2 (Table 4B, Fb by width)',0,175,565,1.4e6,510000]},
+ timber:{dfl1:['Douglas Fir-Larch No.1 Beams & Stringers',1350,170,625,1.6e6,580000],dfl2:['Douglas Fir-Larch No.2 Beams & Stringers',875,170,625,1.3e6,470000]},
+ glulam:{s18e:['24F-1.8E stress class (Fbx+ tension zone)',2400,265,650,1.8e6,950000],dfv4:['24F-V4 Douglas Fir (Fbx+)',2400,265,650,1.8e6,950000],spv3:['24F-V3 Southern Pine (Fbx+)',2400,300,740,1.8e6,950000]}};
+const SPFB={6:1000,8:925,10:800,12:750,14:750};
+const CDS={occ:[1.0,'Floor / occupancy live, CD = 1.0 (10 years)'],snow:[1.15,'Snow, CD = 1.15 (2 months)'],roof:[1.25,'Roof live or construction, CD = 1.25 (7 days)']};
+const TEMPS={t100:'T ≤ 100°F',t125:'100°F < T ≤ 125°F',t150:'125°F < T ≤ 150°F'};
+const pre=S=>{const t=S.type,g=t==='sawn'?S.gS:t==='timber'?S.gT:S.gG,G=(GR[t]||GR.sawn)[g]||Object.values(GR[t]||GR.sawn)[0];
+ const v={Fb:G[1],Fv:G[2],Fcp:G[3],E:G[4],Emin:G[5],name:G[0]};if(t==='sawn'&&g==='sp2'){const w=nom(S.sz)[1];v.Fb=SPFB[w]||750}return v};
+const isSP=S=>(S.type==='sawn'&&S.gS==='sp2')||(S.type==='glulam'&&S.gG==='spv3');
+
+/* ---------- pure calculation ---------- */
+function geom(S){if(S.type==='glulam')return{b:+S.gb,d:+S.gd,name:`${f(+S.gb,3).replace(/0+$/,'').replace(/\.$/,'')} x ${f(+S.gd,2).replace(/\.?0+$/,'')} glulam`,nt:NaN,nw:NaN,plies:1};
+ const key=S.type==='timber'?(TIMB.includes(S.tz)?S.tz:'6x12'):(SAWN.includes(S.sz)?S.sz:'2x12'),[t,w]=nom(key),pl=S.type==='sawn'&&t<4?Math.max(1,Math.min(4,Math.round(+S.plies||1))):1;
+ return{b:dressT(t)*pl,d:dressW(w,t),nt:t,nw:w,plies:pl,name:(pl>1?pl+'-':'')+key}}
+function cfDim(nw,nt){if(nw<=4)return 1.5;if(nw===5)return 1.4;if(nw===6)return 1.3;const th4=nt>=4;if(nw===8)return th4?1.3:1.2;if(nw===10)return th4?1.2:1.1;if(nw===12)return th4?1.1:1.0;return th4?1.0:0.9}
+function clOf(Fbs,FbE){const a=FbE/Fbs,x=(1+a)/1.9;return x-Math.sqrt(Math.max(0,x*x-a/0.95))}
+function leOf(lu,d){const q=lu/d;return q<7?2.06*lu:q<=14.3?1.63*lu+3*d:1.84*lu}
+function calc(S){const g=geom(S),b=g.b,d=g.d,L=+S.L,r={g,b,d,L,ok:false,type:S.type};
+ const Fb=+S.Fb,Fv=+S.Fv,Fcp=+S.Fcp,E=+S.E,Emin=+S.Emin;
+ if(!(b>0&&d>0&&L>0&&Fb>0&&Fv>0&&Fcp>0&&E>0&&Emin>0&&+S.trib>=0)){r.err='Span, section, tributary width and reference values must be positive.';return r}
+ r.ok=true;r.A=b*d;r.Sx=b*d*d/6;r.Ix=b*d*d*d/12;const wet=!!S.wet,T=S.temp||'t100';
+ // factors
+ const sawn=S.type==='sawn',tim=S.type==='timber',gl=S.type==='glulam';
+ r.CF=sawn?(isSP(S)?(g.nw>12?0.9:(g.nt>=4&&g.nw>=8?1.1:1.0)):cfDim(g.nw,g.nt)):tim?(d>12?Math.pow(12/d,1/9):1):1;
+ r.Cr=sawn&&S.rep?1.15:1;
+ r.CMb=!wet?1:sawn?(Fb*r.CF<=1150?1:0.85):tim?1:0.8;r.CMv=!wet?1:sawn?0.97:tim?1:0.875;r.CMc=!wet?1:gl?0.53:0.67;r.CME=!wet?1:sawn?0.9:tim?1:0.833;
+ r.Ct=T==='t100'?1:T==='t125'?(wet?0.7:0.8):(wet?0.5:0.7);r.CtE=T==='t100'?1:0.9;
+ r.x=isSP(S)?20:10;r.CV=gl?Math.min(1,Math.pow(21/L,1/r.x)*Math.pow(12/d,1/r.x)*Math.pow(5.125/b,1/r.x)):1;
+ r.Ep=E*r.CME*r.CtE;r.Eminp=Emin*r.CME*r.CtE;
+ // lateral stability geometry
+ r.lu=S.brace==='cont'?0:S.brace==='ends'?L*12:Math.min(Math.max(+S.lu,0),L)*12;
+ r.dleb=d<=b;r.le=r.lu>0?leOf(r.lu,d):0;r.RB=r.lu>0?Math.sqrt(r.le*d/(b*b)):0;r.FbE=r.RB>0?1.2*r.Eminp/(r.RB*r.RB):Infinity;
+ // loads (plf)
+ r.sw=S.sw?(+S.dens)*b*d/144:0;r.wD=(+S.qD)*(+S.trib)+r.sw;r.wL=(+S.qL)*(+S.trib);r.CDL=(CDS[S.ld]||CDS.occ)[0];
+ const dv=S.shearD?d/12:0;
+ const combo=(name,w,CD)=>{const M=w*L*L/8,fb=M*12/r.Sx,Fbs=Fb*CD*r.CMb*r.Ct*r.CF*r.Cr,CL=(r.lu===0||r.dleb)?1:clOf(Fbs,r.FbE),Cs=gl?Math.min(CL,r.CV):CL,Fbp=Fbs*Cs;
+  const V=w*Math.max(0,L/2-dv),fv=1.5*V/r.A,Fvp=Fv*CD*r.CMv*r.Ct;return{name,w,CD,M,fb,Fbs,CL,Cs,Fbp,uB:fb/Fbp,V,fv,Fvp,uV:fv/Fvp}};
+ r.cs=[combo('D',r.wD,0.9),combo('D + L',r.wD+r.wL,r.CDL)];
+ r.gc=r.cs.reduce((a,c)=>Math.max(c.uB,c.uV)>Math.max(a.uB,a.uV)+1e-12?c:a);
+ r.cB=r.cs.reduce((a,c)=>c.uB>a.uB?c:a);r.cV=r.cs.reduce((a,c)=>c.uV>a.uV?c:a);
+ r.uB=r.cB.uB;r.uV=r.cV.uV;
+ // bearing
+ r.R=(r.wD+r.wL)*L/2;r.lb=+S.lb;r.Fcpp=Fcp*r.CMc*r.Ct;r.fcp=r.lb>0?r.R/(b*r.lb):Infinity;r.uC=r.fcp/r.Fcpp;
+ // deflection (in)
+ const Li=L*12,df=w=>5*(w/12)*Math.pow(Li,4)/(384*r.Ep*r.Ix);r.dD=df(r.wD);r.dL=df(r.wL);r.dT=r.dD+r.dL;r.Kcr=wet?2.0:1.5;r.dLT=r.Kcr*r.dD+r.dL;
+ r.allL=Li/(+S.limL);r.allT=Li/(+S.limT);r.uDL=r.dL/r.allL;r.uDT=r.dT/r.allT;
+ r.maxU=Math.max(r.uB,r.uV,r.uC,r.uDL,r.uDT);
+ const nm=[['Bending',r.uB],['Shear',r.uV],['Bearing',r.uC],['Live deflection',r.uDL],['Total deflection',r.uDT]];r.govName=nm.reduce((a,c)=>c[1]>a[1]?c:a)[0];
+ r.pass=r.maxU<=1+1e-9;r.rbBad=r.RB>50;if(r.rbBad)r.pass=false;
+ r.sreqB=r.cB.M*12/(r.cB.Fbp);r.IreqL=r.Ix*r.uDL;r.IreqT=r.Ix*r.uDT;
+ return r}
+function maxSpan(S){const fn=L=>{const q=calc(Object.assign({},S,{L,lu:S.brace==='int'?Math.min(+S.lu,L):S.lu}));return q.ok?q.maxU-1:1};const hi0=4*(+S.L);if(fn(0.5)>0)return NaN;if(fn(hi0)<=0)return -hi0;
+ let lo=0.5,hi=hi0;for(let i=0;i<100&&hi-lo>0.01;i++){const m=(lo+hi)/2;if(fn(m)<=0)lo=m;else hi=m}return lo}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#wb');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const H={stroke:P.fig,'stroke-width':4,'paint-order':'stroke','stroke-linejoin':'round'};
+ if(!r.ok){svg('text',{x:520,y:300,'text-anchor':'middle','font-size':18,fill:P.bad,text:r.err},s);return}
+ const WD=P.dark?'#a8834f':'#d9b47c',WG=P.dark?'#7a5c35':'#b58b52',LD='#3f7cac',BC=P.series[0];
+ const defs=svg('defs',{},s),mk=(id,c)=>{const m=svg('marker',{id,viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:c},m)};mk('wk',P.ink);mk('wl',LD);
+ const x0=50,x1=500,yb=330,bh=Math.max(14,Math.min(54,r.d*3.2));
+ // load band
+ const wT=r.wD+r.wL,yT=yb-bh/2-70,hD=wT>0?44*r.wD/wT:0;
+ if(wT>0){svg('rect',{x:x0,y:yT,width:x1-x0,height:44-hD,fill:AK.alpha(LD,.22)},s);svg('rect',{x:x0,y:yT+44-hD,width:x1-x0,height:hD,fill:AK.alpha(WG,.35)},s);
+  for(let i=0;i<=12;i++){const x=x0+(x1-x0)*i/12;svg('line',{x1:x,y1:yT+4,x2:x,y2:yb-bh/2-3,stroke:LD,'stroke-width':1.6,'marker-end':'url(#wl)'},s)}}
+ svg('text',{x:x1,y:yT-10,'text-anchor':'end','font-size':14,'font-weight':600,fill:P.ink,...H,text:`wD = ${f(r.wD,1)} plf${r.sw?' (incl. self-wt)':''}, wL = ${f(r.wL,1)} plf`},s);
+ // beam with grain
+ svg('rect',{x:x0,y:yb-bh/2,width:x1-x0,height:bh,fill:WD,stroke:WG,'stroke-width':1.5},s);
+ for(let k=1;k<4;k++){const y=yb-bh/2+bh*k/4;let d=`M${x0},${y}`;for(let x=x0;x<=x1;x+=20)d+=` Q${x+10},${y+(k%2?2:-2)} ${x+20},${y}`;svg('path',{d,fill:'none',stroke:WG,'stroke-width':0.8,'stroke-opacity':.7},s)}
+ if(S.type==='glulam')for(let y=yb-bh/2+bh/8;y<yb+bh/2-1;y+=bh/8)svg('line',{x1:x0,y1:y,x2:x1,y2:y,stroke:WG,'stroke-width':0.6},s);
+ // bearing blocks
+ const lbp=Math.max(6,Math.min(40,r.lb*4));[[x0,1],[x1,-1]].forEach(([x,dir])=>{const xa=dir>0?x:x-lbp;svg('rect',{x:xa,y:yb+bh/2,width:lbp,height:30,fill:P.dark?'#3a4658':'#c9c4b8',stroke:P.ink,'stroke-width':1.2},s)});
+ 
+ // deflected shape (exaggerated)
+ const amp=Math.min(60,10+40*Math.min(1.5,r.uDT));let dp='';for(let i=0;i<=60;i++){const t=i/60,u=16/5*(t-2*t*t*t+t*t*t*t);dp+=(i?'L':'M')+(x0+(x1-x0)*t).toFixed(1)+','+(yb+bh/2+u*amp).toFixed(1)}
+ svg('path',{d:dp,fill:'none',stroke:r.uDT>1||r.uDL>1?P.bad:BC,'stroke-width':2,'stroke-dasharray':'7 5'},s);
+ svg('text',{x:(x0+x1)/2,y:yb+bh/2+amp+22,'text-anchor':'middle','font-size':13.5,'font-weight':600,fill:r.uDT>1||r.uDL>1?P.bad:BC,...H,text:`ΔL = ${f(r.dL,2)} in (L/${f(r.dL>0?r.L*12/r.dL:Infinity,0)}), ΔD+L = ${f(r.dT,2)} in`},s);
+ svg('text',{x:(x0+x1)/2,y:yb+bh/2+amp+42,'text-anchor':'middle','font-size':12.5,fill:P.mute,...H,text:`End bearing lb = ${f(r.lb,2)} in, R = ${f(r.R,0)} lb`},s);
+ // braces
+ if(S.brace==='cont')svg('line',{x1:x0,y1:yb-bh/2-3,x2:x1,y2:yb-bh/2-3,stroke:P.gold,'stroke-width':4,'stroke-dasharray':'2 5'},s);
+ else if(S.brace==='int'&&r.lu>0){const n=Math.max(1,Math.ceil(r.L*12/r.lu-1e-9));for(let i=0;i<=n;i++){const x=x0+(x1-x0)*Math.min(1,i*r.lu/(r.L*12));svg('path',{d:`M${x-8},${yb-bh/2-14} L${x+8},${yb-bh/2} M${x+8},${yb-bh/2-14} L${x-8},${yb-bh/2}`,stroke:P.gold,'stroke-width':3.5},s)}}
+ // span dim
+ const yd=496;svg('line',{x1:x0,y1:yd,x2:x1,y2:yd,stroke:P.ink,'stroke-width':1.4,'marker-start':'url(#wk)','marker-end':'url(#wk)'},s);
+ svg('text',{x:(x0+x1)/2,y:yd-8,'text-anchor':'middle','font-size':15,'font-weight':600,fill:P.ink,...H,text:`L = ${f(r.L,2)} ft  ·  lu = ${S.brace==='cont'?'0 (continuous)':f(r.lu/12,2)+' ft'}`},s);
+ // section + stress diagram
+ const cy=300,k=Math.min(150/r.d,90/r.b,14),bw=r.b*k,dh=r.d*k,cx=Math.min(650,792-128-bw/2);
+ svg('text',{x:cx+40,y:cy-dh/2-40,'text-anchor':'middle','font-size':16,'font-weight':700,fill:P.ink,text:r.g.name},s);
+ for(let i=0;i<r.g.plies;i++){const pw=bw/r.g.plies;svg('rect',{x:cx-bw/2+i*pw,y:cy-dh/2,width:pw,height:dh,fill:WD,stroke:WG,'stroke-width':1.5},s)}
+ if(S.type==='glulam'){const nl=Math.max(1,Math.round(r.d/1.5));for(let i=1;i<nl;i++)svg('line',{x1:cx-bw/2,y1:cy-dh/2+dh*i/nl,x2:cx+bw/2,y2:cy-dh/2+dh*i/nl,stroke:WG,'stroke-width':0.8},s)}
+ else{svg('circle',{cx:cx+bw*0.18,cy:cy+dh*0.22,r:Math.min(bw,dh)*0.08,fill:'none',stroke:WG,'stroke-width':1},s)}
+ svg('line',{x1:cx-bw/2,y1:cy-dh/2-14,x2:cx+bw/2,y2:cy-dh/2-14,stroke:P.ink,'stroke-width':1.2,'marker-start':'url(#wk)','marker-end':'url(#wk)'},s);
+ svg('text',{x:cx,y:cy-dh/2-20,'text-anchor':'middle','font-size':12.5,fill:P.ink,...H,text:`b = ${f(r.b,3).replace(/0+$/,'').replace(/\.$/,'')} in`},s);
+ const dxl=cx-bw/2-14;svg('line',{x1:dxl,y1:cy-dh/2,x2:dxl,y2:cy+dh/2,stroke:P.ink,'stroke-width':1.2,'marker-start':'url(#wk)','marker-end':'url(#wk)'},s);
+ svg('text',{x:dxl-6,y:cy+4,'text-anchor':'end','font-size':12.5,fill:P.ink,...H,text:`d = ${f(r.d,2).replace(/\.?0+$/,'')} in`},s);
+ // stress diagram
+ const SW=56,sx=cx+bw/2+70,sw=SW*r.cB.fb/Math.max(r.cB.Fbp,r.cB.fb),swA=SW*Math.min(1,r.cB.Fbp/Math.max(r.cB.Fbp,r.cB.fb)),sc=r.uB>1?P.bad:BC;
+ svg('line',{x1:sx,y1:cy-dh/2-4,x2:sx,y2:cy+dh/2+4,stroke:P.ink,'stroke-width':1.2},s);
+ svg('path',{d:`M${sx},${cy} L${sx+sw},${cy-dh/2} L${sx},${cy-dh/2} Z M${sx},${cy} L${sx-sw},${cy+dh/2} L${sx},${cy+dh/2} Z`,fill:AK.alpha(sc,.25),stroke:sc,'stroke-width':1.5},s);
+ [[sx+swA,cy-dh/2],[sx-swA,cy+dh/2]].forEach(([x,y])=>svg('line',{x1:x,y1:y-8,x2:x,y2:y+8,stroke:P.gold,'stroke-width':2.5},s));
+ svg('text',{x:sx+6,y:cy-dh/2-8,'font-size':12,fill:P.ink,...H,text:`fb = ${f(r.cB.fb,0)} psi (C)`},s);
+ svg('text',{x:sx-6,y:cy+dh/2+20,'text-anchor':'end','font-size':12,fill:P.ink,...H,text:`(T) ${f(r.cB.fb,0)} psi`},s);
+ svg('text',{x:sx+6,y:cy+dh/2+20,'font-size':12,fill:P.goldT,...H,text:`F'b ${f(r.cB.Fbp,0)}`},s);
+ svg('text',{x:cx+40,y:cy+dh/2+46,'text-anchor':'middle','font-size':13,'font-weight':600,fill:BC,...H,text:`Governs: ${r.govName.toLowerCase()} ${f(r.maxU,2)}`},s);
+ AK.legend($('#legend'),[[LD,'Live load'],[WG,'Dead load'],[P.gold,'Brace / allowable stress F′b'],[BC,'Bending stress, deflected shape'],[P.bad,'Exceeds limit']])}
+
+/* ---------- live proof ---------- */
+function live(S,r){if(!r.ok){AK.steps($('#live'),[{t:'Inputs cannot be evaluated',x:r.err}]);return}
+ const c=r.cB,v=r.cV,gl=S.type==='glulam',st=[
+ {t:'Section properties',tex:`b=${tf(r.b,3)},\\ d=${tf(r.d,3)}\\ \\text{in},\\quad S=\\frac{bd^2}{6}=${tf(r.Sx,2)}\\ \\text{in}^3,\\quad I=\\frac{bd^3}{12}=${tf(r.Ix,1)}\\ \\text{in}^4`,x:`${r.g.name}, dressed size.`},
+ {t:'Loads',tex:`w_D=${tf(+S.qD,1)}(${tf(+S.trib,3)})+${tf(r.sw,1)}=${tf(r.wD,1)}\\ \\text{plf},\\quad w_L=${tf(+S.qL,1)}(${tf(+S.trib,3)})=${tf(r.wL,1)}\\ \\text{plf}`,x:r.sw?`Self-weight = ${f(+S.dens,0)} pcf × bd/144.`:''},
+ {t:'Adjustment factors',tex:`C_M=${tf(r.CMb,2)}\\ (F_b),\\ ${tf(r.CMv,3)}\\ (F_v),\\ ${tf(r.CME,3)}\\ (E);\\quad C_t=${tf(r.Ct,2)},\\ C_{t,E}=${tf(r.CtE,2)};\\quad C_F=${tf(r.CF,3)};\\quad C_r=${tf(r.Cr,2)}${gl?`;\\quad C_V=${tf(r.CV,3)}`:''}`,x:`${S.wet?'Wet service':'Dry service'}, ${TEMPS[S.temp]}.${gl?` C<sub>V</sub> = (21/L)<sup>1/${r.x}</sup>(12/d)<sup>1/${r.x}</sup>(5.125/b)<sup>1/${r.x}</sup>.`:''}`},
+ {t:'Modulus of elasticity',tex:`E'=E\\,C_MC_t=${tf(+S.E,0)}(${tf(r.CME,3)})(${tf(r.CtE,2)})=${tf(r.Ep,0)},\\quad E'_{min}=${tf(r.Eminp,0)}\\ \\text{psi}`}];
+ if(r.lu===0||r.dleb)st.push({t:'Beam stability factor',tex:`C_L=1.0`,x:r.dleb?'d ≤ b: no lateral support required (NDS 3.3.3.1).':'Compression edge braced continuously.'});
+ else st.push({t:'Effective length and slenderness (Table 3.3.3)',tex:`\\frac{l_u}{d}=\\frac{${tf(r.lu,1)}}{${tf(r.d,2)}}=${tf(r.lu/r.d,2)}\\Rightarrow l_e=${r.lu/r.d<7?'2.06l_u':r.lu/r.d<=14.3?'1.63l_u+3d':'1.84l_u'}=${tf(r.le,1)}\\ \\text{in},\\quad R_B=\\sqrt{\\frac{l_ed}{b^2}}=${tf(r.RB,2)}`,x:r.rbBad?'<b>R<sub>B</sub> exceeds 50, not permitted (NDS 3.3.3.7).</b>':''},
+  {t:`Beam stability factor (${c.name}, CD = ${f(c.CD,2)})`,tex:`F_{bE}=\\frac{1.20E'_{min}}{R_B^2}=${tf(r.FbE,0)},\\quad F_b^*=${tf(c.Fbs,0)}\\ \\text{psi},\\quad C_L=\\frac{1+\\alpha}{1.9}-\\sqrt{\\Big(\\frac{1+\\alpha}{1.9}\\Big)^2-\\frac{\\alpha}{0.95}}=${tf(c.CL,3)}`,x:`α = F<sub>bE</sub>/F<sub>b</sub>* = ${f(r.FbE/c.Fbs,3)}.`});
+ r.cs.forEach(q=>st.push({t:`Bending, ${q.name} (CD = ${f(q.CD,2)})`,tex:`f_b=\\frac{wL^2/8\\times12}{S}=\\frac{${tf(q.w,1)}(${tf(r.L,2)})^2/8\\times12}{${tf(r.Sx,2)}}=${tf(q.fb,0)}\\ \\text{psi},\\quad F'_b=${tf(+S.Fb,0)}(${tf(q.CD,2)})(${tf(r.CMb,2)})(${tf(r.Ct,2)})(${tf(r.CF,3)})(${tf(r.Cr,2)})(${tf(q.Cs,3)})=${tf(q.Fbp,0)}\\ \\text{psi}`,x:`Ratio ${f(q.uB,3)}${gl?`; the lesser of C<sub>L</sub> = ${f(q.CL,3)} and C<sub>V</sub> = ${f(r.CV,3)} is used`:''}.`}));
+ st.push({t:`Shear, ${v.name} (CD = ${f(v.CD,2)})`,tex:`V=w\\Big(\\frac{L}{2}${S.shearD?'-\\frac{d}{12}':''}\\Big)=${tf(v.V,0)}\\ \\text{lb},\\quad f_v=\\frac{3V}{2bd}=${tf(v.fv,1)}\\ \\text{psi}\\ ${v.uV<=1?'\\le':'>'}\\ F'_v=${tf(+S.Fv,0)}(${tf(v.CD,2)})(${tf(r.CMv,3)})(${tf(r.Ct,2)})=${tf(v.Fvp,0)}\\ \\text{psi}`,x:S.shearD?'Loads within d of the supports ignored (NDS 3.4.3.1).':''},
+ {t:'End bearing',tex:`f_{c\\perp}=\\frac{R}{b\\,l_b}=\\frac{${tf(r.R,0)}}{${tf(r.b,3)}(${tf(r.lb,2)})}=${tf(r.fcp,0)}\\ \\text{psi}\\ ${r.uC<=1?'\\le':'>'}\\ F'_{c\\perp}=${tf(+S.Fcp,0)}(${tf(r.CMc,2)})(${tf(r.Ct,2)})=${tf(r.Fcpp,0)}\\ \\text{psi}`},
+ {t:'Live-load deflection',tex:`\\Delta_L=\\frac{5(w_L/12)(12L)^4}{384E'I}=\\frac{5(${tf(r.wL/12,3)})(${tf(r.L*12,0)})^4}{384(${tf(r.Ep,0)})(${tf(r.Ix,1)})}=${tf(r.dL,3)}\\ \\text{in}\\ ${r.uDL<=1?'\\le':'>'}\\ \\frac{L}{${S.limL}}=${tf(r.allL,3)}\\ \\text{in}`},
+ {t:'Total and long-term deflection',tex:`\\Delta_{D+L}=${tf(r.dD,3)}+${tf(r.dL,3)}=${tf(r.dT,3)}\\ \\text{in}\\ ${r.uDT<=1?'\\le':'>'}\\ \\frac{L}{${S.limT}}=${tf(r.allT,3)},\\qquad K_{cr}\\Delta_D+\\Delta_L=${tf(r.Kcr,1)}(${tf(r.dD,3)})+${tf(r.dL,3)}=${tf(r.dLT,3)}\\ \\text{in}`});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function neighbours(S){if(S.type==='glulam'){const d=+S.gd;return[d-3,d,d+3,d+6].filter(x=>x>=6).map(x=>({lab:`${S.gb} x ${f(x,1)}`,s:{gd:x},me:x===d}))}
+ const L=S.type==='timber'?TIMB:SAWN,k=S.type==='timber'?S.tz:S.sz,t=nom(k)[0],fam=L.filter(z=>nom(z)[0]===t),i=fam.indexOf(k);
+ return fam.slice(Math.max(0,i-2),i+2).map(z=>({lab:(S.type==='sawn'&&S.plies>1&&t<4?S.plies+'-':'')+z,s:S.type==='timber'?{tz:z}:{sz:z},me:z===k}))}
+function cfgSp(P){const r=APP.R,S=APP.S;const o=AK.chartBase(P,'Span L (ft)','Governing ratio');if(!r||!r.ok)return{type:'line',data:{datasets:[]},options:o};
+ const a=Math.max(2,Math.floor(r.L*0.4)),b=Math.ceil(r.L*1.6),xs=[];for(let i=0;i<=50;i++)xs.push(a+(b-a)*i/50);const cols=[P.series[2],P.series[3],P.series[4],P.series[5]];
+ const ds=neighbours(S).map((n,j)=>({label:n.lab,data:xs.map(L=>{const q=calc(Object.assign({},S,n.s,{L}));return{x:L,y:q.ok?Math.min(q.maxU,3):NaN}}),borderColor:n.me?P.series[0]:cols[j%4],borderWidth:n.me?3:1.6,borderDash:n.me?[]:[6,4],pointRadius:0}));
+ ds.push({label:'Limit 1.0',data:[{x:a,y:1},{x:b,y:1}],borderColor:P.bad,borderWidth:1.5,pointRadius:0});
+ ds.push({label:'This design',type:'scatter',data:[{x:r.L,y:Math.min(r.maxU,3)}],backgroundColor:P.bad,pointRadius:7});
+ o.scales.x.min=a;o.scales.x.max=b;o.scales.y.min=0;return{type:'line',data:{datasets:ds},options:o}}
+function cfgCL(P){const r=APP.R,S=APP.S;const o=AK.chartBase(P,'Unbraced length lu (ft)','Factor');if(!r||!r.ok)return{type:'line',data:{datasets:[]},options:o};
+ const c=r.cB,Lm=Math.max(r.L,4),xs=[];for(let i=0;i<=80;i++)xs.push(Lm*i/80);
+ const clAt=lu=>{if(lu<=0||r.dleb)return 1;const le=leOf(lu*12,r.d),RB=Math.sqrt(le*r.d/(r.b*r.b));return clOf(c.Fbs,1.2*r.Eminp/(RB*RB))};
+ const ds=[{label:`CL (CD = ${f(c.CD,2)})`,data:xs.map(x=>({x,y:clAt(x)})),borderColor:P.series[0],borderWidth:3,pointRadius:0}];
+ if(S.type==='glulam')ds.push({label:'CV',data:[{x:0,y:r.CV},{x:Lm,y:r.CV}],borderColor:P.gold,borderDash:[6,4],borderWidth:2,pointRadius:0});
+ const rbd=xs.filter(x=>{if(x<=0)return false;const le=leOf(x*12,r.d);return Math.sqrt(le*r.d/(r.b*r.b))>50}).map(x=>({x,y:0.02}));if(rbd.length)ds.push({label:'RB > 50 (not permitted)',data:rbd,borderColor:P.bad,borderWidth:5,pointRadius:0});
+ ds.push({label:'This design',type:'scatter',data:[{x:r.lu/12,y:c.CL}],backgroundColor:P.bad,pointRadius:7});
+ o.scales.x.min=0;o.scales.x.max=Math.ceil(Lm);o.scales.y.min=0;o.scales.y.max=1.1;return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- app ---------- */
+function applyPreset(S){const v=pre(S);Object.assign(S,{Fb:v.Fb,Fv:v.Fv,Fcp:v.Fcp,E:v.E,Emin:v.Emin})}
+const APP=AK.app({key:'structural.wood-beam',
+ defaults:{proj:'Municipal library mezzanine, floor joist J-1 (sample)',by:'',type:'sawn',sz:'2x12',plies:1,tz:'6x12',gb:5.125,gd:12,gS:'dfl2',gT:'dfl1',gG:'s18e',
+  Fb:900,Fv:180,Fcp:625,E:1600000,Emin:580000,L:15,trib:1.333,qD:15,qL:50,sw:true,dens:35,ld:'occ',wet:false,temp:'t100',rep:true,brace:'cont',lu:5,lb:1.5,shearD:true,limL:360,limT:240},
+ forms:{
+  '#inMem':[{k:'type',label:'Product',type:'seg',options:[['sawn','Dimension lumber'],['timber','Timber 5x and up'],['glulam','Glulam']]},
+   {grid:2,show:S=>S.type==='sawn',fields:[{k:'sz',label:'Nominal size',type:'select',options:SAWN.map(k=>[k,k])},{k:'plies',label:'Plies (2x, 3x)',type:'number',min:1,max:4,step:1}]},
+   {k:'tz',label:'Nominal size',type:'select',options:TIMB.map(k=>[k,`${k}  (${nom(k)[0]-0.5} x ${nom(k)[1]-0.5} in)`]),show:S=>S.type==='timber'},
+   {grid:2,show:S=>S.type==='glulam',fields:[{k:'gb',label:'Width b',unit:'in',type:'number',min:2.5,max:14.25,step:0.125},{k:'gd',label:'Depth d',unit:'in',type:'number',min:6,max:72,step:0.125}]},
+   {html:'<p class="hint">Western species glulam: b = 3-1/8, 5-1/8, 6-3/4, 8-3/4, 10-3/4 in; d in 1-1/2 in laminations.</p>',show:S=>S.type==='glulam'}],
+  '#inGrade':[{k:'gS',label:'Species and grade (sample values)',type:'select',options:Object.entries(GR.sawn).map(([k,v])=>[k,v[0]]),show:S=>S.type==='sawn'},
+   {k:'gT',label:'Species and grade (sample values)',type:'select',options:Object.entries(GR.timber).map(([k,v])=>[k,v[0]]),show:S=>S.type==='timber'},
+   {k:'gG',label:'Combination (sample values)',type:'select',options:Object.entries(GR.glulam).map(([k,v])=>[k,v[0]]),show:S=>S.type==='glulam'}],
+  '#inRef':[{grid:3,fields:[{k:'Fb',label:'F<sub>b</sub>',unit:'psi',type:'number',min:100,max:5000,step:5},{k:'Fv',label:'F<sub>v</sub>',unit:'psi',type:'number',min:20,max:500,step:5},{k:'Fcp',label:'F<sub>c&perp;</sub>',unit:'psi',type:'number',min:100,max:1500,step:5}]},
+   {grid:2,fields:[{k:'E',label:'E',unit:'psi',type:'number',min:300000,max:3000000,step:10000},{k:'Emin',label:'E<sub>min</sub>',unit:'psi',type:'number',min:100000,max:1500000,step:10000}]},
+   {html:'<p class="note">Sample reference values for orientation only. Choosing a grade fills them in; edit to match the NDS Supplement table, grading stamp or glulam manufacturer.</p>'}],
+  '#inLoad':[{k:'L',label:'Span L',unit:'ft',type:'range',min:1,max:80,smin:4,smax:40,step:0.25},
+   {k:'trib',label:'Tributary width (spacing)',unit:'ft',type:'number',min:0,max:40,step:0.01,hint:'16 in o.c. = 1.333 ft; 24 in o.c. = 2.0 ft.'},
+   {grid:2,fields:[{k:'qD',label:'Dead load',unit:'psf',type:'number',min:0,max:500,step:1},{k:'qL',label:'Live / snow load',unit:'psf',type:'number',min:0,max:500,step:1}]},
+   {grid:2,fields:[{k:'sw',label:'Add self-weight',type:'check'},{k:'dens',label:'Density',unit:'pcf',type:'number',min:20,max:60,step:1}]}],
+  '#inCond':[{k:'ld',label:'Load duration of the live load',type:'select',options:Object.entries(CDS).map(([k,v])=>[k,v[1]]),hint:'D alone is also checked with C<sub>D</sub> = 0.9.'},
+   {k:'wet',label:'Wet service (moisture content over 19% sawn, 16% glulam)',type:'check'},
+   {k:'temp',label:'Sustained temperature',type:'select',options:Object.entries(TEMPS)},
+   {k:'rep',label:'Repetitive member, C<sub>r</sub> = 1.15 (2x to 4x at &le; 24 in o.c., 3 or more, load-distributing element)',type:'check',show:S=>S.type==='sawn'}],
+  '#inBr':[{k:'brace',label:'Compression edge bracing',type:'select',options:[['cont','Continuous (sheathing or decking fastened)'],['ends','At supports only'],['int','At intervals l_u']]},
+   {k:'lu',label:'Unbraced length l<sub>u</sub>',unit:'ft',type:'range',min:0.5,max:80,smin:1,smax:20,step:0.25,show:S=>S.brace==='int'},
+   {k:'lb',label:'Bearing length at each end',unit:'in',type:'number',min:0.5,max:24,step:0.25},
+   {k:'shearD',label:'Ignore load within d of supports for shear (NDS 3.4.3.1)',type:'check'},
+   {grid:2,fields:[{k:'limL',label:'Live deflection L/',type:'number',min:60,max:2000,step:10},{k:'limT',label:'Total deflection L/',type:'number',min:60,max:2000,step:10}]},
+   {html:'<p class="hint">IBC Table 1604.3 floor members: L/360 live, L/240 total. Confirm for roofs, finishes and the adopted code.</p>'}]},
+ setup(S,update){const go=()=>{applyPreset(S);update()};
+  $$('#inGrade select').forEach(e=>e.addEventListener('change',go));$$('#inMem .seg button').forEach(e=>e.addEventListener('click',go));
+  $$('#inMem select').forEach(e=>e.addEventListener('change',()=>{if(isSP(S))go()}))},
+ calc,
+ render(S,r){
+  if(!r.ok){$('#rv').textContent='-';$('#ru').textContent='';$('#rs').textContent=r.err;const st=$('#rst');st.hidden=false;st.className='status bad';st.textContent='Cannot evaluate';AK.kpis($('#kpis'),[]);AK.warns($('#warns'),[{t:r.err,cls:'bad'}]);AK.legend($('#legend'),[]);draw(S,r);return}
+  $('#rk').textContent='Governing ratio, '+r.govName.toLowerCase();$('#rv').textContent=f(r.maxU,2);$('#ru').textContent=r.maxU<=1?'≤ 1.0':'> 1.0';
+  $('#rs').textContent=`${r.g.name}: fb = ${f(r.cB.fb,0)} psi vs F'b = ${f(r.cB.Fbp,0)} psi (${r.cB.name})`;
+  const W=[],v=pre(S),ed=['Fb','Fv','Fcp','E','Emin'].some(k=>Math.abs(+S[k]-v[k])>1e-9);
+  if(r.uB>1)W.push({t:`Bending fb = ${f(r.cB.fb,0)} psi exceeds F'b = ${f(r.cB.Fbp,0)} psi (${r.cB.name}). At this F'b, S ≥ ${f(r.sreqB,1)} in³ is needed (now ${f(r.Sx,1)}).`,cls:'bad'});
+  if(r.uV>1)W.push({t:`Shear fv = ${f(r.cV.fv,0)} psi exceeds F'v = ${f(r.cV.Fvp,0)} psi. Need bd ≥ ${f(r.A*r.uV,1)} in².`,cls:'bad'});
+  if(r.uC>1)W.push({t:`Bearing fc⊥ = ${f(r.fcp,0)} psi exceeds F'c⊥ = ${f(r.Fcpp,0)} psi. Increase bearing length to ${f(r.lb*r.uC,2)} in.`,cls:'bad'});
+  if(r.uDL>1)W.push({t:`Live deflection ${f(r.dL,2)} in exceeds L/${S.limL} = ${f(r.allL,2)} in. Need I ≥ ${f(r.IreqL,0)} in⁴.`,cls:'bad'});
+  if(r.uDT>1)W.push({t:`Total deflection ${f(r.dT,2)} in exceeds L/${S.limT} = ${f(r.allT,2)} in. Need I ≥ ${f(r.IreqT,0)} in⁴.`,cls:'bad'});
+  if(r.rbBad)W.push({t:`Slenderness RB = ${f(r.RB,1)} exceeds 50 (NDS 3.3.3.7). Brace the compression edge more closely.`,cls:'bad'});
+  if(r.cB.Cs<0.9&&!r.rbBad)W.push(`Beam stability reduces F'b to ${f(100*r.cB.Cs,0)}% (CL = ${f(r.cB.CL,3)}). Bracing the compression edge would recover it.`);
+  if(r.cs[0].uB>r.cs[1].uB||r.cs[0].uV>r.cs[1].uV)W.push('Dead load alone with CD = 0.9 governs a strength check.');
+  if(S.type==='sawn'&&S.rep&&+S.trib>2.0+1e-9)W.push(`Cr = 1.15 assumes spacing ≤ 24 in; tributary width is ${f(+S.trib,2)} ft.`);
+  if(S.type==='sawn'&&S.plies>1&&S.rep)W.push('Cr for built-up plies requires the plies to be fastened to act together; confirm.');
+  if(r.dLT>r.allT)W.push(`Long-term deflection Kcr·ΔD + ΔL = ${f(r.dLT,2)} in exceeds L/${S.limT}; check finishes sensitive to creep.`);
+  if(ed)W.push({t:'Reference values edited from the sample preset.',cls:'warn'});
+  if(r.pass){const ms=maxSpan(S);W.push({t:`All checks pass (governing ${r.govName.toLowerCase()}, ${f(r.maxU,2)}).${Number.isFinite(ms)?(ms<0?` Spans over ${f(-ms,0)} ft also pass with this loading.`:` Maximum span for this member and loading ≈ ${f(ms,2)} ft.`):''}`,cls:'ok'})}
+  AK.warns($('#warns'),W);
+  const st=$('#rst');st.hidden=false;st.className='status '+(r.pass?'ok':'bad');st.textContent=r.pass?'Meets all checks':'Does not meet checks';
+  AK.kpis($('#kpis'),[{l:"fb / F'b",v:`${f(r.cB.fb,0)} / ${f(r.cB.Fbp,0)}`,u:'psi',cls:r.uB>1?'bad':''},{l:"fv / F'v",v:`${f(r.cV.fv,0)} / ${f(r.cV.Fvp,0)}`,u:'psi',cls:r.uV>1?'bad':''},
+   {l:"fc⊥ / F'c⊥",v:`${f(r.fcp,0)} / ${f(r.Fcpp,0)}`,u:'psi',cls:r.uC>1?'bad':''},S.type==='glulam'?{l:'CL · CV',v:`${f(r.cB.CL,2)} · ${f(r.CV,2)}`}:{l:'CL',v:f(r.cB.CL,3)},S.type==='glulam'?null:{l:'CF · Cr',v:`${f(r.CF,2)} · ${f(r.Cr,2)}`},
+   {l:'Live deflection',v:f(r.dL,2),u:r.dL>0?`in (L/${f(r.L*12/r.dL,0)})`:'in',cls:r.uDL>1?'bad':''},{l:'Total deflection',v:f(r.dT,2),u:r.dT>0?`in (L/${f(r.L*12/r.dT,0)})`:'in',cls:r.uDT>1?'bad':''},
+   {l:'Long-term (Kcr)',v:f(r.dLT,2),u:'in'},{l:'Governing ratio',v:f(r.maxU,2),cls:r.pass?'ok':'bad'}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cSp',cfgSp);AK.chart('cCL',cfgCL)},
+ scenarios:{cols:[['Member',(S,r)=>r.g.name],['Grade',S=>pre(S).name.split(' (')[0]],['L (ft)',(S,r)=>f(r.L,2)],["fb/F'b",(S,r)=>r.ok?f(r.uB,2):'-'],["fv/F'v",(S,r)=>r.ok?f(r.uV,2):'-'],['ΔL (in)',(S,r)=>r.ok?f(r.dL,2):'-'],['Result',(S,r)=>r.ok?(r.pass?'Pass':'Fail')+` (${f(r.maxU,2)})`:'-']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#wb'),1200);const [c1,c2]=await Promise.all([AK.chartPNG(cfgSp,640,280),AK.chartPNG(cfgCL,640,280)]);const v=pre(S);
+  const lines=r.ok?[`Section ${r.g.name}: b = ${f(r.b,3)} in, d = ${f(r.d,3)} in; A = ${f(r.A,2)} in2, S = bd^2/6 = ${f(r.Sx,2)} in3, I = bd^3/12 = ${f(r.Ix,1)} in4`,
+   `wD = ${f(+S.qD,1)} psf x ${f(+S.trib,3)} ft + ${f(r.sw,1)} = ${f(r.wD,1)} plf; wL = ${f(+S.qL,1)} x ${f(+S.trib,3)} = ${f(r.wL,1)} plf`,
+   `CM: Fb ${r.CMb}, Fv ${r.CMv}, Fc-perp ${r.CMc}, E ${r.CME}; Ct ${r.Ct} (E ${r.CtE}); CF ${f(r.CF,3)}; Cr ${r.Cr}${S.type==='glulam'?`; CV ${f(r.CV,3)}`:''}`,
+   `E' = ${f(r.Ep,0)} psi; E'min = ${f(r.Eminp,0)} psi`,
+   r.lu>0&&!r.dleb?`lu = ${f(r.lu,1)} in, lu/d = ${f(r.lu/r.d,2)}, le = ${f(r.le,1)} in, RB = sqrt(le d/b^2) = ${f(r.RB,2)}, FbE = 1.20 E'min/RB^2 = ${f(r.FbE,0)} psi`:`CL = 1.0 (${r.dleb?'d <= b':'continuous bracing'})`,
+   ...r.cs.map(q=>`${q.name} (CD ${q.CD}): M = ${f(q.M,0)} lb-ft, fb = ${f(q.fb,0)} psi; Fb* = ${f(q.Fbs,0)}, CL = ${f(q.CL,3)}, F'b = ${f(q.Fbp,0)} psi (ratio ${f(q.uB,3)}); V = ${f(q.V,0)} lb, fv = ${f(q.fv,1)} psi, F'v = ${f(q.Fvp,0)} psi (ratio ${f(q.uV,3)})`),
+   `Bearing: R = ${f(r.R,0)} lb, fc-perp = R/(b lb) = ${f(r.fcp,0)} psi vs F'c-perp = ${f(r.Fcpp,0)} psi (ratio ${f(r.uC,3)})`,
+   `Delta_L = 5 wL L^4/(384 E' I) = ${f(r.dL,3)} in vs L/${S.limL} = ${f(r.allL,3)}; Delta_D+L = ${f(r.dT,3)} in vs L/${S.limT} = ${f(r.allT,3)}`,
+   `Long-term: Kcr Delta_D + Delta_L = ${r.Kcr} x ${f(r.dD,3)} + ${f(r.dL,3)} = ${f(r.dLT,3)} in`]:[];
+  return{title:'Wood Beam Design: NDS ASD',short:'Wood beam | NDS ASD',filename:`Wood beam ${S.proj||''} ${r.g.name}`,
+   headline:{label:'Governing check ratio',value:r.ok?`${f(r.maxU,2)}  (${r.govName.toLowerCase()})`:'-',side:r.ok?[`${r.g.name}, ${v.name.split(' (')[0]}`,`fb = ${f(r.cB.fb,0)} psi, F'b = ${f(r.cB.Fbp,0)} psi`,r.pass?'MEETS ALL CHECKS':'DOES NOT MEET']:[]},
+   sections:[fig&&{h:'Elevation and section',image:fig,caption:'Deflected shape exaggerated. Section drawn to scale with the bending stress (blue) against F\'b (gold).',maxH:240},
+    {h:'Inputs',kv:[['Member',`${r.g.name} (b = ${f(r.b,3)} in, d = ${f(r.d,3)} in)`],['Species / grade (sample)',v.name],['Reference values (psi)',`Fb ${f(+S.Fb,0)}, Fv ${f(+S.Fv,0)}, Fc-perp ${f(+S.Fcp,0)}, E ${f(+S.E,0)}, Emin ${f(+S.Emin,0)}`],['Span / tributary width',`${f(r.L,2)} ft / ${f(+S.trib,3)} ft`],
+     ['Loads',`D ${f(+S.qD,1)} psf, L ${f(+S.qL,1)} psf${S.sw?`, self-weight at ${f(+S.dens,0)} pcf`:''}`],['Live load duration',CDS[S.ld][1]],['Service',`${S.wet?'Wet':'Dry'}, ${TEMPS[S.temp]}${S.type==='sawn'?`, Cr ${S.rep?'applied':'not applied'}`:''}`],
+     ['Bracing',S.brace==='cont'?'Continuous':S.brace==='ends'?'At supports only':`lu = ${f(+S.lu,2)} ft`],['Bearing length',`${f(+S.lb,2)} in`],['Deflection limits',`L/${S.limL} live, L/${S.limT} total`]]},
+    r.ok&&{h:'Results',table:{head:[['Check','Actual','Allowable','Ratio']],body:[[`Bending (${r.cB.name}), psi`,f(r.cB.fb,0),f(r.cB.Fbp,0),f(r.uB,3)],[`Shear (${r.cV.name}), psi`,f(r.cV.fv,1),f(r.cV.Fvp,0),f(r.uV,3)],['Bearing, psi',f(r.fcp,0),f(r.Fcpp,0),f(r.uC,3)],
+     [`Live deflection, in (L/${S.limL})`,f(r.dL,3),f(r.allL,3),f(r.uDL,3)],[`Total deflection, in (L/${S.limT})`,f(r.dT,3),f(r.allT,3),f(r.uDT,3)]]},right:[1,2,3]},
+    {pagebreak:true},
+    r.ok&&{h:'Computation',lines},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Governing ratio against span',image:{url:c1,w:640,h:280},maxH:220},c2&&{h:'Beam stability factor against unbraced length',image:{url:c2,w:640,h:280},maxH:220}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions. Reference design values are samples; confirm with the NDS Supplement.'}}
+});
+}
+</script>
+</body>
+</html>

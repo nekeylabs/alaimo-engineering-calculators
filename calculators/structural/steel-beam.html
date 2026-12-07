@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Steel Beam Flexure (AISC 360-22 F2) | Alaimo Engineering Calculators</title>
+<meta name="description" content="Flexural strength of a simply supported W-shape beam by AISC 360-22 Chapter F: yielding, lateral-torsional buckling with Cb, flange local buckling (F3), shear by G2 and service deflection, with the full derivation.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Structural</a><span class="sep">/</span><span>Steel beam flexure</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Structural</div>
+  <h1>Steel beam flexure</h1>
+  <p>Flexural strength of a simply supported, doubly symmetric W-shape by AISC 360-22 Sections F2 and F3 (yielding, lateral-torsional buckling with C<sub>b</sub>, flange local buckling), shear by Section G2, and service-load deflection.</p>
+  <div class="proj">
+   <div><label for="proj">Project / member</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="M_n=C_b\Big[M_p-(M_p-0.7F_yS_x)\frac{L_b-L_p}{L_r-L_p}\Big]\le M_p=F_yZ_x" data-inline></span><small>F<sub>y</sub> in ksi, S<sub>x</sub> and Z<sub>x</sub> in in&sup3;, M in kip-in (&divide;12 for kip-ft), lengths in consistent units</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Section <span>AISC Shapes Database v16.0 or manual entry</span></h2><div id="inSec"></div></div>
+  <div class="sec"><h2>Material <span>Yield stress and modulus</span></h2><div id="inMat"></div></div>
+  <div class="sec"><h2>Span and loads <span>Simple span; service loads</span></h2><div id="inLoad"></div></div>
+  <div class="sec"><h2>Lateral bracing <span>Compression (top) flange</span></h2><div id="inBr"></div></div>
+  <div class="sec"><h2>Design basis <span>Method and deflection limits</span></h2><div id="inDes"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="bm" viewBox="0 0 800 520" role="img" aria-label="Beam elevation with loads, bracing points and moment diagram, and the cross-section"></svg>
+   <div class="qbox"><div class="k" id="rk">Design flexural strength</div><div class="q"><span id="rv">-</span><small id="ru">kip-ft</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>Flexural strength against unbraced length for this shape, and the governing check ratios against span.</p>
+ <div class="charts">
+  <div class="card"><h3>Flexural strength against unbraced length</h3><p class="sub">Available strength for C<sub>b</sub> = 1 and for your C<sub>b</sub>. Gold lines mark L<sub>p</sub> and L<sub>r</sub>; the dashed line is the required moment and the dot is your design.</p><div class="cfig"><canvas id="cLb"></canvas></div></div>
+  <div class="card"><h3>Check ratios against span</h3><p class="sub">Flexure, shear and deflection ratios for this shape with the same loads per foot and bracing pattern. Ratios above 1.0 fail; the vertical line is your span.</p><div class="cfig"><canvas id="cSp"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. W21x44 braced at third points" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Section</b>Presets take A, d, b<sub>f</sub>, t<sub>w</sub>, t<sub>f</sub>, I<sub>x</sub>, Z<sub>x</sub>, S<sub>x</sub>, I<sub>y</sub>, r<sub>y</sub>, J, C<sub>w</sub>, r<sub>ts</sub>, h<sub>o</sub>, b<sub>f</sub>/2t<sub>f</sub> and h/t<sub>w</sub> from the AISC Shapes Database v16.0; self-weight is the nominal weight per foot in the designation. Manual entry takes the same properties directly.</div>
+  <div><b>2. Loads</b>Uniform dead and live load plus optional midspan point loads on a simple span. LRFD uses the larger of 1.4D and 1.2D + 1.6L; ASD uses D + L. M(x) and V(x) come from statics; deflection uses service D + L and L alone.</div>
+  <div><b>3. Unbraced segments and C<sub>b</sub></b>Bracing points split the span into equal segments (or one segment of your L<sub>b</sub> centred on midspan). For each segment M<sub>max</sub>, M<sub>A</sub>, M<sub>B</sub> and M<sub>C</sub> are evaluated exactly and C<sub>b</sub> follows from Eq. F1-1. The governing segment is the one with the highest M<sub>u</sub>/&phi;M<sub>n</sub>.</div>
+  <div><b>4. Flexural limit states</b>Yielding (F2-1), lateral-torsional buckling (F2-2 or F2-3 with F2-4) and, when b<sub>f</sub>/2t<sub>f</sub> &gt; &lambda;<sub>pf</sub>, flange local buckling (F3-1 or F3-2). M<sub>n</sub> is the least. A noncompact web (h/t<sub>w</sub> &gt; 3.76&radic;(E/F<sub>y</sub>)) would need Section F4 and is flagged as not covered. All closed form; no iteration.</div>
+  <div><b>5. Shear and deflection</b>V<sub>n</sub> = 0.6F<sub>y</sub>A<sub>w</sub>C<sub>v1</sub> with &phi;<sub>v</sub> = 1.00 when h/t<sub>w</sub> &le; 2.24&radic;(E/F<sub>y</sub>) (G2.1(a)), otherwise &phi;<sub>v</sub> = 0.90 and C<sub>v1</sub> from G2.1(b) with k<sub>v</sub> = 5.34. Midspan deflection from the elastic curve, compared with L/n limits you set.</div>
+  <div><b>6. Bracing and size suggestions</b>The largest L<sub>b</sub> that still satisfies M<sub>u</sub> &le; &phi;M<sub>n</sub> (same C<sub>b</sub>) is found by bisection on 0 &le; L<sub>b</sub> &le; L to 10<sup>-6</sup> ft, which works because M<sub>n</sub> is non-increasing in L<sub>b</sub>. The lightest preset passing every check with the same bracing is found by scanning the list.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Doubly symmetric I-shape bent about its major axis, with a compact web. (2) Loads act through the shear centre; top-flange load height is not modelled. (3) Brace points prevent lateral movement and twist of the compression flange. (4) Simple supports with torsional restraint (the section cannot twist at the supports). (5) Steel is elastic-perfectly plastic with E = 29,000 ksi and G = 11,200 ksi. (6) Small deflections, linear-elastic behaviour under service loads.</p>
+
+ <div class="thm"><b>1. Plastic moment.</b> At full plastification every fibre is at &plusmn;F<sub>y</sub>. Axial equilibrium places the plastic neutral axis where the areas above and below are equal (mid-depth for a doubly symmetric shape). The moment of the stress blocks is
+  <div class="eq" data-tex="M_p=\int_A F_y\,|y|\,dA=F_y\sum_i A_i|\bar y_i|=F_yZ_x,\qquad M_y=F_yS_x,\qquad \frac{Z_x}{S_x}\approx1.10\text{ to }1.18\ \text{for W-shapes}"></div></div>
+
+ <div class="thm"><b>2. Elastic lateral-torsional buckling.</b> For a simply supported segment of length L<sub>b</sub> under uniform moment, the energy method (Timoshenko and Gere) gives the critical moment
+  <div class="eq" data-tex="M_{cr}=\frac{\pi}{L_b}\sqrt{EI_yGJ+\Big(\frac{\pi E}{L_b}\Big)^2I_yC_w}=\frac{\pi^2E\sqrt{I_yC_w}}{L_b^2}\sqrt{1+\frac{GJL_b^2}{\pi^2EC_w}}"></div>
+  The first term is St. Venant torsion, the second is warping. Other moment diagrams are handled by multiplying by C<sub>b</sub>.</div>
+
+ <div class="thm"><b>3. Theorem: the AISC form F2-4 is the exact M<sub>cr</sub> above, with 0.078 = 2/(2.6&pi;&sup2;).</b> For a doubly symmetric I-shape C<sub>w</sub> = I<sub>y</sub>h<sub>o</sub>&sup2;/4. Define r<sub>ts</sub>&sup2; = &radic;(I<sub>y</sub>C<sub>w</sub>)/S<sub>x</sub> (F2-7). Then &radic;(I<sub>y</sub>C<sub>w</sub>) = r<sub>ts</sub>&sup2;S<sub>x</sub> and I<sub>y</sub>h<sub>o</sub> = 2r<sub>ts</sub>&sup2;S<sub>x</sub>, so
+  <div class="eq" data-tex="\frac{L_b^2J}{C_w}=\frac{4JL_b^2}{I_yh_o^2}=\frac{4JL_b^2}{2r_{ts}^2S_xh_o}=2\,\frac{J}{S_xh_o}\Big(\frac{L_b}{r_{ts}}\Big)^2"></div>
+  Dividing M<sub>cr</sub> by S<sub>x</sub> and using G/E = 11,200/29,000 = 1/2.59:
+  <div class="eq" data-tex="F_{cr}=\frac{M_{cr}}{S_x}=\frac{\pi^2E}{(L_b/r_{ts})^2}\sqrt{1+\frac{2}{2.59\,\pi^2}\frac{Jc}{S_xh_o}\Big(\frac{L_b}{r_{ts}}\Big)^2},\qquad \frac{2}{2.59\pi^2}=0.078\qquad\blacksquare"></div>
+  with c = 1 for doubly symmetric shapes. Units: L<sub>b</sub>/r<sub>ts</sub> and J/(S<sub>x</sub>h<sub>o</sub>) [in<sup>4</sup>/(in<sup>3</sup>&middot;in)] are dimensionless, so 0.078 is a pure number and F<sub>cr</sub> carries the units of E.</div>
+
+ <div class="thm"><b>4. L<sub>r</sub> and the constants 1.95 and 6.76.</b> L<sub>r</sub> is where elastic buckling (C<sub>b</sub> = 1) reaches 0.7F<sub>y</sub>, the stress at which residual stresses (about 0.3F<sub>y</sub>) start yielding the flange tips. With u = (L<sub>b</sub>/r<sub>ts</sub>)&sup2;, k = Jc/(S<sub>x</sub>h<sub>o</sub>) and F = 0.7F<sub>y</sub>, squaring F2-4 gives a quadratic in u:
+  <div class="eq" data-tex="F^2u^2-0.078\,k\,\pi^4E^2\,u-\pi^4E^2=0\ \Longrightarrow\ \sqrt u=\frac{\pi^2\sqrt{0.078}}{\sqrt2}\,\frac{E}{F}\sqrt{k+\sqrt{k^2+\frac{4}{0.078^2\pi^4}\Big(\frac{F}{E}\Big)^2}}"></div>
+  <div class="eq" data-tex="\frac{\pi^2\sqrt{0.078}}{\sqrt2}=1.95,\qquad \frac{4}{0.078^2\pi^4}=6.75\approx6.76\quad\Longrightarrow\quad L_r=1.95\,r_{ts}\frac{E}{0.7F_y}\sqrt{\frac{Jc}{S_xh_o}+\sqrt{\Big(\frac{Jc}{S_xh_o}\Big)^2+6.76\Big(\frac{0.7F_y}{E}\Big)^2}}"></div>
+  Both constants are dimensionless because E/F<sub>y</sub> is.</div>
+
+ <div class="thm"><b>5. Inelastic range and L<sub>p</sub>.</b> Between L<sub>p</sub> and L<sub>r</sub> AISC interpolates linearly between M<sub>p</sub> and M<sub>r</sub> = 0.7F<sub>y</sub>S<sub>x</sub> (F2-2). L<sub>p</sub> = 1.76r<sub>y</sub>&radic;(E/F<sub>y</sub>) (F2-5) is empirical: the length at which tests reach M<sub>p</sub> under uniform moment with the rotation capacity assumed in plastic design. &radic;(E/F<sub>y</sub>) is dimensionless, so L<sub>p</sub> has the units of r<sub>y</sub>.</div>
+
+ <div class="thm"><b>6. Moment gradient factor.</b> F1-1 (Kirby and Nethercot, 1979) weights the moments at the quarter points of the segment:
+  <div class="eq" data-tex="C_b=\frac{12.5M_{max}}{2.5M_{max}+3M_A+4M_B+3M_C}"></div>
+  Uniform moment gives 12.5/(2.5 + 3 + 4 + 3) = 1. For a uniform load on a simple span with no intermediate brace, M<sub>A</sub> = M<sub>C</sub> = 0.75M<sub>max</sub> and M<sub>B</sub> = M<sub>max</sub>, so C<sub>b</sub> = 12.5/11 = 1.136. With braces at the third points the middle segment has M<sub>A</sub> = M<sub>C</sub> = (35/36)M<sub>max</sub> and C<sub>b</sub> = 1.01. C<sub>b</sub> raises the inelastic and elastic branches but M<sub>n</sub> never exceeds M<sub>p</sub>.</div>
+
+ <div class="thm"><b>7. Flange local buckling (F3).</b> &lambda; = b<sub>f</sub>/2t<sub>f</sub>, &lambda;<sub>pf</sub> = 0.38&radic;(E/F<sub>y</sub>), &lambda;<sub>rf</sub> = 1.0&radic;(E/F<sub>y</sub>) (Table B4.1b, case 10). For a noncompact flange M<sub>n</sub> is interpolated linearly in &lambda; from M<sub>p</sub> to 0.7F<sub>y</sub>S<sub>x</sub> (F3-1). A slender flange uses the elastic plate-buckling value M<sub>n</sub> = 0.9Ek<sub>c</sub>S<sub>x</sub>/&lambda;&sup2; with k<sub>c</sub> = 4/&radic;(h/t<sub>w</sub>), 0.35 &le; k<sub>c</sub> &le; 0.76 (F3-2).</div>
+
+ <div class="thm"><b>8. Shear.</b> Von Mises gives the shear yield stress &tau;<sub>y</sub> = F<sub>y</sub>/&radic;3 = 0.577F<sub>y</sub>, rounded to 0.6F<sub>y</sub> in G2-1, acting on A<sub>w</sub> = d&middot;t<sub>w</sub>: V<sub>n</sub> = 0.6F<sub>y</sub>A<sub>w</sub>C<sub>v1</sub>. Webs of rolled I-shapes with h/t<sub>w</sub> &le; 2.24&radic;(E/F<sub>y</sub>) yield in shear before buckling, which justifies &phi;<sub>v</sub> = 1.00 (&Omega;<sub>v</sub> = 1.50).</div>
+
+ <div class="thm"><b>9. Deflection.</b> Integrating EIv&Prime; = &minus;M(x) twice with v(0) = v(L) = 0 gives the midspan values
+  <div class="eq" data-tex="\Delta=\frac{5wL^4}{384EI_x}+\frac{PL^3}{48EI_x}"></div>
+  Units: w in kip/ft is divided by 12 to kip/in and L in ft multiplied by 12, so with E in ksi and I<sub>x</sub> in in<sup>4</sup> the result is in inches.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Doubly symmetric W-shapes with compact webs bent about the major axis only. Channels, tees, built-up girders with noncompact or slender webs (F4, F5) and weak-axis bending (F6) are not covered.</li>
+  <li>Simple span with uniform and midspan point loads. Continuous beams, cantilevers and overhangs change both the moment diagram and the bracing assumptions (the bottom flange is in compression over supports).</li>
+  <li>Loads applied to the top flange of an unbraced segment are destabilising; F1-1 assumes loads at the shear centre. For long unbraced spans with gravity load on the top flange, reduce C<sub>b</sub> or use a buckling analysis.</li>
+  <li>Bracing must have the strength and stiffness of Appendix 6. Metal deck welded to the top flange is usually taken as continuous bracing; confirm the attachment.</li>
+  <li>No web local yielding, crippling or bearing checks (Chapter J10), no holes in the tension flange (F13.1), no combined axial load (Chapter H), and no vibration check.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>AISC (2022). Specification for Structural Steel Buildings, ANSI/AISC 360-22. Sections B4.1 (Table B4.1b), F1, F2, F3 and G2, and the Commentary. <a href="https://www.aisc.org/publications/steel-standards/">aisc.org</a></li>
+  <li>AISC (2023). Shapes Database v16.0. <a href="https://www.aisc.org/publications/steel-construction-manual-resources/16th-ed-steel-construction-manual/aisc-shapes-database-v16.0/">aisc.org</a></li>
+  <li>AISC (2023). Steel Construction Manual, 16th ed., Part 3 (Design of Flexural Members), Tables 3-2 and 3-10, and the Design Examples v16.0, Examples F.1-1A to F.1-3A.</li>
+  <li>ASCE (2022). Minimum Design Loads and Associated Criteria for Buildings and Other Structures, ASCE/SEI 7-22, Sections 2.3 and 2.4 (load combinations).</li>
+  <li>ICC (2021). International Building Code, Table 1604.3 (deflection limits), as adopted with amendments by the NJ Uniform Construction Code, N.J.A.C. 5:23.</li>
+  <li>Timoshenko, S. P. and Gere, J. M. (1961). Theory of Elastic Stability, 2nd ed. McGraw-Hill. Ch. 6 (lateral buckling of beams).</li>
+  <li>Kirby, P. A. and Nethercot, D. A. (1979). Design for Structural Stability. Wiley (basis of Eq. F1-1).</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,sig,svg,pal}=AK;
+const G3=(show,fields)=>({grid:3,fields:fields.map(x=>Object.assign({},x,{show}))});
+/* AISC Shapes Database v16.0, W-shapes: [A, d, bf, tw, tf, Ix, Zx, Sx, rx, Iy, ry, J, Cw, rts, ho, bf/2tf, h/tw] (in, in², in³, in⁴, in⁶) */
+const SH={
+ W8X10:[2.96,7.89,3.94,0.17,0.205,30.8,8.87,7.81,3.22,2.09,0.841,0.0426,30.9,1.01,7.69,9.61,40.5],W8X18:[5.26,8.14,5.25,0.23,0.33,61.9,17,15.2,3.43,7.97,1.23,0.172,122,1.43,7.81,7.95,29.9],W8X31:[9.13,8,8,0.285,0.435,110,30.4,27.5,3.47,37.1,2.02,0.536,530,2.26,7.57,9.19,22.3],
+ W8X40:[11.7,8.25,8.07,0.36,0.56,146,39.8,35.5,3.53,49.1,2.04,1.12,726,2.31,7.69,7.21,17.6],W10X12:[3.54,9.87,3.96,0.19,0.21,53.8,12.6,10.9,3.9,2.18,0.785,0.0547,50.9,0.983,9.66,9.43,46.6],W10X19:[5.62,10.2,4.02,0.25,0.395,96.3,21.6,18.8,4.14,4.29,0.874,0.233,104,1.06,9.81,5.09,35.4],
+ W10X26:[7.61,10.3,5.77,0.26,0.44,144,31.3,27.9,4.35,14.1,1.36,0.402,345,1.58,9.86,6.56,34],W10X33:[9.71,9.73,7.96,0.29,0.435,171,38.8,35,4.19,36.6,1.94,0.583,791,2.2,9.3,9.15,27.1],W10X49:[14.4,10,10,0.34,0.56,272,60.4,54.6,4.35,93.4,2.54,1.39,2070,2.84,9.44,8.93,23.1],
+ W10X60:[17.7,10.2,10.1,0.42,0.68,341,74.6,66.7,4.39,116,2.57,2.48,2640,2.88,9.52,7.41,18.7],W12X14:[4.16,11.9,3.97,0.2,0.225,88.6,17.4,14.9,4.62,2.36,0.753,0.0704,80.4,0.961,11.7,8.82,54.3],W12X19:[5.57,12.2,4.01,0.235,0.35,130,24.7,21.3,4.82,3.76,0.822,0.18,131,1.02,11.9,5.72,46.2],
+ W12X26:[7.65,12.2,6.49,0.23,0.38,204,37.2,33.4,5.17,17.3,1.51,0.3,607,1.75,11.8,8.54,47.2],W12X40:[11.7,11.9,8.01,0.295,0.515,307,57,51.5,5.13,44.1,1.94,0.906,1440,2.21,11.4,7.77,33.6],W12X53:[15.6,12.1,10,0.345,0.575,425,77.9,70.6,5.23,95.8,2.48,1.58,3160,2.79,11.5,8.69,28.1],
+ W12X65:[19.1,12.1,12,0.39,0.605,533,96.8,87.9,5.28,174,3.02,2.18,5780,3.38,11.5,9.92,24.9],W12X79:[23.2,12.4,12.1,0.47,0.735,662,119,107,5.34,216,3.05,3.84,7330,3.43,11.7,8.22,20.7],W14X22:[6.49,13.7,5,0.23,0.335,199,33.2,29,5.54,7,1.04,0.208,314,1.27,13.4,7.46,53.3],
+ W14X26:[7.69,13.9,5.03,0.255,0.42,245,40.2,35.3,5.65,8.91,1.08,0.358,405,1.3,13.5,5.98,48.1],W14X30:[8.85,13.8,6.73,0.27,0.385,291,47.3,42,5.73,19.6,1.49,0.38,887,1.77,13.4,8.74,45.4],W14X48:[14.1,13.8,8.03,0.34,0.595,484,78.4,70.2,5.85,51.4,1.91,1.45,2240,2.2,13.2,6.75,33.6],
+ W14X61:[17.9,13.9,10,0.375,0.645,640,102,92.1,5.98,107,2.45,2.19,4710,2.78,13.3,7.75,30.4],W14X68:[20,14,10,0.415,0.72,722,115,103,6.01,121,2.46,3.01,5380,2.8,13.3,6.97,27.5],W14X82:[24,14.3,10.1,0.51,0.855,881,139,123,6.05,148,2.48,5.07,6710,2.85,13.4,5.92,22.4],
+ W14X90:[26.5,14,14.5,0.44,0.71,999,157,143,6.14,362,3.7,4.06,16000,4.1,13.3,10.2,25.9],W14X120:[35.3,14.5,14.7,0.59,0.94,1380,212,190,6.24,495,3.74,9.37,22700,4.2,13.6,7.8,19.3],W16X26:[7.68,15.7,5.5,0.25,0.345,301,44.2,38.4,6.26,9.59,1.12,0.262,565,1.38,15.4,7.97,56.8],
+ W16X31:[9.13,15.9,5.53,0.275,0.44,375,54,47.2,6.41,12.4,1.17,0.461,739,1.42,15.5,6.28,51.6],W16X40:[11.8,16,7,0.305,0.505,518,73,64.7,6.63,28.9,1.57,0.794,1730,1.86,15.5,6.93,46.5],W16X50:[14.7,16.3,7.07,0.38,0.63,659,92,81,6.68,37.2,1.59,1.52,2270,1.89,15.7,5.61,37.4],
+ W18X35:[10.3,17.7,6,0.3,0.425,510,66.5,57.6,7.04,15.3,1.22,0.506,1140,1.51,17.3,7.06,53.5],W18X40:[11.8,17.9,6.02,0.315,0.525,612,78.4,68.4,7.21,19.1,1.27,0.81,1440,1.56,17.4,5.73,50.9],W18X50:[14.7,18,7.5,0.355,0.57,800,101,88.9,7.38,40.1,1.65,1.24,3040,1.98,17.4,6.57,45.2],
+ W18X60:[17.6,18.2,7.56,0.415,0.695,984,123,108,7.47,50.1,1.68,2.17,3850,2.02,17.5,5.44,38.7],W21X44:[13,20.7,6.5,0.35,0.45,843,95.4,81.6,8.06,20.7,1.26,0.77,2110,1.6,20.3,7.22,53.6],W21X48:[14.1,20.6,8.14,0.35,0.43,959,107,93,8.24,38.7,1.66,0.803,3950,2.05,20.2,9.47,53.6],
+ W21X50:[14.7,20.8,6.53,0.38,0.535,984,110,94.5,8.18,24.9,1.3,1.14,2570,1.64,20.3,6.1,49.4],W21X62:[18.3,21,8.24,0.4,0.615,1330,144,127,8.54,57.5,1.77,1.83,5960,2.15,20.4,6.7,46.9],W24X55:[16.2,23.6,7.01,0.395,0.505,1350,134,114,9.11,29.1,1.34,1.18,3870,1.72,23.1,6.94,54.6],
+ W24X62:[18.2,23.7,7.04,0.43,0.59,1550,153,131,9.23,34.5,1.38,1.71,4620,1.75,23.1,5.97,50.1],W24X68:[20.1,23.7,8.97,0.415,0.585,1830,177,154,9.55,70.4,1.87,1.87,9430,2.3,23.1,7.66,52],W24X76:[22.4,23.9,8.99,0.44,0.68,2100,200,176,9.69,82.5,1.92,2.68,11100,2.33,23.2,6.61,49],
+ W24X84:[24.7,24.1,9.02,0.47,0.77,2370,224,196,9.79,94.4,1.95,3.7,12800,2.37,23.3,5.86,45.9],W27X84:[24.7,26.7,10,0.46,0.64,2850,244,213,10.7,106,2.07,2.81,17900,2.54,26.1,7.78,52.7],W27X94:[27.6,26.9,10,0.49,0.745,3270,278,243,10.9,124,2.12,4.03,21300,2.59,26.2,6.7,49.5],
+ W30X99:[29,29.7,10.5,0.52,0.67,3990,312,269,11.7,128,2.1,3.77,26800,2.62,29,7.8,51.9],W30X116:[34.2,30,10.5,0.565,0.85,4930,378,329,12,164,2.19,6.43,34900,2.7,29.2,6.17,47.8],W33X118:[34.7,32.9,11.5,0.55,0.74,5900,415,359,13,187,2.32,5.3,48300,2.89,32.2,7.76,54.5],
+ W33X130:[38.3,33.1,11.5,0.58,0.855,6710,467,406,13.2,218,2.39,7.37,56600,2.94,32.2,6.73,51.7],W36X135:[39.9,35.6,12,0.6,0.79,7800,509,439,14,225,2.38,7,68100,2.99,34.8,7.56,54.1],W36X150:[44.3,35.9,12,0.625,0.94,9040,581,504,14.3,270,2.47,10.1,82200,3.06,35,6.37,51.9]
+};
+const MATS={a992:[50,'ASTM A992, Fy = 50 ksi'],a572:[50,'ASTM A572 Gr. 50, Fy = 50 ksi'],a913:[65,'ASTM A913 Gr. 65, Fy = 65 ksi'],a36:[36,'ASTM A36, Fy = 36 ksi'],cust:[0,'Custom Fy']};
+const BR={cont:[0,'Continuous (deck attached to top flange)'],ends:[1,'At supports only'],mid:[2,'At supports and midspan'],third:[3,'At supports and third points'],quarter:[4,'At supports and quarter points'],cust:[-1,'Custom unbraced length']};
+const PHIB=0.9,OMB=1.67;
+const lab=k=>k.replace(/X/g,'x');
+
+/* ---------- pure calculation ---------- */
+function sect(S){if(S.mode==='manual'){const m={name:'Manual section',d:+S.md,bf:+S.mbf,tw:+S.mtw,tf:+S.mtf,Ix:+S.mIx,Zx:+S.mZx,Sx:+S.mSx,ry:+S.mry,rts:+S.mrts,J:+S.mJ,ho:+S.mho,htw:+S.mhtw,wt:+S.mwt};m.bt=m.tf>0?m.bf/(2*m.tf):NaN;return m}
+ const key=SH[S.shape]?S.shape:'W21X44',p=SH[key];
+ return{name:lab(key),A:p[0],d:p[1],bf:p[2],tw:p[3],tf:p[4],Ix:p[5],Zx:p[6],Sx:p[7],rx:p[8],Iy:p[9],ry:p[10],J:p[11],Cw:p[12],rts:p[13],ho:p[14],bt:p[15],htw:p[16],wt:parseFloat(key.split('X')[1])}}
+/* LTB strength (kip-in) for unbraced length Lb (in) */
+function ltb(sc,E,Fy,Lb,Cb,Lp,Lr){const Mp=Fy*sc.Zx,Mr=0.7*Fy*sc.Sx;
+ if(Lb<=Lp)return{Mn:Mp,zone:'none',Fcr:NaN};
+ if(Lb<=Lr)return{Mn:Math.min(Mp,Cb*(Mp-(Mp-Mr)*(Lb-Lp)/(Lr-Lp))),zone:'inelastic',Fcr:NaN};
+ const x=Lb/sc.rts,Fcr=Cb*Math.PI*Math.PI*E/(x*x)*Math.sqrt(1+0.078*sc.J/(sc.Sx*sc.ho)*x*x);return{Mn:Math.min(Mp,Fcr*sc.Sx),zone:'elastic',Fcr}}
+function mom(L,w,P,x){return w*x*(L-x)/2+P*Math.min(x,L-x)/2}
+function calc(S){const sc=sect(S),E=+S.E,Fy=S.mat==='cust'?+S.Fy:(MATS[S.mat]||MATS.a992)[0],L=+S.L,lr=S.method==='LRFD';
+ const r={sc,E,Fy,L,lr,ok:false};
+ const need=['d','bf','tw','tf','Ix','Zx','Sx','ry','rts','J','ho','htw'];
+ if(!(need.every(k=>sc[k]>0)&&E>0&&Fy>0&&L>0)){r.err='Span, E, Fy and all section properties must be positive.';return r}
+ r.ok=true;const s=Math.sqrt(E/Fy);
+ // limits (in)
+ r.Lp=1.76*sc.ry*s;const k=sc.J/(sc.Sx*sc.ho);r.k=k;
+ r.Lr=1.95*sc.rts*E/(0.7*Fy)*Math.sqrt(k+Math.sqrt(k*k+6.76*Math.pow(0.7*Fy/E,2)));
+ r.Mp=Fy*sc.Zx;r.Mr=0.7*Fy*sc.Sx;
+ // local buckling
+ r.lpf=0.38*s;r.lrf=1.0*s;r.lpw=3.76*s;r.flange=sc.bt<=r.lpf?'compact':sc.bt<=r.lrf?'noncompact':'slender';r.webNC=sc.htw>r.lpw;
+ r.kc=Math.min(0.76,Math.max(0.35,4/Math.sqrt(sc.htw)));
+ r.Mflb=r.flange==='compact'?r.Mp:r.flange==='noncompact'?r.Mp-(r.Mp-r.Mr)*(sc.bt-r.lpf)/(r.lrf-r.lpf):0.9*E*r.kc*sc.Sx/(sc.bt*sc.bt);
+ // loads (k/ft, k)
+ r.sw=S.sw&&sc.wt>0?sc.wt/1000:0;r.wD=+S.wD+r.sw;r.wL=+S.wL;r.PD=+S.PD;r.PL=+S.PL;
+ const combos=lr?[['1.4D',1.4,0],['1.2D + 1.6L',1.2,1.6]]:[['D + L',1,1]];
+ let best=null;combos.forEach(c=>{const m=mom(L,c[1]*r.wD+c[2]*r.wL,c[1]*r.PD+c[2]*r.PL,L/2);if(!best||m>best.m)best={n:c[0],aD:c[1],aL:c[2],m}});
+ r.combo=best.n;r.aD=best.aD;r.aL=best.aL;r.wu=r.aD*r.wD+r.aL*r.wL;r.Pu=r.aD*r.PD+r.aL*r.PL;
+ r.Mu=mom(L,r.wu,r.Pu,L/2);r.Vu=r.wu*L/2+r.Pu/2;
+ // bracing segments
+ const n=(BR[S.br]||BR.ends)[0];r.n=n;let segs=[];
+ if(n===0)segs=[];else if(n>0){for(let i=0;i<n;i++)segs.push([i*L/n,(i+1)*L/n])}else{const lb=Math.min(Math.max(+S.Lb,0),L);r.LbClamp=+S.Lb>L;segs=[[L/2-lb/2,L/2+lb/2]]}
+ const cbOf=(x1,x2)=>{const M=x=>mom(L,r.wu,r.Pu,x),mm=M(Math.min(Math.max(L/2,x1),x2)),q=(x2-x1)/4,MA=M(x1+q),MB=M(x1+2*q),MC=M(x1+3*q);
+  const Cb=mm>0?12.5*mm/(2.5*mm+3*MA+4*MB+3*MC):1;return{Mmax:mm,MA,MB,MC,Cb}};
+ const segRes=(x1,x2)=>{const Lb=(x2-x1)*12,c=cbOf(x1,x2),Cb=S.cbMode==='cust'?+S.Cb:c.Cb,t=ltb(sc,E,Fy,Lb,Cb,r.Lp,r.Lr),Mn=Math.min(r.Mp,t.Mn,r.Mflb);
+  const avail=lr?PHIB*Mn:Mn/OMB;return Object.assign({x1,x2,Lb,CbAuto:c.Cb,Cb,Mn,avail,ratio:avail>0?c.Mmax*12/avail:Infinity,lt:t},c)};
+ r.segs=segs.map(([a,b])=>segRes(a,b));
+ if(!r.segs.length){const Mn=Math.min(r.Mp,r.Mflb);r.g={x1:0,x2:0,Lb:0,Cb:1,CbAuto:1,Mmax:r.Mu,MA:NaN,MB:NaN,MC:NaN,Mn,avail:lr?PHIB*Mn:Mn/OMB,lt:{Mn:r.Mp,zone:'none'}};r.g.ratio=r.Mu*12/r.g.avail}
+ else r.g=r.segs.reduce((a,b)=>b.ratio>a.ratio+1e-12?b:a);
+ const g=r.g;r.Mn=g.Mn;r.avail=g.avail;r.uM=g.ratio;
+ r.gov=g.lt.Mn<=r.Mflb&&g.lt.Mn<r.Mp?'Lateral-torsional buckling':r.Mflb<r.Mp?'Flange local buckling':'Yielding';
+ // shear
+ r.Aw=sc.d*sc.tw;r.shA=sc.htw<=2.24*s;const kv=5.34,lim=1.10*Math.sqrt(kv*E/Fy);r.Cv1=r.shA||sc.htw<=lim?1:lim/sc.htw;
+ r.phiv=r.shA?1.0:0.9;r.Omv=r.shA?1.5:1.67;r.Vn=0.6*Fy*r.Aw*r.Cv1;r.Vav=lr?r.phiv*r.Vn:r.Vn/r.Omv;r.uV=r.Vu/r.Vav;
+ // deflection (in)
+ const EI=E*sc.Ix,Li=L*12,dfl=(w,P)=>5*(w/12)*Math.pow(Li,4)/(384*EI)+P*Math.pow(Li,3)/(48*EI);
+ r.dL=dfl(r.wL,r.PL);r.dT=dfl(r.wD+r.wL,r.PD+r.PL);r.allL=Li/(+S.limL);r.allT=Li/(+S.limT);r.uDL=r.dL/r.allL;r.uDT=r.dT/r.allT;
+ r.IxReq=sc.Ix*Math.max(r.uDL,r.uDT);r.ZxReq=r.Mu*12/((lr?PHIB:1/OMB)*Fy);
+ r.covered=!r.webNC;r.pass=r.covered&&r.uM<=1+1e-9&&r.uV<=1+1e-9&&r.uDL<=1+1e-9&&r.uDT<=1+1e-9;
+ r.maxU=Math.max(r.uM,r.uV,r.uDL,r.uDT);
+ // largest Lb that works (same Cb as governing segment), by bisection
+ if(r.Mu*12<=(lr?PHIB:1/OMB)*Math.min(r.Mp,r.Mflb)){const Cb=g.Cb,fn=Lb=>{const t=ltb(sc,E,Fy,Lb,Cb,r.Lp,r.Lr);return(lr?PHIB:1/OMB)*Math.min(t.Mn,r.Mflb,r.Mp)-r.Mu*12};
+  if(fn(Li)>=0)r.LbMax=Li;else{let lo=0,hi=Li;for(let i=0;i<200&&hi-lo>1.2e-5;i++){const m=(lo+hi)/2;if(fn(m)>=0)lo=m;else hi=m}r.LbMax=lo}}
+ return r}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#bm');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const H={stroke:P.fig,'stroke-width':4,'paint-order':'stroke','stroke-linejoin':'round'};
+ if(!r.ok){svg('text',{x:520,y:300,'text-anchor':'middle','font-size':18,fill:P.bad,text:r.err},s);return}
+ const steel=P.dark?'#8fa3bb':'#55606e',BC=P.series[0],LD='#3f7cac';
+ const defs=svg('defs',{},s),mk=(id,c)=>{const m=svg('marker',{id,viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:c},m)};mk('ak',P.ink);mk('al',LD);
+ const x0=56,x1=572,yb=296,X=x=>x0+(x1-x0)*x/r.L;
+ // load band
+ const wTot=r.wD+r.wL,hD=wTot>0?40*r.wD/wTot:0,yTop=yb-14-52;
+ if(wTot>0){svg('rect',{x:x0,y:yTop,width:x1-x0,height:52-hD,fill:AK.alpha(LD,.22)},s);svg('rect',{x:x0,y:yTop+52-hD,width:x1-x0,height:hD,fill:AK.alpha(steel,.25)},s);
+  for(let i=0;i<=12;i++){const x=x0+(x1-x0)*i/12;svg('line',{x1:x,y1:yTop+4,x2:x,y2:yb-16,stroke:LD,'stroke-width':1.6,'marker-end':'url(#al)'},s)}
+  svg('text',{x:x1,y:yTop-8,'text-anchor':'end','font-size':14,'font-weight':600,fill:P.ink,...H,text:`wD = ${f(r.wD,3)} k/ft${r.sw?' (incl. self-wt)':''},  wL = ${f(r.wL,3)} k/ft`},s)}
+ if(r.PD+r.PL>0){const xm=X(r.L/2);svg('line',{x1:xm,y1:yTop-30,x2:xm,y2:yb-14,stroke:P.bad,'stroke-width':3,'marker-end':'url(#ak)'},s);svg('text',{x:x1,y:yTop-27,'text-anchor':'end','font-size':14,'font-weight':600,fill:P.bad,...H,text:`Midspan PD = ${f(r.PD,1)} k, PL = ${f(r.PL,1)} k`},s)}
+ // beam
+ svg('rect',{x:x0,y:yb-12,width:x1-x0,height:24,fill:steel,'fill-opacity':.85},s);
+ const sup=(x,roll)=>{svg('path',{d:`M${x},${yb+12} L${x-14},${yb+36} L${x+14},${yb+36} Z`,fill:P.card,stroke:P.ink,'stroke-width':2},s);if(roll){svg('circle',{cx:x-7,cy:yb+41,r:4,fill:'none',stroke:P.ink,'stroke-width':1.5},s);svg('circle',{cx:x+7,cy:yb+41,r:4,fill:'none',stroke:P.ink,'stroke-width':1.5},s)}svg('line',{x1:x-22,y1:yb+(roll?46:36),x2:x+22,y2:yb+(roll?46:36),stroke:P.ink,'stroke-width':2},s)};
+ sup(x0,false);sup(x1,true);
+ // braces
+ const bx=[];if(r.n>0)for(let i=0;i<=r.n;i++)bx.push(r.L*i/r.n);else if(r.n<0){bx.push(r.g.x1,r.g.x2)}
+ if(r.n===0){svg('line',{x1:x0,y1:yb-14,x2:x1,y2:yb-14,stroke:P.gold,'stroke-width':4,'stroke-dasharray':'2 5'},s)}
+ bx.forEach(x=>{const xx=X(x);svg('path',{d:`M${xx-9},${yb-21} L${xx+9},${yb-7} M${xx+9},${yb-21} L${xx-9},${yb-7}`,stroke:P.gold,'stroke-width':3.5},s)});
+ // moment diagram
+ const ym=358,hm=90,npt=120;let d=`M${X(0)},${ym}`;for(let i=0;i<=npt;i++){const x=r.L*i/npt;d+=` L${X(x).toFixed(1)},${(ym+hm*mom(r.L,r.wu,r.Pu,x)/(r.Mu||1)).toFixed(1)}`}d+=` L${X(r.L)},${ym} Z`;
+ svg('path',{d,fill:AK.alpha(BC,.16),stroke:BC,'stroke-width':2},s);svg('line',{x1:x0,y1:ym,x2:x1,y2:ym,stroke:P.ink,'stroke-width':1.2},s);
+ if(r.n!==0&&r.g){const a=X(r.g.x1),b=X(r.g.x2);svg('rect',{x:a,y:ym,width:b-a,height:hm+6,fill:AK.alpha(P.gold,.16)},s);
+  svg('text',{x:(a+b)/2,y:ym+hm+22,'text-anchor':'middle','font-size':13.5,'font-weight':600,fill:P.goldT,...H,text:`Governing segment: Lb = ${f(r.g.Lb/12,2)} ft, Cb = ${f(r.g.Cb,2)}`},s)}
+ svg('text',{x:X(r.L/2),y:ym+hm-10,'text-anchor':'middle','font-size':14,'font-weight':700,fill:BC,...H,text:`${r.lr?'Mu':'Ma'} = ${f(r.Mu,1)} k-ft`},s);
+ svg('text',{x:x0-6,y:ym+4,'text-anchor':'end','font-size':13,fill:P.mute,text:'M'},s);
+ // span dimension
+ const yd=500;svg('line',{x1:x0,y1:yd,x2:x1,y2:yd,stroke:P.ink,'stroke-width':1.4,'marker-start':'url(#ak)','marker-end':'url(#ak)'},s);
+ svg('text',{x:(x0+x1)/2,y:yd-8,'text-anchor':'middle','font-size':15,'font-weight':600,fill:P.ink,...H,text:`L = ${f(r.L,2)} ft  ·  ${r.n===0?'continuously braced':r.n>0?`${r.n} unbraced segment${r.n>1?'s':''}`:'custom Lb, centred'}`},s);
+ // section sketch
+ const sc=r.sc,cx=700,cy=132,box=150,k=box/Math.max(sc.d,sc.bf*1.2),dd=sc.d*k,bf=sc.bf*k,tfp=Math.max(2,sc.tf*k),tw=Math.max(2,sc.tw*k);
+ svg('text',{x:cx,y:cy-dd/2-34,'text-anchor':'middle','font-size':16,'font-weight':700,fill:P.ink,text:sc.name},s);
+ svg('path',{d:`M${cx-bf/2},${cy-dd/2} h${bf} v${tfp} h${-(bf-tw)/2} v${dd-2*tfp} h${(bf-tw)/2} v${tfp} h${-bf} v${-tfp} h${(bf-tw)/2} v${-(dd-2*tfp)} h${-(bf-tw)/2} Z`,fill:steel},s);
+ const flc=r.flange==='compact'?P.gold:P.bad;svg('rect',{x:cx-bf/2-3,y:cy-dd/2-3,width:bf+6,height:tfp+6,fill:'none',stroke:flc,'stroke-width':2,'stroke-dasharray':'4 3'},s);
+ svg('line',{x1:cx-bf/2,y1:cy-dd/2-14,x2:cx+bf/2,y2:cy-dd/2-14,stroke:P.ink,'stroke-width':1.2,'marker-start':'url(#ak)','marker-end':'url(#ak)'},s);
+ svg('text',{x:cx,y:cy-dd/2-18,'text-anchor':'middle','font-size':12.5,fill:P.ink,...H,text:`bf = ${sc.bf} in`},s);
+ const dxl=cx-bf/2-16;svg('line',{x1:dxl,y1:cy-dd/2,x2:dxl,y2:cy+dd/2,stroke:P.ink,'stroke-width':1.2,'marker-start':'url(#ak)','marker-end':'url(#ak)'},s);
+ svg('text',{x:dxl-6,y:cy+4,'text-anchor':'end','font-size':12.5,fill:P.ink,...H,text:`d = ${sc.d}`},s);
+ const ly=cy+dd/2+24,tl=(t,i,c,b)=>svg('text',{x:cx,y:ly+i*18,'text-anchor':'middle','font-size':13,fill:c||P.ink,'font-weight':b?700:400,...H,text:t},s);
+ tl(`Zx = ${sig(sc.Zx,3)} in³, Sx = ${sig(sc.Sx,3)} in³`,0);tl(`Lp = ${f(r.Lp/12,2)} ft, Lr = ${f(r.Lr/12,2)} ft`,1);
+ tl(`bf/2tf = ${f(sc.bt,2)}: ${r.flange} flange`,2,r.flange==='compact'?P.mute:P.bad,r.flange!=='compact');tl(`Governs: ${{'Lateral-torsional buckling':'LTB','Flange local buckling':'flange buckling','Yielding':'yielding'}[r.gov]}`,3,BC,true);
+ AK.legend($('#legend'),[[LD,'Live load'],[steel,'Dead load'],[P.gold,'Compression-flange brace'],[BC,'Factored moment diagram'],[P.bad,'Point load / noncompact flange']])}
+
+/* ---------- live proof ---------- */
+function live(S,r){if(!r.ok){AK.steps($('#live'),[{t:'Inputs cannot be evaluated',x:r.err}]);return}
+ const sc=r.sc,g=r.g,lr=r.lr,st=[
+ {t:'Section and material',tex:`Z_x=${tf(sc.Zx,1)},\\ S_x=${tf(sc.Sx,1)}\\ \\text{in}^3,\\ I_x=${tf(sc.Ix,0)}\\ \\text{in}^4,\\ r_y=${tf(sc.ry,3)},\\ r_{ts}=${tf(sc.rts,3)},\\ h_o=${tf(sc.ho,2)}\\ \\text{in},\\ J=${tf(sc.J,3)}\\ \\text{in}^4`,x:`${sc.name}${S.mode==='manual'?'':', AISC Shapes Database v16.0'}; F<sub>y</sub> = ${f(r.Fy,0)} ksi, E = ${f(r.E,0)} ksi.`},
+ {t:'Flange slenderness (Table B4.1b case 10)',tex:`\\lambda=\\frac{b_f}{2t_f}=${tf(sc.bt,2)},\\quad \\lambda_{pf}=0.38\\sqrt{E/F_y}=${tf(r.lpf,2)},\\quad \\lambda_{rf}=1.0\\sqrt{E/F_y}=${tf(r.lrf,2)}`,x:`Flange is ${r.flange}.`},
+ {t:'Web slenderness (Table B4.1b case 15)',tex:`\\frac{h}{t_w}=${tf(sc.htw,1)}\\ ${r.webNC?'>':'\\le'}\\ 3.76\\sqrt{E/F_y}=${tf(r.lpw,1)}`,x:r.webNC?'<b>Noncompact web: Section F4 governs and is not implemented.</b>':'Compact web: F2 (or F3 for the flange) applies.'},
+ {t:'Plastic moment (F2-1)',tex:`M_p=F_yZ_x=${tf(r.Fy,0)}\\times${tf(sc.Zx,1)}=${tf(r.Mp,0)}\\ \\text{kip-in}=${tf(r.Mp/12,1)}\\ \\text{kip-ft}`},
+ {t:'Limiting unbraced length Lp (F2-5)',tex:`L_p=1.76r_y\\sqrt{\\frac{E}{F_y}}=1.76(${tf(sc.ry,3)})\\sqrt{\\frac{${tf(r.E,0)}}{${tf(r.Fy,0)}}}=${tf(r.Lp,1)}\\ \\text{in}=${tf(r.Lp/12,2)}\\ \\text{ft}`},
+ {t:'Limiting unbraced length Lr (F2-6)',tex:`\\frac{Jc}{S_xh_o}=\\frac{${tf(sc.J,3)}}{${tf(sc.Sx,1)}\\times${tf(sc.ho,2)}}=${tf(r.k*1000,4)}\\times10^{-3},\\quad L_r=1.95r_{ts}\\frac{E}{0.7F_y}\\sqrt{\\tfrac{Jc}{S_xh_o}+\\sqrt{\\big(\\tfrac{Jc}{S_xh_o}\\big)^2+6.76\\big(\\tfrac{0.7F_y}{E}\\big)^2}}=${tf(r.Lr,1)}\\ \\text{in}=${tf(r.Lr/12,2)}\\ \\text{ft}`},
+ {t:`Loads (${lr?'LRFD':'ASD'}, governing combination ${r.combo})`,tex:`w=${tf(r.aD,1)}(${tf(r.wD,3)})+${tf(r.aL,1)}(${tf(r.wL,3)})=${tf(r.wu,3)}\\ \\text{k/ft},\\quad P=${tf(r.Pu,2)}\\ \\text{k}`,x:r.sw?`Dead load includes self-weight ${f(r.sw*1000,0)} lb/ft.`:''},
+ {t:'Required moment and shear',tex:`M_{${lr?'u':'a'}}=\\frac{wL^2}{8}+\\frac{PL}{4}=\\frac{${tf(r.wu,3)}(${tf(r.L,2)})^2}{8}+\\frac{${tf(r.Pu,2)}(${tf(r.L,2)})}{4}=${tf(r.Mu,1)}\\ \\text{kip-ft},\\quad V=\\frac{wL}{2}+\\frac{P}{2}=${tf(r.Vu,2)}\\ \\text{k}`}];
+ if(r.n!==0)st.push({t:`Moment gradient factor (F1-1), governing segment ${f(g.x1,2)} to ${f(g.x2,2)} ft`,tex:`C_b=\\frac{12.5(${tf(g.Mmax,1)})}{2.5(${tf(g.Mmax,1)})+3(${tf(g.MA,1)})+4(${tf(g.MB,1)})+3(${tf(g.MC,1)})}=${tf(g.CbAuto,3)}`,x:S.cbMode==='cust'?`Custom C<sub>b</sub> = ${f(g.Cb,2)} used instead.`:`L<sub>b</sub> = ${f(g.Lb/12,2)} ft.`});
+ const t=g.lt;
+ if(r.n===0)st.push({t:'Lateral-torsional buckling',tex:`L_b=0\\le L_p\\ \\Rightarrow\\ \\text{LTB does not apply}`});
+ else if(t.zone==='none')st.push({t:'Lateral-torsional buckling',tex:`L_b=${tf(g.Lb/12,2)}\\ \\text{ft}\\le L_p=${tf(r.Lp/12,2)}\\ \\text{ft}\\ \\Rightarrow\\ M_n=M_p`});
+ else if(t.zone==='inelastic')st.push({t:'Inelastic LTB (F2-2)',tex:`M_n=C_b\\Big[M_p-(M_p-0.7F_yS_x)\\frac{L_b-L_p}{L_r-L_p}\\Big]=${tf(g.Cb,3)}\\Big[${tf(r.Mp,0)}-(${tf(r.Mp,0)}-${tf(r.Mr,0)})\\frac{${tf(g.Lb,1)}-${tf(r.Lp,1)}}{${tf(r.Lr,1)}-${tf(r.Lp,1)}}\\Big]=${tf(g.Cb*(r.Mp-(r.Mp-r.Mr)*(g.Lb-r.Lp)/(r.Lr-r.Lp)),0)}\\ \\text{kip-in}`,x:`L<sub>p</sub> &lt; L<sub>b</sub> ≤ L<sub>r</sub>; capped at M<sub>p</sub> = ${f(r.Mp,0)} kip-in.`});
+ else st.push({t:'Elastic LTB (F2-3, F2-4)',tex:`F_{cr}=\\frac{C_b\\pi^2E}{(L_b/r_{ts})^2}\\sqrt{1+0.078\\frac{Jc}{S_xh_o}\\Big(\\frac{L_b}{r_{ts}}\\Big)^2}=\\frac{${tf(g.Cb,3)}\\pi^2(${tf(r.E,0)})}{(${tf(g.Lb/r.sc.rts,1)})^2}\\sqrt{1+0.078(${tf(r.k*1000,4)}\\times10^{-3})(${tf(g.Lb/r.sc.rts,1)})^2}=${tf(t.Fcr,2)}\\ \\text{ksi},\\quad M_n=F_{cr}S_x=${tf(t.Fcr*r.sc.Sx,0)}\\ \\text{kip-in}`,x:'L<sub>b</sub> &gt; L<sub>r</sub>; capped at M<sub>p</sub>.'});
+ if(r.flange==='noncompact')st.push({t:'Flange local buckling (F3-1)',tex:`M_n=M_p-(M_p-0.7F_yS_x)\\frac{\\lambda-\\lambda_{pf}}{\\lambda_{rf}-\\lambda_{pf}}=${tf(r.Mp,0)}-(${tf(r.Mp,0)}-${tf(r.Mr,0)})\\frac{${tf(sc.bt,2)}-${tf(r.lpf,2)}}{${tf(r.lrf,2)}-${tf(r.lpf,2)}}=${tf(r.Mflb,0)}\\ \\text{kip-in}`});
+ else if(r.flange==='slender')st.push({t:'Flange local buckling (F3-2)',tex:`M_n=\\frac{0.9Ek_cS_x}{\\lambda^2}=\\frac{0.9(${tf(r.E,0)})(${tf(r.kc,3)})(${tf(sc.Sx,1)})}{${tf(sc.bt,2)}^2}=${tf(r.Mflb,0)}\\ \\text{kip-in}`});
+ st.push({t:`Nominal and available flexural strength (${r.gov.toLowerCase()} governs)`,tex:`M_n=${tf(g.Mn,0)}\\ \\text{kip-in}=${tf(g.Mn/12,1)}\\ \\text{kip-ft},\\quad ${lr?`\\phi_bM_n=0.90(${tf(g.Mn/12,1)})`:`M_n/\\Omega_b=${tf(g.Mn/12,1)}/1.67`}=${tf(g.avail/12,1)}\\ \\text{kip-ft}`},
+ {t:'Flexure check',tex:`\\frac{${tf(g.Mmax,1)}}{${tf(g.avail/12,1)}}=${tf(r.uM,3)}\\ ${r.uM<=1?'\\le':'>'}\\ 1.0`},
+ {t:`Shear strength (G2.1${r.shA?'(a)':'(b)'})`,tex:`V_n=0.6F_yA_wC_{v1}=0.6(${tf(r.Fy,0)})(${tf(sc.d,2)}\\times${tf(sc.tw,3)})(${tf(r.Cv1,3)})=${tf(r.Vn,1)}\\ \\text{k},\\quad ${lr?`\\phi_v=${tf(r.phiv,2)}`:`\\Omega_v=${tf(r.Omv,2)}`}\\Rightarrow ${tf(r.Vav,1)}\\ \\text{k}`,x:`h/t<sub>w</sub> = ${f(sc.htw,1)} ${r.shA?'≤':'&gt;'} 2.24√(E/F<sub>y</sub>) = ${f(2.24*Math.sqrt(r.E/r.Fy),1)}. Ratio V/V<sub>avail</sub> = ${f(r.uV,3)}.`},
+ {t:'Live-load deflection',tex:`\\Delta_L=\\frac{5w_LL^4}{384EI_x}+\\frac{P_LL^3}{48EI_x}=${tf(r.dL,3)}\\ \\text{in}\\ ${r.uDL<=1?'\\le':'>'}\\ \\frac{L}{${S.limL}}=${tf(r.allL,3)}\\ \\text{in}`},
+ {t:'Total-load deflection',tex:`\\Delta_{D+L}=${tf(r.dT,3)}\\ \\text{in}\\ ${r.uDT<=1?'\\le':'>'}\\ \\frac{L}{${S.limT}}=${tf(r.allT,3)}\\ \\text{in}`,x:'Service loads, E = '+f(r.E,0)+' ksi, I<sub>x</sub> = '+f(sc.Ix,0)+' in⁴.'});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgLb(P){const r=APP.R;const o=AK.chartBase(P,'Unbraced length Lb (ft)',r&&r.lr?'φbMn (kip-ft)':'Mn/Ωb (kip-ft)');if(!r||!r.ok)return{type:'line',data:{datasets:[]},options:o};
+ const fac=r.lr?PHIB:1/OMB,Lmax=Math.max(r.Lr/12*1.6,r.g.Lb/12*1.3,10),xs=[];for(let i=0;i<=160;i++)xs.push(Lmax*i/160);
+ const cur=Cb=>xs.map(x=>({x,y:fac*Math.min(r.Mflb,ltb(r.sc,r.E,r.Fy,x*12,Cb,r.Lp,r.Lr).Mn)/12}));
+ const ymax=fac*r.Mp/12*1.12,ds=[{label:'Cb = 1.0',data:cur(1),borderColor:P.series[2],borderWidth:1.8,borderDash:[6,4],pointRadius:0}];
+ if(Math.abs(r.g.Cb-1)>0.005)ds.push({label:`Cb = ${f(r.g.Cb,2)}`,data:cur(r.g.Cb),borderColor:P.series[0],borderWidth:3,pointRadius:0});else ds[0].borderWidth=3,ds[0].borderDash=[],ds[0].borderColor=P.series[0];
+ ds.push({label:'Lp',data:[{x:r.Lp/12,y:0},{x:r.Lp/12,y:ymax}],borderColor:P.gold,borderWidth:1.6,pointRadius:0},{label:'Lr',data:[{x:r.Lr/12,y:0},{x:r.Lr/12,y:ymax}],borderColor:P.gold,borderWidth:1.6,borderDash:[3,3],pointRadius:0});
+ ds.push({label:r.lr?'Mu':'Ma',data:[{x:0,y:r.g.Mmax},{x:Lmax,y:r.g.Mmax}],borderColor:P.bad,borderDash:[8,5],borderWidth:1.8,pointRadius:0});
+ ds.push({label:'This design',type:'scatter',data:[{x:r.g.Lb/12,y:r.g.avail/12}],backgroundColor:P.bad,pointRadius:7});
+ o.scales.x.min=0;o.scales.x.max=Math.ceil(Lmax/5)*5;o.scales.y.min=0;o.scales.y.max=Math.ceil(ymax/10)*10;return{type:'line',data:{datasets:ds},options:o}}
+function cfgSp(P){const r=APP.R,S=APP.S;const o=AK.chartBase(P,'Span L (ft)','Demand / capacity');if(!r||!r.ok)return{type:'line',data:{datasets:[]},options:o};
+ const xs=[];const a=Math.max(2,Math.floor(r.L*0.4)),b=Math.ceil(r.L*1.6/5)*5;for(let i=0;i<=50;i++)xs.push(a+(b-a)*i/50);
+ const rs=xs.map(L=>{const T=Object.assign({},S,{L});if(S.br==='cust')T.Lb=Math.min(+S.Lb*L/r.L,L);return[L,calc(T)]});
+ const ser=(k,lab,c,dash)=>({label:lab,data:rs.map(([x,q])=>({x,y:q.ok?Math.min(q[k],3):NaN})),borderColor:c,borderWidth:2.2,borderDash:dash||[],pointRadius:0});
+ const ds=[ser('uM','Flexure',P.series[0]),ser('uV','Shear',P.series[2],[2,3]),ser('uDL',`Live defl. (L/${S.limL})`,P.series[3],[6,4]),ser('uDT',`Total defl. (L/${S.limT})`,P.series[4],[10,4])];
+ ds.push({label:'Limit 1.0',data:[{x:a,y:1},{x:b,y:1}],borderColor:P.bad,borderWidth:1.5,pointRadius:0});
+ ds.push({label:'This span',data:[{x:r.L,y:0},{x:r.L,y:Math.min(3,Math.max(1.2,r.maxU*1.15))}],borderColor:P.gold,borderWidth:1.5,pointRadius:0});
+ o.scales.x.min=a;o.scales.x.max=b;o.scales.y.min=0;return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- app ---------- */
+function lightest(S,r){if(S.mode==='manual')return null;let best=null;for(const k of Object.keys(SH)){const q=calc(Object.assign({},S,{shape:k}));if(q.ok&&q.pass){const w=parseFloat(k.split('X')[1]);if(!best||w<best.w||(w===best.w&&SH[k][1]<SH[best.k][1]))best={k,w}}}return best}
+const APP=AK.app({key:'structural.steel-beam',
+ defaults:{proj:'Borough hall renovation, 2nd floor beam B-3 (sample)',by:'',mode:'preset',shape:'W21X44',md:20.7,mbf:6.5,mtw:0.35,mtf:0.45,mIx:843,mZx:95.4,mSx:81.6,mry:1.26,mrts:1.6,mJ:0.77,mho:20.3,mhtw:53.6,mwt:44,
+  mat:'a992',Fy:50,E:29000,L:30,wD:0.6,wL:0.8,PD:0,PL:0,sw:true,br:'third',Lb:10,cbMode:'auto',Cb:1,method:'LRFD',limL:360,limT:240},
+ forms:{
+  '#inSec':[{k:'mode',label:'Section input',type:'seg',options:[['preset','Preset W-shape'],['manual','Manual properties']]},
+   {k:'shape',label:'Shape',type:'select',options:Object.keys(SH).map(k=>[k,`${lab(k)}  (Zx = ${SH[k][6]} in³, bf/2tf = ${SH[k][15]})`]),show:S=>S.mode==='preset'},
+   G3(S=>S.mode==='manual',[{k:'md',label:'d',unit:'in',type:'number',min:1,max:60,step:0.01},{k:'mbf',label:'b<sub>f</sub>',unit:'in',type:'number',min:1,max:30,step:0.01},{k:'mtw',label:'t<sub>w</sub>',unit:'in',type:'number',min:0.05,max:5,step:0.005},
+    {k:'mtf',label:'t<sub>f</sub>',unit:'in',type:'number',min:0.05,max:6,step:0.005},{k:'mIx',label:'I<sub>x</sub>',unit:'in⁴',type:'number',min:1,max:100000,step:1},{k:'mZx',label:'Z<sub>x</sub>',unit:'in³',type:'number',min:0.1,max:10000,step:0.1},
+    {k:'mSx',label:'S<sub>x</sub>',unit:'in³',type:'number',min:0.1,max:10000,step:0.1},{k:'mry',label:'r<sub>y</sub>',unit:'in',type:'number',min:0.1,max:10,step:0.01},{k:'mrts',label:'r<sub>ts</sub>',unit:'in',type:'number',min:0.1,max:10,step:0.01},
+    {k:'mJ',label:'J',unit:'in⁴',type:'number',min:0.001,max:1000,step:0.001},{k:'mho',label:'h<sub>o</sub>',unit:'in',type:'number',min:1,max:60,step:0.01},{k:'mhtw',label:'h/t<sub>w</sub>',type:'number',min:1,max:300,step:0.1}]),
+   {k:'mwt',label:'Self-weight',unit:'lb/ft',type:'number',min:0,max:2000,step:1,show:S=>S.mode==='manual'}],
+  '#inMat':[{k:'mat',label:'Steel grade',type:'select',options:Object.entries(MATS).map(([k,v])=>[k,v[1]])},
+   {k:'Fy',label:'Custom F<sub>y</sub>',unit:'ksi',type:'number',min:20,max:100,step:1,show:S=>S.mat==='cust'},
+   {k:'E',label:'Modulus E',unit:'ksi',type:'number',min:10000,max:40000,step:100}],
+  '#inLoad':[{k:'L',label:'Span L',unit:'ft',type:'range',min:1,max:150,smin:4,smax:60,step:0.5},
+   {grid:2,fields:[{k:'wD',label:'Dead load w<sub>D</sub>',unit:'k/ft',type:'number',min:0,max:50,step:0.01},{k:'wL',label:'Live load w<sub>L</sub>',unit:'k/ft',type:'number',min:0,max:50,step:0.01}]},
+   {grid:2,fields:[{k:'PD',label:'Midspan P<sub>D</sub>',unit:'k',type:'number',min:0,max:500,step:0.1},{k:'PL',label:'Midspan P<sub>L</sub>',unit:'k',type:'number',min:0,max:500,step:0.1}]},
+   {k:'sw',label:'Add beam self-weight to dead load',type:'check'},
+   {html:'<p class="hint">Line loads = area load &times; tributary width (e.g. 75 psf &times; 8 ft = 0.60 k/ft). Use L for floor live, roof live or snow; the same factors apply.</p>'}],
+  '#inBr':[{k:'br',label:'Brace points',type:'select',options:Object.entries(BR).map(([k,v])=>[k,v[1]])},
+   {k:'Lb',label:'Unbraced length L<sub>b</sub>',unit:'ft',type:'range',min:0,max:150,smin:0,smax:40,step:0.25,show:S=>S.br==='cust',hint:'Taken as one segment centred on midspan, where the moment is largest.'},
+   {k:'cbMode',label:'C<sub>b</sub>',type:'seg',options:[['auto','From moment diagram (F1-1)'],['cust','Enter C<sub>b</sub>']]},
+   {k:'Cb',label:'Custom C<sub>b</sub>',type:'number',min:1,max:3,step:0.01,show:S=>S.cbMode==='cust',hint:'1.0 is always conservative.'}],
+  '#inDes':[{k:'method',label:'Design method',type:'seg',options:[['LRFD','LRFD'],['ASD','ASD']]},
+   {grid:2,fields:[{k:'limL',label:'Live deflection L/',type:'number',min:60,max:2000,step:10},{k:'limT',label:'Total deflection L/',type:'number',min:60,max:2000,step:10}]},
+   {html:'<p class="hint">IBC Table 1604.3 floor members: L/360 live, L/240 total. Roofs with plaster ceiling L/360 live; confirm for the occupancy and finishes.</p>'}]},
+ calc,
+ render(S,r){const lr=S.method==='LRFD';
+  if(!r.ok){$('#rv').textContent='-';$('#rs').textContent=r.err;const st=$('#rst');st.hidden=false;st.className='status bad';st.textContent='Cannot evaluate';AK.kpis($('#kpis'),[]);AK.warns($('#warns'),[{t:r.err,cls:'bad'}]);AK.legend($('#legend'),[]);draw(S,r);return}
+  $('#rk').innerHTML=lr?'Design flexural strength &phi;<sub>b</sub>M<sub>n</sub>':'Allowable flexural strength M<sub>n</sub>/&Omega;<sub>b</sub>';$('#rv').textContent=f(r.avail/12,1);$('#ru').textContent='kip-ft';
+  $('#rs').textContent=`${lr?'Mu':'Ma'} = ${f(r.Mu,1)} kip-ft, ratio ${f(r.uM,2)} · ${r.gov.toLowerCase()}`;
+  const W=[],Mu=lr?'Mu':'Ma';
+  if(r.webNC)W.push({t:`Web h/tw = ${f(r.sc.htw,1)} exceeds λpw = ${f(r.lpw,1)}: noncompact web, Section F4 applies and is not implemented.`,cls:'bad'});
+  if(r.uM>1){let t=`${Mu} = ${f(r.g.Mmax,1)} kip-ft exceeds ${lr?'φbMn':'Mn/Ωb'} = ${f(r.avail/12,1)} kip-ft (ratio ${f(r.uM,2)}).`;
+   if(r.LbMax!=null&&r.n!==0)t+=` Bracing at Lb ≤ ${f(r.LbMax/12,2)} ft (Cb ${f(r.g.Cb,2)}) would satisfy flexure.`;else t+=r.Mflb<r.Mp?` Flange local buckling limits the section even with full bracing; choose a shape with a compact flange or Zx ≥ ${f(r.ZxReq,1)} in³.`:` Zx ≥ ${f(r.ZxReq,1)} in³ is needed even with full bracing.`;W.push({t,cls:'bad'})}
+  if(r.uV>1)W.push({t:`Shear ${f(r.Vu,1)} k exceeds ${f(r.Vav,1)} k. Use a heavier web or a deeper section.`,cls:'bad'});
+  if(r.uDL>1)W.push({t:`Live-load deflection ${f(r.dL,2)} in exceeds L/${S.limL} = ${f(r.allL,2)} in. Ix ≥ ${f(r.sc.Ix*r.uDL,0)} in⁴ needed.`,cls:'bad'});
+  if(r.uDT>1)W.push({t:`Total deflection ${f(r.dT,2)} in exceeds L/${S.limT} = ${f(r.allT,2)} in. Ix ≥ ${f(r.sc.Ix*r.uDT,0)} in⁴ needed, or camber for dead load.`,cls:'bad'});
+  if(r.flange!=='compact')W.push(`Flange is ${r.flange} (bf/2tf = ${f(r.sc.bt,2)} > ${r.flange==='slender'?'λrf = '+f(r.lrf,2):'λpf = '+f(r.lpf,2)}): F3 flange local buckling limits Mn to ${f(r.Mflb/12,1)} kip-ft (${f(100*r.Mflb/r.Mp,1)}% of Mp).`);
+  if(r.g.lt.zone==='elastic')W.push(`Lb = ${f(r.g.Lb/12,1)} ft exceeds Lr = ${f(r.Lr/12,1)} ft: elastic LTB. An added brace at midspan of the segment would halve Lb.`);
+  if(r.LbClamp)W.push('Custom Lb is longer than the span; Lb = L used.');
+  if(S.cbMode==='cust'&&r.n!==0&&S.Cb>r.g.CbAuto+0.01)W.push(`Custom Cb = ${f(S.Cb,2)} is higher than ${f(r.g.CbAuto,2)} from the moment diagram; justify it.`);
+  if(r.n===0)W.push({t:'Continuous bracing assumed: confirm deck attachment to the compression flange.',cls:'warn'});
+  if(r.pass){W.push({t:`All checks pass: flexure ${f(r.uM,2)}, shear ${f(r.uV,2)}, live deflection ${f(r.uDL,2)}, total deflection ${f(r.uDT,2)}.`,cls:'ok'})}
+  const lt=lightest(S,r);if(lt&&lt.k!==S.shape)W.push({t:`Lightest preset passing all checks with this bracing: ${lab(lt.k)}.`,cls:r.pass?'ok':'warn'});else if(!lt&&S.mode==='preset'&&!r.pass)W.push('No preset in the list passes with this bracing; add braces or use a heavier section.');
+  AK.warns($('#warns'),W);
+  const st=$('#rst');st.hidden=false;st.className='status '+(!r.covered?'warn':r.pass?'ok':'bad');st.textContent=!r.covered?'Not covered: noncompact web (F4)':r.pass?'Meets all checks':'Does not meet checks';
+  AK.kpis($('#kpis'),[{l:lr?'Mu':'Ma',v:f(r.Mu,1),u:'k-ft'},{l:lr?'φbMp':'Mp/Ωb',v:f((lr?PHIB:1/OMB)*r.Mp/12,1),u:'k-ft'},{l:'Lp · Lr',v:`${f(r.Lp/12,2)} · ${f(r.Lr/12,2)}`,u:'ft'},{l:'Lb · Cb',v:`${f(r.g.Lb/12,2)} · ${f(r.g.Cb,2)}`,u:''},
+   {l:'Flexure ratio',v:f(r.uM,2),cls:r.uM>1?'bad':'ok'},{l:lr?'Vu / φvVn':'Va / (Vn/Ωv)',v:`${f(r.Vu,1)} / ${f(r.Vav,1)}`,u:'k',cls:r.uV>1?'bad':''},
+   {l:'Live deflection',v:f(r.dL,2),u:`in (L/${f(r.dL>0?r.L*12/r.dL:Infinity,0)})`,cls:r.uDL>1?'bad':''},{l:'Total deflection',v:f(r.dT,2),u:`in (L/${f(r.dT>0?r.L*12/r.dT:Infinity,0)})`,cls:r.uDT>1?'bad':''}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cLb',cfgLb);AK.chart('cSp',cfgSp)},
+ scenarios:{cols:[['Section',(S,r)=>r.sc.name],['Fy',(S,r)=>f(r.Fy,0)],['L (ft)',(S,r)=>f(r.L,1)],['Lb (ft) / Cb',(S,r)=>r.ok?`${f(r.g.Lb/12,1)} / ${f(r.g.Cb,2)}`:'-'],['M req / avail (k-ft)',(S,r)=>r.ok?`${f(r.Mu,0)} / ${f(r.avail/12,0)}`:'-'],['Shear ratio',(S,r)=>r.ok?f(r.uV,2):'-'],['ΔL (in)',(S,r)=>r.ok?f(r.dL,2):'-'],['Result',(S,r)=>r.ok?(r.pass?'Pass':'Fail')+` (${f(r.maxU,2)})`:'-']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#bm'),1200);const lr=S.method==='LRFD',g=r.g,sc=r.sc;
+  const [c1,c2]=await Promise.all([AK.chartPNG(cfgLb,640,280),AK.chartPNG(cfgSp,640,280)]);
+  const lines=r.ok?[`Section ${sc.name}: Zx = ${sc.Zx} in3, Sx = ${sc.Sx} in3, Ix = ${sc.Ix} in4, ry = ${sc.ry} in, rts = ${sc.rts} in, J = ${sc.J} in4, ho = ${sc.ho} in`,
+   `Fy = ${f(r.Fy,1)} ksi, E = ${f(r.E,0)} ksi; bf/2tf = ${f(sc.bt,2)} (lambda_pf ${f(r.lpf,2)}, lambda_rf ${f(r.lrf,2)}): ${r.flange}; h/tw = ${f(sc.htw,1)} vs 3.76 sqrt(E/Fy) = ${f(r.lpw,1)}`,
+   `Mp = Fy Zx = ${f(r.Mp,0)} kip-in = ${f(r.Mp/12,1)} kip-ft; Mr = 0.7 Fy Sx = ${f(r.Mr,0)} kip-in`,
+   `Lp = 1.76 ry sqrt(E/Fy) = ${f(r.Lp,1)} in = ${f(r.Lp/12,2)} ft`,
+   `Jc/(Sx ho) = ${f(r.k,6)}; Lr = 1.95 rts E/(0.7Fy) sqrt(Jc/Sxho + sqrt((Jc/Sxho)^2 + 6.76(0.7Fy/E)^2)) = ${f(r.Lr,1)} in = ${f(r.Lr/12,2)} ft`,
+   `Loads (${r.combo}): w = ${f(r.aD,1)} x ${f(r.wD,3)} + ${f(r.aL,1)} x ${f(r.wL,3)} = ${f(r.wu,3)} k/ft; P = ${f(r.Pu,2)} k`,
+   `M = wL^2/8 + PL/4 = ${f(r.Mu,2)} kip-ft; V = wL/2 + P/2 = ${f(r.Vu,2)} k`,
+   r.n!==0&&`Governing segment ${f(g.x1,2)}-${f(g.x2,2)} ft: Lb = ${f(g.Lb/12,2)} ft; Mmax ${f(g.Mmax,1)}, MA ${f(g.MA,1)}, MB ${f(g.MB,1)}, MC ${f(g.MC,1)} -> Cb = ${f(g.CbAuto,3)}${S.cbMode==='cust'?` (custom ${f(g.Cb,2)} used)`:''}`,
+   `LTB zone: ${g.lt.zone}${g.lt.zone==='elastic'?`, Fcr = ${f(g.lt.Fcr,2)} ksi`:''}; Mn(LTB) = ${f(g.lt.Mn,0)} kip-in; Mn(FLB) = ${f(r.Mflb,0)} kip-in`,
+   `Mn = ${f(g.Mn,0)} kip-in = ${f(g.Mn/12,1)} kip-ft; ${lr?'phi_b Mn = 0.90 Mn':'Mn/Omega_b = Mn/1.67'} = ${f(g.avail/12,1)} kip-ft; ratio ${f(r.uM,3)}`,
+   `Vn = 0.6 Fy d tw Cv1 = 0.6 x ${f(r.Fy,0)} x ${sc.d} x ${sc.tw} x ${f(r.Cv1,3)} = ${f(r.Vn,1)} k; ${lr?`phi_v = ${r.phiv}`:`Omega_v = ${r.Omv}`} -> ${f(r.Vav,1)} k; ratio ${f(r.uV,3)}`,
+   `Delta_L = 5 wL L^4/(384 E Ix) + PL L^3/(48 E Ix) = ${f(r.dL,3)} in vs L/${S.limL} = ${f(r.allL,3)} in`,
+   `Delta_D+L = ${f(r.dT,3)} in vs L/${S.limT} = ${f(r.allT,3)} in`]:[];
+  return{title:'Steel Beam Flexure: AISC 360-22 F2/F3',short:'Steel beam | AISC 360-22 F2',filename:`Steel beam ${S.proj||''} ${sc.name}`,
+   headline:{label:lr?'Design flexural strength phi_b Mn (LRFD)':'Allowable flexural strength Mn/Omega_b (ASD)',value:r.ok?`${f(r.avail/12,1)} kip-ft  (ratio ${f(r.uM,2)})`:'-',side:r.ok?[`${lr?'Mu':'Ma'} = ${f(r.Mu,1)} kip-ft; ${r.gov.toLowerCase()}`,`Lb = ${f(g.Lb/12,2)} ft, Cb = ${f(g.Cb,2)}; Lp ${f(r.Lp/12,2)}, Lr ${f(r.Lr/12,2)} ft`,!r.covered?'NOT COVERED: NONCOMPACT WEB':r.pass?'MEETS ALL CHECKS':'DOES NOT MEET']:[]},
+   sections:[fig&&{h:'Elevation, moment diagram and section',image:fig,caption:'Braces shown as gold crosses; shaded band is the governing unbraced segment. Section drawn to scale.',maxH:250},{h:'Inputs',kv:[['Section',`${sc.name}${S.mode==='manual'?'':' (AISC Shapes Database v16.0)'}`],['Grade',S.mat==='cust'?`Custom Fy = ${S.Fy} ksi`:MATS[S.mat][1]],['E',`${f(r.E,0)} ksi`],['Span',`${f(r.L,2)} ft, simply supported`],
+     ['Uniform loads',`wD = ${f(+S.wD,3)} k/ft${r.sw?` + self-weight ${f(r.sw*1000,0)} lb/ft`:''}, wL = ${f(+S.wL,3)} k/ft`],['Midspan point loads',`PD = ${f(+S.PD,2)} k, PL = ${f(+S.PL,2)} k`],['Bracing',BR[S.br][1]+(S.br==='cust'?`, Lb = ${f(+S.Lb,2)} ft`:'')],['Cb',S.cbMode==='cust'?`Custom ${f(+S.Cb,2)}`:'From moment diagram (F1-1)'],['Method',S.method],['Deflection limits',`L/${S.limL} live, L/${S.limT} total`]]},
+    r.ok&&{h:'Results',table:{head:[['Check','Demand','Capacity','Ratio']],body:[['Flexure (kip-ft)',f(r.g.Mmax,1),f(r.avail/12,1),f(r.uM,3)],['Shear (k)',f(r.Vu,1),f(r.Vav,1),f(r.uV,3)],[`Live deflection (in), L/${S.limL}`,f(r.dL,3),f(r.allL,3),f(r.uDL,3)],[`Total deflection (in), L/${S.limT}`,f(r.dT,3),f(r.allT,3),f(r.uDT,3)]]},right:[1,2,3]},
+    r.ok&&{h:'Computation',lines},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Flexural strength against unbraced length',image:{url:c1,w:640,h:280},maxH:220},c2&&{h:'Check ratios against span',image:{url:c2,w:640,h:280},maxH:220}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions. AISC 360-22 F2/F3 and G2 only.'}}
+});
+}
+</script>
+</body>
+</html>

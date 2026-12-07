@@ -8,7 +8,7 @@ Engineering calculators for Alaimo Group disciplines. Each calculator includes:
 - The computation, with the inputs substituted into each equation, followed by the derivation, assumptions, limits of applicability and references.
 - PDF output (inputs, results, computation listing, figures), saved scenarios, and links that reproduce a set of inputs.
 
-<!-- COUNTS -->**98 calculators ready** across 9 disciplines, with 10 more on the roadmap.<!-- /COUNTS -->
+<!-- COUNTS -->**101 calculators ready** across 9 disciplines, with 7 more on the roadmap.<!-- /COUNTS -->
 
 ## Calculators
 
@@ -79,7 +79,7 @@ Engineering calculators for Alaimo Group disciplines. Each calculator includes:
 | [Site lighting levels](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/site/site-lighting.html) | Average footcandles and uniformity by the lumen method. | IES |
 | [Vehicle turning check](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/site/turning-template.html) | Swept path radius checks for design vehicles. | AASHTO |
 
-### Structural (6 ready)
+### Structural (9 ready)
 
 | Calculator | What it does | Basis |
 |---|---|---|
@@ -89,6 +89,9 @@ Engineering calculators for Alaimo Group disciplines. Each calculator includes:
 | [Cantilever retaining wall stability](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/structural/retaining-wall.html) | Overturning, sliding and bearing with Rankine earth pressure. | Rankine |
 | [Load combinations](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/structural/load-combinations.html) | LRFD and ASD combinations from dead, live, snow, wind and seismic effects. | ASCE 7-22 |
 | [Steel column axial capacity](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/structural/steel-column.html) | Flexural buckling strength by AISC 360 Chapter E. | AISC 360-22 |
+| [Steel beam flexure](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/structural/steel-beam.html) | Lateral-torsional buckling and yielding for W-shapes. | AISC 360-22 |
+| [Wood beam design](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/structural/wood-beam.html) | Sawn lumber and glulam bending, shear and deflection. | NDS 2024 |
+| [One-way slab](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/structural/one-way-slab.html) | Thickness, flexure and shrinkage steel for one-way slabs. | ACI 318-19 |
 
 ### Surveying & Geomatics (12 ready)
 
