@@ -8,14 +8,14 @@ Engineering calculators for Alaimo Group disciplines. Each calculator includes:
 - The computation, with the inputs substituted into each equation, followed by the derivation, assumptions, limits of applicability and references.
 - PDF output (inputs, results, computation listing, figures), saved scenarios, and links that reproduce a set of inputs.
 
-<!-- COUNTS -->**72 calculators ready** across 9 disciplines, with 36 more on the roadmap.<!-- /COUNTS -->
+<!-- COUNTS -->**75 calculators ready** across 9 disciplines, with 33 more on the roadmap.<!-- /COUNTS -->
 
 ## Calculators
 
 <!-- CALCS -->
 
 
-### Transportation & Traffic (9 ready)
+### Transportation & Traffic (12 ready)
 
 | Calculator | What it does | Basis |
 |---|---|---|
@@ -26,8 +26,11 @@ Engineering calculators for Alaimo Group disciplines. Each calculator includes:
 | [Signal change intervals & cycle length](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/transportation/signal-timing.html) | Yellow and all-red clearance by the ITE kinematic formula and Webster optimum cycle. | ITE, MUTCD |
 | [Flexible pavement design](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/transportation/flexible-pavement.html) | Required structural number and layer thicknesses by the AASHTO 1993 method. | AASHTO 1993 |
 | [Rigid pavement design](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/transportation/rigid-pavement.html) | PCC slab thickness by the AASHTO 1993 rigid equation. | AASHTO 1993 |
+| [Turn lane storage length](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/transportation/turn-lane-storage.html) | Left-turn storage from Poisson queue arrivals and deceleration length. | NJDOT |
 | [Crash rate](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/transportation/crash-rate.html) | Intersection and segment crash rates per MEV and per 100 MVM, with critical rate. | HSM |
+| [Spot speed study](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/transportation/speed-study.html) | 85th percentile, pace and statistics from radar counts. | ITE |
 | [Traffic growth & ESALs](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/transportation/esal.html) | Design-period ESALs from AADT, truck percentage and growth. | AASHTO 1993 |
+| [Driveway sight distance](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/transportation/parking-sight.html) | Sight distance for driveways and site access points. | NJDOT |
 
 ### Stormwater & Drainage (9 ready)
 

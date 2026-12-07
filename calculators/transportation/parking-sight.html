@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Driveway Sight Distance | Alaimo Engineering Calculators</title>
+<meta name="description" content="Sight distance for a stop-controlled driveway or site access: AASHTO Case B1/B2 departure sight triangles left and right, stopping sight distance for street traffic with grade, obstruction check and measured available distance.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Transportation &amp; Traffic</a><span class="sep">/</span><span>Driveway sight distance</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Transportation &amp; Traffic</div>
+  <h1>Driveway sight distance</h1>
+  <p>Departure sight distance for a stop-controlled driveway exit, left and right (Green Book Cases B1 and B2), and stopping sight distance for street traffic on grade, checked against measured sight distance and a roadside obstruction.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="ISD=1.47\,V\,t_g,\qquad SSD=1.47\,V\,t+\frac{V^2}{30\left(\frac{a}{32.2}\pm G\right)}" data-inline></span><small>US customary: distances in ft, V street speed in mph, t<sub>g</sub> time gap and t reaction time in s, a in ft/s&sup2;, G in ft/ft</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Street <span>Speed, lanes and grade</span></h2><div id="inSt"></div></div>
+  <div class="sec"><h2>Driveway exit <span>Stop control, design vehicle and movements</span></h2><div id="inDw"></div></div>
+  <div class="sec"><h2>Available sight distance <span>Measured from the decision point</span></h2><div id="inAv"></div></div>
+  <div class="sec"><h2>Roadside obstruction <span>Hedge, sign, wall or parked vehicle</span></h2><div id="inOb"></div></div>
+  <div class="sec"><h2>Design parameters <span>Green Book values, editable</span></h2><div id="inAdj"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="plan" viewBox="0 0 800 520" role="img" aria-label="Plan of the driveway and street with sight triangles to the left and right"></svg>
+   <div class="qbox"><div class="k" id="rk">Required ISD, left / right</div><div class="q"><span id="rv">-</span><small id="ru">ft</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>Required sight distance against street speed, and the clear setback the sight lines need along the street.</p>
+ <div class="charts">
+  <div class="card"><h3>Sight distance against street speed</h3><p class="sub">ISD for the exit movements and SSD for street traffic from each side, with this driveway's adjustments. Horizontal lines: effective available distance left and right.</p><div class="cfig"><canvas id="cV"></canvas></div></div>
+  <div class="card"><h3>Clear setback along the street</h3><p class="sub">Sight line offset from the edge of travelled way against distance from the driver's eye, for the ISD triangle each side. Anything closer to the street than the line and taller than about 3.5 ft blocks the view. The dot is the obstruction.</p><div class="cfig"><canvas id="cE"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. Main St site driveway, hedge trimmed" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Time gaps</b>Base gaps for stop control on a two-lane street, as on the intersection sight distance page: B1 left turn 7.5 / 9.5 / 11.5 s, B2 right turn 6.5 / 8.5 / 10.5 s (car / single-unit / combination truck). B1 adds 0.5 s (car) or 0.7 s (truck) per lane from the left beyond one. An exit upgrade above 3% adds 0.2 s/% (B1) or 0.1 s/% (B2) times the grade.</div>
+  <div><b>2. Which side needs what</b>Left: max of B1 (left out) and B2 (right out). Right: B1 only, since a right turn crosses no traffic from the right. ISD = 1.47V t<sub>g</sub>, rounded up to 5 ft.</div>
+  <div><b>3. SSD for street traffic</b>SSD = 1.47Vt + V&sup2;/[30(a/32.2 + G)], rounded up to 5 ft. Traffic from the left climbs the street grade G (positive rising to the right); traffic from the right descends it.</div>
+  <div><b>4. Obstruction</b>The sight line from the eye (offset a from the edge) to the approaching vehicle (lane centre, offset y<sub>l</sub> into the street) is a straight line. An obstruction at (x<sub>o</sub>, y<sub>o</sub>) inside it limits the view to x<sub>o</sub>(a + y<sub>l</sub>)/(a &minus; y<sub>o</sub>) (Theorem 4). Effective available = min(measured, limited).</div>
+  <div><b>5. Checks</b>Each required side: available &ge; ISD meets; SSD &le; available &lt; ISD meets SSD only (the Green Book minimum where ISD cannot be provided); available &lt; SSD fails. The speed supported is S/(1.47t<sub>g</sub>) for ISD and the positive root of the SSD quadratic.</div>
+  <div><b>6. No solver</b>All results are closed form; no iteration or tolerance is involved.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) The driveway exit is stop controlled; the street is uncontrolled. (2) Street vehicles approach at the design speed and do not slow for the exiting vehicle. (3) Driver eye and approaching vehicle 3.5 ft above the pavement for ISD; object 2.0 ft for SSD. (4) Straight, flat-crowned street in plan near the driveway; the sight line is horizontal. (5) Vehicles from the left use the near lane, from the right the first lane beyond the centreline.</p>
+
+ <div class="thm"><b>1. Departure sight distance.</b> A street vehicle at V mph covers 1.4667V ft/s (5280 ft/mi &divide; 3600 s/h). To give the exiting driver a gap of t<sub>g</sub> seconds it must be visible at
+  <div class="eq" data-tex="ISD=\Big(V\,\frac{5280}{3600}\Big)t_g=1.4667\,V\,t_g\approx1.47\,V\,t_g"></div>
+  The time gaps are field values of the gap most drivers accept (NCHRP Report 383), longer for slower-accelerating vehicles and for left turns, which must clear the near lane and merge into the far one.</div>
+
+ <div class="thm"><b>2. Stopping sight distance on grade.</b> Brake reaction distance vt plus braking distance on grade G with deceleration a: along the slope, the deceleration available is a + gG.
+  <div class="eq" data-tex="SSD=vt+\frac{v^2}{2(a+gG)}=1.467Vt+\frac{(1.467V)^2}{2\cdot32.2\left(\frac{a}{32.2}+G\right)}=1.47Vt+\frac{V^2}{30\left(\frac{a}{32.2}+G\right)}"></div>
+  Units of the 30: 2 &times; 32.2 ft/s&sup2; &divide; 1.4667&sup2; (ft/s per mph)&sup2; = 29.94 &asymp; 30 mph&sup2;/ft. On level ground with a = 11.2 ft/s&sup2; this is 1.075V&sup2;/a; t = 2.5 s and a = 11.2 ft/s&sup2; are the Green Book design values.</div>
+
+ <div class="thm"><b>3. Sight triangle legs.</b> With the decision point a = 14.5 ft from the edge of travelled way (typical; up to 18 ft), lane width w and n<sub>L</sub> lanes carrying traffic from the left:
+  <div class="eq" data-tex="a_L=a+\frac{w}{2},\qquad a_R=a+n_Lw+\frac{w}{2},\qquad b=ISD"></div></div>
+
+ <div class="thm"><b>4. Theorem: an obstruction at (x<sub>o</sub>, y<sub>o</sub>) limits the sight distance to x<sub>o</sub>(a + y<sub>l</sub>)/(a &minus; y<sub>o</sub>).</b> Place the eye at (0, a), measuring y from the edge of travelled way into the site, and the approaching vehicle on the lane centre y = &minus;y<sub>l</sub>. The sight line to a vehicle at distance b is
+  <div class="eq" data-tex="y(x)=a-(a+y_l)\frac{x}{b},\qquad 0\le x\le b"></div>
+  An obstruction blocks it when y<sub>o</sub> &lt; y(x<sub>o</sub>). The farthest visible point is where the line from the eye grazing the obstruction corner reaches the lane centre. By similar triangles, the drop from the eye is a &minus; y<sub>o</sub> over x<sub>o</sub> and a + y<sub>l</sub> over S:
+  <div class="eq" data-tex="\frac{a-y_o}{x_o}=\frac{a+y_l}{S}\quad\Longrightarrow\quad S=\frac{x_o\,(a+y_l)}{a-y_o},\qquad y_o<a"></div>
+  S grows without bound as y<sub>o</sub> &rarr; a, so moving an obstruction back toward the eye line is the most effective fix, and the required clear setback at x<sub>o</sub> is y(x<sub>o</sub>), linear in x<sub>o</sub>. &#8718;</div>
+
+ <div class="thm"><b>5. Inverse: speed supported.</b> For available S, the ISD speed is V = S/(1.47t<sub>g</sub>). For SSD, c<sub>2</sub>V&sup2; + 1.47tV &minus; S = 0 with c<sub>2</sub> = 1/[30(a/32.2 + G)], so V = [&minus;1.47t + &radic;((1.47t)&sup2; + 4c<sub>2</sub>S)]/(2c<sub>2</sub>).</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Stop-controlled exits only. Entering left turns from the street (Case F), signalized driveways and yield control use other criteria.</li>
+  <li>Speed: use the design speed, or the 85th-percentile speed where it is higher. Many agencies set driveway sight distance by their own table; NJDOT state highways are governed by the State Highway Access Management Code (N.J.A.C. 16:47), and county and municipal ordinances may differ.</li>
+  <li>Horizontal and vertical curves on the street change the sight line; measure the available distance in the field or from the profile with eye and object heights 3.5 ft.</li>
+  <li>The obstruction check is two-dimensional. Low objects (under about 2.5 to 3 ft), and tree trunks with high canopies, may not block; parked vehicles and snow banks often do.</li>
+  <li>Multi-lane streets with medians and two-stage exits should be analysed on the intersection sight distance page.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>AASHTO (2018). A Policy on Geometric Design of Highways and Streets, 7th ed. Ch. 3 (stopping sight distance, Eq. 3-2 and 3-3) and Ch. 9 (intersection sight distance, Case B). <a href="https://store.transportation.org/">store.transportation.org</a></li>
+  <li>Harwood, D. W. et al. (1996). Intersection Sight Distance. NCHRP Report 383, Transportation Research Board.</li>
+  <li>Gattis, J. L. et al. (2010). Guide for the Geometric Design of Driveways. NCHRP Report 659, Transportation Research Board.</li>
+  <li>N.J.A.C. 16:47, State Highway Access Management Code, New Jersey Department of Transportation.</li>
+  <li>Michigan DOT (2018 update). Sight Distance Guidelines, according to the 2018 AASHTO Green Book. <a href="https://mdotjboss.state.mi.us/TSSD/getTSDocument.htm?docGuid=7608e140-5def-4ad2-90c9-40e4abb822a5&amp;fileName=mdot_sight_distance_guidelines.pdf">mdotjboss.state.mi.us</a></li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,svg,pal}=AK;
+/* Base time gaps (s), stop control, two-lane street, grade <= 3%: same constants as intersection-sight.html (AASHTO 2018 Ch. 9, Case B). */
+const VEH={P:'Passenger car',SU:'Single-unit truck',CT:'Combination truck'};
+const TG={B1:{P:7.5,SU:9.5,CT:11.5},B2:{P:6.5,SU:8.5,CT:10.5}};
+const ceil5=x=>Math.ceil(x/5-1e-9)*5;
+
+/* ---------- pure calculation ---------- */
+function gap(S,cs,veh,dg){const add=veh==='P'?S.laneP:S.laneT,nx=cs==='B1'?Math.max(0,S.nL-1):0,g=dg==null?S.dg:dg,rate=cs==='B1'?S.grB1:S.grB2,gAdd=g>3?rate*g:0;
+ return{t0:TG[cs][veh],nx,lane:add*nx,gAdd,t:TG[cs][veh]+add*nx+gAdd}}
+const isdOf=(V,t,rd)=>{const c=1.47*V*t;return rd?ceil5(c):c};
+function ssdOf(V,t,a,G){const d=a/32.2+G;return d>0?1.47*V*t+V*V/(30*d):NaN}
+function vSSD(Sav,t,a,G){const d=a/32.2+G;if(!(d>0)||!(Sav>0))return NaN;const c2=1/(30*d),b=1.47*t;return(-b+Math.sqrt(b*b+4*c2*Sav))/(2*c2)}
+function limitBy(a,yl,xo,yo){if(!(xo>0))return Infinity;if(yo<=-yl)return xo;if(yo>=a)return Infinity;return xo*(a+yl)/(a-yo)}
+function calc(S){const V=S.V,r={V};
+ r.B1=gap(S,'B1',S.veh);r.B2=gap(S,'B2',S.veh);
+ r.B1.isdC=1.47*V*r.B1.t;r.B1.isd=isdOf(V,r.B1.t,S.round);r.B2.isdC=1.47*V*r.B2.t;r.B2.isd=isdOf(V,r.B2.t,S.round);
+ const left=[S.lo&&'B1',S.ro&&'B2'].filter(Boolean),right=S.lo?['B1']:[];
+ const gov=l=>l.reduce((m,c)=>(!m||r[c].isd>r[m].isd)?c:m,null);r.govL=gov(left);r.govR=gov(right);
+ r.needL=r.govL?r[r.govL].isd:0;r.needR=r.govR?r[r.govR].isd:0;r.tL=r.govL?r[r.govL].t:NaN;r.tR=r.govR?r[r.govR].t:NaN;
+ const G=S.G/100;r.GL=G;r.GR=-G;
+ r.ssdLc=ssdOf(V,S.t,S.a,r.GL);r.ssdRc=ssdOf(V,S.t,S.a,r.GR);r.ssdL=S.round?ceil5(r.ssdLc):r.ssdLc;r.ssdR=S.round?ceil5(r.ssdRc):r.ssdRc;r.ssdLev=ssdOf(V,S.t,S.a,0);
+ r.ylL=S.w/2;r.ylR=S.nL*S.w+S.w/2;r.aL=S.dp+r.ylL;r.aR=S.dp+r.ylR;
+ // obstruction
+ const ob=S.obS;r.limL=ob==='left'?limitBy(S.dp,r.ylL,S.xo,S.yo):Infinity;r.limR=ob==='right'?limitBy(S.dp,r.ylR,S.xo,S.yo):Infinity;
+ r.effL=Math.min(S.availL,r.limL);r.effR=Math.min(S.availR,r.limR);
+ // sight line offset at the obstruction for the ISD triangle (and SSD)
+ const yAt=(yl,b,x)=>b>0?S.dp-(S.dp+yl)*x/b:NaN;r.yAt=yAt;
+ if(ob!=='none'){const yl=ob==='left'?r.ylL:r.ylR,b=ob==='left'?(r.govL?r.needL:r.ssdL):(r.govR?r.needR:r.ssdR);r.obReq=S.xo<=b?yAt(yl,b,S.xo):-Infinity;r.obBlocks=S.xo>0&&S.xo<=b&&S.yo<r.obReq-1e-9;r.obB=b}
+ // checks per side: 'isd' | 'ssd' | 'fail' | 'na'
+ const chk=(need,eff,ssd,has)=>!has?'na':!(eff>=ssd-1e-9)?'fail':eff>=need-1e-9?'isd':'ssd';
+ r.cL=chk(r.needL,r.effL,r.ssdL,!!r.govL);r.cR=chk(r.needR,r.effR,r.ssdR,!!r.govR);
+ // right side needs SSD for street traffic from the right even for right-out only
+ r.cRssd=r.effR>=r.ssdR-1e-9;r.cLssd=r.effL>=r.ssdL-1e-9;
+ const cs=[r.cL,r.cR].filter(c=>c!=='na');r.any=cs.length>0;
+ r.overall=!r.any?'na':(cs.includes('fail')||!r.cRssd||!r.cLssd)?'fail':cs.includes('ssd')?'ssd':'isd';
+ r.vIsdL=r.govL?r.effL/(1.47*r.tL):NaN;r.vIsdR=r.govR?r.effR/(1.47*r.tR):NaN;
+ r.vSsdL=vSSD(r.effL,S.t,S.a,r.GL);r.vSsdR=vSSD(r.effR,S.t,S.a,r.GR);
+ return r}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#plan');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const defs=svg('defs',{},s),mk=svg('marker',{id:'dsar',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:6,markerHeight:6,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:P.ink},mk);
+ const W=(S.nL+S.nR)*S.w,bL=r.govL?r.needL:0,bR=r.govR?r.needR:0;
+ const mL=Math.max(bL,r.ssdL||0,Math.min(S.availL,1.5*Math.max(bL,r.ssdL||0,100)),S.obS==='left'?S.xo:0,60)*1.06,mR=Math.max(bR,r.ssdR||0,Math.min(S.availR,1.5*Math.max(bR,r.ssdR||0,100)),S.obS==='right'?S.xo:0,60)*1.06;
+ const sx=720/(mL+mR),x0=40+mL*sx,sy=Math.min(140/(W+S.dp+12),10),y0=Math.max(330,252+W*sy),X=x=>x0+x*sx,Y=y=>y0+y*sy; // y: + into site, - into street
+ const pave=P.dark?'#3a4658':'#cfcabe',site=P.dark?'#24382c':'#dfe6d3',wl=P.dark?'#dfe5ee':'#ffffff',okc=c=>c==='isd'?P.ok:c==='ssd'?P.warn:P.bad;
+ svg('rect',{x:0,y:Y(0),width:800,height:Y(S.dp+60)-Y(0),fill:site},s);
+ svg('rect',{x:0,y:Y(-W),width:800,height:Y(0)-Y(-W),fill:pave},s);
+ const dwW=Math.max(34,24*sx);svg('rect',{x:x0-dwW/2,y:Y(0),width:dwW,height:Y(S.dp+60)-Y(0),fill:pave},s);
+ [0,-W].forEach(y=>svg('line',{x1:0,y1:Y(y),x2:800,y2:Y(y),stroke:P.ink,'stroke-width':1.5},s));
+ svg('line',{x1:0,y1:Y(-S.nL*S.w),x2:800,y2:Y(-S.nL*S.w),stroke:P.gold,'stroke-width':2.5},s);
+ for(let i=1;i<S.nL;i++)svg('line',{x1:0,y1:Y(-i*S.w),x2:800,y2:Y(-i*S.w),stroke:wl,'stroke-width':1.5,'stroke-dasharray':'10 10'},s);
+ for(let i=1;i<S.nR;i++)svg('line',{x1:0,y1:Y(-S.nL*S.w-i*S.w),x2:800,y2:Y(-S.nL*S.w-i*S.w),stroke:wl,'stroke-width':1.5,'stroke-dasharray':'10 10'},s);
+ svg('text',{x:16,y:Y(-r.ylL)+5,'font-size':15,fill:P.ink,text:'→'},s);svg('text',{x:784,y:Y(-r.ylR)+5,'text-anchor':'end','font-size':15,fill:P.ink,text:'←'},s);
+ // triangles
+ const tri=(b,yl,dir,col)=>svg('polygon',{points:`${X(0)},${Y(S.dp)} ${X(0)},${Y(-yl)} ${X(dir*b)},${Y(-yl)}`,fill:col,'fill-opacity':.22,stroke:col,'stroke-width':2},s);
+ if(r.govL)tri(bL,r.ylL,-1,okc(r.cL));if(r.govR)tri(bR,r.ylR,1,okc(r.cR));
+ // SSD markers and measured / effective available
+ const tick=(x,yl,col,w2)=>svg('line',{x1:X(x),y1:Y(-yl)-9,x2:X(x),y2:Y(-yl)+9,stroke:col,'stroke-width':w2||3},s);
+ const ob=P.ink;
+ if(S.availL<=mL)tick(-S.availL,r.ylL,ob);if(S.availR<=mR)tick(S.availR,r.ylR,ob);
+ const dia=(x,yl,col)=>svg('path',{d:`M${X(x)},${Y(-yl)-8} l7,8 l-7,8 l-7,-8 z`,fill:col,stroke:P.ink,'stroke-width':1},s);
+ if(Number.isFinite(r.ssdL))dia(-r.ssdL,r.ylL,P.series[2]);if(Number.isFinite(r.ssdR))dia(r.ssdR,r.ylR,P.series[2]);
+ // obstruction
+ if(S.obS!=='none'&&S.xo>0){const dir=S.obS==='left'?-1:1,yl=dir<0?r.ylL:r.ylR,bx=X(dir*S.xo),c=r.obBlocks?P.bad:(P.dark?'#5f8f5a':'#4f7a3f');
+  const ow=Math.max(10,12*sx);svg('rect',{x:dir<0?bx-ow:bx,y:Y(S.yo),width:ow,height:Math.max(8,Y(S.yo+6)-Y(S.yo)),rx:3,fill:c,stroke:P.ink,'stroke-width':1},s);
+  const lim=dir<0?r.limL:r.limR;if(Number.isFinite(lim)&&lim<(dir<0?mL:mR)){svg('line',{x1:X(0),y1:Y(S.dp),x2:X(dir*lim),y2:Y(-yl),stroke:P.bad,'stroke-width':1.6,'stroke-dasharray':'6 4'},s)}
+  svg('text',{x:dir<0?bx-ow-6:bx+ow+6,y:(Y(S.yo)+Y(S.yo+6))/2+4,'text-anchor':dir<0?'end':'start','font-size':12,'font-weight':600,fill:c,text:`obstruction ${f(S.xo,0)} ft, ${f(S.yo,1)} ft back`},s)}
+ // exiting vehicle and eye
+ svg('rect',{x:X(0)-6,y:Y(S.dp)-2,width:12,height:Math.max(18,16*sy*0.5),rx:3,fill:P.gold},s);svg('circle',{cx:X(0),cy:Y(S.dp),r:4.5,fill:P.bad},s);
+ // labels above street
+ const lab=(x,y,t,col,anc)=>svg('text',{x,y,'text-anchor':anc||'middle','font-size':13,'font-weight':700,fill:col,text:t},s);
+ const yTop=Y(-W);
+ if(r.govL){lab(Math.max(90,X(-bL/2)),yTop-28,`ISD ${f(bL,0)} ft (${r.govL})`,okc(r.cL))}
+ lab(Math.max(90,X(-(r.ssdL||0)/2)),yTop-10,`SSD ${f(r.ssdL,0)} ft`,P.series[2]);
+ if(r.govR){lab(Math.min(710,X(bR/2)),yTop-28,`ISD ${f(bR,0)} ft (B1)`,okc(r.cR))}
+ lab(Math.min(710,X((r.ssdR||0)/2)),yTop-10,`SSD ${f(r.ssdR,0)} ft`,P.series[2]);
+ // dp dimension
+ const dd=S.obS==='right'?-1:1,dxp=X(0)+dd*(dwW/2+12);svg('line',{x1:dxp,y1:Y(0),x2:dxp,y2:Y(S.dp),stroke:P.ink,'stroke-width':1.2,'marker-start':'url(#dsar)','marker-end':'url(#dsar)'},s);
+ svg('text',{x:dxp+dd*6,y:(Y(0)+Y(S.dp))/2+4,'text-anchor':dd<0?'end':'start','font-size':12,fill:P.ink,text:`${f(S.dp,1)} ft`},s);
+ svg('text',{x:X(0),y:Y(S.dp)+44,'text-anchor':'middle','font-size':12,fill:P.ink,'font-weight':600,text:'driveway (stop)'},s);
+ svg('text',{x:X(-mL*0.5),y:Y(S.dp)+72,'text-anchor':'middle','font-size':12,fill:P.ink,text:`available left ${f(r.effL,0)} ft${r.effL<S.availL?' (obstructed)':''}`},s);
+ svg('text',{x:X(mR*0.5),y:Y(S.dp)+72,'text-anchor':'middle','font-size':12,fill:P.ink,text:`available right ${f(r.effR,0)} ft${r.effR<S.availR?' (obstructed)':''}`},s);
+ // caption and scale
+ const nice=[25,50,100,200,250,500],bl=nice.find(v=>v*sx>=70)||500;svg('line',{x1:770-bl*sx,y1:500,x2:770,y2:500,stroke:P.ink,'stroke-width':3},s);svg('text',{x:770-bl*sx/2,y:492,'text-anchor':'middle','font-size':12,fill:P.ink,text:`${bl} ft along street`},s);
+ svg('text',{x:20,y:486,'font-size':13,fill:P.ink,'font-weight':600,text:`${S.V} mph · ${VEH[S.veh]} · grade ${f(S.G,1)}% rising to the right`},s);
+ svg('text',{x:20,y:504,'font-size':12,fill:P.mute,text:`Lateral scale exaggerated ${f(sy/sx,1)}×. Red dot: driver eye.`},s);
+ AK.legend($('#legend'),[[P.ok,'Triangle meets ISD'],[P.warn,'Meets SSD only'],[P.bad,'Fails SSD / blocking'],[P.series[2],'SSD for street traffic'],[ob,'Measured sight distance'],[P.gold,'Exiting vehicle']])}
+
+/* ---------- live proof (Part 1) ---------- */
+function live(S,r){const st=[],add=S.veh==='P'?S.laneP:S.laneT;
+ [['B1',S.lo,'left turn out'],['B2',S.ro,'right turn out']].forEach(([c,on,nm])=>{if(!on)return;const g=r[c];
+  st.push({t:`${c} ${nm}: time gap`,tex:`t_g=${tf(g.t0,1)}+${tf(add,1)}(${g.nx})+${g.gAdd>0?`${tf(c==='B1'?S.grB1:S.grB2,2)}(${tf(S.dg,1)})`:'0'}=${tf(g.t,2)}\\ \\text{s}`,x:`${VEH[S.veh]}; exit grade ${S.dg>3?'above 3%: adjustment applies':'3% or less: no adjustment'}.`},
+   {t:`${c} ${nm}: ISD`,tex:`ISD=1.47(${tf(S.V,0)})(${tf(g.t,2)})=${tf(g.isdC,1)}\\ \\text{ft}${S.round?`\\ \\rightarrow\\ ${tf(g.isd,0)}\\ \\text{ft}`:''}`})});
+ st.push({t:'SSD, street traffic from the left',tex:`SSD_L=1.47(${tf(S.V,0)})(${tf(S.t,1)})+\\frac{${tf(S.V,0)}^2}{30\\left(\\frac{${tf(S.a,1)}}{32.2}${r.GL>=0?'+':'-'}${tf(Math.abs(r.GL),3)}\\right)}=${tf(r.ssdLc,1)}\\ \\text{ft}${S.round?`\\rightarrow ${tf(r.ssdL,0)}`:''}`,x:`G = ${f(r.GL*100,1)}% for this direction (+ upgrade).`},
+  {t:'SSD, street traffic from the right',tex:`SSD_R=1.47(${tf(S.V,0)})(${tf(S.t,1)})+\\frac{${tf(S.V,0)}^2}{30\\left(\\frac{${tf(S.a,1)}}{32.2}${r.GR>=0?'+':'-'}${tf(Math.abs(r.GR),3)}\\right)}=${tf(r.ssdRc,1)}\\ \\text{ft}${S.round?`\\rightarrow ${tf(r.ssdR,0)}`:''}`,x:`G = ${f(r.GR*100,1)}% for this direction.`},
+  {t:'Sight triangle legs',tex:`a_L=${tf(S.dp,1)}+\\frac{${tf(S.w,1)}}{2}=${tf(r.aL,1)}\\ \\text{ft},\\quad a_R=${tf(S.dp,1)}+${S.nL}(${tf(S.w,1)})+\\frac{${tf(S.w,1)}}{2}=${tf(r.aR,1)}\\ \\text{ft}`});
+ if(S.obS!=='none'){const L=S.obS==='left',yl=L?r.ylL:r.ylR,lim=L?r.limL:r.limR;
+  st.push({t:`Obstruction on the ${S.obS}`,tex:`y(${tf(S.xo,0)})=${tf(S.dp,1)}-(${tf(S.dp,1)}+${tf(yl,1)})\\frac{${tf(S.xo,0)}}{${tf(r.obB,0)}}=${tf(r.obReq,2)}\\ \\text{ft}\\ ${r.obBlocks?'>':'\\le'}\\ y_o=${tf(S.yo,1)}`,x:r.obBlocks?'The obstruction is inside the sight triangle.':'The obstruction is clear of the sight line.'},
+   {t:'Sight distance past the obstruction',tex:Number.isFinite(lim)?`S_{lim}=\\frac{x_o(a+y_l)}{a-y_o}=\\frac{${tf(S.xo,0)}(${tf(S.dp,1)}+${tf(yl,1)})}{${tf(S.dp,1)}-${tf(S.yo,1)}}=${tf(lim,0)}\\ \\text{ft}`:`y_o\\ge a:\\ \\text{no limit}`})}
+ st.push({t:'Left: required vs available',tex:`S_L=\\min(${tf(S.availL,0)},${Number.isFinite(r.limL)?tf(r.limL,0):'\\infty'})=${tf(r.effL,0)}\\ \\text{ft};\\quad ISD_L=${r.govL?tf(r.needL,0):'-'},\\ SSD_L=${tf(r.ssdL,0)}`,x:r.govL?`${r.cL==='isd'?'Meets ISD':r.cL==='ssd'?'Meets SSD only':'Below SSD'}; supports ${f(r.vIsdL,1)} mph (ISD), ${f(r.vSsdL,1)} mph (SSD).`:'No exit movement needs the left view.'},
+  {t:'Right: required vs available',tex:`S_R=\\min(${tf(S.availR,0)},${Number.isFinite(r.limR)?tf(r.limR,0):'\\infty'})=${tf(r.effR,0)}\\ \\text{ft};\\quad ISD_R=${r.govR?tf(r.needR,0):'-'},\\ SSD_R=${tf(r.ssdR,0)}`,x:r.govR?`${r.cR==='isd'?'Meets ISD':r.cR==='ssd'?'Meets SSD only':'Below SSD'}; supports ${f(r.vIsdR,1)} mph (ISD), ${f(r.vSsdR,1)} mph (SSD).`:'Right-out only: ISD to the right not required; SSD still applies to street traffic.'});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgV(P){const S=APP.S,r=APP.R,ds=[],b1=[],b2=[],sl=[],sr=[];
+ for(let V=15;V<=65;V+=1){b1.push({x:V,y:isdOf(V,r.B1.t,S.round)});b2.push({x:V,y:isdOf(V,r.B2.t,S.round)});const a=ssdOf(V,S.t,S.a,r.GL),b=ssdOf(V,S.t,S.a,r.GR);sl.push({x:V,y:S.round?ceil5(a):a});sr.push({x:V,y:S.round?ceil5(b):b})}
+ if(S.lo)ds.push({label:'ISD B1 (left out)',data:b1,borderColor:P.series[0],borderWidth:2.5,pointRadius:0});
+ if(S.ro)ds.push({label:'ISD B2 (right out)',data:b2,borderColor:P.series[0],borderDash:[6,4],borderWidth:2,pointRadius:0});
+ ds.push({label:'SSD from left',data:sl,borderColor:P.series[2],borderWidth:2,pointRadius:0},{label:'SSD from right',data:sr,borderColor:P.series[2],borderDash:[3,3],borderWidth:2,pointRadius:0});
+ ds.push({label:'Available left',data:[{x:15,y:r.effL},{x:65,y:r.effL}],borderColor:P.bad,borderDash:[8,4],borderWidth:1.6,pointRadius:0});
+ ds.push({label:'Available right',data:[{x:15,y:r.effR},{x:65,y:r.effR}],borderColor:P.gold,borderDash:[8,4],borderWidth:1.6,pointRadius:0});
+ const pts=[];if(r.govL)pts.push({x:S.V,y:r.needL});if(r.govR)pts.push({x:S.V,y:r.needR});ds.push({label:'Design ISD (L, R)',type:'scatter',data:pts,backgroundColor:P.gold,borderColor:P.ink,pointRadius:7});
+ const o=AK.chartBase(P,'Street speed (mph)','Sight distance (ft)');o.scales.x.min=15;o.scales.x.max=65;o.scales.y.min=0;
+ const top=Math.max(...b1.map(p=>p.y))*1.05;if(Math.max(r.effL,r.effR)>top*1.4)o.scales.y.max=Math.ceil(top/100)*100;return{type:'line',data:{datasets:ds},options:o}}
+function cfgE(P){const S=APP.S,r=APP.R,ds=[],env=(yl,b)=>{const d=[];for(let i=0;i<=40;i++){const x=b*i/40;d.push({x,y:S.dp-(S.dp+yl)*x/b})}return d};
+ if(r.govL)ds.push({label:`Left, b = ${f(r.needL,0)} ft`,data:env(r.ylL,r.needL),borderColor:P.series[0],borderWidth:2.5,pointRadius:0});
+ if(r.govR)ds.push({label:`Right, b = ${f(r.needR,0)} ft`,data:env(r.ylR,r.needR),borderColor:P.series[3],borderWidth:2.5,pointRadius:0});
+ if(Number.isFinite(r.ssdL))ds.push({label:'Left, SSD',data:env(r.ylL,r.ssdL),borderColor:P.series[0],borderDash:[5,4],borderWidth:1.5,pointRadius:0});
+ if(Number.isFinite(r.ssdR))ds.push({label:'Right, SSD',data:env(r.ylR,r.ssdR),borderColor:P.series[3],borderDash:[5,4],borderWidth:1.5,pointRadius:0});
+ ds.push({label:'Edge of travelled way',data:[{x:0,y:0},{x:Math.max(r.needL,r.needR,r.ssdL||0,r.ssdR||0,S.obS!=='none'?S.xo:0),y:0}],borderColor:P.mute,borderWidth:1,pointRadius:0});
+ if(S.obS!=='none')ds.push({label:`Obstruction (${S.obS})`,type:'scatter',data:[{x:S.xo,y:S.yo}],backgroundColor:r.obBlocks?P.bad:P.ok,borderColor:P.ink,pointRadius:8,pointStyle:'rectRot'});
+ const o=AK.chartBase(P,"Distance along street from the driver's eye (ft)",'Sight line offset behind edge (ft)');o.scales.x.min=0;o.scales.y.min=-5;o.scales.y.max=Math.ceil(S.dp+3);return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'transportation.parking-sight',
+ defaults:{proj:'Sample: proposed retail driveway on Main St (CR 6xx)',by:'',V:35,nL:1,nR:1,w:12,G:2,veh:'P',lo:true,ro:true,dg:2,dp:14.5,availL:450,availR:420,obS:'right',xo:60,yo:12,laneP:0.5,laneT:0.7,grB1:0.2,grB2:0.1,t:2.5,a:11.2,round:true},
+ forms:{
+  '#inSt':[{k:'V',label:'Street design or 85th-percentile speed',unit:'mph',type:'range',min:15,max:65,smin:15,smax:60,step:5},
+   {grid:2,fields:[{k:'nL',label:'Lanes, traffic from left',type:'number',min:1,max:3,step:1},{k:'nR',label:'Lanes, traffic from right',type:'number',min:1,max:3,step:1}]},
+   {k:'w',label:'Lane width',unit:'ft',type:'number',min:9,max:16,step:0.5},
+   {k:'G',label:'Street grade, rising to the right',unit:'%',type:'range',min:-12,max:12,smin:-8,smax:8,step:0.1,hint:'As seen by the exiting driver. Traffic from the right descends a positive grade.'}],
+  '#inDw':[{k:'veh',label:'Design vehicle',type:'seg',options:[['P','Passenger car'],['SU','SU truck'],['CT','Comb. truck']]},
+   {grid:2,fields:[{k:'lo',label:'Left turn out (B1)',type:'check'},{k:'ro',label:'Right turn out (B2)',type:'check'}]},
+   {k:'dg',label:'Driveway exit grade (upgrade +)',unit:'%',type:'range',min:-15,max:15,smin:-8,smax:10,step:0.1,hint:'Time gap adjustment applies to upgrades above 3%.'},
+   {k:'dp',label:'Decision point from edge of travelled way',unit:'ft',type:'range',min:10,max:18,smin:10,smax:18,step:0.5,hint:'Green Book: 14.5 ft typical, up to 18 ft. Some agencies use 10 ft for low-volume driveways; confirm.'}],
+  '#inAv':[{grid:2,fields:[{k:'availL',label:'Measured, to the left',unit:'ft',type:'number',min:0,max:5000,step:5},{k:'availR',label:'Measured, to the right',unit:'ft',type:'number',min:0,max:5000,step:5}]},
+   {html:'<p class="note">Eye 3.5 ft at the decision point to an object 3.5 ft high on the approach lane centre, measured along the street.</p>'}],
+  '#inOb':[{k:'obS',label:'Obstruction',type:'seg',options:[['none','None'],['left','Left'],['right','Right']]},
+   {grid:2,show:S=>S.obS!=='none',fields:[{k:'xo',label:'Along street from eye',unit:'ft',type:'number',min:0,max:2000,step:1},{k:'yo',label:'Back from edge',unit:'ft',type:'number',min:-10,max:60,step:0.5}]},
+   {html:'<p class="note">Nearest corner of the obstruction to the sight line. Back from edge = distance behind the edge of travelled way (curb face), toward the site.</p>',show:S=>S.obS!=='none'}],
+  '#inAdj':[{grid:2,fields:[{k:'laneP',label:'Per lane, car',unit:'s',type:'number',min:0,max:2,step:0.1},{k:'laneT',label:'Per lane, trucks',unit:'s',type:'number',min:0,max:2,step:0.1}]},
+   {grid:2,fields:[{k:'grB1',label:'Grade, B1',unit:'s/%',type:'number',min:0,max:1,step:0.05},{k:'grB2',label:'Grade, B2',unit:'s/%',type:'number',min:0,max:1,step:0.05}]},
+   {grid:2,fields:[{k:'t',label:'Brake reaction time',unit:'s',type:'number',min:1,max:4,step:0.1},{k:'a',label:'Deceleration rate',unit:'ft/s²',type:'number',min:5,max:20,step:0.1}]},
+   {k:'round',label:'Round design distances up to 5 ft',type:'check'},
+   {html:'<p class="note">Defaults: Green Book SSD t = 2.5 s, a = 11.2 ft/s²; lane and grade adjustments as on the intersection sight distance page. Grade rates are typical; confirm with the agency.</p>'}]},
+ calc,
+ render(S,r){
+  $('#rv').textContent=r.any?`${r.govL?f(r.needL,0):'-'} / ${r.govR?f(r.needR,0):'-'}`:'-';$('#ru').textContent='ft';
+  $('#rs').textContent=r.any?`Available ${f(r.effL,0)} / ${f(r.effR,0)} ft; SSD ${f(r.ssdL,0)} / ${f(r.ssdR,0)} ft at ${S.V} mph`:'Select an exit movement';
+  const W=[],sideTxt=(nm,c,need,eff,ssd,gov,vI,vS)=>c==='isd'?{t:`${nm}: ${f(eff,0)} ft ≥ ISD ${f(need,0)} ft (${gov}).`,cls:'ok'}:c==='ssd'?{t:`${nm}: ${f(eff,0)} ft is below ISD ${f(need,0)} ft (${gov}) but above SSD ${f(ssd,0)} ft. Clear the triangle, restrict the movement, or accept SSD with the agency's approval; ISD supports ${f(vI,1)} mph.`,cls:'warn'}:{t:`${nm}: ${f(eff,0)} ft is below SSD ${f(ssd,0)} ft. Not acceptable: relocate the driveway, remove the obstruction, or prohibit the movement.${Number.isFinite(vS)&&vS>0?` Supports ${f(vS,1)} mph (SSD).`:''}`,cls:'bad'};
+  if(!r.any)W.push({t:'No exit movement selected.',cls:'bad'});
+  if(r.govL)W.push(sideTxt('Left',r.cL,r.needL,r.effL,r.ssdL,r.govL,r.vIsdL,r.vSsdL));else if(!r.cLssd)W.push({t:`Left: ${f(r.effL,0)} ft is below SSD ${f(r.ssdL,0)} ft for street traffic.`,cls:'bad'});
+  if(r.govR)W.push(sideTxt('Right',r.cR,r.needR,r.effR,r.ssdR,'B1',r.vIsdR,r.vSsdR));else if(r.any){W.push(r.cRssd?{t:`Right-out only: no ISD to the right. SSD ${f(r.ssdR,0)} ft for street traffic from the right is met (${f(r.effR,0)} ft).`,cls:'ok'}:{t:`Right: ${f(r.effR,0)} ft is below SSD ${f(r.ssdR,0)} ft for street traffic from the right.`,cls:'bad'})}
+  if(S.obS!=='none'&&S.xo>0){if(r.obBlocks)W.push({t:`Obstruction on the ${S.obS} at ${f(S.xo,0)} ft is ${f(r.obReq-S.yo,1)} ft inside the sight line: set it back at least ${f(r.obReq,1)} ft from the edge, or keep it below about 2.5 ft.`,cls:'bad'});
+   else W.push({t:`Obstruction on the ${S.obS} is clear of the sight line by ${f(S.yo-r.obReq,1)} ft at ${f(S.xo,0)} ft.`,cls:'ok'})}
+  if(S.dg>3)W.push(`Exit upgrade ${f(S.dg,1)}% > 3%: time gaps increased by ${f(r.B1.gAdd,2)} s (B1) and ${f(r.B2.gAdd,2)} s (B2).`);
+  if(Math.abs(S.G)>6)W.push(`Street grade ${f(S.G,1)}% is steep: SSD from the downhill side is ${f(Math.max(r.ssdL,r.ssdR),0)} ft; check the vertical profile too.`);
+  if(S.dp<14.5)W.push(`Decision point ${f(S.dp,1)} ft is less than the 14.5 ft Green Book value; confirm the agency accepts it.`);
+  AK.warns($('#warns'),W);const st=$('#rst');st.hidden=!r.any;st.className='status '+(r.overall==='isd'?'ok':r.overall==='ssd'?'warn':'bad');st.textContent=r.overall==='isd'?'Meets ISD':r.overall==='ssd'?'Meets SSD only':'Does not meet';
+  AK.kpis($('#kpis'),[S.lo&&{l:'t_g B1 left out',v:f(r.B1.t,2),u:'s'},S.ro&&{l:'t_g B2 right out',v:f(r.B2.t,2),u:'s'},
+   {l:'SSD from left / right',v:f(r.ssdL,0)+' / '+f(r.ssdR,0),u:'ft'},{l:'Available left',v:f(r.effL,0),u:'ft',cls:r.cL==='fail'||!r.cLssd?'bad':''},{l:'Available right',v:f(r.effR,0),u:'ft',cls:r.cR==='fail'||!r.cRssd?'bad':''},
+   {l:'Legs aL / aR',v:f(r.aL,1)+' / '+f(r.aR,1),u:'ft'},{l:'ISD speed left / right',v:(r.govL?f(r.vIsdL,0):'-')+' / '+(r.govR?f(r.vIsdR,0):'-'),u:'mph'},{l:'SSD speed left / right',v:f(r.vSsdL,0)+' / '+f(r.vSsdR,0),u:'mph'}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cV',cfgV);AK.chart('cE',cfgE)},
+ scenarios:{cols:[['V (mph)',S=>S.V],['Vehicle',S=>S.veh],['Moves',S=>[S.lo&&'L',S.ro&&'R'].filter(Boolean).join('+')||'-'],['Grade (%)',S=>f(S.G,1)],['ISD L/R (ft)',(S,r)=>`${r.govL?f(r.needL,0):'-'}/${r.govR?f(r.needR,0):'-'}`],['SSD L/R (ft)',(S,r)=>`${f(r.ssdL,0)}/${f(r.ssdR,0)}`],['Avail. L/R (ft)',(S,r)=>`${f(r.effL,0)}/${f(r.effR,0)}`],['Result',(S,r)=>r.overall==='isd'?'ISD':r.overall==='ssd'?'SSD only':'Fails']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#plan'),1200);const cv=await AK.chartPNG(cfgV,640,280),ce=await AK.chartPNG(cfgE,640,280);
+  const res=c=>c==='isd'?'meets ISD':c==='ssd'?'meets SSD only':c==='fail'?'below SSD':'not required';
+  return{title:'Driveway Sight Distance',short:'Driveway sight distance | Case B1/B2 and SSD',filename:`Driveway sight ${S.proj||''} ${S.V}mph`,
+   headline:{label:`Required ISD left / right, ${VEH[S.veh]}, ${S.V} mph`,value:`${r.govL?f(r.needL,0):'-'} / ${r.govR?f(r.needR,0):'-'} ft`,side:[`Available ${f(r.effL,0)} / ${f(r.effR,0)} ft`,`SSD ${f(r.ssdL,0)} / ${f(r.ssdR,0)} ft`,`aL ${f(r.aL,1)} ft, aR ${f(r.aR,1)} ft`,r.overall==='isd'?'Meets ISD':r.overall==='ssd'?'Meets SSD only':'Does NOT meet']},
+   sections:[{h:'Inputs',kv:[['Street speed',`${S.V} mph`],['Lanes from left / right, width',`${S.nL} / ${S.nR}, ${S.w} ft`],['Street grade (rising to right)',`${f(S.G,1)} %`],['Design vehicle',VEH[S.veh]],['Exit movements',[S.lo&&'B1 left out',S.ro&&'B2 right out'].filter(Boolean).join(', ')||'none'],['Exit grade',`${f(S.dg,1)} %`],['Decision point',`${f(S.dp,1)} ft from edge`],['Measured left / right',`${f(S.availL,0)} / ${f(S.availR,0)} ft`],['Obstruction',S.obS==='none'?'none':`${S.obS}, ${f(S.xo,0)} ft along, ${f(S.yo,1)} ft back from edge`],['Parameters',`${S.laneP}/${S.laneT} s per lane; ${S.grB1}/${S.grB2} s/% above 3%; t ${S.t} s, a ${S.a} ft/s2`]]},
+    {h:'Results',kv:[['Left',`ISD ${r.govL?f(r.needL,0)+' ft ('+r.govL+')':'n/a'}, SSD ${f(r.ssdL,0)} ft, available ${f(r.effL,0)} ft: ${res(r.cL)}`],['Right',`ISD ${r.govR?f(r.needR,0)+' ft (B1)':'n/a'}, SSD ${f(r.ssdR,0)} ft, available ${f(r.effR,0)} ft: ${res(r.cR)}`],['Legs aL / aR',`${f(r.aL,1)} / ${f(r.aR,1)} ft`],['Speed supported, ISD L / R',`${r.govL?f(r.vIsdL,1):'-'} / ${r.govR?f(r.vIsdR,1):'-'} mph`],['Speed supported, SSD L / R',`${f(r.vSsdL,1)} / ${f(r.vSsdR,1)} mph`],
+     ...(S.obS!=='none'?[['Obstruction',`${r.obBlocks?'blocks':'clear'}; sight line at ${f(r.obReq,2)} ft back from edge; view limited to ${Number.isFinite(S.obS==='left'?r.limL:r.limR)?f(S.obS==='left'?r.limL:r.limR,0)+' ft':'no limit'}`]]:[])]},
+    fig&&{h:'Sight triangles',image:fig,caption:'Plan; along-street scale shown, lateral dimensions exaggerated. Diamonds: SSD for street traffic. Dark ticks: measured sight distance.',maxH:260},
+    {pagebreak:true},
+    {h:'Computation',lines:[S.lo&&`1. B1: tg = ${r.B1.t0} + ${S.veh==='P'?S.laneP:S.laneT} x ${r.B1.nx} + ${f(r.B1.gAdd,2)} = ${f(r.B1.t,2)} s; ISD = 1.47 x ${S.V} x ${f(r.B1.t,2)} = ${f(r.B1.isdC,1)} -> ${f(r.B1.isd,0)} ft`,
+     S.ro&&`2. B2: tg = ${r.B2.t0} + ${f(r.B2.gAdd,2)} = ${f(r.B2.t,2)} s; ISD = 1.47 x ${S.V} x ${f(r.B2.t,2)} = ${f(r.B2.isdC,1)} -> ${f(r.B2.isd,0)} ft`,
+     `3. SSD from left (G ${f(r.GL*100,1)}%) = 1.47 x ${S.V} x ${S.t} + ${S.V}^2/(30(${S.a}/32.2 ${r.GL>=0?'+':'-'} ${f(Math.abs(r.GL),3)})) = ${f(r.ssdLc,1)} -> ${f(r.ssdL,0)} ft`,
+     `4. SSD from right (G ${f(r.GR*100,1)}%) = ${f(r.ssdRc,1)} -> ${f(r.ssdR,0)} ft`,`5. aL = ${S.dp} + ${S.w}/2 = ${f(r.aL,2)} ft; aR = ${S.dp} + ${S.nL} x ${S.w} + ${S.w}/2 = ${f(r.aR,2)} ft`,
+     S.obS!=='none'&&`6. Obstruction: sight line offset y(${S.xo}) = ${f(r.obReq,3)} ft vs ${S.yo} ft (${r.obBlocks?'blocks':'clear'}); Slim = xo(a+yl)/(a-yo) = ${Number.isFinite(S.obS==='left'?r.limL:r.limR)?f(S.obS==='left'?r.limL:r.limR,1):'no limit'} ft`,
+     `7. Effective available: left min(${S.availL}, ${Number.isFinite(r.limL)?f(r.limL,0):'inf'}) = ${f(r.effL,0)} ft; right min(${S.availR}, ${Number.isFinite(r.limR)?f(r.limR,0):'inf'}) = ${f(r.effR,0)} ft`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    cv&&{h:'Sight distance against street speed',image:{url:cv,w:640,h:280},maxH:220},ce&&{h:'Clear setback along the street',image:{url:ce,w:640,h:280},maxH:220}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.'}}
+});
+}
+</script>
+</body>
+</html>

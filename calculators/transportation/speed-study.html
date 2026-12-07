@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spot Speed Study | Alaimo Engineering Calculators</title>
+<meta name="description" content="Spot speed study from radar speeds or a frequency table: mean, standard deviation, 15th, 50th and 85th percentile speeds, 10-mph pace, confidence interval of the mean and minimum sample size, with histogram and cumulative curve.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Transportation &amp; Traffic</a><span class="sep">/</span><span>Spot speed study</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Transportation &amp; Traffic</div>
+  <h1>Spot speed study</h1>
+  <p>Summary statistics of a spot speed sample entered as individual radar speeds or as a frequency table: mean, standard deviation, 15th, 50th and 85th percentiles, 10-mph pace, confidence interval of the mean and the minimum sample size for a permitted error.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="N=\frac{K^2s^2\,(2+U^2)}{2E^2},\qquad \bar x\pm t_{\alpha/2,\,n-1}\frac{s}{\sqrt n}" data-inline></span><small>Speeds in mph; s standard deviation, E permitted error (mph), K normal deviate for the confidence level, U = 0 for the mean, 1.04 for the 15th/85th percentile</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Speed data <span id="dOut">Radar speeds or a frequency table</span></h2><div id="inData"></div></div>
+  <div class="sec"><h2>Site <span>Posted speed and radar set-up</span></h2><div id="inSite"></div></div>
+  <div class="sec"><h2>Statistical criteria <span>Confidence, permitted error and bins</span></h2><div id="inStat"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="site" viewBox="0 0 800 520" role="img" aria-label="Radar set-up on the road and the observed speed distribution"></svg>
+   <div class="qbox"><div class="k" id="rk">85th-percentile speed</div><div class="q"><span id="rv">-</span><small id="ru">mph</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>Distribution of the observed speeds, the cumulative curve with the percentile speeds, and the sample size needed as the permitted error changes.</p>
+ <div class="charts">
+  <div class="card"><h3>Speed histogram</h3><p class="sub">Observed counts per bin; gold bars fall in the 10-mph pace. The line is a normal distribution with the sample mean and standard deviation.</p><div class="cfig"><canvas id="cH"></canvas></div></div>
+  <div class="card"><h3>Cumulative speed curve</h3><p class="sub">Percent of vehicles at or below each speed. Dots are the 15th, 50th and 85th percentiles; the dashed line is the posted speed.</p><div class="cfig"><canvas id="cC"></canvas></div></div>
+  <div class="card"><h3>Sample size against permitted error</h3><p class="sub">Minimum sample for the mean and for the 15th/85th percentile at the selected confidence, using this sample's s. The dashed line is your sample size.</p><div class="cfig"><canvas id="cN"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. Elm Ave NB, Tue 10-12" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Parsing</b>Individual speeds: every number separated by commas, spaces or new lines between 1 and 150 mph. Frequency table: one class per line, either "speed, count" (class of width w centred on the speed) or "lower, upper, count".</div>
+  <div><b>2. Cosine correction</b>If selected, each measured speed is divided by cos &theta;, where &theta; is the horizontal angle between the radar beam and the direction of travel.</div>
+  <div><b>3. Mean and s</b>Individual speeds: x&#772; = &Sigma;x/n, s with divisor n &minus; 1. Frequency table: class midpoints weighted by count, divisor N &minus; 1, no Sheppard correction.</div>
+  <div><b>4. Percentiles</b>Individual speeds: linear interpolation between order statistics at rank h = p(n &minus; 1) + 1 (Hyndman-Fan type 7, as Excel PERCENTILE.INC). Frequency table: linear interpolation of the cumulative-frequency curve within the class holding pN (the grouped-data ogive).</div>
+  <div><b>5. Pace</b>The 10-mph window [a, a + 10) holding the most observations. Individual speeds: a is tried at every observed speed (see Theorem 3). Frequency table: a is tried at every class boundary and every boundary minus 10 on the ogive. Ties go to the window centred nearest the median.</div>
+  <div><b>6. Confidence and sample size</b>The interval uses Student t with n &minus; 1 degrees of freedom; t is found by bisection on [0, 1000] to 10<sup>-10</sup> using the regularized incomplete beta function. Sample size uses the normal deviate K and the U of the chosen statistic. Check: n &ge; N.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Vehicles are sampled at random from free-flowing traffic (headways of about 5 s or more), not only platoon followers. (2) Observations are independent. (3) For the confidence interval and the sample-size formula, speeds are approximately normal. (4) The radar reads the component of velocity along the beam.</p>
+
+ <div class="thm"><b>1. Mean and standard deviation.</b> For n observations x<sub>i</sub>:
+  <div class="eq" data-tex="\bar x=\frac{1}{n}\sum x_i,\qquad s^2=\frac{1}{n-1}\sum (x_i-\bar x)^2=\frac{\sum x_i^2-n\bar x^2}{n-1}"></div>
+  The divisor n &minus; 1 makes E[s&sup2;] = &sigma;&sup2;, because one degree of freedom is used to estimate x&#772;. For a frequency table, x<sub>i</sub> is the class midpoint repeated f<sub>i</sub> times.</div>
+
+ <div class="thm"><b>2. Percentiles.</b> Order the sample x<sub>(1)</sub> &le; &hellip; &le; x<sub>(n)</sub>. With h = p(n &minus; 1) + 1 and j = &lfloor;h&rfloor;:
+  <div class="eq" data-tex="x_p=x_{(j)}+(h-j)\big(x_{(j+1)}-x_{(j)}\big)"></div>
+  For grouped data with class limits L<sub>c</sub>, U<sub>c</sub>, count f<sub>c</sub> and F<sub>below</sub> vehicles in lower classes, the ogive gives
+  <div class="eq" data-tex="x_p=L_c+\frac{pN-F_{below}}{f_c}\,(U_c-L_c)"></div>
+  Different interpolation rules give answers that differ by a fraction of 1 mph for typical samples; the rule used is stated in the report.</div>
+
+ <div class="thm"><b>3. Theorem: an optimal pace window can always start at an observed speed.</b> Let [a, a + 10) be any window and let x<sub>(j)</sub> be the smallest observation in it. Sliding the window right to [x<sub>(j)</sub>, x<sub>(j)</sub> + 10) loses nothing on the left, since no observation lies in [a, x<sub>(j)</sub>), and the right end moves from a + 10 to x<sub>(j)</sub> + 10 &ge; a + 10, so every observation previously inside is still inside. The count cannot fall. Hence the maximum over all real a equals the maximum over the n observed speeds, and testing those n starts is exact. &#8718;
+  <div class="eq" data-tex="\max_{a\in\mathbb R}\#\{x_i\in[a,a+10)\}=\max_{j}\#\{x_i\in[x_{(j)},x_{(j)}+10)\}"></div>
+  On a piecewise-linear ogive, F(a + 10) &minus; F(a) is piecewise linear in a with breaks only where a or a + 10 is a class boundary, so its maximum is at one of those breaks.</div>
+
+ <div class="thm"><b>4. Confidence interval of the mean.</b> For normal data, (x&#772; &minus; &mu;)/(s/&radic;n) follows Student t with n &minus; 1 degrees of freedom, so
+  <div class="eq" data-tex="P\Big(\bar x-t_{\alpha/2,n-1}\tfrac{s}{\sqrt n}\le\mu\le\bar x+t_{\alpha/2,n-1}\tfrac{s}{\sqrt n}\Big)=1-\alpha"></div></div>
+
+ <div class="thm"><b>5. Theorem: sample size for a percentile speed.</b> Estimate the p-th percentile of a normal population as x&#770;<sub>p</sub> = x&#772; + U s, with U = z<sub>p</sub>. For normal samples x&#772; and s are independent, Var(x&#772;) = &sigma;&sup2;/n, and from Var(s&sup2;) = 2&sigma;<sup>4</sup>/(n &minus; 1) the delta method (ds = ds&sup2;/(2&sigma;)) gives Var(s) &asymp; &sigma;&sup2;/(2n). Therefore
+  <div class="eq" data-tex="\operatorname{Var}(\hat x_p)\approx\frac{\sigma^2}{n}+U^2\frac{\sigma^2}{2n}=\frac{\sigma^2(2+U^2)}{2n}"></div>
+  Requiring the half-width K&radic;Var to be at most E and solving for n:
+  <div class="eq" data-tex="K\sigma\sqrt{\frac{2+U^2}{2n}}\le E\iff n\ge\frac{K^2\sigma^2(2+U^2)}{2E^2}\qquad\blacksquare"></div>
+  U = 0 recovers the mean, n = (K s/E)&sup2;. U = z<sub>0.85</sub> = 1.036 (ITE tabulates 1.04) raises N by 54%; U = 1.645 for the 5th/95th percentile raises it by 135%. K = 1.645, 1.960 and 2.576 for 90, 95 and 99% confidence; these deviates are dimensionless, so N is dimensionless when s and E share units.</div>
+
+ <div class="thm"><b>6. Cosine error.</b> A radar aimed at horizontal angle &theta; to the direction of travel measures the beam component of velocity, v<sub>m</sub> = v cos &theta;, so v = v<sub>m</sub>/cos &theta;. Readings are always low: 1.5% at 10&deg;, 6.0% at 20&deg;.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Free-flow speeds only. Exclude queued, turning and platooned following vehicles, and observe away from signals, stop signs and the influence of the observer.</li>
+  <li>Sample size formulas assume a normal distribution. Strongly skewed or bimodal samples (mixed trucks and cars, school-zone times) should be split.</li>
+  <li>The confidence interval reflects random sampling error only, not bias from the site, time of day, weather or a visible radar unit.</li>
+  <li>Frequency-table results depend on class width; use classes of 1 or 2 mph. Classes must not overlap.</li>
+  <li>The 85th-percentile speed is one input to a speed-limit or design-speed decision, not a limit in itself; follow the current MUTCD and the agency's engineering study procedures.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>Institute of Transportation Engineers (2010). Manual of Transportation Engineering Studies, 2nd ed. Ch. on spot speed studies (sample size, percentile speeds, pace).</li>
+  <li>Hyndman, R. J. and Fan, Y. (1996). Sample quantiles in statistical packages. The American Statistician, 50(4), 361-365.</li>
+  <li>NIST/SEMATECH. e-Handbook of Statistical Methods, Sections 1.3.5.2 (confidence limits for the mean) and 7.2.2.2 (sample sizes). <a href="https://www.itl.nist.gov/div898/handbook/">itl.nist.gov</a></li>
+  <li>FHWA (2012). Methods and Practices for Setting Speed Limits: An Informational Report, FHWA-SA-12-004. <a href="https://safety.fhwa.dot.gov/speedmgt/ref_mats/fhwasa12004/">safety.fhwa.dot.gov</a></li>
+  <li>Garber, N. J. and Hoel, L. A. Traffic and Highway Engineering, Cengage. Ch. 4, spot speed studies.</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,svg,pal,esc}=AK;
+const SAMPLE='29,33,30,29,27,30,35,32,35,32,32,31,23,34,33,33,23,23,27,29,32,30,33,28,32,32,28,38,33,36,28,27,29,30,33,32,29,26,28,36,27,32,32,24,31,36,22,29,30,27,33,30,24,34,33,35,37,32,31,25,33,28,29,25,26,28,36,22,24,32,37,33,22,20,32,27,26,35,35,31,32,32,37,33,33,33,24,36,35,33,22,28,34,23,30,35,25,38,33,30';
+const SAMPLE_F=(()=>{const m={};SAMPLE.split(',').forEach(v=>m[v]=(m[v]||0)+1);return Object.keys(m).map(Number).sort((a,b)=>a-b).map(k=>`${k}, ${m[k]}`).join('\n')})();
+const STAT={mean:['Mean',0],p85:['15th / 85th percentile',null],p95:['5th / 95th percentile',null]};
+
+/* ---------- statistics helpers ---------- */
+function lgam(x){const c=[676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
+ if(x<0.5)return Math.log(Math.PI/Math.sin(Math.PI*x))-lgam(1-x);x-=1;let a=0.99999999999980993;const t=x+7.5;for(let i=0;i<8;i++)a+=c[i]/(x+i+1);return 0.5*Math.log(2*Math.PI)+(x+0.5)*Math.log(t)-t+Math.log(a)}
+function betacf(a,b,x){const FP=1e-300;let qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap;if(Math.abs(d)<FP)d=FP;d=1/d;let h=d;
+ for(let m=1;m<=300;m++){const m2=2*m;let aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<FP)d=FP;c=1+aa/c;if(Math.abs(c)<FP)c=FP;d=1/d;h*=d*c;
+  aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<FP)d=FP;c=1+aa/c;if(Math.abs(c)<FP)c=FP;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<1e-14)break}return h}
+function ibeta(a,b,x){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgam(a+b)-lgam(a)-lgam(b)+a*Math.log(x)+b*Math.log(1-x));
+ return x<(a+1)/(a+b+2)?bt*betacf(a,b,x)/a:1-bt*betacf(b,a,1-x)/b}
+function tcdf(t,df){const x=df/(df+t*t),tail=0.5*ibeta(df/2,0.5,x);return t>=0?1-tail:tail}
+function tinv(p,df){if(!(df>=1))return NaN;let lo=0,hi=1000;for(let i=0;i<200;i++){const m=(lo+hi)/2;if(tcdf(m,df)<p)lo=m;else hi=m;if(hi-lo<1e-10)break}return(lo+hi)/2}
+/* inverse standard normal (Acklam, |rel err| < 1.2e-9) */
+function zinv(p){const a=[-39.69683028665376,220.9460984245205,-275.9285104469687,138.357751867269,-30.66479806614716,2.506628277459239],b=[-54.47609879822406,161.5858368580409,-155.6989798598866,66.80131188771972,-13.28068155288572],
+ c=[-0.007784894002430293,-0.3223964580411365,-2.400758277161838,-2.549732539343734,4.374664141464968,2.938163982698783],d=[0.007784695709041462,0.3224671290700398,2.445134137142996,3.754408661907416],pl=0.02425;
+ if(p<=0||p>=1)return NaN;let q,r;if(p<pl){q=Math.sqrt(-2*Math.log(p));return(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}
+ if(p>1-pl){q=Math.sqrt(-2*Math.log(1-p));return-(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}
+ q=p-0.5;r=q*q;return(((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1)}
+const npdf=x=>Math.exp(-x*x/2)/Math.sqrt(2*Math.PI);
+
+/* ---------- parsing ---------- */
+function parseRaw(txt){const tok=String(txt||'').split(/[\s,;]+/).filter(Boolean),x=[];let bad=0;for(const t of tok){const v=parseFloat(t);if(Number.isFinite(v)&&v>=1&&v<=150&&/^[-+]?\d*\.?\d+$/.test(t))x.push(v);else bad++}return{x,bad}}
+function parseFreq(txt,w){const cls=[];let bad=0;String(txt||'').split(/\n/).forEach(l=>{const nums=(l.match(/-?\d*\.?\d+/g)||[]).map(Number);if(!nums.length)return;
+  if(nums.length===2&&nums[1]>=0&&nums[0]>0)cls.push({lo:nums[0]-w/2,hi:nums[0]+w/2,f:nums[1]});
+  else if(nums.length===3&&nums[1]>nums[0]&&nums[2]>=0&&nums[0]>=0)cls.push({lo:nums[0],hi:nums[1],f:nums[2]});else bad++});
+ cls.sort((a,b)=>a.lo-b.lo);let overlap=false;for(let i=1;i<cls.length;i++)if(cls[i].lo<cls[i-1].hi-1e-9)overlap=true;return{cls,bad,overlap}}
+
+/* ---------- pure calculation ---------- */
+function calc(S){const conf=S.conf/100,cosF=S.cosOn?1/Math.cos(Math.min(60,Math.max(0,S.ang))*Math.PI/180):1,r={mode:S.mode,cosF,conf};
+ const K=zinv(0.5+conf/2),U=S.stat==='mean'?0:S.stat==='p85'?zinv(0.85):zinv(0.95);Object.assign(r,{K,U});
+ if(S.mode==='raw'){const P=parseRaw(S.raw),x=P.x.map(v=>v*cosF).sort((a,b)=>a-b),n=x.length;r.bad=P.bad;r.n=n;r.x=x;
+  r.integer=!S.cosOn&&x.every(v=>Math.abs(v-Math.round(v))<1e-9);
+  if(n){r.sum=x.reduce((a,b)=>a+b,0);r.sumsq=x.reduce((a,b)=>a+b*b,0);r.mean=r.sum/n;r.sd=n>1?Math.sqrt(Math.max(0,(r.sumsq-n*r.mean*r.mean)/(n-1))):NaN;r.min=x[0];r.max=x[n-1];
+   const pct=p=>{const h=(n-1)*p,j=Math.floor(h);return j+1<n?x[j]+(h-j)*(x[j+1]-x[j]):x[n-1]};r.pct=pct;r.rank=p=>(n-1)*p+1;
+   r.p15=pct(0.15);r.p50=pct(0.5);r.p85=pct(0.85);
+   // pace
+   let best=-1,a=NaN;for(let i=0;i<n;i++){if(i>0&&x[i]===x[i-1])continue;let j=i;while(j<n&&x[j]<x[i]+10-1e-9)j++;const c=j-i;
+    if(c>best||(c===best&&Math.abs(x[i]+5-r.p50)<Math.abs(a+5-r.p50))){best=c;a=x[i]}}
+   r.paceLo=a;r.paceHi=a+10;r.paceN=best;r.pacePct=best/n;
+   r.over=x.filter(v=>v>S.posted+1e-9).length/n;r.over10=x.filter(v=>v>S.posted+10+1e-9).length/n}}
+ else{const P=parseFreq(S.freq,S.w),cls=P.cls.map(c=>({lo:c.lo*cosF,hi:c.hi*cosF,f:c.f}));r.bad=P.bad;r.overlap=P.overlap;r.cls=cls;const N=cls.reduce((a,c)=>a+c.f,0);r.n=N;
+  if(N>0){r.mean=cls.reduce((a,c)=>a+c.f*(c.lo+c.hi)/2,0)/N;r.sd=N>1?Math.sqrt(cls.reduce((a,c)=>a+c.f*((c.lo+c.hi)/2-r.mean)**2,0)/(N-1)):NaN;
+   const nz=cls.filter(c=>c.f>0);r.min=nz[0].lo;r.max=nz[nz.length-1].hi;
+   const F=v=>{let s=0;for(const c of cls){if(v>=c.hi)s+=c.f;else if(v>c.lo)s+=c.f*(v-c.lo)/(c.hi-c.lo)}return s};r.F=F;
+   const pct=p=>{const t=p*N;let cum=0;for(const c of cls){if(c.f>0&&cum+c.f>=t-1e-12)return c.lo+(t-cum)/c.f*(c.hi-c.lo);cum+=c.f}return r.max};r.pct=pct;
+   r.below=p=>{const t=p*N;let cum=0;for(const c of cls){if(c.f>0&&cum+c.f>=t-1e-12)return{c,cum};cum+=c.f}return null};
+   r.p15=pct(0.15);r.p50=pct(0.5);r.p85=pct(0.85);
+   const cand=[];cls.forEach(c=>{cand.push(c.lo,c.hi,c.lo-10,c.hi-10)});let best=-1,a=NaN;
+   for(const q of cand){const c=F(q+10)-F(q);if(c>best+1e-9||(Math.abs(c-best)<=1e-9&&Math.abs(q+5-r.p50)<Math.abs(a+5-r.p50))){best=c;a=q}}
+   r.paceLo=a;r.paceHi=a+10;r.paceN=best;r.pacePct=best/N;r.over=1-F(S.posted)/N;r.over10=1-F(S.posted+10)/N}}
+ const n=r.n;
+ if(n>1&&Number.isFinite(r.sd)){r.df=n-1;r.t=tinv(0.5+conf/2,n-1);r.se=r.sd/Math.sqrt(n);r.half=r.t*r.se;r.ciLo=r.mean-r.half;r.ciHi=r.mean+r.half;
+  r.Nraw=K*K*r.sd*r.sd*(2+U*U)/(2*S.E*S.E);r.Nreq=Math.max(2,Math.ceil(r.Nraw-1e-9));r.Nmean=Math.max(2,Math.ceil(K*K*r.sd*r.sd/(S.E*S.E)-1e-9));r.ok=n>=r.Nreq;
+  r.Eact=K*r.sd*Math.sqrt((2+U*U)/(2*n))}
+ else{r.ok=false}
+ r.valid=n>1&&Number.isFinite(r.mean);
+ // histogram bins (common to both modes)
+ const bins=[];if(r.valid){if(S.mode==='raw'){const bw=S.bin,off=r.integer?0.5:0,s0=Math.floor((r.min+off)/bw)*bw-off;for(let lo=s0;lo<=r.max+1e-9;lo+=bw){const hi=lo+bw;bins.push({lo,hi,f:r.x.filter(v=>v>=lo-1e-9&&v<hi-1e-9).length})}}
+  else r.cls.forEach(c=>bins.push({lo:c.lo,hi:c.hi,f:c.f}))}
+ r.bins=bins;return r}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#site');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const pave=P.dark?'#3a4658':'#cfcabe',wl=P.dark?'#dfe5ee':'#ffffff';
+ if(!r.valid){svg('text',{x:600,y:260,'text-anchor':'middle','font-size':18,fill:P.bad,text:'Enter at least two speeds'},s);AK.legend($('#legend'),[]);return}
+ // distribution panel (top right)
+ const gx0=470,gx1=780,gy0=40,gy1=262,lo=Math.floor(Math.min(r.min,r.paceLo,S.posted)/5)*5-2,hi=Math.ceil(Math.max(r.max,r.paceHi,S.posted)/5)*5+2,X=v=>gx0+(v-lo)/(hi-lo)*(gx1-gx0);
+ const fm=Math.max(1,...r.bins.map(b=>b.f/(b.hi-b.lo))),nm=r.sd>0?r.n*npdf(0)/r.sd:0,Y=d=>gy1-d/Math.max(fm,nm)*(gy1-gy0-34);
+ svg('rect',{x:X(r.paceLo),y:gy0+20,width:X(r.paceHi)-X(r.paceLo),height:gy1-gy0-20,fill:P.gold,'fill-opacity':.16},s);
+ svg('text',{x:(X(r.paceLo)+X(r.paceHi))/2,y:gy0+14,'text-anchor':'middle','font-size':12,fill:P.goldT,'font-weight':600,text:`pace ${f(r.pacePct*100,0)}%`},s);
+ r.bins.forEach(b=>{const d=b.f/(b.hi-b.lo),inP=(b.lo+b.hi)/2>=r.paceLo&&(b.lo+b.hi)/2<r.paceHi;svg('rect',{x:X(b.lo)+0.5,y:Y(d),width:Math.max(1,X(b.hi)-X(b.lo)-1),height:gy1-Y(d),fill:inP?P.gold:P.series[0],'fill-opacity':.8},s)});
+ let dpath='';if(r.sd>0)for(let i=0;i<=80;i++){const v=lo+(hi-lo)*i/80;dpath+=(i?'L':'M')+X(v)+','+Y(r.n*npdf((v-r.mean)/r.sd)/r.sd)}if(dpath)svg('path',{d:dpath,fill:'none',stroke:P.ink,'stroke-width':1.6},s);
+ svg('line',{x1:gx0,y1:gy1,x2:gx1,y2:gy1,stroke:P.ink,'stroke-width':1.2},s);
+ for(let v=Math.ceil(lo/5)*5;v<=hi;v+=5){svg('line',{x1:X(v),y1:gy1,x2:X(v),y2:gy1+5,stroke:P.ink},s);svg('text',{x:X(v),y:gy1+19,'text-anchor':'middle','font-size':12,fill:P.mute,text:String(v)},s)}
+ svg('text',{x:gx1,y:gy1+36,'text-anchor':'end','font-size':12,fill:P.mute,text:'speed (mph)'},s);
+ [[r.p15,'15th'],[r.p50,'50th'],[r.p85,'85th']].forEach(([v,t],i)=>{svg('line',{x1:X(v),y1:gy0+40,x2:X(v),y2:gy1,stroke:i===2?P.navyT:P.mute,'stroke-width':i===2?2.5:1.4},s);svg('text',{x:X(v),y:gy0+52,'text-anchor':'middle','font-size':11.5,'font-weight':i===2?700:600,fill:i===2?P.navyT:P.ink,stroke:P.fig,'stroke-width':3.5,'paint-order':'stroke',text:t},s)});
+ svg('line',{x1:X(S.posted),y1:gy0+16,x2:X(S.posted),y2:gy1,stroke:P.bad,'stroke-width':2,'stroke-dasharray':'6 4'},s);svg('text',{x:X(S.posted)-4,y:gy0+12,'text-anchor':'end','font-size':12,fill:P.bad,'font-weight':600,text:`posted ${S.posted}`},s);
+ // road plan (bottom)
+ const yT=330,yB=430,ym=(yT+yB)/2;svg('rect',{x:0,y:yT,width:800,height:yB-yT,fill:pave},s);
+ svg('line',{x1:0,y1:yT,x2:800,y2:yT,stroke:P.ink,'stroke-width':1.5},s);svg('line',{x1:0,y1:yB,x2:800,y2:yB,stroke:P.ink,'stroke-width':1.5},s);svg('line',{x1:0,y1:ym,x2:800,y2:ym,stroke:P.gold,'stroke-width':2.5},s);
+ // radar at roadside right, aimed upstream (traffic in near lane moving right to left? -> near lane moves left to right toward radar)
+ const rx=700,ry=yB+26,ang=Math.max(4,S.cosOn?S.ang:8)*Math.PI/180,L=Math.min(640,(ry-yT+4)/Math.sin(ang+0.05));
+ svg('polygon',{points:`${rx},${ry} ${rx-L*Math.cos(ang-0.05)},${ry-L*Math.sin(ang-0.05)} ${rx-L*Math.cos(ang+0.05)},${ry-L*Math.sin(ang+0.05)}`,fill:P.series[2],'fill-opacity':.18},s);
+ svg('line',{x1:rx,y1:ry,x2:rx-L*Math.cos(ang),y2:ry-L*Math.sin(ang),stroke:P.series[2],'stroke-width':1.5,'stroke-dasharray':'5 4'},s);
+ svg('rect',{x:rx-6,y:ry-8,width:28,height:16,rx:3,fill:P.series[2]},s);svg('text',{x:rx+30,y:ry+5,'font-size':12,fill:P.ink,text:'radar'},s);
+ svg('text',{x:rx-120,y:ry+5,'text-anchor':'end','font-size':12,fill:P.mute,text:S.cosOn?`θ = ${f(S.ang,1)}°, readings ÷ cos θ`:'beam angle θ (not corrected)'},s);
+ // sample vehicles: first observations in recorded order, coloured against posted speed
+ const seq=S.mode==='raw'?parseRaw(S.raw).x.slice(0,7).map(v=>v*r.cosF):[r.p15,r.p50,r.p85,r.mean,r.p50,r.p15,r.p85].map(v=>Math.round(v));
+ seq.forEach((v,i)=>{const x=40+i*92,col=v<=S.posted?P.ok:v<=S.posted+10?P.warn:P.bad;svg('rect',{x,y:ym+12,width:48,height:24,rx:5,fill:col,'fill-opacity':.92},s);
+  svg('text',{x:x+24,y:ym+29,'text-anchor':'middle','font-size':13,'font-weight':700,fill:P.dark?'#0f1d2e':'#ffffff',text:`${f(v,0)}`},s)});
+ svg('text',{x:30,y:ym-14,'font-size':14,fill:P.ink,text:'→ direction of travel (observed lane)'},s);
+ svg('text',{x:20,y:488,'font-size':13,'font-weight':600,fill:P.ink,text:`n = ${r.n} vehicles · mean ${f(r.mean,1)} mph · s ${f(r.sd,2)} mph · pace ${paceTxt(r)}`},s);
+ svg('text',{x:20,y:506,'font-size':12,fill:P.mute,text:S.mode==='raw'?'Vehicles shown: first observations recorded (mph). Not to scale.':'Vehicles shown at summary speeds (mph). Not to scale.'},s);
+ AK.legend($('#legend'),[[P.series[0],'Observed count'],[P.gold,'In the 10-mph pace'],[P.bad,'Posted speed',true],[P.ok,'At or below posted'],[P.warn,'Up to 10 mph over'],[P.bad,'More than 10 mph over']])}
+function paceTxt(r){if(!Number.isFinite(r.paceLo))return'-';return r.integer?`${f(r.paceLo,0)}–${f(r.paceLo+9,0)} mph`:`${f(r.paceLo,1)} to ${f(r.paceHi,1)} mph`}
+
+/* ---------- live proof (Part 1) ---------- */
+function live(S,r){if(!r.valid){AK.steps($('#live'),[{t:'No data',x:'Enter at least two speeds.'}]);return}const st=[],raw=S.mode==='raw';
+ if(S.cosOn)st.push({t:'Cosine correction',tex:`v=\\frac{v_m}{\\cos ${tf(S.ang,1)}^\\circ}=${tf(r.cosF,4)}\\,v_m`});
+ if(raw){st.push({t:'Mean',tex:`\\bar x=\\frac{\\sum x_i}{n}=\\frac{${tf(r.sum,1)}}{${r.n}}=${tf(r.mean,2)}\\ \\text{mph}`},
+  {t:'Standard deviation',tex:`s=\\sqrt{\\frac{\\sum x_i^2-n\\bar x^2}{n-1}}=\\sqrt{\\frac{${tf(r.sumsq,1)}-${r.n}(${tf(r.mean,3)})^2}{${r.n-1}}}=${tf(r.sd,3)}\\ \\text{mph}`});
+  [[0.15,'p15'],[0.5,'p50'],[0.85,'p85']].forEach(([p,k])=>{const h=r.rank(p),j=Math.floor(h),a=r.x[j-1],b=r.x[Math.min(r.n-1,j)];
+   st.push({t:`${p*100}th percentile`,tex:`h=${p}(${r.n}-1)+1=${tf(h,2)},\\quad x_{${p*100}}=x_{(${j})}+${tf(h-j,2)}\\big(x_{(${Math.min(r.n,j+1)})}-x_{(${j})}\\big)=${tf(a,1)}+${tf(h-j,2)}(${tf(b,1)}-${tf(a,1)})=${tf(r[k],2)}\\ \\text{mph}`})})}
+ else{const N=r.n;st.push({t:'Grouped mean',tex:`\\bar x=\\frac{\\sum f_c m_c}{N}=\\frac{${tf(r.mean*N,1)}}{${tf(N,0)}}=${tf(r.mean,2)}\\ \\text{mph}`,x:'m<sub>c</sub> = class midpoint.'},
+  {t:'Grouped standard deviation',tex:`s=\\sqrt{\\frac{\\sum f_c(m_c-\\bar x)^2}{N-1}}=\\sqrt{\\frac{${tf(r.sd*r.sd*(N-1),1)}}{${tf(N-1,0)}}}=${tf(r.sd,3)}\\ \\text{mph}`});
+  [[0.15,'p15'],[0.5,'p50'],[0.85,'p85']].forEach(([p,k])=>{const b=r.below(p);if(!b)return;st.push({t:`${p*100}th percentile`,tex:`x_{${p*100}}=${tf(b.c.lo,2)}+\\frac{${p}(${tf(N,0)})-${tf(b.cum,0)}}{${tf(b.c.f,0)}}(${tf(b.c.hi,2)}-${tf(b.c.lo,2)})=${tf(r[k],2)}\\ \\text{mph}`})})}
+ st.push({t:'10-mph pace',tex:`[${tf(r.paceLo,2)},\\ ${tf(r.paceHi,2)})\\ \\text{mph}:\\quad ${tf(r.paceN,raw?0:1)}\\ \\text{of}\\ ${r.n}=${tf(r.pacePct*100,1)}\\%`,x:raw?(r.integer?`Integer speeds ${paceTxt(r)}.`:''):'Counts read from the cumulative-frequency curve.'},
+  {t:'Confidence interval of the mean',tex:`\\bar x\\pm t_{${tf((1-r.conf)/2,3)},${r.df}}\\frac{s}{\\sqrt n}=${tf(r.mean,2)}\\pm${tf(r.t,4)}\\times\\frac{${tf(r.sd,3)}}{\\sqrt{${r.n}}}=${tf(r.mean,2)}\\pm${tf(r.half,2)}\\ \\text{mph}`,x:`${f(S.conf,0)}% interval: ${f(r.ciLo,2)} to ${f(r.ciHi,2)} mph.`},
+  {t:'Minimum sample size',tex:`N=\\frac{K^2s^2(2+U^2)}{2E^2}=\\frac{${tf(r.K,3)}^2(${tf(r.sd,3)})^2(2+${tf(r.U,3)}^2)}{2(${tf(S.E,2)})^2}=${tf(r.Nraw,1)}\\ \\rightarrow\\ ${r.Nreq}`,x:`Statistic: ${STAT[S.stat][0]}; n = ${r.n} ${r.ok?'≥':'<'} ${r.Nreq}.`},
+  {t:'Error achieved with this sample',tex:`E_{n}=K s\\sqrt{\\frac{2+U^2}{2n}}=${tf(r.K,3)}(${tf(r.sd,3)})\\sqrt{\\frac{2+${tf(r.U,3)}^2}{2(${r.n})}}=${tf(r.Eact,2)}\\ \\text{mph}`});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgH(P){const r=APP.R,S=APP.S,lab=r.bins.map(b=>{const a=r.integer?b.lo+0.5:b.lo,c=r.integer?b.hi-0.5:b.hi;return S.mode==='raw'&&r.integer?(S.bin===1?f(a,0):`${f(a,0)}-${f(c,0)}`):`${f(b.lo,1)}-${f(b.hi,1)}`});
+ const inP=b=>(b.lo+b.hi)/2>=r.paceLo&&(b.lo+b.hi)/2<r.paceHi;
+ const o=AK.chartBase(P,'Speed (mph)','Vehicles');o.scales.x={type:'category',ticks:{color:P.mute,maxRotation:0,autoSkip:true},grid:{color:P.line},title:{display:true,text:'Speed (mph)',color:P.mute}};o.scales.y.min=0;
+ return{type:'bar',data:{labels:lab,datasets:[{label:'Observed',data:r.bins.map(b=>b.f),backgroundColor:r.bins.map(b=>inP(b)?P.gold:AK.alpha(P.series[0],.75)),order:2},
+  {label:'Normal fit',type:'line',data:r.bins.map(b=>r.sd>0?r.n*(ncdf((b.hi-r.mean)/r.sd)-ncdf((b.lo-r.mean)/r.sd)):null),borderColor:P.ink,borderWidth:2,pointRadius:0,tension:.35,order:1}]},options:o}}
+function ncdf(z){return 0.5*(1+erf(z/Math.SQRT2))}
+function erf(x){const s=x<0?-1:1;x=Math.abs(x);const t=1/(1+0.5*x),y=1-t*Math.exp(-x*x-1.26551223+t*(1.00002368+t*(0.37409196+t*(0.09678418+t*(-0.18628806+t*(0.27886807+t*(-1.13520398+t*(1.48851587+t*(-0.82215223+t*0.17087277)))))))));return s*y}
+function cfgC(P){const r=APP.R,S=APP.S,pts=[];
+ if(S.mode==='raw'){const u=[...new Set(r.x)];u.forEach(v=>pts.push({x:v,y:100*r.x.filter(q=>q<=v+1e-9).length/r.n}))}else{let c=0;pts.push({x:r.cls[0].lo,y:0});r.cls.forEach(k=>{c+=k.f;pts.push({x:k.hi,y:100*c/r.n})})}
+ const o=AK.chartBase(P,'Speed (mph)','Cumulative percent (%)');o.scales.y.min=0;o.scales.y.max=100;
+ return{type:'line',data:{datasets:[{label:'Cumulative %',data:pts,borderColor:P.series[0],borderWidth:2.5,pointRadius:S.mode==='raw'?2:3,stepped:S.mode==='raw'?'before':false},
+  {label:'15th / 50th / 85th',type:'scatter',data:[{x:r.p15,y:15},{x:r.p50,y:50},{x:r.p85,y:85}],backgroundColor:P.gold,borderColor:P.ink,pointRadius:7},
+  {label:`Posted ${S.posted} mph`,data:[{x:S.posted,y:0},{x:S.posted,y:100}],borderColor:P.bad,borderDash:[6,4],borderWidth:2,pointRadius:0}]},options:o}}
+function cfgN(P){const r=APP.R,S=APP.S,K=r.K,s=r.sd,uq=zinv(0.85),m=[],q=[];for(let E=0.5;E<=4.001;E+=0.05){m.push({x:E,y:K*K*s*s/(E*E)});q.push({x:E,y:K*K*s*s*(2+uq*uq)/(2*E*E)})}
+ const o=AK.chartBase(P,'Permitted error E (mph)','Minimum sample size N');o.scales.y.type='logarithmic';o.scales.x.min=0.5;o.scales.x.max=4;
+ return{type:'line',data:{datasets:[{label:'Mean',data:m,borderColor:P.series[0],borderWidth:2.5,pointRadius:0},{label:'15th / 85th percentile',data:q,borderColor:P.series[2],borderWidth:2.5,pointRadius:0},
+  {label:`Sample n = ${r.n}`,data:[{x:0.5,y:r.n},{x:4,y:r.n}],borderColor:P.bad,borderDash:[6,4],borderWidth:1.8,pointRadius:0},
+  {label:'This design',type:'scatter',data:[{x:S.E,y:r.Nraw}],backgroundColor:P.gold,borderColor:P.ink,pointRadius:7}]},options:o}}
+
+/* ---------- app ---------- */
+const TA='width:100%;min-height:150px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--soft);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;margin-top:6px;resize:vertical';
+const APP=AK.app({key:'transportation.speed-study',
+ defaults:{proj:'Sample: Elm Ave between Oak St and Pine St, northbound',by:'',mode:'raw',raw:SAMPLE,freq:SAMPLE_F,w:1,posted:25,cosOn:false,ang:10,conf:95,E:1.5,stat:'p85',bin:1},
+ forms:{
+  '#inData':[{k:'mode',label:'Data entry',type:'seg',options:[['raw','Individual speeds'],['freq','Frequency table']]},
+   {html:`<div class="fld"><label for="rawTa">Speeds (mph), separated by commas, spaces or new lines</label><textarea id="rawTa" style="${TA}" spellcheck="false"></textarea></div>`,show:S=>S.mode==='raw'},
+   {html:`<div class="fld"><label for="frqTa">One class per line: "speed, count" or "lower, upper, count"</label><textarea id="frqTa" style="${TA}" spellcheck="false"></textarea></div>`,show:S=>S.mode==='freq'},
+   {k:'w',label:'Class width for "speed, count" lines',unit:'mph',type:'number',min:0.1,max:10,step:0.1,show:S=>S.mode==='freq',hint:'1 mph for integer radar speeds: 30 means 29.5 to 30.5.'},
+   {html:'<button class="btn alt mini" id="sampleBtn" type="button" style="margin-top:8px">Load sample data</button>'}],
+  '#inSite':[{k:'posted',label:'Posted speed limit',unit:'mph',type:'range',min:5,max:75,smin:15,smax:65,step:5},
+   {k:'cosOn',label:'Correct radar readings for cosine angle',type:'check',hint:'Readings are low by 1 − cos θ: 1.5% at 10°. Not needed if the unit is angle-compensated or aimed along traffic.'},
+   {k:'ang',label:'Horizontal angle between beam and travel',unit:'°',type:'range',min:0,max:45,smin:0,smax:30,step:0.5,show:S=>S.cosOn}],
+  '#inStat':[{k:'conf',label:'Confidence level',type:'seg',options:[[90,'90%'],[95,'95%'],[99,'99%']]},
+   {k:'E',label:'Permitted error E',unit:'mph',type:'range',min:0.1,max:10,smin:0.5,smax:4,step:0.1,hint:'Half-width of the interval for the chosen statistic.'},
+   {k:'stat',label:'Sample size for',type:'select',options:[['mean','Mean speed (U = 0)'],['p85','15th or 85th percentile (U = 1.036)'],['p95','5th or 95th percentile (U = 1.645)']]},
+   {k:'bin',label:'Histogram bin width (individual speeds)',type:'seg',options:[[1,'1 mph'],[2,'2 mph'],[5,'5 mph']],show:S=>S.mode==='raw'}]},
+ setup(S,update){const ra=$('#rawTa'),fa=$('#frqTa');ra.value=S.raw;fa.value=S.freq;
+  ra.addEventListener('input',()=>{S.raw=ra.value;update()});fa.addEventListener('input',()=>{S.freq=fa.value;update()});
+  $('#sampleBtn').addEventListener('click',()=>{S.raw=SAMPLE;S.freq=SAMPLE_F;S.w=1;ra.value=S.raw;fa.value=S.freq;update();AK.toast('Sample data loaded')})},
+ onSync(S){const ra=$('#rawTa'),fa=$('#frqTa');if(ra&&document.activeElement!==ra)ra.value=S.raw??'';if(fa&&document.activeElement!==fa)fa.value=S.freq??''},
+ calc,
+ render(S,r){
+  $('#rv').textContent=r.valid?f(r.p85,1):'-';$('#ru').textContent='mph';
+  $('#rs').textContent=r.valid?`Mean ${f(r.mean,1)} ± ${f(r.half,1)} mph (${f(S.conf,0)}%), median ${f(r.p50,1)}, pace ${paceTxt(r)}`:'Enter at least two speeds';
+  $('#dOut').textContent=r.n?`${r.n} vehicles${r.bad?`, ${r.bad} entr${r.bad===1?'y':'ies'} ignored`:''}`:'Radar speeds or a frequency table';
+  const W=[];
+  if(!r.valid)W.push({t:'Fewer than two valid speeds: no statistics can be computed.',cls:'bad'});
+  else{
+   W.push(r.ok?{t:`Sample n = ${r.n} ≥ N = ${r.Nreq} for the ${STAT[S.stat][0].toLowerCase()} within ±${f(S.E,1)} mph at ${f(S.conf,0)}%.`,cls:'ok'}:{t:`Sample n = ${r.n} < N = ${r.Nreq} needed for the ${STAT[S.stat][0].toLowerCase()} within ±${f(S.E,1)} mph at ${f(S.conf,0)}%. Collect ${r.Nreq-r.n} more, or accept ±${f(r.Eact,2)} mph.`,cls:'bad'});
+   const d=r.p85-S.posted;if(d>5)W.push(`85th percentile ${f(r.p85,1)} mph is ${f(d,1)} mph above the posted ${S.posted} mph; ${f(r.over*100,0)}% of vehicles exceed the limit.`);
+   else if(d<-5)W.push(`85th percentile ${f(r.p85,1)} mph is ${f(-d,1)} mph below the posted ${S.posted} mph.`);
+   if(r.n<30)W.push(`n = ${r.n} is small; the percentiles are uncertain. ITE practice is at least 50 to 100 vehicles per lane and direction.`);
+   if(r.bad)W.push(`${r.bad} entr${r.bad===1?'y was':'ies were'} not read as speeds (1 to 150 mph${S.mode==='freq'?', 2 or 3 numbers per line':''}). Check the data.`);
+   if(r.overlap)W.push({t:'Frequency classes overlap. Each speed must fall in one class only.',cls:'bad'});
+   if(S.mode==='freq'&&r.cls.some(c=>c.hi-c.lo>2.01))W.push('Classes wider than 2 mph blur the percentiles and the pace; use 1 or 2 mph classes.');
+   const skew=(r.p85-r.p50)-(r.p50-r.p15);if(r.sd>0&&Math.abs(skew)>0.5*r.sd)W.push(`Distribution is skewed (85th − 50th = ${f(r.p85-r.p50,1)}, 50th − 15th = ${f(r.p50-r.p15,1)} mph); the normal-based sample size is approximate.`)}
+  AK.warns($('#warns'),W);const st=$('#rst');st.hidden=!r.valid;st.className='status '+(r.ok?'ok':'bad');st.textContent=r.ok?'Sample size adequate':'Sample size not adequate';
+  AK.kpis($('#kpis'),r.valid?[{l:'Sample size n',v:String(r.n),u:'veh'},{l:'Mean speed',v:f(r.mean,1),u:'mph'},{l:'Standard deviation',v:f(r.sd,2),u:'mph'},{l:'15th / 50th percentile',v:f(r.p15,1)+' / '+f(r.p50,1),u:'mph'},
+   {l:'10-mph pace',v:paceTxt(r).replace(' mph',''),u:'mph'},{l:'Percent in pace',v:f(r.pacePct*100,1),u:'%'},{l:`${f(S.conf,0)}% CI of mean`,v:f(r.ciLo,1)+' – '+f(r.ciHi,1),u:'mph'},{l:'Minimum sample N',v:String(r.Nreq),u:'veh',cls:r.ok?'':'bad'},
+   {l:'Over posted limit',v:f(r.over*100,1),u:'%'}]:[]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);if(!r.valid)return;AK.chart('cH',cfgH);AK.chart('cC',cfgC);AK.chart('cN',cfgN)},
+ scenarios:{cols:[['Data',(S,r)=>S.mode==='raw'?'Speeds':'Table'],['n',(S,r)=>r.n],['Mean',(S,r)=>f(r.mean,1)],['s',(S,r)=>f(r.sd,2)],['15th',(S,r)=>f(r.p15,1)],['50th',(S,r)=>f(r.p50,1)],['85th',(S,r)=>f(r.p85,1)],['Pace',(S,r)=>r.valid?paceTxt(r):'-'],['In pace (%)',(S,r)=>f(r.pacePct*100,0)],['N req.',(S,r)=>r.valid?r.Nreq:'-']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#site'),1200);const ch=r.valid?await AK.chartPNG(cfgH,640,280):null,cc=r.valid?await AK.chartPNG(cfgC,640,280):null,cn=r.valid?await AK.chartPNG(cfgN,640,280):null;
+  const raw=S.mode==='raw';
+  return{title:'Spot Speed Study',short:'Spot speed study | percentiles, pace, sample size',filename:`Spot speed ${S.proj||''}`,
+   headline:{label:'85th-percentile speed',value:r.valid?`${f(r.p85,1)} mph`:'-',side:[`n = ${r.n}, mean ${f(r.mean,1)} mph, s ${f(r.sd,2)} mph`,`15th ${f(r.p15,1)}  50th ${f(r.p50,1)} mph`,`Pace ${r.valid?paceTxt(r):'-'} (${f(r.pacePct*100,0)}%)`,r.ok?'Sample size adequate':'Sample size NOT adequate']},
+   sections:[{h:'Inputs',kv:[['Data entry',raw?'Individual speeds':`Frequency table (width ${S.w} mph for 2-number lines)`],['Vehicles',`${r.n}${r.bad?` (${r.bad} entries ignored)`:''}`],['Posted speed',`${S.posted} mph`],['Cosine correction',S.cosOn?`theta = ${S.ang} deg, factor ${f(r.cosF,4)}`:'Not applied'],['Confidence / permitted error',`${S.conf} % / ${f(S.E,2)} mph`],['Sample size for',STAT[S.stat][0]],['Percentile method',raw?'Linear between order statistics, rank p(n-1)+1 (Hyndman-Fan type 7)':'Linear interpolation of the grouped cumulative-frequency curve']]},
+    r.valid&&{h:'Results',kv:[['Mean / standard deviation',`${f(r.mean,2)} / ${f(r.sd,3)} mph`],['15th / 50th / 85th percentile',`${f(r.p15,2)} / ${f(r.p50,2)} / ${f(r.p85,2)} mph`],['10-mph pace',`${paceTxt(r)}: ${f(r.paceN,raw?0:1)} vehicles, ${f(r.pacePct*100,1)} %`],[`${S.conf} % CI of the mean`,`${f(r.ciLo,2)} to ${f(r.ciHi,2)} mph (t = ${f(r.t,4)}, df ${r.df})`],['Minimum sample size N',`${r.Nreq} (n = ${r.n}: ${r.ok?'adequate':'not adequate'}); mean only ${r.Nmean}`],['Error achieved',`+/- ${f(r.Eact,2)} mph`],['Exceeding posted / posted + 10',`${f(r.over*100,1)} % / ${f(r.over10*100,1)} %`],['Range',`${f(r.min,1)} to ${f(r.max,1)} mph`]]},
+    fig&&{h:'Site and distribution',image:fig,caption:'Distribution of observed speeds with the pace, percentile speeds and posted speed; radar set-up schematic, not to scale.',maxH:300},
+    {pagebreak:true},
+    r.valid&&{h:'Computation',lines:[S.cosOn&&`0. v = vm / cos(${S.ang} deg) = ${f(r.cosF,5)} vm`,raw?`1. mean = sum x / n = ${f(r.sum,2)} / ${r.n} = ${f(r.mean,3)} mph`:`1. mean = sum f m / N = ${f(r.mean*r.n,2)} / ${r.n} = ${f(r.mean,3)} mph`,
+     raw?`2. s = sqrt((sum x^2 - n mean^2)/(n-1)) = sqrt((${f(r.sumsq,1)} - ${r.n} x ${f(r.mean,4)}^2)/${r.n-1}) = ${f(r.sd,4)} mph`:`2. s = sqrt(sum f (m - mean)^2 / (N-1)) = ${f(r.sd,4)} mph`,
+     raw?`3. Percentiles at rank h = p(n-1)+1: h15 = ${f(r.rank(.15),2)}, h50 = ${f(r.rank(.5),2)}, h85 = ${f(r.rank(.85),2)} -> ${f(r.p15,2)}, ${f(r.p50,2)}, ${f(r.p85,2)} mph`:`3. Percentiles by ogive interpolation: ${f(r.p15,2)}, ${f(r.p50,2)}, ${f(r.p85,2)} mph`,
+     `4. Pace [${f(r.paceLo,2)}, ${f(r.paceHi,2)}) mph holds ${f(r.paceN,raw?0:2)} of ${r.n} = ${f(r.pacePct*100,2)} %`,
+     `5. CI = ${f(r.mean,3)} +/- ${f(r.t,4)} x ${f(r.sd,4)}/sqrt(${r.n}) = ${f(r.mean,3)} +/- ${f(r.half,3)} mph`,
+     `6. N = K^2 s^2 (2+U^2)/(2E^2) = ${f(r.K,4)}^2 x ${f(r.sd,4)}^2 x (2 + ${f(r.U,4)}^2)/(2 x ${f(S.E,2)}^2) = ${f(r.Nraw,2)} -> ${r.Nreq}`,
+     `7. Error achieved E = K s sqrt((2+U^2)/(2n)) = ${f(r.Eact,3)} mph`]},
+    r.valid&&{h:'Frequency distribution',table:{head:[['Class (mph)','Count','Percent','Cumulative %']],body:(()=>{let c=0;return r.bins.map(b=>{c+=b.f;return[`${f(b.lo,1)} - ${f(b.hi,1)}`,f(b.f,raw?0:1),f(100*b.f/r.n,1),f(100*c/r.n,1)]})})()},right:[1,2,3]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    ch&&{h:'Speed histogram',image:{url:ch,w:640,h:280},maxH:210},cc&&{h:'Cumulative speed curve',image:{url:cc,w:640,h:280},maxH:210},cn&&{h:'Sample size against permitted error',image:{url:cn,w:640,h:280},maxH:210}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.'}}
+});
+}
+</script>
+</body>
+</html>

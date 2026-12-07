@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Turn Lane Storage Length | Alaimo Engineering Calculators</title>
+<meta name="description" content="Left-turn lane storage from a Poisson arrival queue per signal cycle or per critical interval at a chosen probability, with truck mix, taper and deceleration length, compared with the 2 x average-arrivals rule.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Transportation &amp; Traffic</a><span class="sep">/</span><span>Turn lane storage length</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Transportation &amp; Traffic</div>
+  <h1>Turn lane storage length</h1>
+  <p>Left-turn storage sized as the number of vehicles arriving per signal cycle or per critical interval that is not exceeded at a chosen probability (Poisson arrivals), times the average vehicle length for the truck mix. Taper and deceleration length are added, and the result is compared with the 2 &times; average-arrivals rule.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="L_s=N_p\,\bar L,\quad \sum_{k=0}^{N_p}\frac{e^{-\lambda}\lambda^k}{k!}\ge p,\quad \lambda=\frac{V\,T}{3600}" data-inline></span><small>L<sub>s</sub> storage (ft), V left-turn volume (veh/h), T cycle or interval (s), p design probability</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Control and demand <span>Peak-hour left-turn design volume</span></h2><div id="inDem"></div></div>
+  <div class="sec"><h2>Vehicle mix <span>Queue spacing per vehicle</span></h2><div id="inVeh"></div></div>
+  <div class="sec"><h2>Design criteria <span>Probability, rule factor and minimum</span></h2><div id="inCrit"></div></div>
+  <div class="sec"><h2>Taper and deceleration <span>Typical values, confirm with your agency</span></h2><div id="inDec"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="plan" viewBox="0 0 800 520" role="img" aria-label="Plan of the left-turn lane with taper, deceleration length and queued vehicles"></svg>
+   <div class="qbox"><div class="k" id="rk">Design storage length</div><div class="q"><span id="rv">-</span><small id="ru">ft</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>Distribution of arrivals per cycle or interval, and required storage against left-turn volume for several design probabilities and the rule of thumb.</p>
+ <div class="charts">
+  <div class="card"><h3>Arrivals per cycle or interval</h3><p class="sub">Poisson probabilities (bars) and cumulative probability (line). The gold bar is N<sub>p</sub>; the dashed line is your design probability.</p><div class="cfig"><canvas id="cP"></canvas></div></div>
+  <div class="card"><h3>Storage against left-turn volume</h3><p class="sub">Unrounded storage N<sub>p</sub>&middot;L&#772; at 90, 95 and 99% and the k &times; average rule, same cycle or interval and mix. The dot is your design point.</p><div class="cfig"><canvas id="cV"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. Main St EB LT, AM peak" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Mean arrivals</b>&lambda; = V&middot;T/3600 left-turning vehicles per period, with T the cycle length (signalized) or the critical interval (unsignalized, 120 s by default).</div>
+  <div><b>2. Poisson quantile</b>The Poisson CDF is summed term by term from k = 0 (p<sub>k</sub> = p<sub>k-1</sub>&middot;&lambda;/k, started in logarithms) until it first reaches p. That k is N<sub>p</sub>. No solver or tolerance is needed: the search is exact on integers.</div>
+  <div><b>3. Length</b>L&#772; = (1 &minus; P<sub>T</sub>)L<sub>car</sub> + P<sub>T</sub>L<sub>truck</sub>. Storage = N<sub>p</sub>L&#772;, rounded up to the chosen increment and not less than the minimum. As a check, the exact p-quantile of the queue length with cars and trucks as independent Poisson streams is found by enumerating (n<sub>c</sub>, n<sub>t</sub>) pairs to 10<sup>-12</sup> tail probability.</div>
+  <div><b>4. Rule of thumb</b>L<sub>rule</sub> = k&lambda;L&#772;. Its implied probability is F(&lfloor;k&lambda;&rfloor;; &lambda;).</div>
+  <div><b>5. Taper and deceleration</b>Taper from a fixed length or ratio &times; lane width. Deceleration from v&sup2; = 2ad from (V &minus; &Delta;V) to a stop, less the taper if the taper counts toward deceleration. Total = taper + full-width deceleration + storage.</div>
+  <div><b>6. Checks</b>Provided storage &ge; design storage; overflow probability per period and overflow periods per hour at the provided length; total length against the available length to the upstream conflict.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Left-turning vehicles arrive at random and independently at a constant mean rate over the design hour. (2) The queue is cleared every cycle (signalized) or every critical interval (unsignalized), so no residual queue carries over. (3) The storage must hold every vehicle that arrives in one period with probability p. (4) Each queued vehicle occupies a fixed length including the gap to the vehicle ahead.</p>
+
+ <div class="thm"><b>1. Poisson arrivals.</b> Split a period T into m short slots, each holding a vehicle with probability &lambda;/m, independently. The count is binomial; as m &rarr; &infin;:
+  <div class="eq" data-tex="P(N=k)=\binom{m}{k}\Big(\frac{\lambda}{m}\Big)^k\Big(1-\frac{\lambda}{m}\Big)^{m-k}\ \longrightarrow\ \frac{e^{-\lambda}\lambda^k}{k!},\qquad E[N]=\operatorname{Var}[N]=\lambda"></div>
+  With V in veh/h and T in s, &lambda; = V T/3600: the constant 3600 is s/h, so &lambda; is dimensionless (vehicles per period).</div>
+
+ <div class="thm"><b>2. Design count.</b> N<sub>p</sub> is the smallest integer whose cumulative probability reaches p:
+  <div class="eq" data-tex="N_p=\min\Big\{n:\ F(n;\lambda)=\sum_{k=0}^{n}\frac{e^{-\lambda}\lambda^k}{k!}\ge p\Big\},\qquad P(\text{overflow})=1-F(N_p;\lambda)\le 1-p"></div>
+  The number of overflowing periods per hour is (3600/T)(1 &minus; F). A 95% design with a 90 s cycle still overflows on average up to 2 of 40 cycles an hour.</div>
+
+ <div class="thm"><b>3. Theorem: for a fixed storage, the probability of not overflowing falls strictly as volume rises.</b> Differentiate F(n; &lambda;) term by term. Using d/d&lambda; [e<sup>-&lambda;</sup>&lambda;<sup>k</sup>/k!] = p<sub>k-1</sub> &minus; p<sub>k</sub> (with p<sub>-1</sub> = 0), the sum telescopes:
+  <div class="eq" data-tex="\frac{\partial F(n;\lambda)}{\partial\lambda}=\sum_{k=0}^{n}\big(p_{k-1}-p_k\big)=-p_n=-\frac{e^{-\lambda}\lambda^n}{n!}<0"></div>
+  So F is strictly decreasing in &lambda;, and therefore N<sub>p</sub> is non-decreasing in V and in T: storage never needs to shrink when volume or cycle length grows. &#8718;</div>
+
+ <div class="thm"><b>4. Comparison with the k &times; average rule.</b> For large &lambda; the Poisson count is near normal, N<sub>p</sub> &asymp; &lambda; + z<sub>p</sub>&radic;&lambda; (z<sub>0.95</sub> = 1.645). The rule kλ covers N<sub>p</sub> when
+  <div class="eq" data-tex="k\lambda\ \ge\ \lambda+z_p\sqrt{\lambda}\iff \lambda\ \ge\ \Big(\frac{z_p}{k-1}\Big)^2=\Big(\frac{1.645}{1}\Big)^2=2.71\ \ (k=2,\ p=0.95)"></div>
+  Below about 3 vehicles per period the 2 &times; rule is short of the 95th percentile; above it the rule is increasingly conservative (the overflow margin grows as &radic;&lambda;). The calculator uses the exact Poisson quantile, not this approximation.</div>
+
+ <div class="thm"><b>5. Truck mix.</b> Cars and trucks form independent Poisson streams with means &lambda;(1 &minus; P<sub>T</sub>) and &lambda;P<sub>T</sub>. The queue length D = L<sub>car</sub>n<sub>c</sub> + L<sub>truck</sub>n<sub>t</sub> has
+  <div class="eq" data-tex="E[D]=\lambda\bar L,\qquad \operatorname{Var}[D]=\lambda\big[(1-P_T)L_{car}^2+P_TL_{truck}^2\big]\ \ge\ \lambda\bar L^2"></div>
+  so N<sub>p</sub>L&#772; slightly understates the length quantile when trucks are long and frequent. The exact length quantile is reported as a check.</div>
+
+ <div class="thm"><b>6. Deceleration length.</b> Constant deceleration a from speed v<sub>1</sub> to rest gives v<sub>1</sub>&sup2; = 2ad. With V in mph, v = 1.467V ft/s, since 5280 ft/mi &divide; 3600 s/h = 1.4667:
+  <div class="eq" data-tex="d=\frac{(1.467\,V_1)^2}{2a}=\frac{1.075\,V_1^2}{a},\qquad V_1=V-\Delta V"></div>
+  1.075 = 1.4667&sup2;/2 in ft&sup2;&middot;h&sup2;/(mi&sup2;&middot;s&sup2;); with a in ft/s&sup2;, d is in ft. &Delta;V is the speed lost in the through lane before the vehicle clears it.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Signalized: the queue must clear each cycle. If left-turn demand approaches the left-turn capacity (v/c above about 0.85 to 0.9), residual queues build and Poisson per-cycle storage understates the queue; use HCM or simulation queue estimates.</li>
+  <li>Unsignalized: the critical interval depends on the gaps in opposing traffic. Lengthen it where opposing volume is heavy, or use an HCM two-way stop queue estimate.</li>
+  <li>Platooned arrivals from an upstream signal are not random; the variance is higher than Poisson and storage may be understated.</li>
+  <li>Through-lane queues that block the entry to the turn lane are not checked.</li>
+  <li>Taper, deceleration rate, speed reduction and vehicle lengths are typical values. Use the governing agency's design manual (NJDOT Roadway Design Manual, county or municipal standards).</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>AASHTO (2018). A Policy on Geometric Design of Highways and Streets, 7th ed. Ch. 9, auxiliary lanes: deceleration and storage length for turn lanes. <a href="https://store.transportation.org/">store.transportation.org</a></li>
+  <li>Arizona DOT (2015). Traffic Engineering Guidelines and Processes, Section 430 (left-turn storage: 2-minute arrivals unsignalized; 1.5 to 2 times average arrivals per cycle signalized). <a href="https://azdot.gov/sites/default/files/2019/05/tgp0430-2015-06.pdf">azdot.gov</a></li>
+  <li>Missouri DOT. Engineering Policy Guide 233.4, At-Grade Intersections with Signal Control (storage factors and 50 ft minimum). <a href="https://epg.modot.org/index.php/233.4_At-Grade_Intersections_with_Signal_Control">epg.modot.org</a></li>
+  <li>Transportation Research Board (2022). Highway Capacity Manual, 7th ed. (signalized and two-way stop-controlled queue estimates).</li>
+  <li>Garber, N. J. and Hoel, L. A. Traffic and Highway Engineering, Cengage (Poisson arrivals and queuing).</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,svg,pal}=AK;
+const K=1.4667; // ft/s per mph = 5280/3600
+
+/* ---------- pure calculation ---------- */
+function lnFact(n){let s=0;for(let i=2;i<=n;i++)s+=Math.log(i);return s}
+/** Poisson pmf array 0..kmax (log-start, recursive). */
+function pmfArr(lam,kmax){const a=[];if(!(lam>0)){a.push(1);for(let k=1;k<=kmax;k++)a.push(0);return a}
+ let lp=-lam;a.push(Math.exp(lp));for(let k=1;k<=kmax;k++){lp+=Math.log(lam)-Math.log(k);a.push(Math.exp(lp))}return a}
+function cdf(n,lam){if(n<0)return 0;if(!(lam>0))return 1;const a=pmfArr(lam,n);let s=0;for(const x of a)s+=x;return Math.min(1,s)}
+/** smallest n with F(n) >= p */
+function quant(lam,p){if(!(lam>0))return 0;let lp=-lam,s=Math.exp(lp),k=0;const cap=Math.ceil(lam+60*Math.sqrt(lam)+200);
+ while(s<p-1e-13&&k<cap){k++;lp+=Math.log(lam)-Math.log(k);s+=Math.exp(lp)}return k}
+/** exact p-quantile of D = Lc*nc + Lt*nt, nc~Pois(lc), nt~Pois(lt) */
+function lenQuant(lc,lt,Lc,Lt,p){const kc=quant(lc,1-1e-12)+1,kt=quant(lt,1-1e-12)+1,pc=pmfArr(lc,kc),pt=pmfArr(lt,kt),m=new Map();
+ for(let i=0;i<=kc;i++){if(pc[i]<1e-16)continue;for(let j=0;j<=kt;j++){const q=pc[i]*pt[j];if(q<1e-18)continue;const L=Math.round((Lc*i+Lt*j)*1000)/1000;m.set(L,(m.get(L)||0)+q)}}
+ const ks=[...m.keys()].sort((a,b)=>a-b);let s=0;for(const L of ks){s+=m.get(L);if(s>=p-1e-12)return L}return ks[ks.length-1]||0}
+const ceilTo=(x,inc)=>inc>0?Math.ceil(x/inc-1e-9)*inc:x;
+function calc(S){
+ const sig=S.ctl==='sig',T=sig?S.C:S.T,V=Math.max(0,S.V),p=Math.min(0.9999,Math.max(0.5,S.p/100)),PT=Math.min(1,Math.max(0,S.PT/100));
+ const lam=V*T/3600,Np=quant(lam,p),Fp=cdf(Np,lam),Lbar=(1-PT)*S.Lc+PT*S.Lt;
+ const Lraw=Np*Lbar,Lround=ceilTo(Lraw,S.inc),Lstor=Math.max(Lround,S.Lmin),govMin=S.Lmin>Lround;
+ const Lexact=lenQuant(lam*(1-PT),lam*PT,S.Lc,S.Lt,p);
+ const Nrule=S.k*lam,Lrule=Nrule*Lbar,Frule=cdf(Math.floor(Nrule+1e-9),lam);
+ // provided storage
+ const nFit=Lbar>0?Math.floor(S.prov/Lbar+1e-9):0,Fprov=cdf(nFit,lam),perH=T>0?3600/T:NaN,ovH=perH*(1-Fprov),okProv=S.prov>=Lstor-1e-9;
+ // taper and deceleration
+ const Ltap=S.tapM==='fixed'?S.tapL:S.tapR*S.w;
+ const V1=Math.max(0,S.Vd-S.dV),dKin=S.a>0?Math.pow(K*V1,2)/(2*S.a):NaN;
+ const Ldec=S.decM==='none'?0:Math.max(0,S.tapIn?dKin-Ltap:dKin);
+ const Ltot=Ltap+Ldec+Lstor,Ltot_prov=Ltap+Ldec+S.prov;
+ const pmf=pmfArr(lam,Np);
+ return{sig,T,V,p,PT,lam,Np,Fp,Lbar,Lraw,Lround,Lstor,govMin,Lexact,Nrule,Lrule,Frule,nFit,Fprov,perH,ovH,okProv,Ltap,V1,dKin,Ldec,Ltot,Ltot_prov,pmf,
+  okAvail:!(S.avail>0)||Ltot<=S.avail+1e-9}}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#plan');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const defs=svg('defs',{},s),mk=svg('marker',{id:'tlar',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:6,markerHeight:6,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:P.ink},mk);
+ const stor=Math.max(r.Lstor,S.prov,r.Lrule,1),span=r.Ltap+r.Ldec+stor+70,x1=770,sc=Math.min(690/span,6),X=ft=>x1-ft*sc; // ft measured back from stop bar
+ const w=44,yO=290,yT=yO+w,yTh=yT+w,yE=yTh+w;const pave=P.dark?'#3a4658':'#cfcabe',edge=P.ink,wl=P.dark?'#dfe5ee':'#ffffff';
+ // pavement: opposing lane and through lane run full length; the road widens on the right through the taper and through traffic shifts over
+ const xTapS=X(r.Ltap+r.Ldec+r.Lstor),xTapE=X(r.Ldec+r.Lstor);
+ svg('polygon',{points:`20,${yO} ${x1+20},${yO} ${x1+20},${yE} ${xTapE},${yE} ${xTapS},${yTh} 20,${yTh}`,fill:pave},s);
+ // lines
+ svg('line',{x1:20,y1:yO,x2:x1+20,y2:yO,stroke:edge,'stroke-width':1.5},s);
+ svg('polyline',{points:`20,${yTh} ${xTapS},${yTh} ${xTapE},${yE} ${x1+20},${yE}`,fill:'none',stroke:edge,'stroke-width':1.5},s);
+ svg('line',{x1:20,y1:yT,x2:x1,y2:yT,stroke:P.gold,'stroke-width':2.5},s);
+ svg('line',{x1:xTapS,y1:yT,x2:xTapE,y2:yTh,stroke:wl,'stroke-width':2,'stroke-dasharray':'8 6'},s);svg('line',{x1:xTapE,y1:yTh,x2:x1,y2:yTh,stroke:wl,'stroke-width':2.5},s);
+ svg('line',{x1:x1,y1:yT,x2:x1,y2:yE,stroke:wl,'stroke-width':5},s);
+ // arrows
+ svg('text',{x:Math.max(60,xTapS-90),y:yT+w/2+6,'font-size':18,fill:P.mute,text:'→'},s);svg('text',{x:Math.min(x1-60,xTapE+30),y:yTh+w/2+6,'font-size':18,fill:P.mute,text:'→'},s);svg('text',{x:Math.max(60,xTapS-90),y:yO+w/2+6,'font-size':18,fill:P.mute,text:'←'},s);
+ // queued vehicles (design count), trucks spread evenly
+ const nT=Math.round(r.Np*r.PT),vs=[];for(let i=0;i<r.Np;i++)vs.push(nT>0&&Math.floor((i+1)*nT/r.Np)>Math.floor(i*nT/r.Np)?'T':'C');
+ let pos=0;const cOk=r.okProv?P.navyT:P.bad;
+ vs.forEach((v,i)=>{const L=v==='T'?S.Lt:S.Lc,body=Math.max(4,L-(v==='T'?10:8)),xa=X(pos+3),xb=X(pos+3+body);
+  svg('rect',{x:xb,y:yT+8,width:Math.max(2,xa-xb),height:w-16,rx:3,fill:pos+L>S.prov+1e-6?P.bad:(v==='T'?P.gold:P.navyT),'fill-opacity':.9},s);pos+=L});
+ // dimension lines
+ const dim=(a,b,y,t,col)=>{if(Math.abs(X(a)-X(b))<2)return;svg('line',{x1:X(a),y1:y,x2:X(b),y2:y,stroke:col||P.ink,'stroke-width':1.4,'marker-start':'url(#tlar)','marker-end':'url(#tlar)'},s);
+  [a,b].forEach(q=>svg('line',{x1:X(q),y1:y-6,x2:X(q),y2:yO,stroke:P.mute,'stroke-width':1,'stroke-dasharray':'3 3'},s));
+  const wpx=Math.abs(X(a)-X(b));svg('text',{x:(X(a)+X(b))/2,y:y-8,'text-anchor':'middle','font-size':wpx<70?11:13,'font-weight':600,fill:col||P.ink,text:t},s)};
+ dim(0,r.Lstor,264,`storage ${f(r.Lstor,0)} ft`,P.navyT);
+ if(r.Ldec>0.5)dim(r.Lstor,r.Lstor+r.Ldec,264,`decel ${f(r.Ldec,0)} ft`);
+ dim(r.Lstor+r.Ldec,r.Lstor+r.Ldec+r.Ltap,264,`taper ${f(r.Ltap,0)} ft`);
+ dim(0,r.Ltot,228,`total ${f(r.Ltot,0)} ft`,P.ink);
+ // provided storage and rule markers below
+ const mark=(ft,col,t,y,anc)=>{svg('line',{x1:X(ft),y1:yT,x2:X(ft),y2:y-14,stroke:col,'stroke-width':2.5,'stroke-dasharray':'6 4'},s);svg('text',{x:X(ft)+(anc==='end'?-4:4),y,'text-anchor':anc||'start','font-size':12,'font-weight':600,fill:col,text:t},s)};
+ const ruleLeft=r.Lrule>S.prov;
+ mark(S.prov,r.okProv?P.ok:P.bad,`provided ${f(S.prov,0)} ft`,yE+22,ruleLeft?'start':'end');
+ mark(r.Lrule,P.series[2],`${f(S.k,1)}× avg ${f(r.Lrule,0)} ft`,yE+40,ruleLeft?'end':'start');
+ if(S.avail>0&&S.avail<=span){svg('line',{x1:X(S.avail),y1:yO-8,x2:X(S.avail),y2:yE+8,stroke:r.okAvail?P.mute:P.bad,'stroke-width':2},s);svg('text',{x:X(S.avail)+4,y:yO-6,'font-size':12,fill:r.okAvail?P.mute:P.bad,text:`available ${f(S.avail,0)} ft`},s)}
+ svg('text',{x:x1+6,y:yO-6,'text-anchor':'end','font-size':12,fill:P.mute,text:'stop bar'},s);
+ // caption & scale
+ const nice=[10,20,25,50,100,200,250,500],bl=nice.find(v=>v*sc>=70)||500;svg('line',{x1:770-bl*sc,y1:500,x2:770,y2:500,stroke:P.ink,'stroke-width':3},s);svg('text',{x:770-bl*sc/2,y:492,'text-anchor':'middle','font-size':12,fill:P.ink,text:`${bl} ft`},s);
+ svg('text',{x:20,y:484,'font-size':13,fill:P.ink,'font-weight':600,text:`Queue at p = ${f(r.p*100,1)}%: ${r.Np} veh (${r.Np-nT} car${r.Np-nT===1?'':'s'}, ${nT} truck${nT===1?'':'s'})`},s);
+ svg('text',{x:20,y:502,'font-size':12,fill:P.mute,text:`λ = ${f(r.lam,2)} veh per ${r.sig?'cycle':'interval'}; plan to scale, lane widths not to scale`},s);
+ AK.legend($('#legend'),[[P.navyT,'Queued car'],[P.gold,'Queued truck'],[P.bad,'Vehicle beyond provided storage'],[r.okProv?P.ok:P.bad,'Provided storage',true],[P.series[2],'Rule of thumb',true]])}
+
+/* ---------- live proof (Part 1) ---------- */
+function live(S,r){const lo=Math.max(0,r.Np-2),rows=[];for(let k=lo;k<=r.Np;k++)rows.push(`F(${k})=${tf(cdf(k,r.lam),4)}`);
+ const st=[
+ {t:'Mean arrivals per '+(r.sig?'cycle':'interval'),tex:`\\lambda=\\frac{V\\,T}{3600}=\\frac{${tf(r.V,0)}\\times${tf(r.T,0)}}{3600}=${tf(r.lam,3)}\\ \\text{veh}`,x:r.sig?`T = cycle length ${f(S.C,0)} s.`:`T = critical interval ${f(S.T,0)} s.`},
+ {t:'Cumulative Poisson probability',tex:`F(n;\\lambda)=\\sum_{k=0}^{n}\\frac{e^{-${tf(r.lam,3)}}(${tf(r.lam,3)})^k}{k!}:\\quad ${rows.join(',\\ ')}`,x:`Smallest n with F(n) ≥ ${f(r.p,4)}.`},
+ {t:'Design count',tex:`N_p=${r.Np}\\ \\text{veh},\\qquad P(\\text{overflow})=1-${tf(r.Fp,4)}=${tf(1-r.Fp,4)}`},
+ {t:'Average vehicle length',tex:`\\bar L=(1-P_T)L_{car}+P_TL_{truck}=(1-${tf(r.PT,3)})(${tf(S.Lc,1)})+${tf(r.PT,3)}(${tf(S.Lt,1)})=${tf(r.Lbar,2)}\\ \\text{ft}`},
+ {t:'Storage length',tex:`L_s=N_p\\bar L=${r.Np}\\times${tf(r.Lbar,2)}=${tf(r.Lraw,1)}\\ \\text{ft}\\ \\rightarrow\\ ${tf(r.Lround,0)}\\ \\text{ft}${r.govMin?`\\ \\rightarrow\\ \\max(\\cdot,${tf(S.Lmin,0)})=${tf(r.Lstor,0)}\\ \\text{ft}`:''}`,x:`Rounded up to ${S.inc} ft${r.govMin?'; the minimum governs':''}.`},
+ {t:'Check: exact length quantile with truck mix',tex:`P\\big(L_{car}n_c+L_{truck}n_t\\le D_p\\big)\\ge${tf(r.p,4)}\\ \\Rightarrow\\ D_p=${tf(r.Lexact,1)}\\ \\text{ft}`,x:`n_c ~ Poisson(${f(r.lam*(1-r.PT),3)}), n_t ~ Poisson(${f(r.lam*r.PT,3)}).`},
+ {t:'Rule of thumb',tex:`L_{rule}=k\\lambda\\bar L=${tf(S.k,2)}\\times${tf(r.lam,3)}\\times${tf(r.Lbar,2)}=${tf(r.Lrule,1)}\\ \\text{ft},\\quad F(\\lfloor ${tf(r.Nrule,2)}\\rfloor)=${tf(r.Frule,4)}`,x:`The rule corresponds to a ${f(r.Frule*100,1)}% non-overflow probability here.`},
+ {t:'Provided storage',tex:`n_{fit}=\\Big\\lfloor\\frac{${tf(S.prov,0)}}{${tf(r.Lbar,2)}}\\Big\\rfloor=${r.nFit},\\quad F(${r.nFit})=${tf(r.Fprov,4)},\\quad \\frac{3600}{${tf(r.T,0)}}(1-${tf(r.Fprov,4)})=${tf(r.ovH,2)}\\ \\text{overflows/h}`},
+ {t:'Taper',tex:S.tapM==='fixed'?`L_t=${tf(r.Ltap,0)}\\ \\text{ft (fixed)}`:`L_t=${tf(S.tapR,1)}:1\\times${tf(S.w,1)}=${tf(r.Ltap,1)}\\ \\text{ft}`}];
+ if(S.decM!=='none')st.push({t:'Deceleration',tex:`d=\\frac{(1.467\\times${tf(r.V1,0)})^2}{2(${tf(S.a,1)})}=${tf(r.dKin,1)}\\ \\text{ft}${S.tapIn?`,\\quad L_d=d-L_t=${tf(r.Ldec,1)}\\ \\text{ft}`:''}`,x:`V<sub>1</sub> = ${f(S.Vd,0)} − ${f(S.dV,0)} = ${f(r.V1,0)} mph.${S.tapIn?' The taper counts toward deceleration.':''}`});
+ st.push({t:'Total turn-lane length',tex:`L=L_t+L_d+L_s=${tf(r.Ltap,0)}+${tf(r.Ldec,0)}+${tf(r.Lstor,0)}=${tf(r.Ltot,0)}\\ \\text{ft}`});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgP(P){const r=APP.R,S=APP.S,km=Math.max(r.Np+3,Math.ceil(r.lam+4*Math.sqrt(r.lam)+3)),pm=pmfArr(r.lam,km),labels=[],cum=[];let s=0;
+ for(let k=0;k<=km;k++){labels.push(String(k));s+=pm[k];cum.push(Math.min(1,s))}
+ const o=AK.chartBase(P,'Vehicles arriving per '+(r.sig?'cycle':'interval'),'Probability');o.scales.x={type:'category',ticks:{color:P.mute},grid:{color:P.line},title:{display:true,text:'Vehicles arriving per '+(r.sig?'cycle':'interval'),color:P.mute}};
+ o.scales.y.min=0;o.scales.y2={position:'right',min:0,max:1,ticks:{color:P.mute},grid:{display:false},title:{display:true,text:'Cumulative probability',color:P.mute}};
+ return{type:'bar',data:{labels,datasets:[{label:'P(N = k)',data:pm,backgroundColor:pm.map((_,k)=>k===r.Np?P.gold:AK.alpha(P.series[0],.65)),yAxisID:'y',order:2},
+  {label:'F(k) cumulative',data:cum,type:'line',borderColor:P.series[2],backgroundColor:P.series[2],borderWidth:2.2,pointRadius:2.5,yAxisID:'y2',order:1},
+  {label:`p = ${f(r.p*100,1)}%`,data:labels.map(()=>r.p),type:'line',borderColor:P.bad,borderDash:[6,4],borderWidth:1.5,pointRadius:0,yAxisID:'y2',order:0}]},options:o}}
+function cfgV(P){const S=APP.S,r=APP.R,vmax=Math.max(400,Math.ceil(S.V*2/50)*50),ps=[[0.90,P.series[3]],[0.95,P.series[0]],[0.99,P.series[4]]],ds=[];
+ ps.forEach(([p,c])=>{const d=[];for(let v=0;v<=vmax;v+=5){d.push({x:v,y:quant(v*r.T/3600,p)*r.Lbar})}ds.push({label:`${p*100}%`,data:d,borderColor:c,borderWidth:Math.abs(p-r.p)<1e-6?3:1.8,pointRadius:0,stepped:true})});
+ ds.push({label:`${f(S.k,1)} × average`,data:[{x:0,y:0},{x:vmax,y:S.k*vmax*r.T/3600*r.Lbar}],borderColor:P.series[2],borderDash:[6,4],borderWidth:2,pointRadius:0});
+ if(S.prov>0)ds.push({label:'Provided',data:[{x:0,y:S.prov},{x:vmax,y:S.prov}],borderColor:r.okProv?P.ok:P.bad,borderDash:[2,3],borderWidth:1.6,pointRadius:0});
+ ds.push({label:'Design point',type:'scatter',data:[{x:r.V,y:r.Lraw}],backgroundColor:P.gold,borderColor:P.ink,pointRadius:7});
+ const o=AK.chartBase(P,'Left-turn volume (veh/h)','Storage (ft)');o.scales.x.min=0;o.scales.x.max=vmax;o.scales.y.min=0;return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'transportation.turn-lane-storage',
+ defaults:{proj:'Sample: County Rd EB left turn at Main St, PM peak',by:'',ctl:'sig',V:120,C:90,T:120,PT:5,Lc:25,Lt:45,p:95,k:2,inc:25,Lmin:50,prov:175,Vd:40,tapM:'fixed',tapL:100,tapR:10,w:12,decM:'kin',dV:10,a:6,tapIn:true,avail:450},
+ forms:{
+  '#inDem':[{k:'ctl',label:'Control',type:'seg',options:[['sig','Signalized'],['uns','Unsignalized']]},
+   {k:'V',label:'Left-turn design volume',unit:'veh/h',type:'range',min:0,max:2000,smin:0,smax:600,step:5},
+   {k:'C',label:'Cycle length',unit:'s',type:'range',min:30,max:240,smin:40,smax:180,step:5,show:S=>S.ctl==='sig'},
+   {k:'T',label:'Critical interval',unit:'s',type:'range',min:30,max:600,smin:60,smax:300,step:10,show:S=>S.ctl==='uns',hint:'Green Book basis: arrivals in an average 2-min period of the peak hour. Lengthen where opposing traffic leaves few gaps.'}],
+  '#inVeh':[{k:'PT',label:'Trucks in left-turn volume',unit:'%',type:'range',min:0,max:100,smin:0,smax:30,step:1},
+   {grid:2,fields:[{k:'Lc',label:'Car spacing',unit:'ft',type:'number',min:15,max:40,step:1},{k:'Lt',label:'Truck spacing',unit:'ft',type:'number',min:25,max:90,step:1}]},
+   {html:'<p class="note">Typical: 25 ft per car, 40 to 50 ft per single-unit truck, including the gap. Confirm with your agency.</p>'}],
+  '#inCrit':[{k:'p',label:'Probability of not overflowing',unit:'%',type:'range',min:50,max:99.9,smin:80,smax:99.5,step:0.5,hint:'95% is common practice.'},
+   {k:'k',label:'Rule factor k (k × average arrivals)',type:'number',min:1,max:4,step:0.1,hint:'Signalized practice: 1.5 to 2.0 times the average arrivals per cycle.'},
+   {grid:2,fields:[{k:'inc',label:'Round up to',type:'select',options:[[1,'1 ft'],[5,'5 ft'],[10,'10 ft'],[25,'25 ft']]},{k:'Lmin',label:'Minimum storage',unit:'ft',type:'number',min:0,max:500,step:5}]},
+   {grid:2,fields:[{k:'prov',label:'Storage provided',unit:'ft',type:'number',min:0,max:3000,step:5},{k:'avail',label:'Available length',unit:'ft',type:'number',min:0,max:5000,step:5}]},
+   {html:'<p class="note">Minimum 50 ft (two cars) is typical. Available length: stop bar to the upstream intersection or driveway; 0 to skip the check.</p>'}],
+  '#inDec':[{k:'Vd',label:'Design speed of the approach',unit:'mph',type:'range',min:15,max:70,smin:20,smax:60,step:5},
+   {k:'tapM',label:'Taper',type:'seg',options:[['fixed','Fixed length'],['ratio','Ratio × lane width']]},
+   {k:'tapL',label:'Taper length',unit:'ft',type:'number',min:0,max:500,step:5,show:S=>S.tapM==='fixed'},
+   {grid:2,show:S=>S.tapM==='ratio',fields:[{k:'tapR',label:'Taper ratio (L:1)',type:'number',min:1,max:50,step:0.5},{k:'w',label:'Lane width',unit:'ft',type:'number',min:9,max:16,step:0.5}]},
+   {k:'decM',label:'Deceleration length',type:'seg',options:[['kin','From speed and rate'],['none','None (in through lane)']]},
+   {grid:2,show:S=>S.decM==='kin',fields:[{k:'dV',label:'Speed lost in through lane',unit:'mph',type:'number',min:0,max:40,step:1},{k:'a',label:'Deceleration rate',unit:'ft/s²',type:'number',min:2,max:15,step:0.1}]},
+   {k:'tapIn',label:'Taper counts toward deceleration length',type:'check',show:S=>S.decM==='kin'},
+   {html:'<p class="note">Typical / sample values, confirm with your agency: urban taper 100 ft; 10 mph lost in the through lane; 6 ft/s² comfortable deceleration. Urban streets often omit full deceleration.</p>'}]},
+ calc,
+ render(S,r){
+  $('#rv').textContent=f(r.Lstor,0);$('#ru').textContent='ft';
+  $('#rs').textContent=`N${r.p===0.95?'95':'p'} = ${r.Np} veh × ${f(r.Lbar,1)} ft; total with taper and deceleration ${f(r.Ltot,0)} ft`;
+  const W=[];
+  if(r.V<=0)W.push('Left-turn volume is zero: storage set by the minimum only.');
+  if(r.okProv)W.push({t:`Provided storage ${f(S.prov,0)} ft ≥ design ${f(r.Lstor,0)} ft. Overflow ${f((1-r.Fprov)*100,1)}% of ${r.sig?'cycles':'intervals'} (${f(r.ovH,2)} per hour).`,cls:'ok'});
+  else W.push({t:`Provided storage ${f(S.prov,0)} ft < design ${f(r.Lstor,0)} ft: holds ${r.nFit} vehicles, overflows in ${f((1-r.Fprov)*100,1)}% of ${r.sig?'cycles':'intervals'} (${f(r.ovH,2)} per hour). Lengthen by ${f(r.Lstor-S.prov,0)} ft${r.sig?' or shorten the cycle':''}.`,cls:'bad'});
+  if(!r.okAvail)W.push({t:`Total length ${f(r.Ltot,0)} ft exceeds the ${f(S.avail,0)} ft available. Shorten the taper or deceleration, use a back-to-back taper, or reduce the cycle.`,cls:'bad'});
+  if(r.Lrule<r.Lraw-1e-6)W.push(`The ${f(S.k,1)} × average rule (${f(r.Lrule,0)} ft) is shorter than the ${f(r.p*100,1)}% Poisson storage: rule covers only ${f(r.Frule*100,1)}% of ${r.sig?'cycles':'intervals'} at this low volume.`);
+  if(r.Lexact>r.Lraw+1e-6)W.push(`Truck mix: exact ${f(r.p*100,1)}% queue length ${f(r.Lexact,0)} ft exceeds N<sub>p</sub>·L̄ = ${f(r.Lraw,0)} ft.`);
+  if(r.PT>0.1&&S.Lmin<S.Lc+S.Lt-1e-9)W.push(`Trucks exceed 10%: check the minimum holds one car and one truck (${f(S.Lc+S.Lt,0)} ft).`);
+  if(r.sig&&r.lam>0&&S.C>150)W.push(`Cycle ${f(S.C,0)} s is long; check left-turn capacity so the queue clears each cycle.`);
+  if(S.decM==='kin'&&S.a>9)W.push(`Deceleration ${f(S.a,1)} ft/s² is near emergency braking (11.2 ft/s² SSD basis); use a comfortable rate.`);
+  AK.warns($('#warns'),W);const st=$('#rst');st.hidden=false;st.className='status '+(r.okProv&&r.okAvail?'ok':'bad');st.textContent=r.okProv?(r.okAvail?'Meets storage':'Storage met, total length does not fit'):'Does not meet storage';
+  AK.kpis($('#kpis'),[{l:'Mean arrivals λ',v:f(r.lam,2),u:'veh'},{l:`Design count N at ${f(r.p*100,1)}%`,v:String(r.Np),u:'veh'},{l:'Average length L̄',v:f(r.Lbar,1),u:'ft'},
+   {l:`Rule ${f(S.k,1)} × average`,v:f(r.Lrule,0),u:'ft'},{l:'Exact length quantile',v:f(r.Lexact,0),u:'ft'},{l:'Overflows at provided',v:f(r.ovH,2),u:'per h',cls:r.okProv?'':'bad'},
+   {l:'Taper / deceleration',v:f(r.Ltap,0)+' / '+f(r.Ldec,0),u:'ft'},{l:'Total turn-lane length',v:f(r.Ltot,0),u:'ft',cls:r.okAvail?'':'bad'}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cP',cfgP);AK.chart('cV',cfgV)},
+ scenarios:{cols:[['Control',(S,r)=>r.sig?'Signal':'Stop'],['V (veh/h)',S=>f(S.V,0)],['T (s)',(S,r)=>f(r.T,0)],['Trucks (%)',S=>f(S.PT,0)],['p (%)',S=>f(S.p,1)],['N_p',(S,r)=>r.Np],['Storage (ft)',(S,r)=>f(r.Lstor,0)],['Rule (ft)',(S,r)=>f(r.Lrule,0)],['Total (ft)',(S,r)=>f(r.Ltot,0)],['Provided',(S,r)=>`${f(S.prov,0)} ${r.okProv?'OK':'short'}`]]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#plan'),1200);const cp=await AK.chartPNG(cfgP,640,280),cv=await AK.chartPNG(cfgV,640,280);
+  const tab=[];const km=Math.max(r.Np+2,Math.ceil(r.lam+3*Math.sqrt(r.lam)+2)),pm=pmfArr(r.lam,km);let s=0;for(let k=0;k<=km;k++){s+=pm[k];tab.push([String(k),f(pm[k],4),f(Math.min(1,s),4),f(k*r.Lbar,1)])}
+  return{title:'Turn Lane Storage Length',short:'Turn lane storage | Poisson queue',filename:`Turn lane storage ${S.proj||''}`,
+   headline:{label:`Design storage, p = ${f(r.p*100,1)}%`,value:`${f(r.Lstor,0)} ft  (${r.Np} veh)`,side:[`lambda = ${f(r.lam,2)} veh per ${r.sig?'cycle':'interval'}`,`Rule ${f(S.k,1)} x avg = ${f(r.Lrule,0)} ft`,`Total with taper/decel ${f(r.Ltot,0)} ft`,r.okProv?'Provided storage meets':'Provided storage does NOT meet']},
+   sections:[{h:'Inputs',kv:[['Control',r.sig?`Signalized, cycle ${f(S.C,0)} s`:`Unsignalized, critical interval ${f(S.T,0)} s`],['Left-turn design volume',`${f(S.V,0)} veh/h`],['Trucks',`${f(S.PT,1)} %`],['Vehicle spacing car / truck',`${f(S.Lc,0)} / ${f(S.Lt,0)} ft`],['Design probability',`${f(S.p,1)} %`],['Rule factor k',f(S.k,2)],['Rounding / minimum',`${S.inc} ft / ${f(S.Lmin,0)} ft`],['Storage provided / available length',`${f(S.prov,0)} ft / ${S.avail>0?f(S.avail,0)+' ft':'not checked'}`],['Approach speed',`${f(S.Vd,0)} mph`],['Taper',S.tapM==='fixed'?`${f(S.tapL,0)} ft fixed`:`${S.tapR}:1 x ${S.w} ft`],['Deceleration',S.decM==='none'?'None (in through lane)':`${f(S.dV,0)} mph lost in through lane, a = ${f(S.a,1)} ft/s2${S.tapIn?', taper included':''}`]]},
+    {h:'Results',kv:[['Mean arrivals lambda',`${f(r.lam,3)} veh`],['Design count N_p',`${r.Np} veh (F = ${f(r.Fp,4)})`],['Average vehicle length',`${f(r.Lbar,2)} ft`],['Storage N_p x L',`${f(r.Lraw,1)} ft -> design ${f(r.Lstor,0)} ft`],['Exact length quantile (truck mix)',`${f(r.Lexact,1)} ft`],[`Rule ${f(S.k,1)} x average`,`${f(r.Lrule,1)} ft (covers ${f(r.Frule*100,1)} %)`],['Overflow at provided storage',`${f((1-r.Fprov)*100,2)} % of periods, ${f(r.ovH,2)} per hour`],['Taper / deceleration / total',`${f(r.Ltap,0)} / ${f(r.Ldec,0)} / ${f(r.Ltot,0)} ft`]]},
+    fig&&{h:'Turn lane plan',image:fig,caption:'Plan to scale along the road (lane widths not to scale). Queue drawn at the design count with trucks spread evenly.',maxH:240},
+    {pagebreak:true},
+    {h:'Computation',lines:[`1. lambda = V T / 3600 = ${f(r.V,0)} x ${f(r.T,0)} / 3600 = ${f(r.lam,4)} veh`,`2. N_p = min n with sum_{k<=n} e^-lambda lambda^k/k! >= ${f(r.p,4)}  ->  N_p = ${r.Np}, F = ${f(r.Fp,5)}`,
+     `3. L = (1 - ${f(r.PT,3)}) x ${S.Lc} + ${f(r.PT,3)} x ${S.Lt} = ${f(r.Lbar,3)} ft`,`4. Ls = ${r.Np} x ${f(r.Lbar,3)} = ${f(r.Lraw,2)} ft -> round up to ${S.inc} ft = ${f(r.Lround,0)} ft; min ${f(S.Lmin,0)} ft -> ${f(r.Lstor,0)} ft`,
+     `5. Exact p-quantile of Lc nc + Lt nt: ${f(r.Lexact,2)} ft`,`6. Rule: k lambda L = ${S.k} x ${f(r.lam,4)} x ${f(r.Lbar,3)} = ${f(r.Lrule,2)} ft; F(floor(${f(r.Nrule,3)})) = ${f(r.Frule,4)}`,
+     `7. Provided ${f(S.prov,0)} ft holds ${r.nFit} veh; P(overflow) = ${f(1-r.Fprov,5)}; overflows/h = ${f(r.perH,2)} x ${f(1-r.Fprov,5)} = ${f(r.ovH,3)}`,
+     `8. Taper = ${f(r.Ltap,1)} ft; decel d = (1.467 x ${f(r.V1,0)})^2 / (2 x ${S.a}) = ${f(r.dKin,1)} ft; full-width decel = ${f(r.Ldec,1)} ft`,`9. Total = ${f(r.Ltap,0)} + ${f(r.Ldec,0)} + ${f(r.Lstor,0)} = ${f(r.Ltot,0)} ft`]},
+    {h:'Poisson distribution of arrivals',table:{head:[['k (veh)','P(N = k)','F(k)','k x L (ft)']],body:tab},right:[0,1,2,3]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    cp&&{h:'Arrivals per period',image:{url:cp,w:640,h:280},maxH:220},cv&&{h:'Storage against left-turn volume',image:{url:cv,w:640,h:280},maxH:220}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.'}}
+});
+}
+</script>
+</body>
+</html>

@@ -4,9 +4,7 @@ Shown as "Planned" on the site. To build one, follow [BUILDING-A-CALCULATOR.md](
 
 ### Transportation & Traffic
 
-- **Turn lane storage length**: Left-turn storage from Poisson queue arrivals and deceleration length. (NJDOT)
-- **Spot speed study**: 85th percentile, pace and statistics from radar counts. (ITE)
-- **Driveway sight distance**: Sight distance for driveways and site access points. (NJDOT)
+
 ### Stormwater & Drainage
 
 - **Gutter spread & inlet capacity**: Spread, intercepted and bypass flow for grate and curb inlets. (HEC-22)
