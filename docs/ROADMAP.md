@@ -14,12 +14,9 @@ Shown as "Planned" on the site. To build one, follow [BUILDING-A-CALCULATOR.md](
 - **Riprap outlet protection**: Apron length, width and stone size at pipe outlets. (NJ SESC)
 ### Water & Wastewater
 
-- **Water hammer surge**: Joukowsky surge pressure and wave speed for valve closure. (AWWA M11)
 - **Chemical dose & feed**: Chlorine and chemical feed rates in lb/day from dose and flow. (Operator)
 - **CT disinfection**: Contact time and log inactivation credit. (SWTR)
 - **Storage tank sizing**: Equalisation, fire and emergency storage. (AWWA M32)
-- **Force main sizing**: Velocity, scour and friction for force mains. (Ten States)
-- **Sewer capacity check**: d/D and capacity of existing sewers against peak flow. (ASCE MOP 60)
 ### Site & Land Development
 
 - **Paving quantities**: Asphalt tonnage, aggregate base and concrete for a pavement section. (Quantities)

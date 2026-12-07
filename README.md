@@ -8,7 +8,7 @@ Engineering calculators for Alaimo Group disciplines. Each calculator includes:
 - The computation, with the inputs substituted into each equation, followed by the derivation, assumptions, limits of applicability and references.
 - PDF output (inputs, results, computation listing, figures), saved scenarios, and links that reproduce a set of inputs.
 
-<!-- COUNTS -->**63 calculators ready** across 9 disciplines, with 45 more on the roadmap.<!-- /COUNTS -->
+<!-- COUNTS -->**66 calculators ready** across 9 disciplines, with 42 more on the roadmap.<!-- /COUNTS -->
 
 ## Calculators
 
@@ -43,7 +43,7 @@ Engineering calculators for Alaimo Group disciplines. Each calculator includes:
 | [NJ water quality storm](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/stormwater/water-quality-storm.html) | Water quality design storm volume and peak (1.25 in / 2 hr). | N.J.A.C. 7:8 |
 | [Infiltration basin drain time](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/stormwater/infiltration-drain.html) | Drain time and footprint from design permeability. | NJ BMP Manual |
 
-### Water & Wastewater (6 ready)
+### Water & Wastewater (9 ready)
 
 | Calculator | What it does | Basis |
 |---|---|---|
@@ -53,6 +53,9 @@ Engineering calculators for Alaimo Group disciplines. Each calculator includes:
 | [Sanitary design flow & peaking](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/water/sewer-design-flow.html) | Average and peak sewage flow from unit flows and peaking factor. | N.J.A.C. 7:14A |
 | [Wet well sizing](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/water/wet-well.html) | Active storage for allowable pump cycle time and float settings. | Ten States |
 | [Thrust block sizing](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/water/thrust-block.html) | Thrust at bends, tees and dead ends and the bearing area required. | AWWA M9, DIPRA |
+| [Water hammer surge](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/water/water-hammer.html) | Joukowsky surge pressure and wave speed for valve closure. | AWWA M11 |
+| [Force main sizing](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/water/force-main.html) | Velocity, scour and friction for force mains. | Ten States |
+| [Sewer capacity check](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/water/sewer-capacity.html) | d/D and capacity of existing sewers against peak flow. | ASCE MOP 60 |
 
 ### Site & Land Development (5 ready)
 

@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Force Main Sizing | Alaimo Engineering Calculators</title>
+<meta name="description" content="Sanitary force main sizing: velocity limits, Hazen-Williams friction, total dynamic head with a high-point check, detention time for septicity, and a comparison of candidate diameters.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Water &amp; Wastewater</a><span class="sep">/</span><span>Force main sizing</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Water &amp; Wastewater</div>
+  <h1>Force main sizing</h1>
+  <p>Velocity, Hazen-Williams friction, total dynamic head and detention time for a sanitary force main, with a high-point check and a comparison of candidate diameters.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="h_f=L\left(\frac{V}{1.318\,C\,R^{0.63}}\right)^{1.852},\qquad t_d=\frac{A\,L}{Q_{avg}}" data-inline></span><small>US customary: h and L in ft, V in ft/s, R = D/4 in ft, t in min</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Flows <span>Pumping rate and average daily flow</span></h2><div id="inFlow"></div></div>
+  <div class="sec"><h2>Pipe <span>Diameter, length and roughness</span></h2><div id="inPipe"></div></div>
+  <div class="sec"><h2>Profile <span>Elevations along the force main</span></h2><div id="inProf"></div></div>
+  <div class="sec"><h2>Design criteria <span>Checks applied to the result</span></h2><div id="inCrit"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="prof" viewBox="0 0 800 520" role="img" aria-label="Force main profile with the static and pumping hydraulic grade lines"></svg>
+   <div class="qbox"><div class="k" id="rk">Velocity at pumping rate</div><div class="q"><span id="rv">-</span><small id="ru">ft/s</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>Candidate diameters at the same pumping rate, length, C and profile. Candidates keep your ratio of inside diameter to nominal size.</p>
+ <div class="charts">
+  <div class="card"><h3>Velocity and detention by diameter</h3><p class="sub">Velocity (left axis) against your limits, and detention time at average flow (right axis). The large dot is the selected size.</p><div class="cfig"><canvas id="cD"></canvas></div></div>
+  <div class="card"><h3>System curves</h3><p class="sub">Total dynamic head against flow for the selected size and the sizes either side. The dot is the design pumping rate.</p><div class="cfig"><canvas id="cS"></canvas></div></div>
+ </div>
+ <div class="card" style="margin-top:18px"><h3>Candidate diameters</h3><div class="scroll" id="candTbl"></div></div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. 6 in at 400 gpm" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Velocity</b>V = Q/A at the design pumping rate, using the inside diameter (nominal, or the actual ID you enter). Compared with your scour minimum and maximum.</div>
+  <div><b>2. Friction</b>Hazen-Williams, solved in closed form for the friction slope from V = 1.318 C R<sup>0.63</sup>S<sup>0.54</sup>; h<sub>f</sub> = SL. Minor losses are &Sigma;K V&sup2;/2g, lumped at the station. No iteration.</div>
+  <div><b>3. Total dynamic head</b>Two controls: the discharge, TDH<sub>1</sub> = (z<sub>d</sub> &minus; z<sub>w</sub>) + h<sub>f</sub> + h<sub>m</sub>, and the high point, TDH<sub>2</sub> = (z<sub>h</sub> &minus; z<sub>w</sub>) + h<sub>f</sub>x<sub>h</sub>/L + h<sub>m</sub>. The larger governs. The grade line is linear in distance.</div>
+  <div><b>4. Detention</b>Force main volume AL divided by average daily flow gives the mean residence time (proved in Part 2). The volume is also compared with the wet well volume pumped per cycle.</div>
+  <div><b>5. Candidates</b>Steps 1 to 4 repeated for each standard size from 3 to 36 in. A size passes if its velocity is within the limits and its detention time is within your maximum.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Steady, full-pipe flow at the design pumping rate. (2) Hazen-Williams applies: turbulent flow of water-like fluid at ordinary temperatures, 2 in &le; D, V below about 10 ft/s. (3) Raw sewage is treated as water for friction; C includes ageing and slime. (4) Plug flow for detention: no mixing along the main, no air pockets.</p>
+
+ <div class="thm"><b>1. Hazen-Williams and the constant 1.318.</b> Hazen and Williams (1905) fitted V = k C R<sup>0.63</sup>S<sup>0.54</sup> to pipe tests; it is empirical. C was defined so that k = 1.318 in feet and k = 0.849 in metres. With R in ft, R<sub>m</sub> = 0.3048 R, so
+  <div class="eq" data-tex="V_{ft/s}=\frac{0.849\,C\,(0.3048R)^{0.63}S^{0.54}}{0.3048}=0.849\times0.3048^{-0.37}\,C\,R^{0.63}S^{0.54}=1.318\,C\,R^{0.63}S^{0.54}"></div>
+  since 0.3048<sup>&minus;0.37</sup> = 1.5524. Solving for S and multiplying by L:
+  <div class="eq" data-tex="h_f=L\left(\frac{V}{1.318\,C\,R^{0.63}}\right)^{1/0.54}=L\left(\frac{V}{1.318\,C\,R^{0.63}}\right)^{1.852}"></div></div>
+
+ <div class="thm"><b>2. The gpm form.</b> With Q in gpm and D in inches, V = Q/(448.831&middot;&pi;(D/12)&sup2;/4) = 0.4085Q/D&sup2; and R = D/48. Substituting:
+  <div class="eq" data-tex="h_f=L\left(\frac{0.4085\times48^{0.63}}{1.318}\right)^{1.852}\frac{Q^{1.852}}{C^{1.852}D^{4.87}}=10.46\,\frac{L\,Q^{1.852}}{C^{1.852}D^{4.87}}"></div>
+  This is the familiar 10.44 L Q<sup>1.852</sup>/(C<sup>1.852</sup>D<sup>4.8655</sup>) to within rounding of the exponents (about 0.5%). Here 448.831 gpm/cfs = 7.48052 gal/ft&sup3; &times; 60 s/min.</div>
+
+ <div class="thm"><b>3. Theorem: velocity limits fix a diameter band whose width ratio is &radic;(V<sub>max</sub>/V<sub>min</sub>).</b> For a given Q, V = 4Q/(&pi;D&sup2;) is decreasing in D, so V<sub>min</sub> &le; V &le; V<sub>max</sub> holds exactly for
+  <div class="eq" data-tex="\sqrt{\frac{4Q}{\pi V_{max}}}\le D\le\sqrt{\frac{4Q}{\pi V_{min}}},\qquad \frac{D_{hi}}{D_{lo}}=\sqrt{\frac{V_{max}}{V_{min}}}\qquad\blacksquare"></div>
+  For 2 to 8 ft/s the band spans a factor of exactly 2 in diameter. Within it, friction falls as D<sup>&minus;4.87</sup> while detention rises as D<sup>2</sup>, so a size up typically cuts friction by more than half (8 to 10 in: (8/10)<sup>4.87</sup> = 0.34) and raises detention by 56%.</div>
+
+ <div class="thm"><b>4. Detention time from a mass balance.</b> The pumps run intermittently, but over a long period the main receives on average Q<sub>avg</sub>. A parcel of sewage entering the main leaves once a volume AL has entered behind it (plug flow). That takes, on average,
+  <div class="eq" data-tex="t_d=\frac{A\,L}{Q_{avg}},\qquad A\,L\ [\text{gal}]=7.48052\,\frac{\pi D^2}{4}L,\qquad Q_{avg}\ [\text{gpm}]=\frac{Q_{ADF}\ [\text{gpd}]}{1440}"></div>
+  independent of the pumping rate. While the pumps run, the travel time is L/V; the rest is time at rest in the main, when sulfide is generated.</div>
+
+ <div class="thm"><b>5. Grade line and high point.</b> The energy equation from the wet well surface z<sub>w</sub> to a point x along the main, with friction proportional to distance, gives HGL(x) = z<sub>w</sub> + TDH &minus; h<sub>m</sub> &minus; h<sub>f</sub>x/L. Pressure head is HGL(x) &minus; z(x); at the high point it must not be negative, which is the TDH<sub>2</sub> condition. Pressure converts with &gamma;/144 = 62.4/144 = 0.4333 psi/ft.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Steady flow at one pumping rate. Check the system curve against the pump curve for one and two pumps running, and check water hammer at pump trip.</li>
+  <li>If TDH<sub>2</sub> governs, the main flows partly full downstream of the high point; air release valves and the pump selection must account for it.</li>
+  <li>C declines with age and grease build-up; check the pumps at a lower C (for example 100) as well as the design value.</li>
+  <li>Detention time is a screening measure. Sulfide generation depends on temperature, BOD, sulfate and pipe diameter; use a sulfide model (e.g. Pomeroy-Parkhurst) where odour or corrosion matters.</li>
+  <li>Velocity and detention limits vary by agency; the values here are typical and editable.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>Williams, G. S. and Hazen, A. (1905). Hydraulic Tables. John Wiley &amp; Sons.</li>
+  <li>Great Lakes-Upper Mississippi River Board (2014). Recommended Standards for Wastewater Facilities (Ten States Standards), Ch. 40, pumping stations and force mains. Adopted in Illinois at 35 Ill. Adm. Code 370.470 (cleansing velocity of at least 2 ft/s at design pumping rates).</li>
+  <li>Virginia Administrative Code 9VAC25-790-440: minimum 2 ft/s at pumping capacity; 8 ft/s not to be exceeded unless suitable construction methods are specified. <a href="https://law.lis.virginia.gov/admincode/title9/agency25/chapter790/section440/">law.lis.virginia.gov</a></li>
+  <li>US EPA (2000). Wastewater Technology Fact Sheet: Force Main Sewers, EPA 832-F-00-071 (typical design velocity 2 to 8 ft/s).</li>
+  <li>ASCE and WEF (2007). Gravity Sanitary Sewer Design and Construction, MOP 60 / FD-5, 2nd ed.</li>
+  <li>US EPA (1985). Design Manual: Odor and Corrosion Control in Sanitary Sewerage Systems and Treatment Plants, EPA/625/1-85/018.</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,sig,svg,pal,esc}=AK;
+const G=32.174,GPM=448.831,KHW=1.318,GAL=7.48052,PSI_FT=62.4/144;
+const SIZES=[3,4,6,8,10,12,14,16,18,20,24,30,36];
+
+/* ---------- pure calculation ---------- */
+function hyd(Q,Din,L,C,K){const D=Din/12,A=Math.PI*D*D/4,V=Math.max(0,Q)/GPM/A,hv=V*V/(2*G),R=D/4,Sf=V>0?Math.pow(V/(KHW*C*Math.pow(R,0.63)),1/0.54):0;return{D,A,V,hv,R,Sf,hf:Sf*L,hm:K*hv}}
+function evalD(S,Din){const h=hyd(S.Q,Din,S.L,S.C,S.K),hp=S.hp&&S.xh>0&&S.xh<S.L;
+ const T1=S.zd-S.zw+h.hf+h.hm,T2=hp?S.zh-S.zw+h.hf*S.xh/S.L+h.hm:-Infinity,TDH=Math.max(T1,T2);
+ const vol=h.A*S.L*GAL,qa=S.adf/1440,td=qa>0?vol/qa:NaN,tt=h.V>0?S.L/h.V/60:Infinity;
+ return Object.assign(h,{T1,T2,TDH,hpGov:T2>T1,vol,qa,td,tt,cyc:S.vc>0?vol/S.vc:NaN,
+  okV:h.V>=S.vMin-1e-9&&h.V<=S.vMax+1e-9,okT:!(td>S.tMax+1e-9)})}
+function calc(S){const Din=S.basis==='id'?S.Did:S.Dn,ratio=Din/S.Dn,r=evalD(S,Din),hp=S.hp&&S.xh>0&&S.xh<S.L;
+ const H0=S.zw+r.TDH-r.hm,HGL=x=>H0-r.hf*x/S.L,zAt=x=>hp?(x<=S.xh?S.z0+(S.zh-S.z0)*x/S.xh:S.zh+(S.zd-S.zh)*(x-S.xh)/(S.L-S.xh)):S.z0+(S.zd-S.z0)*x/S.L;
+ const p0=(H0-S.z0)*PSI_FT,ph=hp?(HGL(S.xh)-S.zh)*PSI_FT:NaN;
+ const cand=SIZES.map(d=>Object.assign({dn:d,di:d*ratio},evalD(S,d*ratio)));
+ const lo=Math.sqrt(4*S.Q/GPM/(Math.PI*S.vMax))*12,hi=S.vMin>0?Math.sqrt(4*S.Q/GPM/(Math.PI*S.vMin))*12:Infinity;
+ return Object.assign(r,{Din,ratio,hp,H0,HGL,zAt,p0,ph,cand,lo,hi,ok:Din>0&&S.L>0&&S.C>0&&S.Q>0})}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#prof');s.innerHTML='';
+ svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const defs=svg('defs',{},s),mk=svg('marker',{id:'ar',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:P.ink},mk);
+ if(!r.ok){svg('text',{x:560,y:300,'text-anchor':'middle','font-size':17,fill:P.mute,text:'Enter a flow, length, diameter and C above zero'},s);return}
+ const zs=[S.zw-6,S.z0,S.zd,S.zw+r.TDH];if(r.hp)zs.push(S.zh);const zmin=Math.min(...zs)-2,zmax=Math.max(...zs)+2;
+ const Y0=440,Y1=232,y=z=>Y0-(z-zmin)/(zmax-zmin)*(Y0-Y1),xA=120,xB=680,X=x=>xA+x/S.L*(xB-xA),blue='#3f7cac';
+ // wet well
+ svg('rect',{x:46,y:y(S.zw),width:64,height:y(zmin)+16-y(S.zw),fill:blue,'fill-opacity':.45},s);
+ svg('path',{d:`M42,${y(S.zw)-40} L42,${y(zmin)+20} L114,${y(zmin)+20} L114,${y(S.z0)-14}`,fill:'none',stroke:P.ink,'stroke-width':3},s);
+ svg('circle',{cx:92,cy:y(zmin)+4,r:9,fill:P.ink},s);
+ svg('text',{x:78,y:y(zmin)+40,'text-anchor':'middle','font-size':13,fill:P.mute,text:'Wet well'},s);
+ // discharge manhole
+ svg('path',{d:`M${xB},${y(S.zd)-36} L${xB},${y(S.zd)+18} L${xB+46},${y(S.zd)+18} L${xB+46},${y(S.zd)-36}`,fill:'none',stroke:P.ink,'stroke-width':3},s);
+ svg('text',{x:xB+23,y:y(S.zd)+38,'text-anchor':'middle','font-size':13,fill:P.mute,text:'Discharge'},s);
+ // pipe
+ const N=60,pts=[];for(let i=0;i<=N;i++){const x=S.L*i/N;pts.push([X(x),y(r.zAt(x))])}if(r.hp)pts.splice(Math.round(N*S.xh/S.L),0,[X(S.xh),y(S.zh)]);pts.sort((a,b)=>a[0]-b[0]);
+ svg('polyline',{points:`92,${y(zmin)+4} 114,${y(S.z0)} `+pts.map(p=>p.join(',')).join(' '),fill:'none',stroke:P.dark?'#56647a':'#9a9384','stroke-width':9,'stroke-linejoin':'round'},s);
+ // static line
+ const zst=r.hp?Math.max(S.zd,S.zh):S.zd;svg('line',{x1:46,y1:y(zst),x2:xB+46,y2:y(zst),stroke:P.mute,'stroke-width':1.6,'stroke-dasharray':'8 5'},s);
+ // pumping HGL
+ const xe=r.hpGov?S.xh:S.L;svg('line',{x1:X(0)-6,y1:y(S.zw+r.TDH),x2:X(0)-6,y2:y(r.H0),stroke:P.bad,'stroke-width':3},s);
+ svg('line',{x1:X(0)-6,y1:y(r.H0),x2:X(xe),y2:y(r.HGL(xe)),stroke:P.bad,'stroke-width':3},s);
+ if(r.hpGov)svg('line',{x1:X(S.xh),y1:y(S.zh),x2:xB,y2:y(S.zd),stroke:P.bad,'stroke-width':2.5,'stroke-dasharray':'3 5'},s);
+ // high point ARV
+ if(r.hp){const hx=X(S.xh),hy=y(S.zh);svg('line',{x1:hx,y1:hy-6,x2:hx,y2:hy-24,stroke:P.ink,'stroke-width':2},s);svg('rect',{x:hx-8,y:hy-38,width:16,height:14,rx:3,fill:P.gold},s);
+  svg('text',{x:hx,y:hy+26,'text-anchor':'middle','font-size':13,fill:P.ink,text:`High point, p = ${f(r.ph,1)} psi`},s)}
+ // labels
+ svg('text',{x:X(0)+8,y:y(S.zw+r.TDH)-8,'font-size':15,'font-weight':600,fill:P.bad,text:`TDH = ${f(r.TDH,1)} ft`},s);
+ const xm=(r.hpGov?S.xh:S.L)*0.38;svg('text',{x:X(xm),y:y(r.HGL(xm))-10,'text-anchor':'middle','font-size':14,fill:P.bad,text:`hf = ${f(r.hf,1)} ft`},s);
+ svg('text',{x:X(0)+4,y:y(zst)-8,'font-size':13,fill:P.mute,text:`Static lift ${f(zst-S.zw,1)} ft`},s);
+ // length dimension
+ const dy=Math.min(508,y(zmin)+60);svg('line',{x1:xA,y1:dy,x2:xB,y2:dy,stroke:P.ink,'stroke-width':1.5,'marker-start':'url(#ar)','marker-end':'url(#ar)'},s);
+ svg('text',{x:(xA+xB)/2+30,y:dy-7,'text-anchor':'middle','font-size':15,'font-weight':600,fill:P.ink,text:`L = ${f(S.L,0)} ft  ·  ${f(r.Din,2)} in  ·  ${f(S.Q,0)} gpm  ·  t = ${f(r.td,0)} min at ADF`},s);
+ AK.legend($('#legend'),[[P.bad,'Pumping grade line'],[P.mute,'Static level (no flow)',true],[P.dark?'#56647a':'#9a9384','Force main'],[P.gold,'Air release valve']]);
+}
+
+/* ---------- live proof (Part 1) ---------- */
+function live(S,r){const st=[
+ {t:'Flow area',tex:`A=\\frac{\\pi D^2}{4}=\\frac{\\pi(${tf(r.D,4)})^2}{4}=${tf(r.A,4)}\\ \\text{ft}^2,\\quad R=\\frac{D}{4}=${tf(r.R,4)}\\ \\text{ft}`,x:`D = ${f(r.Din,2)} in ${S.basis==='id'?'(actual ID)':'(nominal used as ID)'}.`},
+ {t:'Velocity at the pumping rate',tex:`V=\\frac{Q}{A}=\\frac{${tf(S.Q,0)}/448.831}{${tf(r.A,4)}}=${tf(r.V,3)}\\ \\text{ft/s}`,x:`Limits ${f(S.vMin,1)} to ${f(S.vMax,1)} ft/s.`},
+ {t:'Friction slope and head loss',tex:`h_f=${tf(S.L,0)}\\left(\\frac{${tf(r.V,3)}}{1.318(${tf(S.C,0)})(${tf(r.R,4)})^{0.63}}\\right)^{1.852}=${tf(S.L,0)}\\times${tf(r.Sf,6)}=${tf(r.hf,2)}\\ \\text{ft}`},
+ {t:'Minor losses',tex:`h_m=\\Sigma K\\frac{V^2}{2g}=${tf(S.K,2)}\\times\\frac{${tf(r.V,3)}^2}{2(32.174)}=${tf(r.hm,3)}\\ \\text{ft}`},
+ {t:'TDH, discharge control',tex:`TDH_1=(${tf(S.zd,1)}-${tf(S.zw,1)})+${tf(r.hf,2)}+${tf(r.hm,2)}=${tf(r.T1,2)}\\ \\text{ft}`},
+ r.hp&&{t:'TDH, high-point control',tex:`TDH_2=(${tf(S.zh,1)}-${tf(S.zw,1)})+${tf(r.hf,2)}\\frac{${tf(S.xh,0)}}{${tf(S.L,0)}}+${tf(r.hm,2)}=${tf(r.T2,2)}\\ \\text{ft}`,x:r.hpGov?'High point governs: the main runs partly full beyond it.':'Discharge governs.'},
+ {t:'Pump discharge pressure',tex:`p_0=0.4333\\,(z_w+TDH-h_m-z_0)=0.4333(${tf(r.H0,2)}-${tf(S.z0,1)})=${tf(r.p0,2)}\\ \\text{psi}`},
+ r.hp&&{t:'Pressure at the high point',tex:`p_h=0.4333\\,(HGL_h-z_h)=0.4333(${tf(r.HGL(S.xh),2)}-${tf(S.zh,1)})=${tf(r.ph,2)}\\ \\text{psi}`},
+ {t:'Force main volume',tex:`V_{fm}=7.48052\\,A\\,L=7.48052(${tf(r.A,4)})(${tf(S.L,0)})=${tf(r.vol,0)}\\ \\text{gal}`},
+ {t:'Detention time at average flow',tex:`t_d=\\frac{V_{fm}}{Q_{ADF}/1440}=\\frac{${tf(r.vol,0)}}{${tf(S.adf,0)}/1440}=${tf(r.td,1)}\\ \\text{min}`,x:`Maximum ${f(S.tMax,0)} min. Travel time while pumping L/V = ${f(r.tt,1)} min.`},
+ S.vc>0&&{t:'Cycles to displace the main',tex:`n=\\frac{V_{fm}}{V_{cycle}}=\\frac{${tf(r.vol,0)}}{${tf(S.vc,0)}}=${tf(r.cyc,2)}`},
+ {t:'Diameter band for the velocity limits',tex:`\\sqrt{\\frac{4Q}{\\pi V_{max}}}=${tf(r.lo,2)}\\ \\text{in}\\ \\le D\\le\\ \\sqrt{\\frac{4Q}{\\pi V_{min}}}=${tf(r.hi,2)}\\ \\text{in}`}];
+ AK.steps($('#live'),st)}
+
+/* ---------- charts and table ---------- */
+function cfgD(P){const S=APP.S,r=APP.R,c=r.cand;
+ const ds=[{label:'Velocity',data:c.map(k=>({x:k.dn,y:k.V})),borderColor:P.series[0],backgroundColor:P.series[0],borderWidth:2.5,pointRadius:4,yAxisID:'y'},
+  {label:'Detention (min)',data:c.map(k=>({x:k.dn,y:Number.isFinite(k.td)?k.td:null})),borderColor:P.gold,backgroundColor:P.gold,borderWidth:2,borderDash:[6,4],pointRadius:3,yAxisID:'y2'},
+  {label:'V min',data:[{x:2,y:S.vMin},{x:37,y:S.vMin}],borderColor:P.bad,borderDash:[3,4],borderWidth:1.6,pointRadius:0,yAxisID:'y'},
+  {label:'V max',data:[{x:2,y:S.vMax},{x:37,y:S.vMax}],borderColor:P.bad,borderDash:[8,4],borderWidth:1.6,pointRadius:0,yAxisID:'y'},
+  {label:'Max detention',data:[{x:2,y:S.tMax},{x:37,y:S.tMax}],borderColor:P.gold,borderDash:[2,3],borderWidth:1.4,pointRadius:0,yAxisID:'y2'},
+  {label:'Selected',type:'scatter',data:[{x:S.Dn,y:r.V}],backgroundColor:P.bad,pointRadius:8,yAxisID:'y'}];
+ const o=AK.chartBase(P,'Nominal diameter (in)','Velocity (ft/s)');o.scales.x.min=2;o.scales.x.max=37;o.scales.y.min=0;o.scales.y.max=Math.max(S.vMax*1.5,Math.min(30,r.V*1.2));
+ o.scales.y2={position:'right',min:0,ticks:{color:P.mute},grid:{drawOnChartArea:false},border:{color:P.line},title:{display:true,text:'Detention at ADF (min)',color:P.mute}};
+ o.scales.y2.max=Math.max(S.tMax*2,Number.isFinite(r.td)?r.td*1.3:0);return{type:'line',data:{datasets:ds},options:o}}
+function cfgS(P){const S=APP.S,r=APP.R,i=SIZES.indexOf(S.Dn),sz=[SIZES[i-1],S.Dn,SIZES[i+1]].filter(Boolean),qm=Math.max(2*S.Q,50),cols=[P.series[2],P.series[0],P.series[3]];
+ const ds=sz.map((d,j)=>{const di=d===S.Dn?r.Din:d*r.ratio;return{label:`${d} in`,data:Array.from({length:61},(_,k)=>{const q=qm*k/60;return{x:q,y:evalD(Object.assign({},S,{Q:q}),di).TDH}}),borderColor:d===S.Dn?P.series[0]:cols[j],borderWidth:d===S.Dn?3:1.8,pointRadius:0}});
+ ds.push({label:'Design',type:'scatter',data:[{x:S.Q,y:r.TDH}],backgroundColor:P.gold,pointRadius:7});
+ const o=AK.chartBase(P,'Flow Q (gpm)','Total dynamic head (ft)');o.scales.x.min=0;o.scales.x.max=qm;const sel=ds[sz.indexOf(S.Dn)];if(sel){const ym=Math.max(...sel.data.map(p=>p.y));if(Number.isFinite(ym)&&ym>0)o.scales.y.max=Math.ceil(ym*1.5/10)*10}return{type:'line',data:{datasets:ds},options:o}}
+function candRows(S,r){return r.cand.filter(k=>k.V<=Math.max(15,S.vMax*1.5)&&k.V>=Math.min(0.5,S.vMin/2)).map(k=>[`${k.dn}${k.dn===S.Dn?' (selected)':''}`,f(k.di,2),f(k.V,2),f(k.hf,1),f(k.TDH,1),f(k.td,0),k.okV&&k.okT?'Pass':(!k.okV?(k.V<S.vMin?'Below V min':'Above V max'):'Detention')])}
+function candTable(S,r){const rows=candRows(S,r);$('#candTbl').innerHTML=`<table class="tbl stack"><thead><tr><th>Nominal (in)</th><th class="r">ID (in)</th><th class="r">V (ft/s)</th><th class="r">h<sub>f</sub> (ft)</th><th class="r">TDH (ft)</th><th class="r">Detention (min)</th><th class="r">Check</th></tr></thead><tbody>${rows.map(x=>`<tr>${x.map((c,j)=>`<td${j?' class="r"':''}>${j===0&&/selected/.test(c)?'<b>'+esc(c)+'</b>':esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'water.force-main',
+ defaults:{proj:'Sample Brookside pump station force main',by:'',Q:400,adf:100000,vc:600,Dn:6,basis:'nom',Did:6.28,L:2500,C:120,K:6,zw:92,z0:95,zd:128,hp:true,xh:1700,zh:131,vMin:2,vMax:8,tMax:120},
+ forms:{
+  '#inFlow':[{k:'Q',label:'Design pumping rate Q',unit:'gpm',type:'range',min:0,max:50000,smin:20,smax:3000,step:5,hint:'Firm capacity, one pump running.'},
+   {k:'adf',label:'Average daily flow',unit:'gpd',type:'number',min:0,max:1e8,step:1000,hint:'For detention time. Use the initial (low) flow to check septicity at start-up.'},
+   {k:'vc',label:'Wet well volume pumped per cycle',unit:'gal',type:'number',min:0,max:1e6,step:10}],
+  '#inPipe':[{k:'Dn',label:'Nominal diameter',type:'select',options:SIZES.map(d=>[d,`${d} in`])},
+   {k:'basis',label:'Hydraulic diameter',type:'seg',options:[['nom','Nominal as ID'],['id','Actual ID']]},
+   {k:'Did',label:'Actual inside diameter',unit:'in',type:'number',min:1,max:72,step:0.01,show:S=>S.basis==='id',hint:'From the pipe standard (e.g. C900 DR18 or DIP with lining).'},
+   {k:'L',label:'Length L',unit:'ft',type:'range',min:1,max:100000,smin:100,smax:15000,step:10},
+   {grid:2,fields:[{k:'C',label:'Hazen-Williams C',type:'number',min:40,max:160,step:1},{k:'K',label:'Minor loss &Sigma;K',type:'number',min:0,max:100,step:0.1}]},
+   {html:'<p class="note">Typical C = 120 for sewage force mains (ageing and slime); confirm with the agency. &Sigma;K covers station piping, valves and bends.</p>'}],
+  '#inProf':[{grid:2,fields:[{k:'zw',label:'Wet well low level z<sub>w</sub>',unit:'ft',type:'number',min:-1000,max:20000,step:0.1},{k:'z0',label:'Main at station z<sub>0</sub>',unit:'ft',type:'number',min:-1000,max:20000,step:0.1}]},
+   {k:'zd',label:'Discharge elevation z<sub>d</sub>',unit:'ft',type:'number',min:-1000,max:20000,step:0.1,hint:'Invert of the discharge into the receiving manhole.'},
+   {k:'hp',label:'Include a high point',type:'check'},
+   {grid:2,show:S=>S.hp,fields:[{k:'xh',label:'High point station',unit:'ft',type:'number',min:0,max:100000,step:10},{k:'zh',label:'High point crown z<sub>h</sub>',unit:'ft',type:'number',min:-1000,max:20000,step:0.1}]}],
+  '#inCrit':[{grid:2,fields:[{k:'vMin',label:'Min velocity (scour)',unit:'ft/s',type:'number',min:0,max:10,step:0.1},{k:'vMax',label:'Max velocity',unit:'ft/s',type:'number',min:1,max:20,step:0.5}]},
+   {k:'tMax',label:'Max detention at ADF',unit:'min',type:'number',min:1,max:10000,step:5,hint:'Typical screening value for septicity; confirm with the agency.'},
+   {html:'<p class="note">Typical 2 ft/s minimum at design pumping rate (Ten States Standards as adopted by several states) and 8 ft/s maximum; confirm with your agency.</p>'}]},
+ calc,
+ render(S,r){
+  $('#rv').textContent=r.ok?f(r.V,2):'-';
+  $('#rs').textContent=r.ok?`${f(r.Din,2)} in at ${f(S.Q,0)} gpm; TDH ${f(r.TDH,1)} ft; detention ${f(r.td,0)} min at ADF`:'Enter a flow, length, diameter and C';
+  const W=[];let bad=false;
+  if(!r.ok){W.push({t:'Enter a pumping rate, length, diameter and C above zero.',cls:'bad'});bad=true}
+  else{
+   const up=r.cand.find(k=>k.dn>S.Dn&&k.okV),dn=[...r.cand].reverse().find(k=>k.dn<S.Dn&&k.okV);
+   if(r.V<S.vMin-1e-9){W.push({t:`Velocity ${f(r.V,2)} ft/s is below the ${f(S.vMin,1)} ft/s scour minimum. ${dn?`${dn.dn} in gives ${f(dn.V,2)} ft/s`:'Increase the pumping rate'}.`,cls:'bad'});bad=true}
+   if(r.V>S.vMax+1e-9){W.push({t:`Velocity ${f(r.V,2)} ft/s exceeds the ${f(S.vMax,1)} ft/s maximum. ${up?`${up.dn} in gives ${f(up.V,2)} ft/s`:'Reduce the pumping rate'}.`,cls:'bad'});bad=true}
+   if(r.td>S.tMax+1e-9){W.push({t:`Detention ${f(r.td,0)} min at average flow exceeds ${f(S.tMax,0)} min. Expect septic sewage and H2S at the discharge; consider a smaller main, odour control or chemical addition.`,cls:'bad'});bad=true}
+   if(!(S.adf>0))W.push('Enter the average daily flow to check detention time.');
+   if(r.hp&&r.hpGov)W.push({t:`The high point controls: TDH ${f(r.T2,1)} ft vs ${f(r.T1,1)} ft to the discharge. The main runs partly full beyond station ${f(S.xh,0)} ft; provide an air release / vacuum valve there and select the pump for the high-point head.`,cls:'warn'});
+   else if(r.hp)W.push(`Provide a sewage air release valve at the high point (station ${f(S.xh,0)} ft).`);
+   if(S.vc>0&&r.cyc>1)W.push(`One pump cycle displaces ${f(100/r.cyc,0)}% of the main; sewage stays ${f(r.cyc,1)} cycles in the main.`);
+   if(S.basis==='nom')W.push({t:'Nominal size used as the inside diameter. Enter the actual ID for final design.',cls:'warn'});
+   if(!bad&&!W.some(w=>w.cls==='bad'))W.unshift({t:'Velocity and detention are within the criteria entered.',cls:'ok'})}
+  AK.warns($('#warns'),W);const st=$('#rst');st.hidden=!r.ok;st.className='status '+(bad?'bad':'ok');st.textContent=bad?'Does not meet criteria':'Meets criteria';
+  AK.kpis($('#kpis'),[{l:'Friction loss hf',v:f(r.hf,1),u:'ft'},{l:'Total dynamic head',v:f(r.TDH,1),u:'ft'},{l:'Pump discharge pressure',v:f(r.p0,1),u:'psi'},
+   {l:'Detention at ADF',v:f(r.td,0),u:'min',cls:r.td>S.tMax?'bad':''},{l:'Force main volume',v:f(r.vol,0),u:'gal'}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);if(r.ok){AK.chart('cD',cfgD);AK.chart('cS',cfgS);candTable(S,r)}},
+ scenarios:{cols:[['D (in)',(S,r)=>f(r.Din,2)],['Q (gpm)',S=>f(S.Q,0)],['V (ft/s)',(S,r)=>f(r.V,2)],['h<sub>f</sub> (ft)',(S,r)=>f(r.hf,1)],['TDH (ft)',(S,r)=>f(r.TDH,1)],['Detention (min)',(S,r)=>f(r.td,0)],['Check',(S,r)=>r.okV&&r.okT?'Pass':'Fail']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#prof'),1200);
+  const c1=r.ok?await AK.chartPNG(cfgD,640,280):null,c2=r.ok?await AK.chartPNG(cfgS,640,280):null;
+  return{title:'Force Main Sizing',short:'Force main | Hazen-Williams and detention',filename:`Force main ${S.proj||''} ${S.Dn}in ${S.Q}gpm`,
+   headline:{label:'Velocity at design pumping rate',value:`V = ${f(r.V,2)} ft/s  (${f(r.Din,2)} in)`,side:[`TDH = ${f(r.TDH,1)} ft`,`hf = ${f(r.hf,1)} ft`,`Detention = ${f(r.td,0)} min at ADF`,`Limits ${f(S.vMin,1)} to ${f(S.vMax,1)} ft/s`]},
+   sections:[{h:'Inputs',kv:[['Design pumping rate',`${f(S.Q,0)} gpm`],['Average daily flow',`${f(S.adf,0)} gpd`],['Volume pumped per cycle',`${f(S.vc,0)} gal`],['Diameter',`${S.Dn} in nominal; ${S.basis==='id'?`actual ID ${f(S.Did,2)} in`:'nominal used as ID'}`],
+     ['Length / C / Sum K',`${f(S.L,0)} ft / ${f(S.C,0)} / ${f(S.K,2)}`],['Wet well low level / main at station',`${f(S.zw,1)} ft / ${f(S.z0,1)} ft`],['Discharge elevation',`${f(S.zd,1)} ft`],['High point',r.hp?`Sta ${f(S.xh,0)} ft, el. ${f(S.zh,1)} ft`:'None'],
+     ['Velocity limits',`${f(S.vMin,1)} to ${f(S.vMax,1)} ft/s`],['Max detention',`${f(S.tMax,0)} min`]]},
+    {h:'Results',kv:[['Velocity',`${f(r.V,3)} ft/s`],['Friction / minor loss',`${f(r.hf,2)} ft / ${f(r.hm,2)} ft`],['TDH (discharge control)',`${f(r.T1,2)} ft`],r.hp&&['TDH (high-point control)',`${f(r.T2,2)} ft`],['TDH governing',`${f(r.TDH,2)} ft${r.hpGov?' (high point)':''}`],
+     ['Pump discharge pressure',`${f(r.p0,1)} psi`],r.hp&&['Pressure at high point',`${f(r.ph,1)} psi`],['Force main volume',`${f(r.vol,0)} gal`],['Detention at ADF / travel time pumping',`${f(r.td,1)} min / ${f(r.tt,1)} min`],
+     S.vc>0&&['Cycles to displace main',f(r.cyc,2)],['Diameter band for velocity limits',`${f(r.lo,2)} to ${f(r.hi,2)} in`]].filter(Boolean)},
+    fig&&{h:'Profile and grade lines',image:fig,caption:'Schematic profile (vertical exaggeration). Red: pumping hydraulic grade line; dashed grey: static level.',maxH:240},
+    {h:'Candidate diameters',table:{head:[['Nominal (in)','ID (in)','V (ft/s)','hf (ft)','TDH (ft)','Detention (min)','Check']],body:candRows(S,r)},right:[1,2,3,4,5]},
+    {h:'Computation',lines:[`1. A = pi D^2/4 = ${f(r.A,5)} ft2; R = D/4 = ${f(r.R,4)} ft`,`2. V = Q/A = (${f(S.Q,0)}/448.831)/${f(r.A,5)} = ${f(r.V,3)} ft/s`,
+     `3. hf = L (V/(1.318 C R^0.63))^1.852 = ${f(S.L,0)} x ${f(r.Sf,6)} = ${f(r.hf,3)} ft`,`4. hm = Sum K V^2/2g = ${f(S.K,2)} x ${f(r.hv,4)} = ${f(r.hm,3)} ft`,
+     `5. TDH1 = (${f(S.zd,2)} - ${f(S.zw,2)}) + ${f(r.hf,3)} + ${f(r.hm,3)} = ${f(r.T1,3)} ft`,r.hp&&`6. TDH2 = (${f(S.zh,2)} - ${f(S.zw,2)}) + ${f(r.hf,3)} x ${f(S.xh,0)}/${f(S.L,0)} + ${f(r.hm,3)} = ${f(r.T2,3)} ft`,
+     `7. Volume = 7.48052 A L = ${f(r.vol,1)} gal; detention = volume / (ADF/1440) = ${f(r.td,2)} min`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Velocity and detention by diameter',image:{url:c1,w:640,h:280},maxH:220},c2&&{h:'System curves',image:{url:c2,w:640,h:280},maxH:220}],
+   footer:'Preliminary design calculation. Steady full-pipe flow by Hazen-Williams; confirm C, velocity and detention criteria with the governing agency.'}}
+});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sewer Capacity Check | Alaimo Engineering Calculators</title>
+<meta name="description" content="Capacity check of existing gravity sewers against peak flow for a run of segments: Manning partial-flow depth d/D against a limit, velocity, spare capacity and surcharge flags.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Water &amp; Wastewater</a><span class="sep">/</span><span>Sewer capacity check</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Water &amp; Wastewater</div>
+  <h1>Sewer capacity check</h1>
+  <p>Depth ratio d/D, velocity and spare capacity of existing gravity sewer segments at peak flow, by Manning's equation for a part-full circular pipe.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="Q=\frac{1.486}{n}\,A(\theta)\,R(\theta)^{2/3}S^{1/2},\qquad \frac{d}{D}=\frac{1-\cos(\theta/2)}{2}" data-inline></span><small>US customary: Q in cfs, A in ft&sup2;, R in ft, S in ft/ft</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Segments <span id="segOut">Upstream to downstream</span></h2><div id="inUnits"></div>
+   <div class="scroll"><table class="rows" id="segTblIn" aria-label="Sewer segments" style="table-layout:fixed"></table></div>
+   <div class="row" style="margin-top:8px"><button class="btn alt mini" id="segAdd" type="button">Add segment</button></div>
+   <p class="note">D is the inside diameter. Use the n your agency specifies (0.013 is common for all pipe materials). Peak Q includes peaking factor and inflow/infiltration.</p></div>
+  <div class="sec"><h2>Design criteria <span>Checks applied to each segment</span></h2><div id="inCrit"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="run" viewBox="0 0 800 520" role="img" aria-label="Schematic profile of the sewer run and the flow depth in each segment"></svg>
+   <div class="qbox"><div class="k" id="rk">Governing depth ratio d/D</div><div class="q"><span id="rv">-</span><small id="ru"></small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="scroll" id="segRes" style="padding:0 18px 12px"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>Depth and capacity use by segment, and where each segment sits on the hydraulic-elements curve.</p>
+ <div class="charts">
+  <div class="card"><h3>Depth ratio and capacity use</h3><p class="sub">d/D and Q/Q<sub>full</sub> at peak flow for each segment. The dashed line is your d/D limit; red bars do not meet it.</p><div class="cfig"><canvas id="cR"></canvas></div></div>
+  <div class="card"><h3>Hydraulic elements</h3><p class="sub">Q/Q<sub>full</sub> against d/D for a circular pipe with constant n. Dots are the segments; the dashed line is your d/D limit, where Q = 0.912 Q<sub>full</sub> at 0.75.</p><div class="cfig"><canvas id="cE"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. Elm St run, 2045 peak flow" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <p id="liveSeg" style="color:var(--mute)"></p>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Full-flow capacity</b>For each segment, Manning's equation with A = &pi;D&sup2;/4 and R = D/4 gives Q<sub>full</sub> and V<sub>full</sub>. The maximum gravity capacity is Q<sub>max</sub> = 1.076Q<sub>full</sub> at d/D = 0.938.</div>
+  <div><b>2. Normal depth</b>If Q &le; Q<sub>max</sub>, Q(&theta;) = Q<sub>peak</sub> is solved by bisection on 0 &lt; &theta; &le; 5.278 rad (the rising limb), to 10<sup>&minus;12</sup> rad. d/D = (1 &minus; cos(&theta;/2))/2 and V = Q/A(&theta;). If Q &gt; Q<sub>max</sub> the segment is surcharged and no free-surface depth exists.</div>
+  <div><b>3. Capacity at the limit</b>Q<sub>lim</sub> = Q(&theta;<sub>lim</sub>) with &theta;<sub>lim</sub> = 2 arccos(1 &minus; 2&middot;d/D<sub>lim</sub>). Spare capacity is Q<sub>lim</sub> &minus; Q<sub>peak</sub>.</div>
+  <div><b>4. Checks</b>Each segment: surcharged (Q &gt; Q<sub>max</sub>); over full-flow capacity (Q &gt; Q<sub>full</sub>, unstable near the crown); d/D above your limit; velocity below the minimum (at full flow or at peak flow, as selected) or above the maximum. The governing segment has the largest d/D.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Steady, uniform flow in each segment: the water surface is parallel to the invert. (2) Fully rough turbulent flow, with n constant with depth. (3) Free-surface flow; no backwater from downstream segments, structures or tailwater. (4) Small slope, sin&alpha; &asymp; S.</p>
+
+ <div class="thm"><b>1. Manning's equation.</b> A force balance on uniform flow gives wall shear &tau;<sub>0</sub> = &gamma;RS. With &tau;<sub>0</sub> &prop; &rho;V&sup2; this is the Ch&eacute;zy form V = C&radic;(RS); Manning's empirical C = k<sub>u</sub>R<sup>1/6</sup>/n gives
+  <div class="eq" data-tex="V=\frac{k_u}{n}R^{2/3}S^{1/2},\qquad k_u=\left(\frac{1}{0.3048}\right)^{1/3}=1.4859\ \text{ft}^{1/3}/\text{s}"></div>
+  because n is defined in SI units (k<sub>u</sub> = 1 m<sup>1/3</sup>/s). The same n gives the same physical roughness in either unit system.</div>
+
+ <div class="thm"><b>2. Part-full circular geometry.</b> With &theta; the central angle subtended by the water surface:
+  <div class="eq" data-tex="A=\frac{D^2}{8}(\theta-\sin\theta),\quad P=\frac{D\theta}{2},\quad R=\frac{A}{P},\quad \frac{d}{D}=\frac{1}{2}\Big(1-\cos\frac{\theta}{2}\Big)"></div></div>
+
+ <div class="thm"><b>3. Theorem: Q/Q<sub>full</sub> depends only on d/D, and equals 0.912 at d/D = 0.75.</b> Divide Q(&theta;) by Q<sub>full</sub>. D, n and S cancel because A scales as D&sup2; and R as D:
+  <div class="eq" data-tex="\frac{Q}{Q_{full}}=\frac{A}{A_f}\left(\frac{R}{R_f}\right)^{2/3}=\frac{\theta-\sin\theta}{2\pi}\left(\frac{\theta-\sin\theta}{\theta}\right)^{2/3}"></div>
+  which is a function of &theta;, and so of d/D, alone. At d/D = 0.75, cos(&theta;/2) = &minus;0.5, &theta; = 4&pi;/3 = 4.18879, sin&theta; = &minus;0.86603:
+  <div class="eq" data-tex="\frac{Q}{Q_{full}}=\frac{5.05482}{6.28319}\left(\frac{5.05482}{4.18879}\right)^{2/3}=0.80450\times1.13343=0.9119\qquad\blacksquare"></div>
+  So every segment at a 0.75 limit can carry 91.2% of its full-flow capacity, and Q/Q<sub>full</sub> alone tells you whether a segment passes. At d/D = 0.5 the ratio is exactly 0.5 and V = V<sub>full</sub>. Q peaks at 1.076Q<sub>full</sub> at d/D = 0.938 (set d ln Q/d&theta; = 0: 5&theta;(1 &minus; cos&theta;) = 2(&theta; &minus; sin&theta;)), so between Q<sub>full</sub> and 1.076Q<sub>full</sub> there are two depths; the calculator reports the lower one and flags the segment.</div>
+
+ <div class="thm"><b>4. Unit conversions.</b> 1 MGD = 10<sup>6</sup> gal/day &divide; 7.48052 gal/ft&sup3; &divide; 86,400 s/day = 1.54723 cfs. 1 cfs = 7.48052 &times; 60 = 448.831 gpm.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Each segment is checked on its own in uniform flow. Backwater from a flatter or surcharged downstream segment raises the depth upstream; use a gradually varied flow or hydraulic grade line analysis for the run.</li>
+  <li>Existing sewers lose capacity to sediment, roots, offset joints, sags and grease. Field data (CCTV, flow metering) govern over nominal n.</li>
+  <li>Peak flow must be a coincident peak for the run. Summing individual peaks overstates the downstream flow.</li>
+  <li>Manholes with drops, bends and junction losses are not included.</li>
+  <li>Velocity criteria and d/D limits vary by agency and pipe size; the values here are typical and editable.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>Manning, R. (1891). On the flow of water in open channels and pipes. Transactions of the Institution of Civil Engineers of Ireland, 20, 161-207.</li>
+  <li>Chow, V. T. (1959). Open-Channel Hydraulics. McGraw-Hill. Ch. 5 (uniform flow).</li>
+  <li>ASCE and WEF (2007). Gravity Sanitary Sewer Design and Construction, MOP 60 / FD-5, 2nd ed. (partial-flow hydraulics, self-cleansing velocity).</li>
+  <li>Great Lakes-Upper Mississippi River Board (2014). Recommended Standards for Wastewater Facilities (Ten States Standards), Ch. 30, design of sewers.</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,sig,svg,pal,esc}=AK;
+const KU=1.486,TH_MAX=5.27810713,UNITS={cfs:[1,'cfs'],mgd:[1.547229,'MGD'],gpm:[1/448.831,'gpm']};
+
+/* ---------- pure calculation ---------- */
+function geom(D,th){const A=D*D/8*(th-Math.sin(th)),P=D*th/2;return{A,P,R:P>0?A/P:0,y:D/2*(1-Math.cos(th/2))}}
+function qOf(D,n,S,th){const g=geom(D,th);return KU/n*g.A*Math.pow(g.R,2/3)*Math.sqrt(S)}
+function bisect(fn,lo,hi,it=200){let flo=fn(lo);for(let i=0;i<it;i++){const m=(lo+hi)/2,fm=fn(m);if((fm>0)===(flo>0)){lo=m;flo=fm}else hi=m;if(hi-lo<1e-12)break}return(lo+hi)/2}
+function segCalc(g,S){const D=g.D/12,n=g.n,Sl=g.s/100,Q=g.q,r={id:g.id,Din:g.D,n,Sl,Q,s:g.s};
+ if(!(D>0&&n>0&&Sl>0&&Q>=0)){r.bad=true;r.status='Invalid input';return r}
+ const Af=Math.PI*D*D/4,Rf=D/4;r.Af=Af;r.Qf=KU/n*Af*Math.pow(Rf,2/3)*Math.sqrt(Sl);r.Vf=r.Qf/Af;r.Qmax=qOf(D,n,Sl,TH_MAX);r.ratio=Q/r.Qf;
+ const dl=Math.min(Math.max(S.dMax,0.01),0.938),thl=2*Math.acos(1-2*dl);r.Qlim=qOf(D,n,Sl,thl);r.spare=r.Qlim-Q;
+ if(Q<=r.Qmax){const th=Q>0?bisect(t=>qOf(D,n,Sl,t)-Q,1e-9,TH_MAX):0;const gm=geom(D,th);Object.assign(r,{th,A:gm.A,R:gm.R,dD:gm.y/D,V:gm.A>0?Q/gm.A:0,surch:false})}
+ else Object.assign(r,{th:2*Math.PI,A:Af,R:Rf,dD:NaN,V:Q/Af,surch:true});
+ const vChk=S.vBasis==='full'?r.Vf:r.V;r.vChk=vChk;
+ r.flags=[];if(r.surch)r.flags.push('Surcharged');else if(Q>r.Qf)r.flags.push('Over Q full');
+ if(!r.surch&&r.dD>S.dMax+1e-9)r.flags.push('d/D > limit');
+ if(Q>0&&vChk<S.vMin-1e-9)r.flags.push('Low V');if(!r.surch&&r.V>S.vMax+1e-9)r.flags.push('High V');
+ r.fail=r.flags.length>0;r.status=r.fail?r.flags.join(', '):'OK';r.key=r.surch?Infinity:r.dD;return r}
+function calc(S){const fac=UNITS[S.u][0],segs=(S.segs||[]).map(g=>segCalc(g,S));
+ const val=segs.filter(s=>!s.bad),gov=val.reduce((a,b)=>!a||b.key>a.key?b:a,null),nf=val.filter(s=>s.fail).length;
+ const minV=val.filter(s=>s.Q>0).reduce((a,b)=>!a||b.vChk<a.vChk?b:a,null),minSp=val.reduce((a,b)=>!a||b.spare<a.spare?b:a,null);
+ return{segs,val,gov,nf,minV,minSp,fac,nb:segs.length-val.length,ok:val.length>0}}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#run');s.innerHTML='';
+ svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const N=r.segs.length;if(!N){svg('text',{x:560,y:300,'text-anchor':'middle','font-size':17,fill:P.mute,text:'Add a segment'},s);return}
+ const blue='#3f7cac',col=g=>g.bad?P.mute:g.surch?P.bad:g.fail?P.warn:blue,pipe=P.dark?'#3a4658':'#c9c4b8';
+ // schematic profile: equal spacing, drop shown qualitatively by slope rank
+ const x0=40,x1=770,w=(x1-x0)/N,Dm=Math.max(...r.segs.map(g=>g.Din||0),1),yTop=268,yBot=332;
+ const drops=r.segs.map(g=>Math.max(0.05,Math.min(2,g.s||0.1))),tot=drops.reduce((a,b)=>a+b,0);let yc=yTop;
+ svg('text',{x:x1,y:yTop-40,'text-anchor':'end','font-size':13,fill:P.mute,text:'Schematic profile, flow left to right (not to scale)'},s);
+ r.segs.forEach((g,i)=>{const xa=x0+i*w+8,xb=x0+(i+1)*w-8,ya=yc,yb=yc+(yBot-yTop)*drops[i]/tot,h=10+16*(g.Din||0)/Dm;yc=yb;
+  svg('path',{d:`M${xa},${ya} L${xb},${yb} L${xb},${yb-h} L${xa},${ya-h} Z`,fill:P.card,stroke:pipe,'stroke-width':3},s);
+  const dd=g.bad?0:g.surch?1:Math.min(1,g.dD||0);if(dd>0)svg('path',{d:`M${xa},${ya} L${xb},${yb} L${xb},${yb-h*dd} L${xa},${ya-h*dd} Z`,fill:col(g),'fill-opacity':.6},s);
+  svg('rect',{x:xa-11,y:ya-h-18,width:6,height:h+28,fill:P.mute,'fill-opacity':.6},s);
+  if(i===N-1)svg('rect',{x:xb+5,y:yb-h-18,width:6,height:h+28,fill:P.mute,'fill-opacity':.6},s)});
+ // cross-sections
+ const cy=436,Rm=Math.min(42,w*0.34);
+ r.segs.forEach((g,i)=>{const cx=x0+(i+0.5)*w,R=Math.max(14,Rm*Math.sqrt((g.Din||Dm)/Dm));
+  svg('circle',{cx,cy,r:R+5,fill:pipe},s);svg('circle',{cx,cy,r:R,fill:P.card},s);
+  if(!g.bad){if(g.surch)svg('circle',{cx,cy,r:R,fill:col(g),'fill-opacity':.6},s);
+   else if(g.dD>0){const th=g.th,yw=cy+R-g.dD*2*R,h=th/2;svg('path',{d:`M${cx-R*Math.sin(h)},${yw} A${R},${R} 0 ${th>Math.PI?1:0} 0 ${cx+R*Math.sin(h)},${yw} Z`,fill:col(g),'fill-opacity':.6},s)}}
+  const yl=cy+R-S.dMax*2*R,hl=Math.acos(Math.max(-1,Math.min(1,1-2*S.dMax)));svg('line',{x1:cx-R*Math.sin(hl),y1:yl,x2:cx+R*Math.sin(hl),y2:yl,stroke:P.gold,'stroke-width':2,'stroke-dasharray':'5 4'},s);
+  const fs=w<90?11:13;svg('text',{x:cx,y:cy-Rm-12,'text-anchor':'middle','font-size':fs,'font-weight':600,fill:P.ink,text:String(g.id||`Seg ${i+1}`).slice(0,w<90?9:16)},s);
+  svg('text',{x:cx,y:cy+Rm+22,'text-anchor':'middle','font-size':fs,fill:g.fail||g.bad?(g.surch?P.bad:P.ink):P.ink,'font-weight':g.fail?700:400,text:g.bad?'invalid':g.surch?'surcharged':`d/D ${f(g.dD,2)}`},s);
+  svg('text',{x:cx,y:cy+Rm+38,'text-anchor':'middle','font-size':fs-1,fill:P.mute,text:g.bad?'':`${g.Din} in · ${f(g.s,2)}%`},s)});
+ AK.legend($('#legend'),[[blue,'Meets criteria'],[P.warn,'Fails a criterion'],[P.bad,'Surcharged'],[P.gold,`d/D limit ${f(S.dMax,2)}`,true]]);
+}
+
+/* ---------- live proof (Part 1) for the governing segment ---------- */
+function live(S,r){const g=r.gov,alt=g&&g.surch?r.val.filter(x=>!x.surch).reduce((a,b)=>!a||b.dD>a.dD?b:a,null):null;
+ $('#liveSeg').textContent=g?`Shown for the governing segment, ${g.id||'unnamed'}${alt?`, and for ${alt.id||'the deepest free-surface segment'}, the deepest segment that is not surcharged`:''}. All segments are computed the same way; see the results table.`:'';
+ if(!g){AK.steps($('#live'),[{t:'No valid segment',x:'Enter D, n, slope and peak flow above zero.'}]);return}
+ const st=segSteps(S,r,g);if(alt)st.push({t:`Segment ${alt.id||''}: deepest free-surface segment`,x:'The same steps for a segment with a free surface.'},...segSteps(S,r,alt));
+ AK.steps($('#live'),st)}
+function segSteps(S,r,g){const D=g.Din/12,fac=r.fac,un=UNITS[S.u][1];return[
+ S.u!=='cfs'&&{t:'Peak flow in cfs',tex:`Q=${tf(g.Q/fac,3)}\\ \\text{${un}}\\times${sig(fac,6)}=${tf(g.Q,4)}\\ \\text{cfs}`},
+ {t:'Full-section geometry',tex:`A_f=\\frac{\\pi(${tf(D,4)})^2}{4}=${tf(g.Af,4)}\\ \\text{ft}^2,\\quad R_f=\\frac{D}{4}=${tf(D/4,4)}\\ \\text{ft}`,x:`D = ${g.Din} in.`},
+ {t:'Full-flow capacity',tex:`Q_f=\\frac{1.486}{${g.n}}(${tf(g.Af,4)})(${tf(D/4,4)})^{2/3}(${tf(g.Sl,5)})^{1/2}=${tf(g.Qf,3)}\\ \\text{cfs},\\quad V_f=${tf(g.Vf,2)}\\ \\text{ft/s}`},
+ {t:'Maximum gravity capacity',tex:`Q_{max}=Q(\\theta=5.278)=1.076\\,Q_f=${tf(g.Qmax,3)}\\ \\text{cfs}`},
+ g.surch?{t:'Surcharge',tex:`Q=${tf(g.Q,3)}>Q_{max}=${tf(g.Qmax,3)}\\ \\text{cfs}`,x:'No free-surface depth exists. Relieve or replace the segment, or analyse the run as pressure flow.'}:
+ {t:'Solve for the central angle',tex:`\\frac{1.486}{n}A(\\theta)R(\\theta)^{2/3}S^{1/2}=${tf(g.Q,4)}\\ \\Rightarrow\\ \\theta=${tf(g.th,4)}\\ \\text{rad}`,x:'Bisection on 0 < θ ≤ 5.278 rad.'},
+ !g.surch&&{t:'Depth ratio',tex:`\\frac{d}{D}=\\frac{1-\\cos(${tf(g.th,4)}/2)}{2}=${tf(g.dD,3)}\\quad(\\text{limit }${tf(S.dMax,2)})`},
+ !g.surch&&{t:'Velocity at peak flow',tex:`A=\\frac{D^2}{8}(\\theta-\\sin\\theta)=${tf(g.A,4)}\\ \\text{ft}^2,\\quad V=\\frac{${tf(g.Q,4)}}{${tf(g.A,4)}}=${tf(g.V,2)}\\ \\text{ft/s}`,x:`Velocity check uses ${S.vBasis==='full'?'full-flow':'peak-flow'} velocity: ${f(g.vChk,2)} ft/s against ${f(S.vMin,1)} to ${f(S.vMax,1)} ft/s.`},
+ {t:'Capacity at the d/D limit',tex:`\\theta_{lim}=2\\arccos(1-2\\times${tf(S.dMax,2)})=${tf(2*Math.acos(1-2*Math.min(S.dMax,0.938)),4)},\\quad Q_{lim}=${tf(g.Qlim,3)}\\ \\text{cfs}=${tf(g.Qlim/g.Qf,3)}\\,Q_f`},
+ {t:'Spare capacity',tex:`Q_{lim}-Q=${tf(g.Qlim,3)}-${tf(g.Q,3)}=${tf(g.spare,3)}\\ \\text{cfs}\\ (${tf(g.spare/fac,3)}\\ \\text{${un}})`}]}
+
+/* ---------- charts ---------- */
+function cfgR(P){const S=APP.S,r=APP.R,v=r.segs.filter(g=>!g.bad),lab=v.map((g,i)=>g.id||`Seg ${i+1}`);
+ const o=AK.chartBase(P,'','Ratio');o.scales.x={type:'category',ticks:{color:P.mute},grid:{display:false},border:{color:P.line}};o.scales.y.min=0;o.scales.y.suggestedMax=1.2;
+ return{type:'bar',data:{labels:lab,datasets:[{label:'d/D',data:v.map(g=>g.surch?1:g.dD),backgroundColor:v.map(g=>g.surch?P.bad:g.dD>S.dMax+1e-9?AK.alpha(P.bad,.75):P.series[0])},
+  {label:'Q/Q full',data:v.map(g=>g.ratio),backgroundColor:AK.alpha(P.gold,.8)},
+  {label:`d/D limit ${f(S.dMax,2)}`,type:'line',data:v.map(()=>S.dMax),borderColor:P.bad,borderDash:[6,4],borderWidth:2,pointRadius:0}]},options:o}}
+function cfgE(P){const S=APP.S,r=APP.R,pts=[];for(let i=1;i<=200;i++){const th=2*Math.PI*i/200,g=geom(1,th);pts.push({x:g.y,y:g.A*Math.pow(g.R,2/3)/(Math.PI/4*Math.pow(.25,2/3))})}
+ const v=r.segs.filter(g=>!g.bad&&!g.surch);
+ const o=AK.chartBase(P,'Relative depth d/D','Q / Q full');o.scales.x.min=0;o.scales.x.max=1;o.scales.y.min=0;o.scales.y.max=1.2;
+ o.plugins.tooltip.callbacks={label:c=>c.raw.l?`${c.raw.l}: d/D ${f(c.raw.x,3)}, Q/Qf ${f(c.raw.y,3)}`:`d/D ${f(c.raw.x,3)}, Q/Qf ${f(c.raw.y,3)}`};
+ return{type:'line',data:{datasets:[{label:'Q / Q full',data:pts,borderColor:P.series[0],borderWidth:2.5,pointRadius:0},
+  {label:'d/D limit',data:[{x:S.dMax,y:0},{x:S.dMax,y:1.2}],borderColor:P.bad,borderDash:[6,4],borderWidth:2,pointRadius:0},
+  {label:'Segments',type:'scatter',data:v.map(g=>({x:g.dD,y:g.ratio,l:g.id})),backgroundColor:v.map(g=>g.fail?P.bad:P.gold),pointRadius:7}]},options:o}}
+
+/* ---------- segments table (custom rows) ---------- */
+let UPD=null,LASTU=null;
+function rowsHTML(S){const fac=UNITS[S.u][0];return `<thead><tr><th style="width:20%">D (in)</th><th style="width:23%">n</th><th style="width:21%">S (%)</th><th>Q (${UNITS[S.u][1]})</th><th style="width:44px"></th></tr></thead><tbody>${(S.segs||[]).map((g,i)=>`<tr>
+ <td colspan="4" style="padding-top:${i?10:3}px"><input type="text" data-i="${i}" data-k="id" value="${esc(g.id)}" aria-label="Segment ${i+1} name" placeholder="Segment ${i+1} name"></td>
+ <td style="padding-top:${i?10:3}px"><button class="x" type="button" data-del="${i}" aria-label="Remove segment ${i+1}">&times;</button></td></tr><tr>
+ <td><input type="number" inputmode="decimal" min="1" max="240" step="1" data-i="${i}" data-k="D" value="${g.D}" aria-label="Segment ${i+1} diameter, in"></td>
+ <td><input type="number" inputmode="decimal" min="0.005" max="0.1" step="0.001" data-i="${i}" data-k="n" value="${g.n}" aria-label="Segment ${i+1} Manning n"></td>
+ <td><input type="number" inputmode="decimal" min="0.001" max="50" step="0.01" data-i="${i}" data-k="s" value="${g.s}" aria-label="Segment ${i+1} slope, percent"></td>
+ <td colspan="2"><input type="number" inputmode="decimal" min="0" step="any" data-i="${i}" data-k="q" value="${+(g.q/fac).toPrecision(4)}" aria-label="Segment ${i+1} peak flow, ${UNITS[S.u][1]}"></td></tr>`).join('')}</tbody>`}
+function buildRows(S){const t=$('#segTblIn');LASTU=S.u;t.innerHTML=rowsHTML(S);
+ t.querySelectorAll('input').forEach(el=>el.addEventListener('input',()=>{const i=+el.dataset.i,k=el.dataset.k;
+  if(k==='id'){S.segs[i].id=el.value;UPD();return}
+  const v=parseFloat(el.value),okv=Number.isFinite(v)&&(k==='q'?v>=0:v>0);el.setAttribute('aria-invalid',!okv);if(okv){S.segs[i][k]=k==='q'?v*UNITS[S.u][0]:v;UPD()}}));
+ t.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{S.segs.splice(+b.dataset.del,1);buildRows(S);UPD()}))}
+function resRows(S,r){const fac=r.fac;return r.segs.map((g,i)=>g.bad?[g.id||`Seg ${i+1}`,g.Din,'-','-','-','-','-','-','-','Invalid input']:
+ [g.id||`Seg ${i+1}`,g.Din,f(g.s,2),f(g.Q/fac,UNITS[S.u][1]==='gpm'?0:3),f(g.Qf/fac,UNITS[S.u][1]==='gpm'?0:3),f(g.ratio,2),g.surch?'> 0.938':f(g.dD,2),f(g.V,2),f(g.spare/fac,UNITS[S.u][1]==='gpm'?0:3),g.status])}
+function resTable(S,r){const un=UNITS[S.u][1];$('#segRes').innerHTML=`<table class="tbl stack" style="font-size:14px"><thead><tr><th>Segment</th><th class="r">D (in)</th><th class="r">Q peak (${un})</th><th class="r">Q full (${un})</th><th class="r">Q/Q<sub>f</sub></th><th class="r">d/D</th><th class="r">V (ft/s)</th><th class="r">Spare (${un})</th><th class="r">Check</th></tr></thead><tbody>${resRows(S,r).map((row,i)=>`<tr>${row.filter((c,j)=>j!==2).map((c,j)=>`<td${j?' class="r"':' style="white-space:nowrap"'}${j===8?` style="min-width:7em${c!=='OK'?';color:var(--bad);font-weight:600':''}"`:''}>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
+
+function segLines(S,g){return[`Segment ${g.id}: D = ${g.Din} in, n = ${g.n}, S = ${f(g.Sl,5)} ft/ft, Q = ${f(g.Q,4)} cfs`,`1. Af = pi D^2/4 = ${f(g.Af,4)} ft2; Rf = D/4 = ${f(g.Din/48,4)} ft`,
+ `2. Qf = 1.486/n Af Rf^(2/3) S^(1/2) = ${f(g.Qf,4)} cfs; Vf = ${f(g.Vf,3)} ft/s; Qmax = Q(theta 5.278) = ${f(g.Qmax,4)} cfs`,
+ g.surch?`3. Q > Qmax: surcharged`:`3. Solve Q(theta) = Q -> theta = ${f(g.th,5)} rad; d/D = (1 - cos(theta/2))/2 = ${f(g.dD,4)}`,!g.surch&&`4. A = D^2/8 (theta - sin theta) = ${f(g.A,4)} ft2; V = Q/A = ${f(g.V,3)} ft/s`,
+ `5. theta_lim = 2 acos(1 - 2 x ${f(S.dMax,3)}); Qlim = ${f(g.Qlim,4)} cfs; spare = ${f(g.spare,4)} cfs`,`Unit factors: 1 MGD = 1.54723 cfs; 1 cfs = 448.831 gpm`]}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'water.sewer-capacity',
+ defaults:{proj:'Sample Elm Street sanitary sewer, MH-1 to MH-6',by:'',u:'cfs',dMax:0.75,vMin:2,vMax:15,vBasis:'full',
+  segs:[{id:'MH-1 to MH-2',D:8,n:0.013,s:0.50,q:0.35},{id:'MH-2 to MH-3',D:8,n:0.013,s:0.40,q:0.48},{id:'MH-3 to MH-4',D:8,n:0.013,s:0.30,q:0.62},{id:'MH-4 to MH-5',D:10,n:0.013,s:0.28,q:0.95},{id:'MH-5 to MH-6',D:10,n:0.013,s:0.20,q:1.10}]},
+ forms:{
+  '#inUnits':[{k:'u',label:'Flow units',type:'seg',options:[['cfs','cfs'],['mgd','MGD'],['gpm','gpm']]}],
+  '#inCrit':[{k:'dMax',label:'Max depth ratio d/D at peak flow',type:'number',min:0.2,max:0.938,step:0.05,hint:'Typical 0.75 for existing sanitary sewers; confirm with the agency.'},
+   {grid:2,fields:[{k:'vMin',label:'Min velocity',unit:'ft/s',type:'number',min:0,max:10,step:0.1},{k:'vMax',label:'Max velocity',unit:'ft/s',type:'number',min:1,max:40,step:0.5}]},
+   {k:'vBasis',label:'Check minimum velocity at',type:'seg',options:[['full','Full flow'],['peak','Peak flow']]},
+   {html:'<p class="note">Typical: 2.0 ft/s self-cleansing velocity, commonly checked flowing full; confirm with the agency.</p>'}]},
+ calc,
+ setup(S,update){UPD=update;buildRows(S);$('#segAdd').addEventListener('click',()=>{const l=S.segs[S.segs.length-1]||{D:8,n:0.013,s:0.4,q:0.5};S.segs.push({id:`Segment ${S.segs.length+1}`,D:l.D,n:l.n,s:l.s,q:l.q});buildRows(S);update()})},
+ onSync(S){buildRows(S)},
+ render(S,r){
+  if(LASTU!==S.u)buildRows(S);
+  const g=r.gov,un=UNITS[S.u][1];
+  $('#rv').textContent=!g?'-':g.surch?'Surcharged':f(g.dD,2);$('#ru').textContent=g&&!g.surch?`limit ${f(S.dMax,2)}`:'';
+  $('#rs').textContent=g?`${g.id||'Segment'}: Q ${f(g.Q/r.fac,un==='gpm'?0:3)} ${un}, ${f(g.ratio*100,0)}% of Q full`:'No valid segment';
+  $('#segOut').textContent=`${r.segs.length} segment${r.segs.length===1?'':'s'}, upstream to downstream`;
+  const W=[],fq=x=>`${f(x/r.fac,un==='gpm'?0:3)} ${un}`;
+  if(r.nb)W.push({t:`${r.nb} segment${r.nb>1?'s have':' has'} invalid input (D, n and slope must be above zero).`,cls:'bad'});
+  r.val.forEach(s=>{const nm=s.id||'Segment';
+   if(s.surch)W.push({t:`${nm}: peak ${fq(s.Q)} exceeds the maximum gravity capacity ${fq(s.Qmax)}. Surcharged: relieve, upsize or check the HGL.`,cls:'bad'});
+   else{if(s.Q>s.Qf)W.push({t:`${nm}: Q is ${f(s.ratio*100,0)}% of full-flow capacity; the flow can seal the crown. Treat as surcharged.`,cls:'bad'});
+    if(s.dD>S.dMax+1e-9)W.push({t:`${nm}: d/D ${f(s.dD,2)} exceeds ${f(S.dMax,2)}. Capacity at the limit is ${fq(s.Qlim)}, ${fq(-s.spare)} short.`,cls:'bad'})}
+   if(s.Q>0&&s.vChk<S.vMin-1e-9)W.push(`${nm}: ${S.vBasis==='full'?'full-flow':'peak-flow'} velocity ${f(s.vChk,2)} ft/s is below ${f(S.vMin,1)} ft/s; expect deposition. Schedule cleaning or check the slope survey.`);
+   if(!s.surch&&s.V>S.vMax+1e-9)W.push(`${nm}: velocity ${f(s.V,2)} ft/s exceeds ${f(S.vMax,1)} ft/s; check scour and manhole protection.`);
+   if(s.n<0.009||s.n>0.03)W.push(`${nm}: n = ${s.n} is outside the usual 0.009 to 0.030 range for sewer pipe.`)});
+  for(let i=1;i<r.val.length;i++){const a=r.val[i-1],b=r.val[i];if(b.Din<a.Din)W.push(`${b.id||'Segment'} is smaller than the pipe upstream (${b.Din} in < ${a.Din} in).`)}
+  if(r.ok&&!r.nf&&!r.nb)W.push({t:'All segments meet the depth, velocity and capacity criteria entered.',cls:'ok'});
+  AK.warns($('#warns'),W);const bad=r.nf>0||r.nb>0;const st=$('#rst');st.hidden=!r.ok;st.className='status '+(bad?'bad':'ok');st.textContent=bad?`Does not meet criteria (${r.nf+r.nb} of ${r.segs.length})`:'Meets criteria';
+  AK.kpis($('#kpis'),[{l:'Segments failing',v:`${r.nf} / ${r.val.length}`,cls:r.nf?'bad':''},{l:'Governing segment',v:g?esc(g.id||'-'):'-'},
+   {l:'Lowest velocity check',v:r.minV?f(r.minV.vChk,2):'-',u:'ft/s',cls:r.minV&&r.minV.vChk<S.vMin?'bad':''},{l:'Least spare capacity',v:r.minSp?f(r.minSp.spare/r.fac,un==='gpm'?0:3):'-',u:un,cls:r.minSp&&r.minSp.spare<0?'bad':''},
+   {l:'Run full-flow capacity (min)',v:r.val.length?f(Math.min(...r.val.map(s=>s.Qf))/r.fac,un==='gpm'?0:3):'-',u:un}]);
+  resTable(S,r);draw(S,r)},
+ heavy(S,r){live(S,r);if(r.ok){AK.chart('cR',cfgR);AK.chart('cE',cfgE)}},
+ scenarios:{cols:[['Segments',(S,r)=>r.segs.length],['Failing',(S,r)=>r.nf+r.nb],['Governing',(S,r)=>r.gov?esc(r.gov.id):'-'],['Max d/D',(S,r)=>r.gov?(r.gov.surch?'Surch.':f(r.gov.dD,2)):'-'],['d/D limit',S=>f(S.dMax,2)],['Least spare (cfs)',(S,r)=>r.minSp?f(r.minSp.spare,3):'-']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#run'),1200),g=r.gov,un=UNITS[S.u][1],alt=g&&g.surch?r.val.filter(x=>!x.surch).reduce((a,b)=>!a||b.dD>a.dD?b:a,null):null;
+  const c1=r.ok?await AK.chartPNG(cfgR,640,280):null,c2=r.ok?await AK.chartPNG(cfgE,640,280):null;
+  return{title:'Sewer Capacity Check',short:'Sewer capacity | Manning partial flow',filename:`Sewer capacity ${S.proj||''}`,
+   headline:{label:'Governing depth ratio d/D',value:g?(g.surch?`${g.id}: surcharged`:`d/D = ${f(g.dD,3)}  (${g.id})`):'-',side:[`Limit d/D = ${f(S.dMax,2)}`,`${r.nf} of ${r.val.length} segments fail`,`Velocity ${f(S.vMin,1)} to ${f(S.vMax,1)} ft/s (${S.vBasis} flow)`]},
+   sections:[{h:'Criteria',kv:[['Max d/D at peak flow',f(S.dMax,2)],['Velocity range',`${f(S.vMin,1)} to ${f(S.vMax,1)} ft/s`],['Minimum velocity checked at',S.vBasis==='full'?'Full flow':'Peak flow'],['Flow units',un]]},
+    {h:'Segment inputs',table:{head:[['Segment','D (in)','n','S (%)',`Q peak (${un})`]],body:r.segs.map((s,i)=>[s.id||`Seg ${i+1}`,String(s.Din),String(s.n),f(S.segs[i].s,3),f(s.Q/r.fac,4)])},right:[1,2,3,4]},
+    {h:'Segment results',table:{head:[['Segment','D (in)','S (%)',`Q peak`,`Q full`,'Q/Qf','d/D','V (ft/s)',`Spare`,'Check']],body:resRows(S,r)},right:[1,2,3,4,5,6,7,8]},
+    fig&&{h:'Run schematic and sections',image:fig,caption:'Profile is schematic. Sections show normal depth at peak flow; dashed gold line is the d/D limit.',maxH:240},
+    {h:'Computation (governing segment)',lines:g?segLines(S,g):['No valid segment']},
+    alt&&{h:`Computation (${alt.id||'deepest free-surface segment'})`,lines:segLines(S,alt)},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Depth ratio and capacity use',image:{url:c1,w:640,h:280},maxH:220},c2&&{h:'Hydraulic elements',image:{url:c2,w:640,h:280},maxH:220}],
+   footer:'Preliminary design calculation. Uniform flow in each segment; no backwater. Confirm n, peak flows and criteria with the governing agency.'}}
+});
+}
+</script>
+</body>
+</html>

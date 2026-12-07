@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Water Hammer Surge | Alaimo Engineering Calculators</title>
+<meta name="description" content="Water hammer surge pressure: Korteweg wave speed from pipe material and D/t, Joukowsky surge, critical closure time 2L/a, Michaud slow-closure approximation, and total pressure against the pressure class.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Water &amp; Wastewater</a><span class="sep">/</span><span>Water hammer surge</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Water &amp; Wastewater</div>
+  <h1>Water hammer surge</h1>
+  <p>Surge pressure from a valve closure or pump trip: Korteweg wave speed, Joukowsky surge for closure within 2L/a, the Michaud approximation for slower closure, and peak and minimum pressure against the pipe rating.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="\Delta H=\frac{a\,\Delta V}{g},\qquad a=\frac{\sqrt{K/\rho}}{\sqrt{1+c_1\frac{K}{E}\frac{D}{t}}}" data-inline></span><small>US customary: H in ft, a and V in ft/s, K and E in psi, D and t in in</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Pipe <span>Material, size and wall</span></h2><div id="inPipe"></div></div>
+  <div class="sec"><h2>Fluid <span>Water or raw wastewater</span></h2><div id="inFluid"></div></div>
+  <div class="sec"><h2>Flow change <span>Velocity change and closure time</span></h2><div id="inFlow"></div></div>
+  <div class="sec"><h2>Pressure check <span>Working pressure and pipe rating</span></h2><div id="inCrit"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="prof" viewBox="0 0 800 520" role="img" aria-label="Pipeline profile with static, maximum and minimum hydraulic grade lines after closure"></svg>
+   <div class="qbox"><div class="k" id="rk">Peak transient pressure</div><div class="q"><span id="rv">-</span><small id="ru">psi</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>Surge against closure time, and wave speed against wall slenderness for common pipe materials.</p>
+ <div class="charts">
+  <div class="card"><h3>Surge pressure against closure time</h3><p class="sub">Joukowsky plateau up to 2L/a, then the Michaud decay. The dashed line is the surge the rating allows above the working pressure; the dot is your design.</p><div class="cfig"><canvas id="cT"></canvas></div></div>
+  <div class="card"><h3>Wave speed against D/t</h3><p class="sub">Korteweg wave speed for each preset material with your K and restraint. The heavy line is the selected material; the dot is your pipe.</p><div class="cfig"><canvas id="cA"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. 12 in C900 DR18, 10 s closure" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Pipe geometry</b>Wall thickness comes from t = OD/DR (plastics) or is entered directly. Inside diameter is OD &minus; 2t, so D/t = DR &minus; 2. Velocity uses the inside area.</div>
+  <div><b>2. Wave speed</b>Closed-form Korteweg equation from the fluid bulk modulus K, density &rho;, pipe modulus E, D/t and the restraint factor c<sub>1</sub>. No iteration.</div>
+  <div><b>3. Surge</b>Critical time T<sub>r</sub> = 2L/a. If t<sub>c</sub> &le; T<sub>r</sub>, &Delta;H = a&Delta;V/g (Joukowsky). If t<sub>c</sub> &gt; T<sub>r</sub>, &Delta;H = 2L&Delta;V/(g t<sub>c</sub>) (Michaud). Part 2 shows this equals min(Joukowsky, Michaud) for every t<sub>c</sub>.</div>
+  <div><b>4. Envelope</b>The figure draws &Delta;H(x) = min(a&Delta;V/g, 2x&Delta;V/(g t<sub>c</sub>)) along the pipe, x from the reservoir, on a level frictionless line at the working head.</div>
+  <div><b>5. Checks</b>Peak pressure P<sub>0</sub> + &Delta;p against the allowable (pressure class &times; your factor); minimum pressure P<sub>0</sub> &minus; &Delta;p against your minimum and against vapour pressure (column separation). The closure time that keeps the peak within the allowable is solved in closed form from the Michaud equation.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) One-dimensional flow in a uniform, linearly elastic pipe. (2) Small pressure changes: K, &rho; and E are constant, and the convective terms are negligible because V &lt;&lt; a. (3) Friction and minor losses are ignored during the transient (no line packing). (4) The upstream end is a constant-head reservoir that reflects the wave with opposite sign. (5) For the Michaud estimate, the velocity falls linearly with time over t<sub>c</sub>.</p>
+
+ <div class="thm"><b>1. Joukowsky surge from momentum.</b> Let the flow at the valve stop by &Delta;V. A pressure front moves upstream at speed a. In a frame riding on the front, fluid of mass &rho;Aa per unit time enters and leaves its velocity changed by &Delta;V. Newton's second law on the thin control volume:
+  <div class="eq" data-tex="(p+\Delta p)A-pA=\rho A a\,\Delta V\quad\Longrightarrow\quad \Delta p=\rho a\,\Delta V,\qquad \Delta H=\frac{\Delta p}{\gamma}=\frac{a\,\Delta V}{g}"></div></div>
+
+ <div class="thm"><b>2. Korteweg wave speed from continuity.</b> In time &delta;t the front advances a&delta;t. The mass that still arrives at speed &Delta;V is stored by compressing the fluid and stretching the pipe:
+  <div class="eq" data-tex="\rho A\,\Delta V=a\,\Delta(\rho A)\ \Longrightarrow\ \Delta V=a\Big(\frac{\Delta\rho}{\rho}+\frac{\Delta A}{A}\Big)=a\,\Delta p\Big(\frac{1}{K}+\frac{c_1D}{Et}\Big)"></div>
+  using &Delta;&rho;/&rho; = &Delta;p/K and the thin-wall hoop strain &Delta;A/A = 2&Delta;D/D = c<sub>1</sub>D&Delta;p/(Et). Eliminating &Delta;V with result 1:
+  <div class="eq" data-tex="a^2=\frac{1}{\rho\left(\frac{1}{K}+\frac{c_1 D}{E t}\right)}=\frac{K/\rho}{1+c_1\frac{K}{E}\frac{D}{t}}"></div>
+  c<sub>1</sub> = 1 for a pipe free to move axially (expansion joints), 1 &minus; &nu;/2 for a pipe anchored at its upstream end only, and 1 &minus; &nu;&sup2; for a pipe anchored throughout (Wylie and Streeter). A rigid pipe (E &rarr; &infin;) gives the sound speed in water, a<sub>0</sub> = &radic;(K/&rho;).</div>
+
+ <div class="thm"><b>3. Units of the constants.</b> K in psi becomes lb/ft&sup2; with 144 in&sup2;/ft&sup2;; &rho; = &gamma;/g = 62.4/32.174 = 1.9394 slug/ft&sup3; and a slug is lb&middot;s&sup2;/ft:
+  <div class="eq" data-tex="\sqrt{\frac{K\,[\text{lb/in}^2]\times144\,[\text{in}^2/\text{ft}^2]}{\rho\,[\text{lb·s}^2/\text{ft}^4]}}=\sqrt{\frac{300{,}000\times144}{1.9394}}=4{,}720\ \text{ft/s}"></div>
+  Pressure head converts to psi with &gamma;/144 = 62.4/144 = 0.4333 psi/ft (2.308 ft/psi). Flow converts with 1 cfs = 7.48052 gal/ft&sup3; &times; 60 s/min = 448.831 gpm. Vapour pressure of water at 60 &deg;F is about 0.256 psia, so with a standard atmosphere of 14.696 psia it is about &minus;14.4 psig.</div>
+
+ <div class="thm"><b>4. Theorem: the governing surge is &Delta;H = min(a&Delta;V/g, 2L&Delta;V/(g t<sub>c</sub>)), and the two branches meet at t<sub>c</sub> = 2L/a.</b> The first relief wave reflected from the reservoir reaches the valve at T<sub>r</sub> = 2L/a. If t<sub>c</sub> &le; T<sub>r</sub>, the whole &Delta;V is imposed before any relief arrives, so each increment adds (a/g)&delta;V and the peak is a&Delta;V/g. If t<sub>c</sub> &gt; T<sub>r</sub> with linear closure, only the velocity change during one round trip, &Delta;V&middot;T<sub>r</sub>/t<sub>c</sub>, is unrelieved:
+  <div class="eq" data-tex="\Delta H_M=\frac{a}{g}\,\Delta V\,\frac{2L/a}{t_c}=\frac{2L\,\Delta V}{g\,t_c}=\Delta H_J\,\frac{T_r}{t_c}"></div>
+  Hence &Delta;H<sub>M</sub> &ge; &Delta;H<sub>J</sub> exactly when t<sub>c</sub> &le; T<sub>r</sub>, so taking Joukowsky for fast closure and Michaud for slow closure is the same as taking the smaller of the two, and both equal a&Delta;V/g at t<sub>c</sub> = T<sub>r</sub>. &nbsp;&#8718;<br>
+  For comparison, a rigid water column decelerated uniformly gives (L/g)(&Delta;V/t<sub>c</sub>), half the Michaud value; Michaud is the more conservative slow-closure estimate.</div>
+
+ <div class="thm"><b>5. Pressure envelope along the pipe.</b> A point a distance x from the reservoir receives relief after 2x/a. Applying the same argument with L replaced by x gives &Delta;H(x) = min(a&Delta;V/g, 2x&Delta;V/(g t<sub>c</sub>)). For rapid closure the full Joukowsky head reaches every point with x &ge; a t<sub>c</sub>/2; the head falls linearly to zero at the reservoir (Parmakian).</div>
+
+ <div class="thm"><b>6. Required closure time.</b> Setting P<sub>0</sub> + &gamma;&Delta;H/144 equal to the allowable P<sub>a</sub> in the Michaud equation:
+  <div class="eq" data-tex="t_{c,\min}=\frac{2L\,\Delta V}{g\,\Delta H_a},\qquad \Delta H_a=\frac{144\,(P_a-P_0)}{\gamma}"></div>
+  If t<sub>c,min</sub> &le; 2L/a, even instantaneous closure stays within the rating.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Single uniform pipe with a reservoir at one end. Branches, changes in size or material, dead ends and air pockets change wave speed and reflections; use a method-of-characteristics transient model.</li>
+  <li>Real valves close non-linearly: a gate or butterfly valve removes most of the flow in the last 10 to 20% of its stroke, so the effective closure time is shorter than the operator time.</li>
+  <li>Pump trip with no check-valve slam is better described by the pump inertia; the Joukowsky value for the full velocity is an upper bound only before column separation.</li>
+  <li>If the minimum pressure reaches vapour pressure the column separates, and the collapse can exceed the Joukowsky peak. Joukowsky is not conservative in that case.</li>
+  <li>Thin-wall Korteweg equation. Thick-walled pipe (low D/t), entrained air (which lowers a sharply) and viscoelastic plastics (HDPE, PVC) need refined wave speeds. Material moduli and Poisson's ratios here are typical values.</li>
+  <li>Friction is ignored. In long lines, line packing can raise the valve pressure above a&Delta;V/g.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>Wylie, E. B. and Streeter, V. L. (1993). Fluid Transients in Systems. Prentice Hall. Ch. 1 and 2 (Joukowsky, wave speed and the restraint factor c<sub>1</sub>).</li>
+  <li>Parmakian, J. (1963). Waterhammer Analysis. Dover reprint of the 1955 Prentice-Hall edition (closure time and pressure envelopes).</li>
+  <li>Joukowsky, N. (1904). Water hammer. Translated by O. Simin. Proceedings of the American Water Works Association, 24, 341-424.</li>
+  <li>Korteweg, D. J. (1878). &Uuml;ber die Fortpflanzungsgeschwindigkeit des Schalles in elastischen R&ouml;hren. Annalen der Physik und Chemie, 241(12), 525-542.</li>
+  <li>Michaud, J. (1878). Coups de b&eacute;lier dans les conduites. Bulletin de la Soci&eacute;t&eacute; vaudoise des ing&eacute;nieurs et des architectes, 4.</li>
+  <li>Uni-Bell PVC Pipe Association. Surge Pressure Capacity: When Strength Becomes a Liability (technical brief; 8 in DR18 example, 17.4 psi per 1 ft/s). <a href="https://www.uni-bell.org/portals/0/ResourceFile/surge-pressure-capacity-when-strength-becomes-a-liability.pdf">uni-bell.org</a></li>
+  <li>Plastics Pipe Institute. Resistance of PE4710 Piping to Pressure Surge Events in Force Main Applications (dynamic modulus of PE, typically 150,000 psi at 73 &deg;F). <a href="https://conduitcalc.plasticpipe.org/pdf/resistance-of-pe4710-piping-to-pressure-surge-evnets-in-force-main-applications.pdf">plasticpipe.org</a></li>
+  <li>AWWA (2020). PVC Pipe: Design and Installation, Manual M23, 3rd ed. (surge design of PVC pressure pipe).</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,sig,svg,pal}=AK;
+const G=32.174,GAM=62.4,RHO=GAM/G,GPM=448.831,PATM=14.696,PV60=0.256,PVAP=PV60-PATM;
+/* typical material properties: E (psi), Poisson's ratio; confirm with the manufacturer */
+const MAT=[['Ductile iron (DIP)',24e6,0.28],['PVC (C900)',400000,0.45],['HDPE (PE4710)',150000,0.45],['Steel',30e6,0.30],['Custom',0,0]];
+const RES=[[0,'Free to move axially (expansion joints), c\u2081 = 1'],[1,'Anchored at upstream end only, c\u2081 = 1 \u2212 \u03bd/2'],[2,'Anchored throughout, c\u2081 = 1 \u2212 \u03bd\u00b2']];
+const c1Of=(res,nu)=>res===1?1-nu/2:res===2?1-nu*nu:1;
+const aOf=(K,E,Dt,c1)=>Math.sqrt(K*144/RHO)/Math.sqrt(1+c1*K/E*Dt);
+
+/* ---------- pure calculation ---------- */
+function calc(S){
+ const m=MAT[S.mat]||MAT[4],E=S.mat===4?S.Ec:m[1],nu=S.mat===4?S.nuC:m[2];
+ const t=S.wall==='dr'?(S.DR>0?S.OD/S.DR:NaN):S.t,ID=S.OD-2*t,Dt=ID/t,ok=ID>0&&t>0&&E>0&&S.K>0;
+ const c1=c1Of(S.res,nu),a0=Math.sqrt(S.K*144/RHO),a=ok?aOf(S.K,E,Dt,c1):NaN;
+ const A=ok?Math.PI*(ID/12)**2/4:NaN,V0=S.Q0/GPM/A,V1=S.Q1/GPM/A,dV=Math.abs(V0-V1);
+ const Tr=2*S.L/a,rapid=!(S.tc>Tr),HJ=a*dV/G,HM=S.tc>0?2*S.L*dV/(G*S.tc):Infinity,dH=Math.min(HJ,HM),dp=dH*GAM/144;
+ const allow=S.PC*S.fa,Pmax=S.P0+dp,Pmin=S.P0-dp,H0=S.P0*144/GAM;
+ const dHa=(allow-S.P0)*144/GAM,tmin=dHa>0?2*S.L*dV/(G*dHa):Infinity;
+ const pPerV=RHO*a/144;
+ return{E,nu,t,ID,Dt,c1,a0,a,A,V0,V1,dV,Tr,rapid,HJ,HM,dH,dp,allow,Pmax,Pmin,H0,dHa,tmin,pPerV,ok,
+  overP:Pmax>allow+1e-9,lowP:Pmin<S.pMin-1e-9,cav:Pmin<=PVAP,DR:S.OD/t}}
+const dHx=(r,x,S)=>Math.min(r.HJ,S.tc>0?2*x*r.dV/(G*S.tc):Infinity);
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#prof');s.innerHTML='';
+ svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const defs=svg('defs',{},s),mk=svg('marker',{id:'ar',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:P.ink},mk);
+ if(!r.ok||!Number.isFinite(r.dH)){svg('text',{x:560,y:280,'text-anchor':'middle','font-size':17,fill:P.mute,text:'Check pipe dimensions and properties'},s);return}
+ const Ha=r.allow*144/GAM,Hv=PVAP*144/GAM,Hmax=r.H0+r.dH,Hmin=r.H0-r.dH;
+ const top=Math.max(Hmax,Ha,r.H0,1)*1.04;let bot=Math.min(0,Hmin);if(Hmin<0)bot=Math.min(Hmin,Hv)-5;
+ const Y0=418,Y1=178,y=h=>Y0-(h-bot)/(top-bot)*(Y0-Y1),xA=120,xB=640,X=x=>xA+x/Math.max(S.L,1e-9)*(xB-xA);
+ const yp=y(0),blue='#3f7cac';
+ // reservoir
+ const yw=Math.min(y(r.H0),yp-6);svg('rect',{x:34,y:yw,width:86,height:yp+26-yw,fill:blue,'fill-opacity':.45},s);
+ svg('path',{d:`M30,${Math.min(yw-14,yp-30)} L30,${yp+30} L120,${yp+30}`,fill:'none',stroke:P.ink,'stroke-width':3},s);
+ svg('text',{x:77,y:yp+50,'text-anchor':'middle','font-size':13,fill:P.mute,text:'Reservoir'},s);
+ // band between envelopes
+ const N=80,up=[],dn=[];for(let i=0;i<=N;i++){const x=S.L*i/N,d=dHx(r,x,S);up.push([X(x),y(r.H0+d)]);dn.push([X(x),y(r.H0-d)])}
+ svg('path',{d:'M'+up.map(p=>p.join(',')).join(' L')+' L'+dn.reverse().map(p=>p.join(',')).join(' L')+' Z',fill:P.bad,'fill-opacity':.08},s);dn.reverse();
+ // allowable and vapour lines
+ svg('line',{x1:xA,y1:y(Ha),x2:xB,y2:y(Ha),stroke:P.bad,'stroke-width':1.6,'stroke-dasharray':'3 5'},s);
+ if(Hmin<0)svg('line',{x1:xA,y1:y(Hv),x2:xB,y2:y(Hv),stroke:P.mute,'stroke-width':1.4,'stroke-dasharray':'2 4'},s);
+ // pipe
+ svg('rect',{x:xA,y:yp-7,width:xB-xA+70,height:14,fill:P.dark?'#3a4658':'#c9c4b8',stroke:P.mute,'stroke-width':1},s);
+ svg('rect',{x:xA,y:yp-3,width:xB-xA,height:6,fill:blue,'fill-opacity':.7},s);
+ // valve (bow tie)
+ svg('path',{d:`M${xB},${yp-14} L${xB+24},${yp+14} L${xB+24},${yp-14} L${xB},${yp+14} Z`,fill:P.ink},s);
+ svg('line',{x1:xB+12,y1:yp,x2:xB+12,y2:yp-26,stroke:P.ink,'stroke-width':2.5},s);svg('line',{x1:xB+2,y1:yp-26,x2:xB+22,y2:yp-26,stroke:P.ink,'stroke-width':2.5},s);
+ // static, max, min grade lines
+ svg('line',{x1:30,y1:y(r.H0),x2:xB,y2:y(r.H0),stroke:P.navyT,'stroke-width':2,'stroke-dasharray':'8 5'},s);
+ svg('polyline',{points:up.map(p=>p.join(',')).join(' '),fill:'none',stroke:P.bad,'stroke-width':3},s);
+ svg('polyline',{points:dn.map(p=>p.join(',')).join(' '),fill:'none',stroke:P.gold,'stroke-width':3},s);
+ if(r.rapid&&S.tc>0){const xb=X(Math.min(S.L,r.a*S.tc/2));svg('line',{x1:xb,y1:y(Hmax)-10,x2:xb,y2:y(Hmin)+10,stroke:P.mute,'stroke-width':1,'stroke-dasharray':'3 3'},s);
+  svg('text',{x:xb+6,y:y(Hmax)-14,'font-size':12,fill:P.mute,text:'x = a·tc/2'},s)}
+ // right-hand labels, spread so they do not overlap
+ const L=[[y(Hmax),`Max ${f(r.Pmax,1)} psi`,P.bad],[y(Ha),`Allow ${f(r.allow,0)} psi`,P.bad],[y(r.H0),`Static ${f(S.P0,1)} psi`,P.navyT],[y(Hmin),`Min ${f(r.Pmin,1)} psi`,P.gold]].sort((p,q)=>p[0]-q[0]);
+ for(let i=1;i<L.length;i++)if(L[i][0]<L[i-1][0]+17)L[i][0]=L[i-1][0]+17;
+ L.forEach(([yy,t,c])=>svg('text',{x:xB+34,y:yy+5,'font-size':15,'font-weight':600,fill:c,text:t},s));
+ // wave arrow
+ svg('line',{x1:xB-30,y1:yp+24,x2:xB-130,y2:yp+24,stroke:P.ink,'stroke-width':1.5,'marker-end':'url(#ar)'},s);
+ svg('text',{x:xB-30,y:yp+40,'text-anchor':'end','font-size':13,fill:P.ink,text:`wave a = ${f(r.a,0)} ft/s`},s);
+ // length dimension
+ const dy=Math.min(508,yp+74);svg('line',{x1:xA,y1:dy,x2:xB,y2:dy,stroke:P.ink,'stroke-width':1.5,'marker-start':'url(#ar)','marker-end':'url(#ar)'},s);
+ svg('text',{x:(xA+xB)/2,y:dy-7,'text-anchor':'middle','font-size':15,fill:P.ink,'font-weight':600,text:`L = ${f(S.L,0)} ft   ·   2L/a = ${f(r.Tr,2)} s   ·   tc = ${f(S.tc,1)} s (${r.rapid?'rapid':'slow'})`},s);
+ AK.legend($('#legend'),[[P.navyT,'Static grade line',true],[P.bad,'Maximum head envelope'],[P.gold,'Minimum head envelope'],[P.bad,'Allowable pressure',true]]);
+}
+
+/* ---------- live proof (Part 1) ---------- */
+function live(S,r){const st=[
+ {t:'Wall thickness and inside diameter',tex:`t=${S.wall==='dr'?`\\frac{OD}{DR}=\\frac{${tf(S.OD,2)}}{${tf(S.DR,1)}}=`:''}${tf(r.t,3)}\\ \\text{in},\\quad D=OD-2t=${tf(r.ID,3)}\\ \\text{in},\\quad \\frac{D}{t}=${tf(r.Dt,2)}`},
+ {t:'Restraint factor',tex:`c_1=${S.res===0?'1':S.res===1?`1-\\nu/2=1-${tf(r.nu,2)}/2`:`1-\\nu^2=1-${tf(r.nu,2)}^2`}=${tf(r.c1,4)}`,x:RES[S.res][1]+'.'},
+ {t:'Sound speed in the fluid',tex:`a_0=\\sqrt{\\frac{144K}{\\rho}}=\\sqrt{\\frac{144\\times${tf(S.K,0)}}{${tf(RHO,4)}}}=${tf(r.a0,0)}\\ \\text{ft/s}`},
+ {t:'Korteweg wave speed',tex:`a=\\frac{${tf(r.a0,0)}}{\\sqrt{1+${tf(r.c1,4)}\\cdot\\frac{${tf(S.K,0)}}{${tf(r.E,0)}}\\cdot${tf(r.Dt,2)}}}=${tf(r.a,0)}\\ \\text{ft/s}`},
+ {t:'Velocities and change',tex:`A=\\frac{\\pi(${tf(r.ID/12,4)})^2}{4}=${tf(r.A,4)}\\ \\text{ft}^2,\\ V_0=\\frac{${tf(S.Q0,0)}/448.831}{${tf(r.A,4)}}=${tf(r.V0,3)},\\ V_1=${tf(r.V1,3)},\\ \\Delta V=${tf(r.dV,3)}\\ \\text{ft/s}`},
+ {t:'Critical (reflection) time',tex:`T_r=\\frac{2L}{a}=\\frac{2(${tf(S.L,0)})}{${tf(r.a,0)}}=${tf(r.Tr,3)}\\ \\text{s}\\quad t_c=${tf(S.tc,2)}\\ \\text{s}\\ ${r.rapid?'\\le':'>'}\\ T_r`,x:r.rapid?'Rapid closure: Joukowsky governs.':'Slow closure: Michaud governs.'},
+ {t:'Joukowsky head',tex:`\\Delta H_J=\\frac{a\\,\\Delta V}{g}=\\frac{${tf(r.a,0)}\\times${tf(r.dV,3)}}{32.174}=${tf(r.HJ,2)}\\ \\text{ft}`},
+ {t:'Michaud head',tex:Number.isFinite(r.HM)?`\\Delta H_M=\\frac{2L\\,\\Delta V}{g\\,t_c}=\\frac{2(${tf(S.L,0)})(${tf(r.dV,3)})}{32.174\\times${tf(S.tc,2)}}=${tf(r.HM,2)}\\ \\text{ft}`:`t_c=0\\ \\Rightarrow\\ \\Delta H_M\\to\\infty`},
+ {t:'Governing surge',tex:`\\Delta H=\\min(\\Delta H_J,\\Delta H_M)=${tf(r.dH,2)}\\ \\text{ft},\\quad \\Delta p=\\frac{62.4}{144}\\Delta H=${tf(r.dp,2)}\\ \\text{psi}`},
+ {t:'Peak and minimum pressure',tex:`P_{max}=${tf(S.P0,1)}+${tf(r.dp,2)}=${tf(r.Pmax,2)}\\ \\text{psi},\\quad P_{min}=${tf(S.P0,1)}-${tf(r.dp,2)}=${tf(r.Pmin,2)}\\ \\text{psi}`},
+ {t:'Allowable pressure',tex:`P_a=PC\\times f=${tf(S.PC,0)}\\times${tf(S.fa,2)}=${tf(r.allow,1)}\\ \\text{psi}\\quad P_{max}\\ ${r.overP?'>':'\\le'}\\ P_a`,x:`Minimum pressure criterion ${f(S.pMin,1)} psi; vapour pressure about ${f(PVAP,1)} psig.`},
+ r.dHa>0&&r.dV>0&&{t:'Closure time to stay within the allowable',tex:`t_{c,\\min}=\\frac{2L\\,\\Delta V}{g\\,\\Delta H_a}=\\frac{2(${tf(S.L,0)})(${tf(r.dV,3)})}{32.174\\times${tf(r.dHa,2)}}=${tf(r.tmin,2)}\\ \\text{s}`,x:r.tmin<=r.Tr?'Below 2L/a: even instantaneous closure stays within the allowable.':''}];
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgT(P){const S=APP.S,r=APP.R,tm=Math.max(3*r.Tr,1.5*S.tc,2),pts=[];
+ for(let i=0;i<=160;i++){const t=tm*i/160,d=Math.min(r.HJ,t>0?2*S.L*r.dV/(G*t):Infinity)*GAM/144;pts.push({x:t,y:d})}
+ const ds=[{label:'Surge \u0394p',data:pts,borderColor:P.series[0],borderWidth:2.5,pointRadius:0},
+  {label:'2L/a',data:[{x:r.Tr,y:0},{x:r.Tr,y:r.HJ*GAM/144*1.1}],borderColor:P.mute,borderDash:[4,4],borderWidth:1.5,pointRadius:0}];
+ if(r.allow-S.P0>0)ds.push({label:'Allowable surge',data:[{x:0,y:r.allow-S.P0},{x:tm,y:r.allow-S.P0}],borderColor:P.bad,borderDash:[6,5],borderWidth:2,pointRadius:0});
+ ds.push({label:'Design',type:'scatter',data:[{x:S.tc,y:r.dp}],backgroundColor:P.gold,pointRadius:7});
+ const o=AK.chartBase(P,'Closure time tc (s)','Surge pressure (psi)');o.scales.x.min=0;o.scales.x.max=tm;o.scales.y.min=0;return{type:'line',data:{datasets:ds},options:o}}
+function cfgA(P){const S=APP.S,r=APP.R,xs=[];for(let i=0;i<=80;i++)xs.push(5*Math.pow(150/5,i/80));
+ const ds=MAT.slice(0,4).map((m,j)=>({label:m[0],data:xs.map(x=>({x,y:aOf(S.K,m[1],x,c1Of(S.res,m[2]))})),borderColor:P.series[j],borderWidth:S.mat===j?3.2:1.6,pointRadius:0,borderDash:S.mat===j?[]:[5,4]}));
+ if(S.mat===4&&r.E>0)ds.push({label:'Custom',data:xs.map(x=>({x,y:aOf(S.K,r.E,x,r.c1)})),borderColor:P.series[4],borderWidth:3,pointRadius:0});
+ ds.push({label:'This pipe',type:'scatter',data:[{x:r.Dt,y:r.a}],backgroundColor:P.bad,pointRadius:7});
+ const o=AK.chartBase(P,'Slenderness D/t (log scale)','Wave speed a (ft/s)');o.scales.x.type='logarithmic';o.scales.x.min=5;o.scales.x.max=150;o.scales.x.ticks={color:P.mute,autoSkip:false,callback:v=>[5,10,20,50,100,150].includes(+v)?String(v):''};o.scales.y.min=0;return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'water.water-hammer',
+ defaults:{proj:'Sample 12 in water main, Main St. valve closure',by:'',mat:1,Ec:400000,nuC:0.45,OD:13.2,wall:'dr',DR:18,t:0.733,res:0,K:300000,Q0:1000,Q1:0,L:3000,tc:3,P0:80,PC:235,fa:1,pMin:0},
+ forms:{
+  '#inPipe':[{k:'mat',label:'Material (typical E, &nu;)',type:'select',options:MAT.map((m,i)=>[i,i<4?`${m[0]}: E = ${f(m[1],0)} psi, &nu; = ${m[2]}`:'Custom E and &nu;'])},
+   {grid:2,show:S=>S.mat===4,fields:[{k:'Ec',label:'Modulus E',unit:'psi',type:'number',min:1000,max:5e7,step:1000},{k:'nuC',label:'Poisson &nu;',type:'number',min:0,max:0.5,step:0.01}]},
+   {html:'<p class="note">Typical short-term moduli; confirm with the manufacturer. PE uses the dynamic modulus (about 150,000 psi at 73 &deg;F), not the long-term value.</p>'},
+   {k:'OD',label:'Outside diameter OD',unit:'in',type:'range',min:1,max:120,smin:2,smax:48,step:0.01,hint:'CI-size OD for 12 in DIP and C900 PVC is 13.20 in.'},
+   {k:'wall',label:'Wall given by',type:'seg',options:[['dr','DR (OD/t)'],['t','Thickness t']]},
+   {k:'DR',label:'Dimension ratio DR',type:'number',min:2.5,max:100,step:0.5,show:S=>S.wall==='dr'},
+   {k:'t',label:'Wall thickness t',unit:'in',type:'number',min:0.01,max:10,step:0.01,show:S=>S.wall==='t',hint:'Structural wall only; exclude cement lining.'},
+   {k:'res',label:'Axial restraint',type:'select',options:RES}],
+  '#inFluid':[{k:'K',label:'Bulk modulus K',unit:'psi',type:'number',min:10000,max:500000,step:1000,hint:'Typical 300,000 psi for water. Entrained air reduces it sharply.'}],
+  '#inFlow':[{grid:2,fields:[{k:'Q0',label:'Initial flow Q<sub>0</sub>',unit:'gpm',type:'number',min:0,max:200000,step:10},{k:'Q1',label:'Final flow Q<sub>1</sub>',unit:'gpm',type:'number',min:0,max:200000,step:10}]},
+   {k:'L',label:'Pipe length to reservoir L',unit:'ft',type:'range',min:1,max:200000,smin:100,smax:20000,step:10,hint:'Distance from the valve to the nearest free surface (reservoir, tank or wet well).'},
+   {k:'tc',label:'Effective closure time t<sub>c</sub>',unit:'s',type:'range',min:0,max:3600,smin:0,smax:60,step:0.1,hint:'0 = instantaneous (check-valve slam, pump trip).'}],
+  '#inCrit':[{k:'P0',label:'Working pressure P<sub>0</sub> at the valve',unit:'psi',type:'range',min:0,max:1000,smin:0,smax:200,step:1},
+   {grid:2,fields:[{k:'PC',label:'Pressure class PC',unit:'psi',type:'number',min:1,max:2000,step:5},{k:'fa',label:'Transient factor f',type:'number',min:0.5,max:3,step:0.05}]},
+   {k:'pMin',label:'Minimum transient pressure',unit:'psi',type:'number',min:-14.7,max:100,step:1,hint:'Typical 0 psi (no negative pressure); confirm with the agency.'},
+   {html:'<p class="note">Allowable = PC &times; f. Some standards allow transient pressure above PC (PPI reports PE4710 to 1.5&times;PC for recurring and 2&times;PC for occasional surge). Confirm f for your pipe standard; use 1.0 if unsure.</p>'}]},
+ calc,
+ render(S,r){
+  const ok=r.ok&&Number.isFinite(r.dp);
+  $('#rv').textContent=ok?f(r.Pmax,1):'-';
+  $('#rs').textContent=ok?`\u0394p = ${f(r.dp,1)} psi (${f(r.dH,1)} ft, ${r.rapid?'Joukowsky':'Michaud'}) on P\u2080 = ${f(S.P0,0)} psi; allowable ${f(r.allow,0)} psi`:'Check pipe inputs';
+  const W=[];let bad=false;
+  if(!r.ok){W.push({t:'Wall thickness must be less than half the OD, and E and K must be positive.',cls:'bad'});bad=true}
+  else{
+   if(r.overP){W.push({t:`Peak ${f(r.Pmax,1)} psi exceeds the allowable ${f(r.allow,0)} psi. ${Number.isFinite(r.tmin)?`Close over at least ${f(r.tmin,1)} s (effective), or add surge relief.`:'Working pressure already exceeds the allowable.'}`,cls:'bad'});bad=true}
+   if(r.cav){W.push({t:`Downsurge reaches vapour pressure (about ${f(PVAP,1)} psig): column separation is likely and the rejoin surge can exceed Joukowsky. Run a full transient analysis.`,cls:'bad'});bad=true}
+   else if(r.lowP){W.push({t:`Minimum pressure ${f(r.Pmin,1)} psi is below the ${f(S.pMin,1)} psi criterion. Slow the closure, or check for intrusion at joints and air valves.`,cls:'bad'});bad=true}
+   if(r.rapid&&r.dV>0)W.push(`Closure within 2L/a = ${f(r.Tr,2)} s produces the full Joukowsky surge. Valve operators should close over well more than 2L/a.`);
+   if(r.V0>5)W.push(`Initial velocity ${f(r.V0,2)} ft/s is high; each 1 ft/s of sudden change adds ${f(r.pPerV,1)} psi.`);
+   if(r.Dt<10)W.push(`D/t = ${f(r.Dt,1)} is thick-walled; the thin-wall wave speed is approximate.`);
+   if(S.Q1>S.Q0)W.push('Final flow exceeds initial flow: this models an opening or pump start. The surge is computed for the magnitude of the change.');
+   if(!(r.dV>0))W.push('No velocity change: no surge.');
+   if(!W.length)W.push({t:'Peak and minimum transient pressures are within the criteria entered.',cls:'ok'})}
+  AK.warns($('#warns'),W);const st=$('#rst');st.hidden=!ok;st.className='status '+(bad?'bad':'ok');st.textContent=bad?'Does not meet criteria':'Meets criteria';
+  AK.kpis($('#kpis'),[{l:'Wave speed a',v:f(r.a,0),u:'ft/s'},{l:'Critical time 2L/a',v:f(r.Tr,2),u:'s'},{l:'Velocity change \u0394V',v:f(r.dV,2),u:'ft/s'},
+{l:'Minimum pressure',v:f(r.Pmin,1),u:'psi',cls:r.lowP||r.cav?'bad':''},
+   {l:'Closure time for allowable',v:Number.isFinite(r.tmin)?f(Math.max(0,r.tmin),1):'-',u:'s',cls:r.overP?'bad':''}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);if(r.ok&&Number.isFinite(r.dp)){AK.chart('cT',cfgT);AK.chart('cA',cfgA)}},
+ scenarios:{cols:[['Material',S=>MAT[S.mat][0]],['D/t',(S,r)=>f(r.Dt,1)],['a (ft/s)',(S,r)=>f(r.a,0)],['&Delta;V (ft/s)',(S,r)=>f(r.dV,2)],['t<sub>c</sub> / 2L/a (s)',(S,r)=>`${f(S.tc,1)} / ${f(r.Tr,2)}`],['&Delta;p (psi)',(S,r)=>f(r.dp,1)],['P max (psi)',(S,r)=>f(r.Pmax,1)],['Allow (psi)',(S,r)=>f(r.allow,0)]]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#prof'),1200);const ok=r.ok&&Number.isFinite(r.dp);
+  const c1=ok?await AK.chartPNG(cfgT,640,280):null,c2=ok?await AK.chartPNG(cfgA,640,280):null;
+  return{title:'Water Hammer Surge',short:'Water hammer | Joukowsky and Michaud',filename:`Water hammer ${S.proj||''}`,
+   headline:{label:'Peak transient pressure',value:`Pmax = ${f(r.Pmax,1)} psi`,side:[`Surge = ${f(r.dp,1)} psi (${r.rapid?'Joukowsky':'Michaud'})`,`a = ${f(r.a,0)} ft/s, 2L/a = ${f(r.Tr,2)} s`,`Allowable = ${f(r.allow,0)} psi`,`Pmin = ${f(r.Pmin,1)} psi`]},
+   sections:[{h:'Inputs',kv:[['Material',S.mat===4?`Custom, E = ${f(r.E,0)} psi, nu = ${r.nu}`:`${MAT[S.mat][0]}, E = ${f(r.E,0)} psi, nu = ${r.nu}`],['OD / wall',`${f(S.OD,2)} in / ${S.wall==='dr'?`DR ${f(S.DR,1)} (t = ${f(r.t,3)} in)`:`t = ${f(r.t,3)} in`}`],
+     ['Axial restraint',RES[S.res][1]],['Bulk modulus K',`${f(S.K,0)} psi`],['Flow change',`${f(S.Q0,0)} to ${f(S.Q1,0)} gpm`],['Length to reservoir L',`${f(S.L,0)} ft`],['Effective closure time',`${f(S.tc,2)} s`],
+     ['Working pressure P0',`${f(S.P0,1)} psi`],['Pressure class x factor',`${f(S.PC,0)} psi x ${f(S.fa,2)}`],['Minimum pressure criterion',`${f(S.pMin,1)} psi`]]},
+    {h:'Results',kv:[['Inside diameter / D/t',`${f(r.ID,3)} in / ${f(r.Dt,2)}`],['Restraint factor c1',f(r.c1,4)],['Wave speed a',`${f(r.a,0)} ft/s (rigid-pipe a0 = ${f(r.a0,0)} ft/s)`],['Velocity change',`${f(r.V0,3)} to ${f(r.V1,3)} ft/s, dV = ${f(r.dV,3)} ft/s`],
+     ['Critical time 2L/a',`${f(r.Tr,3)} s (${r.rapid?'rapid':'slow'} closure)`],['Joukowsky / Michaud head',`${f(r.HJ,2)} ft / ${Number.isFinite(r.HM)?f(r.HM,2)+' ft':'-'}`],['Governing surge',`${f(r.dH,2)} ft = ${f(r.dp,2)} psi`],
+     ['Peak / minimum pressure',`${f(r.Pmax,2)} psi / ${f(r.Pmin,2)} psi`],['Closure time for allowable',Number.isFinite(r.tmin)?`${f(Math.max(0,r.tmin),2)} s`:'-']]},
+    fig&&{h:'Pipeline pressure envelope',image:fig,caption:'Level, frictionless pipeline at the working head. Red: maximum head envelope; gold: minimum; dashed red: allowable pressure.',maxH:240},
+    {h:'Computation',lines:[`1. t = ${f(r.t,4)} in; D = OD - 2t = ${f(r.ID,4)} in; D/t = ${f(r.Dt,3)}; c1 = ${f(r.c1,4)}`,`2. a0 = sqrt(144 K / rho) = sqrt(144 x ${f(S.K,0)} / ${f(RHO,4)}) = ${f(r.a0,1)} ft/s`,
+     `3. a = a0 / sqrt(1 + c1 (K/E)(D/t)) = ${f(r.a0,1)} / sqrt(1 + ${f(r.c1,4)} x ${f(S.K/r.E,5)} x ${f(r.Dt,3)}) = ${f(r.a,1)} ft/s`,`4. A = ${f(r.A,5)} ft2; V0 = ${f(r.V0,4)} ft/s; V1 = ${f(r.V1,4)} ft/s; dV = ${f(r.dV,4)} ft/s`,
+     `5. Tr = 2L/a = ${f(r.Tr,4)} s; tc = ${f(S.tc,3)} s -> ${r.rapid?'rapid (Joukowsky)':'slow (Michaud)'}`,`6. dHJ = a dV/g = ${f(r.HJ,3)} ft; dHM = 2 L dV/(g tc) = ${Number.isFinite(r.HM)?f(r.HM,3):'inf'} ft`,
+     `7. dH = min = ${f(r.dH,3)} ft; dp = 62.4/144 x dH = ${f(r.dp,3)} psi`,`8. Pmax = ${f(S.P0,2)} + ${f(r.dp,3)} = ${f(r.Pmax,3)} psi vs allowable ${f(r.allow,2)} psi; Pmin = ${f(r.Pmin,3)} psi`,
+     Number.isFinite(r.tmin)&&`9. tc,min = 2 L dV / (g dHa), dHa = 144(Pa - P0)/62.4 = ${f(r.dHa,3)} ft -> ${f(r.tmin,3)} s`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Surge pressure against closure time',image:{url:c1,w:640,h:280},maxH:220},c2&&{h:'Wave speed against D/t',image:{url:c2,w:640,h:280},maxH:220}],
+   footer:'Preliminary design calculation. Single pipe, frictionless, linear closure assumed; confirm material properties and pipe ratings with the manufacturer and standard.'}}
+});
+}
+</script>
+</body>
+</html>
