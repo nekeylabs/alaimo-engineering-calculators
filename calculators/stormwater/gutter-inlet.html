@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gutter Spread &amp; Inlet Capacity | Alaimo Engineering Calculators</title>
+<meta name="description" content="Gutter spread by the modified Manning (Izzard) equation, and interception and bypass for grate, curb-opening and combination inlets on grade by HEC-22.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Stormwater &amp; Drainage</a><span class="sep">/</span><span>Gutter spread &amp; inlet capacity</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Stormwater &amp; Drainage</div>
+  <h1>Gutter spread &amp; inlet capacity</h1>
+  <p>Spread in a uniform or composite gutter, and intercepted and bypass flow for grate, curb-opening and combination inlets on grade, by the HEC-22 methods.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="Q=\frac{K_u}{n}\,S_x^{5/3}S_L^{1/2}\,T^{8/3}" data-inline></span><small>K<sub>u</sub> = 0.56 (US): Q in cfs, T in ft, S<sub>x</sub> and S<sub>L</sub> in ft/ft</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Gutter flow <span>Flow arriving at the inlet</span></h2><div id="inFlow"></div></div>
+  <div class="sec"><h2>Gutter section <span>Slopes, roughness and depression</span></h2><div id="inGut"></div></div>
+  <div class="sec"><h2>Inlet on grade <span>Type and dimensions</span></h2><div id="inInlet"></div></div>
+  <div class="sec"><h2>Design criteria <span>Checks applied to the result</span></h2><div id="inCrit"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="sec" viewBox="0 0 800 520" role="img" aria-label="Gutter cross-section and plan of the inlet showing spread and bypass"></svg>
+   <div class="qbox"><div class="k" id="rk">Spread at the inlet</div><div class="q"><span id="rv">-</span><small id="ru">ft</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>Spread against flow for the gutter, and interception efficiency against inlet length at the design flow.</p>
+ <div class="charts">
+  <div class="card"><h3>Spread against gutter flow</h3><p class="sub">Spread T for this section at half, equal and twice the longitudinal slope. The dashed line is the allowable spread; the dot is the design point.</p><div class="cfig"><canvas id="cT"></canvas></div></div>
+  <div class="card"><h3>Efficiency against inlet length</h3><p class="sub">Interception efficiency at the design flow for a grate and a curb opening of varying length. The dot is the inlet as entered.</p><div class="cfig"><canvas id="cE"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. I-4 with 2 in depressed gutter" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Section geometry</b>Uniform gutter: one cross slope S<sub>x</sub> from the curb. Composite gutter: a depressed strip of width W at S<sub>w</sub> = S<sub>x</sub> + a/W, then S<sub>x</sub>. Depth at the curb is d = S<sub>x</sub>T + a for T &gt; W.</div>
+  <div><b>2. Spread</b>Q(T) is the integral of Manning's equation across the section and increases strictly with T. The calculator solves Q(T) = Q by bisection on 0 &lt; T &le; 2,000 ft, stopping when the bracket is below 10<sup>-10</sup> ft. Exponents are exact (5/3, 8/3); HEC-22 prints 1.67 and 2.67, which changes T by well under 1%.</div>
+  <div><b>3. Frontal flow ratio</b>E<sub>o</sub> = Q<sub>w</sub>/Q is the share of flow over the grate width (uniform) or in the depressed gutter (composite). For a composite gutter the grate is taken as the full gutter width W.</div>
+  <div><b>4. Grate on grade</b>Frontal efficiency R<sub>f</sub> = 1 &minus; 0.09(V &minus; V<sub>o</sub>), limited to 0..1, with V = Q/A the gutter velocity and V<sub>o</sub> the splash-over velocity you enter. Side efficiency R<sub>s</sub> = 1/[1 + 0.15V<sup>1.8</sup>/(S<sub>x</sub>L<sup>2.3</sup>)]. E = R<sub>f</sub>E<sub>o</sub> + R<sub>s</sub>(1 &minus; E<sub>o</sub>).</div>
+  <div><b>5. Curb opening on grade</b>Length for 100% interception L<sub>T</sub> = 0.6Q<sup>0.42</sup>S<sub>L</sub><sup>0.3</sup>(1/nS<sub>e</sub>)<sup>0.6</sup>, with S<sub>e</sub> = S<sub>x</sub> + (a/W)E<sub>o</sub> where the gutter is depressed. E = 1 &minus; (1 &minus; L/L<sub>T</sub>)<sup>1.8</sup> for L &lt; L<sub>T</sub>, else 1.</div>
+  <div><b>6. Combination inlet</b>Curb opening beside a grate of equal length: interception is the grate alone (HEC-22 neglects the curb opening). Curb opening longer than the grate: the upstream part acts as a sweeper; its interception is computed first and the grate takes the remainder.</div>
+  <div><b>7. Checks</b>Spread T against the allowable spread; depth at the curb against curb height; bypass Q<sub>b</sub> = Q &minus; Q<sub>i</sub> and its spread T<sub>b</sub> are reported for the next inlet downstream.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Steady, gradually varied flow approaching the inlet, close enough to uniform that Manning's equation applies at each strip of the gutter. (2) The section is wide and shallow, so each vertical strip has hydraulic radius equal to its local depth and there is no lateral shear between strips (Izzard). (3) The friction slope equals the longitudinal gutter slope S<sub>L</sub>. (4) The resistance of the curb face is neglected. (5) Inlet equations are the empirical HEC-22 relations, fitted to laboratory tests on grades.</p>
+
+ <div class="thm"><b>1. Triangular gutter flow (Izzard).</b> Measure x from the curb. In a uniform gutter the depth is y(x) = S<sub>x</sub>(T &minus; x). A strip dx carries dQ = (k<sub>m</sub>/n) y<sup>5/3</sup>S<sub>L</sub><sup>1/2</sup>dx, Manning's equation with R = y. Integrating across the spread:
+  <div class="eq" data-tex="Q=\frac{k_m}{n}S_L^{1/2}\int_0^T\big[S_x(T-x)\big]^{5/3}dx=\frac{k_m}{n}S_L^{1/2}S_x^{5/3}\frac{3}{8}T^{8/3}"></div>
+  So K<sub>u</sub> = (3/8)k<sub>m</sub>. With k<sub>m</sub> = 1.486 ft<sup>1/3</sup>/s (the Manning conversion, 3.2808<sup>1/3</sup>), K<sub>u</sub> = 0.557, which HEC-22 rounds to 0.56; in SI K<sub>u</sub> = 3/8 = 0.375 (HEC-22: 0.376). Units: [ft<sup>1/3</sup>/s][ft<sup>8/3</sup>] = ft<sup>3</sup>/s.</div>
+
+ <div class="thm"><b>2. Theorem: spread grows as Q<sup>3/8</sup>.</b> Inverting item 1,
+  <div class="eq" data-tex="T=\left[\frac{Q\,n}{K_u S_x^{5/3}S_L^{1/2}}\right]^{3/8}\quad\Rightarrow\quad\frac{T_2}{T_1}=\left(\frac{Q_2}{Q_1}\right)^{3/8},\qquad 2^{3/8}=1.297\qquad\blacksquare"></div>
+  Doubling the gutter flow widens the spread by only 30%, and halving S<sub>L</sub> widens it by 2<sup>3/16</sup> = 1.139. The cross slope is the strongest lever: T &prop; S<sub>x</sub><sup>-5/8</sup>.</div>
+
+ <div class="thm"><b>3. Frontal flow ratio of a composite gutter.</b> For a triangle of cross slope S and depth d at its deep edge, item 1 gives Q = K d<sup>8/3</sup>/S with K = K<sub>u</sub>S<sub>L</sub><sup>1/2</sup>/n. With depth d = S<sub>x</sub>T<sub>s</sub> + S<sub>w</sub>W at the curb and S<sub>x</sub>T<sub>s</sub> at the edge of the depressed strip (T<sub>s</sub> = T &minus; W), the flow beyond the strip and in the strip are
+  <div class="eq" data-tex="Q_s=\frac{K(S_xT_s)^{8/3}}{S_x},\qquad Q_w=\frac{K\big[d^{8/3}-(S_xT_s)^{8/3}\big]}{S_w}"></div>
+  Dividing, with d/(S<sub>x</sub>T<sub>s</sub>) = 1 + (S<sub>w</sub>/S<sub>x</sub>)/(T/W &minus; 1):
+  <div class="eq" data-tex="E_o=\frac{Q_w}{Q_w+Q_s}=\frac{1}{1+\dfrac{S_w/S_x}{\left[1+\dfrac{S_w/S_x}{T/W-1}\right]^{8/3}-1}}\qquad\blacksquare"></div>
+  This is the HEC-22 expression. For a uniform gutter (S<sub>w</sub> = S<sub>x</sub>), the flow outside width W is the triangle of spread T &minus; W, so E<sub>o</sub> = 1 &minus; (1 &minus; W/T)<sup>8/3</sup>.</div>
+
+ <div class="thm"><b>4. Grate interception.</b> Flow over the grate width (frontal flow) is captured except for the part that splashes over the bars when the approach velocity exceeds the splash-over velocity V<sub>o</sub>, a property of the bar pattern and length read from the HEC-22 splash-over chart. Side flow must travel laterally into the grate along its length L, so its capture rises with L and falls with V. Both relations are empirical fits to FHWA laboratory tests:
+  <div class="eq" data-tex="R_f=1-K_f(V-V_o),\quad R_s=\left[1+\frac{K_sV^{1.8}}{S_xL^{2.3}}\right]^{-1},\quad E=R_fE_o+R_s(1-E_o)"></div>
+  Units of the constants: K<sub>f</sub> multiplies a velocity, so K<sub>f</sub> = 0.295 s/m in SI becomes 0.295/3.2808 = 0.090 s/ft. K<sub>s</sub> carries length<sup>2.3</sup>/velocity<sup>1.8</sup>, so K<sub>s</sub>(US) = 0.0828 &times; 3.2808<sup>2.3&minus;1.8</sup> = 0.0828 &times; 1.811 = 0.150.</div>
+
+ <div class="thm"><b>5. Curb-opening interception.</b> The length for full interception L<sub>T</sub> = K<sub>c</sub>Q<sup>0.42</sup>S<sub>L</sub><sup>0.3</sup>(1/nS<sub>e</sub>)<sup>0.6</sup> is an empirical fit. Converting the SI constant 0.817 (L in m, Q in m<sup>3</sup>/s): K<sub>c</sub> = 0.817 &times; 3.2808 / 35.315<sup>0.42</sup> = 2.680/4.468 = 0.600. A depression adds lateral slope where most of the flow runs, so S<sub>x</sub> is replaced by the equivalent slope S<sub>e</sub> = S<sub>x</sub> + S&prime;<sub>w</sub>E<sub>o</sub>, S&prime;<sub>w</sub> = a/W. For a shorter opening:
+  <div class="eq" data-tex="E=1-\left(1-\frac{L}{L_T}\right)^{1.8},\qquad \frac{dE}{dL}=\frac{1.8}{L_T}\left(1-\frac{L}{L_T}\right)^{0.8}>0,\quad \frac{d^2E}{dL^2}<0"></div>
+  <b>Theorem: half the full-interception length intercepts 71% of the flow.</b> At L = L<sub>T</sub>/2, E = 1 &minus; 0.5<sup>1.8</sup> = 1 &minus; 0.287 = 0.713. Because E is concave in L, each extra foot of opening adds less than the one before, and the last half of L<sub>T</sub> adds only 29%. &#8718;</div>
+
+ <div class="thm"><b>6. Gutter velocity and depth.</b> The flow area is the triangle plus the depression wedge, A = S<sub>x</sub>T<sup>2</sup>/2 + aW/2 for T &gt; W, and V = Q/A. Depth at the curb is d = S<sub>x</sub>T + a. Bypass flow Q<sub>b</sub> = Q &minus; EQ is solved again for its own spread T<sub>b</sub>, which is the carryover the next inlet must take.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Inlets on continuous grade only. At a sag or where S<sub>L</sub> is very flat the inlet works as a weir or orifice; use a sag inlet analysis and allow for clogging.</li>
+  <li>Splash-over velocity depends on grate type and length and must come from the HEC-22 chart or the manufacturer's test data. Many proprietary castings have no published V<sub>o</sub>; use the grate type with the most similar bar pattern.</li>
+  <li>Debris is not included. Some agencies reduce on-grade grate capacity or require a curb opening upstream of the grate; apply their factor separately.</li>
+  <li>Spread is computed for uniform flow in the approach gutter. Superelevation transitions, crown changes, driveways and parked cars change the section.</li>
+  <li>The curb-opening equations come from tests on modest lengths; research for TxDOT found HEC-22 overestimates full interception for long (10 to 15 ft) openings, so treat long openings with caution.</li>
+  <li>The spread limit is a policy value. Use the allowable spread and design storm of the reviewing agency (NJDOT, county or municipal ordinance).</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>FHWA (2009, rev. 2013). Urban Drainage Design Manual, HEC-22, 3rd ed., FHWA-NHI-10-009. Ch. 4, pavement drainage: gutter flow, grate, curb-opening and combination inlets on grade.</li>
+  <li>FHWA (2024). Urban Drainage Design Manual, HEC-22, 4th ed. <a href="https://www.fhwa.dot.gov/engineering/hydraulics/library_arc.cfm?pub_number=22">fhwa.dot.gov</a></li>
+  <li>Izzard, C. F. (1946). Hydraulics of runoff from developed surfaces. Proceedings of the Highway Research Board, 26, 129-146.</li>
+  <li>Iowa DOT Design Manual, Section 4A-7, Open-throat curb intakes (curb-opening efficiency and worked example). <a href="https://iowadot.gov/design-manual/chapter-4-drainage/4a-7-open-throat-curb-intakes">iowadot.gov</a></li>
+  <li>TxDOT Hydraulic Design Manual, Ch. 10, Section 6, Gutter and inlet equations. <a href="https://onlinemanuals.txdot.gov/TxDOTOnlineManuals/TxDOTManuals/hyd/gutter_and_inlet_equations.htm">txdot.gov</a></li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,svg,pal}=AK;
+const KU=0.56,KF=0.09,KS=0.15,KC=0.6;
+const NS=[[0.012,'Concrete gutter, troweled (n = 0.012)'],[0.013,'Asphalt pavement, smooth (n = 0.013)'],[0.016,'Asphalt pavement, rough (n = 0.016)'],[0.013,'Concrete gutter + asphalt, smooth (n = 0.013)'],[0.015,'Concrete gutter + asphalt, rough (n = 0.015)'],[0.014,'Concrete pavement, float finish (n = 0.014)'],[0.016,'Concrete pavement, broom finish (n = 0.016)'],[0,'Custom n']];
+const TYPES={grate:'Grate',curb:'Curb opening',combo:'Combination'};
+
+/* ---------- pure calculation ---------- */
+const P53=x=>Math.pow(Math.max(x,0),5/3),P83=x=>Math.pow(Math.max(x,0),8/3);
+function secOf(S){const n=S.nIdx===7?S.nC:NS[S.nIdx][0],SL=S.SL/100,Sx=S.Sx/100,comp=S.gt==='comp',a=comp?S.a/12:0,W=comp?S.W:0,Sw=comp&&W>0?Sx+a/W:Sx;return{n,SL,Sx,comp,a,W,Sw}}
+function qOfT(T,g){if(!(T>0))return 0;const k=KU/g.n*Math.sqrt(g.SL);
+ if(!g.comp)return k*P53(g.Sx)*P83(T);
+ if(T<=g.W)return k*P53(g.Sw)*P83(T);
+ const ds=g.Sx*(T-g.W),d=ds+g.a+g.Sx*g.W;return k*(P83(ds)/g.Sx+(P83(d)-P83(ds))/g.Sw)}
+function bisect(fn,lo,hi){let flo=fn(lo);for(let i=0;i<300;i++){const m=(lo+hi)/2,fm=fn(m);if((fm>0)===(flo>0)){lo=m;flo=fm}else hi=m;if(hi-lo<1e-10)break}return(lo+hi)/2}
+function spread(Q,g){if(!(Q>0))return 0;if(qOfT(2000,g)<Q)return NaN;return bisect(T=>qOfT(T,g)-Q,0,2000)}
+function hyd(Q,g){const T=spread(Q,g);if(!(T>0))return{T:Number.isFinite(T)?0:NaN,d:0,A:0,V:0};
+ let d,A;if(!g.comp){d=g.Sx*T;A=g.Sx*T*T/2}else if(T<=g.W){d=g.Sw*T;A=g.Sw*T*T/2}else{d=g.Sx*T+g.a;A=g.Sx*T*T/2+g.a*g.W/2}
+ return{T,d,A,V:A>0?Q/A:0}}
+function eoComp(T,g){if(!(T>g.W))return 1;const r=g.Sw/g.Sx;return 1/(1+r/(Math.pow(1+r/(T/g.W-1),8/3)-1))}
+function eoOf(T,g,Wg){if(g.comp)return eoComp(T,g);if(!(T>Wg))return 1;return 1-Math.pow(1-Wg/T,8/3)}
+function grate(Q,g,L,Wg,Vo){const h=hyd(Q,g);if(!(Q>0)||!Number.isFinite(h.T))return Object.assign(h,{Eo:NaN,Rf:NaN,Rs:NaN,E:Q>0?NaN:0,Qi:0});
+ const Eo=eoOf(h.T,g,g.comp?g.W:Wg),Rf=Math.min(1,Math.max(0,1-KF*(h.V-Vo))),Rs=L>0?1/(1+KS*Math.pow(h.V,1.8)/(g.Sx*Math.pow(L,2.3))):0;
+ const E=Math.min(1,Rf*Eo+Rs*(1-Eo));return Object.assign(h,{Eo,Rf,Rs,E,Qi:E*Q})}
+function curb(Q,g,L){const h=hyd(Q,g);if(!(Q>0)||!Number.isFinite(h.T))return Object.assign(h,{Eo:NaN,Se:NaN,LT:0,E:Q>0?NaN:0,Qi:0});
+ const Eo=g.comp?eoComp(h.T,g):0,Se=g.Sx+(g.comp&&g.W>0?(g.a/g.W)*Eo:0);
+ const LT=KC*Math.pow(Q,0.42)*Math.pow(g.SL,0.3)*Math.pow(1/(g.n*Se),0.6),E=L>=LT?1:L>0?1-Math.pow(1-L/LT,1.8):0;
+ return Object.assign(h,{Eo,Se,LT,E,Qi:E*Q})}
+function inlet(Q,g,S){const t=S.it;
+ if(t==='grate'){const r=grate(Q,g,S.Lg,S.Wg,S.Vo);return{gr:r,Qi:r.Qi,E:r.E}}
+ if(t==='curb'){const r=curb(Q,g,S.Lc);return{cu:r,Qi:r.Qi,E:r.E}}
+ if(S.Lc<=S.Lg+1e-9){const r=grate(Q,g,S.Lg,S.Wg,S.Vo);return{gr:r,Qi:r.Qi,E:r.E,side:true}}
+ const cu=curb(Q,g,S.Lc-S.Lg),Q2=Math.max(0,Q-cu.Qi),gr=grate(Q2,g,S.Lg,S.Wg,S.Vo),Qi=cu.Qi+gr.Qi;return{cu,gr,Q2,Qi,E:Q>0?Qi/Q:0,sweep:true}}
+function calc(S){const g=secOf(S),Q=Math.max(0,S.Qr)+Math.max(0,S.Qc),h=hyd(Q,g);
+ const r=Object.assign({},g,h,{Q,ok:Number.isFinite(h.T)&&g.n>0&&g.SL>0&&g.Sx>0});
+ r.EoG=r.T>0?eoOf(r.T,g,g.comp?g.W:S.Wg):NaN;r.EoC=g.comp&&r.T>0?eoComp(r.T,g):NaN;
+ const I=inlet(Q,g,S);r.I=I;r.Qi=I.Qi;r.E=I.E;r.Qb=Math.max(0,Q-I.Qi);
+ r.Tb=spread(r.Qb,g);r.hc=S.hc/12;
+ r.spreadOK=r.T<=S.Tal+1e-9;r.curbOK=r.d<=r.hc+1e-9;
+ r.cu=I.cu||curb(Q,g,S.Lc);r.gr=I.gr||grate(Q,g,S.Lg,S.Wg,S.Vo);
+ r.Qs=g.comp&&r.T>g.W?qOfT(r.T,g)*(1-r.EoC):NaN;
+ return r}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#sec');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const defs=svg('defs',{},s),mk=(id,c)=>{const m=svg('marker',{id,viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:c},m)};mk('ar',P.ink);mk('aw','#3f7cac');
+ const water='#3f7cac',T=Number.isFinite(r.T)?r.T:0,pave=P.dark?'#4a5566':'#9a9a96',curbC=P.dark?'#6b7688':'#c9c4b8';
+ const txt=(x,y,t,o={})=>svg('text',Object.assign({x,y,'font-size':14,fill:P.ink,text:t},o),s);
+ /* --- cross-section, top right --- */
+ const xc=700,yb=215,XL=445,span=Math.max(T*1.12,S.Tal*1.05,(r.comp?r.W:0)*2,3),sx=(xc-XL-10)/span,hcF=Math.max(r.hc,0.1),sv=120/Math.max(hcF,r.d,0.1);
+ const z=x=>!r.comp?r.Sx*x:x<=r.W?r.Sw*x:r.Sw*r.W+r.Sx*(x-r.W),X=x=>xc-x*sx,Y=e=>yb-e*sv,xl=(xc-XL)/sx;
+ const pts=[];for(let i=0;i<=60;i++){const x=xl*i/60;pts.push(`${X(x)},${Y(z(x))}`)}
+ svg('path',{d:`M${pts.join(' L')} L${X(xl)},${yb+30} L${xc},${yb+30} Z`,fill:pave},s);
+ svg('rect',{x:xc,y:Y(hcF),width:26,height:yb+30-Y(hcF),fill:curbC,stroke:P.line},s);
+ if(T>0){const wp=[];const N=40;for(let i=0;i<=N;i++){const x=T*i/N;wp.push(`${X(x)},${Y(Math.min(z(x),r.d))}`)}
+  svg('path',{d:`M${X(0)},${Y(r.d)} L${X(T)},${Y(r.d)} L${wp.reverse().join(' L')} Z`,fill:water,'fill-opacity':.6},s);
+  svg('line',{x1:X(T),y1:Y(r.d),x2:X(0),y2:Y(r.d),stroke:water,'stroke-width':2.5},s);
+  const ty=Math.min(Y(r.d),Y(hcF))-26;svg('line',{x1:X(T),y1:ty,x2:X(0),y2:ty,stroke:P.ink,'stroke-width':1.4,'marker-start':'url(#ar)','marker-end':'url(#ar)'},s);
+  [X(T),X(0)].forEach(x=>svg('line',{x1:x,y1:ty-6,x2:x,y2:Y(r.d),stroke:P.mute,'stroke-dasharray':'3 3'},s));
+  txt((X(T)+X(0))/2,ty-8,`T = ${f(T,2)} ft`,{'text-anchor':'middle','font-weight':600,'font-size':15});
+  const dx=xc+46;svg('line',{x1:dx,y1:Y(0),x2:dx,y2:Y(r.d),stroke:P.ink,'stroke-width':1.4,'marker-start':'url(#ar)','marker-end':'url(#ar)'},s);
+  svg('line',{x1:xc+26,y1:Y(0),x2:dx+6,y2:Y(0),stroke:P.mute,'stroke-dasharray':'3 3'},s);svg('line',{x1:xc+26,y1:Y(r.d),x2:dx+6,y2:Y(r.d),stroke:P.mute,'stroke-dasharray':'3 3'},s);
+  txt(dx+4,Y(0)+20,`d = ${f(r.d*12,2)} in`,{'text-anchor':'middle','font-size':13,'font-weight':600})}
+ if(S.Tal>0&&X(S.Tal)>XL+30){svg('line',{x1:X(S.Tal),y1:Y(z(S.Tal))-4,x2:X(S.Tal),y2:Y(z(S.Tal))-70,stroke:P.bad,'stroke-width':1.6,'stroke-dasharray':'6 4'},s);txt(X(S.Tal)-4,Y(z(S.Tal))-74,'allowable',{'text-anchor':'end','font-size':12,fill:P.bad})}
+ txt(xc+30,Y(hcF)+4,`curb ${f(S.hc,1)} in`,{'font-size':12,fill:P.mute});
+ if(r.comp){svg('line',{x1:X(r.W),y1:yb+42,x2:X(0),y2:yb+42,stroke:P.mute,'stroke-width':1.2,'marker-start':'url(#ar)','marker-end':'url(#ar)'},s);txt((X(r.W)+X(0))/2,yb+56,`W = ${f(r.W,2)} ft, a = ${f(S.a,1)} in`,{'text-anchor':'middle','font-size':12,fill:P.mute})}
+ txt(X(xl)+6,yb+22,`Sx = ${f(S.Sx,2)}%`,{'font-size':13,fill:'#fff'});
+ txt(xc+26,yb+(r.comp?74:52),`Section, vertical scale ×${f(sv/sx,0)}`,{'text-anchor':'end','font-size':11.5,fill:P.mute});
+ /* --- plan, bottom --- */
+ const top=310,L0=40,R0=770,ymax=505,maxW=Math.max(T,S.Tal,S.Wg,r.comp?r.W:0,2)*1.08,p=Math.min((ymax-top-14)/maxW,26),cy=top+14;
+ svg('rect',{x:L0,y:top,width:R0-L0,height:14,fill:curbC},s);svg('line',{x1:L0,y1:cy,x2:R0,y2:cy,stroke:P.ink,'stroke-width':1.5},s);
+ svg('rect',{x:L0,y:cy,width:R0-L0,height:ymax-cy,fill:pave,'fill-opacity':.35},s);
+ const xi=500,Lg=S.it==='curb'?0:S.Lg,Lc=S.it==='grate'?0:S.Lc,Lin=Math.max(Lg,Lc),xs=xi-Lin*p,Tb=Number.isFinite(r.Tb)?r.Tb:0;
+ if(T>0){svg('path',{d:`M${L0},${cy} L${R0},${cy} L${R0},${cy+Tb*p} L${xi},${cy+Tb*p} L${xs},${cy+T*p} L${L0},${cy+T*p} Z`,fill:water,'fill-opacity':.45},s);
+  svg('path',{d:`M${xs},${cy+T*p} L${xi},${cy+Tb*p}`,stroke:water,'stroke-width':1.5,'stroke-dasharray':'4 3',fill:'none'},s)}
+ if(Lg>0){const gx=xi-Lg*p,gw=(r.comp?r.W:S.Wg)*p;svg('rect',{x:gx,y:cy,width:Lg*p,height:gw,fill:P.dark?'#222b38':'#3b3f46',stroke:P.ink,'stroke-width':1.5},s);
+  for(let x=gx+5;x<xi-2;x+=6)svg('line',{x1:x,y1:cy+3,x2:x,y2:cy+gw-3,stroke:P.dark?'#8f9bb0':'#c8ccd2','stroke-width':1.6},s);
+  txt(gx+Lg*p/2,cy+gw+16,`grate ${f(S.Lg,2)} × ${f(r.comp?r.W:S.Wg,2)} ft`,{'text-anchor':'middle','font-size':12.5,'font-weight':600})}
+ if(Lc>0){svg('line',{x1:xi-Lc*p,y1:top+3,x2:xi,y2:top+3,stroke:P.gold,'stroke-width':6},s);txt(xi-Lc*p/2,top-6,`curb opening ${f(S.Lc,2)} ft`,{'text-anchor':'middle','font-size':12.5,fill:P.goldT,'font-weight':600})}
+ if(S.Tal>0&&S.Tal*p<ymax-cy)svg('line',{x1:L0,y1:cy+S.Tal*p,x2:R0,y2:cy+S.Tal*p,stroke:P.bad,'stroke-width':1.6,'stroke-dasharray':'8 5'},s);
+ if(T>0){const ax=L0+30;svg('line',{x1:ax,y1:cy,x2:ax,y2:cy+T*p,stroke:P.ink,'stroke-width':1.4,'marker-start':'url(#ar)','marker-end':'url(#ar)'},s);
+  txt(ax+8,cy+Math.min(T*p/2+5,ymax-cy-30),`T = ${f(T,2)} ft`,{'font-weight':600});
+  txt(ax+8,cy+Math.min(T*p/2+23,ymax-cy-12),`Q = ${f(r.Q,2)} cfs →`,{'font-size':13,'font-weight':600});
+  if(Tb>0&&Tb*p>40){const bx=R0-20;svg('line',{x1:bx,y1:cy,x2:bx,y2:cy+Tb*p,stroke:P.ink,'stroke-width':1.4,'marker-start':'url(#ar)','marker-end':'url(#ar)'},s);txt(bx-8,cy+Tb*p/2+5,`Tb = ${f(Tb,2)} ft`,{'text-anchor':'end','font-weight':600})}
+  if(Tb>0&&Tb*p>40)txt(R0-28,cy+Tb*p/2+23,`Qb = ${f(r.Qb,2)} cfs →`,{'text-anchor':'end','font-size':13,'font-weight':600});else txt(R0-10,cy+Math.max(Tb*p,0)+18,`Qb = ${f(r.Qb,2)} cfs →`,{'text-anchor':'end','font-size':13,'font-weight':600});
+  txt(xi+8,cy+18+(Lg>0?(r.comp?r.W:S.Wg)*p+20:0),`Qi = ${f(r.Qi,2)} cfs (${f(r.E*100,0)}%)`,{'font-size':13,'font-weight':600,fill:P.navyT})}
+ txt(L0,top-8,'Plan, flow left to right',{'font-size':12,fill:P.mute});
+ AK.legend($('#legend'),[[water,'Gutter flow'],[P.bad,'Allowable spread',true],[P.gold,'Curb opening'],[P.dark?'#8f9bb0':'#3b3f46','Grate']]);
+}
+
+/* ---------- live proof (Part 1) ---------- */
+function live(S,r){const st=[],g=r,gr=r.gr,cu=r.cu;
+ st.push({t:'Flow at the inlet',tex:`Q=Q_r+Q_c=${tf(S.Qr,2)}+${tf(S.Qc,2)}=${tf(r.Q,2)}\\ \\text{cfs}`,x:'Runoff to this inlet plus carryover from the inlet upstream.'});
+ if(r.comp)st.push({t:'Depressed gutter slope',tex:`S_w=S_x+\\frac{a}{W}=${tf(r.Sx,4)}+\\frac{${tf(r.a,4)}}{${tf(r.W,2)}}=${tf(r.Sw,4)}`});
+ if(!r.ok){st.push({t:'Spread cannot be computed',tex:`T\\ \\text{undefined}`,x:'Check n, slopes and flow.'});AK.steps($('#live'),st);return}
+ if(!r.comp)st.push({t:'Spread (uniform gutter)',tex:`T=\\left[\\frac{Qn}{K_uS_x^{5/3}S_L^{1/2}}\\right]^{3/8}=\\left[\\frac{${tf(r.Q,2)}\\times${r.n}}{0.56(${tf(r.Sx,4)})^{5/3}(${tf(r.SL,4)})^{1/2}}\\right]^{3/8}=${tf(r.T,2)}\\ \\text{ft}`});
+ else st.push({t:'Spread (composite gutter)',tex:`\\frac{K_u}{n}S_L^{1/2}\\left[\\frac{(S_xT_s)^{8/3}}{S_x}+\\frac{d^{8/3}-(S_xT_s)^{8/3}}{S_w}\\right]=${tf(r.Q,2)}\\ \\Rightarrow\\ T=${tf(r.T,3)}\\ \\text{ft}`,x:`Bisection on T. T<sub>s</sub> = T − W = ${f(Math.max(0,r.T-r.W),3)} ft.`});
+ if(r.comp&&r.T>r.W)st.push({t:'Frontal flow ratio, composite gutter',tex:`E_o=\\frac{1}{1+\\dfrac{S_w/S_x}{\\left[1+\\dfrac{S_w/S_x}{T/W-1}\\right]^{8/3}-1}}=\\frac{1}{1+\\dfrac{${tf(r.Sw/r.Sx,3)}}{\\left[1+\\dfrac{${tf(r.Sw/r.Sx,3)}}{${tf(r.T/r.W,3)}-1}\\right]^{8/3}-1}}=${tf(r.EoC,3)}`,x:`Check: Q<sub>s</sub> = ${f(r.Qs,3)} cfs beyond the gutter, Q = Q<sub>s</sub>/(1 − E<sub>o</sub>) = ${f(r.Qs/(1-r.EoC),3)} cfs.`});
+ st.push({t:'Depth, area and gutter velocity',tex:`d=${r.comp?`S_xT+a=${tf(r.Sx,4)}(${tf(r.T,2)})+${tf(r.a,4)}`:`S_xT=${tf(r.Sx,4)}(${tf(r.T,2)})`}=${tf(r.d,3)}\\ \\text{ft},\\quad A=${r.comp&&r.T>r.W?'\\tfrac12S_xT^2+\\tfrac12aW':r.comp?'\\tfrac12S_wT^2':'\\tfrac12S_xT^2'}=${tf(r.A,3)}\\ \\text{ft}^2,\\quad V=\\frac{Q}{A}=\\frac{${tf(r.Q,2)}}{${tf(r.A,3)}}=${tf(r.V,2)}\\ \\text{ft/s}`});
+ const useG=S.it!=='curb'&&gr&&Number.isFinite(gr.E),useC=S.it!=='grate'&&cu&&Number.isFinite(cu.E);
+ if(S.it==='combo'&&r.I.sweep){st.push({t:'Sweeper: curb opening upstream of the grate',tex:`L_{sw}=L_c-L_g=${tf(S.Lc,2)}-${tf(S.Lg,2)}=${tf(S.Lc-S.Lg,2)}\\ \\text{ft}`,x:'Upstream part of the curb opening is analysed first; the grate takes the remaining flow.'})}
+ if(useC){const Q0=r.Q;st.push({t:'Equivalent cross slope',tex:r.comp?`S_e=S_x+\\frac{a}{W}E_o=${tf(r.Sx,4)}+${tf(r.a/r.W,4)}(${tf(cu.Eo,3)})=${tf(cu.Se,4)}`:`S_e=S_x=${tf(cu.Se,4)}\\ \\ (\\text{no depression})`});
+  st.push({t:'Curb-opening length for 100% interception',tex:`L_T=0.6Q^{0.42}S_L^{0.3}\\left(\\frac{1}{nS_e}\\right)^{0.6}=0.6(${tf(Q0,2)})^{0.42}(${tf(r.SL,4)})^{0.3}\\left(\\frac{1}{${r.n}\\times${tf(cu.Se,4)}}\\right)^{0.6}=${tf(cu.LT,2)}\\ \\text{ft}`});
+  const L=S.it==='combo'?S.Lc-S.Lg:S.Lc;st.push({t:'Curb-opening efficiency',tex:L>=cu.LT?`L=${tf(L,2)}\\ \\text{ft}\\ge L_T\\ \\Rightarrow\\ E=1`:`E=1-\\left(1-\\frac{L}{L_T}\\right)^{1.8}=1-\\left(1-\\frac{${tf(L,2)}}{${tf(cu.LT,2)}}\\right)^{1.8}=${tf(cu.E,3)}`,x:`Intercepted ${f(cu.Qi,3)} cfs.`})}
+ if(useG){const Qg=S.it==='combo'&&r.I.sweep?r.I.Q2:r.Q;const Wg=r.comp?r.W:S.Wg;
+  if(S.it==='combo'&&r.I.sweep)st.push({t:'Flow reaching the grate',tex:`Q_g=Q-Q_{i,c}=${tf(r.Q,3)}-${tf(cu.Qi,3)}=${tf(Qg,3)}\\ \\text{cfs},\\quad T_g=${tf(gr.T,2)}\\ \\text{ft},\\ V_g=${tf(gr.V,2)}\\ \\text{ft/s}`});
+  st.push({t:'Frontal flow ratio over the grate',tex:r.comp?`E_o=${tf(gr.Eo,3)}\\ \\ (\\text{grate width}=W)`:`E_o=1-\\left(1-\\frac{W_g}{T}\\right)^{8/3}=1-\\left(1-\\frac{${tf(Wg,2)}}{${tf(gr.T,2)}}\\right)^{8/3}=${tf(gr.Eo,3)}`});
+  st.push({t:'Frontal flow efficiency',tex:`R_f=1-0.09(V-V_o)=1-0.09(${tf(gr.V,2)}-${tf(S.Vo,2)})\\to${tf(gr.Rf,3)}`,x:gr.V<=S.Vo?'Velocity below splash-over: all frontal flow is captured (R<sub>f</sub> limited to 1).':'Velocity above splash-over: part of the frontal flow carries over the grate.'});
+  st.push({t:'Side flow efficiency',tex:`R_s=\\left[1+\\frac{0.15V^{1.8}}{S_xL^{2.3}}\\right]^{-1}=\\left[1+\\frac{0.15(${tf(gr.V,2)})^{1.8}}{${tf(r.Sx,4)}(${tf(S.Lg,2)})^{2.3}}\\right]^{-1}=${tf(gr.Rs,3)}`});
+  st.push({t:'Grate efficiency',tex:`E=R_fE_o+R_s(1-E_o)=${tf(gr.Rf,3)}(${tf(gr.Eo,3)})+${tf(gr.Rs,3)}(${tf(1-gr.Eo,3)})=${tf(gr.E,3)}`,x:`Intercepted ${f(gr.Qi,3)} cfs.${S.it==='combo'&&r.I.side?' Curb opening beside the grate is neglected (equal lengths).':''}`})}
+ st.push({t:'Intercepted and bypass flow',tex:`Q_i=${tf(r.Qi,3)}\\ \\text{cfs},\\quad E=\\frac{Q_i}{Q}=${tf(r.E*100,1)}\\%,\\quad Q_b=Q-Q_i=${tf(r.Qb,3)}\\ \\text{cfs}`});
+ st.push({t:'Bypass spread and checks',tex:`T_b=${tf(r.Tb,2)}\\ \\text{ft};\\quad T=${tf(r.T,2)}\\ ${r.spreadOK?'\\le':'>'}\\ T_{allow}=${tf(S.Tal,2)}\\ \\text{ft};\\quad d=${tf(r.d*12,2)}\\ ${r.curbOK?'\\le':'>'}\\ ${tf(S.hc,1)}\\ \\text{in}`});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgT(P){const S=APP.S,r=APP.R,qm=Math.max(r.Q*2,1),ds=[],cols=[P.series[2],P.series[0],P.series[3]];
+ [0.5,1,2].forEach((m,j)=>{const g=Object.assign({},secOf(S));g.SL=g.SL*m;const pts=[];for(let i=1;i<=60;i++){const q=qm*i/60;pts.push({x:q,y:spread(q,g)})}
+  ds.push({label:`SL = ${f(S.SL*m,2)}%`,data:pts,borderColor:cols[j],borderWidth:m===1?3:1.8,pointRadius:0})});
+ ds.push({label:'Allowable',data:[{x:0,y:S.Tal},{x:qm,y:S.Tal}],borderColor:P.bad,borderDash:[6,5],borderWidth:2,pointRadius:0});
+ ds.push({label:'Design point',type:'scatter',data:[{x:r.Q,y:r.T}],backgroundColor:P.gold,pointRadius:7});
+ const o=AK.chartBase(P,'Gutter flow Q (cfs)','Spread T (ft)');o.scales.x.min=0;o.scales.y.min=0;return{type:'line',data:{datasets:ds},options:o}}
+function cfgE(P){const S=APP.S,r=APP.R,g=secOf(S),Lm=Math.max(20,(r.cu.LT||0)*1.15,S.Lc*1.2,S.Lg*2),gp=[],cp=[];
+ for(let i=1;i<=80;i++){const L=Lm*i/80;cp.push({x:L,y:100*curb(r.Q,g,L).E});if(L<=Math.max(8,S.Lg*1.5))gp.push({x:L,y:100*grate(r.Q,g,L,S.Wg,S.Vo).E})}
+ const Lx=S.it==='grate'?S.Lg:S.Lc;
+ const ds=[{label:'Grate',data:gp,borderColor:P.series[0],borderWidth:2.6,pointRadius:0},{label:'Curb opening',data:cp,borderColor:P.gold,borderWidth:2.6,pointRadius:0,borderDash:[6,4]},
+  {label:'This inlet',type:'scatter',data:[{x:Lx,y:100*r.E}],backgroundColor:P.bad,pointRadius:7}];
+ const o=AK.chartBase(P,'Inlet length L (ft)','Interception efficiency E (%)');o.scales.x.min=0;o.scales.y.min=0;o.scales.y.max=100;return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'stormwater.gutter-inlet',
+ defaults:{proj:'Sample: Elm Street inlet I-4, 10-yr storm',by:'',Qr:1.5,Qc:0,nIdx:2,nC:0.016,SL:1.0,Sx:2.0,gt:'uni',W:2.0,a:2.0,it:'grate',Lg:3.0,Wg:2.0,Vo:6.0,Lc:5.0,Tal:10,hc:6},
+ forms:{
+  '#inFlow':[{k:'Qr',label:'Runoff to this inlet',unit:'cfs',type:'range',min:0,max:200,smin:0,smax:10,step:0.01,hint:'Peak flow from the inlet drainage area (Rational Method calculator).'},
+   {k:'Qc',label:'Carryover from upstream inlet',unit:'cfs',type:'range',min:0,max:100,smin:0,smax:5,step:0.01,hint:'Bypass flow of the previous inlet on the same gutter.'}],
+  '#inGut':[{k:'nIdx',label:'Gutter / pavement Manning n',type:'select',options:NS.map((m,i)=>[i,m[1]])},
+   {k:'nC',label:'Custom n',type:'number',min:0.008,max:0.05,step:0.001,show:S=>S.nIdx===7},
+   {html:'<p class="note">Typical gutter n values from the HEC-22 table; use your agency\'s value.</p>'},
+   {grid:2,fields:[{k:'SL',label:'Longitudinal slope S<sub>L</sub>',unit:'%',type:'number',min:0.05,max:15,step:0.05},{k:'Sx',label:'Cross slope S<sub>x</sub>',unit:'%',type:'number',min:0.5,max:10,step:0.1}]},
+   {k:'gt',label:'Gutter section',type:'seg',options:[['uni','Uniform cross slope'],['comp','Composite (depressed)']]},
+   {grid:2,show:S=>S.gt==='comp',fields:[{k:'W',label:'Gutter width W',unit:'ft',type:'number',min:0.5,max:6,step:0.25},{k:'a',label:'Depression a',unit:'in',type:'number',min:0,max:6,step:0.25}]}],
+  '#inInlet':[{k:'it',label:'Inlet type',type:'seg',options:[['grate','Grate'],['curb','Curb opening'],['combo','Combination']]},
+   {grid:2,show:S=>S.it!=='curb',fields:[{k:'Lg',label:'Grate length L',unit:'ft',type:'number',min:0.5,max:12,step:0.05},{k:'Wg',label:'Grate width',unit:'ft',type:'number',min:0.5,max:6,step:0.05}]},
+   {k:'Vo',label:'Splash-over velocity V<sub>o</sub>',unit:'ft/s',type:'number',min:0.5,max:20,step:0.1,show:S=>S.it!=='curb',hint:'Sample value. Read V<sub>o</sub> for your grate type and length from the HEC-22 splash-over chart or the manufacturer\'s tests.'},
+   {k:'Lc',label:'Curb-opening length',unit:'ft',type:'number',min:0.5,max:40,step:0.25,show:S=>S.it!=='grate',hint:'Combination inlet: a length greater than the grate extends the opening upstream as a sweeper.'},
+   {html:'<p class="note">Composite gutter: the grate is taken as the full gutter width W.</p>',show:S=>S.gt==='comp'&&S.it!=='curb'}],
+  '#inCrit':[{grid:2,fields:[{k:'Tal',label:'Allowable spread',unit:'ft',type:'number',min:1,max:60,step:0.5},{k:'hc',label:'Curb height',unit:'in',type:'number',min:1,max:12,step:0.5}]},
+   {html:'<p class="note">Allowable spread is an agency policy value (typically the shoulder or parking lane plus part of a travel lane). Confirm with the reviewing agency.</p>'}]},
+ calc,
+ render(S,r){
+  $('#rv').textContent=r.ok?f(r.T,2):'-';$('#ru').textContent='ft';
+  $('#rs').textContent=r.ok&&r.Q>0?`${TYPES[S.it]} intercepts ${f(r.Qi,2)} of ${f(r.Q,2)} cfs (E = ${f(r.E*100,0)}%), bypass ${f(r.Qb,2)} cfs`:'Enter a gutter flow';
+  const W=[];let bad=false;
+  if(!r.ok&&r.Q>0){W.push({t:'Spread could not be computed. Check n, slopes and flow.',cls:'bad'});bad=true}
+  if(r.ok&&r.Q>0){
+   if(!r.spreadOK){W.push({t:`Spread ${f(r.T,2)} ft exceeds the allowable ${f(S.Tal,2)} ft. Add an inlet upstream, depress the gutter, or reduce the area draining to this point.`,cls:'bad'});bad=true}
+   if(!r.curbOK){W.push({t:`Depth at the curb ${f(r.d*12,2)} in exceeds the curb height ${f(S.hc,1)} in. Flow will overtop the curb.`,cls:'bad'});bad=true}
+   if(S.it!=='curb'&&r.gr&&r.gr.Rf<1)W.push(`Gutter velocity ${f(r.gr.V,2)} ft/s exceeds splash-over ${f(S.Vo,2)} ft/s, so ${f((1-r.gr.Rf)*100,0)}% of the frontal flow carries over the grate. Use a longer grate or a bar pattern with a higher splash-over velocity.`);
+   if(S.it==='curb'&&r.cu.LT>0&&S.Lc<r.cu.LT)W.push(`Curb opening intercepts ${f(r.cu.E*100,0)}%. A ${f(Math.ceil(r.cu.LT*2)/2,1)} ft opening would take 100% (L<sub>T</sub> = ${f(r.cu.LT,2)} ft).`);
+   if(S.it==='combo'&&r.I.side)W.push('Curb opening is not longer than the grate, so it adds no on-grade capacity (HEC-22). Extend it upstream to act as a sweeper.');
+   if(r.E<0.5)W.push(`Inlet intercepts only ${f(r.E*100,0)}% of the gutter flow. Check that the ${f(r.Qb,2)} cfs bypass can be taken by the next inlet.`);
+   else if(r.Qb>0.005)W.push({t:`Bypass ${f(r.Qb,2)} cfs (spread ${f(r.Tb,2)} ft) carries to the next inlet downstream; add it there as carryover.`,cls:'warn'});
+   if(r.comp&&r.T<=r.W)W.push('Spread is within the depressed gutter; flow is a single triangle at S<sub>w</sub>.');
+   if(S.it!=='curb'&&!r.comp&&S.Wg>r.T)W.push('Grate is wider than the spread; all flow is frontal flow.');
+   if(r.SL<0.004)W.push(`Longitudinal slope ${f(S.SL,2)}% is very flat; on-grade equations lose accuracy. Check the location as a sag.`);
+   if(S.nIdx===7&&(S.nC<0.010||S.nC>0.025))W.push('Custom n is outside the usual 0.010 to 0.025 range for pavement and gutters.')}
+  if(r.ok&&r.Q>0&&!bad)W.unshift({t:'Spread and curb depth meet the criteria entered.',cls:'ok'});
+  AK.warns($('#warns'),W);const st=$('#rst');st.hidden=!(r.ok&&r.Q>0);st.className='status '+(bad?'bad':'ok');st.textContent=bad?'Does not meet criteria':'Meets criteria';
+  const showG=S.it!=='curb',showC=S.it!=='grate';
+  AK.kpis($('#kpis'),[{l:'Depth at curb',v:f(r.d*12,2),u:'in',cls:r.curbOK?'':'bad'},{l:'Gutter velocity',v:f(r.V,2),u:'ft/s'},
+   (showG||r.comp)&&{l:showG?'Frontal flow ratio Eo':'Depressed-gutter Eo',v:showG?f(r.gr.Eo,3):f(r.EoC,3)},{l:'Efficiency E',v:f(r.E*100,1),u:'%'},
+   {l:'Intercepted Qi',v:f(r.Qi,2),u:'cfs'},{l:'Bypass Qb',v:f(r.Qb,2),u:'cfs'},
+   showC&&{l:'Curb LT (100%)',v:f(r.cu.LT,2),u:'ft'},showG&&{l:'Side flow Rs',v:f(r.gr.Rs,3)},{l:'Bypass spread Tb',v:f(r.Tb,2),u:'ft'}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cT',cfgT);AK.chart('cE',cfgE)},
+ scenarios:{cols:[['Q (cfs)',(S,r)=>f(r.Q,2)],['SL (%)',S=>f(S.SL,2)],['Sx (%)',S=>f(S.Sx,2)],['Gutter',S=>S.gt==='comp'?`Depressed ${f(S.a,1)} in`:'Uniform'],['Inlet',S=>TYPES[S.it]+(S.it==='curb'?` ${f(S.Lc,1)} ft`:` ${f(S.Lg,1)}×${f(S.Wg,1)} ft`)],['T (ft)',(S,r)=>f(r.T,2)],['E (%)',(S,r)=>f(r.E*100,0)],['Qb (cfs)',(S,r)=>f(r.Qb,2)]]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#sec'),1200);const ct=await AK.chartPNG(cfgT,640,280),ce=await AK.chartPNG(cfgE,640,280);const gr=r.gr,cu=r.cu,Wg=r.comp?r.W:S.Wg;
+  const L=[`1. Q = Qr + Qc = ${f(S.Qr,3)} + ${f(S.Qc,3)} = ${f(r.Q,3)} cfs; n = ${r.n}; SL = ${f(r.SL,4)}; Sx = ${f(r.Sx,4)}`];
+  if(r.comp)L.push(`2. Sw = Sx + a/W = ${f(r.Sx,4)} + ${f(r.a,4)}/${f(r.W,2)} = ${f(r.Sw,4)}`);
+  L.push(r.comp?`3. Solve (0.56/n) SL^0.5 [ (Sx Ts)^(8/3)/Sx + (d^(8/3) - (Sx Ts)^(8/3))/Sw ] = Q  ->  T = ${f(r.T,3)} ft`:`3. T = [Q n / (0.56 Sx^(5/3) SL^0.5)]^(3/8) = [${f(r.Q,3)} x ${r.n} / (0.56 x ${f(r.Sx,4)}^(5/3) x ${f(r.SL,4)}^0.5)]^(3/8) = ${f(r.T,3)} ft`);
+  if(r.comp&&r.T>r.W)L.push(`4. Eo = 1/{1 + (Sw/Sx)/[(1 + (Sw/Sx)/(T/W - 1))^(8/3) - 1]} = ${f(r.EoC,4)}`);
+  L.push(`5. d = ${f(r.d,4)} ft (${f(r.d*12,2)} in); A = ${f(r.A,4)} ft2; V = Q/A = ${f(r.V,3)} ft/s`);
+  if(S.it!=='grate'){const Lc=S.it==='combo'?S.Lc-S.Lg:S.Lc;if(S.it==='curb'||r.I.sweep){L.push(`6. Se = Sx + (a/W) Eo = ${f(cu.Se,4)}; LT = 0.6 Q^0.42 SL^0.3 (1/(n Se))^0.6 = ${f(cu.LT,3)} ft`);L.push(`7. Curb opening L = ${f(Lc,2)} ft: E = 1 - (1 - L/LT)^1.8 = ${f(cu.E,4)}; Qi = ${f(cu.Qi,3)} cfs`)}}
+  if(S.it!=='curb'){if(r.I.sweep)L.push(`8. Flow to grate Qg = ${f(r.I.Q2,3)} cfs; Tg = ${f(gr.T,3)} ft; Vg = ${f(gr.V,3)} ft/s`);
+   L.push(`9. Eo = ${r.comp?'composite ratio':`1 - (1 - Wg/T)^(8/3), Wg = ${f(Wg,2)} ft`} = ${f(gr.Eo,4)}`,`10. Rf = 1 - 0.09 (V - Vo) = 1 - 0.09 (${f(gr.V,3)} - ${f(S.Vo,2)}), limited to 0..1 = ${f(gr.Rf,4)}`,
+    `11. Rs = 1 / [1 + 0.15 V^1.8 / (Sx L^2.3)] = 1 / [1 + 0.15 x ${f(gr.V,3)}^1.8 / (${f(r.Sx,4)} x ${f(S.Lg,2)}^2.3)] = ${f(gr.Rs,4)}`,`12. E = Rf Eo + Rs (1 - Eo) = ${f(gr.E,4)}; Qi = ${f(gr.Qi,3)} cfs`)}
+  L.push(`13. Total Qi = ${f(r.Qi,3)} cfs; E = ${f(r.E*100,1)} %; Qb = ${f(r.Qb,3)} cfs; bypass spread Tb = ${f(r.Tb,3)} ft`);
+  return{title:'Gutter Spread and Inlet Capacity',short:'Gutter spread and inlet capacity | HEC-22',filename:`Gutter inlet ${S.proj||''}`,
+   headline:{label:'Spread at the inlet',value:`T = ${f(r.T,2)} ft  (allowable ${f(S.Tal,1)} ft)`,side:[`${TYPES[S.it]}: E = ${f(r.E*100,1)} %`,`Qi = ${f(r.Qi,2)} cfs`,`Bypass Qb = ${f(r.Qb,2)} cfs`]},
+   sections:[{h:'Inputs',kv:[['Gutter flow',`${f(S.Qr,2)} cfs runoff + ${f(S.Qc,2)} cfs carryover = ${f(r.Q,2)} cfs`],['Manning n',S.nIdx===7?`Custom, ${S.nC}`:NS[S.nIdx][1]],['Longitudinal / cross slope',`${f(S.SL,2)} % / ${f(S.Sx,2)} %`],
+     ['Gutter section',r.comp?`Composite: W = ${f(S.W,2)} ft, a = ${f(S.a,2)} in, Sw = ${f(r.Sw*100,2)} %`:'Uniform cross slope'],
+     ['Inlet',S.it==='grate'?`Grate ${f(S.Lg,2)} x ${f(Wg,2)} ft, Vo = ${f(S.Vo,2)} ft/s`:S.it==='curb'?`Curb opening L = ${f(S.Lc,2)} ft`:`Combination: grate ${f(S.Lg,2)} x ${f(Wg,2)} ft (Vo ${f(S.Vo,2)} ft/s), curb opening ${f(S.Lc,2)} ft`],
+     ['Allowable spread / curb height',`${f(S.Tal,2)} ft / ${f(S.hc,1)} in`]]},
+    {h:'Results',kv:[['Spread T',`${f(r.T,2)} ft`],['Depth at curb',`${f(r.d*12,2)} in`],['Flow area / velocity',`${f(r.A,3)} ft2 / ${f(r.V,2)} ft/s`],
+     ...(S.it!=='curb'?[['Grate Eo / Rf / Rs',`${f(gr.Eo,3)} / ${f(gr.Rf,3)} / ${f(gr.Rs,3)}`]]:[]),...(S.it!=='grate'?[['Curb opening LT / Se',`${f(cu.LT,2)} ft / ${f(cu.Se,4)}`]]:[]),
+     ['Efficiency E',`${f(r.E*100,1)} %`],['Intercepted / bypass',`${f(r.Qi,3)} / ${f(r.Qb,3)} cfs`],['Bypass spread Tb',`${f(r.Tb,2)} ft`],['Spread check',r.spreadOK?'Meets allowable spread':'Exceeds allowable spread']]},
+    fig&&{h:'Section and plan',image:fig,caption:'Gutter section (vertical scale exaggerated) and plan of the inlet with spread upstream and bypass spread downstream.',maxH:250},
+    {h:'Computation',lines:L},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    ct&&{h:'Spread against gutter flow',image:{url:ct,w:640,h:280},maxH:210},ce&&{h:'Efficiency against inlet length',image:{url:ce,w:640,h:280},maxH:210}],
+   footer:'Preliminary design calculation by HEC-22 methods for inlets on grade. Confirm n, splash-over velocity, allowable spread and design storm with the reviewing agency.'}}
+});
+}
+</script>
+</body>
+</html>

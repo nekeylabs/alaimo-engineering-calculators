@@ -8,7 +8,7 @@ Engineering calculators for Alaimo Group disciplines. Each calculator includes:
 - The computation, with the inputs substituted into each equation, followed by the derivation, assumptions, limits of applicability and references.
 - PDF output (inputs, results, computation listing, figures), saved scenarios, and links that reproduce a set of inputs.
 
-<!-- COUNTS -->**78 calculators ready** across 9 disciplines, with 30 more on the roadmap.<!-- /COUNTS -->
+<!-- COUNTS -->**81 calculators ready** across 9 disciplines, with 27 more on the roadmap.<!-- /COUNTS -->
 
 ## Calculators
 
@@ -32,7 +32,7 @@ Engineering calculators for Alaimo Group disciplines. Each calculator includes:
 | [Traffic growth & ESALs](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/transportation/esal.html) | Design-period ESALs from AADT, truck percentage and growth. | AASHTO 1993 |
 | [Driveway sight distance](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/transportation/parking-sight.html) | Sight distance for driveways and site access points. | NJDOT |
 
-### Stormwater & Drainage (9 ready)
+### Stormwater & Drainage (12 ready)
 
 | Calculator | What it does | Basis |
 |---|---|---|
@@ -42,8 +42,11 @@ Engineering calculators for Alaimo Group disciplines. Each calculator includes:
 | [NRCS curve number runoff](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/stormwater/curve-number.html) | Runoff depth and volume from rainfall and composite CN. | TR-55, NJ |
 | [Time of concentration (TR-55)](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/stormwater/time-of-concentration.html) | Segmental travel time: sheet, shallow concentrated and channel flow. | TR-55 |
 | [Outlet structure rating](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/stormwater/orifice-weir.html) | Stage-discharge for orifices and weirs in a multi-stage outlet. | HEC-22 |
+| [Gutter spread & inlet capacity](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/stormwater/gutter-inlet.html) | Spread, intercepted and bypass flow for grate and curb inlets. | HEC-22 |
+| [Culvert inlet & outlet control](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/stormwater/culvert.html) | Headwater for box and pipe culverts by HDS-5. | HDS-5 |
 | [Detention storage estimate](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/stormwater/detention-estimate.html) | Preliminary storage volume by modified rational and triangular hydrographs. | NJ |
 | [NJ water quality storm](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/stormwater/water-quality-storm.html) | Water quality design storm volume and peak (1.25 in / 2 hr). | N.J.A.C. 7:8 |
+| [Riprap outlet protection](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/stormwater/riprap-apron.html) | Apron length, width and stone size at pipe outlets. | NJ SESC |
 | [Infiltration basin drain time](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/stormwater/infiltration-drain.html) | Drain time and footprint from design permeability. | NJ BMP Manual |
 
 ### Water & Wastewater (12 ready)

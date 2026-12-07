@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Culvert Inlet &amp; Outlet Control | Alaimo Engineering Calculators</title>
+<meta name="description" content="Culvert headwater for circular and box barrels by FHWA HDS-5: inlet control form equations, outlet control with entrance, friction and exit losses, governing headwater and performance curve.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Stormwater &amp; Drainage</a><span class="sep">/</span><span>Culvert inlet &amp; outlet control</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Stormwater &amp; Drainage</div>
+  <h1>Culvert inlet &amp; outlet control</h1>
+  <p>Headwater for circular and box culverts by the HDS-5 inlet control equations and the outlet control energy balance; the larger value governs.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="HW=\max\Big(HW_i,\ h_o+\big[1+k_e+\tfrac{29n^2L}{R^{4/3}}\big]\tfrac{V^2}{2g}-SL\Big)" data-inline></span><small>US customary: HW, h<sub>o</sub>, L, R in ft; V in ft/s; Q in cfs</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Barrel <span>Shape, size and material</span></h2><div id="inBar"></div></div>
+  <div class="sec"><h2>Inlet <span>Edge and wingwall configuration</span></h2><div id="inInl"></div></div>
+  <div class="sec"><h2>Profile <span>Length and slope of the barrel</span></h2><div id="inProf"></div></div>
+  <div class="sec"><h2>Flow and tailwater <span>Design discharge</span></h2><div id="inFlow"></div></div>
+  <div class="sec"><h2>Design criteria <span>Checks applied to the result</span></h2><div id="inCrit"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="sec" viewBox="0 0 800 520" role="img" aria-label="Culvert profile with headwater, barrel and tailwater"></svg>
+   <div class="qbox"><div class="k" id="rk">Governing headwater</div><div class="q"><span id="rv">-</span><small id="ru">ft</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>Performance curve of this culvert, and headwater at the design flow for adjacent barrel sizes.</p>
+ <div class="charts">
+  <div class="card"><h3>Performance curve</h3><p class="sub">Headwater against total discharge for inlet and outlet control; the upper curve governs. The dashed line is the allowable headwater; the dot is the design point.</p><div class="cfig"><canvas id="cP"></canvas></div></div>
+  <div class="card"><h3>Headwater against barrel size</h3><p class="sub">Inlet and outlet control headwater at the design flow for the sizes either side of this barrel, same inlet, length, slope and tailwater.</p><div class="cfig"><canvas id="cS"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. 36 in RCP with headwall, 100-yr" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Barrel geometry</b>Full area A, hydraulic radius R and rise D of one barrel. With N identical barrels each carries Q/N.</div>
+  <div><b>2. Critical depth</b>Circular: Q<sup>2</sup>/g = A<sub>c</sub><sup>3</sup>/T<sub>c</sub> solved by bisection on the central angle 0 &lt; &theta; &lt; 2&pi;, tolerance 10<sup>-12</sup> rad. Box: d<sub>c</sub> = (q<sup>2</sup>/g)<sup>1/3</sup>. d<sub>c</sub> is limited to D.</div>
+  <div><b>3. Inlet control</b>Discharge intensity u = K<sub>u</sub>Q/(AD<sup>0.5</sup>). For u &le; 3.5 the unsubmerged form equation applies, for u &ge; 4.0 the submerged equation, and between them a straight line joins the two at u = 3.5 and 4.0, as HDS-5 directs. Slope term K<sub>s</sub>S with K<sub>s</sub> = &minus;0.5, or +0.7 for mitered inlets.</div>
+  <div><b>4. Outlet control</b>Full-barrel energy balance: H = (1 + k<sub>e</sub> + 29n<sup>2</sup>L/R<sup>4/3</sup>)V<sup>2</sup>/2g, with exit loss V<sup>2</sup>/2g. Outlet water level h<sub>o</sub> = max(TW, (d<sub>c</sub> + D)/2), the HDS-5 approximate method. HW<sub>o</sub> = h<sub>o</sub> + H &minus; SL.</div>
+  <div><b>5. Governing headwater and outlet velocity</b>HW = max(HW<sub>i</sub>, HW<sub>o</sub>). Outlet velocity: inlet control uses normal depth in the barrel (Manning, bisection); outlet control uses the larger of d<sub>c</sub> and TW, limited to D.</div>
+  <div><b>6. Checks</b>HW against the allowable headwater; HW/D reported; outlet velocity flagged for outlet protection; a low HW/D in outlet control flags the limit of the approximate method.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Steady flow at the peak design discharge; no storage routing upstream. (2) Barrels are prismatic and identical, and flow divides equally. (3) Outlet control assumes the barrel flows full over its length, or that the approximate outlet level (d<sub>c</sub> + D)/2 represents the hydraulic grade line at the outlet. (4) Inlet control coefficients are the FHWA laboratory regressions for the inlet type chosen; they include the entrance contraction, so k<sub>e</sub> is not used in inlet control. (5) Approach velocity head is neglected (conservative).</p>
+
+ <div class="thm"><b>1. Inlet control, unsubmerged (weir-like).</b> With the inlet unsubmerged, the barrel entrance acts as a control section with near-critical flow. The specific head at critical depth H<sub>c</sub> = d<sub>c</sub> + V<sub>c</sub><sup>2</sup>/2g is the minimum energy to pass Q; the contraction loss is fitted as a power of the discharge intensity:
+  <div class="eq" data-tex="\text{Form 1: }\frac{HW_i}{D}=\frac{H_c}{D}+K\left[\frac{K_uQ}{AD^{0.5}}\right]^M+K_sS,\qquad\text{Form 2: }\frac{HW_i}{D}=K\left[\frac{K_uQ}{AD^{0.5}}\right]^M"></div>
+  The group Q/(AD<sup>0.5</sup>) is a Froude-number form: Q/A is a velocity and (gD)<sup>0.5</sup> its gravity-wave scale, so Q/(AD<sup>0.5</sup>) = &radic;g&middot;Fr<sub>D</sub>. Its units are ft<sup>0.5</sup>/s; in SI it is m<sup>0.5</sup>/s and K<sub>u</sub> = (3.2808 ft/m)<sup>0.5</sup> = 1.811 converts SI values to the US-fitted coefficients (K<sub>u</sub> = 1.0 in US units).</div>
+
+ <div class="thm"><b>2. Inlet control, submerged (orifice-like).</b> Once the entrance is drowned, it behaves as an orifice: Q = C<sub>d</sub>A&radic;(2g(HW &minus; Y&prime;D)). Solving for HW:
+  <div class="eq" data-tex="\frac{HW}{D}=\frac{1}{2gC_d^2}\left[\frac{Q}{AD^{0.5}}\right]^2+Y'\ \Longrightarrow\ \frac{HW_i}{D}=c\left[\frac{K_uQ}{AD^{0.5}}\right]^2+Y+K_sS"></div>
+  So the regression constant is c = 1/(2gC<sub>d</sub><sup>2</sup>). For the square-edged concrete pipe with headwall, c = 0.0398 gives C<sub>d</sub> = (2 &times; 32.174 &times; 0.0398)<sup>-1/2</sup> = 0.63, the classic sharp-edged orifice coefficient, which is a check on the fitted value.</div>
+
+ <div class="thm"><b>3. Outlet control energy balance.</b> Write Bernoulli from the pool upstream (velocity neglected) to the outlet, measuring elevation from the inlet invert. The outlet invert is SL lower:
+  <div class="eq" data-tex="HW=h_o-SL+H,\qquad H=h_e+h_f+h_x=k_e\frac{V^2}{2g}+S_fL+\frac{V^2}{2g}"></div>
+  The friction slope of the full barrel from Manning's equation is S<sub>f</sub> = n<sup>2</sup>V<sup>2</sup>/(1.486<sup>2</sup>R<sup>4/3</sup>), so
+  <div class="eq" data-tex="h_f=\frac{n^2V^2L}{1.486^2R^{4/3}}=\frac{2g\,n^2L}{1.486^2R^{4/3}}\cdot\frac{V^2}{2g}=\frac{29.1\,n^2L}{R^{4/3}}\cdot\frac{V^2}{2g}"></div>
+  The constant is 2g/1.486<sup>2</sup> = 64.35/2.208 = 29.1. Its units are (ft/s<sup>2</sup>)/(ft<sup>2/3</sup>/s<sup>2</sup>) = ft<sup>1/3</sup>; with n treated as dimensionless in the US form and L/R<sup>4/3</sup> in ft<sup>&minus;1/3</sup>, the friction term is a dimensionless loss coefficient. HDS-5 rounds it to 29.</div>
+
+ <div class="thm"><b>4. Theorem: once the inlet is submerged and the outlet flows full, the inlet and outlet control curves cross at most once.</b> From item 2 with u = Q/(AD<sup>0.5</sup>), HW<sub>i</sub> = D(Y + K<sub>s</sub>S) + (c/A<sup>2</sup>)Q<sup>2</sup>. From item 3 with h<sub>o</sub> = TW fixed, HW<sub>o</sub> = TW &minus; SL + [(1 + k<sub>e</sub> + k<sub>f</sub>)/(2gA<sup>2</sup>)]Q<sup>2</sup>, where k<sub>f</sub> = 29n<sup>2</sup>L/R<sup>4/3</sup>. Both have the form a + kQ<sup>2</sup>, so
+  <div class="eq" data-tex="HW_o-HW_i=(a_o-a_i)+\frac{Q^2}{A^2}\left[\frac{1+k_e+k_f}{2g}-c\right]"></div>
+  is monotonic in Q<sup>2</sup> and changes sign at most once. Outlet control therefore governs at high flow if and only if 1 + k<sub>e</sub> + k<sub>f</sub> &gt; 2gc. For a square-edged concrete pipe with headwall (c = 0.0398, k<sub>e</sub> = 0.5) that is k<sub>f</sub> &gt; 2(32.174)(0.0398) &minus; 1.5 = 1.06: long or rough barrels end in outlet control, short smooth ones stay in inlet control. &#8718;</div>
+
+ <div class="thm"><b>5. Critical depth in the barrel.</b> Minimum specific energy E = y + Q<sup>2</sup>/(2gA<sup>2</sup>) with dA/dy = T gives Q<sup>2</sup>T/(gA<sup>3</sup>) = 1. For a circle, A = D<sup>2</sup>(&theta; &minus; sin&theta;)/8 and T = D sin(&theta;/2); for a box of span B, A = By and T = B, so d<sub>c</sub> = (q<sup>2</sup>/g)<sup>1/3</sup> with q = Q/B, and H<sub>c</sub> = 1.5d<sub>c</sub>.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Peak-flow analysis only. Ponding upstream can attenuate the peak; use storage routing (HY-8 or a hydrograph model) where the upstream pool is large.</li>
+  <li>The approximate outlet control method assumes full or nearly full barrel flow. HDS-5 recommends backwater (water surface profile) calculations when the barrel flows partly full over much of its length, typically when headwater is below about 0.75D.</li>
+  <li>The inlet coefficients are regressions for specific tested geometries. Use the coefficient set that matches the actual inlet; improved (tapered) inlets, skewed headwalls, debris and sediment are outside this calculator.</li>
+  <li>Multiple barrels are assumed identical and equally loaded. Different inverts or sizes need a flow-split analysis.</li>
+  <li>Roadway overtopping is not modelled. When HW exceeds the roadway low point, part of the flow passes over the road as a weir.</li>
+  <li>Allowable headwater, design storm and freeboard are set by the reviewing agency (in NJ, often the N.J.A.C. 7:13 flood hazard rules for regulated waters, NJDOT or county criteria).</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>Schall, J. D., Thompson, P. L., Zerges, S. M., Kilgore, R. T., and Morris, J. L. (2012). Hydraulic Design of Highway Culverts, HDS-5, 3rd ed., FHWA-HIF-12-026. Federal Highway Administration. Inlet control equations and coefficients (Appendix A), entrance loss coefficients (Appendix C).</li>
+  <li>FHWA HY-8 Culvert Hydraulic Analysis Program, version 8 (implements the HDS-5 equations; used for confirmation of designs).</li>
+  <li>Chow, V. T. (1959). Open-Channel Hydraulics. McGraw-Hill. Ch. 3 (specific energy and critical depth).</li>
+  <li>Bentley SewerCAD/StormCAD documentation, Inlet design coefficients (reproduces the HDS-5 coefficient table). <a href="https://docs.bentley.com/LiveContent/web/Bentley%20SewerCAD%20SS5-v1/en/GUID-D5F85F66E5744951BF617F5653C808B6.html">docs.bentley.com</a></li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,svg,pal}=AK;
+const G=32.174,KM=1.486;
+const SIZES=[12,15,18,21,24,27,30,36,42,48,54,60,66,72,78,84,90,96,102,108,120];
+/* HDS-5 inlet control coefficients and entrance loss (typical; confirm against HDS-5 Appendix A and Appendix C) */
+const CFG=[
+ {sh:'circ',t:'Concrete pipe, square edge with headwall',form:1,K:0.0098,M:2.0,c:0.0398,Y:0.67,ke:0.5},
+ {sh:'circ',t:'Concrete pipe, groove end with headwall',form:1,K:0.0018,M:2.0,c:0.0292,Y:0.74,ke:0.2},
+ {sh:'circ',t:'Concrete pipe, groove end projecting',form:1,K:0.0045,M:2.0,c:0.0317,Y:0.69,ke:0.2},
+ {sh:'circ',t:'CMP, headwall',form:1,K:0.0078,M:2.0,c:0.0379,Y:0.69,ke:0.5},
+ {sh:'circ',t:'CMP, mitered to conform to slope',form:1,K:0.0210,M:1.33,c:0.0463,Y:0.75,ke:0.7,mit:true},
+ {sh:'circ',t:'CMP, projecting',form:1,K:0.0340,M:1.50,c:0.0553,Y:0.54,ke:0.9},
+ {sh:'box',t:'Box, 30° to 75° wingwall flares, square edge',form:1,K:0.026,M:1.0,c:0.0347,Y:0.81,ke:0.4},
+ {sh:'box',t:'Box, 90° and 15° wingwall flares, square edge',form:1,K:0.061,M:0.75,c:0.0400,Y:0.80,ke:0.5},
+ {sh:'box',t:'Box, 0° wingwall flares (extension of sides)',form:1,K:0.061,M:0.75,c:0.0423,Y:0.82,ke:0.7}];
+
+/* ---------- pure calculation ---------- */
+function bisect(fn,lo,hi,tol=1e-12){let flo=fn(lo);for(let i=0;i<300;i++){const m=(lo+hi)/2,fm=fn(m);if((fm>0)===(flo>0)){lo=m;flo=fm}else hi=m;if(hi-lo<tol)break}return(lo+hi)/2}
+function cgeom(D,th){const A=D*D/8*(th-Math.sin(th)),P=D*th/2,T=D*Math.sin(th/2),y=D/2*(1-Math.cos(th/2));return{A,P,T,y}}
+function barrel(S){const circ=S.sh==='circ',D=circ?S.D/12:S.Rb,B=circ?D:S.Sb,A=circ?Math.PI*D*D/4:B*D,P=circ?Math.PI*D:2*(B+D);return{circ,D,B,A,P,R:A/P}}
+function coef(S){if(S.cfg<0)return{t:'Custom coefficients',form:S.cForm,K:S.cK,M:S.cM,c:S.cC,Y:S.cY,ke:S.cKe,mit:false,custom:true};const c=CFG[S.cfg];return c}
+function crit(q,b){/* q = flow per barrel */if(!(q>0))return{dc:0,Ac:0,Vc:0,Hc:0};
+ if(!b.circ){const dc=Math.min(Math.cbrt(q*q/b.B/b.B/G),b.D),Ac=b.B*dc,Vc=q/Ac;return{dc,Ac,Vc,Hc:dc+Vc*Vc/2/G}}
+ const th=bisect(t=>{const g=cgeom(b.D,t);return g.A**3/g.T-q*q/G},1e-6,2*Math.PI-1e-6);const g=cgeom(b.D,th),dc=Math.min(g.y,b.D),Vc=q/g.A;return{dc,Ac:g.A,Vc,Hc:dc+Vc*Vc/2/G,th}}
+function normal(q,b,n,S){/* normal depth in the barrel, partly full; returns full if capacity exceeded */
+ if(!(q>0)||!(S>0))return{yn:NaN,An:NaN,full:false};
+ const qOf=y=>{let A,P;if(b.circ){const th=2*Math.acos(1-2*y/b.D),g=cgeom(b.D,th);A=g.A;P=g.P}else{A=b.B*y;P=b.B+2*y}return KM/n*A*Math.pow(A/P,2/3)*Math.sqrt(S)};
+ const ymax=b.circ?0.938*b.D:b.D;if(qOf(ymax)<q)return{yn:b.D,An:b.A,full:true};
+ const yn=bisect(y=>qOf(y)-q,1e-9,ymax,1e-10);const A=b.circ?cgeom(b.D,2*Math.acos(1-2*yn/b.D)).A:b.B*yn;return{yn,An:A,full:false}}
+function areaAt(y,b){y=Math.min(Math.max(y,0),b.D);if(y>=b.D)return b.A;return b.circ?cgeom(b.D,2*Math.acos(1-2*y/b.D)).A:b.B*y}
+function inletHW(q,b,co,Ss){if(!(q>0))return{HW:0,u:0,regime:'-'};const Ks=co.mit?0.7:-0.5,u=q/(b.A*Math.sqrt(b.D)),cr=crit(q,b);
+ const unsub=uu=>{const qq=uu*b.A*Math.sqrt(b.D),c2=crit(qq,b);return b.D*(co.form===2?co.K*Math.pow(uu,co.M):c2.Hc/b.D+co.K*Math.pow(uu,co.M)+Ks*Ss)};
+ const sub=uu=>b.D*(co.c*uu*uu+co.Y+Ks*Ss);
+ let HW,regime;if(u<=3.5){HW=unsub(u);regime='unsubmerged'}else if(u>=4){HW=sub(u);regime='submerged'}else{const a=unsub(3.5),z=sub(4);HW=a+(z-a)*(u-3.5)/0.5;regime='transition'}
+ return{HW:Math.max(HW,0),u,regime,Ks,Hc:cr.Hc,dc:cr.dc,Vc:cr.Vc,unsub:u<=4?unsub(Math.min(u,3.5)):NaN,sub:u>=3.5?sub(Math.max(u,4)):NaN}}
+function outletHW(q,b,co,S,ke){if(!(q>0))return{HW:0};const V=q/b.A,hv=V*V/2/G,kf=29*S.n*S.n*S.L/Math.pow(b.R,4/3),H=(1+ke+kf)*hv,cr=crit(q,b),ho=Math.max(S.TW,(cr.dc+b.D)/2),HW=ho+H-S.S/100*S.L;
+ return{V,hv,kf,H,he:ke*hv,hf:kf*hv,hx:hv,ho,hoTW:S.TW>=(cr.dc+b.D)/2,dc:cr.dc,HW}}
+function hwAt(Q,S,b,co,ke){const q=Q/Math.max(1,S.N),i=inletHW(q,b,co,S.S/100),o=outletHW(q,b,co,S,ke);return{i,o,HW:Math.max(i.HW,o.HW),ctrl:i.HW>=o.HW?'Inlet':'Outlet'}}
+function calc(S){const b=barrel(S),co=coef(S),ke=S.keOv?S.ke:co.ke,N=Math.max(1,Math.round(S.N)),q=S.Q/N,Ss=S.S/100;
+ const r=Object.assign({},b,{co,ke,N,q,Ss,ok:b.A>0&&S.n>0&&S.L>0&&co.form>0});
+ const h=hwAt(S.Q,S,b,co,ke);r.i=h.i;r.o=h.o;r.HW=h.HW;r.ctrl=h.ctrl;r.HWD=r.HW/b.D;r.el=S.inv+r.HW;r.okHW=r.HW<=S.HWal+1e-9;
+ r.cr=crit(q,b);r.nd=normal(q,b,S.n,Ss);
+ if(r.ctrl==='Inlet'){const y=r.nd.full||!Number.isFinite(r.nd.yn)?b.D:r.nd.yn;r.yOut=y;r.Vout=q/areaAt(y,b)}else{const y=Math.min(Math.max(r.cr.dc,S.TW),b.D);r.yOut=y;r.Vout=q/areaAt(y,b)}
+ r.Vfull=q/b.A;r.Qcap=NaN;
+ return r}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#sec');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const defs=svg('defs',{},s),m=svg('marker',{id:'ar',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:P.ink},m);
+ const water='#3f7cac',soil=P.dark?'#4d5a48':'#b9b08f',conc=P.dark?'#6b7688':'#c9c4b8',txt=(x,y,t,o={})=>svg('text',Object.assign({x,y,'font-size':14,fill:P.ink,text:t,stroke:P.fig,'stroke-width':3.5,'paint-order':'stroke','stroke-linejoin':'round'},o),s);
+ const D=r.D,drop=r.Ss*S.L,emb=Math.max(r.HW,S.HWal,D,S.TW-drop)+Math.max(1,0.25*D),lo=-drop-0.6;
+ const yTop=225,yBot=478,sv=(yBot-yTop)/(emb-lo),Y=e=>yBot-(e-lo)*sv,xi=230,xo=640,yIn=Y(0),yOut=Y(-drop),bar=y=>yIn+(yOut-yIn)*(y-xi)/(xo-xi);
+ // ground / channel
+ svg('path',{d:`M20,${yIn} L${xi},${yIn} L${xi},${yBot+30} L20,${yBot+30} Z`,fill:soil,'fill-opacity':.5},s);
+ svg('path',{d:`M${xo},${yOut} L790,${yOut} L790,${yBot+30} L${xo},${yBot+30} Z`,fill:soil,'fill-opacity':.5},s);
+ const bh=D*sv,hwx=Math.max(12,0.25*D*sv),yHt=yIn-bh-hwx,yOt=yOut-bh-hwx,yE=Y(emb),run=Math.max(40,Math.min(130,(yHt-yE)*2));
+ // embankment over the barrel, headwalls at both ends
+ svg('path',{d:`M${xi},${yHt} L${xi+run},${yE} L${xo-run},${yE} L${xo},${yOt} L${xo},${yBot+30} L${xi},${yBot+30} Z`,fill:soil},s);
+ svg('rect',{x:xi+run,y:yE-5,width:Math.max(0,xo-xi-2*run),height:5,fill:P.dark?'#2a2f38':'#55575c'},s);
+ txt((xi+xo)/2,yE-12,'roadway',{'text-anchor':'middle','font-size':12,fill:P.mute});
+ svg('path',{d:`M${xi},${yIn} L${xo},${yOut} L${xo},${yOut-bh} L${xi},${yIn-bh} Z`,fill:P.card,stroke:P.ink,'stroke-width':1.6},s);
+ svg('rect',{x:xi-10,y:yHt,width:10,height:yIn-yHt,fill:conc,stroke:P.line},s);svg('rect',{x:xo,y:yOt,width:10,height:yOut-yOt,fill:conc,stroke:P.line},s);
+ // water in barrel
+ const yo=Math.min(r.yOut||0,D),yiDepth=r.ctrl==='Inlet'?Math.min(r.cr.dc,D):Math.min(D,Math.max(r.o.HW-r.o.he-r.o.hv,0));
+ if(S.Q>0)svg('path',{d:`M${xi},${yIn} L${xo},${yOut} L${xo},${yOut-yo*sv} L${xi},${yIn-yiDepth*sv} Z`,fill:water,'fill-opacity':.55},s);
+ // headwater pool against the headwall / embankment face
+ const yHW=Y(r.HW),xPool=yHW>=yHt?xi-10:xi+run*(yHt-yHW)/Math.max(1,yHt-yE);
+ if(S.Q>0){svg('path',{d:`M20,${yHW} L${xPool},${yHW} L${xi},${Math.max(yHW,yHt)} L${xi-10},${Math.max(yHW,yHt)} L${xi-10},${yIn} L20,${yIn} Z`,fill:water,'fill-opacity':.55},s);svg('line',{x1:20,y1:yHW,x2:xPool,y2:yHW,stroke:water,'stroke-width':3},s)}
+ // tailwater
+ if(S.TW>0){const yT=Y(-drop+S.TW);svg('rect',{x:xo,y:yT,width:150,height:yOut-yT,fill:water,'fill-opacity':.45},s);svg('line',{x1:xo,y1:yT,x2:790,y2:yT,stroke:water,'stroke-width':2.5},s);txt(785,yT-8,`TW = ${f(S.TW,2)} ft`,{'text-anchor':'end','font-size':13,'font-weight':600})}
+ // inlet / outlet control lines
+ const yHi=Y(r.i.HW),yHo=Y(r.o.HW);
+ svg('line',{x1:20,y1:yHi,x2:xi-12,y2:yHi,stroke:P.series[0],'stroke-width':2,'stroke-dasharray':r.ctrl==='Inlet'?'':'7 5'},s);
+ svg('line',{x1:20,y1:yHo,x2:xi-12,y2:yHo,stroke:P.gold,'stroke-width':2,'stroke-dasharray':r.ctrl==='Outlet'?'':'7 5'},s);
+ // HGL in outlet control
+ if(S.Q>0&&r.ctrl==='Outlet'){const yho=Y(-drop+r.o.ho),yh1=Y(r.o.HW-r.o.he-r.o.hv);svg('line',{x1:xi,y1:yh1,x2:xo,y2:yho,stroke:P.gold,'stroke-width':1.5,'stroke-dasharray':'3 4'},s)}
+ if(S.HWal>0){const ya=Y(S.HWal);svg('line',{x1:20,y1:ya,x2:xi-12,y2:ya,stroke:P.bad,'stroke-width':1.6,'stroke-dasharray':'9 5'},s);txt(24,ya-6,`allowable ${f(S.HWal,2)} ft`,{'font-size':12,fill:P.bad})}
+ // HW dimension
+ if(S.Q>0){const dx=70;svg('line',{x1:dx,y1:yIn,x2:dx,y2:yHW,stroke:P.ink,'stroke-width':1.4,'marker-start':'url(#ar)','marker-end':'url(#ar)'},s);
+  txt(dx+8,Math.max(yHW+22,(yIn+yHW)/2+4),`HW = ${f(r.HW,2)} ft`,{'font-weight':700,'font-size':15});
+  txt(dx+8,Math.max(yHW+40,(yIn+yHW)/2+22),`${r.ctrl} control`,{'font-size':12.5,fill:P.mute})}
+ // labels on barrel
+ txt((xi+xo)/2,bar((xi+xo)/2)+18,`L = ${f(S.L,1)} ft, S = ${f(S.S,2)}%${r.N>1?`, ${r.N} barrels`:''}`,{'text-anchor':'middle','font-size':12.5,fill:P.mute});
+ txt(xi-14,yIn+16,`inv ${f(S.inv,2)}`,{'text-anchor':'end','font-size':11.5,fill:P.mute});txt(xo+6,yOut+16,`inv ${f(S.inv-drop,2)}`,{'font-size':11.5,fill:P.mute});
+ if(S.Q>0)txt(xo-12,yOut-10,`V = ${f(r.Vout,2)} ft/s →`,{'text-anchor':'end','font-size':12.5,'font-weight':600});
+ // barrel cross-section, top right
+ const cx=700,cy=105,sc=Math.min(110/Math.max(r.D,0.1),(r.circ?110:150/Math.min(r.N,3))/Math.max(r.B,0.1),60);
+ const nb=Math.min(r.N,3),gap=10,totW=nb*r.B*sc+(nb-1)*gap,x0=cx-totW/2;
+ for(let k=0;k<nb;k++){const bx=x0+k*(r.B*sc+gap);
+  if(r.circ){svg('circle',{cx:bx+r.B*sc/2,cy,r:r.D*sc/2+6,fill:conc},s);svg('circle',{cx:bx+r.B*sc/2,cy,r:r.D*sc/2,fill:P.card,stroke:P.ink,'stroke-width':1.2},s)}
+  else{svg('rect',{x:bx-6,y:cy-r.D*sc/2-6,width:r.B*sc+12,height:r.D*sc+12,fill:conc},s);svg('rect',{x:bx,y:cy-r.D*sc/2,width:r.B*sc,height:r.D*sc,fill:P.card,stroke:P.ink,'stroke-width':1.2},s)}
+  const yd=Math.min(r.yOut||0,r.D)*sc;if(S.Q>0&&yd>0){if(r.circ){const R0=r.D*sc/2,yy=cy+R0-yd,h=Math.acos(Math.max(-1,Math.min(1,(cy-yy)/R0))),x1=bx+R0-R0*Math.sin(h),x2=bx+R0+R0*Math.sin(h),big=yd>R0?1:0;
+    svg('path',{d:yd>=2*R0-0.01?`M${bx},${cy} a${R0},${R0} 0 1,0 ${2*R0},0 a${R0},${R0} 0 1,0 ${-2*R0},0`:`M${x1},${yy} A${R0},${R0} 0 ${big} 0 ${x2},${yy} Z`,fill:water,'fill-opacity':.55},s)}
+   else svg('rect',{x:bx,y:cy+r.D*sc/2-yd,width:r.B*sc,height:yd,fill:water,'fill-opacity':.55},s)}}
+ txt(cx,cy+r.D*sc/2+28,r.circ?`${r.N>1?r.N+' × ':''}${S.D} in dia.`:`${r.N>1?r.N+' × ':''}${f(S.Sb,1)} ft × ${f(S.Rb,1)} ft box`,{'text-anchor':'middle','font-size':13,'font-weight':600});
+ if(r.N>3)txt(cx,cy+r.D*sc/2+44,`(3 of ${r.N} shown)`,{'text-anchor':'middle','font-size':11.5,fill:P.mute});
+ txt(cx,cy+r.D*sc/2+(r.N>3?60:44),'outlet section',{'text-anchor':'middle','font-size':11.5,fill:P.mute});
+ txt(780,yBot+26,'Profile: vertical to scale, length not to scale',{'text-anchor':'end','font-size':11.5,fill:P.mute});
+ AK.legend($('#legend'),[[water,'Water'],[P.series[0],'Inlet control HW'],[P.gold,'Outlet control HW / HGL'],[P.bad,'Allowable HW',true]]);
+}
+
+/* ---------- live proof (Part 1) ---------- */
+function live(S,r){const st=[],co=r.co,i=r.i,o=r.o,q=r.q,b=r;
+ st.push({t:'Barrel geometry',tex:r.circ?`A=\\frac{\\pi D^2}{4}=\\frac{\\pi(${tf(r.D,3)})^2}{4}=${tf(r.A,3)}\\ \\text{ft}^2,\\quad R=\\frac{D}{4}=${tf(r.R,4)}\\ \\text{ft}`:`A=BD=${tf(r.B,2)}\\times${tf(r.D,2)}=${tf(r.A,3)}\\ \\text{ft}^2,\\quad R=\\frac{BD}{2(B+D)}=${tf(r.R,4)}\\ \\text{ft}`,x:r.N>1?`${r.N} barrels: Q per barrel = ${f(S.Q,2)}/${r.N} = ${f(q,3)} cfs.`:''});
+ st.push({t:'Critical depth',tex:r.circ?`\\frac{Q^2}{g}=\\frac{A_c^3}{T_c}\\ \\Rightarrow\\ d_c=${tf(r.cr.dc,3)}\\ \\text{ft},\\quad H_c=d_c+\\frac{V_c^2}{2g}=${tf(r.cr.Hc,3)}\\ \\text{ft}`:`d_c=\\left(\\frac{q^2}{g}\\right)^{1/3}=\\left(\\frac{(${tf(q/r.B,3)})^2}{32.174}\\right)^{1/3}=${tf(r.cr.dc,3)}\\ \\text{ft},\\quad H_c=${tf(r.cr.Hc,3)}\\ \\text{ft}`,x:'Limited to the barrel rise D.'});
+ st.push({t:'Discharge intensity',tex:`u=\\frac{K_uQ}{AD^{0.5}}=\\frac{1.0\\times${tf(q,2)}}{${tf(r.A,3)}\\times${tf(r.D,3)}^{0.5}}=${tf(i.u,3)}`,x:`${i.regime==='unsubmerged'?'u ≤ 3.5: unsubmerged equation.':i.regime==='submerged'?'u ≥ 4.0: submerged equation.':'3.5 < u < 4.0: transition, interpolate between the two forms.'} Coefficients (${co.t}): Form ${co.form}, K = ${co.K}, M = ${co.M}, c = ${co.c}, Y = ${co.Y}; K<sub>s</sub> = ${co.mit?'+0.7 (mitered)':'−0.5'}.`});
+ if(i.regime!=='submerged'){const uu=Math.min(i.u,3.5);st.push({t:'Inlet control, unsubmerged'+(i.regime==='transition'?' (at u = 3.5)':''),tex:co.form===2?`\\frac{HW_i}{D}=K u^M=${co.K}(${tf(uu,3)})^{${co.M}}\\ \\Rightarrow\\ HW=${tf(i.unsub,3)}\\ \\text{ft}`:`\\frac{HW_i}{D}=\\frac{H_c}{D}+Ku^M+K_sS=\\frac{H_c}{${tf(r.D,3)}}+${co.K}(${tf(uu,3)})^{${co.M}}${co.mit?'+0.7':'-0.5'}(${tf(r.Ss,4)})\\ \\Rightarrow\\ HW=${tf(i.unsub,3)}\\ \\text{ft}`})}
+ if(i.regime!=='unsubmerged'){const uu=Math.max(i.u,4);st.push({t:'Inlet control, submerged'+(i.regime==='transition'?' (at u = 4.0)':''),tex:`\\frac{HW_i}{D}=cu^2+Y+K_sS=${co.c}(${tf(uu,3)})^2+${co.Y}${co.mit?'+0.7':'-0.5'}(${tf(r.Ss,4)})\\ \\Rightarrow\\ HW=${tf(i.sub,3)}\\ \\text{ft}`})}
+ if(i.regime==='transition')st.push({t:'Transition interpolation',tex:`HW_i=${tf(i.unsub,3)}+(${tf(i.sub,3)}-${tf(i.unsub,3)})\\frac{${tf(i.u,3)}-3.5}{0.5}=${tf(i.HW,3)}\\ \\text{ft}`});
+ st.push({t:'Inlet control headwater',tex:`HW_i=${tf(i.HW,2)}\\ \\text{ft}`});
+ st.push({t:'Full-barrel velocity head',tex:`V=\\frac{Q}{A}=\\frac{${tf(q,2)}}{${tf(r.A,3)}}=${tf(o.V,3)}\\ \\text{ft/s},\\quad\\frac{V^2}{2g}=${tf(o.hv,3)}\\ \\text{ft}`});
+ st.push({t:'Barrel losses',tex:`H=\\Big[1+k_e+\\frac{29n^2L}{R^{4/3}}\\Big]\\frac{V^2}{2g}=\\Big[1+${tf(r.ke,2)}+\\frac{29(${S.n})^2(${tf(S.L,1)})}{${tf(r.R,4)}^{4/3}}\\Big](${tf(o.hv,3)})=${tf(o.H,3)}\\ \\text{ft}`,x:`Entrance ${f(o.he,3)} ft, friction ${f(o.hf,3)} ft, exit ${f(o.hx,3)} ft.`});
+ st.push({t:'Outlet water level',tex:`h_o=\\max\\Big(TW,\\frac{d_c+D}{2}\\Big)=\\max\\Big(${tf(S.TW,2)},\\frac{${tf(o.dc,3)}+${tf(r.D,3)}}{2}\\Big)=${tf(o.ho,3)}\\ \\text{ft}`});
+ st.push({t:'Outlet control headwater',tex:`HW_o=h_o+H-SL=${tf(o.ho,3)}+${tf(o.H,3)}-${tf(r.Ss,4)}(${tf(S.L,1)})=${tf(o.HW,2)}\\ \\text{ft}`});
+ st.push({t:'Governing headwater',tex:`HW=\\max(${tf(i.HW,2)},\\ ${tf(o.HW,2)})=${tf(r.HW,2)}\\ \\text{ft}\\ (${r.ctrl.toLowerCase()}\\ \\text{control}),\\quad \\frac{HW}{D}=${tf(r.HWD,2)}`,x:`Headwater elevation ${f(r.el,2)} ft; allowable ${f(S.HWal,2)} ft above the invert (${f(S.inv+S.HWal,2)} ft).`});
+ st.push({t:'Outlet velocity',tex:`V_o=\\frac{Q}{A(y)}=\\frac{${tf(q,2)}}{${tf(q/r.Vout,3)}}=${tf(r.Vout,2)}\\ \\text{ft/s},\\quad y=${tf(r.yOut,3)}\\ \\text{ft}`,x:r.ctrl==='Inlet'?(r.nd.full?'Inlet control; barrel capacity at normal depth exceeded, so the full area is used.':'Inlet control: normal depth in the barrel by Manning.'):'Outlet control: the larger of d<sub>c</sub> and TW, limited to D.'});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgP(P){const S=APP.S,r=APP.R,b=barrel(S),qm=Math.max(S.Q*2,1),pi=[],po=[],pg=[];
+ for(let k=1;k<=80;k++){const Q=qm*k/80,h=hwAt(Q,S,b,r.co,r.ke);pi.push({x:Q,y:h.i.HW});po.push({x:Q,y:h.o.HW});pg.push({x:Q,y:h.HW})}
+ const o=AK.chartBase(P,'Total discharge Q (cfs)','Headwater above inlet invert (ft)');o.scales.x.min=0;o.scales.y.min=0;
+ return{type:'line',data:{datasets:[{label:'Governing',data:pg,borderColor:AK.alpha(P.ink,.25),borderWidth:7,pointRadius:0},{label:'Inlet control',data:pi,borderColor:P.series[0],borderWidth:2.4,pointRadius:0},{label:'Outlet control',data:po,borderColor:P.gold,borderWidth:2.4,pointRadius:0,borderDash:[6,4]},
+  {label:'Allowable',data:[{x:0,y:S.HWal},{x:qm,y:S.HWal}],borderColor:P.bad,borderDash:[6,5],borderWidth:2,pointRadius:0},{label:'Design point',type:'scatter',data:[{x:S.Q,y:r.HW}],backgroundColor:P.bad,pointRadius:7}]},options:o}}
+function cfgS(P){const S=APP.S,r=APP.R,pi=[],po=[];let xs,lab;
+ if(S.sh==='circ'){const j=SIZES.indexOf(S.D),lo=Math.max(0,(j<0?7:j)-3);xs=SIZES.slice(lo,lo+7);lab='Diameter (in)';xs.forEach(d=>{const T=Object.assign({},S,{D:d}),h=hwAt(S.Q,T,barrel(T),r.co,r.ke);pi.push({x:d,y:h.i.HW});po.push({x:d,y:h.o.HW})})}
+ else{xs=[];for(let k=-3;k<=3;k++){const B=S.Sb+k*1;if(B>=2)xs.push(B)}lab='Box span B (ft), same rise';xs.forEach(B=>{const T=Object.assign({},S,{Sb:B}),h=hwAt(S.Q,T,barrel(T),r.co,r.ke);pi.push({x:B,y:h.i.HW});po.push({x:B,y:h.o.HW})})}
+ const o=AK.chartBase(P,lab,'Headwater at design Q (ft)');o.scales.y.min=0;
+ return{type:'line',data:{datasets:[{label:'Inlet control',data:pi,borderColor:P.series[0],borderWidth:2.4,pointRadius:3},{label:'Outlet control',data:po,borderColor:P.gold,borderWidth:2.4,pointRadius:3,borderDash:[6,4]},
+  {label:'Allowable',data:[{x:xs[0],y:S.HWal},{x:xs[xs.length-1],y:S.HWal}],borderColor:P.bad,borderDash:[6,5],borderWidth:2,pointRadius:0},{label:'This barrel',type:'scatter',data:[{x:S.sh==='circ'?S.D:S.Sb,y:r.HW}],backgroundColor:P.bad,pointRadius:7}]},options:o}}
+
+/* ---------- app ---------- */
+const cfgOpts=sh=>[...CFG.map((c,i)=>[i,c.t]).filter((x,i)=>CFG[i].sh===sh),[-1,'Custom coefficients']];
+const APP=AK.app({key:'stormwater.culvert',
+ defaults:{proj:'Sample: Brook Road culvert, 100-yr storm',by:'',sh:'circ',D:36,Sb:6,Rb:4,N:1,n:0.012,cfg:0,cfgB:6,cForm:1,cK:0.0098,cM:2.0,cC:0.0398,cY:0.67,cKe:0.5,keOv:false,ke:0.5,L:80,S:1.0,inv:100,Q:50,TW:2.0,HWal:5.0},
+ forms:{
+  '#inBar':[{k:'sh',label:'Barrel shape',type:'seg',options:[['circ','Circular'],['box','Box']]},
+   {k:'D',label:'Diameter',type:'select',options:SIZES.map(d=>[d,`${d} in`]),show:S=>S.sh==='circ'},
+   {grid:2,show:S=>S.sh==='box',fields:[{k:'Sb',label:'Span B',unit:'ft',type:'number',min:1,max:30,step:0.5},{k:'Rb',label:'Rise D',unit:'ft',type:'number',min:1,max:20,step:0.5}]},
+   {grid:2,fields:[{k:'N',label:'Number of barrels',type:'number',min:1,max:10,step:1},{k:'n',label:'Manning n',type:'number',min:0.009,max:0.05,step:0.001}]},
+   {html:'<p class="note">Typical n: concrete pipe or box 0.012, corrugated metal 0.024. Use the agency or manufacturer value.</p>'}],
+  '#inInl':[{k:'cfg',label:'Inlet type (circular)',type:'select',options:cfgOpts('circ'),show:S=>S.sh==='circ'},
+   {k:'cfgB',label:'Inlet type (box)',type:'select',options:cfgOpts('box'),show:S=>S.sh==='box'},
+   {grid:2,show:S=>(S.sh==='circ'?S.cfg:S.cfgB)<0,fields:[{k:'cK',label:'K',type:'number',min:0,max:2,step:0.0001},{k:'cM',label:'M',type:'number',min:0.3,max:3,step:0.01},{k:'cC',label:'c',type:'number',min:0,max:0.2,step:0.0001},{k:'cY',label:'Y',type:'number',min:0,max:2,step:0.01}]},
+   {k:'cForm',label:'Unsubmerged form',type:'seg',options:[[1,'Form 1'],[2,'Form 2']],show:S=>(S.sh==='circ'?S.cfg:S.cfgB)<0},
+   {k:'cKe',label:'Entrance loss k<sub>e</sub>',type:'number',min:0,max:1.5,step:0.05,show:S=>(S.sh==='circ'?S.cfg:S.cfgB)<0},
+   {k:'keOv',label:'Override entrance loss k<sub>e</sub>',type:'check',show:S=>(S.sh==='circ'?S.cfg:S.cfgB)>=0},
+   {k:'ke',label:'Entrance loss k<sub>e</sub>',type:'number',min:0,max:1.5,step:0.05,show:S=>S.keOv&&(S.sh==='circ'?S.cfg:S.cfgB)>=0},
+   {html:'<p class="note">K, M, c, Y and k<sub>e</sub> are the HDS-5 tabulated values for each inlet (typical; confirm against HDS-5 Appendix A and C or HY-8 for the actual inlet).</p>'}],
+  '#inProf':[{grid:2,fields:[{k:'L',label:'Barrel length L',unit:'ft',type:'number',min:1,max:2000,step:1},{k:'S',label:'Barrel slope',unit:'%',type:'number',min:0,max:20,step:0.05}]},
+   {k:'inv',label:'Inlet invert elevation',unit:'ft',type:'number',min:-1000,max:20000,step:0.01}],
+  '#inFlow':[{k:'Q',label:'Design discharge Q',unit:'cfs',type:'range',min:0,max:20000,smin:0,smax:300,step:0.5,hint:'Total flow through all barrels.'},
+   {k:'TW',label:'Tailwater depth above outlet invert',unit:'ft',type:'number',min:0,max:100,step:0.05,hint:'From the downstream channel normal depth or a known downstream water level.'}],
+  '#inCrit':[{k:'HWal',label:'Allowable headwater above inlet invert',unit:'ft',type:'number',min:0.1,max:200,step:0.05,hint:'Set by roadway freeboard, upstream property or agency HW/D limit.'}]},
+ calc:S=>{const T=Object.assign({},S);if(S.sh==='box')T.cfg=S.cfgB;return calc(T)},
+ render(S,r){
+  $('#rv').textContent=S.Q>0&&r.ok?f(r.HW,2):'-';
+  $('#rs').textContent=S.Q>0&&r.ok?`${r.ctrl} control, HW/D = ${f(r.HWD,2)}, elevation ${f(r.el,2)} ft`:'Enter a design discharge';
+  const W=[];let bad=false;
+  if(!r.ok){W.push({t:'Check barrel size, length and n.',cls:'bad'});bad=true}
+  else if(S.Q>0){
+   if(!r.okHW){W.push({t:`Headwater ${f(r.HW,2)} ft exceeds the allowable ${f(S.HWal,2)} ft. ${r.ctrl==='Inlet'?'Improve the inlet (bevel, flared wingwalls) or enlarge the barrel.':'Enlarge the barrel, add a barrel, or lower the outlet losses.'}`,cls:'bad'});bad=true}
+   if(r.ctrl==='Outlet'&&r.HW<0.75*r.D)W.push(`Outlet control with HW/D ${f(r.HWD,2)} below 0.75: the approximate method is less reliable. Confirm with a backwater profile (HY-8).`);
+   if(r.Vout>15)W.push(`Outlet velocity ${f(r.Vout,2)} ft/s: an energy dissipator is likely needed; size outlet protection with the riprap apron calculator.`);
+   else if(r.Vout>5)W.push({t:`Outlet velocity ${f(r.Vout,2)} ft/s: provide outlet protection (riprap apron calculator).`,cls:'warn'});
+   if(r.HWD>1.5&&r.okHW)W.push(`HW/D = ${f(r.HWD,2)}. Many agencies limit HW/D to 1.2 to 1.5 at the design flow; check the local criterion.`);
+   if(r.i.regime==='transition')W.push({t:'Inlet is in the transition zone between unsubmerged and submerged flow (3.5 < u < 4.0); result interpolated.',cls:'warn'});
+   if(r.nd.full&&r.ctrl==='Inlet')W.push('Normal-depth capacity of the barrel is exceeded; check outlet control and the slope.');
+   if(S.TW>r.D&&r.ctrl==='Inlet')W.push('Tailwater submerges the outlet but inlet control still governs; confirm with HY-8.');
+   if(S.n<0.010||S.n>0.035)W.push('Manning n is outside the usual 0.010 to 0.035 range for culvert barrels.')}
+  if(r.ok&&S.Q>0&&!bad)W.unshift({t:'Headwater is within the allowable value entered.',cls:'ok'});
+  AK.warns($('#warns'),W);const st=$('#rst');st.hidden=!(S.Q>0&&r.ok);st.className='status '+(bad?'bad':'ok');st.textContent=bad?'Does not meet criteria':'Meets criteria';
+  AK.kpis($('#kpis'),[{l:'Inlet control HW'+(r.ctrl==='Inlet'?' (governs)':''),v:f(r.i.HW,2),u:'ft'},{l:'Outlet control HW'+(r.ctrl==='Outlet'?' (governs)':''),v:f(r.o.HW,2),u:'ft'},{l:'HW / D',v:f(r.HWD,2)},
+   {l:'HW elevation',v:f(r.el,2),u:'ft'},{l:'Outlet velocity',v:f(r.Vout,2),u:'ft/s'},{l:'Critical depth',v:f(r.cr.dc,2),u:'ft'},{l:'Barrel losses H',v:f(r.o.H,2),u:'ft'},{l:'Inlet regime',v:`<span style="font-size:.7em">${r.i.regime}</span>`}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cP',cfgP);AK.chart('cS',cfgS)},
+ scenarios:{cols:[['Barrel',S=>S.sh==='circ'?`${S.N>1?S.N+'×':''}${S.D} in`:`${S.N>1?S.N+'×':''}${f(S.Sb,1)}×${f(S.Rb,1)} ft`],['Inlet',(S,r)=>r.co.t.replace(/^(Concrete pipe|CMP|Box), /,'')],['Q (cfs)',S=>f(S.Q,1)],['HWi (ft)',(S,r)=>f(r.i.HW,2)],['HWo (ft)',(S,r)=>f(r.o.HW,2)],['Control',(S,r)=>r.ctrl],['HW/D',(S,r)=>f(r.HWD,2)],['Vout (ft/s)',(S,r)=>f(r.Vout,2)]]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#sec'),1200);const cp=await AK.chartPNG(cfgP,640,280),cs=await AK.chartPNG(cfgS,640,280);const i=r.i,o=r.o,co=r.co,q=r.q;
+  const L=[`1. A = ${f(r.A,4)} ft2; R = ${f(r.R,4)} ft; D = ${f(r.D,3)} ft; Q per barrel = ${f(S.Q,3)}/${r.N} = ${f(q,3)} cfs`,
+   `2. Critical depth dc = ${f(r.cr.dc,4)} ft; Hc = dc + Vc^2/2g = ${f(r.cr.Hc,4)} ft`,
+   `3. u = Ku Q/(A D^0.5) = ${f(q,3)}/(${f(r.A,4)} x ${f(r.D,3)}^0.5) = ${f(i.u,4)} -> ${i.regime}`,
+   `4. Coefficients (${co.t}): Form ${co.form}, K ${co.K}, M ${co.M}, c ${co.c}, Y ${co.Y}, Ks ${co.mit?'+0.7':'-0.5'}`,
+   Number.isFinite(i.unsub)&&`5. Unsubmerged: HW/D = ${co.form===2?'K u^M':'Hc/D + K u^M + Ks S'} -> HW = ${f(i.unsub,4)} ft${i.regime==='transition'?' (at u = 3.5)':''}`,
+   Number.isFinite(i.sub)&&`6. Submerged: HW/D = c u^2 + Y + Ks S -> HW = ${f(i.sub,4)} ft${i.regime==='transition'?' (at u = 4.0)':''}`,
+   `7. Inlet control HWi = ${f(i.HW,3)} ft`,
+   `8. V = Q/A = ${f(o.V,4)} ft/s; V^2/2g = ${f(o.hv,4)} ft`,
+   `9. H = [1 + ke + 29 n^2 L / R^(4/3)] V^2/2g = [1 + ${f(r.ke,2)} + 29 x ${S.n}^2 x ${f(S.L,1)} / ${f(r.R,4)}^(4/3)] x ${f(o.hv,4)} = ${f(o.H,4)} ft`,
+   `10. ho = max(TW, (dc + D)/2) = max(${f(S.TW,3)}, ${f((o.dc+r.D)/2,4)}) = ${f(o.ho,4)} ft`,
+   `11. HWo = ho + H - S L = ${f(o.ho,4)} + ${f(o.H,4)} - ${f(r.Ss,4)} x ${f(S.L,1)} = ${f(o.HW,3)} ft`,
+   `12. HW = max(HWi, HWo) = ${f(r.HW,3)} ft (${r.ctrl} control); HW/D = ${f(r.HWD,3)}; elevation ${f(r.el,2)} ft`,
+   `13. Outlet velocity = Q/A(y), y = ${f(r.yOut,3)} ft -> ${f(r.Vout,3)} ft/s`];
+  return{title:'Culvert Inlet and Outlet Control',short:'Culvert headwater | HDS-5',filename:`Culvert ${S.proj||''}`,
+   headline:{label:'Governing headwater above inlet invert',value:`HW = ${f(r.HW,2)} ft  (${r.ctrl} control)`,side:[`HWi = ${f(i.HW,2)} ft`,`HWo = ${f(o.HW,2)} ft`,`HW/D = ${f(r.HWD,2)}  Vout = ${f(r.Vout,2)} ft/s`]},
+   sections:[{h:'Inputs',kv:[['Barrel',r.circ?`${r.N} x ${S.D} in circular`:`${r.N} x ${f(S.Sb,2)} ft span x ${f(S.Rb,2)} ft rise box`],['Manning n',String(S.n)],['Inlet',co.t],['Entrance loss ke',f(r.ke,2)+(S.keOv?' (override)':'')],
+     ['Length / slope',`${f(S.L,1)} ft / ${f(S.S,2)} %`],['Inlet invert',`${f(S.inv,2)} ft`],['Design discharge',`${f(S.Q,2)} cfs`],['Tailwater',`${f(S.TW,2)} ft above outlet invert`],['Allowable headwater',`${f(S.HWal,2)} ft (elev. ${f(S.inv+S.HWal,2)} ft)`]]},
+    {h:'Results',kv:[['Inlet control HW',`${f(i.HW,2)} ft (${i.regime}, u = ${f(i.u,3)})`],['Outlet control HW',`${f(o.HW,2)} ft (H = ${f(o.H,3)} ft, ho = ${f(o.ho,3)} ft)`],['Governing HW',`${f(r.HW,2)} ft, ${r.ctrl} control`],['HW/D / HW elevation',`${f(r.HWD,2)} / ${f(r.el,2)} ft`],
+     ['Critical depth',`${f(r.cr.dc,3)} ft`],['Outlet velocity',`${f(r.Vout,2)} ft/s`],['Headwater check',r.okHW?'Within allowable':'Exceeds allowable']]},
+    fig&&{h:'Profile',image:fig,caption:'Culvert profile (vertical to scale, length not to scale) with inlet and outlet control headwater, tailwater and outlet section.',maxH:250},
+    {h:'Computation',lines:L},{h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    cp&&{h:'Performance curve',image:{url:cp,w:640,h:280},maxH:210},cs&&{h:'Headwater against barrel size',image:{url:cs,w:640,h:280},maxH:210}],
+   footer:'Preliminary culvert hydraulics by FHWA HDS-5 methods. Confirm coefficients, tailwater and allowable headwater; confirm final design with HY-8.'}}
+});
+}
+</script>
+</body>
+</html>

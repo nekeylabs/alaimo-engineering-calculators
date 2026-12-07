@@ -7,9 +7,7 @@ Shown as "Planned" on the site. To build one, follow [BUILDING-A-CALCULATOR.md](
 
 ### Stormwater & Drainage
 
-- **Gutter spread & inlet capacity**: Spread, intercepted and bypass flow for grate and curb inlets. (HEC-22)
-- **Culvert inlet & outlet control**: Headwater for box and pipe culverts by HDS-5. (HDS-5)
-- **Riprap outlet protection**: Apron length, width and stone size at pipe outlets. (NJ SESC)
+
 ### Water & Wastewater
 
 

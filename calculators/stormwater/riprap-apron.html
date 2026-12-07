@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Riprap Outlet Protection | Alaimo Engineering Calculators</title>
+<meta name="description" content="Riprap apron length, width, median stone size and thickness at pipe and culvert outlets, with minimum and maximum tailwater equations and an FHWA HEC-14 check.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Stormwater &amp; Drainage</a><span class="sep">/</span><span>Riprap outlet protection</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Stormwater &amp; Drainage</div>
+  <h1>Riprap outlet protection</h1>
+  <p>Apron length, width, median stone size and thickness for a riprap apron at a pipe or culvert outlet, by the tailwater-dependent apron equations used with the NJ Soil Erosion and Sediment Control Standards, with an FHWA HEC-14 check.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="d_{50}=\frac{0.02}{T_w}\,q^{4/3},\qquad q=\frac{Q}{W_o}" data-inline></span><small>US customary: d<sub>50</sub>, T<sub>w</sub>, W<sub>o</sub> in ft; Q in cfs; q in cfs/ft</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Outlet conduit <span>Shape, size and slope</span></h2><div id="inCond"></div></div>
+  <div class="sec"><h2>Flow and tailwater <span>Design discharge at the outlet</span></h2><div id="inFlow"></div></div>
+  <div class="sec"><h2>Apron equations <span>Coefficients and stone rules</span></h2><div id="inEq"></div></div>
+  <div class="sec"><h2>HEC-14 check <span>Independent stone size check</span></h2><div id="inHec"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="sec" viewBox="0 0 800 520" role="img" aria-label="Plan and section of the riprap apron at the outlet"></svg>
+   <div class="qbox"><div class="k" id="rk">Apron length</div><div class="q"><span id="rv">-</span><small id="ru">ft</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>Apron size against discharge, and stone size against tailwater.</p>
+ <div class="charts">
+  <div class="card"><h3>Apron length and stone size against discharge</h3><p class="sub">La (left axis) and required d<sub>50</sub> (right axis) for this outlet and tailwater. The dots are the design point.</p><div class="cfig"><canvas id="cQ"></canvas></div></div>
+  <div class="card"><h3>Stone size against tailwater</h3><p class="sub">Required d<sub>50</sub> at the design flow against tailwater depth, by the apron equation and HEC-14 (tailwater limited to 0.4D to 1.0D). The vertical line is T<sub>w</sub> = 0.5D<sub>o</sub>, where the apron shape changes.</p><div class="cfig"><canvas id="cT"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. OF-2 24 in RCP, 25-yr" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Unit discharge</b>q = Q/W<sub>o</sub>, with W<sub>o</sub> the inside width (diameter of a round pipe) and D<sub>o</sub> the inside height. Q is the conduit design flow or the 25-year flow, whichever is greater (NJ standard).</div>
+  <div><b>2. Tailwater condition</b>T<sub>w</sub> is the tailwater depth above the outlet invert. Where it cannot be computed, the NJ standard uses T<sub>w</sub> = 0.2D<sub>o</sub>. T<sub>w</sub> &lt; 0.5D<sub>o</sub> is the minimum-tailwater condition (the jet spreads, so the apron flares widely); T<sub>w</sub> &ge; 0.5D<sub>o</sub> is the maximum-tailwater condition.</div>
+  <div><b>3. Apron length and width</b>Minimum tailwater: L<sub>a</sub> = a<sub>1</sub>q/D<sub>o</sub><sup>0.5</sup> + b<sub>1</sub>D<sub>o</sub>, W = 3W<sub>o</sub> + L<sub>a</sub>. Maximum tailwater: L<sub>a</sub> = a<sub>2</sub>q/D<sub>o</sub><sup>0.5</sup>, W = 3W<sub>o</sub> + 0.4L<sub>a</sub>. The coefficients are the closed forms of the USDA/NRCS apron design charts (typical; editable). Width at the outlet is 3W<sub>o</sub>.</div>
+  <div><b>4. Stone</b>d<sub>50</sub> = 0.02q<sup>4/3</sup>/T<sub>w</sub>, not less than the minimum entered. d<sub>max</sub> = 1.5d<sub>50</sub> (NJ standard). Thickness = factor &times; d<sub>max</sub>. Volume = average width &times; L<sub>a</sub> &times; thickness.</div>
+  <div><b>5. Outlet velocity</b>Normal depth in the conduit by Manning's equation, solved by bisection on 0 &lt; y &le; y<sub>max</sub> to 10<sup>-10</sup> ft (full area when capacity is exceeded). Froude number Fr = V/(gy)<sup>0.5</sup>.</div>
+  <div><b>6. HEC-14 check</b>D<sub>50</sub> = 0.2D[Q/(g<sup>0.5</sup>D<sup>2.5</sup>)]<sup>4/3</sup>(D/T<sub>w</sub>) with T<sub>w</sub> limited to 0.4D to 1.0D (circular conduits). Apron length is the La/D ratio you enter; end width 3D + (2/3)L<sub>a</sub>. The specified d<sub>50</sub> must be at least the HEC-14 value, and the outlet velocity is checked against the energy dissipator threshold.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) The outlet discharges onto a flat (zero-grade) apron in line with the conduit, with no abrupt drop. (2) Flow leaves the conduit as a free jet that decelerates and spreads over the apron; the stone must resist the jet velocity until it falls to a velocity the downstream channel can carry. (3) Stone is angular, well graded, durable and placed on a filter. (4) The relations are empirical fits to laboratory tests (Bohan 1970, as adopted by USDA SCS/NRCS and FHWA); they are used here in their closed forms.</p>
+
+ <div class="thm"><b>1. Dimensional basis of the stone equation.</b> Stone stability depends on the jet velocity relative to (g d<sub>50</sub>)<sup>0.5</sup>, and the jet decays over a distance scaled by the outlet size. HEC-14 writes the result in terms of a discharge intensity, which for a circular pipe of diameter D is a Froude-number group:
+  <div class="eq" data-tex="\frac{D_{50}}{D}=0.2\left[\frac{Q}{\sqrt{g}\,D^{2.5}}\right]^{4/3}\frac{D}{T_w}"></div>
+  Expanding the powers of D and g:
+  <div class="eq" data-tex="D_{50}=0.2\,g^{-2/3}\,Q^{4/3}D^{1-10/3+1}\,T_w^{-1}=\frac{0.2}{g^{2/3}}\,\frac{(Q/D)^{4/3}}{T_w}"></div>
+  With g = 32.174 ft/s<sup>2</sup>, g<sup>2/3</sup> = 10.12 ft<sup>2/3</sup>/s<sup>4/3</sup>, so 0.2/g<sup>2/3</sup> = 0.0198 s<sup>4/3</sup>/ft<sup>2/3</sup>. For a circular pipe Q/D is the unit discharge q, which gives the apron stone equation d<sub>50</sub> = 0.02q<sup>4/3</sup>/T<sub>w</sub>. Units: [s<sup>4/3</sup>/ft<sup>2/3</sup>][ft<sup>8/3</sup>/s<sup>4/3</sup>]/[ft] = ft. &#8718;</div>
+
+ <div class="thm"><b>2. Theorem: at a fixed tailwater ratio, stone size scales with the outlet size.</b> Put Q = Q&#770;&radic;g D<sup>2.5</sup> (dimensionless discharge Q&#770;) and T<sub>w</sub> = &tau;D. Then from item 1
+  <div class="eq" data-tex="d_{50}=\frac{0.2}{g^{2/3}}\frac{\big(\hat Q\sqrt g\,D^{1.5}\big)^{4/3}}{\tau D}=\frac{0.2\,\hat Q^{4/3}}{\tau}\,D\qquad\blacksquare"></div>
+  Geometrically similar outlets running at the same Froude number need stone in proportion to their diameter, so a 48 in pipe needs twice the stone of a 24 in pipe at the same Q&#770;. Doubling the discharge at fixed size raises d<sub>50</sub> by 2<sup>4/3</sup> = 2.52, and halving the tailwater doubles it.</div>
+
+ <div class="thm"><b>3. Apron length.</b> The closed forms make L<sub>a</sub> linear in q/D<sub>o</sub><sup>0.5</sup>. For a rectangular outlet flowing full, q = VD<sub>o</sub>, so
+  <div class="eq" data-tex="\frac{q}{D_o^{0.5}}=V D_o^{0.5}=\sqrt{g}\,\text{Fr}_o\,D_o,\qquad \text{Fr}_o=\frac{V}{\sqrt{gD_o}}"></div>
+  (for a round pipe the factor is &pi;/4). The length the jet needs to decay therefore scales with the outlet size times its Froude number. With low tailwater the jet plunges and spreads laterally, so the minimum-tailwater apron is longer by the b<sub>1</sub>D<sub>o</sub> term and flares to W = 3W<sub>o</sub> + L<sub>a</sub>, 1 on 2 each side. With high tailwater the jet is submerged and diffuses mainly downstream, so the apron is narrower, W = 3W<sub>o</sub> + 0.4L<sub>a</sub>, 1 on 5 each side.</div>
+
+ <div class="thm"><b>4. Outlet velocity.</b> The stone equations use discharge, not velocity, but the outlet velocity and Froude number decide whether an apron is appropriate. Normal depth y<sub>n</sub> in the conduit solves (1.486/n)AR<sup>2/3</sup>S<sup>1/2</sup> = Q; V = Q/A(y<sub>n</sub>) and Fr = V/&radic;(gy<sub>n</sub>). The constant 1.486 is (1 m &divide; 0.3048 m/ft)<sup>1/3</sup> ft<sup>1/3</sup>/s, which converts Manning's SI form to feet without changing n.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Aprons are for outlets onto flat ground or a channel at about the outlet invert. For an outlet into a well-defined channel, line the channel bed and banks to at least the tailwater depth; for a drop at the outlet, use a plunge pool or preformed scour hole.</li>
+  <li>High outlet velocity or Froude number: a riprap apron becomes impractical and an energy dissipator (riprap basin, impact basin) is needed. NJDOT notes dissipators are typically required at outlet velocities of 15 ft/s or more.</li>
+  <li>The apron coefficients a<sub>1</sub>, b<sub>1</sub>, a<sub>2</sub> and the thickness factor are typical values from the USDA/NRCS charts. Confirm them, the design storm and the stone gradation with the NJ Soil Erosion and Sediment Control Standards (Standard for Conduit Outlet Protection) and the local soil conservation district.</li>
+  <li>Tailwater is taken as steady at the design flow. If tailwater varies (tidal outfalls, rising receiving stream), design for the condition that gives the largest stone.</li>
+  <li>Not for outlets with debris loads, ice or sustained base flow on unprotected soils without a filter.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>New Jersey Department of Agriculture, State Soil Conservation Committee (2014). Standards for Soil Erosion and Sediment Control in New Jersey, 7th ed. (January 2014, as revised), Standard for Conduit Outlet Protection (Ch. 12-1). Incorporated by N.J.A.C. 2:90-1.3. <a href="https://www.nj.gov/agriculture/divisions/anr/pdf/2017%20Standards%20Complete%20with%20Soil%20Restoration.pdf">nj.gov</a></li>
+  <li>Thompson, P. L., and Kilgore, R. T. (2006). Hydraulic Design of Energy Dissipators for Culverts and Channels, HEC-14, 3rd ed., FHWA-NHI-06-086. Federal Highway Administration. Ch. 10, riprap aprons.</li>
+  <li>Bohan, J. P. (1970). Erosion and Riprap Requirements at Culvert and Storm-Drain Outlets. Research Report H-70-2, U.S. Army Engineer Waterways Experiment Station, Vicksburg, MS.</li>
+  <li>NJDOT Roadway Design Manual, Section 10, Drainage (conduit outlet protection; 6 in minimum d<sub>50</sub>; energy dissipators at 15 ft/s or more). <a href="https://www.nj.gov/transportation/eng/documents/BDC/pdf/DMR-Sec10.pdf">nj.gov</a></li>
+  <li>DelDOT ES2M Design Guide, Pipe Outfall Design Guidance (d<sub>50</sub> = 0.02(Q/D)<sup>1.33</sup>/T<sub>w</sub>, apron width 3D). <a href="https://es2mdesignguide.deldot.gov/index.php/Pipe_Outfall_Design_Guidance">deldot.gov</a></li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,svg,pal}=AK;
+const G=32.174,KM=1.486;
+const SIZES=[12,15,18,21,24,27,30,36,42,48,54,60,66,72,78,84,90,96,108,120];
+
+/* ---------- pure calculation ---------- */
+function bisect(fn,lo,hi,tol=1e-10){let flo=fn(lo);for(let i=0;i<300;i++){const m=(lo+hi)/2,fm=fn(m);if((fm>0)===(flo>0)){lo=m;flo=fm}else hi=m;if(hi-lo<tol)break}return(lo+hi)/2}
+function cseg(D,y){const th=2*Math.acos(Math.max(-1,Math.min(1,1-2*y/D)));return{A:D*D/8*(th-Math.sin(th)),P:D*th/2}}
+function cond(S){const circ=S.sh==='circ',Do=circ?S.D/12:S.Rb,Wo=circ?Do:S.Sb,Af=circ?Math.PI*Do*Do/4:Wo*Do;return{circ,Do,Wo,Af}}
+function normal(Q,c,n,S){if(!(Q>0)||!(S>0)||!(n>0))return{yn:NaN,A:NaN,full:false};
+ const AP=y=>c.circ?cseg(c.Do,y):{A:c.Wo*y,P:c.Wo+2*y},qOf=y=>{const g=AP(y);return KM/n*g.A*Math.pow(g.A/g.P,2/3)*Math.sqrt(S)};
+ const ym=c.circ?0.938*c.Do:c.Do;if(qOf(ym)<Q)return{yn:c.Do,A:c.Af,full:true};const yn=bisect(y=>qOf(y)-Q,1e-9,ym);return{yn,A:AP(yn).A,full:false}}
+function apron(Q,TW,c,S){/* tailwater-dependent apron equations (typical NRCS closed forms) */
+ const q=Q/c.Wo,minTW=TW<0.5*c.Do,La=minTW?S.a1*q/Math.sqrt(c.Do)+S.b1*c.Do:S.a2*q/Math.sqrt(c.Do),W0=3*c.Wo,W=W0+(minTW?S.w1:S.w2)*La;
+ const d50=TW>0?S.kd*Math.pow(q,4/3)/TW:NaN;return{q,minTW,La,W0,W,d50}}
+function hec14(Q,TW,c,S){if(!c.circ)return{D50:NaN,TWe:NaN,La:NaN,W:NaN};const D=c.Do,TWe=Math.min(Math.max(TW,0.4*D),D),D50=0.2*D*Math.pow(Q/(Math.sqrt(G)*Math.pow(D,2.5)),4/3)*(D/TWe),La=S.hLD*D;return{D50,TWe,La,W:3*D+2/3*La,qhat:Q/(Math.sqrt(G)*Math.pow(D,2.5))}}
+function calc(S){const c=cond(S),Q=Math.max(0,S.Q),TW=S.twm==='unk'?0.2*c.Do:Math.max(0,S.TW);
+ const r=Object.assign({},c,{Q,TW,ok:c.Do>0&&c.Wo>0&&Q>0});const a=apron(Q,TW,c,S);Object.assign(r,a);
+ r.d50min=S.dmin/12;r.d50s=Math.max(Number.isFinite(a.d50)?a.d50:0,r.d50min);r.d50in=Math.ceil(r.d50s*12-1e-9);r.dmax=1.5*r.d50in/12;r.t=S.tf*r.dmax;
+ r.area=(a.W0+a.W)/2*a.La;r.vol=r.area*r.t/27;
+ const nd=normal(Q,c,S.n,S.S/100);r.nd=nd;r.yn=nd.yn;r.V=Q>0&&nd.A>0?Q/nd.A:NaN;r.Fr=Number.isFinite(r.yn)?r.V/Math.sqrt(G*(nd.full?c.Do:r.yn)):NaN;
+ r.h=hec14(Q,TW,c,S);r.hecOK=!S.hec||!c.circ||r.d50in/12>=r.h.D50-1e-9;r.hecLaOK=!S.hec||!c.circ||a.La>=r.h.La-1e-9;
+ r.vOK=!(r.V>=S.Vdis);r.pass=r.ok&&r.hecOK&&r.vOK;
+ return r}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#sec');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const defs=svg('defs',{},s),m=svg('marker',{id:'ar',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:P.ink},m);
+ const water='#3f7cac',rock=P.dark?'#7d8593':'#9b968a',rockE=P.dark?'#5b6270':'#6f6a5f',soil=P.dark?'#4d5a48':'#c9bf9c',conc=P.dark?'#6b7688':'#c9c4b8';
+ const txt=(x,y,t,o={})=>svg('text',Object.assign({x,y,'font-size':14,fill:P.ink,text:t,stroke:P.fig,'stroke-width':3.5,'paint-order':'stroke','stroke-linejoin':'round'},o),s);
+ const dim=(x1,y1,x2,y2,c=P.ink)=>svg('line',{x1,y1,x2,y2,stroke:c,'stroke-width':1.4,'marker-start':'url(#ar)','marker-end':'url(#ar)'},s);
+ if(!r.ok||!Number.isFinite(r.La)){txt(560,300,'Enter a discharge',{'text-anchor':'middle',fill:P.mute});return}
+ /* plan: bottom, full width */
+ const x0=150,cy=362,maxL=Math.max(r.La,S.hec&&r.circ?r.h.La:0),maxW=Math.max(r.W,S.hec&&r.circ?r.h.W:0),sp=Math.min((750-x0)/maxL,205/maxW,40);
+ const xe=x0+r.La*sp,w0=r.W0*sp/2,w1=r.W*sp/2;
+ svg('rect',{x:20,y:cy-118,width:770,height:268,fill:soil,'fill-opacity':.35},s);
+ const ap=svg('path',{d:`M${x0},${cy-w0} L${xe},${cy-w1} L${xe},${cy+w1} L${x0},${cy+w0} Z`,fill:rock,stroke:rockE,'stroke-width':1.5},s);
+ // stone texture (deterministic)
+ const sr=Math.max(2.5,Math.min(9,r.d50in/12*sp*0.6));let k=0;
+ for(let x=x0+sr;x<xe-sr;x+=sr*2.3){const hw=w0+(w1-w0)*(x-x0)/(xe-x0);for(let y=cy-hw+sr;y<cy+hw-sr;y+=sr*2.3){k++;const jx=((k*37)%7-3)*sr*0.12,jy=((k*53)%5-2)*sr*0.15;svg('circle',{cx:x+jx,cy:y+jy,r:sr*(0.75+((k*13)%5)*0.06),fill:'none',stroke:rockE,'stroke-width':1},s)}}
+ // conduit and headwall
+ const pw=r.Wo*sp/2;svg('rect',{x:20,y:cy-pw,width:x0-30,height:2*pw,fill:P.card,stroke:P.ink,'stroke-width':1.4},s);
+ svg('rect',{x:x0-12,y:cy-Math.max(pw+10,w0),width:12,height:2*Math.max(pw+10,w0),fill:conc,stroke:P.line},s);
+ svg('path',{d:`M30,${cy} L${x0-20},${cy}`,stroke:water,'stroke-width':3,'marker-end':'url(#ar)'},s);
+ // HEC-14 outline
+ if(S.hec&&r.circ){const xh=x0+r.h.La*sp,wh=r.h.W*sp/2;svg('path',{d:`M${x0},${cy-w0} L${xh},${cy-wh} L${xh},${cy+wh} L${x0},${cy+w0}`,fill:'none',stroke:P.series[0],'stroke-width':2,'stroke-dasharray':'7 5'},s)}
+ // dimensions
+ const yd=cy+Math.max(w1,w0)+22;dim(x0,yd,xe,yd);svg('line',{x1:xe,y1:cy+w1,x2:xe,y2:yd+6,stroke:P.mute,'stroke-dasharray':'3 3'},s);svg('line',{x1:x0,y1:cy+w0,x2:x0,y2:yd+6,stroke:P.mute,'stroke-dasharray':'3 3'},s);
+ txt((x0+xe)/2,yd+18,`La = ${f(r.La,1)} ft`,{'text-anchor':'middle','font-weight':700});
+ const xd=Math.min(xe+18,780);dim(xd,cy-w1,xd,cy+w1);txt(xd-6,cy-w1-8,`W = ${f(r.W,1)} ft`,{'text-anchor':'end','font-weight':700});
+ dim(x0+14,cy-w0,x0+14,cy+w0);txt(x0+20,cy+5,`${f(r.W0,1)} ft`,{'font-size':12.5,'font-weight':600});
+ txt(28,cy-pw-8,r.circ?`${S.D} in pipe`:`${f(S.Sb,1)} × ${f(S.Rb,1)} ft box`,{'font-size':12.5,'font-weight':600});
+ txt(28,cy+pw+18,`Q = ${f(r.Q,1)} cfs`,{'font-size':12.5});
+ txt(30,cy-102,'Plan (to scale)',{'font-size':12,fill:P.mute});
+ /* section: top right */
+ const sx0=440,sx1=780,sl=(sx1-sx0-60)/r.La,yb=168,tv=Math.min(48/Math.max(r.t,0.1),(yb-46)/Math.max(r.Do,r.TW,0.5)),xa=sx0+50,xb=xa+r.La*sl;
+ svg('rect',{x:sx0,y:yb,width:sx1-sx0,height:r.t*tv+22,fill:soil,'fill-opacity':.6},s);
+ svg('rect',{x:xa,y:yb,width:xb-xa,height:r.t*tv,fill:rock,stroke:rockE},s);
+ for(let x=xa+5;x<xb-4;x+=Math.max(6,r.d50in/12*tv)){svg('circle',{cx:x,cy:yb+r.t*tv/2,r:Math.max(2,Math.min(r.t*tv/2-1,r.d50in/24*tv)),fill:'none',stroke:rockE},s)}
+ svg('line',{x1:xa,y1:yb+r.t*tv+2,x2:xb,y2:yb+r.t*tv+2,stroke:P.gold,'stroke-width':2,'stroke-dasharray':'5 3'},s);
+ // pipe end
+ svg('rect',{x:sx0,y:yb-r.Do*tv,width:xa-sx0,height:r.Do*tv,fill:P.card,stroke:P.ink,'stroke-width':1.4},s);svg('rect',{x:xa-8,y:yb-r.Do*tv-8,width:8,height:r.Do*tv+8+r.t*tv,fill:conc,stroke:P.line},s);
+ if(Number.isFinite(r.yn))svg('rect',{x:sx0,y:yb-Math.min(r.yn,r.Do)*tv,width:xa-8-sx0,height:Math.min(r.yn,r.Do)*tv,fill:water,'fill-opacity':.55},s);
+ if(r.TW>0){const yt=yb-r.TW*tv;svg('rect',{x:xa,y:yt,width:sx1-xa,height:yb-yt,fill:water,'fill-opacity':.35},s);svg('line',{x1:xa,y1:yt,x2:sx1,y2:yt,stroke:water,'stroke-width':2.5},s);txt(sx1-4,yt-6,`Tw = ${f(r.TW,2)} ft${S.twm==='unk'?' (0.2Do)':''}`,{'text-anchor':'end','font-size':12.5,'font-weight':600})}
+ dim(xb+14,yb,xb+14,yb+r.t*tv);txt(xb+20,yb+r.t*tv/2+5,`${f(r.t*12,0)} in`,{'font-size':12.5,'font-weight':600});
+ txt((xa+xb)/2,yb+r.t*tv+18,`d50 = ${r.d50in} in, dmax = ${f(r.dmax*12,0)} in, on filter`,{'text-anchor':'middle','font-size':12.5});
+ txt(sx1,Math.min(yb-r.Do*tv,yb-r.TW*tv)-28,'Section on centreline, vertical exaggerated',{'text-anchor':'end','font-size':12,fill:P.mute});
+ AK.legend($('#legend'),[[rock,'Riprap apron'],[water,'Water'],[P.gold,'Filter fabric / bedding',true],[P.series[0],'HEC-14 apron outline',true]]);
+}
+
+/* ---------- live proof (Part 1) ---------- */
+function live(S,r){const st=[];if(!r.ok){AK.steps($('#live'),[{t:'No discharge',tex:'Q=0',x:'Enter a design discharge.'}]);return}
+ st.push({t:'Unit discharge',tex:`q=\\frac{Q}{W_o}=\\frac{${tf(r.Q,2)}}{${tf(r.Wo,3)}}=${tf(r.q,3)}\\ \\text{cfs/ft}`,x:`D<sub>o</sub> = ${f(r.Do,3)} ft, W<sub>o</sub> = ${f(r.Wo,3)} ft.`});
+ st.push({t:'Tailwater condition',tex:`T_w=${tf(r.TW,3)}\\ \\text{ft}\\ ${r.minTW?'<':'\\ge'}\\ 0.5D_o=${tf(0.5*r.Do,3)}\\ \\text{ft}`,x:(S.twm==='unk'?'Tailwater not computed: T<sub>w</sub> = 0.2D<sub>o</sub>. ':'')+(r.minTW?'Minimum-tailwater condition.':'Maximum-tailwater condition.')});
+ st.push({t:'Apron length',tex:r.minTW?`L_a=\\frac{${S.a1}\\,q}{D_o^{0.5}}+${S.b1}D_o=\\frac{${S.a1}(${tf(r.q,3)})}{${tf(r.Do,3)}^{0.5}}+${S.b1}(${tf(r.Do,3)})=${tf(r.La,2)}\\ \\text{ft}`:`L_a=\\frac{${S.a2}\\,q}{D_o^{0.5}}=\\frac{${S.a2}(${tf(r.q,3)})}{${tf(r.Do,3)}^{0.5}}=${tf(r.La,2)}\\ \\text{ft}`});
+ st.push({t:'Apron width',tex:`W_{outlet}=3W_o=${tf(r.W0,2)}\\ \\text{ft},\\quad W=3W_o+${r.minTW?S.w1:S.w2}L_a=${tf(r.W0,2)}+${r.minTW?S.w1:S.w2}(${tf(r.La,2)})=${tf(r.W,2)}\\ \\text{ft}`});
+ st.push({t:'Median stone size',tex:`d_{50}=\\frac{${S.kd}\\,q^{4/3}}{T_w}=\\frac{${S.kd}(${tf(r.q,3)})^{4/3}}{${tf(r.TW,3)}}=${tf(r.d50,3)}\\ \\text{ft}=${tf(r.d50*12,1)}\\ \\text{in}`,x:`Minimum ${f(S.dmin,0)} in; specify d<sub>50</sub> = ${r.d50in} in.`});
+ st.push({t:'Largest stone and thickness',tex:`d_{max}=1.5d_{50}=1.5(${r.d50in})=${tf(r.dmax*12,1)}\\ \\text{in},\\quad t=${S.tf}d_{max}=${tf(r.t*12,1)}\\ \\text{in}`});
+ st.push({t:'Quantity',tex:`V_{rip}=\\frac{W_o'+W}{2}L_a\\,t=\\frac{${tf(r.W0,2)}+${tf(r.W,2)}}{2}(${tf(r.La,2)})(${tf(r.t,3)})/27=${tf(r.vol,1)}\\ \\text{yd}^3`,x:`Plan area ${f(r.area,0)} ft².`});
+ if(Number.isFinite(r.yn))st.push({t:'Outlet velocity and Froude number',tex:`\\frac{1.486}{n}AR^{2/3}S^{1/2}=Q\\Rightarrow y_n=${tf(r.yn,3)}\\ \\text{ft},\\quad V=${tf(r.V,2)}\\ \\text{ft/s},\\quad \\text{Fr}=\\frac{V}{\\sqrt{gy}}=${tf(r.Fr,2)}`,x:r.nd.full?'Normal-depth capacity exceeded: full area used.':`n = ${S.n}, S = ${f(S.S,2)}%.`});
+ if(S.hec&&r.circ)st.push({t:'HEC-14 stone check',tex:`D_{50}=0.2D\\left[\\frac{Q}{\\sqrt g D^{2.5}}\\right]^{4/3}\\frac{D}{T_w}=0.2(${tf(r.Do,3)})\\left[${tf(r.h.qhat,4)}\\right]^{4/3}\\frac{${tf(r.Do,3)}}{${tf(r.h.TWe,3)}}=${tf(r.h.D50*12,1)}\\ \\text{in}`,x:`T<sub>w</sub> limited to 0.4D–1.0D. Specified ${r.d50in} in ${r.hecOK?'≥':'<'} ${f(r.h.D50*12,1)} in. HEC-14 apron ${f(S.hLD,1)}D = ${f(r.h.La,1)} ft long, ${f(r.h.W,1)} ft wide at the end.`});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgQ(P){const S=APP.S,r=APP.R,c=cond(S),qm=Math.max(r.Q*2,1),la=[],dd=[];
+ for(let i=1;i<=60;i++){const Q=qm*i/60,a=apron(Q,r.TW,c,S);la.push({x:Q,y:a.La});dd.push({x:Q,y:Math.max(a.d50*12,S.dmin)})}
+ const o=AK.chartBase(P,'Discharge Q (cfs)','Apron length La (ft)');o.scales.y.min=0;o.scales.x.min=0;
+ o.scales.y1={position:'right',min:0,ticks:{color:P.mute},grid:{drawOnChartArea:false},border:{color:P.line},title:{display:true,text:'Specified d50 (in)',color:P.mute}};
+ return{type:'line',data:{datasets:[{label:'La',data:la,borderColor:P.series[0],borderWidth:2.6,pointRadius:0,yAxisID:'y'},{label:'d50 (in)',data:dd,borderColor:P.gold,borderWidth:2.6,pointRadius:0,borderDash:[6,4],yAxisID:'y1'},
+  {label:'Design La',type:'scatter',data:[{x:r.Q,y:r.La}],backgroundColor:P.series[0],pointRadius:6,yAxisID:'y'},{label:'Design d50',type:'scatter',data:[{x:r.Q,y:r.d50in}],backgroundColor:P.bad,pointRadius:6,yAxisID:'y1'}]},options:o}}
+function cfgT(P){const S=APP.S,r=APP.R,c=cond(S),tm=Math.max(1.5*c.Do,r.TW*1.3),a1=[],h1=[];
+ const t0=0.15*c.Do;for(let i=0;i<=80;i++){const tw=t0+(tm-t0)*i/80,a=apron(r.Q,tw,c,S);a1.push({x:tw,y:Math.min(a.d50*12,120)});if(c.circ)h1.push({x:tw,y:hec14(r.Q,tw,c,S).D50*12})}
+ const ymax=Math.max(3*r.d50*12,2*S.dmin,18);
+ const ds=[{label:'Apron equation',data:a1,borderColor:P.gold,borderWidth:2.6,pointRadius:0}];if(c.circ)ds.push({label:'HEC-14',data:h1,borderColor:P.series[0],borderWidth:2.6,pointRadius:0,borderDash:[6,4]});
+ ds.push({label:'Tw = 0.5Do',data:[{x:0.5*c.Do,y:0},{x:0.5*c.Do,y:ymax}],borderColor:P.mute,borderWidth:1.5,borderDash:[3,4],pointRadius:0},{label:'Minimum d50',data:[{x:0,y:S.dmin},{x:tm,y:S.dmin}],borderColor:P.bad,borderWidth:1.6,borderDash:[6,5],pointRadius:0},
+  {label:'Design point',type:'scatter',data:[{x:r.TW,y:r.d50*12}],backgroundColor:P.bad,pointRadius:7});
+ const o=AK.chartBase(P,'Tailwater depth Tw (ft)','Required d50 (in)');o.scales.y.min=0;o.scales.y.max=Math.ceil(Math.min(ymax,120)/6)*6;o.scales.x.min=Math.floor(t0*10)/10;return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'stormwater.riprap-apron',
+ defaults:{proj:'Sample: Outfall OF-2 to Mill Brook tributary, 25-yr',by:'',sh:'circ',D:24,Sb:4,Rb:3,n:0.013,S:1.0,Q:18,twm:'known',TW:0.8,a1:1.8,b1:7,w1:1,a2:3.0,w2:0.4,kd:0.02,dmin:6,tf:1.5,hec:true,hLD:4,Vdis:15,edit:false},
+ forms:{
+  '#inCond':[{k:'sh',label:'Outlet shape',type:'seg',options:[['circ','Circular pipe'],['box','Box / rectangular']]},
+   {k:'D',label:'Diameter',type:'select',options:SIZES.map(d=>[d,`${d} in`]),show:S=>S.sh==='circ'},
+   {grid:2,show:S=>S.sh==='box',fields:[{k:'Sb',label:'Width W<sub>o</sub>',unit:'ft',type:'number',min:1,max:30,step:0.5},{k:'Rb',label:'Height D<sub>o</sub>',unit:'ft',type:'number',min:1,max:20,step:0.5}]},
+   {grid:2,fields:[{k:'n',label:'Manning n',type:'number',min:0.009,max:0.05,step:0.001},{k:'S',label:'Conduit slope',unit:'%',type:'number',min:0.01,max:20,step:0.05}]}],
+  '#inFlow':[{k:'Q',label:'Design discharge Q',unit:'cfs',type:'range',min:0,max:5000,smin:0,smax:200,step:0.5,hint:'NJ standard: conduit design storm or the 25-year storm, whichever is greater.'},
+   {k:'twm',label:'Tailwater',type:'seg',options:[['known','Computed'],['unk','Not computed (0.2D<sub>o</sub>)']]},
+   {k:'TW',label:'Tailwater depth above outlet invert',unit:'ft',type:'number',min:0.01,max:100,step:0.05,show:S=>S.twm==='known',hint:'Normal depth in the receiving channel at the design flow.'}],
+  '#inEq':[{k:'edit',label:'Edit apron equation coefficients',type:'check'},
+   {grid:3,show:S=>S.edit,fields:[{k:'a1',label:'a<sub>1</sub> (min Tw)',type:'number',min:0,max:10,step:0.1},{k:'b1',label:'b<sub>1</sub> (min Tw)',type:'number',min:0,max:20,step:0.5},{k:'w1',label:'Flare (min Tw)',type:'number',min:0,max:2,step:0.05}]},
+   {grid:3,show:S=>S.edit,fields:[{k:'a2',label:'a<sub>2</sub> (max Tw)',type:'number',min:0,max:10,step:0.1},{k:'w2',label:'Flare (max Tw)',type:'number',min:0,max:2,step:0.05},{k:'kd',label:'d<sub>50</sub> coefficient',type:'number',min:0.001,max:0.1,step:0.001}]},
+   {html:'<p class="note">Defaults are the closed forms of the USDA/NRCS minimum and maximum tailwater design charts (typical). Confirm with the NJ Standard for Conduit Outlet Protection and the soil conservation district.</p>'},
+   {grid:2,fields:[{k:'dmin',label:'Minimum d<sub>50</sub>',unit:'in',type:'number',min:1,max:48,step:1},{k:'tf',label:'Thickness / d<sub>max</sub>',type:'number',min:1,max:3,step:0.05}]},
+   {html:'<p class="note">6 in minimum d<sub>50</sub> is the NJDOT value; thickness 1.5 &times; d<sub>max</sub> is typical. Use the agency value.</p>'}],
+  '#inHec':[{k:'hec',label:'Check stone size with HEC-14 (circular outlets)',type:'check'},
+   {grid:2,show:S=>S.hec,fields:[{k:'hLD',label:'HEC-14 apron length La/D',type:'number',min:2,max:10,step:0.5},{k:'Vdis',label:'Dissipator velocity',unit:'ft/s',type:'number',min:5,max:40,step:0.5}]},
+   {html:'<p class="note">HEC-14 apron lengths run from about 4D for the smallest stone class to 8D for the largest (typical; confirm with HEC-14 Ch. 10). 15 ft/s is the NJDOT energy dissipator threshold.</p>',show:S=>S.hec}]},
+ calc,
+ render(S,r){
+  $('#rv').textContent=r.ok?f(r.La,1):'-';
+  $('#rs').textContent=r.ok?`W ${f(r.W0,1)} to ${f(r.W,1)} ft, d50 ${r.d50in} in, ${r.minTW?'minimum':'maximum'} tailwater`:'Enter a design discharge';
+  const W=[];let bad=false;
+  if(!r.ok){W.push({t:'Enter a design discharge and outlet size.',cls:'bad'});bad=true}
+  else{
+   if(S.hec&&r.circ&&!r.hecOK){W.push({t:`HEC-14 needs d50 ${f(r.h.D50*12,1)} in; specified ${r.d50in} in. Increase the stone to ${Math.ceil(r.h.D50*12)} in.`,cls:'bad'});bad=true}
+   if(!r.vOK){W.push({t:`Outlet velocity ${f(r.V,1)} ft/s is at or above ${f(S.Vdis,1)} ft/s. Use an energy dissipator (riprap basin or impact basin) rather than an apron.`,cls:'bad'});bad=true}
+   if(S.hec&&r.circ&&!r.hecLaOK)W.push(`Apron ${f(r.La,1)} ft is shorter than the HEC-14 length ${f(r.h.La,1)} ft (${f(S.hLD,1)}D). Use the longer apron.`);
+   if(r.d50<r.d50min)W.push({t:`Computed d50 ${f(r.d50*12,1)} in is below the ${f(S.dmin,0)} in minimum; the minimum governs.`,cls:'warn'});
+   if(r.d50in>24)W.push(`d50 ${r.d50in} in is large for an apron; consider a riprap basin, preformed scour hole or impact dissipator.`);
+   if(r.Fr>2.5)W.push(`Outlet Froude number ${f(r.Fr,2)} exceeds about 2.5; an apron alone may not contain the jet. Consider a dissipator (typical limit; confirm with HEC-14).`);
+   if(S.twm==='unk')W.push({t:'Tailwater not computed; 0.2D<sub>o</sub> used as the NJ standard directs. Compute the channel normal depth if available.',cls:'warn'});
+   if(r.TW>r.Do)W.push('Tailwater is above the conduit crown; check whether a channel lining to the tailwater depth is more appropriate.')}
+  if(r.ok&&!bad)W.unshift({t:'Apron sized; stone and outlet velocity meet the checks entered.',cls:'ok'});
+  AK.warns($('#warns'),W);const st=$('#rst');st.hidden=!r.ok;st.className='status '+(bad?'bad':'ok');st.textContent=bad?'Does not meet checks':'Meets checks';
+  AK.kpis($('#kpis'),[{l:'Width at outlet',v:f(r.W0,1),u:'ft'},{l:'Width at end',v:f(r.W,1),u:'ft'},{l:'Specified d50',v:String(r.d50in),u:'in'},{l:'Thickness',v:f(r.t*12,0),u:'in'},
+   {l:'Riprap volume',v:f(r.vol,1),u:'yd³'},{l:'Outlet velocity',v:f(r.V,2),u:'ft/s',cls:r.vOK?'':'bad'},{l:'Outlet Froude',v:f(r.Fr,2)},S.hec&&r.circ&&{l:'HEC-14 D50',v:f(r.h.D50*12,1),u:'in',cls:r.hecOK?'':'bad'}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);if(r.ok){AK.chart('cQ',cfgQ);AK.chart('cT',cfgT)}},
+ scenarios:{cols:[['Outlet',S=>S.sh==='circ'?`${S.D} in`:`${f(S.Sb,1)}×${f(S.Rb,1)} ft`],['Q (cfs)',S=>f(S.Q,1)],['Tw (ft)',(S,r)=>f(r.TW,2)],['La (ft)',(S,r)=>f(r.La,1)],['W (ft)',(S,r)=>f(r.W,1)],['d50 (in)',(S,r)=>r.d50in],['Vol (yd³)',(S,r)=>f(r.vol,1)],['V (ft/s)',(S,r)=>f(r.V,1)]]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#sec'),1200);const cq=r.ok?await AK.chartPNG(cfgQ,640,280):null,ct=r.ok?await AK.chartPNG(cfgT,640,280):null;
+  const L=[`1. q = Q/Wo = ${f(r.Q,3)}/${f(r.Wo,3)} = ${f(r.q,4)} cfs/ft; Do = ${f(r.Do,3)} ft`,
+   `2. Tw = ${f(r.TW,3)} ft${S.twm==='unk'?' (0.2 Do, not computed)':''}; 0.5 Do = ${f(0.5*r.Do,3)} ft -> ${r.minTW?'minimum':'maximum'} tailwater`,
+   r.minTW?`3. La = ${S.a1} q/Do^0.5 + ${S.b1} Do = ${S.a1} x ${f(r.q,4)}/${f(r.Do,3)}^0.5 + ${S.b1} x ${f(r.Do,3)} = ${f(r.La,3)} ft`:`3. La = ${S.a2} q/Do^0.5 = ${S.a2} x ${f(r.q,4)}/${f(r.Do,3)}^0.5 = ${f(r.La,3)} ft`,
+   `4. Width at outlet = 3 Wo = ${f(r.W0,3)} ft; W = 3 Wo + ${r.minTW?S.w1:S.w2} La = ${f(r.W,3)} ft`,
+   `5. d50 = ${S.kd} q^(4/3)/Tw = ${S.kd} x ${f(r.q,4)}^(4/3)/${f(r.TW,3)} = ${f(r.d50,4)} ft = ${f(r.d50*12,2)} in; minimum ${S.dmin} in -> specify ${r.d50in} in`,
+   `6. dmax = 1.5 d50 = ${f(r.dmax*12,1)} in; thickness = ${S.tf} dmax = ${f(r.t*12,1)} in`,
+   `7. Volume = (${f(r.W0,2)} + ${f(r.W,2)})/2 x ${f(r.La,2)} x ${f(r.t,3)} / 27 = ${f(r.vol,2)} yd3`,
+   Number.isFinite(r.yn)&&`8. Normal depth yn = ${f(r.yn,3)} ft (n ${S.n}, S ${f(S.S,2)} %); V = ${f(r.V,3)} ft/s; Fr = ${f(r.Fr,3)}`,
+   S.hec&&r.circ&&`9. HEC-14: D50 = 0.2 D [Q/(g^0.5 D^2.5)]^(4/3) (D/Tw), Tw limited to ${f(r.h.TWe,3)} ft -> ${f(r.h.D50*12,2)} in; La = ${S.hLD} D = ${f(r.h.La,2)} ft; W = 3D + 2/3 La = ${f(r.h.W,2)} ft`];
+  return{title:'Riprap Outlet Protection',short:'Riprap outlet protection | NJ SESC / HEC-14',filename:`Riprap apron ${S.proj||''}`,
+   headline:{label:'Riprap apron',value:`La = ${f(r.La,1)} ft,  d50 = ${r.d50in} in`,side:[`Width ${f(r.W0,1)} to ${f(r.W,1)} ft`,`Thickness ${f(r.t*12,0)} in, ${f(r.vol,1)} yd3`,`Outlet V = ${f(r.V,2)} ft/s`]},
+   sections:[{h:'Inputs',kv:[['Outlet',r.circ?`${S.D} in circular`:`${f(S.Sb,2)} ft wide x ${f(S.Rb,2)} ft high`],['Conduit n / slope',`${S.n} / ${f(S.S,2)} %`],['Design discharge',`${f(S.Q,2)} cfs`],['Tailwater',S.twm==='unk'?`Not computed: 0.2 Do = ${f(r.TW,2)} ft`:`${f(S.TW,2)} ft`],
+     ['Apron coefficients (typical)',`min Tw: La = ${S.a1} q/Do^0.5 + ${S.b1} Do, W = 3Wo + ${S.w1} La; max Tw: La = ${S.a2} q/Do^0.5, W = 3Wo + ${S.w2} La; d50 = ${S.kd} q^(4/3)/Tw`],['Minimum d50 / thickness factor',`${S.dmin} in / ${S.tf} x dmax`],['HEC-14 check',S.hec?(r.circ?`On, La/D = ${S.hLD}`:'Circular outlets only'):'Off']]},
+    {h:'Results',kv:[['Tailwater condition',r.minTW?'Minimum (Tw < 0.5 Do)':'Maximum (Tw >= 0.5 Do)'],['Apron length La',`${f(r.La,2)} ft`],['Width at outlet / end',`${f(r.W0,2)} / ${f(r.W,2)} ft`],['d50 required / specified',`${f(r.d50*12,1)} / ${r.d50in} in`],['dmax / thickness',`${f(r.dmax*12,1)} / ${f(r.t*12,1)} in`],
+     ['Riprap volume',`${f(r.vol,1)} yd3 (${f(r.area,0)} ft2)`],['Outlet velocity / Froude',`${f(r.V,2)} ft/s / ${f(r.Fr,2)}`],...(S.hec&&r.circ?[['HEC-14 D50 / apron',`${f(r.h.D50*12,1)} in / ${f(r.h.La,1)} ft x ${f(r.h.W,1)} ft`]]:[])]},
+    fig&&{h:'Plan and section',image:fig,caption:'Apron plan (to scale) with the HEC-14 outline dashed, and centreline section with tailwater, stone and filter.',maxH:250},
+    {h:'Computation',lines:L},{h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    cq&&{h:'Apron length and stone size against discharge',image:{url:cq,w:640,h:280},maxH:210},ct&&{h:'Stone size against tailwater',image:{url:ct,w:640,h:280},maxH:210}],
+   footer:'Preliminary outlet protection design. Apron coefficients are typical; confirm with the NJ Standard for Conduit Outlet Protection, the soil conservation district and HEC-14.'}}
+});
+}
+</script>
+</body>
+</html>
