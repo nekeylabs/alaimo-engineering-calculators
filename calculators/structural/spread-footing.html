@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spread Footing Design | Alaimo Engineering Calculators</title>
+<meta name="description" content="Isolated square or rectangular spread footing under a column: service bearing and kern check, factored net pressure, one-way and two-way shear and flexure by ACI 318-19, with the full derivation.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Structural</a><span class="sep">/</span><span>Spread footing</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Structural</div>
+  <h1>Spread footing design</h1>
+  <p>Isolated square or rectangular footing under a concentrically placed column with axial load and uniaxial moment: service bearing and kern check, then one-way shear, two-way shear and flexure at the column face by ACI 318-19 on the factored net pressure.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="q=\frac{P}{BL}\Big(1\pm\frac{6e}{L}\Big),\quad \phi v_c=\phi\,\lambda_s\lambda\sqrt{f'_c}\,\min\!\Big(4,\,2+\tfrac{4}{\beta},\,2+\tfrac{\alpha_sd}{b_o}\Big)" data-inline></span><small>q in ksf (kips, ft); v in psi with f&prime;<sub>c</sub> in psi, d and b<sub>o</sub> in in</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Loads <span>Service column loads at top of footing</span></h2><div id="inLoad"></div></div>
+  <div class="sec"><h2>Soil <span>Allowable bearing and embedment</span></h2><div id="inSoil"></div></div>
+  <div class="sec"><h2>Footing <span id="plOut">Plan size, thickness and column</span></h2><div id="inFtg"></div></div>
+  <div class="sec"><h2>Concrete and steel <span>Materials, bars and cover</span></h2><div id="inMat"></div></div>
+  <div class="sec"><h2>Code constants <span>ACI 318-19 and ASCE 7 values; confirm with your edition</span></h2><div id="inCode"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="sec" viewBox="0 0 800 520" role="img" aria-label="Footing plan with critical shear sections and elevation with bearing pressure"></svg>
+   <div class="qbox"><div class="k" id="rk">Governing utilisation</div><div class="q"><span id="rv">-</span><small id="ru">%</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>Thickness required by shear as the allowable bearing changes; bearing pressure along the footing length.</p>
+ <div class="charts">
+  <div class="card"><h3>Required thickness against allowable bearing</h3><p class="sub">For each q<sub>a</sub> the plan is resized (0.5 ft steps, same L/B ratio) until q<sub>max</sub> &le; q<sub>a</sub>, then the least h (1 in steps) meeting two-way and one-way shear is found. Labels on hover give the plan size. The dot is your design.</p><div class="cfig"><canvas id="cH"></canvas></div></div>
+  <div class="card"><h3>Pressure distribution along L</h3><p class="sub">Service gross pressure (with footing and soil weight) against q<sub>a</sub>, and factored net pressure used for shear and flexure. Vertical lines: column face, one-way shear section at d and two-way section at d/2 on the high-pressure side.</p><div class="cfig"><canvas id="cP"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. 9.5 ft square, 24 in" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Bearing (service)</b>Gross pressure from column load plus footing and soil weight, compared with the gross allowable q<sub>a</sub>. Required area uses the net allowable q<sub>a</sub> &minus; &gamma;<sub>c</sub>h &minus; &gamma;<sub>s</sub>(D<sub>f</sub> &minus; h). Eccentricity e = M/N: trapezoidal pressure if e &le; L/6, otherwise triangular over 3(L/2 &minus; e).</div>
+  <div><b>2. Factored net pressure</b>q<sub>u</sub> from P<sub>u</sub> and M<sub>u</sub> only (footing and soil weight cancel against their own reaction). P<sub>u</sub> is the larger of 1.4D and 1.2D + 1.6L, with the moment of the same combination. Shears and moments are integrated numerically (Simpson, 400 panels) so trapezoidal and partial-contact pressures are handled the same way.</div>
+  <div><b>3. Two-way shear</b>Critical perimeter at d/2 from the column faces (&sect;22.6.4.1), d = h &minus; cover &minus; d<sub>b</sub> (average of the two layers). v<sub>c</sub> is the least of the three Table 22.6.5.2 expressions with &alpha;<sub>s</sub> = 40 (column interior to the footing). Moment transfer by eccentric shear is not included.</div>
+  <div><b>4. One-way shear</b>Critical sections at d from the column faces in both directions. Footings have no shear reinforcement, so A<sub>v</sub> &lt; A<sub>v,min</sub> and Table 22.5.5.1 Eq. (c) applies: V<sub>c</sub> = 8&lambda;<sub>s</sub>&lambda;(&rho;<sub>w</sub>)<sup>1/3</sup>&radic;f&prime;<sub>c</sub>b<sub>w</sub>d, with &rho;<sub>w</sub> from the bars provided, capped at 5&lambda;&radic;f&prime;<sub>c</sub>b<sub>w</sub>d.</div>
+  <div><b>5. Size effect</b>&lambda;<sub>s</sub> = &radic;(2/(1 + d/10)) &le; 1 (d in in) is applied by default. &sect;13.2.6.2 permits neglecting it for isolated footings; untick the option to do so.</div>
+  <div><b>6. Flexure and bars</b>Moment at the column face (&sect;13.2.7.1) over the full width. A<sub>s</sub> from the closed-form quadratic with &phi; = 0.9, not less than &rho;<sub>min</sub>A<sub>g</sub>. Bar count is the larger of the area requirement and the maximum-spacing requirement. Rectangular footings: the short-direction band fraction 2/(&beta; + 1) is reported (&sect;13.3.3.3).</div>
+  <div><b>7. Thickness chart solver</b>Plan grows in 0.5 ft steps from &radic;(A<sub>req</sub>) until q<sub>max</sub> &le; q<sub>a</sub>; h is scanned upward in 1 in steps from 10 in to 96 in, and the plan is re-checked for the new footing weight (three passes).</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) The footing is rigid relative to the soil, so contact pressure varies linearly (no tension). (2) The column is centred on the footing; the moment acts about one axis only (eccentricity along L). (3) Soil and footing self-weight are uniform and produce no shear or moment in the footing. (4) Normal-weight concrete (&lambda; = 1.0), nonprestressed Grade 40 to 80 bars. (5) No axial tension and no shear reinforcement.</p>
+
+ <div class="thm"><b>1. Linear contact pressure.</b> For a rigid base under vertical load N at eccentricity e, the pressure q(x) = a + bx must satisfy force and moment equilibrium over the base B &times; L:
+  <div class="eq" data-tex="\int_{-L/2}^{L/2}q\,B\,dx=N\Rightarrow a=\frac{N}{BL},\qquad \int_{-L/2}^{L/2}q\,B\,x\,dx=Ne\Rightarrow b=\frac{12Ne}{BL^3}"></div>
+  <div class="eq" data-tex="q_{max,min}=\frac{N}{BL}\Big(1\pm\frac{6e}{L}\Big)"></div></div>
+
+ <div class="thm"><b>2. Theorem: the pressure stays compressive everywhere if and only if e &le; L/6 (the kern).</b> From (1), q<sub>min</sub> = (N/BL)(1 &minus; 6e/L) &ge; 0 &hArr; e &le; L/6. For e &gt; L/6 the linear law would need tension, which soil cannot supply; the contact length shrinks to L<sub>c</sub> with a triangular pressure. Its resultant N acts at L<sub>c</sub>/3 from the loaded edge, which must coincide with the load line at L/2 &minus; e:
+  <div class="eq" data-tex="\frac{L_c}{3}=\frac{L}{2}-e\ \Rightarrow\ L_c=3\Big(\frac{L}{2}-e\Big),\qquad \frac{1}{2}q_{max}BL_c=N\ \Rightarrow\ q_{max}=\frac{2N}{3B(L/2-e)}\qquad\blacksquare"></div>
+  At e = L/6 both forms give q<sub>max</sub> = 2N/BL, so the two branches join continuously. As e &rarr; L/2 the pressure becomes unbounded: the footing overturns.</div>
+
+ <div class="thm"><b>3. Required area.</b> The gross allowable q<sub>a</sub> must carry the column load and the weight of the footing and the soil over it. Per unit area these weigh &gamma;<sub>c</sub>h + &gamma;<sub>s</sub>(D<sub>f</sub> &minus; h), so for concentric load
+  <div class="eq" data-tex="A_{req}=\frac{P_D+P_L}{q_a-\gamma_ch-\gamma_s(D_f-h)}"></div>
+  For structural design the footing and soil weight are left out: they are applied directly over the bearing area and produce equal and opposite pressure, so only q<sub>u</sub> = P<sub>u</sub>/A (&plusmn; moment term) bends and shears the slab.</div>
+
+ <div class="thm"><b>4. Two-way (punching) shear.</b> Punching failure forms a truncated pyramid around the column; ACI places the critical perimeter at d/2 from the faces. The shear on it is the column load less the pressure inside the perimeter:
+  <div class="eq" data-tex="V_u=P_u-\iint_{(c_1+d)(c_2+d)}q_u\,dA,\qquad b_o=2(c_1+d)+2(c_2+d),\qquad v_u=\frac{V_u}{b_od}"></div>
+  The three expressions in Table 22.6.5.2 cover (a) the basic square-column stress 4&radic;f&prime;<sub>c</sub>; (b) elongated columns, where &beta; = long/short side &gt; 2 concentrates shear at the short faces; (c) large perimeters relative to d, where &alpha;<sub>s</sub>d/b<sub>o</sub> becomes small. The size effect factor reflects the lower shear stress at failure of deeper members without stirrups:
+  <div class="eq" data-tex="\lambda_s=\sqrt{\frac{2}{1+d/10}}\le1,\qquad [10]=\text{in}\ \ (\lambda_s=1\ \text{at}\ d=10\ \text{in})"></div></div>
+
+ <div class="thm"><b>5. One-way shear and the 2019 V<sub>c</sub> equation.</b> Treat each projection as a wide cantilever beam of width b<sub>w</sub> = full footing width. The critical section is at d from the face because loads closer to the support go to it by direct compression struts. ACI 318-19 Table 22.5.5.1 makes V<sub>c</sub> depend on the longitudinal steel ratio when there is less than minimum shear reinforcement, as in every footing:
+  <div class="eq" data-tex="V_c=8\lambda_s\lambda\,(\rho_w)^{1/3}\sqrt{f'_c}\,b_wd\ \le\ 5\lambda\sqrt{f'_c}\,b_wd,\qquad \rho_w=\frac{A_s}{b_wd}"></div>
+  The ACI 318-14 value 2&lambda;&radic;f&prime;<sub>c</sub>b<sub>w</sub>d equals the new expression only when 8&lambda;<sub>s</sub>&rho;<sub>w</sub><sup>1/3</sup> = 2, i.e. &rho;<sub>w</sub> = 1/64 = 1.56% with &lambda;<sub>s</sub> = 1. Footings are usually near 0.2% to 0.4%, where the 2019 value is 50% to 70% of the old one, so one-way shear governs thickness more often than it did. Units: 8 and 5 carry psi<sup>1/2</sup>, &radic;f&prime;<sub>c</sub> is in psi<sup>1/2</sup>, &rho;<sub>w</sub> is dimensionless, so V<sub>c</sub> is in lb.</div>
+
+ <div class="thm"><b>6. Flexure at the column face.</b> The cantilever moment is the pressure resultant beyond the face times its lever arm:
+  <div class="eq" data-tex="M_u=B\int_{c_1/2}^{L/2}q_u(x)\Big(x-\frac{c_1}{2}\Big)dx\ \overset{\text{uniform}}{=}\ q_uB\frac{\ell^2}{2},\qquad \ell=\frac{L-c_1}{2}"></div>
+  A<sub>s</sub> follows from &phi;M<sub>n</sub> = M<sub>u</sub> with the Whitney block (see the RC beam calculator), not less than 0.0018A<sub>g</sub> (&sect;8.6.1.1 applied to footings). In a rectangular footing the short-direction steel is concentrated under the column: a fraction 2/(&beta; + 1), &beta; = L/B, goes in a band of width B centred on the column.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Rigid-footing (linear pressure) assumption. Very flexible footings, mats and footings on rock or highly compressible soil need a subgrade-modulus or soil-structure analysis.</li>
+  <li>Uniaxial moment only, column centred. Biaxial moment, offset columns, edge or corner columns (&alpha;<sub>s</sub> = 30 or 20) and combined footings are outside this tool.</li>
+  <li>Moment transfer from column to footing by eccentric shear (&gamma;<sub>v</sub>M<sub>u</sub>) is not added to the two-way shear stress; for significant moments check it separately.</li>
+  <li>Not checked: development of footing bars from the column face, column-to-footing bearing and dowels (&sect;16.3), settlement, sliding and uplift, frost depth and the geotechnical bearing capacity itself; q<sub>a</sub> must come from the geotechnical report.</li>
+  <li>Normal-weight concrete only (&lambda; = 1). f&prime;<sub>c</sub> above 10,000 psi is not allowed by the inputs because &radic;f&prime;<sub>c</sub> for shear is limited in &sect;22.5.3 and &sect;22.6.3.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>ACI Committee 318 (2019). Building Code Requirements for Structural Concrete (ACI 318-19) and Commentary. American Concrete Institute. &sect;13.2.6.2, &sect;13.2.7.1, &sect;13.3.3.3, Table 22.5.5.1, &sect;22.5.5.1.3, Table 22.6.5.2, &sect;8.6.1.1. <a href="https://www.concrete.org/store/productdetail.aspx?ItemID=318U19">concrete.org</a></li>
+  <li>ACI (2021). ACI Reinforced Concrete Design Handbook, MNL-17(21). American Concrete Institute (footing design examples).</li>
+  <li>ASCE/SEI 7-22 (2022). Minimum Design Loads and Associated Criteria for Buildings and Other Structures, &sect;2.3 strength load combinations. American Society of Civil Engineers.</li>
+  <li>Wight, J. K. (2016). Reinforced Concrete: Mechanics and Design, 7th ed. Pearson. Ch. 15 (footings).</li>
+  <li>Bowles, J. E. (1996). Foundation Analysis and Design, 5th ed. McGraw-Hill. Ch. 8 and 9 (spread footings, eccentric loads).</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,sig,svg,pal}=AK;
+/* ASTM A615 nominal bar diameters (in) and areas (in^2) */
+const BAR={4:[0.500,0.20],5:[0.625,0.31],6:[0.750,0.44],7:[0.875,0.60],8:[1.000,0.79],9:[1.128,1.00],10:[1.270,1.27],11:[1.410,1.56]};
+const beta1=fc=>fc<=4000?0.85:fc>=8000?0.65:0.85-0.05*(fc-4000)/1000;
+
+/* ---------- pressure model ---------- */
+/* returns q(x), x in ft from footing centre along L, positive toward the high side */
+function pressure(N,M,B,L){const e=N>0?Math.abs(M)/N:NaN,A=B*L;
+ if(!(N>0)||!(B>0)||!(L>0))return{e,q:()=>NaN,qmax:NaN,qmin:NaN,kern:false,Lc:NaN,ok:false};
+ if(e<=L/6+1e-12){const qa=N/A,qb=12*N*e/(B*L**3);return{e,q:x=>qa+qb*x,qmax:qa*(1+6*e/L),qmin:qa*(1-6*e/L),kern:true,Lc:L,ok:true}}
+ if(e>=L/2)return{e,q:()=>NaN,qmax:Infinity,qmin:0,kern:false,Lc:0,ok:false};
+ const Lc=3*(L/2-e),qm=2*N/(3*B*(L/2-e)),x0=L/2-Lc;return{e,q:x=>x<x0?0:qm*(x-x0)/Lc,qmax:qm,qmin:0,kern:false,Lc,ok:true}}
+/* Simpson integral of fn over [a,b] */
+function simp(fn,a,b,n=400){if(!(b>a))return 0;const h=(b-a)/n;let s=fn(a)+fn(b);for(let i=1;i<n;i++)s+=fn(a+i*h)*(i%2?4:2);return s*h/3}
+const lamS=d=>Math.min(1,Math.sqrt(2/(1+d/10)));
+/* As from Mu (kip-ft), width bw (in), d (in), fc, fy ksi */
+function asFlex(Mu,bw,d,fc,fy,phi){const Rn=Mu*12/(phi*bw*d*d),disc=1-2*Rn/(0.85*fc);return{Rn,As:disc>=0?0.85*fc/fy*(1-Math.sqrt(disc))*bw*d:NaN}}
+function bars(AsReq,width,cover,db,Ab,smax){const clr=width-2*cover-db;let n=Math.max(2,Math.ceil(AsReq/Ab-1e-9));const nS=Math.ceil(clr/smax-1e-9)+1;n=Math.max(n,nS);return{n,As:n*Ab,s:clr/(n-1)}}
+
+/* ---------- core check for given plan and thickness ---------- */
+function core(S,B,L,h){const r={B,L,h};const fcp=S.fc,fc=fcp/1000,fy=S.fy,[db,Ab]=BAR[S.bar]||[NaN,NaN],gc=S.gc/1000,gs=S.gs/1000,hf=h/12;
+ r.db=db;r.Ab=Ab;r.d=h-S.cover-db;r.dft=r.d/12;
+ // service
+ r.Ps=S.PD+S.PL;r.Ms=S.MD+S.ML;r.Wf=gc*hf*B*L;r.Ws=gs*Math.max(0,S.Df-hf)*B*L;r.N=r.Ps+r.Wf+r.Ws;
+ r.qnet=S.qa-gc*hf-gs*Math.max(0,S.Df-hf);r.Areq=r.qnet>0?r.Ps/r.qnet:NaN;
+ r.sv=pressure(r.N,r.Ms,B,L);
+ // factored (governing of 1.4D and 1.2D+1.6L by Pu)
+ const c1={P:S.k14*S.PD,M:S.k14*S.MD,n:`${S.k14}D`},c2={P:S.k12*S.PD+S.k16*S.PL,M:S.k12*S.MD+S.k16*S.ML,n:`${S.k12}D + ${S.k16}L`};const cu=c2.P>=c1.P?c2:c1;
+ r.Pu=cu.P;r.Mu=cu.M;r.combo=cu.n;r.Pu14=c1.P;r.Pu12=c2.P;
+ r.fu=pressure(r.Pu,r.Mu,B,L);const q=r.fu.q;
+ r.ok=r.d>0&&B>0&&L>0&&h>0&&r.Pu>0&&r.fu.ok&&fc>0;
+ if(!r.ok)return r;
+ const sq=Math.sqrt(fcp),ls=S.useLs?lamS(r.d):1;r.ls=ls;r.lsCalc=lamS(r.d);r.sq=sq;
+ // two-way
+ const b1p=S.c1+r.d,b2p=S.c2+r.d;r.b1p=b1p;r.b2p=b2p;r.bo=2*(b1p+b2p);r.beta=Math.max(S.c1,S.c2)/Math.min(S.c1,S.c2);
+ r.Vu2=Math.max(0,r.Pu-simp(q,-b1p/24,b1p/24)*b2p/12);r.vu2=r.Vu2*1000/(r.bo*r.d);
+ r.vcA=4,r.vcB=2+4/r.beta,r.vcC=2+S.alphaS*r.d/r.bo;r.vcK=Math.min(r.vcA,r.vcB,r.vcC);r.vcGov=r.vcK===r.vcA?'a':r.vcK===r.vcB?'b':'c';
+ r.vc2=ls*r.vcK*sq;r.phiVc2=S.phiV*r.vc2;r.u2=r.vu2/r.phiVc2;r.punchInside=b1p/12>=L||b2p/12>=B;
+ // flexure, L direction (bars parallel to L, width B)
+ const xf=S.c1/24;r.lL=L/2-xf;r.MuL=r.lL>0?B*simp(x=>q(x)*(x-xf),xf,L/2):0;
+ const yf=S.c2/24;r.lB=B/2-yf;r.MuB=r.lB>0?r.Pu/B*r.lB*r.lB/2*L/L:0; // pressure uniform across B; total per unit length = Pu/B
+ const fL=asFlex(r.MuL,B*12,r.d,fc,fy,S.phiF),fB=asFlex(r.MuB,L*12,r.d,fc,fy,S.phiF);
+ r.RnL=fL.Rn;r.RnB=fB.Rn;r.AsFL=fL.As;r.AsFB=fB.As;r.AsMinL=S.rhoMin*B*12*h;r.AsMinB=S.rhoMin*L*12*h;
+ r.AsReqL=Math.max(r.AsFL,r.AsMinL);r.AsReqB=Math.max(r.AsFB,r.AsMinB);
+ const bL=bars(r.AsReqL,B*12,S.cover,db,Ab,S.smax),bB=bars(r.AsReqB,L*12,S.cover,db,Ab,S.smax);
+ r.nL=bL.n;r.AsL=bL.As;r.sL=bL.s;r.nB=bB.n;r.AsB=bB.As;r.sB=bB.s;
+ r.flexOK=Number.isFinite(r.AsFL)&&Number.isFinite(r.AsFB);
+ // tension-controlled check for the provided steel
+ const b1=beta1(fcp),ety=fy/S.Es;const etOf=(As,bw)=>{const a=As*fy/(0.85*fc*bw),c=a/b1;return 0.003*(r.d-c)/c};
+ r.etL=etOf(r.AsL,B*12);r.etB=etOf(r.AsB,L*12);r.tcOK=Math.min(r.etL,r.etB)>=ety+0.003;
+ // short-direction band (rectangular)
+ r.betaF=Math.max(B,L)/Math.min(B,L);r.gBand=2/(r.betaF+1);
+ // one-way shear, L direction (section across width B at d beyond the face, high side)
+ const xs=xf+r.dft;r.xs1=xs;r.Vu1L=xs<L/2?B*simp(q,xs,L/2):0;r.rhoL=r.AsL/(B*12*r.d);
+ r.Vc1L=Math.min(8*ls*Math.cbrt(r.rhoL)*sq*B*12*r.d,5*sq*B*12*r.d)/1000;r.Vc1Lraw=8*ls*Math.cbrt(r.rhoL)*sq*B*12*r.d/1000;r.Vc1Lcap=5*sq*B*12*r.d/1000;
+ r.u1L=r.Vu1L/(S.phiV*r.Vc1L);
+ // one-way shear, B direction
+ const ys=yf+r.dft;r.ys1=ys;r.Vu1B=ys<B/2?r.Pu/B*(B/2-ys):0;r.rhoB=r.AsB/(L*12*r.d);
+ r.Vc1B=Math.min(8*ls*Math.cbrt(r.rhoB)*sq*L*12*r.d,5*sq*L*12*r.d)/1000;r.u1B=r.Vu1B/(S.phiV*r.Vc1B);
+ r.Vc1Lold=2*sq*B*12*r.d/1000;
+ // bearing
+ r.uBear=r.sv.ok?r.sv.qmax/S.qa:Infinity;
+ r.u1=Math.max(r.u1L,r.u1B);
+ return r}
+/* least h (in) meeting both shears for the plan given, scanning 1 in steps */
+function hReq(S,B,L){let h2=NaN,h1=NaN;for(let h=10;h<=96;h++){const c=core(S,B,L,h);if(!c.ok)continue;if(isNaN(h2)&&c.u2<=1)h2=h;if(isNaN(h1)&&c.u1<=1)h1=h;if(!isNaN(h1)&&!isNaN(h2))break}return{h2,h1,h:Math.max(h1,h2)}}
+/* size plan for a qa (0.5 ft steps, same ratio) and find h; three passes for self-weight */
+function sizeFor(S,qa,ratio){const T=Object.assign({},S,{qa});let h=S.h,B=NaN,L=NaN,res={};
+ for(let pass=0;pass<3;pass++){const c0=core(T,1,1,h);if(!(c0.qnet>0))return{B:NaN,L:NaN,h:NaN};
+  B=Math.max(1,Math.ceil(Math.sqrt(c0.Areq/ratio)*2)/2);L=Math.ceil(B*ratio*2)/2;
+  for(let k=0;k<80;k++){const c=core(T,B,L,h);if(c.sv.ok&&c.sv.qmax<=qa+1e-9)break;B+=0.5;L=Math.ceil(B*ratio*2)/2}
+  res=hReq(T,B,L);if(!Number.isFinite(res.h))break;h=res.h}
+ return{B,L,h:res.h,h1:res.h1,h2:res.h2}}
+/* plan meeting bearing (and kern when there is a moment) at the current h, 0.5 ft steps, fixed L/B */
+function sizePlan(S,ratio){const c0=core(S,1,1,S.h);if(!(c0.qnet>0))return{B:NaN,L:NaN};let B=Math.max(1,Math.ceil(Math.sqrt(c0.Areq/ratio)*2)/2),L=Math.ceil(B*ratio*2)/2;
+ for(let k=0;k<200;k++){const c=core(S,B,L,S.h);if(c.sv.ok&&c.sv.qmax<=S.qa+1e-9&&c.sv.kern)return{B,L};B+=0.5;L=Math.ceil(B*ratio*2)/2}return{B:NaN,L:NaN}}
+function calc(S){const B=S.shape==='sq'?S.B:S.B,L=S.shape==='sq'?S.B:Math.max(S.L,0);const r=core(S,B,L,S.h);r.shape=S.shape;
+ if(r.ok){r.util=Math.max(r.uBear,r.u2,r.u1L,r.u1B);r.gov=[['Bearing',r.uBear],['Two-way shear',r.u2],['One-way shear (L)',r.u1L],['One-way shear (B)',r.u1B]].sort((a,b)=>b[1]-a[1])[0][0];
+  r.kernOK=r.sv.kern;r.pass=r.util<=1+1e-9&&r.kernOK&&r.flexOK&&r.tcOK&&!r.punchInside}
+ else{r.util=NaN;r.pass=false}
+ return r}
+
+/* ---------- figure ---------- */
+function T(s,x,y,text,o={}){return svg('text',Object.assign({x,y,'font-size':14,fill:o.fill,text},o.attr||{}),s)}
+function draw(S,r){const P=pal(),s=$('#sec');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const defs=svg('defs',{},s);[['ar',P.ink],['arR',P.bad]].forEach(([id,c])=>{const m=svg('marker',{id,viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:6,markerHeight:6,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:c},m)});
+ const pt=svg('pattern',{id:'soil',width:10,height:10,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'},defs);svg('line',{x1:0,y1:0,x2:0,y2:10,stroke:P.mute,'stroke-width':1,'stroke-opacity':.35},pt);
+ const ink=P.ink,mute=P.mute,conc=P.dark?'#4a5568':'#d9d4c7',concE=P.dark?'#8592a6':'#8b8473',col=P.dark?'#6b7a90':'#a9a293';
+ const B=r.B,L=r.L;if(!(B>0&&L>0&&S.h>0)){T(s,520,260,'Enter a positive footing size',{fill:P.bad,attr:{'text-anchor':'middle'}});return}
+ const dim=(x1,y1,x2,y2,lab,o={})=>{svg('line',{x1,y1,x2,y2,stroke:ink,'stroke-width':1.2,'marker-start':'url(#ar)','marker-end':'url(#ar)'},s);
+  const mx=(x1+x2)/2,my=(y1+y2)/2,v=Math.abs(x1-x2)<1;T(s,mx+(o.dx||0),my+(o.dy||0),lab,{fill:ink,attr:Object.assign({'text-anchor':'middle','font-size':13,'font-weight':600},v?{transform:`rotate(-90 ${mx+(o.dx||0)} ${my+(o.dy||0)})`}:{})})};
+ /* ---- plan (right) ---- */
+ const pcx=625,pcy=200,ps=Math.min(300/L,280/B),pw=L*ps,ph=B*ps,px=pcx-pw/2,py=pcy-ph/2;
+ 
+ svg('rect',{x:px,y:py,width:pw,height:ph,fill:conc,stroke:concE,'stroke-width':2},s);
+ // bars (light)
+ if(r.ok){const nL=Math.min(r.nL,40),nB=Math.min(r.nB,40),cv=S.cover/12*ps;
+  for(let i=0;i<nL;i++){const y=py+cv+(ph-2*cv)*i/Math.max(1,nL-1);svg('line',{x1:px+cv,y1:y,x2:px+pw-cv,y2:y,stroke:P.mute,'stroke-width':1,'stroke-opacity':.45},s)}
+  for(let i=0;i<nB;i++){const x=px+cv+(pw-2*cv)*i/Math.max(1,nB-1);svg('line',{x1:x,y1:py+cv,x2:x,y2:py+ph-cv,stroke:P.mute,'stroke-width':1,'stroke-opacity':.45},s)}}
+ const c1=S.c1/12*ps,c2=S.c2/12*ps;
+ if(r.ok){// two-way perimeter
+  const w2=r.b1p/12*ps,h2=r.b2p/12*ps;svg('rect',{x:pcx-w2/2,y:pcy-h2/2,width:w2,height:h2,fill:P.gold,'fill-opacity':.15,stroke:P.gold,'stroke-width':2.2,'stroke-dasharray':'7 4'},s);
+  // one-way sections at d from faces
+  const dx=(S.c1/2+r.d)/12*ps,dy=(S.c2/2+r.d)/12*ps;
+  [-1,1].forEach(k=>{if(dx<pw/2)svg('line',{x1:pcx+k*dx,y1:py-6,x2:pcx+k*dx,y2:py+ph+6,stroke:P.bad,'stroke-width':2,'stroke-dasharray':'8 5'},s);
+   if(dy<ph/2)svg('line',{x1:px-6,y1:pcy+k*dy,x2:px+pw+6,y2:pcy+k*dy,stroke:P.series[0],'stroke-width':2,'stroke-dasharray':'8 5'},s)});
+  // high-pressure side shading
+  if(dx<pw/2)svg('rect',{x:pcx+dx,y:py,width:pw/2-dx,height:ph,fill:P.bad,'fill-opacity':.09},s)}
+ svg('rect',{x:pcx-c1/2,y:pcy-c2/2,width:c1,height:c2,fill:col,stroke:ink,'stroke-width':1.5},s);
+ dim(px,py-22,px+pw,py-22,`L = ${f(L,2)} ft`,{dy:-6});dim(px+pw+22,py,px+pw+22,py+ph,`B = ${f(B,2)} ft`,{dx:12});
+ T(s,px,py+ph+35,'Plan',{fill:mute,attr:{'font-weight':700,'font-size':13}});
+ if(r.Ms!==0||r.Mu!==0){svg('path',{d:`M${pcx-30},${py+ph+30} L${pcx+30},${py+ph+30}`,stroke:P.bad,'stroke-width':2,'marker-end':'url(#arR)'},s);T(s,pcx+38,py+ph+35,`e along L`,{fill:P.bad,attr:{'font-size':12}})}
+ /* ---- section (bottom left) ---- */
+ const scx=235,ss=Math.min(380/L,140/Math.max(S.Df,S.h/12+0.5)),sw=L*ss,sh=S.h/12*ss,sxL=scx-sw/2,yBot=428,yTop=yBot-sh,yGr=yBot-Math.max(S.Df,S.h/12)*ss;
+ svg('rect',{x:sxL-30,y:yGr,width:sw+60,height:yBot-yGr,fill:'url(#soil)'},s);
+ svg('line',{x1:sxL-40,y1:yGr,x2:sxL+sw+40,y2:yGr,stroke:P.ok,'stroke-width':2.5},s);
+ svg('rect',{x:sxL,y:yTop,width:sw,height:sh,fill:conc,stroke:concE,'stroke-width':2},s);
+ const cw=S.c1/12*ss;svg('rect',{x:scx-cw/2,y:yGr-40,width:cw,height:yTop-yGr+40,fill:col,stroke:ink,'stroke-width':1.2},s);
+ // bottom bars
+ if(r.ok){const yb=yBot-(S.cover+r.db/2)/12*ss;svg('line',{x1:sxL+S.cover/12*ss,y1:yb,x2:sxL+sw-S.cover/12*ss,y2:yb,stroke:ink,'stroke-width':2.2},s);
+  // d line, critical sections
+  const xd=scx+(S.c1/2+r.d)/12*ss;if(xd<sxL+sw)svg('line',{x1:xd,y1:yTop-10,x2:xd,y2:yBot+4,stroke:P.bad,'stroke-width':1.8,'stroke-dasharray':'6 4'},s);
+  const x2=scx+r.b1p/24*ss;svg('line',{x1:x2,y1:yTop-10,x2,y2:yBot+4,stroke:P.gold,'stroke-width':1.8,'stroke-dasharray':'6 4'},s);
+  svg('line',{x1:scx-r.b1p/24*ss,y1:yTop-10,x2:scx-r.b1p/24*ss,y2:yBot+4,stroke:P.gold,'stroke-width':1.8,'stroke-dasharray':'6 4'},s)}
+ dim(sxL-18,yTop,sxL-18,yBot,`h ${f(S.h,0)} in`,{dx:-9});
+ if(S.Df*ss>sh+8)dim(sxL+sw+18,yGr,sxL+sw+18,yBot,`Df ${f(S.Df,1)} ft`,{dx:10});
+ // service pressure diagram
+ if(r.sv.ok&&Number.isFinite(r.sv.qmax)){const qs=Math.max(r.sv.qmax,S.qa),k=60/qs,q=r.sv.q,pts=[];for(let i=0;i<=40;i++){const x=-L/2+L*i/40;pts.push([scx+x*ss,yBot+q(x)*k])}
+  svg('path',{d:`M${sxL},${yBot} `+pts.map(p=>`L${p[0]},${p[1]}`).join(' ')+` L${sxL+sw},${yBot} Z`,fill:P.series[0],'fill-opacity':.2,stroke:P.series[0],'stroke-width':2},s);
+  svg('line',{x1:sxL,y1:yBot+S.qa*k,x2:sxL+sw,y2:yBot+S.qa*k,stroke:r.uBear>1?P.bad:P.ok,'stroke-width':1.5,'stroke-dasharray':'5 4'},s);
+  T(s,sxL+sw+6,yBot+r.sv.qmax*k+4,`${f(r.sv.qmax,2)} ksf`,{fill:ink,attr:{'font-size':12,'font-weight':600}});
+  T(s,sxL-6,yBot+r.sv.qmin*k+4,`${f(r.sv.qmin,2)}`,{fill:ink,attr:{'font-size':12,'text-anchor':'end'}});
+  T(s,scx,yBot+S.qa*k+16,`qa = ${f(S.qa,2)} ksf`,{fill:r.uBear>1?P.bad:P.ok,attr:{'font-size':12,'text-anchor':'middle'}})}
+ // load arrow
+ svg('line',{x1:scx,y1:yGr-78,x2:scx,y2:yGr-44,stroke:ink,'stroke-width':2.5,'marker-end':'url(#ar)'},s);
+ T(s,scx+12,yGr-58,`P = ${f(r.Ps,0)} k${r.Ms?`, M = ${f(r.Ms,0)} k-ft`:''}`,{fill:ink,attr:{'font-size':13,'font-weight':600}});
+ T(s,sxL-30,yGr-10,'Section along L',{fill:mute,attr:{'font-weight':700,'font-size':13}});
+ AK.legend($('#legend'),[[P.gold,'Two-way perimeter at d/2',true],[P.bad,'One-way section across B (L direction)',true],[P.series[0],'One-way section across L (B direction)',true],[P.series[0],'Service pressure']]);
+}
+
+/* ---------- live proof (Part 1) ---------- */
+function live(S,r){const st=[];
+ st.push({t:'Service load and footing weight',tex:`P_s=${tf(S.PD,1)}+${tf(S.PL,1)}=${tf(r.Ps,1)}\\ \\text{k},\\ W_f=${tf(S.gc/1000,3)}(${tf(S.h/12,3)})(${tf(r.B,2)})(${tf(r.L,2)})=${tf(r.Wf,2)}\\ \\text{k},\\ W_s=${tf(r.Ws,2)}\\ \\text{k}`});
+ st.push({t:'Net allowable and required area',tex:`q_{net}=q_a-\\gamma_ch-\\gamma_s(D_f-h)=${tf(S.qa,2)}-${tf(S.gc/1000*S.h/12,3)}-${tf(S.gs/1000*Math.max(0,S.Df-S.h/12),3)}=${tf(r.qnet,3)}\\ \\text{ksf},\\ A_{req}=\\frac{${tf(r.Ps,1)}}{${tf(r.qnet,3)}}=${tf(r.Areq,1)}\\ \\text{ft}^2`,x:`Provided ${f(r.B,2)} × ${f(r.L,2)} = ${f(r.B*r.L,2)} ft².`});
+ st.push({t:'Eccentricity and service pressure',tex:r.sv.kern?`e=\\frac{M_s}{N}=\\frac{${tf(r.Ms,1)}}{${tf(r.N,1)}}=${tf(r.sv.e,3)}\\ \\text{ft}\\le\\frac{L}{6}=${tf(r.L/6,3)},\\ q=\\frac{${tf(r.N,1)}}{${tf(r.B*r.L,2)}}\\Big(1\\pm\\frac{6(${tf(r.sv.e,3)})}{${tf(r.L,2)}}\\Big)=${tf(r.sv.qmax,3)},\\ ${tf(r.sv.qmin,3)}\\ \\text{ksf}`:`e=${tf(r.sv.e,3)}>\\frac{L}{6}=${tf(r.L/6,3)}\\ \\Rightarrow\\ q_{max}=\\frac{2N}{3B(L/2-e)}=${tf(r.sv.qmax,3)}\\ \\text{ksf}`,x:`q<sub>max</sub> / q<sub>a</sub> = ${f(r.uBear*100,1)}%.`});
+ if(!r.ok){st.push({t:'Structural checks not possible',tex:`d=h-\\text{cover}-d_b=${tf(r.d,2)}\\ \\text{in},\\ P_u=${tf(r.Pu,1)}\\ \\text{k}`,x:'Requires d > 0, P<sub>u</sub> > 0 and the factored resultant inside the base.'});AK.steps($('#live'),st);return}
+ st.push({t:'Factored loads and net pressure',tex:`P_u=\\max(${tf(r.Pu14,1)},\\,${tf(r.Pu12,1)})=${tf(r.Pu,1)}\\ \\text{k},\\ M_u=${tf(r.Mu,1)}\\ \\text{k-ft},\\ q_u=\\frac{P_u}{BL}\\Big(1\\pm\\frac{6e_u}{L}\\Big)\\to ${tf(r.fu.qmax,3)},\\ ${tf(r.fu.qmin,3)}\\ \\text{ksf}`,x:`Governing combination ${r.combo}; e<sub>u</sub> = ${f(r.fu.e,3)} ft${r.fu.kern?'':' (partial contact)'}.`});
+ st.push({t:'Effective depth and size effect',tex:`d=h-c_c-d_b=${tf(S.h,1)}-${tf(S.cover,2)}-${tf(r.db,3)}=${tf(r.d,3)}\\ \\text{in},\\ \\lambda_s=\\sqrt{\\frac{2}{1+d/10}}=\\sqrt{\\frac{2}{1+${tf(r.d/10,4)}}}=${tf(r.lsCalc,4)}${S.useLs?'':'\\to1.0\\ (\\S13.2.6.2)'}`,x:S.useLs?'λ<sub>s</sub> applied (conservative).':'λ<sub>s</sub> neglected as permitted by §13.2.6.2 for isolated footings.'});
+ st.push({t:'Two-way shear demand',tex:`b_o=2(${tf(S.c1,1)}+${tf(r.d,2)})+2(${tf(S.c2,1)}+${tf(r.d,2)})=${tf(r.bo,2)}\\ \\text{in},\\ V_u=P_u-\\iint q_udA=${tf(r.Vu2,2)}\\ \\text{k},\\ v_u=\\frac{${tf(r.Vu2*1000,0)}}{${tf(r.bo,2)}(${tf(r.d,3)})}=${tf(r.vu2,1)}\\ \\text{psi}`});
+ st.push({t:'Two-way shear capacity (Table 22.6.5.2)',tex:`v_c=\\lambda_s\\sqrt{f'_c}\\min\\Big(4,\\ 2+\\tfrac{4}{${tf(r.beta,2)}},\\ 2+\\tfrac{${S.alphaS}(${tf(r.d,2)})}{${tf(r.bo,1)}}\\Big)=${tf(r.ls,3)}(${tf(r.sq,2)})\\min(${tf(r.vcA,2)},${tf(r.vcB,2)},${tf(r.vcC,2)})=${tf(r.vc2,1)}\\ \\text{psi}`,x:`Expression (${r.vcGov}) governs. φv<sub>c</sub> = ${S.phiV}(${f(r.vc2,1)}) = ${f(r.phiVc2,1)} psi; v<sub>u</sub>/φv<sub>c</sub> = ${f(r.u2*100,1)}%.`});
+ st.push({t:'Flexure at the column face, bars parallel to L',tex:`M_u=B\\int_{c_1/2}^{L/2}q_u(x)(x-\\tfrac{c_1}{2})dx=${tf(r.MuL,1)}\\ \\text{k-ft},\\ R_n=\\frac{M_u}{\\phi b d^2}=${tf(r.RnL*1000,1)}\\ \\text{psi},\\ A_s=${tf(r.AsFL,3)}\\ \\text{in}^2`,x:`Cantilever ℓ = ${f(r.lL,3)} ft, b = ${f(r.B*12,1)} in. A<sub>s,min</sub> = ${S.rhoMin}(${f(r.B*12,1)})(${f(S.h,1)}) = ${f(r.AsMinL,3)} in². Provide ${r.nL} #${S.bar} (${f(r.AsL,2)} in², s = ${f(r.sL,2)} in).`});
+ st.push({t:'Flexure at the column face, bars parallel to B',tex:`M_u=\\frac{P_u}{B}\\frac{\\ell_B^2}{2}=\\frac{${tf(r.Pu,1)}}{${tf(r.B,2)}}\\cdot\\frac{${tf(r.lB,3)}^2}{2}=${tf(r.MuB,1)}\\ \\text{k-ft},\\ A_s=${tf(r.AsFB,3)}\\ \\text{in}^2`,x:`A<sub>s,min</sub> = ${f(r.AsMinB,3)} in². Provide ${r.nB} #${S.bar} (${f(r.AsB,2)} in², s = ${f(r.sB,2)} in).${r.betaF>1.0001?` Short-direction band (§13.3.3.3): 2/(β+1) = ${f(r.gBand,3)} of these bars within the central width ${f(Math.min(r.B,r.L),2)} ft.`:''} ε<sub>t</sub> = ${f(Math.min(r.etL,r.etB),4)}, tension-controlled ${r.tcOK?'yes':'no'}.`});
+ st.push({t:'One-way shear, section across B at d from the face',tex:`V_u=B\\int_{c_1/2+d}^{L/2}q_u\\,dx=${tf(r.Vu1L,2)}\\ \\text{k},\\ \\rho_w=\\frac{${tf(r.AsL,2)}}{${tf(r.B*12,1)}(${tf(r.d,2)})}=${tf(r.rhoL,5)}`,x:'Footing has no stirrups: A<sub>v</sub> &lt; A<sub>v,min</sub>, so Table 22.5.5.1 Eq. (c) applies.'});
+ st.push({t:'One-way shear capacity, Eq. (c)',tex:`V_c=8\\lambda_s(\\rho_w)^{1/3}\\sqrt{f'_c}\\,b_wd=8(${tf(r.ls,3)})(${tf(Math.cbrt(r.rhoL),4)})(${tf(r.sq,2)})(${tf(r.B*12,1)})(${tf(r.d,2)})=${tf(r.Vc1Lraw,1)}\\ \\text{k}\\ (\\le5\\sqrt{f'_c}b_wd=${tf(r.Vc1Lcap,1)})`,x:`φV<sub>c</sub> = ${f(S.phiV*r.Vc1L,1)} k; V<sub>u</sub>/φV<sub>c</sub> = ${f(r.u1L*100,1)}%. For comparison the ACI 318-14 value 2√f′c b<sub>w</sub>d = ${f(r.Vc1Lold,1)} k.`});
+ st.push({t:'One-way shear, section across L at d from the face',tex:`V_u=\\frac{P_u}{B}\\Big(\\frac{B}{2}-\\frac{c_2}{2}-d\\Big)=${tf(r.Vu1B,2)}\\ \\text{k},\\ \\rho_w=${tf(r.rhoB,5)},\\ V_c=${tf(r.Vc1B,1)}\\ \\text{k}`,x:`V<sub>u</sub>/φV<sub>c</sub> = ${f(r.u1B*100,1)}%.`});
+ AK.steps($('#live'),st)}
+const asc=t=>String(t).replace(/φ/g,'phi ').replace(/γ/g,'gamma ').replace(/≤/g,'<=').replace(/≥/g,'>=').replace(/ε/g,'eps').replace(/β/g,'beta').replace(/ρ/g,'rho').replace(/λ/g,'lambda').replace(/[′’]/g,"'").replace(/²/g,'2').replace(/√/g,'sqrt').replace(/\s+/g,' ');
+function compLines(S,r){const L=[];let i=0;const p=t=>L.push(`${++i}. ${t}`);
+ p(`Ps = ${f(r.Ps,2)} k; Wf = ${f(r.Wf,2)} k; Ws = ${f(r.Ws,2)} k; N = ${f(r.N,2)} k; Ms = ${f(r.Ms,2)} k-ft`);
+ p(`q_net = qa - gc h - gs (Df - h) = ${f(r.qnet,3)} ksf; A_req = Ps/q_net = ${f(r.Areq,2)} ft2; provided ${f(r.B*r.L,2)} ft2`);
+ p(`e = Ms/N = ${f(r.sv.e,4)} ft (L/6 = ${f(r.L/6,4)}); q_max = ${f(r.sv.qmax,3)} ksf, q_min = ${f(r.sv.qmin,3)} ksf vs qa = ${f(S.qa,2)} ksf`);
+ if(!r.ok){p('Structural checks not possible (d <= 0, Pu <= 0 or resultant outside base).');return L}
+ p(`Pu = max(${r.Pu14.toFixed(1)}, ${r.Pu12.toFixed(1)}) = ${f(r.Pu,2)} k (${r.combo}); Mu = ${f(r.Mu,2)} k-ft; qu = ${f(r.fu.qmax,3)} / ${f(r.fu.qmin,3)} ksf`);
+ p(`d = h - cover - db = ${f(r.d,3)} in; lambda_s = sqrt(2/(1+d/10)) = ${f(r.lsCalc,4)} (${S.useLs?'applied':'neglected per 13.2.6.2'})`);
+ p(`Two-way: bo = ${f(r.bo,2)} in; Vu = ${f(r.Vu2,2)} k; vu = ${f(r.vu2,1)} psi; vc = ${f(r.ls,3)} x ${f(r.sq,2)} x min(${f(r.vcA,2)}, ${f(r.vcB,2)}, ${f(r.vcC,2)}) = ${f(r.vc2,1)} psi; phi vc = ${f(r.phiVc2,1)} psi -> ${f(r.u2*100,1)}%`);
+ p(`Flexure L-bars: Mu = ${f(r.MuL,2)} k-ft; As,flex = ${f(r.AsFL,3)}; As,min = ${f(r.AsMinL,3)} in2; provide ${r.nL} #${S.bar} = ${f(r.AsL,2)} in2 @ ${f(r.sL,2)} in`);
+ p(`Flexure B-bars: Mu = ${f(r.MuB,2)} k-ft; As,flex = ${f(r.AsFB,3)}; As,min = ${f(r.AsMinB,3)} in2; provide ${r.nB} #${S.bar} = ${f(r.AsB,2)} in2 @ ${f(r.sB,2)} in${r.betaF>1.0001?`; band fraction 2/(beta+1) = ${f(r.gBand,3)}`:''}`);
+ p(`One-way (L): Vu = ${f(r.Vu1L,2)} k; rho_w = ${f(r.rhoL,5)}; Vc = 8 lambda_s rho_w^(1/3) sqrt(f'c) bw d = ${f(r.Vc1L,2)} k; phi Vc = ${f(S.phiV*r.Vc1L,2)} k -> ${f(r.u1L*100,1)}%`);
+ p(`One-way (B): Vu = ${f(r.Vu1B,2)} k; rho_w = ${f(r.rhoB,5)}; Vc = ${f(r.Vc1B,2)} k; phi Vc = ${f(S.phiV*r.Vc1B,2)} k -> ${f(r.u1B*100,1)}%`);
+ return L}
+
+/* ---------- charts ---------- */
+const alpha=(c,a)=>{const m=String(c).match(/[\d.]+/g);if(c[0]==='#'){const n=parseInt(c.slice(1),16);return`rgba(${n>>16&255},${n>>8&255},${n&255},${a})`}return m?`rgba(${m[0]},${m[1]},${m[2]},${a})`:c};
+let HC={key:'',data:null};
+function curveH(S){const ratio=S.shape==='sq'?1:Math.max(S.L,0.1)/Math.max(S.B,0.1),key=JSON.stringify([S,ratio]);if(HC.key===key)return HC.data;
+ const pts=[];for(let q=1.5;q<=8.001;q+=0.25){const z=sizeFor(S,q,ratio);pts.push(Object.assign({q},z))}HC={key,data:pts};return pts}
+function cfgH(P){const S=APP.S,r=APP.R,o=AK.chartBase(P,'Allowable bearing qa (ksf)','Required thickness h (in)');const pts=curveH(S);
+ o.plugins.tooltip.callbacks={label:c=>{const z=c.raw;return z.B?`${c.dataset.label}: ${z.y} in  (plan ${f(z.B,1)} × ${f(z.L,1)} ft)`:`${c.dataset.label}: ${c.parsed.y}`}};
+ const ds=[{label:'Governing h',data:pts.filter(z=>Number.isFinite(z.h)).map(z=>({x:z.q,y:z.h,B:z.B,L:z.L})),borderColor:alpha(P.series[0],0.45),backgroundColor:P.series[0],borderWidth:7,pointRadius:2.5},
+  {label:'Two-way shear',data:pts.filter(z=>Number.isFinite(z.h2)).map(z=>({x:z.q,y:z.h2,B:z.B,L:z.L})),borderColor:P.gold,borderWidth:2.2,borderDash:[6,4],pointRadius:0},
+  {label:'One-way shear',data:pts.filter(z=>Number.isFinite(z.h1)).map(z=>({x:z.q,y:z.h1,B:z.B,L:z.L})),borderColor:P.bad,borderWidth:2.2,borderDash:[3,3],pointRadius:0},
+  {label:'This design',type:'scatter',data:r&&r.ok?[{x:S.qa,y:S.h}]:[],backgroundColor:r&&r.pass?P.ok:P.bad,borderColor:'#fff',pointRadius:7}];
+ o.scales.x.min=1.5;o.scales.x.max=8;return{type:'line',data:{datasets:ds},options:o}}
+function cfgP(P){const S=APP.S,r=APP.R,o=AK.chartBase(P,'Distance from footing centre along L (ft)','Pressure (ksf)');if(!r||!(r.L>0))return{type:'line',data:{datasets:[]},options:o};
+ const L=r.L,N=60,sv=[],fu=[];for(let i=0;i<=N;i++){const x=-L/2+L*i/N;sv.push({x,y:r.sv.q(x)});fu.push({x,y:r.fu.q(x)})}
+ const ymax=Math.max(S.qa,r.sv.qmax||0,r.fu.qmax||0)*1.15||1;o.scales.x.min=-L/2;o.scales.x.max=L/2;o.scales.y.min=0;o.scales.y.max=Math.ceil(ymax*2)/2;
+ const vl=(x,lab,c,d)=>({label:lab,data:[{x,y:0},{x,y:o.scales.y.max}],borderColor:c,borderWidth:1.5,borderDash:d,pointRadius:0});
+ const ds=[{label:'Service gross q',data:sv,borderColor:P.series[0],backgroundColor:alpha(P.series[0],0.18),fill:true,borderWidth:2.5,pointRadius:0},{label:'Factored net qu',data:fu,borderColor:P.series[3],borderWidth:2.5,pointRadius:0},
+  {label:'qa',data:[{x:-L/2,y:S.qa},{x:L/2,y:S.qa}],borderColor:P.ok,borderDash:[6,5],borderWidth:2,pointRadius:0}];
+ if(r.ok){ds.push(vl(S.c1/24,'Column face',P.mute,[]));if(r.xs1<L/2)ds.push(vl(r.xs1,'One-way section (d)',P.bad,[6,4]));ds.push(vl(r.b1p/24,'Two-way section (d/2)',P.gold,[3,3]))}
+ return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'structural.spread-footing',
+ defaults:{proj:'Sample: municipal building addition, interior column C-4',by:'',PD:120,PL:80,MD:10,ML:15,qa:3,Df:4,gs:120,gc:150,shape:'sq',B:9.5,L:9.5,h:24,c1:18,c2:18,fc:3000,fy:60,bar:6,cover:3,useLs:true,k14:1.4,k12:1.2,k16:1.6,phiV:0.75,phiF:0.9,alphaS:40,rhoMin:0.0018,smax:18,Es:29000},
+ forms:{
+  '#inLoad':[{grid:2,fields:[{k:'PD',label:'Dead P<sub>D</sub>',unit:'k',type:'number',min:0,max:5000,step:1},{k:'PL',label:'Live P<sub>L</sub>',unit:'k',type:'number',min:0,max:5000,step:1}]},
+   {grid:2,fields:[{k:'MD',label:'Dead M<sub>D</sub>',unit:'k-ft',type:'number',min:-2000,max:2000,step:1},{k:'ML',label:'Live M<sub>L</sub>',unit:'k-ft',type:'number',min:-2000,max:2000,step:1}]},
+   {html:'<p class="note">Moment about the B axis (eccentricity along L). Factored loads use the larger P<sub>u</sub> of 1.4D and 1.2D + 1.6L; wind, seismic or snow combinations must be checked separately.</p>'}],
+  '#inSoil':[{k:'qa',label:'Allowable bearing q<sub>a</sub> (gross)',unit:'ksf',type:'range',min:0.5,max:20,smin:1,smax:10,step:0.1,hint:'Sample value. Use the allowable from the geotechnical report.'},
+   {grid:3,fields:[{k:'Df',label:'Depth D<sub>f</sub>',unit:'ft',type:'number',min:0,max:20,step:0.25},{k:'gs',label:'γ<sub>soil</sub>',unit:'pcf',type:'number',min:60,max:150,step:5},{k:'gc',label:'γ<sub>conc</sub>',unit:'pcf',type:'number',min:100,max:160,step:5}]},
+   {html:'<p class="note">D<sub>f</sub> = grade to bottom of footing. Set it below the frost depth adopted by the local building code (sample: 4 ft).</p>'}],
+  '#inFtg':[{k:'shape',label:'Plan shape',type:'seg',options:[['sq','Square'],['rect','Rectangular']]},
+   {grid:2,fields:[{k:'B',label:'Width B',unit:'ft',type:'number',min:2,max:40,step:0.5},{k:'L',label:'Length L',unit:'ft',type:'number',min:2,max:60,step:0.5,show:S=>S.shape==='rect'}]},
+   {k:'h',label:'Thickness h',unit:'in',type:'range',min:10,max:96,smin:12,smax:60,step:1},
+   {grid:2,fields:[{k:'c1',label:'Column c<sub>1</sub> (along L)',unit:'in',type:'number',min:6,max:96,step:1},{k:'c2',label:'Column c<sub>2</sub> (along B)',unit:'in',type:'number',min:6,max:96,step:1}]}],
+  '#inMat':[{k:'fc',label:"f′c",unit:'psi',type:'range',min:2500,max:10000,smin:2500,smax:8000,step:250},
+   {k:'fy',label:'Reinforcement grade',type:'seg',options:[[40,'Gr 40'],[60,'Gr 60'],[80,'Gr 80']]},
+   {grid:2,fields:[{k:'bar',label:'Bar size',type:'select',options:Object.keys(BAR).map(n=>[+n,`#${n}`])},{k:'cover',label:'Clear cover',unit:'in',type:'number',min:1.5,max:6,step:0.25}]},
+   {html:'<p class="note">3 in cover for concrete cast against and permanently in contact with ground (ACI 318-19 Table 20.5.1.3.1).</p>'},
+   {k:'useLs',label:'Apply size effect factor λ<sub>s</sub> (§13.2.6.2 permits neglecting it for isolated footings)',type:'check'}],
+  '#inCode':[{grid:3,fields:[{k:'k14',label:'1.4D factor',type:'number',min:1,max:2,step:0.05},{k:'k12',label:'D factor',type:'number',min:1,max:2,step:0.05},{k:'k16',label:'L factor',type:'number',min:1,max:2,step:0.05}]},
+   {grid:3,fields:[{k:'phiV',label:'φ shear',type:'number',min:0.5,max:1,step:0.05},{k:'phiF',label:'φ flexure',type:'number',min:0.5,max:1,step:0.05},{k:'alphaS',label:'α<sub>s</sub>',type:'number',min:20,max:40,step:10}]},
+   {grid:3,fields:[{k:'rhoMin',label:'ρ<sub>min</sub> (A<sub>g</sub>)',type:'number',min:0.001,max:0.005,step:0.0001},{k:'smax',label:'Max spacing',unit:'in',type:'number',min:6,max:24,step:1},{k:'Es',label:'E<sub>s</sub>',unit:'ksi',type:'number',min:20000,max:32000,step:100}]},
+   {html:'<p class="note">Defaults: ASCE 7 combinations 1.4D and 1.2D + 1.6L; ACI 318-19 φ = 0.75 shear, 0.90 tension-controlled flexure; α<sub>s</sub> = 40 for a column interior to the footing; 0.0018A<sub>g</sub> minimum (§8.6.1.1). Maximum bar spacing 18 in is a typical value; confirm with the governing edition.</p>'}]},
+ calc,
+ render(S,r){
+  $('#rv').textContent=f(r.util*100,0);$('#ru').textContent='%';
+  $('#rk').textContent=r.ok?`Governing: ${r.gov}`:'Governing utilisation';
+  $('#rs').textContent=r.ok?`q max ${f(r.sv.qmax,2)} / qa ${f(S.qa,2)} ksf · ${r.nL} #${S.bar} L, ${r.nB} #${S.bar} B`:'Checks not possible for these inputs';
+  $('#plOut').textContent=`${f(r.B,2)} × ${f(r.L,2)} ft × ${f(S.h,0)} in; A req ${f(r.Areq,1)} ft²`;
+  const W=[];
+  if(!(r.qnet>0))W.push({t:`Net allowable bearing ${f(r.qnet,2)} ksf ≤ 0: footing and soil weight exceed q<sub>a</sub>. Reduce D<sub>f</sub> or h, or obtain a higher q<sub>a</sub>.`,cls:'bad'});
+  if(!r.sv.ok&&r.Ps>0)W.push({t:`Service resultant outside the base (e = ${f(r.sv.e,2)} ft ≥ L/2). Lengthen the footing.`,cls:'bad'});
+  if(r.ok){
+   if(r.uBear>1&&r.qnet>0){const z=sizePlan(S,r.L/r.B);W.push({t:`q<sub>max</sub> = ${f(r.sv.qmax,2)} ksf exceeds q<sub>a</sub> = ${f(S.qa,2)} ksf (A<sub>req</sub> = ${f(r.Areq,1)} ft² for concentric load). ${Number.isFinite(z.B)?`Smallest plan at this L/B in 0.5 ft steps meeting bearing${r.Ms?' and kern':''}: ${f(z.B,1)} × ${f(z.L,1)} ft.`:''}`,cls:'bad'})}
+   if(!r.kernOK)W.push({t:`Service e = ${f(r.sv.e,3)} ft > L/6 = ${f(r.L/6,3)} ft: partial contact (${f(r.sv.Lc,2)} ft of ${f(r.L,2)} ft). Lengthen L or reduce moment.`,cls:'bad'});
+   if(r.u2>1)W.push({t:`Two-way shear: v<sub>u</sub> = ${f(r.vu2,1)} psi > φv<sub>c</sub> = ${f(r.phiVc2,1)} psi. Increase h (chart gives the required thickness) or f′c.`,cls:'bad'});
+   if(r.u1L>1||r.u1B>1)W.push({t:`One-way shear: V<sub>u</sub>/φV<sub>c</sub> = ${f(Math.max(r.u1L,r.u1B)*100,0)}% (${r.u1L>=r.u1B?'section across B':'section across L'}). Increase h, or add flexural steel (V<sub>c</sub> rises with ρ<sub>w</sub><sup>1/3</sup>).`,cls:'bad'});
+   if(r.punchInside)W.push({t:'Two-way critical perimeter falls outside the footing; footing is too small for the column.',cls:'bad'});
+   if(!r.flexOK)W.push({t:'Flexure: no singly reinforced solution at this d. Increase h.',cls:'bad'});
+   if(!r.tcOK&&r.flexOK)W.push({t:`Flexural steel not tension-controlled (ε<sub>t</sub> = ${f(Math.min(r.etL,r.etB),4)}). Increase h.`,cls:'bad'});
+   if(Math.abs(r.Mu)>0)W.push(`Moment transfer by eccentric shear (γ<sub>v</sub>M<sub>u</sub>) is not included in the two-way check; M<sub>u</sub> = ${f(r.Mu,1)} k-ft.`);
+   if(r.beta>2)W.push(`Column aspect ratio β = ${f(r.beta,2)} > 2: two-way expression (b) reduces v<sub>c</sub>.`);
+   if(S.shape==='rect'&&r.betaF>1.0001){const nS=r.B<=r.L?r.nB:r.nL;W.push({t:`Rectangular footing: place ${f(r.gBand*100,0)}% of the short-direction bars (${Math.ceil(r.gBand*nS)} of ${nS} bars parallel to ${r.B<=r.L?'B':'L'}) within the ${f(Math.min(r.B,r.L),2)} ft band centred on the column (§13.3.3.3).`,cls:'ok'})}
+   if(!S.useLs&&r.lsCalc<1)W.push(`λ<sub>s</sub> = ${f(r.lsCalc,3)} neglected per §13.2.6.2; shear capacities are ${f((1/r.lsCalc-1)*100,0)}% higher than with λ<sub>s</sub>.`);
+   if(S.Df<S.h/12)W.push('D<sub>f</sub> is less than the footing thickness; footing projects above grade.');
+   if(r.pass)W.push({t:`Bearing, kern, one-way shear, two-way shear and flexure checks satisfied. Bars: ${r.nL} #${S.bar} each way${r.nL!==r.nB?` (${r.nL} parallel to L, ${r.nB} parallel to B)`:''}.`,cls:'ok'})}
+  else if(r.qnet>0&&r.sv.ok)W.push({t:`Structural checks not possible: d = ${f(r.d,2)} in, P<sub>u</sub> = ${f(r.Pu,1)} k.`,cls:'bad'});
+  AK.warns($('#warns'),W);const st=$('#rst');st.hidden=false;st.className='status '+(r.pass?'ok':'bad');st.textContent=r.pass?'Meets all checks':'Does not meet';
+  AK.kpis($('#kpis'),[{l:'q max / q min (service)',v:`${f(r.sv.qmax,2)} / ${f(r.sv.qmin,2)}`,u:'ksf',cls:r.uBear>1?'bad':''},{l:'Eccentricity e / L/6',v:`${f(r.sv.e,2)} / ${f(r.L/6,2)}`,u:'ft',cls:r.sv.kern?'':'bad'},
+   {l:'Two-way vu / φvc',v:`${f(r.vu2,0)} / ${f(r.phiVc2,0)}`,u:'psi',cls:r.u2>1?'bad':''},{l:'One-way Vu / φVc (L)',v:`${f(r.Vu1L,0)} / ${f(S.phiV*r.Vc1L,0)}`,u:'k',cls:r.u1L>1?'bad':''},
+   {l:'One-way Vu / φVc (B)',v:`${f(r.Vu1B,0)} / ${f(S.phiV*r.Vc1B,0)}`,u:'k',cls:r.u1B>1?'bad':''},{l:'Mu at face (L / B)',v:`${f(r.MuL,0)} / ${f(r.MuB,0)}`,u:'k-ft'},
+   {l:'As req (L / B)',v:`${f(r.AsReqL,2)} / ${f(r.AsReqB,2)}`,u:'in²'},{l:'d / λs',v:`${f(r.d,2)} / ${f(r.ls,3)}`,u:''}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cH',cfgH);AK.chart('cP',cfgP)},
+ scenarios:{cols:[['Plan (ft)',(S,r)=>`${f(r.B,1)} × ${f(r.L,1)}`],['h (in)',S=>S.h],['qa (ksf)',S=>f(S.qa,1)],['q max (ksf)',(S,r)=>f(r.sv.qmax,2)],['Two-way',(S,r)=>f(r.u2*100,0)+'%'],['One-way',(S,r)=>f(r.u1*100,0)+'%'],['Bars',(S,r)=>`${r.nL}/${r.nB} #${S.bar}`],['Status',(S,r)=>r.pass?'Meets':'Does not meet']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#sec'),1200);const ch=await AK.chartPNG(cfgH,640,280),cp=await AK.chartPNG(cfgP,640,280);
+  return{title:'Spread Footing Design (ACI 318-19)',short:'Spread footing | ACI 318-19',filename:`Spread footing ${S.proj||''} ${r.B}x${r.L}`,
+   headline:{label:`Governing: ${r.gov||'-'}`,value:`Utilisation ${f(r.util*100,0)} %`,side:[`${f(r.B,2)} x ${f(r.L,2)} ft x ${S.h} in`,`q max ${f(r.sv.qmax,2)} / qa ${f(S.qa,2)} ksf`,r.pass?'Meets all checks':'Does not meet']},
+   sections:[{h:'Inputs',kv:[['Service loads',`PD ${f(S.PD,1)} k, PL ${f(S.PL,1)} k, MD ${f(S.MD,1)} k-ft, ML ${f(S.ML,1)} k-ft`],['Soil',`qa ${f(S.qa,2)} ksf (gross), Df ${f(S.Df,2)} ft, gamma soil ${S.gs} pcf, concrete ${S.gc} pcf`],['Footing',`${f(r.B,2)} x ${f(r.L,2)} ft, h ${S.h} in; column ${S.c1} x ${S.c2} in`],['Materials',`f'c ${S.fc} psi, Grade ${S.fy}, #${S.bar} bars, cover ${S.cover} in`],['Size effect lambda_s',S.useLs?'Applied':'Neglected (13.2.6.2)'],['Code constants',`${S.k14}D; ${S.k12}D + ${S.k16}L; phi_v ${S.phiV}, phi_f ${S.phiF}, alpha_s ${S.alphaS}, rho_min ${S.rhoMin}, s_max ${S.smax} in`]]},
+    fig&&{h:'Plan and section',image:fig,caption:'Plan: gold dashed = two-way perimeter at d/2; red and blue dashed = one-way sections at d from the faces. Section: service gross pressure with qa line.',maxH:230},
+    {h:'Results',kv:[['Required area / provided',`${f(r.Areq,2)} / ${f(r.B*r.L,2)} ft2`],['Service q max / q min, e',`${f(r.sv.qmax,3)} / ${f(r.sv.qmin,3)} ksf, e = ${f(r.sv.e,3)} ft (L/6 = ${f(r.L/6,3)})`],['Pu, Mu',`${f(r.Pu,1)} k, ${f(r.Mu,1)} k-ft (${r.combo})`],['d, lambda_s',`${f(r.d,3)} in, ${f(r.ls,3)}`],
+     ['Two-way vu / phi vc',`${f(r.vu2,1)} / ${f(r.phiVc2,1)} psi (${f(r.u2*100,1)}%)`],['One-way (L) Vu / phi Vc',`${f(r.Vu1L,2)} / ${f(S.phiV*r.Vc1L,2)} k (${f(r.u1L*100,1)}%)`],['One-way (B) Vu / phi Vc',`${f(r.Vu1B,2)} / ${f(S.phiV*r.Vc1B,2)} k (${f(r.u1B*100,1)}%)`],
+     ['Bars parallel to L',`${r.nL} #${S.bar} (${f(r.AsL,2)} in2, req ${f(r.AsReqL,2)}) @ ${f(r.sL,2)} in`],['Bars parallel to B',`${r.nB} #${S.bar} (${f(r.AsB,2)} in2, req ${f(r.AsReqB,2)}) @ ${f(r.sB,2)} in`]]},
+    {h:'Computation',lines:compLines(S,r)},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>asc(p.textContent))},
+    ch&&{h:'Required thickness against allowable bearing',image:{url:ch,w:640,h:280},maxH:220},cp&&{h:'Pressure distribution along L',image:{url:cp,w:640,h:280},maxH:220}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.'}}
+});
+}
+</script>
+</body>
+</html>

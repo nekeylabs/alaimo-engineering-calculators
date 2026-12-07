@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cantilever Retaining Wall Stability | Alaimo Engineering Calculators</title>
+<meta name="description" content="External stability of a cantilever retaining wall with Rankine earth pressure: overturning, sliding with optional passive resistance, and bearing with eccentricity by linear pressure or the Meyerhof effective width, with the full derivation.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Structural</a><span class="sep">/</span><span>Retaining wall stability</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Structural</div>
+  <h1>Cantilever retaining wall stability</h1>
+  <p>External stability of a cantilever retaining wall per foot of length: Rankine active pressure on a vertical plane through the heel (level or sloping backfill, with surcharge), overturning and sliding factors of safety, and bearing pressure with eccentricity by the linear distribution or the Meyerhof effective width.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="P_a=\tfrac12K_a\gamma H'^2,\quad FS_{OT}=\frac{\sum M_R}{\sum M_O},\quad FS_{SL}=\frac{\sum V\tan\delta+c_aB+P_p}{\sum P_h}" data-inline></span><small>US customary per foot of wall: &gamma; in pcf, H in ft, P in lb/ft, M in lb-ft/ft</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Geometry <span id="gOut">Stem, base, toe and heel</span></h2><div id="inGeo"></div></div>
+  <div class="sec"><h2>Backfill <span>Retained soil and surcharge</span></h2><div id="inBack"></div></div>
+  <div class="sec"><h2>Foundation soil <span>Base friction, passive and bearing</span></h2><div id="inFound"></div></div>
+  <div class="sec"><h2>Criteria <span>Target factors of safety and bearing method</span></h2><div id="inCrit"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="sec" viewBox="0 0 800 520" role="img" aria-label="Retaining wall section to scale with earth pressure diagram, resultant and bearing pressure"></svg>
+   <div class="qbox"><div class="k" id="rk">Lowest factor of safety</div><div class="q"><span id="rv">-</span><small id="ru"></small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>Factors of safety against heel length with all other inputs fixed; bearing pressure along the base.</p>
+ <div class="charts">
+  <div class="card"><h3>Factors of safety against heel length</h3><p class="sub">Overturning, sliding and q<sub>a</sub>/q<sub>max</sub> as the heel changes (base width changes with it). Dashed: your targets (values above 8 are drawn at 8). The dotted vertical line is your heel.</p><div class="cfig"><canvas id="cFS"></canvas></div></div>
+  <div class="card"><h3>Bearing pressure distribution</h3><p class="sub">Linear (trapezoidal or triangular) distribution and the Meyerhof uniform pressure over B&prime; = B &minus; 2e, from toe to heel, against q<sub>a</sub>.</p><div class="cfig"><canvas id="cQ"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. heel 6 ft with key" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Geometry</b>Toe at x = 0. Back face of the stem vertical at x = toe + t<sub>bot</sub>; front face battered from t<sub>bot</sub> at the base to t<sub>top</sub> at the top. B = toe + t<sub>bot</sub> + heel. Weights are split into rectangles and triangles with known centroids.</div>
+  <div><b>2. Earth pressure</b>Rankine active pressure on a vertical plane through the heel end, height H&prime; = t<sub>b</sub> + H<sub>s</sub> + heel&middot;tan&beta;. The soil between the stem and that plane is part of the wall. The resultant acts parallel to the backfill surface (angle &beta;); surcharge adds K<sub>a</sub>q over H&prime; at H&prime;/2.</div>
+  <div><b>3. Overturning</b>Moments about the toe. Horizontal components overturn; weights and the vertical component of P<sub>a</sub> (at x = B) resist. Surcharge over the heel is not counted as resisting (it may be absent when the lateral load acts).</div>
+  <div><b>4. Sliding</b>Resistance &Sigma;V tan&delta; + c<sub>a</sub>B, plus Rankine passive on the toe depth if selected. Passive is often ignored because the front soil can be excavated or eroded and needs movement to mobilise.</div>
+  <div><b>5. Bearing</b>x&#772; = (&Sigma;M<sub>R</sub> &minus; &Sigma;M<sub>O</sub>)/&Sigma;V from the toe, e = B/2 &minus; x&#772;. Linear: trapezoid when |e| &le; B/6, triangle over 3x&#772; otherwise. Meyerhof: uniform &Sigma;V/(B &minus; 2|e|). q<sub>max</sub> by the selected method is compared with q<sub>a</sub>; the middle-third check is optional.</div>
+  <div><b>6. Heel chart</b>Closed-form recalculation for 60 heel lengths from 0.5 ft to the larger of 2&times;heel and H&prime;; no iteration is involved.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Cohesionless, homogeneous, drained backfill (no water pressure behind the wall). (2) The wall moves enough (rotation of roughly 0.001H to 0.004H for granular soil) to develop the active state. (3) Rankine conditions: no wall friction on the vertical virtual back, planar backfill surface with &beta; &lt; &phi;. (4) Rigid base with linear contact pressure. (5) Two-dimensional analysis per foot of a long wall.</p>
+
+ <div class="thm"><b>1. Rankine active coefficient, level backfill.</b> At depth z the vertical effective stress is &sigma;<sub>v</sub> = &gamma;z, a principal stress. As the wall moves away, &sigma;<sub>h</sub> drops until the Mohr circle touches the Mohr-Coulomb envelope &tau; = &sigma;tan&phi;. For a circle with centre p and radius R tangent to that line, R = p sin&phi;, with &sigma;<sub>v</sub> = p + R and &sigma;<sub>h</sub> = p &minus; R:
+  <div class="eq" data-tex="K_a=\frac{\sigma_h}{\sigma_v}=\frac{1-\sin\phi}{1+\sin\phi}=\tan^2\!\Big(45^\circ-\frac{\phi}{2}\Big)"></div>
+  The last identity follows from tan&sup2;(45&deg; &minus; &phi;/2) = (1 &minus; cos(90&deg; &minus; &phi;))/(1 + cos(90&deg; &minus; &phi;)). Passive is the mirror case, K<sub>p</sub> = tan&sup2;(45&deg; + &phi;/2) = 1/K<sub>a</sub>.</div>
+
+ <div class="thm"><b>2. Theorem: Rankine coefficient for a backfill sloping at &beta; &lt; &phi;.</b> In an infinite slope the stress on a plane parallel to the surface at vertical depth z is vertical, of magnitude &gamma;z cos&beta;, so it plots at obliquity &beta;: point A = (&gamma;z cos&sup2;&beta;, &gamma;z cos&beta; sin&beta;). By conjugate-stress symmetry, the stress on a vertical plane also acts at obliquity &beta; (parallel to the slope); it is the second intersection A&prime; of the line through the origin at angle &beta; with the active Mohr circle (centre p, radius p sin&phi;). Along that line the distance s from the origin satisfies
+  <div class="eq" data-tex="s^2-2ps\cos\beta+p^2\cos^2\phi=0\ \Rightarrow\ s_{1,2}=p\Big(\cos\beta\pm\sqrt{\cos^2\beta-\cos^2\phi}\Big)"></div>
+  The larger root is OA = &gamma;z cos&beta;, the smaller OA&prime; is the lateral stress. Their ratio, referred to the vertical depth as &sigma;<sub>a</sub> = K<sub>a</sub>&gamma;z, gives
+  <div class="eq" data-tex="K_a=\cos\beta\,\frac{\cos\beta-\sqrt{\cos^2\beta-\cos^2\phi}}{\cos\beta+\sqrt{\cos^2\beta-\cos^2\phi}}\qquad\blacksquare"></div>
+  At &beta; = 0 this is (1 &minus; sin&phi;)/(1 + sin&phi;), the level-backfill result. Real roots need cos&beta; &ge; cos&phi;, i.e. &beta; &le; &phi;: a slope steeper than &phi; is not stable, and the calculator stops there.</div>
+
+ <div class="thm"><b>3. Resultants.</b> Pressure grows linearly with depth, so on the virtual back of height H&prime;
+  <div class="eq" data-tex="P_a=\int_0^{H'}K_a\gamma z\,dz=\tfrac12K_a\gamma H'^2\ \text{at}\ \tfrac{H'}{3},\qquad P_q=K_aqH'\ \text{at}\ \tfrac{H'}{2},\qquad P_p=\tfrac12K_p\gamma D^2\ \text{at}\ \tfrac{D}{3}"></div>
+  With P<sub>a</sub> inclined at &beta;: P<sub>h</sub> = P<sub>a</sub>cos&beta; overturns, P<sub>v</sub> = P<sub>a</sub>sin&beta; acts down at x = B and resists. Units: K is dimensionless, &gamma; in lb/ft&sup3; times ft&sup2; gives lb/ft of wall.</div>
+
+ <div class="thm"><b>4. Factors of safety.</b> About the toe (the pivot for overturning) and along the base (the sliding plane):
+  <div class="eq" data-tex="FS_{OT}=\frac{\sum W_ix_i+P_vB}{P_{a,h}\frac{H'}{3}+P_{q,h}\frac{H'}{2}},\qquad FS_{SL}=\frac{(\sum W_i+P_v)\tan\delta+c_aB+P_p}{P_{a,h}+P_{q,h}}"></div>
+  &delta; is the base interface friction angle, commonly taken as 1/2 to 2/3 of &phi; for cast-in-place concrete on soil. Targets of 2.0 (overturning) and 1.5 (sliding) are typical textbook values for allowable-stress design; agency and LRFD criteria differ.</div>
+
+ <div class="thm"><b>5. Bearing with eccentricity and a comparison of the two methods.</b> With x&#772; = (&Sigma;M<sub>R</sub> &minus; &Sigma;M<sub>O</sub>)/&Sigma;V and e = B/2 &minus; x&#772;, the linear distribution gives q = (&Sigma;V/B)(1 &plusmn; 6e/B) for |e| &le; B/6 (resultant in the middle third, full contact) and 2&Sigma;V/(3x&#772;) beyond it. Meyerhof (1953) instead takes a uniform pressure over the width B&prime; = B &minus; 2|e| centred on the resultant. Claim: the linear q<sub>max</sub> is never less than the Meyerhof pressure. In the middle third (e &le; B/6):
+  <div class="eq" data-tex="\frac{q_{lin}}{q_{M}}=\Big(1+\frac{6e}{B}\Big)\Big(1-\frac{2e}{B}\Big)=1+\frac{4e}{B}-\frac{12e^2}{B^2}\ge1\iff e\le\frac{B}{3}"></div>
+  Beyond the middle third, q<sub>lin</sub>/q<sub>M</sub> = 2(B &minus; 2e)/(3(B/2 &minus; e)) = 4/3. The middle-third inequality holds because e &le; B/6 &lt; B/3, so the linear check is the more severe for every e &lt; B/2 &#8718;. The Meyerhof width is the one used with bearing-capacity equations (B&prime; in N-factor formulas); the linear q<sub>max</sub> is the traditional comparison with an allowable pressure.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Drained, cohesionless backfill only. Water behind the wall, clay backfill, compaction-induced pressure, or a wall restrained against rotation (at-rest, K<sub>0</sub>) all increase the load; use the geotechnical engineer's pressures.</li>
+  <li>Sloping surcharge, broken-back or infinite slopes steeper than &phi;, strip or point loads near the wall and seismic pressure (Mononobe-Okabe) are outside this tool. The uniform surcharge is applied with the same K<sub>a</sub> and inclination as the soil pressure.</li>
+  <li>External stability only. Stem and base structural design (moments, shear, reinforcement and development), shear keys, global stability, settlement and frost depth are not checked.</li>
+  <li>Allowable-stress format. AASHTO LRFD and some state DOT manuals use load and resistance factors and different eccentricity limits; check the governing manual for walls in a public right-of-way.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>Rankine, W. J. M. (1857). On the stability of loose earth. Philosophical Transactions of the Royal Society of London, 147, 9-27.</li>
+  <li>Meyerhof, G. G. (1953). The bearing capacity of foundations under eccentric and inclined loads. Proc. 3rd International Conference on Soil Mechanics and Foundation Engineering, Zurich, Vol. 1.</li>
+  <li>Das, B. M. and Sivakugan, N. (2019). Principles of Foundation Engineering, 9th ed. Cengage. Chapters on lateral earth pressure and retaining walls.</li>
+  <li>AASHTO (2020). LRFD Bridge Design Specifications, 9th ed., &sect;10.6.1.3 effective footing dimensions and Section 11 walls. American Association of State Highway and Transportation Officials.</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,sig,svg,pal}=AK;
+const RAD=Math.PI/180;
+
+/* ---------- pure calculation (lb, ft) ---------- */
+function kaRankine(phi,beta){const p=phi*RAD,b=beta*RAD;if(!(phi>0)||!(beta>=0)||beta>=phi)return NaN;if(beta===0)return Math.tan(Math.PI/4-p/2)**2;
+ const cb=Math.cos(b),r=Math.sqrt(cb*cb-Math.cos(p)**2);return cb*(cb-r)/(cb+r)}
+function calc(S){const r={};
+ const tT=S.tTop/12,tBt=S.tBot/12,tb=S.tb/12,Hs=S.Hs,toe=S.toe,heel=S.heel,gc=S.gc,g=S.gam,bet=S.slope*RAD;
+ const B=toe+tBt+heel,xb=toe+tBt;Object.assign(r,{tT,tBt,tb,B,xb});
+ r.ok=B>0&&Hs>0&&tb>0&&tT>0&&tBt>=tT&&toe>=0&&heel>=0&&S.phi>0&&g>0;
+ r.Ka=kaRankine(S.phi,S.slope);r.Kp=Math.tan(Math.PI/4+S.phiB*RAD/2)**2;r.delta=S.dRatio*S.phiB;
+ r.Hp=tb+Hs+heel*Math.tan(bet);
+ if(!r.ok||!Number.isFinite(r.Ka)){r.ok=false;return r}
+ // weights and arms about the toe
+ const W=[];const add=(n,w,x,col)=>W.push({n,w,x,m:w*x,col});
+ add('Stem (rectangle)',gc*tT*Hs,xb-tT/2,'c');
+ if(tBt>tT)add('Stem (batter triangle)',gc*0.5*(tBt-tT)*Hs,toe+2/3*(tBt-tT),'c');
+ add('Base',gc*B*tb,B/2,'c');
+ add('Soil over heel',g*heel*Hs,xb+heel/2,'s');
+ if(S.slope>0&&heel>0)add('Sloping soil wedge',g*0.5*heel*heel*Math.tan(bet),xb+2/3*heel,'s');
+ if(S.hf>0&&toe>0)add('Soil over toe',S.gamF*toe*S.hf,toe/2,'s');
+ r.W=W;r.sumW=W.reduce((a,b)=>a+b.w,0);r.sumWM=W.reduce((a,b)=>a+b.m,0);
+ // lateral
+ r.Pa=0.5*r.Ka*g*r.Hp**2;r.Pq=S.q*r.Ka*r.Hp;r.Pah=r.Pa*Math.cos(bet);r.Pav=r.Pa*Math.sin(bet);r.Pqh=r.Pq*Math.cos(bet);r.Pqv=r.Pq*Math.sin(bet);
+ r.sigA=r.Ka*g*r.Hp;r.sigQ=r.Ka*S.q;
+ r.Ph=r.Pah+r.Pqh;r.Pv=r.Pav+r.Pqv;
+ r.MO=r.Pah*r.Hp/3+r.Pqh*r.Hp/2;r.MR=r.sumWM+r.Pv*B;
+ r.FSot=r.MO>0?r.MR/r.MO:Infinity;
+ // sliding
+ r.V=r.sumW+r.Pv;r.Dp=S.hf+tb;r.Pp=S.passive?0.5*r.Kp*S.gamF*r.Dp**2:0;
+ r.Ffric=r.V*Math.tan(r.delta*RAD);r.Fad=S.ca*B;r.Fres=r.Ffric+r.Fad+r.Pp;r.FSsl=r.Ph>0?r.Fres/r.Ph:Infinity;
+ // bearing
+ r.xbar=(r.MR-r.MO)/r.V;r.e=B/2-r.xbar;const ae=Math.abs(r.e);r.ae=ae;r.mid=ae<=B/6+1e-12;r.inBase=ae<B/2;
+ if(r.inBase){if(r.mid){r.qmax=r.V/B*(1+6*ae/B);r.qmin=r.V/B*(1-6*ae/B);r.Lc=B}else{r.Lc=3*(B/2-ae);r.qmax=2*r.V/(3*(B/2-ae));r.qmin=0}
+  r.Bp=B-2*ae;r.qM=r.V/r.Bp}else{r.qmax=Infinity;r.qmin=0;r.Lc=0;r.Bp=0;r.qM=Infinity}
+ r.qToe=r.e>=0;// resultant toward toe when e >= 0
+ r.qDesign=S.bmeth==='mey'?r.qM:r.qmax;r.FSb=r.qDesign>0?S.qa*1000/r.qDesign:Infinity;
+ r.okOT=r.FSot>=S.fsOT-1e-9;r.okSL=r.FSsl>=S.fsSL-1e-9;r.okB=r.FSb>=1-1e-9;r.okE=!S.reqMid||r.mid;
+ r.pass=r.okOT&&r.okSL&&r.okB&&r.okE&&r.inBase;
+ r.minRatio=Math.min(r.FSot/S.fsOT,r.FSsl/S.fsSL,r.FSb);
+ r.gov=!r.inBase?'Overturning':[['Overturning',r.FSot/S.fsOT],['Sliding',r.FSsl/S.fsSL],['Bearing',r.FSb]].sort((a,b)=>a[1]-b[1])[0][0];
+ return r}
+/* pressure at distance x from the toe (psf), linear method */
+function qLin(r,x){if(!r.inBase)return NaN;const B=r.B;if(r.mid){const qa=r.V/B,s=12*r.V*r.e/B**3;return qa+s*(B/2-x)}
+ // triangle: contact length Lc from the side of the resultant
+ const fromHi=r.e>=0?x:B-x;return fromHi<=r.Lc?r.qmax*(1-fromHi/r.Lc):0}
+
+/* ---------- figure ---------- */
+let HALO='#fff';
+function T(s,x,y,text,o={}){return svg('text',Object.assign({x,y,'font-size':13,fill:o.fill,text,stroke:HALO,'stroke-width':3.5,'paint-order':'stroke','stroke-linejoin':'round'},o.attr||{}),s)}
+function draw(S,r){const P=pal(),s=$('#sec');s.innerHTML='';HALO=P.fig;svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const defs=svg('defs',{},s);[['ar',P.ink],['arR',P.bad],['arB',P.series[0]],['arG',P.ok],['arO',P.gold]].forEach(([id,c])=>{const m=svg('marker',{id,viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:6,markerHeight:6,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:c},m)});
+ const pt=svg('pattern',{id:'soilH',width:9,height:9,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'},defs);svg('line',{x1:0,y1:0,x2:0,y2:9,stroke:P.mute,'stroke-width':1,'stroke-opacity':.35},pt);
+ const ink=P.ink,mute=P.mute,conc=P.dark?'#4a5568':'#d9d4c7',concE=P.dark?'#8592a6':'#8b8473',soil=P.dark?'#5b4f38':'#e9dcc0';
+ if(!r.ok){T(s,520,260,Number.isFinite(r.Ka)?'Enter a valid geometry':'Backfill slope must be less than φ',{fill:P.bad,attr:{'text-anchor':'middle','font-size':16}});return}
+ const B=r.B,Hp=r.Hp,sc=Math.min(330/(Hp+0.3),440/B,60),x0=Math.max(150,790-175-B*sc),yB=408,X=x=>x0+x*sc,Y=y=>yB-y*sc;
+ const tb=r.tb,tT=r.tT,tBt=r.tBt,Hs=S.Hs,toe=S.toe,xb=r.xb,bet=S.slope*RAD;
+ // backfill region (to beyond virtual back)
+ const xEnd=B+170/sc,ySurf=x=>tb+Hs+Math.max(0,x-xb)*Math.tan(bet);
+ svg('path',{d:`M${X(xb)},${Y(tb)} L${X(xb)},${Y(tb+Hs)} L${X(xEnd)},${Y(ySurf(xEnd))} L${X(xEnd)},${Y(0)} L${X(B)},${Y(0)} L${X(B)},${Y(tb)} Z`,fill:soil,'fill-opacity':.55},s);
+ svg('path',{d:`M${X(xb)},${Y(tb)} L${X(xb)},${Y(tb+Hs)} L${X(xEnd)},${Y(ySurf(xEnd))} L${X(xEnd)},${Y(0)} L${X(B)},${Y(0)} L${X(B)},${Y(tb)} Z`,fill:'url(#soilH)'},s);
+ svg('line',{x1:X(xb),y1:Y(tb+Hs),x2:X(xEnd),y2:Y(ySurf(xEnd)),stroke:P.ok,'stroke-width':2.5},s);
+ // front soil
+ if(S.hf>0){svg('rect',{x:X(-60/sc),y:Y(tb+S.hf),width:(toe+60/sc)*sc,height:(tb+S.hf)*sc,fill:soil,'fill-opacity':.55},s);svg('line',{x1:X(-60/sc),y1:Y(tb+S.hf),x2:X(toe),y2:Y(tb+S.hf),stroke:P.ok,'stroke-width':2.5},s)}
+ svg('line',{x1:X(-60/sc),y1:Y(0),x2:X(xEnd),y2:Y(0),stroke:mute,'stroke-width':1,'stroke-dasharray':'2 3'},s);
+ // concrete
+ svg('path',{d:`M${X(0)},${Y(0)} L${X(B)},${Y(0)} L${X(B)},${Y(tb)} L${X(xb)},${Y(tb)} L${X(xb)},${Y(tb+Hs)} L${X(xb-tT)},${Y(tb+Hs)} L${X(toe)},${Y(tb)} L${X(0)},${Y(tb)} Z`,fill:conc,stroke:concE,'stroke-width':2},s);
+ // virtual back
+ svg('line',{x1:X(B),y1:Y(0),x2:X(B),y2:Y(Hp),stroke:mute,'stroke-width':1.5,'stroke-dasharray':'6 4'},s);
+ // surcharge
+ if(S.q>0){const n=Math.max(3,Math.floor((xEnd-xb)*sc/34));for(let i=0;i<=n;i++){const x=xb+(xEnd-xb)*i/n,y=ySurf(x);svg('line',{x1:X(x),y1:Y(y)-26,x2:X(x),y2:Y(y)-3,stroke:P.series[3],'stroke-width':1.6,'marker-end':'url(#ar)'},s)}
+  T(s,X(xEnd),Y(ySurf(xEnd))-32,`q = ${f(S.q,0)} psf`,{fill:ink,attr:{'text-anchor':'end','font-size':12}})}
+ // pressure diagram on the virtual back (horizontal components drawn to the right)
+ const pmax=(r.sigA+r.sigQ)*Math.cos(bet),pk=Math.min(150,150)/Math.max(pmax,1);
+ const pa=z=>r.sigA*Math.cos(bet)*z/Hp,top=Y(Hp),bot=Y(0);
+ svg('path',{d:`M${X(B)},${top} L${X(B)+r.sigQ*Math.cos(bet)*pk},${top} L${X(B)+pmax*pk},${bot} L${X(B)},${bot} Z`,fill:P.series[0],'fill-opacity':.18,stroke:P.series[0],'stroke-width':1.6},s);
+ if(r.sigQ>0)svg('line',{x1:X(B)+r.sigQ*Math.cos(bet)*pk,y1:top,x2:X(B)+r.sigQ*Math.cos(bet)*pk,y2:bot,stroke:P.series[3],'stroke-width':1.2,'stroke-dasharray':'4 3'},s);
+ T(s,X(B)+pmax*pk,bot+16,`${f(pmax,0)} psf`,{fill:ink,attr:{'text-anchor':'end','font-size':12,'font-weight':600}});
+ // resultant arrows
+ const yPa=Y(Hp/3),yPq=Y(Hp/2);
+ svg('line',{x1:X(B)+86,y1:yPa-86*Math.tan(bet),x2:X(B)+4,y2:yPa,stroke:P.bad,'stroke-width':2.4,'marker-end':'url(#arR)'},s);
+ T(s,X(B)+90,yPa-6-86*Math.tan(bet),`Pa ${f(r.Pa,0)} lb/ft`,{fill:P.bad,attr:{'font-size':12,'font-weight':700}});
+ if(r.Pq>0){svg('line',{x1:X(B)+70,y1:yPq-70*Math.tan(bet),x2:X(B)+4,y2:yPq,stroke:P.series[3],'stroke-width':2,'marker-end':'url(#arB)'},s);T(s,X(B)+74,yPq-6-70*Math.tan(bet),`Pq ${f(r.Pq,0)}`,{fill:ink,attr:{'font-size':12}})}
+ // passive
+ if(S.passive&&r.Dp>0){const kp=Math.min(80,r.Kp*S.gamF*r.Dp*pk);svg('path',{d:`M${X(0)},${Y(r.Dp)} L${X(0)},${Y(0)} L${X(0)-Math.max(20,kp)},${Y(0)} Z`,fill:P.ok,'fill-opacity':.25,stroke:P.ok,'stroke-width':1.4},s);
+  svg('line',{x1:X(0)-70,y1:Y(r.Dp/3),x2:X(0)-4,y2:Y(r.Dp/3),stroke:P.ok,'stroke-width':2.2,'marker-end':'url(#arG)'},s);T(s,X(0)-72,Y(r.Dp/3)-6,`Pp ${f(r.Pp,0)}`,{fill:P.ok,attr:{'font-size':12,'font-weight':600,'text-anchor':'start'}})}
+ // bearing pressure under base
+ if(r.inBase){const qs=Math.max(r.qmax,S.qa*1000,r.qM),qk=62/qs,pts=[];for(let i=0;i<=60;i++){const x=B*i/60;pts.push([X(x),yB+qLin(r,x)*qk])}
+  svg('path',{d:`M${X(0)},${yB} `+pts.map(p=>`L${p[0]},${p[1]}`).join(' ')+` L${X(B)},${yB} Z`,fill:P.gold,'fill-opacity':.3,stroke:P.gold,'stroke-width':2},s);
+  const xm=r.e>=0?0:B-r.Bp;svg('rect',{x:X(xm),y:yB,width:r.Bp*sc,height:r.qM*qk,fill:'none',stroke:P.series[0],'stroke-width':1.6,'stroke-dasharray':'6 4'},s);
+  svg('line',{x1:X(0)-10,y1:yB+S.qa*1000*qk,x2:X(B)+10,y2:yB+S.qa*1000*qk,stroke:r.okB?P.ok:P.bad,'stroke-width':1.4,'stroke-dasharray':'3 3'},s);
+  T(s,X(0)-14,yB+S.qa*1000*qk+4,`qa`,{fill:r.okB?P.ok:P.bad,attr:{'text-anchor':'end','font-size':12}});
+  T(s,r.e>=0?X(0)-14:X(B)+14,yB+r.qmax*qk+2,`${f(r.qmax,0)} psf`,{fill:ink,attr:{'text-anchor':r.e>=0?'end':'start','font-size':12,'font-weight':600}});
+  // resultant
+  const xr=X(r.xbar);svg('line',{x1:xr,y1:yB+84,x2:xr,y2:yB+4,stroke:ink,'stroke-width':2.4,'marker-end':'url(#ar)'},s);
+  T(s,xr+6,yB+82,`R  (e = ${f(r.e,2)} ft)`,{fill:ink,attr:{'font-size':12,'font-weight':700}});
+  // middle third marks
+  [B/3,2*B/3].forEach(x=>svg('line',{x1:X(x),y1:yB-6,x2:X(x),y2:yB+6,stroke:P.gold,'stroke-width':2.4},s))}
+ // dimensions
+ const dim=(x1,y1,x2,y2,lab,o={})=>{svg('line',{x1,y1,x2,y2,stroke:ink,'stroke-width':1.1,'marker-start':'url(#ar)','marker-end':'url(#ar)'},s);
+  const mx=(x1+x2)/2+(o.dx||0),my=(y1+y2)/2+(o.dy||0),v=Math.abs(x1-x2)<1;T(s,mx,my,lab,{fill:ink,attr:Object.assign({'text-anchor':'middle','font-size':12,'font-weight':600},v?{transform:`rotate(-90 ${mx} ${my})`}:{})})};
+ dim(X(toe)-18,Y(tb),X(toe)-18,Y(tb+Hs),`Hs = ${f(Hs,2)} ft`,{dx:-7});
+ T(s,X(toe/2),Y(tb/2)+4,toe>0.6?`toe ${f(toe,2)}`:'',{fill:ink,attr:{'text-anchor':'middle','font-size':11}});
+ T(s,X(xb+S.heel/2),Y(tb/2)+4,S.heel>0.8?`heel ${f(S.heel,2)} ft`:'',{fill:ink,attr:{'text-anchor':'middle','font-size':11}});
+ T(s,790,512,`B = ${f(B,2)} ft   ·   H′ = ${f(Hp,2)} ft   ·   Ka = ${f(r.Ka,3)}`,{fill:mute,attr:{'text-anchor':'end','font-size':12}});
+ AK.legend($('#legend'),[[P.series[0],'Active pressure (horizontal component)'],[P.gold,'Linear bearing pressure'],[P.series[0],'Meyerhof uniform over B′',true],[P.gold,'Middle-third marks']].concat(S.passive?[[P.ok,'Passive at toe']]:[]));
+}
+
+/* ---------- live proof (Part 1) ---------- */
+function live(S,r){const st=[];if(!r.ok){st.push({t:'Inputs not valid',tex:`\\beta=${tf(S.slope,1)}^\\circ,\\ \\phi=${tf(S.phi,1)}^\\circ,\\ t_{bot}\\ge t_{top}`,x:'Requires β < φ, t<sub>bot</sub> ≥ t<sub>top</sub> and positive dimensions.'});AK.steps($('#live'),st);return}
+ st.push({t:'Base width and height of the virtual back',tex:`B=${tf(S.toe,2)}+${tf(r.tBt,3)}+${tf(S.heel,2)}=${tf(r.B,3)}\\ \\text{ft},\\ H'=t_b+H_s+\\ell_h\\tan\\beta=${tf(r.tb,3)}+${tf(S.Hs,2)}+${tf(S.heel,2)}\\tan${tf(S.slope,1)}^\\circ=${tf(r.Hp,3)}\\ \\text{ft}`});
+ st.push({t:'Rankine active coefficient',tex:S.slope>0?`K_a=\\cos\\beta\\frac{\\cos\\beta-\\sqrt{\\cos^2\\beta-\\cos^2\\phi}}{\\cos\\beta+\\sqrt{\\cos^2\\beta-\\cos^2\\phi}}=${tf(r.Ka,4)}\\quad(\\beta=${tf(S.slope,1)}^\\circ,\\ \\phi=${tf(S.phi,1)}^\\circ)`:`K_a=\\tan^2\\Big(45^\\circ-\\frac{${tf(S.phi,1)}^\\circ}{2}\\Big)=${tf(r.Ka,4)}`});
+ st.push({t:'Active and surcharge resultants',tex:`P_a=\\tfrac12(${tf(r.Ka,4)})(${tf(S.gam,0)})(${tf(r.Hp,3)})^2=${tf(r.Pa,0)},\\ P_q=(${tf(r.Ka,4)})(${tf(S.q,0)})(${tf(r.Hp,3)})=${tf(r.Pq,0)}\\ \\text{lb/ft}`,x:`Horizontal ${f(r.Pah,0)} + ${f(r.Pqh,0)} = ${f(r.Ph,0)} lb/ft; vertical ${f(r.Pv,0)} lb/ft at x = B.`});
+ st.push({t:'Weights and resisting moments about the toe',tex:`\\textstyle\\sum W=${r.W.map(w=>tf(w.w,0)).join('+')}=${tf(r.sumW,0)}\\ \\text{lb/ft},\\ \\sum Wx=${tf(r.sumWM,0)}\\ \\text{lb-ft/ft}`,x:r.W.map(w=>`${w.n}: ${f(w.w,0)} lb at ${f(w.x,3)} ft`).join('; ')+'.'});
+ st.push({t:'Overturning',tex:`FS_{OT}=\\frac{${tf(r.sumWM,0)}+${tf(r.Pv,0)}(${tf(r.B,3)})}{${tf(r.Pah,0)}\\frac{${tf(r.Hp,3)}}{3}+${tf(r.Pqh,0)}\\frac{${tf(r.Hp,3)}}{2}}=\\frac{${tf(r.MR,0)}}{${tf(r.MO,0)}}=${tf(r.FSot,2)}`,x:`Target ${f(S.fsOT,2)} (typical).`});
+ st.push({t:'Sliding',tex:`FS_{SL}=\\frac{${tf(r.V,0)}\\tan${tf(r.delta,1)}^\\circ+${tf(S.ca,0)}(${tf(r.B,2)})${S.passive?`+${tf(r.Pp,0)}`:''}}{${tf(r.Ph,0)}}=\\frac{${tf(r.Fres,0)}}{${tf(r.Ph,0)}}=${tf(r.FSsl,2)}`,x:`δ = ${f(S.dRatio,3)} × ${f(S.phiB,1)}° = ${f(r.delta,2)}°.${S.passive?` Passive K<sub>p</sub> = tan²(45° + ${f(S.phiB,1)}°/2) = ${f(r.Kp,3)} over D = ${f(r.Dp,2)} ft: P<sub>p</sub> = ½K<sub>p</sub>γD² = ${f(r.Pp,0)} lb/ft.`:' Passive resistance not included.'} Target ${f(S.fsSL,2)} (typical).`});
+ st.push({t:'Resultant location and eccentricity',tex:`\\bar x=\\frac{\\sum M_R-\\sum M_O}{\\sum V}=\\frac{${tf(r.MR,0)}-${tf(r.MO,0)}}{${tf(r.V,0)}}=${tf(r.xbar,3)}\\ \\text{ft},\\ e=\\frac{B}{2}-\\bar x=${tf(r.e,3)}\\ \\text{ft}\\ ${r.mid?'\\le':'>'}\\ \\frac{B}{6}=${tf(r.B/6,3)}`});
+ st.push({t:'Bearing pressure',tex:r.inBase?(r.mid?`q_{max,min}=\\frac{${tf(r.V,0)}}{${tf(r.B,3)}}\\Big(1\\pm\\frac{6(${tf(r.ae,3)})}{${tf(r.B,3)}}\\Big)=${tf(r.qmax,0)},\\ ${tf(r.qmin,0)}\\ \\text{psf}`:`q_{max}=\\frac{2\\sum V}{3(B/2-e)}=${tf(r.qmax,0)}\\ \\text{psf}`)+`,\\quad q_M=\\frac{\\sum V}{B-2e}=\\frac{${tf(r.V,0)}}{${tf(r.Bp,3)}}=${tf(r.qM,0)}\\ \\text{psf}`:`|e|\\ge B/2:\\ \\text{resultant outside the base}`,x:`Method used: ${S.bmeth==='mey'?'Meyerhof uniform over B′':'linear'}. q<sub>a</sub>/q = ${f(r.FSb,2)}.`});
+ AK.steps($('#live'),st)}
+const asc=t=>String(t).replace(/φ/g,'phi ').replace(/δ/g,'delta ').replace(/β/g,'beta ').replace(/γ/g,'gamma ').replace(/[′’]/g,"'").replace(/²/g,'2').replace(/≤/g,'<=').replace(/≥/g,'>=').replace(/°/g,' deg').replace(/\s+/g,' ');
+function compLines(S,r){if(!r.ok)return['Inputs not valid (beta >= phi or geometry).'];const L=[];let i=0;const p=t=>L.push(`${++i}. ${t}`);
+ p(`B = toe + t_bot + heel = ${f(S.toe,2)} + ${f(r.tBt,3)} + ${f(S.heel,2)} = ${f(r.B,3)} ft; H' = ${f(r.Hp,3)} ft`);
+ p(`Ka (Rankine, phi ${S.phi} deg, beta ${S.slope} deg) = ${f(r.Ka,4)}; Kp (phi_b ${S.phiB} deg) = ${f(r.Kp,3)}`);
+ p(`Pa = 0.5 Ka gamma H'^2 = ${f(r.Pa,1)} lb/ft at H'/3; Pq = Ka q H' = ${f(r.Pq,1)} lb/ft at H'/2; Ph = ${f(r.Ph,1)}, Pv = ${f(r.Pv,1)} lb/ft`);
+ r.W.forEach(w=>p(`${w.n}: W = ${f(w.w,1)} lb/ft, x = ${f(w.x,3)} ft, M = ${f(w.m,0)} lb-ft/ft`));
+ p(`Sum W = ${f(r.sumW,1)} lb/ft; MR = Sum Wx + Pv B = ${f(r.MR,0)}; MO = ${f(r.MO,0)} lb-ft/ft; FS_OT = ${f(r.FSot,3)} (target ${S.fsOT})`);
+ p(`Sliding: (${f(r.V,0)}) tan ${f(r.delta,2)} + ${S.ca} x ${f(r.B,2)}${S.passive?` + Pp ${f(r.Pp,0)}`:''} = ${f(r.Fres,0)} lb/ft; FS_SL = ${f(r.FSsl,3)} (target ${S.fsSL})`);
+ p(`xbar = (MR - MO)/V = ${f(r.xbar,3)} ft; e = ${f(r.e,3)} ft (B/6 = ${f(r.B/6,3)})`);
+ p(`Linear q max/min = ${f(r.qmax,0)} / ${f(r.qmin,0)} psf; Meyerhof B' = ${f(r.Bp,3)} ft, q = ${f(r.qM,0)} psf; qa = ${f(S.qa*1000,0)} psf (${S.bmeth==='mey'?'Meyerhof':'linear'} used)`);
+ return L}
+
+/* ---------- charts ---------- */
+function cfgFS(P){const S=APP.S,r=APP.R,o=AK.chartBase(P,'Heel length (ft)','Factor of safety');if(!r||!r.ok)return{type:'line',data:{datasets:[]},options:o};
+ const hmax=Math.max(2*S.heel,r.Hp,2),N=60,ot=[],sl=[],bq=[];for(let i=0;i<=N;i++){const h=0.5+(hmax-0.5)*i/N,q=calc(Object.assign({},S,{heel:h}));if(!q.ok)continue;ot.push({x:h,y:Math.min(q.FSot,8)});sl.push({x:h,y:Math.min(q.FSsl,8)});bq.push({x:h,y:Math.min(q.FSb,8)})}
+ const ymax=Math.min(8,Math.ceil(Math.max(...ot.map(p=>p.y),...sl.map(p=>p.y),S.fsOT,S.fsSL)+0.5));o.scales.y.min=0;o.scales.y.max=ymax;o.scales.x.min=0.5;o.scales.x.max=hmax;
+ const ds=[{label:'Overturning',data:ot,borderColor:P.series[0],borderWidth:2.8,pointRadius:0},{label:'Sliding',data:sl,borderColor:P.series[3],borderWidth:2.8,pointRadius:0},{label:'qa / q (bearing)',data:bq,borderColor:P.gold,borderWidth:2.2,pointRadius:0},
+  {label:`OT target ${S.fsOT}`,data:[{x:0.5,y:S.fsOT},{x:hmax,y:S.fsOT}],borderColor:P.series[0],borderDash:[6,5],borderWidth:1.4,pointRadius:0},{label:`SL target ${S.fsSL}`,data:[{x:0.5,y:S.fsSL},{x:hmax,y:S.fsSL}],borderColor:P.series[3],borderDash:[6,5],borderWidth:1.4,pointRadius:0},
+  {label:'Bearing limit 1.0',data:[{x:0.5,y:1},{x:hmax,y:1}],borderColor:P.gold,borderDash:[2,3],borderWidth:1.4,pointRadius:0},
+  {label:'This heel',data:[{x:S.heel,y:0},{x:S.heel,y:ymax}],borderColor:P.ink,borderWidth:1.6,borderDash:[2,2],pointRadius:0}];
+ return{type:'line',data:{datasets:ds},options:o}}
+function cfgQ(P){const S=APP.S,r=APP.R,o=AK.chartBase(P,'Distance from toe (ft)','Bearing pressure (psf)');if(!r||!r.ok||!r.inBase)return{type:'line',data:{datasets:[]},options:o};
+ const B=r.B,lin=[];for(let i=0;i<=80;i++){const x=B*i/80;lin.push({x,y:qLin(r,x)})}const xm=r.e>=0?0:B-r.Bp;
+ const mey=[{x:xm,y:0},{x:xm,y:r.qM},{x:xm+r.Bp,y:r.qM},{x:xm+r.Bp,y:0}];o.scales.x.min=0;o.scales.x.max=B;o.scales.y.min=0;
+ return{type:'line',data:{datasets:[{label:'Linear distribution',data:lin,borderColor:P.gold,backgroundColor:'rgba(182,152,91,0.25)',fill:true,borderWidth:2.6,pointRadius:0},
+  {label:"Meyerhof over B′",data:mey,borderColor:P.series[0],borderDash:[6,4],borderWidth:2.2,pointRadius:0},
+  {label:'qa',data:[{x:0,y:S.qa*1000},{x:B,y:S.qa*1000}],borderColor:r.okB?P.ok:P.bad,borderDash:[3,3],borderWidth:2,pointRadius:0},
+  {label:'Middle third',data:[{x:B/3,y:0},{x:B/3,y:Math.max(r.qmax,S.qa*1000)*0.15},{x:NaN,y:NaN},{x:2*B/3,y:0},{x:2*B/3,y:Math.max(r.qmax,S.qa*1000)*0.15}],borderColor:P.mute,borderWidth:2,pointRadius:0,spanGaps:false}]},options:o}}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'structural.retaining-wall',
+ defaults:{proj:'Sample: municipal parking lot wall, 10 ft retained',by:'',Hs:10,tTop:12,tBot:18,tb:18,toe:3,heel:6.5,gc:150,gam:120,phi:32,slope:0,q:250,hf:2,phiB:32,dRatio:0.667,ca:0,gamF:120,passive:false,qa:3,fsOT:2.0,fsSL:1.5,bmeth:'lin',reqMid:true},
+ forms:{
+  '#inGeo':[{k:'Hs',label:'Stem height above base H<sub>s</sub>',unit:'ft',type:'range',min:2,max:30,smin:3,smax:20,step:0.25},
+   {grid:2,fields:[{k:'tTop',label:'Stem top t<sub>top</sub>',unit:'in',type:'number',min:6,max:48,step:1},{k:'tBot',label:'Stem bottom t<sub>bot</sub>',unit:'in',type:'number',min:6,max:72,step:1}]},
+   {grid:3,fields:[{k:'toe',label:'Toe',unit:'ft',type:'number',min:0,max:20,step:0.25},{k:'heel',label:'Heel',unit:'ft',type:'number',min:0,max:30,step:0.25},{k:'tb',label:'Base t<sub>b</sub>',unit:'in',type:'number',min:8,max:72,step:1}]},
+   {k:'hf',label:'Soil depth over toe',unit:'ft',type:'number',min:0,max:10,step:0.25,hint:'Front fill above the top of the base. Its weight counts as resisting and it sets the passive depth.'}],
+  '#inBack':[{grid:2,fields:[{k:'gam',label:'Unit weight γ',unit:'pcf',type:'number',min:80,max:150,step:1},{k:'phi',label:'Friction angle φ',unit:'°',type:'number',min:15,max:45,step:0.5}]},
+   {k:'slope',label:'Backfill slope β',unit:'°',type:'range',min:0,max:40,smin:0,smax:35,step:0.5,hint:'0 = level. Must be less than φ (2H:1V ≈ 26.6°).'},
+   {k:'q',label:'Uniform surcharge q',unit:'psf',type:'number',min:0,max:2000,step:10,hint:'Sample: 250 psf (about 2 ft of soil) for traffic or parking. Confirm with the governing agency.'},
+   {html:'<p class="note">Sample backfill: free-draining granular fill, γ = 120 pcf, φ = 32°. Use the geotechnical report values.</p>'}],
+  '#inFound':[{grid:2,fields:[{k:'phiB',label:'Base soil φ<sub>b</sub>',unit:'°',type:'number',min:0,max:45,step:0.5},{k:'dRatio',label:'δ / φ<sub>b</sub>',type:'number',min:0,max:1,step:0.01}]},
+   {grid:2,fields:[{k:'ca',label:'Base adhesion c<sub>a</sub>',unit:'psf',type:'number',min:0,max:2000,step:10},{k:'gamF',label:'Front soil γ',unit:'pcf',type:'number',min:80,max:150,step:1}]},
+   {k:'passive',label:'Include passive resistance at the toe',type:'check',hint:'Rankine K<sub>p</sub> with φ<sub>b</sub> over the soil depth over the toe plus the base thickness.'},
+   {k:'qa',label:'Allowable bearing q<sub>a</sub>',unit:'ksf',type:'range',min:0.5,max:20,smin:1,smax:10,step:0.1,hint:'Sample value. Use the allowable from the geotechnical report.'}],
+  '#inCrit':[{grid:2,fields:[{k:'fsOT',label:'Target FS overturning',type:'number',min:1,max:4,step:0.1},{k:'fsSL',label:'Target FS sliding',type:'number',min:1,max:4,step:0.1}]},
+   {html:'<p class="note">2.0 and 1.5 are typical allowable-stress targets; replace with the governing agency or project criteria.</p>'},
+   {k:'bmeth',label:'Bearing check',type:'seg',options:[['lin','Linear q max'],['mey','Meyerhof B′']]},
+   {k:'reqMid',label:'Require resultant in the middle third (e ≤ B/6)',type:'check'}]},
+ calc,
+ render(S,r){
+  const minFS=r.ok?Math.min(r.FSot,r.FSsl):NaN;
+  $('#rk').textContent=r.ok?`Governing: ${r.gov}`:'Lowest factor of safety';
+  $('#rv').textContent=r.ok?(r.gov==='Bearing'?f(r.FSb,2):f(r.gov==='Overturning'?r.FSot:r.FSsl,2)):'-';$('#ru').textContent=r.ok?(r.gov==='Bearing'?'qa/q':'FS'):'';
+  $('#rs').textContent=r.ok?`OT ${f(r.FSot,2)} · SL ${f(r.FSsl,2)} · q max ${f(r.qDesign/1000,2)} ksf · e ${f(r.e,2)} ft`:'Inputs not valid';
+  $('#gOut').textContent=r.ok?`B = ${f(r.B,2)} ft, H′ = ${f(r.Hp,2)} ft`:'Stem, base, toe and heel';
+  const W=[];
+  if(!r.ok){W.push({t:!Number.isFinite(r.Ka)&&S.slope>=S.phi?`Backfill slope ${f(S.slope,1)}° ≥ φ = ${f(S.phi,1)}°: no Rankine active state. Flatten the slope.`:'Geometry not valid: t<sub>bot</sub> must be at least t<sub>top</sub>, and all dimensions positive.',cls:'bad'})}
+  else{
+   if(!r.okOT)W.push({t:`FS overturning ${f(r.FSot,2)} < ${f(S.fsOT,2)}. Lengthen the heel (adds soil weight) or the toe.`,cls:'bad'});
+   if(!r.okSL){const need=S.fsSL*r.Ph-r.Fres;W.push({t:`FS sliding ${f(r.FSsl,2)} < ${f(S.fsSL,2)}; shortfall ${f(need,0)} lb/ft. Widen the base, add a shear key${S.passive?'':', or include passive resistance if the front soil is permanent'}.`,cls:'bad'})}
+   if(!r.inBase)W.push({t:'Resultant outside the base: the wall overturns.',cls:'bad'});
+   else{if(!r.okB)W.push({t:`${S.bmeth==='mey'?'Meyerhof':'Linear'} q = ${f(r.qDesign,0)} psf exceeds q<sub>a</sub> = ${f(S.qa*1000,0)} psf. Widen the base or move the resultant toward the centre.`,cls:'bad'});
+    if(!r.mid)W.push({t:`e = ${f(r.e,2)} ft > B/6 = ${f(r.B/6,2)} ft: heel ${r.e>=0?'':'or toe '}loses contact (contact length ${f(r.Lc,2)} ft).${S.reqMid?'':' Middle-third check is off.'}`,cls:S.reqMid?'bad':'warn'})}
+   if(r.e<0&&r.inBase)W.push(`Resultant is behind the centre (e = ${f(r.e,2)} ft): maximum pressure under the heel. Consider a shorter heel and a longer toe.`);
+   if(S.passive)W.push(`Passive resistance included (${f(r.Pp,0)} lb/ft, ${f(r.Pp/r.Fres*100,0)}% of sliding resistance). Confirm the front soil is permanent and protected from excavation and frost.`);
+   if(S.slope>0&&S.q>0)W.push('Surcharge applied on a sloping backfill with the same K<sub>a</sub>: an approximation.');
+   if(S.dRatio>0.8)W.push(`δ/φ<sub>b</sub> = ${f(S.dRatio,2)} is above the usual 1/2 to 2/3 for concrete cast on soil.`);
+   if(r.B<0.4*r.Hp)W.push(`B/H′ = ${f(r.B/r.Hp,2)}: base narrower than the usual 0.4 to 0.7 H′.`);
+   if(r.pass)W.push({t:`Overturning, sliding, bearing${S.reqMid?' and middle-third':''} checks satisfied.`,cls:'ok'})}
+  AK.warns($('#warns'),W);const st=$('#rst');st.hidden=false;st.className='status '+(r.pass?'ok':'bad');st.textContent=r.pass?'Meets stability criteria':'Does not meet';
+  AK.kpis($('#kpis'),[{l:'FS overturning',v:f(r.FSot,2),cls:r.ok&&!r.okOT?'bad':''},{l:'FS sliding',v:f(r.FSsl,2),cls:r.ok&&!r.okSL?'bad':''},{l:'e / B/6',v:`${f(r.e,2)} / ${f(r.B/6,2)}`,u:'ft',cls:r.ok&&!r.mid?'bad':''},
+   {l:'q max linear',v:f(r.qmax,0),u:'psf',cls:r.ok&&S.bmeth==='lin'&&!r.okB?'bad':''},{l:"q Meyerhof (B′)",v:f(r.qM,0),u:'psf',cls:r.ok&&S.bmeth==='mey'&&!r.okB?'bad':''},{l:'Ka / Kp',v:`${f(r.Ka,3)} / ${f(r.Kp,2)}`},
+   {l:'Horizontal ΣPh',v:f(r.Ph,0),u:'lb/ft'},{l:'Vertical ΣV',v:f(r.V,0),u:'lb/ft'}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cFS',cfgFS);AK.chart('cQ',cfgQ)},
+ scenarios:{cols:[['Hs (ft)',S=>f(S.Hs,2)],['Toe / heel (ft)',S=>`${f(S.toe,2)} / ${f(S.heel,2)}`],['B (ft)',(S,r)=>f(r.B,2)],['β / q',S=>`${S.slope}° / ${S.q} psf`],['FS OT',(S,r)=>f(r.FSot,2)],['FS SL',(S,r)=>f(r.FSsl,2)],['e (ft)',(S,r)=>f(r.e,2)],['q max (psf)',(S,r)=>f(r.qDesign,0)],['Status',(S,r)=>r.pass?'Meets':'Does not meet']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#sec'),1200);const c1=await AK.chartPNG(cfgFS,640,280),c2=await AK.chartPNG(cfgQ,640,280);
+  return{title:'Cantilever Retaining Wall Stability',short:'Retaining wall stability | Rankine',filename:`Retaining wall ${S.proj||''} Hs${S.Hs}`,
+   headline:{label:`Governing: ${r.gov||'-'}`,value:`FS OT ${f(r.FSot,2)}  SL ${f(r.FSsl,2)}`,side:[`q max ${f(r.qDesign,0)} psf vs qa ${f(S.qa*1000,0)} psf`,`e = ${f(r.e,2)} ft (B/6 = ${f(r.B/6,2)} ft)`,r.pass?'Meets stability criteria':'Does not meet']},
+   sections:[{h:'Inputs',kv:[['Stem',`Hs ${f(S.Hs,2)} ft, t ${S.tTop} to ${S.tBot} in (front face battered)`],['Base',`toe ${f(S.toe,2)} ft, heel ${f(S.heel,2)} ft, tb ${S.tb} in, B = ${f(r.B,2)} ft`],['Backfill',`gamma ${S.gam} pcf, phi ${S.phi} deg, slope ${S.slope} deg, surcharge ${S.q} psf`],['Front soil over toe',`${f(S.hf,2)} ft, gamma ${S.gamF} pcf`],['Base interface',`phi_b ${S.phiB} deg, delta/phi_b ${S.dRatio}, adhesion ${S.ca} psf, passive ${S.passive?'included':'not included'}`],['Bearing',`qa ${f(S.qa,2)} ksf, method ${S.bmeth==='mey'?'Meyerhof':'linear'}, middle third ${S.reqMid?'required':'not required'}`],['Targets (typical)',`FS OT ${S.fsOT}, FS SL ${S.fsSL}`]]},
+    fig&&{h:'Wall section',image:fig,caption:'Section to scale. Blue: active pressure (horizontal component) on the vertical plane through the heel. Gold: linear bearing pressure; dashed: Meyerhof uniform over B\'. R: resultant.',maxH:230},
+    {h:'Results',kv:[['Ka / Kp',`${f(r.Ka,4)} / ${f(r.Kp,3)}`],["H', Pa, Pq",`${f(r.Hp,3)} ft, ${f(r.Pa,0)} lb/ft, ${f(r.Pq,0)} lb/ft`],['Sum V / Ph',`${f(r.V,0)} / ${f(r.Ph,0)} lb/ft`],['MR / MO',`${f(r.MR,0)} / ${f(r.MO,0)} lb-ft/ft`],['FS overturning',f(r.FSot,3)],['FS sliding',f(r.FSsl,3)],['xbar, e',`${f(r.xbar,3)} ft, ${f(r.e,3)} ft`],['Linear q max / min',`${f(r.qmax,0)} / ${f(r.qmin,0)} psf`],["Meyerhof B', q",`${f(r.Bp,3)} ft, ${f(r.qM,0)} psf`]]},
+    {h:'Computation',lines:compLines(S,r)},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>asc(p.textContent))},
+    c1&&{h:'Factors of safety against heel length',image:{url:c1,w:640,h:280},maxH:220},c2&&{h:'Bearing pressure distribution',image:{url:c2,w:640,h:280},maxH:220}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.'}}
+});
+}
+</script>
+</body>
+</html>

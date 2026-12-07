@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reinforced Concrete Beam Flexure | Alaimo Engineering Calculators</title>
+<meta name="description" content="Flexural strength of a rectangular reinforced concrete beam by ACI 318-19: Whitney stress block, strain compatibility, strength reduction factor from net tensile strain, minimum steel and bar fit, with the full derivation.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Structural</a><span class="sep">/</span><span>RC beam flexure</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Structural</div>
+  <h1>Reinforced concrete beam flexure</h1>
+  <p>Design moment strength &phi;M<sub>n</sub> of a rectangular reinforced concrete section by strain compatibility with the Whitney stress block, &phi; from net tensile strain, and the ACI 318-19 tension-controlled, minimum-steel and bar-spacing checks.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="\phi M_n=\phi A_sf_y\Big(d-\frac{a}{2}\Big),\quad a=\frac{A_sf_y}{0.85f'_cb}" data-inline></span><small>US customary: A<sub>s</sub> in in&sup2;, f<sub>y</sub> and f&prime;<sub>c</sub> in ksi, b and d in in, M in kip-in (&divide;12 for kip-ft)</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Section <span>Rectangular beam, concrete and steel grade</span></h2><div id="inSec"></div></div>
+  <div class="sec"><h2>Tension steel <span id="asOut">Bars, layers, stirrups and cover</span></h2><div id="inBars"></div></div>
+  <div class="sec"><h2>Compression steel <span>Optional, makes the beam doubly reinforced</span></h2><div id="inComp"></div></div>
+  <div class="sec"><h2>Demand <span>Factored moment at the section</span></h2><div id="inDem"></div></div>
+  <div class="sec"><h2>Code constants <span>ACI 318-19 values; confirm with your edition</span></h2><div id="inCode"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="sec" viewBox="0 0 800 520" role="img" aria-label="Beam cross-section with reinforcing bars, strain diagram and equivalent stress block"></svg>
+   <div class="qbox"><div class="k" id="rk">Design moment strength &phi;M<sub>n</sub></div><div class="q"><span id="rv">-</span><small id="ru">kip-ft</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>Moment strength against steel area for this section; &phi; against net tensile strain.</p>
+ <div class="charts">
+  <div class="card"><h3>Moment strength against steel area</h3><p class="sub">&phi;M<sub>n</sub> and M<sub>n</sub> for this b, d and layout as A<sub>s</sub> varies. Gold line: largest A<sub>s</sub> that is still tension-controlled. Grey line: A<sub>s,min</sub>. Red dashed: M<sub>u</sub>. The dot is your design.</p><div class="cfig"><canvas id="cAs"></canvas></div></div>
+  <div class="card"><h3>Strength reduction factor against net tensile strain</h3><p class="sub">ACI 318-19 Table 21.2.2 (other than spiral) for Grade 40, 60 and 80 bars. The transition ends at &epsilon;<sub>ty</sub> + 0.003, which moves with the steel grade. The dot is your design.</p><div class="cfig"><canvas id="cPhi"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. 12x24 with 3 #8" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Geometry</b>Bar areas and diameters are the ASTM A615 nominal values. The first layer sits at d<sub>t</sub> = h &minus; cover &minus; d<sub>stirrup</sub> &minus; d<sub>b</sub>/2. A second layer, if chosen, holds the remaining bars one bar diameter (at least 1 in) clear above it; d is the centroid of all tension bars and d<sub>t</sub> is the extreme layer.</div>
+  <div><b>2. Strain compatibility</b>Strain is linear through the depth with 0.003 at the top fibre. For a trial neutral-axis depth c every bar gets &epsilon; = 0.003(d<sub>i</sub> &minus; c)/c and stress E<sub>s</sub>&epsilon; capped at &plusmn;f<sub>y</sub>; concrete gives 0.85f&prime;<sub>c</sub> over a = &beta;<sub>1</sub>c (compression bars inside the block subtract the displaced concrete).</div>
+  <div><b>3. Solver</b>The net force C &minus; T rises monotonically with c, so c is found by bisection on 10<sup>-9</sup>h &lt; c &lt; 2h until the bracket is narrower than 10<sup>-10</sup> in. For a singly reinforced beam with yielding steel this returns exactly the closed-form a = A<sub>s</sub>f<sub>y</sub>/(0.85f&prime;<sub>c</sub>b).</div>
+  <div><b>4. Moment and &phi;</b>M<sub>n</sub> is the moment of all forces about the top fibre. &phi; comes from &epsilon;<sub>t</sub> at the extreme layer by Table 21.2.2: 0.65 at or below &epsilon;<sub>ty</sub> = f<sub>y</sub>/E<sub>s</sub>, 0.90 at or above &epsilon;<sub>ty</sub> + 0.003, linear between.</div>
+  <div><b>5. Checks</b>&phi;M<sub>n</sub> &ge; M<sub>u</sub>; tension-controlled (ACI 318-19 &sect;9.3.3.1 requires it for beams with small axial load); A<sub>s</sub> &ge; A<sub>s,min</sub> (&sect;9.6.1.2); clear bar spacing in each layer against your minimum; and the A<sub>s</sub> that M<sub>u</sub> needs, from the closed-form quadratic with &phi; = 0.9.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Plane sections remain plane, so strain varies linearly with depth (ACI 318 &sect;22.2.1). (2) Perfect bond: steel strain equals the concrete strain at the bar. (3) The section reaches its nominal strength when the extreme compression fibre reaches &epsilon;<sub>cu</sub> = 0.003. (4) Concrete tensile strength is neglected. (5) Steel is elastic-perfectly plastic with modulus E<sub>s</sub> and yield f<sub>y</sub>. (6) The curved concrete stress distribution is replaced by a uniform 0.85f&prime;<sub>c</sub> over depth a = &beta;<sub>1</sub>c (Whitney block). (7) No axial load.</p>
+
+ <div class="thm"><b>1. Equilibrium and the Whitney block.</b> With no axial load the concrete compression resultant balances the steel tension. For a singly reinforced section whose steel yields:
+  <div class="eq" data-tex="C=0.85f'_c\,b\,a=T=A_sf_y\quad\Longrightarrow\quad a=\frac{A_sf_y}{0.85f'_cb},\qquad c=\frac{a}{\beta_1}"></div>
+  The two forces form a couple with lever arm d &minus; a/2 (C acts at the centroid of the block):
+  <div class="eq" data-tex="M_n=T\Big(d-\frac{a}{2}\Big)=A_sf_y\Big(d-\frac{a}{2}\Big)"></div>
+  &beta;<sub>1</sub> is chosen so that the block has the same resultant and centroid as the measured parabolic-plus-descending stress distribution: 0.85 for 2500 &le; f&prime;<sub>c</sub> &le; 4000 psi, decreasing by 0.05 per 1000 psi to a floor of 0.65 at 8000 psi (Table 22.2.2.4.3).</div>
+
+ <div class="thm"><b>2. Strain compatibility.</b> Similar triangles in the linear strain diagram give the strain at any depth y below the top:
+  <div class="eq" data-tex="\frac{\varepsilon(y)}{y-c}=\frac{\varepsilon_{cu}}{c}\quad\Longrightarrow\quad \varepsilon_t=\varepsilon_{cu}\,\frac{d_t-c}{c},\qquad \varepsilon'_s=\varepsilon_{cu}\,\frac{c-d'}{c}"></div>
+  With compression steel A&prime;<sub>s</sub> the force balance becomes the monotone function the solver zeroes:
+  <div class="eq" data-tex="F(c)=0.85f'_cb\,\beta_1c+A'_s\big(f'_s-0.85f'_c\big)-\sum_iA_{s,i}f_{s,i}=0,\qquad f_s=\min\!\big(|E_s\varepsilon|,f_y\big)\operatorname{sgn}\varepsilon"></div>
+  dF/dc &gt; 0 because the block grows, &epsilon;&prime;<sub>s</sub> grows and every tension strain falls as c increases, so the root is unique.</div>
+
+ <div class="thm"><b>3. The strength reduction factor.</b> ACI 318-19 Table 21.2.2 ties &phi; to how much the extreme tension steel has stretched, which measures ductility (warning before failure). With &epsilon;<sub>ty</sub> = f<sub>y</sub>/E<sub>s</sub>:
+  <div class="eq" data-tex="\phi=\begin{cases}0.65 & \varepsilon_t\le\varepsilon_{ty}\ \text{(compression-controlled)}\\[2pt] 0.65+0.25\,\dfrac{\varepsilon_t-\varepsilon_{ty}}{0.003} & \varepsilon_{ty}<\varepsilon_t<\varepsilon_{ty}+0.003\\[4pt] 0.90 & \varepsilon_t\ge\varepsilon_{ty}+0.003\ \text{(tension-controlled)}\end{cases}"></div>
+  The 0.65 floor applies to sections with ties or stirrups (0.75 for spirals, which beams do not use). ACI 318-14 used a fixed 0.005 limit; 318-19 made it grade dependent so that Grade 80 bars are treated consistently.</div>
+
+ <div class="thm"><b>4. Theorem: a beam is tension-controlled exactly when c/d<sub>t</sub> &le; 0.003/(&epsilon;<sub>ty</sub> + 0.006).</b> Substitute the limit into the strain-compatibility relation:
+  <div class="eq" data-tex="\varepsilon_{cu}\frac{d_t-c}{c}\ge\varepsilon_{ty}+0.003\iff \frac{d_t}{c}\ge\frac{\varepsilon_{ty}+0.003+\varepsilon_{cu}}{\varepsilon_{cu}}\iff\frac{c}{d_t}\le\frac{0.003}{\varepsilon_{ty}+0.006}"></div>
+  For Grade 60 (&epsilon;<sub>ty</sub> = 60/29000 = 0.00207) the limit is c/d<sub>t</sub> &le; 0.372; for Grade 80 it is 0.341. For a singly reinforced one-layer beam (d = d<sub>t</sub>) with yielding steel, c = A<sub>s</sub>f<sub>y</sub>/(0.85f&prime;<sub>c</sub>b&beta;<sub>1</sub>), so the largest tension-controlled steel ratio is
+  <div class="eq" data-tex="\rho_{tc}=\frac{A_{s,tc}}{bd}=0.85\,\beta_1\frac{f'_c}{f_y}\cdot\frac{0.003}{\varepsilon_{ty}+0.006}\qquad\blacksquare"></div>
+  The gold line in the first chart is this limit (computed numerically for your layout). Beyond it &phi; drops faster than M<sub>n</sub> rises, which is why the &phi;M<sub>n</sub> curve flattens or falls.</div>
+
+ <div class="thm"><b>5. Steel needed for a given M<sub>u</sub>.</b> Set &phi;M<sub>n</sub> = M<sub>u</sub> with &phi; = 0.9 and a = &rho;f<sub>y</sub>d/(0.85f&prime;<sub>c</sub>). Dividing by bd&sup2; gives a quadratic in &rho;; the smaller root is
+  <div class="eq" data-tex="R_n=\frac{M_u}{\phi bd^2}=\rho f_y\Big(1-\frac{\rho f_y}{1.7f'_c}\Big)\ \Longrightarrow\ \rho=\frac{0.85f'_c}{f_y}\left(1-\sqrt{1-\frac{2R_n}{0.85f'_c}}\right)"></div>
+  If 2R<sub>n</sub> &gt; 0.85f&prime;<sub>c</sub> no real root exists: the section is too small for M<sub>u</sub> as a singly reinforced beam.</div>
+
+ <div class="thm"><b>6. Minimum steel and the units of its constants.</b> &sect;9.6.1.2 sets A<sub>s,min</sub> as the larger of 3&radic;f&prime;<sub>c</sub>b<sub>w</sub>d/f<sub>y</sub> and 200b<sub>w</sub>d/f<sub>y</sub> (f&prime;<sub>c</sub> and f<sub>y</sub> in psi). The purpose is that the cracked reinforced section is stronger than the uncracked section at first cracking, so the beam cannot fail suddenly when it cracks. Both constants carry units: 3 has units of psi<sup>1/2</sup> (so 3&radic;f&prime;<sub>c</sub> is a stress in psi), and 200 is a stress in psi:
+  <div class="eq" data-tex="\Big[\tfrac{3\sqrt{f'_c}}{f_y}\,b\,d\Big]=\frac{\text{psi}^{1/2}\cdot\text{psi}^{1/2}}{\text{psi}}\cdot\text{in}\cdot\text{in}=\text{in}^2,\qquad 3\sqrt{f'_c}=200\iff f'_c=4444\ \text{psi}"></div>
+  So 200/f<sub>y</sub> governs below f&prime;<sub>c</sub> = 4444 psi and the &radic;f&prime;<sub>c</sub> term above it. Other constants: 0.85 and &beta;<sub>1</sub> are dimensionless; &epsilon;<sub>cu</sub> = 0.003 is in in/in; the &divide;12 converts kip-in to kip-ft.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Rectangular sections in positive or negative bending only. T-beams (flange in compression), L-beams and sections with axial load (P<sub>u</sub> &ge; 0.10f&prime;<sub>c</sub>A<sub>g</sub>) need different equations and a different &sect;9.3.3.1 treatment.</li>
+  <li>Flexure only. Shear and torsion (Ch. 22), deflection (Table 9.3.1.1 and &sect;24.2), crack-control bar spacing (&sect;24.3), development and splice lengths (Ch. 25) and skin reinforcement for deep beams are not checked.</li>
+  <li>Bars are lumped at their layer centroids, and the clear-spacing check ignores the stirrup bend radius, which pushes corner bars inward. Check fit on a scaled detail for tight layouts.</li>
+  <li>The Whitney block and &beta;<sub>1</sub> were calibrated on normal-strength concrete; for f&prime;<sub>c</sub> above about 10,000 psi, lightweight concrete or Grade 80 bars in special seismic systems, confirm the limits in ACI 318-19 Ch. 19, 20 and 18.</li>
+  <li>Strength only. Serviceability, durability (exposure class and cover in Ch. 19 and 20) and fire rating can govern the section and cover.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>ACI Committee 318 (2019). Building Code Requirements for Structural Concrete (ACI 318-19) and Commentary (ACI 318R-19). American Concrete Institute. Table 21.2.2, &sect;9.3.3.1, &sect;9.6.1.2, &sect;22.2, Table 22.2.2.4.3. <a href="https://www.concrete.org/store/productdetail.aspx?ItemID=318U19">concrete.org</a></li>
+  <li>ASTM A615/A615M. Standard Specification for Deformed and Plain Carbon-Steel Bars for Concrete Reinforcement. ASTM International (nominal bar diameters and areas).</li>
+  <li>Whitney, C. S. (1937). Design of reinforced concrete members under flexure or combined flexure and direct compression. ACI Journal, Proceedings 33.</li>
+  <li>Wight, J. K. (2016). Reinforced Concrete: Mechanics and Design, 7th ed. Pearson. Ch. 4 and 5 (flexure, strain compatibility, doubly reinforced beams).</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,sig,svg,pal}=AK;
+/* ASTM A615 nominal bar diameters (in) and areas (in^2) */
+const BAR={3:[0.375,0.11],4:[0.500,0.20],5:[0.625,0.31],6:[0.750,0.44],7:[0.875,0.60],8:[1.000,0.79],9:[1.128,1.00],10:[1.270,1.27],11:[1.410,1.56]};
+const BARS=[3,4,5,6,7,8,9,10,11],ECU=0.003;
+
+/* ---------- pure calculation ---------- */
+const beta1=fc=>fc<=4000?0.85:fc>=8000?0.65:0.85-0.05*(fc-4000)/1000;
+const phiOf=(et,ety)=>et<=ety?0.65:et>=ety+0.003?0.90:0.65+0.25*(et-ety)/0.003;
+function bisect(fn,lo,hi,tol=1e-10,it=300){let flo=fn(lo);for(let i=0;i<it;i++){const m=(lo+hi)/2,fm=fn(m);if((fm>0)===(flo>0)){lo=m;flo=fm}else hi=m;if(hi-lo<tol)break}return(lo+hi)/2}
+/* section solve: layers=[{A,d}], comp={A,d}|null; fc,fy,Es in ksi */
+function solve(b,h,fc,fy,Es,b1,layers,comp){
+ const fs=e=>Math.max(-fy,Math.min(fy,Es*e));
+ const F=c=>{const a=Math.min(b1*c,h);let C=0.85*fc*b*a;if(comp&&comp.A>0){const e=ECU*(c-comp.d)/c;C+=comp.A*(fs(e)-(a>comp.d?0.85*fc:0))}
+  let T=0;for(const L of layers)T+=L.A*fs(ECU*(L.d-c)/c);return C-T};
+ const c=bisect(F,1e-9*h,2*h,1e-10);const a=Math.min(b1*c,h),Cc=0.85*fc*b*a;
+ let Cs=0,fsc=NaN,esc=NaN;if(comp&&comp.A>0){esc=ECU*(c-comp.d)/c;fsc=fs(esc);Cs=comp.A*(fsc-(a>comp.d?0.85*fc:0))}
+ let T=0,MT=0;const st=layers.map(L=>{const e=ECU*(L.d-c)/c,s=fs(e);T+=L.A*s;MT+=L.A*s*L.d;return{e,s}});
+ const Mn=MT-Cc*a/2-(comp&&comp.A>0?Cs*comp.d:0);
+ return{c,a,Cc,Cs,fsc,esc,T,Mn,st}}
+function calc(S){
+ const r={};const fc=S.fc/1000,fy=S.fy,Es=S.Es,b=S.b,h=S.h,[db,Ab]=BAR[S.bar]||[NaN,NaN],ds=(BAR[S.stir]||[0])[0];
+ const n=Math.max(0,Math.round(S.n)),L2=S.layers===2&&n>=2;
+ const n1=L2?Math.ceil(n/2):n,n2=n-n1,gap=Math.max(1,db);
+ const dt=h-S.cover-ds-db/2,d2=dt-db-gap,d=n>0?(n1*dt+n2*d2)/n:NaN;
+ const As=n*Ab,b1=beta1(S.fc),ety=fy/Es;
+ Object.assign(r,{fc,fy,Es,b,h,db,Ab,ds,n,n1,n2,gap,dt,d2,d,As,b1,ety,L2});
+ // clear spacing in the widest layer
+ const inner=b-2*S.cover-2*ds;r.inner=inner;r.sc=n1>1?(inner-n1*db)/(n1-1):inner-db;
+ // compression steel
+ const hasC=!!S.comp&&S.nC>0;const[dbc,Abc]=BAR[S.barC]||[NaN,NaN];r.hasC=hasC;r.dbc=dbc;r.AsC=hasC?Math.round(S.nC)*Abc:0;r.dp=S.cover+ds+dbc/2;
+ r.ok=b>0&&h>0&&dt>0&&(!L2||d2>0)&&n>0&&fc>0&&fy>0&&Es>0;
+ // minimum steel (psi units)
+ const fcp=S.fc,fyp=fy*1000;r.asminA=S.k3*Math.sqrt(fcp)/fyp*b*d;r.asminB=S.k200/fyp*b*d;r.Asmin=Math.max(r.asminA,r.asminB);
+ r.Mu=S.Mu;
+ if(!r.ok){Object.assign(r,{Mn:NaN,phiMn:NaN,phi:NaN,et:NaN,c:NaN,a:NaN});return r}
+ const layers=L2?[{A:n1*Ab,d:dt},{A:n2*Ab,d:d2}]:[{A:n1*Ab,d:dt}];
+ const sol=solve(b,h,fc,fy,Es,b1,layers,hasC?{A:r.AsC,d:r.dp}:null);
+ Object.assign(r,sol);r.layersArr=layers;
+ r.aW=As*fy/(0.85*fc*b);r.cW=r.aW/b1;
+ r.et=ECU*(dt-r.c)/r.c;r.phi=phiOf(r.et,ety);r.MnK=r.Mn/12;r.phiMn=r.phi*r.Mn/12;
+ r.cdt=r.c/dt;r.cdtLim=0.003/(ety+0.006);r.tc=r.et>=ety+0.003-1e-12;
+ r.rho=As/(b*d);r.util=S.Mu>0?S.Mu/r.phiMn:NaN;
+ // steel required for Mu (singly, phi = 0.9, at d)
+ const Rn=S.Mu*12/(0.9*b*d*d);r.Rn=Rn;const disc=1-2*Rn/(0.85*fc);r.disc=disc;
+ r.AsReq=S.Mu>0&&disc>=0?0.85*fc/fy*(1-Math.sqrt(disc))*b*d:S.Mu>0?NaN:0;
+ r.nReq=Number.isFinite(r.AsReq)?Math.max(2,Math.ceil(Math.max(r.AsReq,r.Asmin)/Ab-1e-9)):NaN;
+ // largest tension-controlled As for this layout (scale all tension layers)
+ r.AsTc=asTc(S,r);
+ r.fits=r.sc>=S.sMin-1e-9&&r.sc>=db-1e-9;r.minOK=As>=r.Asmin-1e-9;r.strOK=!(S.Mu>0)||r.phiMn>=S.Mu-1e-9;
+ r.pass=r.strOK&&r.tc&&r.minOK&&r.fits;
+ return r}
+/* phiMn for a scaled tension steel area (keeps layer proportions and depths) */
+function atAs(S,r,As){const k=As/r.As,layers=r.layersArr.map(L=>({A:L.A*k,d:L.d}));
+ const s=solve(r.b,r.h,r.fc,r.fy,r.Es,r.b1,layers,r.hasC?{A:r.AsC,d:r.dp}:null);const et=ECU*(r.dt-s.c)/s.c,phi=phiOf(et,r.ety);return{Mn:s.Mn/12,phiMn:phi*s.Mn/12,et,phi}}
+function asTc(S,r){const g=As=>atAs(S,r,As).et-(r.ety+0.003);const hi=0.85*r.fc*r.b*r.h/r.fy*3;
+ if(g(1e-6)<0)return 0;if(g(hi)>0)return hi;return bisect(g,1e-6,hi,1e-7)}
+
+/* ---------- figure ---------- */
+function arrowDefs(s,P){const defs=svg('defs',{},s);
+ [['ar',P.ink],['arG',P.gold],['arB',P.series[0]]].forEach(([id,c])=>{const m=svg('marker',{id,viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:c},m)});
+ const pt=svg('pattern',{id:'hatch',width:8,height:8,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'},defs);svg('line',{x1:0,y1:0,x2:0,y2:8,stroke:P.gold,'stroke-width':2,'stroke-opacity':.55},pt)}
+function T(s,x,y,text,o={}){return svg('text',Object.assign({x,y,'font-size':15,fill:o.fill,text},o.attr||{}),s)}
+function draw(S,r){const P=pal(),s=$('#sec');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);arrowDefs(s,P);
+ const ink=P.ink,mute=P.mute,steel=P.dark?'#e0e6ef':'#26313f',conc=P.dark?'#4a5568':'#d9d4c7',concE=P.dark?'#8592a6':'#8b8473';
+ T(s,790,30,`${f(S.b,1)} × ${f(S.h,1)} in   ·   ${r.n} #${S.bar}${r.L2?' in 2 layers':''}${r.hasC?`   ·   ${Math.round(S.nC)} #${S.barC} top`:''}`,{fill:ink,attr:{'text-anchor':'end','font-weight':600,'font-size':16}});
+ T(s,790,52,`f′c = ${f(S.fc,0)} psi   ·   fy = ${f(S.fy,0)} ksi   ·   β1 = ${f(r.b1,3)}`,{fill:mute,attr:{'text-anchor':'end','font-size':14}});
+ if(!(S.b>0&&S.h>0)){T(s,520,280,'Enter a positive width and depth',{fill:P.bad,attr:{'text-anchor':'middle'}});return}
+ const Hmax=300,Wmax=190,sc=Math.min(Hmax/S.h,Wmax/S.b),W=S.b*sc,Hh=S.h*sc,cxS=445,xL=cxS-W/2,xR=cxS+W/2,yT=150+(Hmax-Hh)/2,yB=yT+Hh;
+ // concrete
+ svg('rect',{x:xL,y:yT,width:W,height:Hh,fill:conc,stroke:concE,'stroke-width':2},s);
+ // compression block
+ if(Number.isFinite(r.a)){svg('rect',{x:xL,y:yT,width:W,height:Math.min(r.a,S.h)*sc,fill:P.gold,'fill-opacity':.22},s);svg('rect',{x:xL,y:yT,width:W,height:Math.min(r.a,S.h)*sc,fill:'url(#hatch)'},s)}
+ // stirrup
+ const cv=S.cover*sc,dsP=Math.max(1.5,r.ds*sc);
+ if(r.ds>0&&W>2*cv+dsP&&Hh>2*cv+dsP)svg('rect',{x:xL+cv+dsP/2,y:yT+cv+dsP/2,width:W-2*cv-dsP,height:Hh-2*cv-dsP,rx:Math.max(3,2*r.ds*sc),fill:'none',stroke:steel,'stroke-width':dsP},s);
+ // bars
+ const barRow=(n,dbi,depth,col)=>{if(!(n>0)||!Number.isFinite(depth))return;const x0=xL+(S.cover+r.ds+dbi/2)*sc,x1=xR-(S.cover+r.ds+dbi/2)*sc,y=yT+depth*sc;
+  for(let i=0;i<n;i++){const x=n===1?cxS:x0+(x1-x0)*i/(n-1);svg('circle',{cx:x,cy:y,r:Math.max(2.5,dbi/2*sc),fill:col,stroke:P.dark?'#0b1626':'#fff','stroke-width':1},s)}};
+ barRow(r.n1,r.db,r.dt,steel);if(r.L2)barRow(r.n2,r.db,r.d2,steel);if(r.hasC)barRow(Math.round(S.nC),r.dbc,r.dp,P.series[0]);
+ const okc=Number.isFinite(r.c)&&r.c<=S.h,yNA=okc?yT+r.c*sc:null;
+ // dims: h at far left, d next to it
+ const dim=(x,y1,y2,lab)=>{svg('line',{x1:x,y1,x2:x,y2,stroke:ink,'stroke-width':1.3,'marker-start':'url(#ar)','marker-end':'url(#ar)'},s);
+  T(s,x-8,(y1+y2)/2,lab,{fill:ink,attr:{'text-anchor':'middle','font-size':14,'font-weight':600,transform:`rotate(-90 ${x-8} ${(y1+y2)/2})`}})};
+ [yT,yB].forEach(y=>svg('line',{x1:xL-62,y1:y,x2:xL-4,y2:y,stroke:mute,'stroke-width':1,'stroke-dasharray':'3 3'},s));
+ dim(xL-52,yT,yB,`h = ${f(S.h,1)} in`);
+ if(Number.isFinite(r.d)){const yd=yT+r.d*sc;svg('line',{x1:xL-30,y1:yd,x2:xL+4,y2:yd,stroke:mute,'stroke-width':1,'stroke-dasharray':'3 3'},s);dim(xL-22,yT,yd,`d = ${f(r.d,2)} in`)}
+ svg('line',{x1:xL,y1:yB+18,x2:xR,y2:yB+18,stroke:ink,'stroke-width':1.3,'marker-start':'url(#ar)','marker-end':'url(#ar)'},s);
+ [xL,xR].forEach(x=>svg('line',{x1:x,y1:yB+4,x2:x,y2:yB+26,stroke:mute,'stroke-width':1,'stroke-dasharray':'3 3'},s));
+ T(s,cxS,yB+40,`b = ${f(S.b,1)} in`,{fill:ink,attr:{'text-anchor':'middle','font-weight':600,'font-size':14}});
+ // strain diagram
+ const xs0=605,wS=56;
+ if(okc&&Number.isFinite(r.et)){const em=Math.max(ECU,Math.abs(r.et),r.ety+0.003),px=e=>wS*e/em;
+  const yt=yT+r.dt*sc,etl=r.ety+0.003;
+  svg('line',{x1:xs0,y1:yT-6,x2:xs0,y2:yB+6,stroke:mute,'stroke-width':1.2},s);
+  svg('path',{d:`M${xs0},${yT} L${xs0-px(ECU)},${yT} L${xs0+px(r.et)},${yt} L${xs0},${yt} Z`,fill:P.series[0],'fill-opacity':.18,stroke:P.series[0],'stroke-width':2},s);
+  svg('line',{x1:xs0+px(etl),y1:yt-12,x2:xs0+px(etl),y2:yt+6,stroke:P.gold,'stroke-width':3},s);
+  T(s,xs0-px(ECU),yT-10,'εcu = 0.003',{fill:ink,attr:{'text-anchor':'middle','font-size':13}});
+  T(s,xs0+wS,yB+22,`εt = ${f(r.et,5)}`,{fill:r.tc?ink:P.bad,attr:{'text-anchor':'end','font-size':13,'font-weight':600}});
+  T(s,xs0+wS,yB+40,`limit ${f(etl,5)}`,{fill:P.gold,attr:{'text-anchor':'end','font-size':12,'font-weight':600}});
+  // stress block and forces
+  const xf=715,wB=42,ya=yT+Math.min(r.a,S.h)*sc;
+  svg('line',{x1:xf,y1:yT-6,x2:xf,y2:yB+6,stroke:mute,'stroke-width':1.2},s);
+  svg('rect',{x:xf-wB,y:yT,width:wB,height:ya-yT,fill:P.gold,'fill-opacity':.35,stroke:P.gold,'stroke-width':1.5},s);
+  T(s,xf-wB/2,yT-10,"0.85f′c",{fill:ink,attr:{'text-anchor':'middle','font-size':13}});
+  const yC=yT+r.a/2*sc,yTd=yT+r.d*sc;
+  svg('line',{x1:xf+72,y1:yC,x2:xf+4,y2:yC,stroke:P.gold,'stroke-width':2.2,'marker-end':'url(#arG)'},s);
+  T(s,796,yC+20,`C = ${f(r.Cc+(r.Cs||0),1)} k`,{fill:ink,attr:{'text-anchor':'end','font-size':13,'font-weight':600}});
+  svg('line',{x1:xf+4,y1:yTd,x2:xf+72,y2:yTd,stroke:P.series[0],'stroke-width':2.2,'marker-end':'url(#arB)'},s);
+  T(s,796,yTd-14,`T = ${f(r.T,1)} k`,{fill:ink,attr:{'text-anchor':'end','font-size':13,'font-weight':600}});
+  T(s,xf-wB-5,Math.min(ya,yB)+4,`a = ${f(r.a,2)}`,{fill:mute,attr:{'text-anchor':'end','font-size':12}});
+  T(s,xf,yT-34,'Forces',{fill:mute,attr:{'text-anchor':'middle','font-size':13,'font-weight':600}});
+  T(s,xs0,yT-34,'Strain',{fill:mute,attr:{'text-anchor':'middle','font-size':13,'font-weight':600}});
+  // neutral axis line across
+  svg('line',{x1:xL-6,y1:yNA,x2:xs0+30,y2:yNA,stroke:P.bad,'stroke-width':1.6,'stroke-dasharray':'7 5'},s);
+  T(s,xR-6,yNA-6,`c = ${f(r.c,2)} in`,{fill:P.bad,attr:{'text-anchor':'end','font-size':13,'font-weight':700}});
+ }else if(Number.isFinite(r.c)&&!okc)T(s,650,320,'Neutral axis below section',{fill:P.bad,attr:{'text-anchor':'middle'}});
+ AK.legend($('#legend'),[[P.gold,'Compression block 0.85f′c over a = β1c'],[P.bad,'Neutral axis',true],[P.series[0],'Strain profile'],[P.gold,'εty + 0.003 limit']]);
+}
+
+/* ---------- live proof (Part 1) ---------- */
+function live(S,r){const st=[];if(!r.ok){st.push({t:'Inputs do not define a valid section',tex:`d_t=h-\\text{cover}-d_s-\\tfrac{d_b}{2}=${tf(r.dt,2)}\\ \\text{in}`,x:'Increase h or reduce cover, stirrup or bar size, and enter at least one bar.'});AK.steps($('#live'),st);return}
+ st.push({t:'Effective depth to the extreme tension layer',tex:`d_t=h-c_c-d_s-\\frac{d_b}{2}=${tf(S.h,2)}-${tf(S.cover,2)}-${tf(r.ds,3)}-\\frac{${tf(r.db,3)}}{2}=${tf(r.dt,3)}\\ \\text{in}`,x:`#${S.stir} stirrup (d<sub>s</sub> = ${f(r.ds,3)} in), #${S.bar} bars (d<sub>b</sub> = ${f(r.db,3)} in, A<sub>b</sub> = ${f(r.Ab,2)} in²).`});
+ if(r.L2)st.push({t:'Second layer and steel centroid',tex:`d_2=d_t-d_b-s_v=${tf(r.dt,3)}-${tf(r.db,3)}-${tf(r.gap,3)}=${tf(r.d2,3)},\\quad d=\\frac{${r.n1}(${tf(r.dt,3)})+${r.n2}(${tf(r.d2,3)})}{${r.n}}=${tf(r.d,3)}\\ \\text{in}`,x:'Clear vertical spacing between layers s<sub>v</sub> = larger of 1 in and d<sub>b</sub>.'});
+ st.push({t:'Tension steel area',tex:`A_s=n\\,A_b=${r.n}\\times${tf(r.Ab,2)}=${tf(r.As,2)}\\ \\text{in}^2,\\quad \\rho=\\frac{A_s}{bd}=\\frac{${tf(r.As,2)}}{${tf(S.b,2)}\\times${tf(r.d,3)}}=${tf(r.rho,5)}`});
+ st.push({t:'Stress block factor β₁ (Table 22.2.2.4.3)',tex:S.fc<=4000?`f'_c=${tf(S.fc,0)}\\le4000\\ \\text{psi}\\ \\Rightarrow\\ \\beta_1=0.85`:S.fc>=8000?`f'_c=${tf(S.fc,0)}\\ge8000\\ \\text{psi}\\ \\Rightarrow\\ \\beta_1=0.65`:`\\beta_1=0.85-\\frac{0.05(${tf(S.fc,0)}-4000)}{1000}=${tf(r.b1,4)}`});
+ st.push({t:'Whitney block assuming the steel yields',tex:`a=\\frac{A_sf_y}{0.85f'_cb}=\\frac{${tf(r.As,2)}\\times${tf(r.fy,0)}}{0.85\\times${tf(r.fc,3)}\\times${tf(S.b,2)}}=${tf(r.aW,3)}\\ \\text{in},\\quad c=\\frac{a}{\\beta_1}=${tf(r.cW,3)}\\ \\text{in}`,x:r.hasC?'This ignores the compression steel; the strain-compatibility solution below includes it.':'Checked by strain compatibility in the next steps.'});
+ st.push({t:'Strain-compatibility solution for c',tex:`0.85f'_cb\\beta_1c${r.hasC?"+A'_s(f'_s-0.85f'_c)":''}=\\textstyle\\sum A_{s,i}f_{s,i}\\ \\Rightarrow\\ c=${tf(r.c,4)}\\ \\text{in},\\ a=\\beta_1c=${tf(r.a,4)}\\ \\text{in}`,x:`Bisection on 10<sup>-9</sup>h &lt; c &lt; 2h to 10<sup>-10</sup> in. C<sub>c</sub> = ${f(r.Cc,2)} k${r.hasC?`, C<sub>s</sub> = ${f(r.Cs,2)} k`:''}, T = ${f(r.T,2)} k.`});
+ if(r.hasC)st.push({t:'Compression steel strain and stress',tex:`d'=${tf(r.dp,3)},\\ \\varepsilon'_s=0.003\\frac{c-d'}{c}=0.003\\frac{${tf(r.c,3)}-${tf(r.dp,3)}}{${tf(r.c,3)}}=${tf(r.esc,5)},\\ f'_s=${tf(r.fsc,2)}\\ \\text{ksi}`,x:Math.abs(r.fsc)>=r.fy-1e-9?'Compression steel yields.':'Compression steel is elastic (does not yield); its stress is E<sub>s</sub>ε′<sub>s</sub>.'});
+ st.push({t:'Net tensile strain at the extreme layer',tex:`\\varepsilon_t=0.003\\,\\frac{d_t-c}{c}=0.003\\times\\frac{${tf(r.dt,3)}-${tf(r.c,3)}}{${tf(r.c,3)}}=${tf(r.et,5)},\\quad \\varepsilon_{ty}=\\frac{f_y}{E_s}=\\frac{${tf(r.fy,0)}}{${tf(r.Es,0)}}=${tf(r.ety,5)}`,x:r.st&&r.st.every(q=>q.e>=r.ety)?'All tension bars yield, so the closed-form block above is exact for a singly reinforced section.':'Not all tension bars yield; stresses are E<sub>s</sub>ε.'});
+ st.push({t:'Strength reduction factor (Table 21.2.2)',tex:r.et>=r.ety+0.003?`\\varepsilon_t=${tf(r.et,5)}\\ge\\varepsilon_{ty}+0.003=${tf(r.ety+0.003,5)}\\ \\Rightarrow\\ \\phi=0.90`:r.et<=r.ety?`\\varepsilon_t=${tf(r.et,5)}\\le\\varepsilon_{ty}\\ \\Rightarrow\\ \\phi=0.65`:`\\phi=0.65+0.25\\,\\frac{${tf(r.et,5)}-${tf(r.ety,5)}}{0.003}=${tf(r.phi,4)}`,x:`Equivalent: c/d<sub>t</sub> = ${f(r.cdt,3)} against the tension-controlled limit 0.003/(ε<sub>ty</sub> + 0.006) = ${f(r.cdtLim,3)}.`});
+ st.push({t:'Nominal moment strength',tex:r.hasC||r.L2||!r.st.every(q=>q.e>=r.ety)?`M_n=\\textstyle\\sum A_{s,i}f_{s,i}d_i-C_c\\frac{a}{2}${r.hasC?"-C_sd'":''}=${tf(r.Mn,1)}\\ \\text{kip-in}=${tf(r.MnK,1)}\\ \\text{kip-ft}`:`M_n=A_sf_y\\Big(d-\\frac{a}{2}\\Big)=${tf(r.As,2)}\\times${tf(r.fy,0)}\\Big(${tf(r.d,3)}-\\frac{${tf(r.a,3)}}{2}\\Big)=${tf(r.Mn,1)}\\ \\text{kip-in}=${tf(r.MnK,1)}\\ \\text{kip-ft}`,x:'Moments of all forces about the top fibre.'});
+ st.push({t:'Design strength against demand',tex:`\\phi M_n=${tf(r.phi,3)}\\times${tf(r.MnK,1)}=${tf(r.phiMn,1)}\\ \\text{kip-ft}\\ ${S.Mu>0?(r.strOK?'\\ge':'<'):''}\\ ${S.Mu>0?`M_u=${tf(S.Mu,1)}`:''}`,x:S.Mu>0?`Utilisation M<sub>u</sub>/φM<sub>n</sub> = ${f(r.util*100,1)}%.`:'No demand entered.'});
+ st.push({t:'Minimum flexural steel (§9.6.1.2)',tex:`A_{s,min}=\\max\\Big(\\frac{${tf(S.k3,0)}\\sqrt{${tf(S.fc,0)}}}{${tf(r.fy*1000,0)}},\\frac{${tf(S.k200,0)}}{${tf(r.fy*1000,0)}}\\Big)(${tf(S.b,2)})(${tf(r.d,3)})=\\max(${tf(r.asminA,3)},${tf(r.asminB,3)})=${tf(r.Asmin,3)}\\ \\text{in}^2`,x:r.minOK?`A<sub>s</sub> = ${f(r.As,2)} in² ≥ A<sub>s,min</sub>.`:`A<sub>s</sub> = ${f(r.As,2)} in² is below A<sub>s,min</sub>.`});
+ st.push({t:'Clear spacing of bars in the bottom layer',tex:`s=\\frac{b-2c_c-2d_s-n_1d_b}{n_1-1}=\\frac{${tf(S.b,2)}-2(${tf(S.cover,2)})-2(${tf(r.ds,3)})-${r.n1}(${tf(r.db,3)})}{${Math.max(1,r.n1-1)}}=${tf(r.sc,2)}\\ \\text{in}`,x:`Required: at least ${f(Math.max(S.sMin,r.db),2)} in (your minimum ${f(S.sMin,2)} in and not less than d<sub>b</sub>).`});
+ if(S.Mu>0)st.push({t:'Steel required for Mu (singly reinforced, φ = 0.9)',tex:Number.isFinite(r.AsReq)?`R_n=\\frac{M_u}{\\phi bd^2}=\\frac{${tf(S.Mu*12,0)}}{0.9(${tf(S.b,2)})(${tf(r.d,3)})^2}=${tf(r.Rn*1000,1)}\\ \\text{psi},\\ A_s=\\frac{0.85f'_c}{f_y}\\Big(1-\\sqrt{1-\\tfrac{2R_n}{0.85f'_c}}\\Big)bd=${tf(r.AsReq,3)}\\ \\text{in}^2`:`R_n=${tf(r.Rn*1000,1)}\\ \\text{psi}>\\frac{0.85f'_c}{2}\\ \\Rightarrow\\ \\text{no singly reinforced solution}`,x:Number.isFinite(r.AsReq)?`About ${r.nReq} #${S.bar} bars (including A<sub>s,min</sub>).`:'Deepen the section or add compression steel.'});
+ AK.steps($('#live'),st)}
+
+
+/* ---------- plain-text computation for the PDF ---------- */
+const asc=t=>String(t).replace(/φ/g,'phi ').replace(/γ/g,'gamma ').replace(/≤/g,'<=').replace(/≥/g,'>=').replace(/ε/g,'eps').replace(/β/g,'beta').replace(/ρ/g,'rho').replace(/[′’]/g,"'").replace(/²/g,'2').replace(/₁/g,'1').replace(/\s+/g,' ');
+function compLines(S,r){if(!r.ok)return['Section is not valid: d_t = '+f(r.dt,3)+' in'];const L=[];let i=0;const p=t=>L.push(`${++i}. ${t}`);
+ p(`d_t = h - cover - d_s - d_b/2 = ${f(S.h,2)} - ${f(S.cover,2)} - ${f(r.ds,3)} - ${f(r.db,3)}/2 = ${f(r.dt,3)} in`);
+ if(r.L2)p(`Second layer d_2 = d_t - d_b - s_v = ${f(r.d2,3)} in; centroid d = (${r.n1} x ${f(r.dt,3)} + ${r.n2} x ${f(r.d2,3)})/${r.n} = ${f(r.d,3)} in`);
+ p(`As = n Ab = ${r.n} x ${f(r.Ab,2)} = ${f(r.As,2)} in2;  rho = As/(b d) = ${f(r.rho,5)}`);
+ p(`beta1 (Table 22.2.2.4.3) for f'c = ${f(S.fc,0)} psi = ${f(r.b1,4)}`);
+ p(`Whitney block assuming yield: a = As fy/(0.85 f'c b) = ${f(r.As,2)} x ${f(r.fy,0)}/(0.85 x ${f(r.fc,3)} x ${f(S.b,2)}) = ${f(r.aW,4)} in; c = a/beta1 = ${f(r.cW,4)} in`);
+ p(`Strain compatibility (bisection, tol 1e-10 in): c = ${f(r.c,4)} in, a = ${f(r.a,4)} in, Cc = ${f(r.Cc,2)} k${r.hasC?`, Cs = ${f(r.Cs,2)} k (f's = ${f(r.fsc,2)} ksi)`:''}, T = ${f(r.T,2)} k`);
+ p(`eps_t = 0.003 (d_t - c)/c = 0.003 x (${f(r.dt,3)} - ${f(r.c,4)})/${f(r.c,4)} = ${f(r.et,5)};  eps_ty = fy/Es = ${f(r.ety,5)}`);
+ p(`phi (Table 21.2.2): eps_t ${r.tc?'>=':'<'} eps_ty + 0.003 = ${f(r.ety+0.003,5)} -> phi = ${f(r.phi,4)};  c/d_t = ${f(r.cdt,4)} (limit ${f(r.cdtLim,4)})`);
+ p(`Mn = sum(As_i fs_i d_i) - Cc a/2${r.hasC?" - Cs d'":''} = ${f(r.Mn,1)} kip-in = ${f(r.MnK,2)} kip-ft`);
+ p(`phi Mn = ${f(r.phi,3)} x ${f(r.MnK,2)} = ${f(r.phiMn,2)} kip-ft ${S.Mu>0?`${r.strOK?'>=':'<'} Mu = ${f(S.Mu,2)} kip-ft (${f(r.util*100,1)}%)`:''}`);
+ p(`As,min = max(${S.k3} sqrt(f'c)/fy, ${S.k200}/fy) b d = max(${f(r.asminA,3)}, ${f(r.asminB,3)}) = ${f(r.Asmin,3)} in2 -> ${r.minOK?'OK':'NOT MET'}`);
+ p(`Clear spacing s = (b - 2 cover - 2 d_s - n1 d_b)/(n1 - 1) = ${f(r.sc,3)} in vs required ${f(Math.max(S.sMin,r.db),3)} in -> ${r.fits?'OK':'NOT MET'}`);
+ if(S.Mu>0)p(Number.isFinite(r.AsReq)?`Rn = Mu/(0.9 b d^2) = ${f(r.Rn*1000,1)} psi; As,req = 0.85 f'c/fy (1 - sqrt(1 - 2Rn/(0.85 f'c))) b d = ${f(r.AsReq,3)} in2`:`Rn = ${f(r.Rn*1000,1)} psi > 0.85 f'c/2: no singly reinforced solution`);
+ p(`Largest tension-controlled As for this layout (bisection on eps_t = eps_ty + 0.003): ${f(r.AsTc,3)} in2`);
+ return L}
+
+/* ---------- charts ---------- */
+function cfgAs(P){const S=APP.S,r=APP.R,o=AK.chartBase(P,'Tension steel area As (in²)','Moment (kip-ft)');
+ if(!r||!r.ok)return{type:'line',data:{datasets:[]},options:o};
+ const xmax=Math.max(r.As*1.8,r.AsTc*1.6,r.Asmin*2,0.5),N=70,pm=[],mn=[];
+ for(let i=1;i<=N;i++){const As=xmax*i/N,q=atAs(S,r,As);pm.push({x:As,y:q.phiMn});mn.push({x:As,y:q.Mn})}
+ const ymax=Math.ceil(Math.max(...mn.map(p=>p.y),S.Mu)*1.08/50)*50;o.scales.x.min=0;o.scales.x.max=xmax;o.scales.y.min=0;o.scales.y.max=ymax;
+ const ds=[{label:'φMn',data:pm,borderColor:P.series[0],borderWidth:3,pointRadius:0},{label:'Mn',data:mn,borderColor:P.mute,borderWidth:1.8,borderDash:[5,4],pointRadius:0},
+  {label:'Tension-controlled limit',data:[{x:r.AsTc,y:0},{x:r.AsTc,y:ymax}],borderColor:P.gold,borderWidth:2.5,pointRadius:0},
+  {label:'As,min',data:[{x:r.Asmin,y:0},{x:r.Asmin,y:ymax}],borderColor:P.mute,borderWidth:1.5,borderDash:[2,3],pointRadius:0}];
+ if(S.Mu>0)ds.push({label:'Mu',data:[{x:0,y:S.Mu},{x:xmax,y:S.Mu}],borderColor:P.bad,borderDash:[6,5],borderWidth:2,pointRadius:0});
+ ds.push({label:'This design',type:'scatter',data:[{x:r.As,y:r.phiMn}],backgroundColor:r.pass?P.ok:P.bad,borderColor:'#fff',pointRadius:7,pointHoverRadius:8});
+ return{type:'line',data:{datasets:ds},options:o}}
+function cfgPhi(P){const r=APP.R,S=APP.S,o=AK.chartBase(P,'Net tensile strain εt','Strength reduction factor φ');o.scales.x.min=0;o.scales.x.max=0.012;o.scales.y.min=0.6;o.scales.y.max=0.95;
+ o.scales.x.ticks=Object.assign({},o.scales.x.ticks,{callback:v=>v.toFixed(3)});
+ const Es=S.Es||29000,gr=[[40,P.series[2]],[60,P.series[0]],[80,P.series[3]]];
+ const ds=gr.map(([fy,c])=>{const ety=fy/Es,pts=[{x:0,y:0.65},{x:ety,y:0.65},{x:ety+0.003,y:0.9},{x:0.012,y:0.9}];return{label:`Grade ${fy} (εty ${ety.toFixed(5)})`,data:pts,borderColor:c,borderWidth:fy===S.fy?3.2:1.6,borderDash:fy===S.fy?[]:[5,4],pointRadius:0}});
+ if(r&&r.ok&&Number.isFinite(r.et))ds.push({label:'This design',type:'scatter',data:[{x:Math.min(r.et,0.012),y:r.phi}],backgroundColor:r.tc?P.ok:P.bad,borderColor:'#fff',pointRadius:7});
+ return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- app ---------- */
+const sizeOpts=BARS.map(n=>[n,`#${n}  (d<sub>b</sub> ${BAR[n][0].toFixed(3)} in, A<sub>b</sub> ${BAR[n][1].toFixed(2)} in²)`.replace(/<[^>]+>/g,'')]);
+const APP=AK.app({key:'structural.rc-beam',
+ defaults:{proj:'Sample: DPW garage roof beam B-2, 24 ft span',by:'',b:12,h:24,fc:4000,fy:60,bar:8,n:3,layers:1,stir:4,cover:1.5,sMin:1.0,comp:false,barC:5,nC:2,Mu:180,Es:29000,k3:3,k200:200},
+ forms:{
+  '#inSec':[{grid:2,fields:[{k:'b',label:'Width b',unit:'in',type:'number',min:6,max:96,step:0.5},{k:'h',label:'Total depth h',unit:'in',type:'number',min:6,max:120,step:0.5}]},
+   {k:'fc',label:"Concrete strength f′c",unit:'psi',type:'range',min:2500,max:12000,smin:2500,smax:10000,step:250,hint:'4000 to 5000 psi is common for building beams; 4500 psi air-entrained where exposed to freezing and de-icing salts.'},
+   {k:'fy',label:'Reinforcement grade',type:'seg',options:[[40,'Gr 40'],[60,'Gr 60'],[80,'Gr 80']]}],
+  '#inBars':[{grid:2,fields:[{k:'n',label:'Number of bars',type:'number',min:1,max:20,step:1},{k:'bar',label:'Bar size',type:'select',options:BARS.map(n=>[n,`#${n}`])}]},
+   {k:'layers',label:'Layers',type:'seg',options:[[1,'One layer'],[2,'Two layers']],hint:'Two layers: the bottom layer takes the larger half; clear vertical gap = larger of 1 in and d<sub>b</sub>.'},
+   {grid:2,fields:[{k:'stir',label:'Stirrup',type:'select',options:[[3,'#3'],[4,'#4'],[5,'#5']]},{k:'cover',label:'Clear cover',unit:'in',type:'number',min:0.75,max:4,step:0.25}]},
+   {html:'<p class="note">Cover is to the stirrup. 1.5 in is the ACI 318 value for beams not exposed to weather or ground; exposed beams need more (Table 20.5.1.3.1). Confirm for your exposure class.</p>'}],
+  '#inComp':[{k:'comp',label:'Include compression (top) bars',type:'check'},
+   {grid:2,fields:[{k:'nC',label:'Number of top bars',type:'number',min:1,max:12,step:1,show:S=>!!S.comp},{k:'barC',label:'Top bar size',type:'select',options:BARS.map(n=>[n,`#${n}`]),show:S=>!!S.comp}]}],
+  '#inDem':[{k:'Mu',label:'Factored moment Mu',unit:'kip-ft',type:'range',min:0,max:5000,smin:0,smax:800,step:1,hint:'From your analysis with factored loads (for example 1.2D + 1.6L). Set 0 to report capacity only.'}],
+  '#inCode':[{grid:3,fields:[{k:'Es',label:'E<sub>s</sub>',unit:'ksi',type:'number',min:20000,max:32000,step:100},{k:'k3',label:'A<sub>s,min</sub> coeff.',type:'number',min:0,max:10,step:0.5},{k:'k200',label:'A<sub>s,min</sub> floor',unit:'psi',type:'number',min:0,max:400,step:10}]},
+   {k:'sMin',label:'Minimum clear bar spacing',unit:'in',type:'number',min:0.5,max:4,step:0.125,hint:'Typical: not less than the larger of 1 in, d<sub>b</sub> and 4/3 of the maximum aggregate size (ACI 318 §25.2.1). The check also enforces s ≥ d<sub>b</sub>.'},
+   {html:'<p class="note">Defaults are the ACI 318-19 values: E<sub>s</sub> = 29,000 ksi (§20.2.2.2) and A<sub>s,min</sub> = max(3&radic;f&prime;<sub>c</sub>, 200)b<sub>w</sub>d/f<sub>y</sub> in psi (§9.6.1.2). Change them only to match a different code edition.</p>'}]},
+ calc,
+ render(S,r){
+  $('#rv').textContent=f(r.phiMn,1);$('#ru').textContent='kip-ft';
+  $('#rs').textContent=r.ok?(S.Mu>0?`Mu = ${f(S.Mu,1)} kip-ft, ${f(r.util*100,0)}% used · φ = ${f(r.phi,3)}`:`Mn = ${f(r.MnK,1)} kip-ft · φ = ${f(r.phi,3)}`):'Section is not valid';
+  $('#asOut').textContent=r.ok?`As = ${f(r.As,2)} in², d = ${f(r.d,2)} in`:'Bars, layers, stirrups and cover';
+  const W=[];
+  if(!r.ok)W.push({t:`The inputs do not give a valid section (d<sub>t</sub> = ${f(r.dt,2)} in${r.L2&&!(r.d2>0)?`, second layer at ${f(r.d2,2)} in`:''}). Increase h or reduce cover, stirrup or bar size.`,cls:'bad'});
+  else{
+   if(S.Mu>0&&!r.strOK){const perL=Math.max(1,Math.floor((r.inner+Math.max(S.sMin,r.db))/(r.db+Math.max(S.sMin,r.db))));
+    W.push({t:`φMn = ${f(r.phiMn,1)} kip-ft is below Mu = ${f(S.Mu,1)} kip-ft. ${!Number.isFinite(r.AsReq)?'No singly reinforced solution exists at this depth: increase h or b, or add compression steel.':r.AsReq>r.AsTc?`Mu needs about A<sub>s</sub> = ${f(r.AsReq,2)} in², more than the ${f(r.AsTc,2)} in² this section can carry and stay tension-controlled: deepen or widen the beam, raise f′c, or add compression steel.`:`Mu needs about A<sub>s</sub> = ${f(r.AsReq,2)} in² at this depth: try ${r.nReq} #${S.bar}${r.nReq>perL?` (only ${perL} fit per layer, so use two layers)`:''}, or deepen the beam.`}`,cls:'bad'})}
+   if(!r.tc)W.push({t:`Not tension-controlled: ε<sub>t</sub> = ${f(r.et,5)} &lt; ε<sub>ty</sub> + 0.003 = ${f(r.ety+0.003,5)} (c/d<sub>t</sub> = ${f(r.cdt,3)} &gt; ${f(r.cdtLim,3)}). ACI 318-19 §9.3.3.1 requires beams with P<sub>u</sub> &lt; 0.10f′<sub>c</sub>A<sub>g</sub> to be tension-controlled. Reduce A<sub>s</sub> to at most ${f(r.AsTc,2)} in², deepen or widen the beam, raise f′c, or add compression steel.`,cls:'bad'});
+   if(!r.minOK)W.push({t:`A<sub>s</sub> = ${f(r.As,2)} in² is below A<sub>s,min</sub> = ${f(r.Asmin,2)} in² (§9.6.1.2). Use at least ${Math.ceil(r.Asmin/r.Ab-1e-9)} #${S.bar}.`,cls:'bad'});
+   if(!r.fits)W.push({t:`Bars do not fit: clear spacing ${f(r.sc,2)} in is less than ${f(Math.max(S.sMin,r.db),2)} in. ${r.L2?'Widen the beam or use larger, fewer bars.':'Use two layers, widen the beam or use larger, fewer bars.'}`,cls:'bad'});
+   if(r.hasC&&r.dp>=r.c)W.push(`The top bars sit below the neutral axis (d′ = ${f(r.dp,2)} in ≥ c = ${f(r.c,2)} in), and are in tension; compression steel is ineffective.`);
+   else if(r.hasC&&Math.abs(r.fsc)<r.fy-1e-9)W.push(`Compression steel elastic: f′<sub>s</sub> = ${f(r.fsc,1)} ksi &lt; f<sub>y</sub>.`);
+   if(r.L2&&r.n2>0&&r.d<r.dt-0.01)W.push({t:`Two layers: d = ${f(r.d,2)} in (centroid) is used for the lever arm and A<sub>s,min</sub>; ε<sub>t</sub> uses d<sub>t</sub> = ${f(r.dt,2)} in.`,cls:'ok'});
+   if(S.fc>10000)W.push('f′c above 10,000 psi: confirm the stress-block and shear limits for high-strength concrete in ACI 318-19 Ch. 19 and 22.');
+   if(S.fy===80)W.push('Grade 80: check the ACI 318-19 Table 20.2.2.4(a) limits for your system and the longer development lengths.');
+   if(S.h/S.b>4)W.push(`h/b = ${f(S.h/S.b,1)}: a deep, thin beam. Check lateral stability and skin reinforcement (§9.7.2.3).`);
+   if(r.pass)W.push({t:`Flexural checks satisfied: ${S.Mu>0?'φMn ≥ Mu, ':''}tension-controlled, A<sub>s</sub> ≥ A<sub>s,min</sub>, bars fit.`,cls:'ok'})}
+  AK.warns($('#warns'),W);const st=$('#rst');st.hidden=false;st.className='status '+(r.pass?'ok':'bad');st.textContent=r.pass?'Meets ACI 318-19 flexure':'Does not meet';
+  AK.kpis($('#kpis'),[{l:'Nominal Mn',v:f(r.MnK,1),u:'kip-ft'},{l:'φ (Table 21.2.2)',v:f(r.phi,3),cls:r.tc?'':'bad'},{l:'Net tensile strain εt',v:f(r.et,5),cls:r.tc?'':'bad'},
+   {l:'Neutral axis c',v:f(r.c,2),u:'in'},{l:'As provided / As,min',v:`${f(r.As,2)} / ${f(r.Asmin,2)}`,u:'in²',cls:r.minOK?'':'bad'},
+   S.Mu>0&&{l:'As required for Mu',v:f(r.AsReq,2),u:'in²'},{l:'Max As tension-controlled',v:f(r.AsTc,2),u:'in²'},{l:'Clear bar spacing',v:f(r.sc,2),u:'in',cls:r.fits?'':'bad'}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cAs',cfgAs);AK.chart('cPhi',cfgPhi)},
+ scenarios:{cols:[['b × h (in)',S=>`${S.b} × ${S.h}`],['Bars',(S,r)=>`${r.n} #${S.bar}${r.L2?' (2L)':''}${r.hasC?` + ${Math.round(S.nC)} #${S.barC} top`:''}`],["f′c (psi)",S=>f(S.fc,0)],['Grade',S=>S.fy],['εt',(S,r)=>f(r.et,4)],['φ',(S,r)=>f(r.phi,3)],['φMn (kip-ft)',(S,r)=>f(r.phiMn,1)],['Mu (kip-ft)',S=>f(S.Mu,1)],['Status',(S,r)=>r.pass?'Meets':'Does not meet']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#sec'),1200);const ca=await AK.chartPNG(cfgAs,640,280),cp=await AK.chartPNG(cfgPhi,640,280);
+  const lines=compLines(S,r);
+  return{title:'Reinforced Concrete Beam Flexure (ACI 318-19)',short:'RC beam flexure | ACI 318-19',filename:`RC beam ${S.proj||''} ${S.b}x${S.h}`,
+   headline:{label:'Design moment strength',value:`phi Mn = ${f(r.phiMn,1)} kip-ft`,side:[S.Mu>0?`Mu = ${f(S.Mu,1)} kip-ft (${f(r.util*100,0)}%)`:'No Mu entered',`phi = ${f(r.phi,3)}, eps_t = ${f(r.et,5)}`,r.pass?'Meets ACI 318-19 flexure':'Does not meet']},
+   sections:[{h:'Inputs',kv:[['Section b x h',`${f(S.b,1)} x ${f(S.h,1)} in`],["f'c / fy",`${f(S.fc,0)} psi / ${S.fy} ksi (Es ${f(S.Es,0)} ksi)`],['Tension bars',`${r.n} #${S.bar}${r.L2?` in 2 layers (${r.n1} + ${r.n2})`:''}`],['Stirrup / clear cover',`#${S.stir} / ${f(S.cover,2)} in`],['Compression bars',r.hasC?`${Math.round(S.nC)} #${S.barC} at d' = ${f(r.dp,2)} in`:'None'],['Factored moment Mu',`${f(S.Mu,1)} kip-ft`],['Minimum clear spacing',`${f(S.sMin,2)} in`]]},
+    fig&&{h:'Section, strain and forces',image:fig,caption:'Section to scale. Hatched: Whitney block (0.85f\'c over a). Red dashed: neutral axis. Gold tick on the strain diagram: tension-controlled strain eps_ty + 0.003.',maxH:215},
+    {h:'Results',kv:[['dt / d',`${f(r.dt,3)} / ${f(r.d,3)} in`],['As / rho',`${f(r.As,2)} in2 / ${f(r.rho,5)}`],['beta1',f(r.b1,3)],['c / a',`${f(r.c,3)} / ${f(r.a,3)} in`],['eps_t / eps_ty + 0.003',`${f(r.et,5)} / ${f(r.ety+0.003,5)} (${r.tc?'tension-controlled':'NOT tension-controlled'})`],['phi',f(r.phi,3)],['Mn / phi Mn',`${f(r.MnK,1)} / ${f(r.phiMn,1)} kip-ft`],['As,min (9.6.1.2)',`${f(r.Asmin,3)} in2`],['As required for Mu',`${f(r.AsReq,3)} in2`],['Max tension-controlled As',`${f(r.AsTc,3)} in2`],['Clear bar spacing',`${f(r.sc,2)} in`]]},
+    {h:'Computation',lines},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>asc(p.textContent))},
+    ca&&{h:'Moment strength against steel area',image:{url:ca,w:640,h:280},maxH:220},cp&&{h:'Strength reduction factor against net tensile strain',image:{url:cp,w:640,h:280},maxH:220}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions. Flexure only; shear, deflection, crack control and development not checked.'}}
+});
+}
+</script>
+</body>
+</html>
