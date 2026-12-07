@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Segmental Wall Quantities | Alaimo Engineering Calculators</title>
+<meta name="description" content="Segmental retaining wall take-off along a stepped profile: units by course, caps, geogrid area by layer, drainage aggregate and leveling pad, with embedment and reinforcement length checks.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+<style>
+.rows .x{min-height:40px;min-width:40px}
+.rows td.o{font-variant-numeric:tabular-nums;text-align:right;font-size:13px;white-space:nowrap;color:var(--mute);padding-right:4px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Site &amp; Land Development</a><span class="sep">/</span><span>Segmental wall quantities</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Site &amp; Land Development</div>
+  <h1>Segmental wall quantities</h1>
+  <p>Take-off for a segmental retaining wall along a stepped profile: units by course, caps, geogrid by layer, drainage aggregate and leveling pad. Quantities only; wall stability is not checked.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="N=\sum_i\Big\lceil\frac{TW_i-h_c-E_i}{h}\Big\rceil,\qquad A_g=\sum_j\sum_i b_i\,\max(L_{min},\rho H_i)" data-inline></span><small>Units per column of width b, courses of height h above the stepped pad elevation E; grid length &rho;H</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Wall profile <span id="pOut">Station, top of wall (top of cap) and finished grade at the toe</span></h2><div id="inPr"></div>
+   <div class="row" style="margin-top:6px"><button class="btn alt mini" id="addPr" type="button">Add point</button></div></div>
+  <div class="sec"><h2>Units and caps <span>Manufacturer's unit dimensions</span></h2><div id="inUnit"></div></div>
+  <div class="sec"><h2>Embedment and leveling pad <span id="eOut">Buried depth and pad size</span></h2><div id="inEmb"></div></div>
+  <div class="sec"><h2>Geogrid <span id="gOut">Layers, spacing and length</span></h2><div id="inGrid"></div></div>
+  <div class="sec"><h2>Drainage aggregate <span>Zone behind the units</span></h2><div id="inDr"></div></div>
+  <div class="sec"><h2>Criteria <span>Limits checked</span></h2><div id="inCrit"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="sec" viewBox="0 0 800 520" role="img" aria-label="Wall elevation with stepped courses, leveling pad and geogrid layers, and a typical section at the tallest column"></svg>
+   <div class="qbox"><div class="k" id="rk">Wall units</div><div class="q"><span id="rv">-</span><small id="ru">units</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>Geogrid area against the length ratio, and unit count against the embedment rule.</p>
+ <div class="charts">
+  <div class="card"><h3>Geogrid against length ratio</h3><p class="sub">Total geogrid (with overlap) for grid every 1, 2 or 3 courses. The red line is your minimum ratio; the dot is the design.</p><div class="cfig"><canvas id="cGr"></canvas></div></div>
+  <div class="card"><h3>Units against minimum embedment</h3><p class="sub">Units to order as the minimum buried depth changes, with your H/n rule. Steps occur where the pad drops a course. The dot is the design.</p><div class="cfig"><canvas id="cEm"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. 8 in units, grid every 2 courses" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Columns</b>The wall from the first to the last station is cut into columns one unit long (the last may be partial and is counted as a cut unit). Top of wall and finished grade are linear between profile points; each column takes the highest top and the lowest grade within its width.</div>
+  <div><b>2. Embedment and pad steps</b>Required embedment is the larger of the minimum depth and H/n, solved in closed form as (TW &minus; FG)/(n &minus; 1). The lowest required pad elevation is the datum; every other column's pad is raised in whole course heights to the highest step that still gives the required embedment.</div>
+  <div><b>3. Courses</b>Courses per column = &lceil;(TW &minus; cap &minus; pad)/h&rceil;, so the top of cap is at or above the design top. Units are counted by absolute course level; caps by wall length.</div>
+  <div><b>4. Geogrid</b>Layers on top of course c<sub>1</sub>, c<sub>1</sub> + N, c<sub>1</sub> + 2N &hellip; above each column's pad, below the top course. Length = max(L<sub>min</sub>, &rho;H) with H the column height from pad to top of cap. Area by layer is the sum of column width &times; length, plus overlap.</div>
+  <div><b>5. Aggregate and checks</b>Drainage aggregate fills a zone of the entered width behind the units from the pad to the soil cap, plus unit cores. Pad volume is length &times; (unit depth + 2 &times; extension) &times; thickness. Checks: &rho; against your minimum, unreinforced height, grid spacing, design-height threshold and profile order. All closed-form; no solver.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Straight wall in elevation; curves, corners and returns are not modeled. (2) Units are laid in running bond in whole courses of height h; the pad steps in whole courses. (3) Geogrid length is measured from the face of the units, and layers run the full column width. (4) Rules for embedment, grid length and spacing are typical planning values; the wall designer's calculations govern.</p>
+
+ <div class="thm"><b>1. Units in a column.</b> A column whose pad is at E, with design top of cap TW and cap height h<sub>c</sub>, needs the least whole number of courses that reaches TW:
+  <div class="eq" data-tex="n=\Big\lceil\frac{TW-h_c-E}{h}\Big\rceil,\qquad TW\le E+n\,h+h_c<TW+h"></div>
+  so the built top is never low and never more than one course high. Total units N = &Sigma; n<sub>i</sub>; with b the unit length, the number of columns is &lceil;L/b&rceil;.</div>
+
+ <div class="thm"><b>2. Theorem: embedment by the H/n rule in closed form.</b> Let H<sub>e</sub> = TW &minus; FG be the exposed height and e the buried depth, so the total height is H = H<sub>e</sub> + e. The rule e &ge; H/n becomes
+  <div class="eq" data-tex="e\ge\frac{H_e+e}{n}\iff e\left(1-\frac{1}{n}\right)\ge\frac{H_e}{n}\iff e\ge\frac{H_e}{n-1}\qquad(n>1)"></div>
+  The required depth is e = max(e<sub>min</sub>, H<sub>e</sub>/(n &minus; 1)); for n = 20 and H<sub>e</sub> = 6 ft, e = 3.79 in, so the 6 in minimum governs below about 9.5 ft of exposed height. &#8718;</div>
+
+ <div class="thm"><b>3. Pad steps.</b> With datum E<sub>0</sub> (the lowest required pad) and required pad R<sub>i</sub> = FG<sub>i</sub> &minus; e<sub>i</sub>, the pad is
+  <div class="eq" data-tex="E_i=E_0+h\Big\lfloor\frac{R_i-E_0}{h}\Big\rfloor,\qquad R_i-h<E_i\le R_i"></div>
+  so the actual embedment FG<sub>i</sub> &minus; E<sub>i</sub> is at least e<sub>i</sub> and less than e<sub>i</sub> + h, and every pad lies on the same course grid, so courses run level across steps.</div>
+
+ <div class="thm"><b>4. Geogrid area.</b> For a column of width b and height H with m layers of length L = max(L<sub>min</sub>, &rho;H):
+  <div class="eq" data-tex="A=b\,m\,L,\qquad m=\Big\lfloor\frac{n-1-c_1}{N}\Big\rfloor+1\ \ (n-1\ge c_1)"></div>
+  For a long uniform wall, area grows as H &middot; &rho;H &middot; m &prop; H&sup2;/N, so tall sections dominate the grid quantity.</div>
+
+ <div class="thm"><b>5. Batter from setback.</b> A setback s per course of height h gives a face batter
+  <div class="eq" data-tex="\omega=\arctan\frac{s}{h},\qquad \text{e.g. } \arctan\frac{0.75}{8}=5.4^\circ"></div>
+  and shifts the top course back by (n &minus; 1)s, which the section figure shows. Volumes here use the plan length at the face.</div>
+
+ <div class="thm"><b>6. Aggregate and pad.</b> Units: ft &times; ft &times; ft = ft&sup3;; &divide; 27 = yd&sup3;; &times; pcf / 2000 = tons.
+  <div class="eq" data-tex="V_d=\sum_i b_i\,w_d\,\max(0,n_ih-t_s)+N\,v_c,\qquad V_p=L\,(d+2x)\,t_p"></div></div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Quantities only. External, internal and global stability, bearing, and grid strength need a wall design by a licensed engineer using the manufacturer's tested properties.</li>
+  <li>Embedment, grid length ratio (typically 0.6H to 0.7H), minimum grid length, spacing and drainage zone width are typical planning values: use the wall design and the manufacturer's details. Slopes at the toe or surcharges above the wall need more embedment and longer grid.</li>
+  <li>Curved walls, corners, returns and stepped caps need extra cut units and caps; add an allowance.</li>
+  <li>Reinforced backfill, retained soil excavation, filter fabric and the outlet piping are not computed.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>National Concrete Masonry Association (2010). Design Manual for Segmental Retaining Walls, 3rd ed. (TR127B). Herndon, VA.</li>
+  <li>Berg, R. R., Christopher, B. R. and Samtani, N. C. (2009). Design and Construction of Mechanically Stabilized Earth Walls and Reinforced Soil Slopes, Vol. I. FHWA-NHI-10-024, GEC 11. <a href="https://www.fhwa.dot.gov/engineering/geotech/pubs/nhi10024/">fhwa.dot.gov</a></li>
+  <li>AASHTO (2020). LRFD Bridge Design Specifications, 9th ed., Section 11.10 (MSE walls).</li>
+  <li>National Concrete Masonry Association. TEK 15-8B, Guide to Segmental Retaining Walls.</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,$$,f,tf,svg,pal,esc}=AK;
+const num=v=>v!==''&&v!=null&&Number.isFinite(+v)?+v:NaN;
+const pos=v=>Number.isFinite(v)&&v>0;
+const nn=v=>Math.max(0,num(v)||0);
+function sta(s){if(s==null)return NaN;s=String(s).trim().replace(/\s/g,'');if(!s)return NaN;const m=s.match(/^(-?\d+)\+(\d+(?:\.\d*)?)$/);if(m){const a=+m[1];return a<0?a*100-(+m[2]):a*100+(+m[2])}return /^-?\d+(\.\d*)?$/.test(s)?+s:NaN}
+function fsta(x){if(!Number.isFinite(x))return'-';const neg=x<0,a=Math.abs(x),h=Math.floor(a/100+1e-9),r=a-h*100;return(neg?'-':'')+h+'+'+(r<10?'0':'')+r.toFixed(Math.abs(r%1)>1e-6?1:0)}
+
+/* ---------- pure calculation ---------- */
+function calc(S){
+ const h=num(S.hB)/12,lb=num(S.lB)/12,db=num(S.dB)/12,hc=nn(S.hC)/12,lc=num(S.lC)/12,sb=nn(S.sb)/12;
+ const raw=(S.prof||[]).map((p,i)=>({i,st:sta(p.st),tw:num(p.tw),bg:num(p.bg)}));const pts=raw.filter(p=>Number.isFinite(p.st)&&Number.isFinite(p.tw)&&Number.isFinite(p.bg));
+ const issues=[];for(let i=1;i<pts.length;i++)if(!(pts[i].st>pts[i-1].st))issues.push(`Station ${fsta(pts[i].st)} does not increase; it is ignored.`);
+ const P=[];pts.forEach(p=>{if(!P.length||p.st>P[P.length-1].st)P.push(p)});
+ P.forEach(p=>{if(!(p.tw-hc>p.bg))issues.push(`At ${fsta(p.st)} the top of wall ${f(p.tw,2)} is not above finished grade ${f(p.bg,2)} plus the cap.`)});
+ const base={ok:false,P,issues,h,lb,db,hc,lc,sb,cols:[],units:NaN};
+ if(P.length<2||!pos(h)||!pos(lb)||!pos(db))return base;
+ const st0=P[0].st,L=P[P.length-1].st-st0;
+ const at=(s,k)=>{for(let j=1;j<P.length;j++)if(s<=P[j].st+1e-9){const a=P[j-1],b=P[j],t=(s-a.st)/(b.st-a.st);return a[k]+(b[k]-a[k])*t}return P[P.length-1][k]};
+ const eMin=nn(S.eMin)/12,eN=num(S.eN),nCol=Math.ceil(L/lb-1e-9),cols=[];
+ for(let i=0;i<nCol;i++){const a=st0+i*lb,b=Math.min(st0+(i+1)*lb,st0+L),inn=P.filter(p=>p.st>a&&p.st<b);
+  const TW=Math.max(at(a,'tw'),at(b,'tw'),...inn.map(p=>p.tw)),FG=Math.min(at(a,'bg'),at(b,'bg'),...inn.map(p=>p.bg)),He=Math.max(0,TW-FG);
+  const e=Math.max(eMin,eN>1?He/(eN-1):0);cols.push({i,a,b,w:b-a,TW,FG,He,e,R:FG-e})}
+ const E0=Math.min(...cols.map(c=>c.R));
+ cols.forEach(c=>{c.kb=Math.floor((c.R-E0)/h+1e-9);c.E=E0+c.kb*h;c.n=Math.max(1,Math.ceil((c.TW-hc-c.E)/h-1e-6));c.H=c.n*h+hc;c.top=c.E+c.H;c.emb=c.FG-c.E});
+ const K=Math.max(...cols.map(c=>c.kb+c.n)),byCourse=[];for(let k=0;k<K;k++)byCourse.push({k,el:E0+k*h,n:cols.filter(c=>k>=c.kb&&k<c.kb+c.n).length});
+ const unitsNet=cols.reduce((s,c)=>s+c.n,0),units=Math.ceil(unitsNet*(1+nn(S.bw)/100)-1e-9),capsNet=pos(lc)?Math.ceil(L/lc-1e-9):NaN,caps=Math.ceil(capsNet*(1+nn(S.cw)/100)-1e-9);
+ // geogrid
+ const grid=!!S.grid,N=Math.max(1,Math.round(nn(S.gN))),c1=Math.max(1,Math.round(nn(S.gC1))),rho=nn(S.rho),Lmin=nn(S.Lmin),layers=[];
+ if(grid)cols.forEach(c=>{c.Lg=Math.max(Lmin,rho*c.H);c.layers=[];for(let cc=c1,j=0;cc<=c.n-1;cc+=N,j++){c.layers.push(cc);if(!layers[j])layers[j]={j,area:0,cols:0,Lmax:0,Lmin:Infinity,course:cc};const Lr=layers[j];Lr.area+=c.w*c.Lg;Lr.cols++;Lr.Lmax=Math.max(Lr.Lmax,c.Lg);Lr.Lmin=Math.min(Lr.Lmin,c.Lg)}});
+ else cols.forEach(c=>{c.Lg=0;c.layers=[]});
+ const gw=nn(S.gw)/100,gridSF=layers.reduce((s,l)=>s+l.area,0),gridSY=gridSF/9*(1+gw);
+ // aggregate and pad
+ const dw=nn(S.dw)/12,ts=nn(S.ts)/12,vc=nn(S.vc);
+ const drainCF=cols.reduce((s,c)=>s+c.w*dw*Math.max(0,c.n*h-ts),0)+unitsNet*vc,drainCY=drainCF/27,drainT=drainCF*nn(S.dDen)/2000;
+ const px=nn(S.px)/12,tp=nn(S.tp)/12,padW=db+2*px,padCF=L*padW*tp,padCY=padCF/27,padT=padCF*nn(S.pDen)/2000;
+ const Hmax=Math.max(...cols.map(c=>c.H)),cT=cols.reduce((a,c)=>c.H>a.H?c:a,cols[0]);
+ const faceExp=cols.reduce((s,c)=>s+c.w*Math.max(0,c.top-c.FG),0),faceTot=cols.reduce((s,c)=>s+c.w*c.H,0);
+ const steps=cols.reduce((s,c,i)=>s+(i&&c.kb!==cols[i-1].kb?1:0),0),topSteps=cols.reduce((s,c,i)=>s+(i&&Math.abs(c.top-cols[i-1].top)>1e-6?1:0),0);
+ const spacing=N*h*12;
+ const chk={rho:!grid||rho>=num(S.rhoMin)-1e-9,grav:grid||Hmax<=num(S.Hgrav)+1e-9,sp:!grid||spacing<=num(S.spMax)+1e-9};
+ const tall=cT,topGap=grid&&tall.layers.length?tall.H-tall.layers[tall.layers.length-1]*h:NaN;
+ chk.prof=P.every(p=>p.tw-hc>p.bg);const okAll=chk.rho&&chk.grav&&chk.prof;
+ return{ok:true,P,issues,h,lb,db,hc,lc,sb,st0,L,cols,E0,K,byCourse,unitsNet,units,capsNet,caps,grid,N,c1,rho,Lmin,layers,gridSF,gridSY,gw,dw,ts,vc,drainCF,drainCY,drainT,px,tp,padW,padCF,padCY,padT,
+  Hmax,cT,faceExp,faceTot,steps,topSteps,spacing,chk,topGap,okAll,wtT:units*nn(S.wt)/2000,status:okAll?'ok':'bad'}}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#sec');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const blk=P.dark?'#8a8277':'#b9b1a3',blkS=P.dark?'#5b554d':'#7d766b',cap=P.dark?'#a59b8a':'#8f877a',pad=P.dark?'#6b7079':'#9da2a8',soil=P.dark?'#5a4a36':'#c8b48a',agg=P.dark?'#7d8590':'#aab1ba';
+ if(!r.ok){svg('text',{x:420,y:300,'text-anchor':'middle','font-size':16,fill:P.ink,text:'Enter at least two profile points with increasing stations'},s);AK.legend($('#legend'),[]);return}
+ // ---- elevation ----
+ const ex0=70,ex1=770,ey0=262,ey1=472;const zmin=r.E0-r.tp-0.3,zmax=Math.max(...r.cols.map(c=>Math.max(c.top,c.TW)))+0.3;
+ const X=st=>ex0+(st-r.st0)/r.L*(ex1-ex0),Z=z=>ey1-(z-zmin)/(zmax-zmin)*(ey1-ey0);
+ svg('text',{x:ex0,y:ey0-14,'font-size':13,'font-weight':600,fill:P.ink,text:`Elevation (vertical scale ${f(((ey1-ey0)/(zmax-zmin))/((ex1-ex0)/r.L),1)}× horizontal)`},s);
+ // elevation ticks
+ const zs=Math.ceil(zmin),ze=Math.floor(zmax),zst=ze-zs>12?2:1;for(let z=zs;z<=ze;z+=zst){svg('line',{x1:ex0-5,y1:Z(z),x2:ex1,y2:Z(z),stroke:P.line,'stroke-width':0.7},s);svg('text',{x:ex0-8,y:Z(z)+4,'text-anchor':'end','font-size':11,fill:P.mute,text:f(z,0)},s)}
+ r.cols.forEach(c=>{const x=X(c.a),w=Math.max(0.5,X(c.b)-X(c.a));
+  svg('rect',{x,y:Z(c.E),width:w,height:Z(c.E-r.tp)-Z(c.E),fill:pad},s);
+  for(let k=0;k<c.n;k++){const z=c.E+k*r.h;svg('rect',{x,y:Z(z+r.h),width:w,height:Z(z)-Z(z+r.h),fill:blk,stroke:blkS,'stroke-width':0.6},s)}
+  svg('rect',{x,y:Z(c.top),width:w,height:Z(c.top-r.hc)-Z(c.top),fill:cap,stroke:blkS,'stroke-width':0.6},s);
+  c.layers.forEach(cc=>svg('line',{x1:x,y1:Z(c.E+cc*r.h),x2:x+w,y2:Z(c.E+cc*r.h),stroke:P.gold,'stroke-width':2.2},s))});
+ // finished grade in front (semi-transparent soil)
+ let d=`M${X(r.st0)},${Z(zmin)}`;r.P.forEach(p=>d+=` L${X(p.st)},${Z(p.bg)}`);d+=` L${X(r.st0+r.L)},${Z(zmin)} Z`;svg('path',{d,fill:soil,'fill-opacity':0.55},s);
+ let g='';r.P.forEach((p,i)=>g+=`${i?'L':'M'}${X(p.st)},${Z(p.bg)} `);svg('path',{d:g,fill:'none',stroke:P.dark?'#c9a26a':'#6b4f2a','stroke-width':2},s);
+ let t='';r.P.forEach((p,i)=>t+=`${i?'L':'M'}${X(p.st)},${Z(p.tw)} `);svg('path',{d:t,fill:'none',stroke:P.navyT,'stroke-width':1.8,'stroke-dasharray':'7 5'},s);
+ // stations
+ const stp=[10,20,25,50,100,200,500].find(v=>r.L/v<=8)||1000;for(let st=Math.ceil(r.st0/stp)*stp;st<=r.st0+r.L+1e-6;st+=stp){svg('line',{x1:X(st),y1:ey1,x2:X(st),y2:ey1+6,stroke:P.mute},s);svg('text',{x:X(st),y:ey1+20,'text-anchor':'middle','font-size':11.5,fill:P.mute,text:fsta(st)},s)}
+ svg('line',{x1:ex0,y1:ey1,x2:ex1,y2:ey1,stroke:P.mute},s);
+ svg('text',{x:X(r.cT.a+r.cT.w/2),y:Z(r.cT.top)-8,'text-anchor':'middle','font-size':12,'font-weight':600,fill:P.ink,text:`H max ${f(r.Hmax,2)} ft`},s);
+ // ---- typical section at tallest column ----
+ const c=r.cT,sx0=500,sy1=226,Lg=c.Lg||0,wd=(c.n-1)*r.sb+Math.max(Lg,r.db+r.dw)+0.8,sc=Math.min(180/(c.H+r.tp+0.4),150/Math.max(wd,1));
+ const SX=x=>sx0+x*sc,SY=z=>sy1-(z-(c.E-r.tp))*sc;
+ svg('text',{x:420,y:22,'font-size':13,'font-weight':600,fill:P.ink,text:`Typical section at ${fsta(c.a)} (to scale)`},s);
+ // retained soil
+ svg('rect',{x:SX(0),y:SY(c.top),width:SX(wd)-SX(0),height:SY(c.E-r.tp)-SY(c.top),fill:soil,'fill-opacity':0.35},s);
+ // pad
+ svg('rect',{x:SX(-r.px),y:SY(c.E),width:(r.db+2*r.px)*sc,height:r.tp*sc,fill:pad},s);
+ // drainage zone
+ const bk=k=>k*r.sb+r.db;let dz=`M${SX(bk(0))},${SY(c.E)}`;for(let k=0;k<c.n;k++)dz+=` L${SX(bk(k))},${SY(c.E+(k+1)*r.h)}`;dz+=` L${SX(bk(c.n-1)+r.dw)},${SY(c.E+c.n*r.h)} L${SX(bk(0)+r.dw)},${SY(c.E)} Z`;
+ svg('path',{d:dz,fill:agg},s);if(r.ts>0)svg('rect',{x:SX(bk(c.n-1)),y:SY(c.E+c.n*r.h),width:r.dw*sc,height:Math.min(r.ts,c.n*r.h)*sc,fill:soil,'fill-opacity':0.8},s);
+ for(let k=0;k<c.n;k++)svg('rect',{x:SX(k*r.sb),y:SY(c.E+(k+1)*r.h),width:r.db*sc,height:r.h*sc,fill:blk,stroke:blkS,'stroke-width':0.8},s);
+ svg('rect',{x:SX((c.n-1)*r.sb),y:SY(c.top),width:r.db*sc,height:r.hc*sc,fill:cap,stroke:blkS,'stroke-width':0.8},s);
+ c.layers.forEach(cc=>{const z=c.E+cc*r.h,x0=SX((cc)*r.sb);svg('line',{x1:x0,y1:SY(z),x2:x0+c.Lg*sc,y2:SY(z),stroke:P.gold,'stroke-width':2.2},s)});
+ // front grade
+ svg('line',{x1:SX(-1.2),y1:SY(c.FG),x2:SX(0),y2:SY(c.FG),stroke:P.dark?'#c9a26a':'#6b4f2a','stroke-width':2},s);
+ // dims
+ const hx=SX(-0.6);svg('line',{x1:hx,y1:SY(c.E),x2:hx,y2:SY(c.top),stroke:P.ink,'stroke-width':1.2},s);[c.E,c.top].forEach(z=>svg('line',{x1:hx-5,y1:SY(z),x2:hx+5,y2:SY(z),stroke:P.ink},s));
+ svg('text',{x:hx-6,y:(SY(c.E)+SY(c.top))/2,'text-anchor':'end','font-size':12,fill:P.ink,text:`H ${f(c.H,2)} ft`},s);
+ svg('text',{x:hx-6,y:SY(c.FG)+14,'text-anchor':'end','font-size':11,fill:P.mute,text:`emb ${f(c.emb*12,1)} in`},s);
+ if(c.layers.length){const z=c.E+c.layers[c.layers.length-1]*r.h,x0=SX(c.layers[c.layers.length-1]*r.sb);svg('text',{x:SX(wd)+8,y:SY(z)+4,'font-size':12,'font-weight':600,fill:P.ink,text:`L = ${f(c.Lg,2)} ft (${f(c.Lg/c.H,2)}H)`},s);svg('text',{x:SX(wd)+8,y:SY(z)+20,'font-size':11.5,fill:P.mute,text:`${c.layers.length} layers, every ${r.N} course${r.N>1?'s':''}`},s)}
+ AK.legend($('#legend'),[[blk,'Units'],[cap,'Cap'],[pad,'Leveling pad'],[P.gold,'Geogrid layer'],[agg,'Drainage aggregate'],[P.dark?'#c9a26a':'#6b4f2a','Finished grade at toe'],[P.navyT,'Design top of wall',true]])}
+
+/* ---------- live proof ---------- */
+function live(S,r){if(!r.ok){AK.steps($('#live'),[{t:'Profile incomplete',x:'Enter at least two profile points with increasing stations, and positive unit dimensions.'}]);return}
+ const c=r.cT,st=[];
+ st.push({t:'Wall length and columns',tex:`L=${tf(r.st0+r.L,2)}-${tf(r.st0,2)}=${tf(r.L,2)}\\ \\text{ft},\\qquad n_{col}=\\Big\\lceil\\frac{${tf(r.L,2)}}{${tf(r.lb,3)}}\\Big\\rceil=${r.cols.length}`,x:`Unit length ${f(r.lb*12,1)} in.`});
+ st.push({t:`Embedment at the tallest column (${fsta(c.a)})`,tex:`e=\\max\\Big(e_{min},\\frac{TW-FG}{n-1}\\Big)=\\max\\Big(${tf(nn(S.eMin),1)}\\ \\text{in},\\frac{${tf(c.TW,2)}-${tf(c.FG,2)}}{${tf(num(S.eN),0)}-1}\\Big)=${tf(c.e*12,2)}\\ \\text{in}`});
+ st.push({t:'Pad datum and step',tex:`E_0=\\min(FG_i-e_i)=${tf(r.E0,3)},\\quad E=E_0+h\\Big\\lfloor\\frac{${tf(c.R,3)}-${tf(r.E0,3)}}{${tf(r.h,4)}}\\Big\\rfloor=${tf(c.E,3)}`,x:`${r.steps} pad step${r.steps===1?'':'s'} along the wall; actual embedment here ${f(c.emb*12,1)} in.`});
+ st.push({t:'Courses at the tallest column',tex:`n=\\Big\\lceil\\frac{TW-h_c-E}{h}\\Big\\rceil=\\Big\\lceil\\frac{${tf(c.TW,2)}-${tf(r.hc,3)}-${tf(c.E,3)}}{${tf(r.h,4)}}\\Big\\rceil=${c.n},\\quad H=n h+h_c=${tf(c.H,2)}\\ \\text{ft}`,x:`Top of cap ${f(c.top,2)} vs design ${f(c.TW,2)}.`});
+ st.push({t:'Units and caps',tex:`N=\\sum n_i=${r.unitsNet},\\ \\ N(1+w_b)=${r.units};\\qquad N_c=\\Big\\lceil\\frac{${tf(r.L,2)}}{${tf(r.lc,3)}}\\Big\\rceil(1+w_c)\\to${r.caps}`,x:`${r.byCourse.length} course levels; ${f(r.faceExp,0)} ft² exposed face.`});
+ if(r.grid){st.push({t:'Geogrid length at the tallest column',tex:`L_g=\\max(L_{min},\\rho H)=\\max(${tf(r.Lmin,2)},\\ ${tf(r.rho,2)}\\times${tf(c.H,2)})=${tf(c.Lg,2)}\\ \\text{ft}`,x:`${c.layers.length} layers on top of course${c.layers.length>1?'s':''} ${c.layers.join(', ')}.`});
+  r.layers.slice(0,6).forEach(l=>st.push({t:`Geogrid layer ${l.j+1} (on course ${l.course})`,tex:`A_{${l.j+1}}=\\sum b_i L_{g,i}=${tf(l.area,1)}\\ \\text{ft}^2=${tf(l.area/9,1)}\\ \\text{yd}^2`,x:`${l.cols} columns; length ${f(l.Lmin,2)} to ${f(l.Lmax,2)} ft.`}));
+  st.push({t:'Geogrid total',tex:`A_g=\\frac{${tf(r.gridSF,1)}}{9}(1+${tf(r.gw,2)})=${tf(r.gridSY,1)}\\ \\text{yd}^2`})}
+ st.push({t:'Drainage aggregate',tex:`V_d=\\sum b_i w_d\\max(0,n_ih-t_s)+N v_c=${tf(r.drainCF,1)}\\ \\text{ft}^3=${tf(r.drainCY,2)}\\ \\text{yd}^3`,x:`${f(r.drainT,1)} tons at ${f(nn(S.dDen),0)} pcf.`});
+ st.push({t:'Leveling pad',tex:`V_p=L(d+2x)t_p=${tf(r.L,2)}\\times${tf(r.padW,3)}\\times${tf(r.tp,3)}=${tf(r.padCF,1)}\\ \\text{ft}^3=${tf(r.padCY,2)}\\ \\text{yd}^3`,x:`${f(r.padT,1)} tons at ${f(nn(S.pDen),0)} pcf.`});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgGr(P){const S=APP.S,r=APP.R,ds=[];const o=AK.chartBase(P,'Grid length ratio ρ = L/H','Geogrid (yd²)');
+ if(r.ok){const xs=[];for(let k=0;k<=25;k++)xs.push(0.5+k*0.02);
+  [1,2,3].forEach((N,i)=>ds.push({label:`Every ${N} course${N>1?'s':''} (${f(N*r.h*12,0)} in)`,data:xs.map(x=>({x,y:calc({...S,grid:true,gN:N,rho:x}).gridSY})),borderColor:[P.series[2],P.series[0],P.series[3]][i],borderWidth:N===Math.round(nn(S.gN))?3:1.8,pointRadius:0}));
+  const ys=ds.flatMap(d=>d.data.map(p=>p.y)),ymax=Math.max(...ys)*1.05;
+  ds.push({label:`Minimum ρ ${f(num(S.rhoMin),2)}`,data:[{x:num(S.rhoMin),y:0},{x:num(S.rhoMin),y:ymax}],borderColor:P.bad,borderDash:[6,5],borderWidth:2,pointRadius:0});
+  if(r.grid)ds.push({label:'Design',type:'scatter',data:[{x:r.rho,y:r.gridSY}],backgroundColor:P.gold,pointRadius:7});o.scales.x.min=0.5;o.scales.x.max=1.0;o.scales.y.min=0}
+ return{type:'line',data:{datasets:ds},options:o}}
+function cfgEm(P){const S=APP.S,r=APP.R,ds=[];const o=AK.chartBase(P,'Minimum embedment (in)','Units to order');
+ if(r.ok){const xs=[];for(let e=0;e<=24;e+=0.5)xs.push(e);
+  ds.push({label:`Units, H/${f(num(S.eN),0)} rule`,data:xs.map(x=>({x,y:calc({...S,eMin:x}).units})),borderColor:P.series[0],borderWidth:2.6,pointRadius:0,stepped:'before'});
+  ds.push({label:'Design',type:'scatter',data:[{x:nn(S.eMin),y:r.units}],backgroundColor:P.gold,pointRadius:7});o.scales.x.min=0;o.scales.x.max=24}
+ return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- profile table ---------- */
+let UPD=()=>{};
+function buildPr(S){const host=$('#inPr'),A=S.prof;
+ host.innerHTML=`<div class="scroll"><table class="rows"><thead><tr><th>Station</th><th>Top of wall</th><th>Grade at toe</th><th style="text-align:right">Exposed</th><th></th></tr></thead><tbody>${A.map((p,i)=>`<tr>
+  <td><input type="text" aria-label="Point ${i+1} station" data-i="${i}" data-k="st" value="${esc(p.st??'')}" style="text-align:right"></td>
+  <td><input type="number" inputmode="decimal" step="0.01" aria-label="Point ${i+1} top of wall elevation" data-i="${i}" data-k="tw" value="${p.tw??''}"></td>
+  <td><input type="number" inputmode="decimal" step="0.01" aria-label="Point ${i+1} finished grade at toe elevation" data-i="${i}" data-k="bg" value="${p.bg??''}"></td>
+  <td class="o" data-h="${i}">-</td><td><button class="x" type="button" aria-label="Remove point ${i+1}" data-del="${i}">&times;</button></td></tr>`).join('')}</tbody></table></div>`;
+ $$('input',host).forEach(inp=>inp.addEventListener('input',()=>{const p=A[+inp.dataset.i],k=inp.dataset.k;p[k]=k==='st'?inp.value:(inp.value===''?null:parseFloat(inp.value));UPD()}));
+ $$('[data-del]',host).forEach(b=>b.addEventListener('click',()=>{A.splice(+b.dataset.del,1);buildPr(S);UPD()}));$('#addPr').disabled=A.length>=40}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'site.wall-block',
+ defaults:{proj:'Sample: municipal library parking lot wall, Sta 0+00 to 1+20',by:'',
+  prof:[{st:'0+00',tw:104.0,bg:102.0},{st:'0+30',tw:106.5,bg:101.5},{st:'0+70',tw:107.0,bg:100.5},{st:'1+00',tw:106.0,bg:101.0},{st:'1+20',tw:104.0,bg:102.5}],
+  hB:8,lB:18,dB:12,sb:0.75,wt:75,bw:3,hC:4,lC:18,cw:5,eMin:6,eN:20,px:6,tp:6,pDen:140,grid:true,gN:2,gC1:1,rho:0.7,Lmin:4,gw:10,dw:12,ts:12,vc:0,dDen:100,rhoMin:0.6,Hgrav:3,spMax:24,Hdes:4},
+ forms:{
+  '#inUnit':[{grid:2,fields:[{k:'hB',label:'Unit height',unit:'in',type:'number',min:2,max:24,step:0.25},{k:'lB',label:'Unit length',unit:'in',type:'number',min:4,max:72,step:0.5}]},
+   {grid:2,fields:[{k:'dB',label:'Unit depth',unit:'in',type:'number',min:4,max:48,step:0.5},{k:'sb',label:'Setback/course',unit:'in',type:'number',min:0,max:4,step:0.125}]},
+   {grid:2,fields:[{k:'wt',label:'Unit weight',unit:'lb',type:'number',min:0,max:2000,step:1},{k:'bw',label:'Unit waste',unit:'%',type:'number',min:0,max:20,step:0.5}]},
+   {grid:3,fields:[{k:'hC',label:'Cap height',unit:'in',type:'number',min:0,max:12,step:0.25},{k:'lC',label:'Cap length',unit:'in',type:'number',min:4,max:72,step:0.5},{k:'cw',label:'Cap waste',unit:'%',type:'number',min:0,max:20,step:0.5}]}],
+  '#inEmb':[{grid:2,fields:[{k:'eMin',label:'Min embedment',unit:'in',type:'number',min:0,max:48,step:0.5},{k:'eN',label:'and H / n, n =',type:'number',min:1,max:100,step:1}]},
+   {html:'<p class="note">Typical: 6 in minimum and H/20 for a level toe; more for a sloping toe, frost or scour. Use the wall design.</p>'},
+   {grid:3,fields:[{k:'px',label:'Pad extension',unit:'in',type:'number',min:0,max:24,step:1},{k:'tp',label:'Pad thickness',unit:'in',type:'number',min:0,max:24,step:1},{k:'pDen',label:'Pad density',unit:'pcf',type:'number',min:0,max:200,step:1}]},
+   {html:'<p class="note">Extension is beyond the toe and heel of the unit, each side. Typical 6 in thick compacted crushed stone; density is typical.</p>'}],
+  '#inGrid':[{k:'grid',label:'Geogrid reinforced wall',type:'check'},
+   {grid:2,fields:[{k:'gN',label:'Every N courses',type:'number',min:1,max:6,step:1},{k:'gC1',label:'First on course',type:'number',min:1,max:6,step:1}],show:S=>!!S.grid},
+   {grid:3,fields:[{k:'rho',label:'Length ratio ρ',unit:'H',type:'number',min:0.3,max:2,step:0.05},{k:'Lmin',label:'Min length',unit:'ft',type:'number',min:0,max:30,step:0.5},{k:'gw',label:'Overlap',unit:'%',type:'number',min:0,max:40,step:1}],show:S=>!!S.grid},
+   {html:'<p class="note">Typical grid length 0.6H to 0.7H, measured from the face. Layer lengths, spacing and grid type come from the wall design.</p>',show:S=>!!S.grid}],
+  '#inDr':[{grid:2,fields:[{k:'dw',label:'Zone width',unit:'in',type:'number',min:0,max:60,step:1},{k:'ts',label:'Soil cap',unit:'in',type:'number',min:0,max:36,step:1}]},
+   {grid:2,fields:[{k:'vc',label:'Core fill per unit',unit:'ft³',type:'number',min:0,max:5,step:0.05},{k:'dDen',label:'Aggregate density',unit:'pcf',type:'number',min:0,max:200,step:1}]},
+   {html:'<p class="note">Typical: 12 in of clean crushed stone behind the units, capped with low-permeability soil. Core fill from the manufacturer (0 for solid units).</p>'}],
+  '#inCrit':[{k:'rhoMin',label:'Minimum grid length ratio',unit:'H',type:'number',min:0,max:2,step:0.05,hint:'Typical 0.6H (segmental walls) to 0.7H (MSE walls); confirm.'},
+   {grid:2,fields:[{k:'Hgrav',label:'Max unreinforced H',unit:'ft',type:'number',min:0,max:30,step:0.5},{k:'spMax',label:'Max grid spacing',unit:'in',type:'number',min:0,max:60,step:1}]},
+   {k:'Hdes',label:'Engineered design / permit threshold',unit:'ft',type:'number',min:0,max:30,step:0.5,hint:'Typical values; use the manufacturer\'s gravity-wall chart and the local building code.'}]},
+ setup(S,update){UPD=update;buildPr(S);$('#addPr').addEventListener('click',()=>{const l=S.prof[S.prof.length-1],v=l?sta(l.st):NaN;S.prof.push({st:Number.isFinite(v)?fsta(v+20):'',tw:l?l.tw:null,bg:l?l.bg:null});buildPr(S);update()})},
+ onSync(S){buildPr(S)},
+ calc,
+ render(S,r){
+  (S.prof||[]).forEach((p,i)=>{const o=$(`[data-h="${i}"]`);if(o){const v=num(p.tw)-num(p.bg);o.textContent=Number.isFinite(v)?f(v,2)+' ft':'-'}});
+  $('#rv').textContent=r.ok?f(r.units,0):'-';
+  $('#rs').textContent=r.ok?`${r.unitsNet} net + ${f(nn(S.bw),1)}% · ${r.caps} caps · ${f(r.L,1)} ft wall, H max ${f(r.Hmax,2)} ft`:'Enter at least two profile points';
+  const st=$('#rst');st.hidden=false;st.className='status '+(!r.ok?'warn':r.status==='ok'?'ok':'bad');
+  st.textContent=!r.ok?'Profile incomplete':r.status==='ok'?(r.grid?`Meets: grid ${f(r.rho,2)}H ≥ ${f(num(S.rhoMin),2)}H`:`Meets: H ≤ ${f(num(S.Hgrav),1)} ft unreinforced`):!r.chk.prof?'Does not meet: top of wall at or below grade':!r.chk.rho?`Does not meet: grid ${f(r.rho,2)}H < ${f(num(S.rhoMin),2)}H`:`Does not meet: H ${f(r.Hmax,2)} ft unreinforced`;
+  const W=[];
+  if(!r.ok)W.push({t:'Enter at least two profile points with increasing stations, and positive unit height, length and depth.',cls:'bad'});
+  r.issues.forEach(t=>W.push(/not above/.test(t)?{t,cls:'bad'}:t));
+  if(r.ok){
+   if(!r.chk.rho)W.push({t:`Grid length ratio ${f(r.rho,2)}H is below the ${f(num(S.rhoMin),2)}H minimum. Use ρ ≥ ${f(num(S.rhoMin),2)} (${f(Math.max(r.Lmin,num(S.rhoMin)*r.Hmax),2)} ft at the tallest section).`,cls:'bad'});
+   if(!r.chk.grav)W.push({t:`Wall height ${f(r.Hmax,2)} ft exceeds the ${f(num(S.Hgrav),1)} ft unreinforced limit entered. Add geogrid or use a larger unit per the manufacturer's gravity chart.`,cls:'bad'});
+   if(r.grid&&!r.chk.sp)W.push(`Grid spacing ${f(r.spacing,0)} in exceeds ${f(num(S.spMax),0)} in. Use grid every ${Math.max(1,Math.floor(num(S.spMax)/(r.h*12)))} course(s).`);
+   if(r.grid&&Number.isFinite(r.topGap)&&r.topGap*12>num(S.spMax)+1e-9)W.push(`Top grid layer is ${f(r.topGap*12,0)} in below the top of cap at the tallest section; add a layer nearer the top.`);
+   if(r.grid&&r.cT.layers.length===0)W.push('No geogrid layer fits in the tallest column; check the first-layer course.');
+   if(r.Hmax>num(S.Hdes)+1e-9)W.push(`Wall height ${f(r.Hmax,2)} ft exceeds ${f(num(S.Hdes),1)} ft: an engineered wall design (and building permit) is typically required. Quantities here are preliminary.`);
+   if(r.status==='ok')W.push({t:`${r.units} units, ${r.caps} caps${r.grid?`, ${f(r.gridSY,0)} yd² geogrid in ${r.layers.length} layer${r.layers.length===1?'':'s'}`:''}, ${f(r.drainCY,1)} yd³ drainage aggregate, ${f(r.padCY,1)} yd³ pad.`,cls:'ok'})}
+  AK.warns($('#warns'),W);
+  AK.kpis($('#kpis'),[{l:'Caps',v:r.ok?f(r.caps,0):'-',u:'units'},{l:'Geogrid',v:r.ok&&r.grid?f(r.gridSY,0):'-',u:r.ok&&r.grid?`yd² · ${r.layers.length} layer${r.layers.length===1?'':'s'}`:'yd²'},{l:'Drainage aggregate',v:r.ok?f(r.drainCY,1):'-',u:r.ok?`yd³ · ${f(r.drainT,0)} t`:'yd³'},
+   {l:'Leveling pad',v:r.ok?f(r.padCY,1):'-',u:r.ok?`yd³ · ${f(r.padT,0)} t`:'yd³'},{l:'Exposed face',v:r.ok?f(r.faceExp,0):'-',u:'ft²'},{l:'Unit weight',v:r.ok?f(r.wtT,1):'-',u:'tons'}]);
+  $('#pOut').textContent=r.ok?`${f(r.L,1)} ft of wall, ${r.cols.length} columns, ${r.steps} pad steps`:'Station, top of wall (top of cap) and finished grade at the toe';
+  $('#eOut').textContent=r.ok?`Pad datum ${f(r.E0,2)}; embedment at tallest ${f(r.cT.emb*12,1)} in`:'Buried depth and pad size';
+  $('#gOut').textContent=r.ok&&r.grid?`Spacing ${f(r.spacing,0)} in; ${f(r.cT.Lg,2)} ft at the tallest section`:'Layers, spacing and length';
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cGr',cfgGr);AK.chart('cEm',cfgEm)},
+ scenarios:{cols:[['Length (ft)',(S,r)=>f(r.L,1)],['H max (ft)',(S,r)=>f(r.Hmax,2)],['Units',(S,r)=>r.ok?r.units:'-'],['Caps',(S,r)=>r.ok?r.caps:'-'],['Geogrid (yd²)',(S,r)=>r.ok&&r.grid?f(r.gridSY,0):'-'],['Drain agg (yd³)',(S,r)=>f(r.drainCY,1)],['Pad (yd³)',(S,r)=>f(r.padCY,1)],['Check',(S,r)=>!r.ok?'-':r.status==='ok'?'Meets':'Fails']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#sec'),1200);const c1=await AK.chartPNG(cfgGr,640,280),c2=await AK.chartPNG(cfgEm,640,280);
+  return{title:'Segmental Wall Quantities',short:'Segmental wall quantities | take-off',filename:`Segmental wall ${S.proj||''}`,
+   headline:{label:'Wall units to order',value:r.ok?`${r.units} units, ${r.caps} caps`:'-',side:r.ok?[`${f(r.L,1)} ft wall, H max ${f(r.Hmax,2)} ft`,r.grid?`Geogrid ${f(r.gridSY,0)} yd2 in ${r.layers.length} layers`:'Unreinforced',`Drain aggregate ${f(r.drainCY,1)} yd3; pad ${f(r.padCY,1)} yd3`,r.status==='ok'?'Meets the checks entered':'Does not meet the checks entered']:[]},
+   sections:[fig&&{h:'Wall elevation and typical section',image:fig,caption:'Elevation with stepped pad, courses, cap and geogrid layers (gold); finished grade at the toe shaded in front. Inset: section at the tallest column, to scale.',maxH:260},
+    {h:'Inputs',kv:[['Unit (h x l x d)',`${f(num(S.hB),2)} x ${f(num(S.lB),2)} x ${f(num(S.dB),2)} in; setback ${f(nn(S.sb),3)} in/course; ${f(nn(S.wt),0)} lb`],['Cap (h x l)',`${f(nn(S.hC),2)} x ${f(num(S.lC),2)} in`],['Waste',`units ${f(nn(S.bw),1)}%, caps ${f(nn(S.cw),1)}%, grid overlap ${f(nn(S.gw),1)}%`],
+     ['Embedment',`max(${f(nn(S.eMin),1)} in, H/${f(num(S.eN),0)}) (typical)`],['Leveling pad',`${f(r.padW*12,1)} in wide x ${f(nn(S.tp),1)} in thick, ${f(nn(S.pDen),0)} pcf`],['Geogrid',r.grid?`every ${r.N} course(s) from course ${r.c1}; L = max(${f(r.Lmin,2)} ft, ${f(r.rho,2)}H)`:'none'],['Drainage zone',`${f(nn(S.dw),0)} in wide, ${f(nn(S.ts),0)} in soil cap, core fill ${f(r.vc,2)} ft3/unit, ${f(nn(S.dDen),0)} pcf`]]},
+    {h:'Profile',table:{head:[['Station','Top of wall','Grade at toe','Exposed (ft)']],body:(r.P||[]).map(p=>[fsta(p.st),f(p.tw,2),f(p.bg,2),f(p.tw-p.bg,2)])},right:[1,2,3]},
+    r.ok&&{h:'Units by course',table:{head:[['Course','Bottom elevation','Units']],body:r.byCourse.slice().reverse().map(c=>[String(c.k+1),f(c.el,3),String(c.n)]),foot:[['Total net','',String(r.unitsNet)],[`With ${f(nn(S.bw),1)}% waste`,'',String(r.units)]]},right:[1,2]},
+    r.ok&&r.grid&&{h:'Geogrid by layer',table:{head:[['Layer','On course (above pad)','Columns','Length (ft)','Area (ft2)','Area (yd2)']],body:r.layers.map(l=>[String(l.j+1),String(l.course),String(l.cols),`${f(l.Lmin,2)} to ${f(l.Lmax,2)}`,f(l.area,1),f(l.area/9,1)]),foot:[['Total','','','',f(r.gridSF,1),`${f(r.gridSF/9,1)} (+${f(r.gw*100,0)}% = ${f(r.gridSY,1)})`]]},right:[1,2,3,4,5]},
+    r.ok&&{h:'Computation',lines:[`1. L = ${f(r.L,2)} ft; columns = ceil(L / ${f(r.lb,3)}) = ${r.cols.length}`,`2. Tallest column ${fsta(r.cT.a)}: e = max(${f(nn(S.eMin),1)} in, (${f(r.cT.TW,2)} - ${f(r.cT.FG,2)})/(${f(num(S.eN),0)} - 1)) = ${f(r.cT.e*12,2)} in`,`3. E0 = ${f(r.E0,3)}; E = ${f(r.cT.E,3)}; n = ceil((${f(r.cT.TW,2)} - ${f(r.hc,3)} - ${f(r.cT.E,3)})/${f(r.h,4)}) = ${r.cT.n}; H = ${f(r.cT.H,3)} ft`,
+     `4. Units = sum(n) = ${r.unitsNet}; x ${f(1+nn(S.bw)/100,3)} -> ${r.units}; caps = ceil(${f(r.L,2)}/${f(r.lc,3)}) x ${f(1+nn(S.cw)/100,3)} -> ${r.caps}`,r.grid&&`5. Lg = max(${f(r.Lmin,2)}, ${f(r.rho,2)} x ${f(r.cT.H,3)}) = ${f(r.cT.Lg,3)} ft; grid = ${f(r.gridSF,1)} ft2 / 9 x ${f(1+r.gw,2)} = ${f(r.gridSY,1)} yd2`,
+     `6. Drain aggregate = ${f(r.drainCF,1)} ft3 = ${f(r.drainCY,2)} yd3 = ${f(r.drainT,1)} t`,`7. Pad = ${f(r.L,2)} x ${f(r.padW,3)} x ${f(r.tp,3)} = ${f(r.padCF,1)} ft3 = ${f(r.padCY,2)} yd3 = ${f(r.padT,1)} t`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Geogrid against length ratio',image:{url:c1,w:640,h:280},maxH:220},c2&&{h:'Units against minimum embedment',image:{url:c2,w:640,h:280},maxH:220}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.'}}
+});
+}
+</script>
+</body>
+</html>

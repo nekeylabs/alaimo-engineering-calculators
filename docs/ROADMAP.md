@@ -13,10 +13,7 @@ Shown as "Planned" on the site. To build one, follow [BUILDING-A-CALCULATOR.md](
 
 ### Site & Land Development
 
-- **Paving quantities**: Asphalt tonnage, aggregate base and concrete for a pavement section. (Quantities)
-- **Driveway profile**: Breakover and departure angles for driveway grade changes. (Site)
-- **Topsoil, seed & sod**: Restoration quantities for disturbed areas. (Quantities)
-- **Segmental wall quantities**: Block count, cap and geogrid for segmental retaining walls. (Quantities)
+
 ### Structural
 
 

@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Driveway Profile | Alaimo Engineering Calculators</title>
+<meta name="description" content="Driveway profile from the street crown through the apron and sidewalk to the garage, with breakover, approach and departure clearance checks for a design vehicle and transition lengths at grade breaks.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+<style>
+.lay{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0;background:var(--card)}
+.lay .lh{display:grid;grid-template-columns:minmax(0,1fr) 112px 40px;gap:6px;align-items:center}
+.lay .lg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
+.lay label{display:block;font-size:11.5px;color:var(--mute);font-weight:600}
+.lay input,.lay select{width:100%;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--soft);font-size:15px;min-height:40px}
+.lay input[type=number]{text-align:right}
+.lay .x{min-height:40px;min-width:40px;border:1px solid var(--line);background:transparent;border-radius:6px;color:var(--mute)}
+.lay .o{font-size:12.5px;color:var(--mute);margin-top:4px;font-variant-numeric:tabular-nums}
+.lay .o.bad{color:var(--bad);font-weight:600}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Site &amp; Land Development</a><span class="sep">/</span><span>Driveway profile</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Site &amp; Land Development</div>
+  <h1>Driveway profile</h1>
+  <p>Profile from the street crown through the apron and sidewalk to the garage, checked for scraping by driving a design vehicle over it in both directions: breakover, approach and departure clearance at every position.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="\beta=2\arctan\frac{2c}{WB},\qquad \Delta\theta=\arctan g_2-\arctan g_1" data-inline></span><small>Breakover angle &beta; from ground clearance c and wheelbase WB; grade-break angle &Delta;&theta; from grades g in ft/ft</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Profile <span id="pOut">Segments from the street crown toward the garage</span></h2><div id="inStart"></div><div id="inSeg"></div>
+   <div class="row" style="margin-top:6px"><button class="btn alt mini" id="addSeg" type="button">Add segment</button></div></div>
+  <div class="sec"><h2>Design vehicle <span id="vOut">Wheelbase, overhangs, clearance and angles</span></h2><div id="inVeh"></div></div>
+  <div class="sec"><h2>Criteria <span>Grades and clearance allowance</span></h2><div id="inCrit"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="sec" viewBox="0 0 800 520" role="img" aria-label="Driveway profile with the design vehicle at its most critical position, and the vehicle's clearance geometry"></svg>
+   <div class="qbox"><div class="k" id="rk">Clearance used, worst position</div><div class="q"><span id="rv">-</span><small id="ru">%</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>Clearance used along the profile, and the worst case against the steepest segment's grade for three vehicles.</p>
+ <div class="charts">
+  <div class="card"><h3>Clearance used along the profile</h3><p class="sub">Underbody, front overhang and rear overhang demand as a percentage of the vehicle's clearance (after the allowance), worst of driving in forward and backing in, against the station of the vehicle's midpoint. Above 100% the vehicle scrapes.</p><div class="cfig"><canvas id="cTr"></canvas></div></div>
+  <div class="card"><h3>Worst case against driveway grade</h3><p class="sub">Maximum clearance used as the grade of the steepest segment changes, other segments fixed, for three typical vehicles. The dot is your design.</p><div class="cfig"><canvas id="cGd"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. 10% drive with 10 ft transitions" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Profile</b>Segments are chained from the crown elevation with their grades. At the start of each segment after the first, an optional symmetric parabolic transition of length L<sub>v</sub> is centered on the grade break; it is limited to the shorter adjacent segment and scaled down if neighboring transitions overlap. Beyond the ends the end grades are extended.</div>
+  <div><b>2. Vehicle</b>A rigid side profile: wheels as points on the ground WB apart; a flat underbody at clearance c between them; front and rear overhang lines rising from the tire contact at the approach and departure angles. The clearance allowance a lowers the underbody and both bumper ends.</div>
+  <div><b>3. Simulation</b>The rear contact steps along the profile every 0.1 ft. The other contact is found by bisection on [x, x + WB] so the chord equals WB (tolerance 10<sup>-9</sup> ft). Ground points every 0.1 ft are projected onto the chord frame; their height above the chord is compared with the body. Both directions are checked: driving in forward (front toward the garage) and backing in.</div>
+  <div><b>4. Clearance used</b>Underbody: ground height above the chord / (c &minus; a). Overhang: tan of the angle from the contact to the ground point / tan of the effective approach or departure angle. Above 100% the body touches.</div>
+  <div><b>5. Other checks</b>Each grade break's angle against the breakover angle (crest) or the smaller of the approach and departure angles (sag) as a sharp-break screen; minimum crest transition from Theorem 3; sidewalk crossing cross slope; maximum driveway grade.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Two-dimensional profile along the vehicle path; no cross slope, warp or skew across the driveway. (2) Rigid vehicle with point tire contacts; suspension travel, load and tire deflection are covered by the allowance a. (3) The vehicle's clearance points are as described: a flat underbody between the wheels and straight lines to the bumper ends. (4) Grades are in ft/ft along the horizontal; angles are from the horizontal.</p>
+
+ <div class="thm"><b>1. Breakover angle.</b> Put a sharp crest between the wheels with the two grades meeting at angle &Delta;&theta;. With the apex midway, each contact is a distance s from the apex, the chord is WB = 2s cos(&Delta;&theta;/2), and the apex is s sin(&Delta;&theta;/2) above the chord, so
+  <div class="eq" data-tex="h_{apex}=\frac{WB}{2}\tan\frac{\Delta\theta}{2}\le c\iff\Delta\theta\le\beta=2\arctan\frac{2c}{WB}"></div>
+  Moving the apex off-center lowers it relative to the chord, so the centered position governs. For WB = 11 ft and c = 5 in, &beta; = 8.67&deg;, about a 15.2% grade change.</div>
+
+ <div class="thm"><b>2. Approach and departure angles at a sharp sag.</b> With the front contact on the first grade exactly at a sag break, the ground ahead rises at &Delta;&theta; relative to the chord, while the body line rises at &alpha; from the same point. The body clears if and only if &Delta;&theta; &le; &alpha;. Any other position puts the rising ground either further from the contact or under a chord already rotated toward it, so it is less severe. The same holds at the rear with the departure angle &delta;, so a sharp sag needs &Delta;&theta; &le; min(&alpha;, &delta;).
+  <div class="eq" data-tex="\alpha_{eff}=\arctan\frac{O_f\tan\alpha-a}{O_f},\qquad \delta_{eff}=\arctan\frac{O_r\tan\delta-a}{O_r}"></div></div>
+
+ <div class="thm"><b>3. Theorem: minimum crest transition.</b> On a parabolic crest z = z<sub>0</sub> + g<sub>1</sub>x &minus; rx&sup2;/2 with r = A/L<sub>v</sub> (A the grade change in ft/ft), take wheels at x<sub>0</sub> and x<sub>0</sub> + WB both on the curve. The chord is linear, so the gap between curve and chord at the midpoint is
+  <div class="eq" data-tex="z\!\left(x_0+\tfrac{WB}{2}\right)-\frac{z(x_0)+z(x_0+WB)}{2}=\frac{r}{2}\left[\frac{x_0^2+(x_0+WB)^2}{2}-\left(x_0+\frac{WB}{2}\right)^2\right]=\frac{r\,WB^2}{8}"></div>
+  independent of x<sub>0</sub>. The gap is greatest at the midpoint (a parabola minus a line peaks there), and slope corrections are second order. Requiring r WB&sup2;/8 &le; c &minus; a gives
+  <div class="eq" data-tex="L_v\ \ge\ \frac{A\,WB^2}{8\,(c-a)}\qquad(\text{valid when } L_v\ge WB)\qquad\blacksquare"></div></div>
+
+ <div class="thm"><b>4. Chord frame.</b> For contacts p<sub>1</sub> = (x<sub>1</sub>, z<sub>1</sub>) and p<sub>2</sub>, u = (p<sub>2</sub> &minus; p<sub>1</sub>)/WB and n = (&minus;u<sub>z</sub>, u<sub>x</sub>). A ground point q has along-chord distance s = (q &minus; p<sub>1</sub>)&middot;u and height h = (q &minus; p<sub>1</sub>)&middot;n. The body is touched when h &gt; c &minus; a for 0 &le; s &le; WB, or h &gt; s' tan&alpha;<sub>eff</sub> at distance s' beyond a contact within the overhang. Units: s, h in ft; c and a entered in inches and divided by 12.</div>
+
+ <div class="thm"><b>5. Grade and angle.</b> A grade g (ft/ft) makes angle arctan g with the horizontal, so a break from g<sub>1</sub> to g<sub>2</sub> is
+  <div class="eq" data-tex="\Delta\theta=\arctan g_2-\arctan g_1\approx g_2-g_1\ \text{rad}\quad(\text{small grades})"></div>
+  A 10% grade change is 5.7&deg;; the small-angle form is within 1% below about 15% grade.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Vehicle clearances and angles are typical or sample values; real vehicles vary widely, and lowered or loaded vehicles have less. Use the vehicle the owner or agency names. AASHTO design vehicles give wheelbase and overhangs, not ground clearance.</li>
+  <li>Two-dimensional only. Skewed approaches, crowned or warped aprons and a curb lip or gutter pan step need a 3-D check or field mock-up.</li>
+  <li>Point tire contacts: tire radius slightly lifts the body at sags and is ignored, which is conservative there.</li>
+  <li>Grade limits for driveways and the sidewalk crossing come from the municipal ordinance, county or NJDOT access standards and the ADA/PROWAG rules adopted for the project; the defaults are typical.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>AASHTO (2018). A Policy on Geometric Design of Highways and Streets, 7th ed. Ch. 2, design vehicles (P: 19 ft long, 11 ft wheelbase, 3 ft front and 5 ft rear overhang).</li>
+  <li>U.S. Department of Justice (2010). 2010 ADA Standards for Accessible Design, 403.3 (cross slope not steeper than 1:48). <a href="https://www.ada.gov/law-and-regs/design-standards/2010-stds/">ada.gov</a></li>
+  <li>U.S. Access Board (2023). Accessibility Guidelines for Pedestrian Facilities in the Public Right-of-Way, 36 CFR Part 1190 (pedestrian access route cross slope). <a href="https://www.access-board.gov/prowag/">access-board.gov</a></li>
+  <li>Institute of Transportation Engineers (2008). Guidelines for Driveway Location and Design (driveway profiles and vehicle clearance).</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,$$,f,tf,svg,pal,esc}=AK;
+const num=v=>v!==''&&v!=null&&Number.isFinite(+v)?+v:NaN;
+const pos=v=>Number.isFinite(v)&&v>0;
+const nn=v=>Math.max(0,num(v)||0);
+const D2R=Math.PI/180,R2D=180/Math.PI;
+const KINDS=[['street','Street'],['apron','Apron'],['walk','Sidewalk'],['drive','Driveway'],['garage','Garage']];
+const PRE={p:{n:'P passenger car',WB:11,Of:3,Or:5,c:5,a:15,d:13},low:{n:'Low-clearance sedan',WB:9.5,Of:3.3,Or:3.6,c:4,a:12,d:14},suv:{n:'SUV / pickup',WB:12,Of:3,Or:4.5,c:8,a:22,d:20}};
+function fsta(x){if(!Number.isFinite(x))return'-';const neg=x<0,a=Math.abs(x),h=Math.floor(a/100+1e-9),r=a-h*100;return(neg?'-':'')+h+'+'+(r<10?'0':'')+r.toFixed(1)}
+function vehOf(S){return S.veh==='custom'?{n:'Custom vehicle',WB:num(S.WB),Of:nn(S.Of),Or:nn(S.Or),c:num(S.c),a:num(S.aA),d:num(S.aD)}:{...(PRE[S.veh]||PRE.p)}}
+
+/* ---------- profile ---------- */
+function buildProfile(S,override){
+ const segs=(S.segs||[]).map((g,i)=>({i,n:g.n||`Segment ${i+1}`,k:g.k||'drive',L:num(g.L),g:num(g.g)/100,vc:nn(g.vc)})).filter(s=>pos(s.L)&&Number.isFinite(s.g));
+ if(override)override(segs);
+ const n=segs.length,X=[0],Z=[num(S.z0)||0];segs.forEach((s,i)=>{X.push(X[i]+s.L);Z.push(Z[i]+s.g*s.L)});
+ const Lv=segs.map((s,i)=>i?Math.min(s.vc,s.L,segs[i-1].L):0);let scaled=false;
+ for(let it=0;it<3;it++)segs.forEach((s,i)=>{const need=(Lv[i]/2)+(i+1<n?Lv[i+1]/2:0);if(need>s.L+1e-9){const k=s.L/need;Lv[i]*=k;if(i+1<n)Lv[i+1]*=k;scaled=true}});
+ const Lt=X[n]||0;
+ function z(x){let base;if(!n)return 0;if(x<=0)base=Z[0]+segs[0].g*x;else if(x>=Lt)base=Z[n]+segs[n-1].g*(x-Lt);else{let k=0;while(k<n-1&&x>X[k+1])k++;base=Z[k]+segs[k].g*(x-X[k])}
+  for(let j=1;j<n;j++){const L=Lv[j];if(L>0&&Math.abs(x-X[j])<L/2){const g1=segs[j-1].g,g2=segs[j].g,u=x-(X[j]-L/2),zp=Z[j]-g1*L/2;return zp+g1*u+(g2-g1)*u*u/(2*L)}}return base}
+ return{segs,n,X,Z,Lv,Lt,z,scaled}}
+
+/* ---------- vehicle simulation ---------- */
+function simulate(pr,V,allow,ds=0.1){
+ const WB=V.WB,c=V.c/12-allow,tA=Math.tan(V.a*D2R),tD=Math.tan(V.d*D2R),tAe=(V.Of*tA-allow)/(V.Of||1),tDe=(V.Or*tD-allow)/(V.Or||1),O=Math.max(V.Of,V.Or);
+ const res={Umid:0,Uf:0,Ur:0,U:0,minC:Infinity,thF:0,thR:0,worst:null,trace:[],ok:pos(WB)&&pos(V.c)&&pos(V.a)&&pos(V.d)&&c>0&&pr.Lt>WB};
+ if(!res.ok)return res;
+ const z=pr.z,ratio=(h,sp,t)=>h<=0?0:t<=0?Infinity:h/(sp*t);
+ for(let x1=0;x1<=pr.Lt-WB*0.5;x1+=ds){const z1=z(x1);let lo=x1,hi=x1+WB;const d=x=>Math.hypot(x-x1,z(x)-z1)-WB;
+  if(d(hi)<0)hi=x1+WB*1.2;for(let it=0;it<60&&hi-lo>1e-9;it++){const m=(lo+hi)/2;if(d(m)<0)lo=m;else hi=m}const x2=(lo+hi)/2;if(x2>pr.Lt+1e-9)break;
+  const z2=z(x2),ux=(x2-x1)/WB,uz=(z2-z1)/WB,nx=-uz,nz=ux;
+  const P={x1,x2,z1,z2,ux,uz,mid:0,hmid:-Infinity,fA:0,rA:0,fB:0,rB:0,thFA:0,thRA:0,thFB:0,thRB:0,q:{}};
+  for(let x=x1-O-ds;x<=x2+O+ds;x+=ds){const dx=x-x1,dz=z(x)-z1,s=dx*ux+dz*uz,h=dx*nx+dz*nz;
+   if(s>=0&&s<=WB){if(h>P.hmid){P.hmid=h;P.q.mid=[x,s,h]}}
+   else if(s>WB){const sp=s-WB;if(sp>=0.05){if(sp<=V.Of){const u=ratio(h,sp,tAe);if(u>P.fA){P.fA=u;P.q.fA=[x,s,h]}P.thFA=Math.max(P.thFA,Math.atan2(h,sp))}if(sp<=V.Or){const u=ratio(h,sp,tDe);if(u>P.rB){P.rB=u;P.q.rB=[x,s,h]}P.thRB=Math.max(P.thRB,Math.atan2(h,sp))}}}
+   else{const sp=-s;if(sp>=0.05){if(sp<=V.Or){const u=ratio(h,sp,tDe);if(u>P.rA){P.rA=u;P.q.rA=[x,s,h]}P.thRA=Math.max(P.thRA,Math.atan2(h,sp))}if(sp<=V.Of){const u=ratio(h,sp,tAe);if(u>P.fB){P.fB=u;P.q.fB=[x,s,h]}P.thFB=Math.max(P.thFB,Math.atan2(h,sp))}}}}
+  P.mid=P.hmid<=0?0:c>0?P.hmid/c:Infinity;
+  const um=P.mid,uf=Math.max(P.fA,P.fB),ur=Math.max(P.rA,P.rB);
+  res.trace.push({xm:(x1+x2)/2,um,uf,ur});
+  res.minC=Math.min(res.minC,V.c/12-Math.max(0,P.hmid));res.thF=Math.max(res.thF,P.thFA,P.thFB);res.thR=Math.max(res.thR,P.thRA,P.thRB);
+  const cand=[['mid',um,'A'],['front',P.fA,'A'],['rear',P.rA,'A'],['front',P.fB,'B'],['rear',P.rB,'B']];
+  cand.forEach(([part,u,o])=>{if(part==='mid'){if(u>res.Umid)res.Umid=u}else if(part==='front'){if(u>res.Uf)res.Uf=u}else if(u>res.Ur)res.Ur=u;
+   if(u>res.U||!res.worst){res.U=Math.max(res.U,u);res.worst={part,o,P,u,q:part==='mid'?P.q.mid:P.q[(part==='front'?'f':'r')+o]}}})}
+ res.minC*=12;res.thF*=R2D;res.thR*=R2D;res.beta=2*Math.atan(2*c/WB)*R2D;res.aEff=Math.atan(tAe)*R2D;res.dEff=Math.atan(tDe)*R2D;res.cEff=c;
+ return res}
+
+/* ---------- pure calculation ---------- */
+function calc(S){
+ const pr=buildProfile(S),V=vehOf(S),allow=nn(S.allow)/12;
+ const sim=simulate(pr,V,allow);
+ const ce=V.c/12-allow,beta=ce>0?2*Math.atan(2*ce/V.WB)*R2D:NaN,aE=Math.atan((V.Of*Math.tan(V.a*D2R)-allow)/(V.Of||1))*R2D,dE=Math.atan((V.Or*Math.tan(V.d*D2R)-allow)/(V.Or||1))*R2D;
+ const breaks=[];for(let j=1;j<pr.n;j++){const g1=pr.segs[j-1].g,g2=pr.segs[j].g,A=g2-g1,dth=(Math.atan(g2)-Math.atan(g1))*R2D,type=A<0?'crest':A>0?'sag':'none',lim=type==='crest'?beta:Math.min(aE,dE);
+  breaks.push({j,x:pr.X[j],z:pr.Z[j],g1,g2,A,dth,type,lim,sharpOk:Math.abs(dth)<=lim+1e-9,Lv:pr.Lv[j],Lmin:type==='crest'&&ce>0?Math.abs(A)*V.WB*V.WB/(8*ce):NaN})}
+ const gChk=pr.segs.map(s=>({s,lim:s.k==='walk'?num(S.walkMax)/100:(s.k==='drive'||s.k==='apron')?num(S.gMax)/100:NaN})).map(o=>({...o,ok:!(Math.abs(o.s.g)>o.lim+1e-9)}));
+ const gradeBad=gChk.filter(o=>!o.ok),scrape=sim.ok&&sim.U>1+1e-9,raw=sim.ok?simulate(pr,V,0,0.1).U>1+1e-9:false;
+ const steep=pr.segs.reduce((a,s)=>!a||Math.abs(s.g)>Math.abs(a.g)?s:a,null);
+ return{pr,V,allow,sim,beta,aE,dE,ce,breaks,gChk,gradeBad,scrape,raw,steep,Lt:pr.Lt,rise:pr.n?pr.Z[pr.n]-pr.Z[0]:NaN,
+  ok:sim.ok,status:!sim.ok?'none':scrape||gradeBad.length?'bad':'ok'}}
+
+/* ---------- figure ---------- */
+const KCOL=(P)=>({street:P.dark?'#5b6270':'#6e7480',apron:P.dark?'#9aa0a8':'#b9bdc3',walk:P.dark?'#c8ccd2':'#d9dce0',drive:P.dark?'#7b8088':'#8f949b',garage:P.dark?'#a99b83':'#c9bda6'});
+function carPts(V,o){// body outline in vehicle coords (s from contact 1 along chord, h above chord); o='A' front at s>WB, 'B' front at s<0
+ const WB=V.WB,tA=Math.tan(V.a*D2R),tD=Math.tan(V.d*D2R),hf=V.Of*tA,hr=V.Or*tD,c=V.c/12;
+ let pts=[[-V.Or,hr],[0.9,c],[WB-0.9,c],[WB+V.Of,hf],[WB+V.Of,Math.max(hf+0.4,2.3)],[WB+0.6,2.9],[WB-1.9,2.95],[WB-3.6,4.25],[0.6,4.25],[-V.Or+1.6,3.3],[-V.Or+0.2,3.0],[-V.Or,Math.max(hr+0.4,2.6)]];
+ if(o==='B')pts=pts.map(([s,h])=>[WB-s,h]);return pts}
+function vehicleOn(s,P,r,w,X,Y,k,opt){// draw car at position w (true geometry) with mapping X,Y; k = px per ft
+ const Pp=w.P,V=r.V,nx=-Pp.uz,nz=Pp.ux,W=(s_,h)=>[Pp.x1+s_*Pp.ux+h*nx,Pp.z1+s_*Pp.uz+h*nz],bad=w.u>1+1e-9;
+ const body=carPts(V,w.o).map(([s_,h])=>W(s_,h));
+ svg('path',{d:body.map(([x,z],i)=>`${i?'L':'M'}${X(x)},${Y(z)}`).join(' ')+' Z',fill:bad?AK.alpha(P.bad,0.2):AK.alpha(P.series[0],0.16),stroke:bad?P.bad:P.navyT,'stroke-width':opt.sw||1.6},s);
+ const c=V.c/12-r.allow,hf=V.Of*Math.tan(V.a*D2R)-r.allow,hr=V.Or*Math.tan(V.d*D2R)-r.allow;
+ const ln=w.o==='B'?[[V.WB+V.Or,hr],[V.WB,0],[V.WB,c],[0,c],[0,0],[-V.Of,hf]]:[[-V.Or,hr],[0,0],[0,c],[V.WB,c],[V.WB,0],[V.WB+V.Of,hf]];
+ svg('path',{d:ln.map(([s_,h],i)=>{const [x,z]=W(s_,h);return`${i?'L':'M'}${X(x)},${Y(z)}`}).join(' '),fill:'none',stroke:bad?P.bad:P.gold,'stroke-width':opt.dw||1.4,'stroke-dasharray':'5 3'},s);
+ [0,V.WB].forEach(s_=>{const [x,z]=W(s_,1.05);svg('circle',{cx:X(x),cy:Y(z),r:1.05*k,fill:P.dark?'#1b222c':'#2b2f36',stroke:P.ink,'stroke-width':1},s);const [gx,gz]=W(s_,0);svg('circle',{cx:X(gx),cy:Y(gz),r:2.2,fill:P.gold},s)});
+ return{W,bad}}
+function groundPath(s,P,r,a,b,X,Y,yb,KC){const pr=r.pr;
+ pr.segs.forEach((g,i)=>{const lo=Math.max(a,pr.X[i]),hi=Math.min(b,pr.X[i+1]);if(hi<=lo)return;let d=`M${X(lo)},${yb}`;const st=Math.max(0.05,(hi-lo)/80);for(let x=lo;x<hi;x+=st)d+=` L${X(x)},${Y(pr.z(x))}`;d+=` L${X(hi)},${Y(pr.z(hi))} L${X(hi)},${yb} Z`;svg('path',{d,fill:KC[g.k]||KC.drive,'fill-opacity':0.6},s)});
+ [[a,Math.min(0,b)],[Math.max(pr.Lt,a),b]].forEach(([lo,hi])=>{if(hi<=lo)return;let d=`M${X(lo)},${yb}`;for(let x=lo;x<hi;x+=0.1)d+=` L${X(x)},${Y(pr.z(x))}`;d+=` L${X(hi)},${Y(pr.z(hi))} L${X(hi)},${yb} Z`;svg('path',{d,fill:P.line,'fill-opacity':0.7},s)});
+ let gl='';for(let x=a;x<=b+1e-9;x+=Math.max(0.05,(b-a)/600))gl+=`${gl?'L':'M'}${X(x)},${Y(pr.z(x))} `;svg('path',{d:gl,fill:'none',stroke:P.ink,'stroke-width':1.8},s)}
+function draw(S,r){const P=pal(),s=$('#sec');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const pr=r.pr,KC=KCOL(P);if(pr.n<1||!(pr.Lt>0)){svg('text',{x:420,y:300,'text-anchor':'middle','font-size':16,fill:P.ink,text:'Enter at least one segment with positive length'},s);AK.legend($('#legend'),[]);return}
+ const defs=svg('defs',{},s);
+ // ---- full profile, bottom band ----
+ const x0=40,x1=770,yb=478,pad=3,xmin=-pad,xmax=pr.Lt+pad;const zs=[];for(let x=xmin;x<=xmax;x+=0.5)zs.push(pr.z(x));const zlo=Math.min(...zs),zhi=Math.max(...zs)+4.6;
+ const sx=(x1-x0)/(xmax-xmin),sy=Math.min(sx,84/(zhi-zlo)),ve=sy/sx;const X=x=>x0+(x-xmin)*sx,Y=z=>yb-14-(z-zlo)*sy;
+ svg('text',{x:x0,y:Y(zhi)-8,'font-size':12.5,'font-weight':600,fill:P.ink,text:`Profile from crown to garage, ${ve>0.99?'true scale':`vertical ${f(ve,2)}× horizontal`}`},s);
+ groundPath(s,P,r,xmin,xmax,X,Y,yb,KC);
+ pr.Lv.forEach((L,j)=>{if(j&&L>0)svg('line',{x1:X(pr.X[j]-L/2),y1:Y(pr.z(pr.X[j]-L/2))+7,x2:X(pr.X[j]+L/2),y2:Y(pr.z(pr.X[j]+L/2))+7,stroke:P.gold,'stroke-width':3},s)});
+ pr.segs.forEach((g,i)=>{const a=pr.X[i],b=pr.X[i+1],xm=X((a+b)/2),wd=X(b)-X(a);svg('line',{x1:X(a),y1:yb,x2:X(a),y2:yb+5,stroke:P.mute},s);
+  if(wd>30)svg('text',{x:xm,y:yb+17,'text-anchor':'middle','font-size':wd>60?11.5:10,fill:P.ink,text:`${wd>60?(g.n.length*6.3<wd?g.n:(KINDS.find(k=>k[0]===g.k)||['',''])[1])+' ':''}${g.g>0?'+':''}${f(g.g*100,1)}%`},s)});
+ svg('line',{x1:X(pr.Lt),y1:yb,x2:X(pr.Lt),y2:yb+5,stroke:P.mute},s);
+ svg('text',{x:X(0),y:yb+32,'font-size':11,fill:P.mute,text:`Crown ${f(pr.Z[0],2)}`},s);svg('text',{x:X(pr.Lt),y:yb+32,'text-anchor':'end','font-size':11,fill:P.mute,text:`Garage ${fsta(pr.Lt)} · ${f(pr.Z[pr.n],2)}`},s);
+ const w=r.sim.worst;
+ if(r.sim.ok&&w){vehicleOn(s,P,r,w,X,Y,sx,{sw:1.2,dw:1});if(w.q){const [qx]=w.q;svg('circle',{cx:X(qx),cy:Y(pr.z(qx)),r:6,fill:'none',stroke:w.u>1+1e-9?P.bad:P.gold,'stroke-width':2.2},s)}
+  // ---- detail at the critical position, middle band ----
+  const V=r.V,Pp=w.P,da=Math.min(Pp.x1,Pp.x2)-Math.max(V.Of,V.Or)-1.2,db=Math.max(Pp.x1,Pp.x2)+Math.max(V.Of,V.Or)+1.2;
+  const dzs=[];for(let x=da;x<=db;x+=0.25)dzs.push(pr.z(x));const dlo=Math.min(...dzs)-0.25,dhi=Math.max(...dzs)+4.5;const k=Math.min(520/(db-da),106/(dhi-dlo));
+  const DX0=778-(db-da)*k,DYb=326,DX=x=>DX0+(x-da)*k,DY=z=>DYb-(z-dlo)*k;
+  const cp=svg('clipPath',{id:'dpClip'},defs);svg('rect',{x:DX0-2,y:DYb-(dhi-dlo)*k-4,width:(db-da)*k+4,height:(dhi-dlo)*k+6},cp);
+  const g=svg('g',{'clip-path':'url(#dpClip)'},s);
+  svg('rect',{x:DX0-2,y:DYb-(dhi-dlo)*k-4,width:(db-da)*k+4,height:(dhi-dlo)*k+6,fill:P.card,stroke:P.line},g);
+  groundPath(g,P,r,da,db,DX,DY,DYb+2,KC);
+  const vw=vehicleOn(g,P,r,w,DX,DY,k,{sw:1.8,dw:1.6});
+  if(w.q){const [qx,qs,qh]=w.q,bad=vw.bad;svg('circle',{cx:DX(qx),cy:DY(pr.z(qx)),r:7,fill:'none',stroke:bad?P.bad:P.gold,'stroke-width':2.5},g);
+   const part=w.part==='mid'?'underbody':w.part==='front'?'front overhang':'rear overhang';
+   const room=w.part==='mid'?r.ce:(w.part==='front'?Math.tan(r.aE*D2R):Math.tan(r.dE*D2R))*(w.part==='mid'?1:Math.abs(qs<0?-qs:qs-V.WB));
+   svg('text',{x:778,y:DYb+17,'text-anchor':'end','font-size':12.5,'font-weight':600,fill:bad?P.bad:P.ink,text:`${bad?'Scrapes':'Critical position'}: ${part}, ${w.o==='A'?'driving in forward':'backing in'}, rear contact ${fsta(Pp.x1)}`},s);
+   svg('text',{x:778,y:DYb+32,'text-anchor':'end','font-size':12,fill:P.mute,text:`ground ${f(qh*12,2)} in above chord vs ${f(room*12,2)} in available: ${f(w.u*100,0)}%`},s)}}
+ drawVeh(s,P,r,440,22,330);
+ AK.legend($('#legend'),[[KC.street,'Street'],[KC.apron,'Apron'],[KC.walk,'Sidewalk'],[KC.drive,'Driveway'],[KC.garage,'Garage'],[P.gold,'Clearance lines after allowance',true],[P.gold,'Transition (vertical curve)'],[P.bad,'Scrape']])}
+function drawVeh(s,P,r,ox,oy,wpx){const V=r.V;if(!(pos(V.WB)&&V.c>0))return;const L=V.WB+V.Of+V.Or,k=Math.min(wpx/L,110/4.6),gy=oy+118,X=t=>ox+(t+V.Or)*k,Y=h=>gy-h*k;
+ svg('text',{x:ox,y:oy-4,'font-size':12.5,'font-weight':600,fill:P.ink,text:`${V.n}`},s);
+ svg('line',{x1:ox-6,y1:gy,x2:ox+L*k+6,y2:gy,stroke:P.mute,'stroke-width':1.2},s);
+ const pts=carPts(V,'A');svg('path',{d:pts.map(([a,b],i)=>`${i?'L':'M'}${X(a)},${Y(b)}`).join(' ')+' Z',fill:AK.alpha(P.series[0],0.15),stroke:P.navyT,'stroke-width':1.5},s);
+ [0,V.WB].forEach(t=>svg('circle',{cx:X(t),cy:Y(1.05),r:1.05*k,fill:P.dark?'#1b222c':'#2b2f36'},s));
+ const c=V.c/12;svg('line',{x1:X(0.9),y1:Y(c),x2:X(V.WB-0.9),y2:Y(c),stroke:P.gold,'stroke-width':1.5,'stroke-dasharray':'4 3'},s);
+ svg('path',{d:`M${X(V.WB)},${gy} L${X(V.WB+V.Of)},${Y(V.Of*Math.tan(V.a*D2R))}`,stroke:P.gold,'stroke-width':1.5,'stroke-dasharray':'4 3'},s);
+ svg('path',{d:`M${X(0)},${gy} L${X(-V.Or)},${Y(V.Or*Math.tan(V.d*D2R))}`,stroke:P.gold,'stroke-width':1.5,'stroke-dasharray':'4 3'},s);
+ svg('text',{x:X(V.WB/2),y:gy+16,'text-anchor':'middle','font-size':11.5,fill:P.ink,text:`WB ${f(V.WB,1)} ft · c ${f(V.c,1)} in · β ${f(2*Math.atan(2*c/V.WB)*R2D,1)}°`},s);
+ svg('text',{x:X(V.WB+V.Of),y:gy+30,'text-anchor':'end','font-size':11,fill:P.mute,text:`front ${f(V.Of,1)} ft, α ${f(V.a,0)}°`},s);
+ svg('text',{x:X(-V.Or),y:gy+30,'text-anchor':'start','font-size':11,fill:P.mute,text:`rear ${f(V.Or,1)} ft, δ ${f(V.d,0)}°`},s)}
+
+/* ---------- live proof ---------- */
+function live(S,r){const st=[],pr=r.pr,V=r.V;
+ if(pr.n<1){AK.steps($('#live'),[{t:'Profile incomplete',x:'Enter at least one segment with positive length and a grade.'}]);return}
+ st.push({t:'Profile',tex:`L=\\sum L_i=${tf(pr.Lt,2)}\\ \\text{ft},\\qquad \\Delta z=\\sum g_iL_i=${tf(r.rise,3)}\\ \\text{ft}`,x:pr.segs.map(g=>`${esc(g.n)} ${f(g.L,1)} ft at ${f(g.g*100,2)}%`).join('; ')+'.'});
+ st.push({t:'Effective vehicle clearances',tex:`c-a=${tf(V.c,2)}-${tf(r.allow*12,2)}=${tf(r.ce*12,2)}\\ \\text{in},\\quad \\alpha_{eff}=\\arctan\\frac{${tf(V.Of,2)}\\tan${tf(V.a,1)}^\\circ-${tf(r.allow,3)}}{${tf(V.Of,2)}}=${tf(r.aE,2)}^\\circ,\\quad \\delta_{eff}=${tf(r.dE,2)}^\\circ`,x:`${esc(V.n)}: WB ${f(V.WB,2)} ft, overhangs ${f(V.Of,2)} / ${f(V.Or,2)} ft.`});
+ st.push({t:'Breakover angle',tex:`\\beta=2\\arctan\\frac{2(c-a)}{WB}=2\\arctan\\frac{2\\times${tf(r.ce,4)}}{${tf(V.WB,2)}}=${tf(r.beta,2)}^\\circ`});
+ r.breaks.slice(0,8).forEach(b=>st.push({t:`Break at ${fsta(b.x)} (${b.type})`,tex:`\\Delta\\theta=\\arctan(${tf(b.g2,4)})-\\arctan(${tf(b.g1,4)})=${tf(b.dth,2)}^\\circ,\\quad |\\Delta\\theta|\\ ${b.sharpOk?'\\le':'>'}\\ ${tf(b.lim,2)}^\\circ`+(b.type==='crest'&&Number.isFinite(b.Lmin)?`,\\quad L_{v,min}=\\frac{|A|WB^2}{8(c-a)}=\\frac{${tf(Math.abs(b.A),4)}\\times${tf(V.WB,2)}^2}{8\\times${tf(r.ce,4)}}=${tf(b.Lmin,1)}\\ \\text{ft}`:''),
+  x:`${b.sharpOk?'Passes':'<b>Fails</b>'} as a sharp break${b.Lv>0?`; transition provided ${f(b.Lv,1)} ft`:''}.${b.type==='crest'&&Number.isFinite(b.Lmin)?(b.Lmin>=V.WB?` Theorem 3 transition ${f(b.Lmin,1)} ft (valid, ≥ WB).`:` Theorem 3 gives ${f(b.Lmin,1)} ft < WB, so it does not apply; the simulation governs.`):''}`}));
+ if(r.sim.ok){const w=r.sim.worst;st.push({t:'Simulation, worst position',tex:`U=\\max\\Big(\\frac{h}{c-a},\\ \\frac{h}{s'\\tan\\alpha_{eff}},\\ \\frac{h}{s'\\tan\\delta_{eff}}\\Big)=${tf(r.sim.U*100,1)}\\%`,
+  x:`${w.part==='mid'?'Underbody':w.part==='front'?'Front overhang':'Rear overhang'} ${w.o==='A'?'driving in forward':'backing in'}, rear contact at ${fsta(w.P.x1)}. Underbody ${f(r.sim.Umid*100,0)}%, front ${f(r.sim.Uf*100,0)}%, rear ${f(r.sim.Ur*100,0)}%; minimum underbody clearance ${f(r.sim.minC,2)} in.`})}
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgTr(P){const r=APP.R,o=AK.chartBase(P,'Station of vehicle midpoint (ft from crown)','Clearance used (%)');const t=r.sim.trace||[];
+ const ds=[{label:'Underbody',data:t.map(p=>({x:p.xm,y:Math.min(p.um*100,300)})),borderColor:P.series[0],borderWidth:2.4,pointRadius:0},
+  {label:'Front overhang',data:t.map(p=>({x:p.xm,y:Math.min(p.uf*100,300)})),borderColor:P.gold,borderWidth:2.2,pointRadius:0},
+  {label:'Rear overhang',data:t.map(p=>({x:p.xm,y:Math.min(p.ur*100,300)})),borderColor:P.series[2],borderWidth:2.2,pointRadius:0,borderDash:[6,4]}];
+ if(t.length)ds.push({label:'Limit 100%',data:[{x:t[0].xm,y:100},{x:t[t.length-1].xm,y:100}],borderColor:P.bad,borderDash:[6,5],borderWidth:2,pointRadius:0});
+ o.scales.y.min=0;o.scales.x.min=0;o.scales.x.max=Math.ceil(r.Lt)||1;return{type:'line',data:{datasets:ds},options:o}}
+function cfgGd(P){const S=APP.S,r=APP.R,o=AK.chartBase(P,'Grade of the steepest segment (%)','Worst clearance used (%)');const ds=[];
+ if(r.steep&&r.pr.n){const idx=r.pr.segs.indexOf(r.steep),sg=Math.sign(r.steep.g)||1,g0=Math.abs(r.steep.g)*100,xs=[];const top=Math.max(20,g0+6);for(let g=0;g<=top+1e-9;g+=top/24)xs.push(g);
+  [['p',P.series[0]],['low',P.bad],['suv',P.series[2]]].forEach(([k,c])=>{const V=PRE[k];ds.push({label:V.n,data:xs.map(g=>{const pr=buildProfile(S,segs=>{if(segs[idx])segs[idx].g=sg*g/100});const sm=simulate(pr,V,nn(S.allow)/12,0.2);return{x:g,y:sm.ok?Math.min(sm.U*100,250):null}}),borderColor:c,borderWidth:2.2,pointRadius:0})});
+  ds.push({label:'Limit 100%',data:[{x:0,y:100},{x:top,y:100}],borderColor:P.mute,borderDash:[6,5],borderWidth:1.5,pointRadius:0});
+  ds.push({label:'Design',type:'scatter',data:[{x:g0,y:Math.min(r.sim.U*100,250)}],backgroundColor:P.gold,pointRadius:7});o.scales.x.min=0;o.scales.x.max=top}
+ o.scales.y.min=0;return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- segment cards ---------- */
+let UPD=()=>{};
+function buildSeg(S){const host=$('#inSeg'),A=S.segs;
+ host.innerHTML=A.map((g,i)=>`<div class="lay"><div class="lh"><input type="text" aria-label="Segment ${i+1} name" data-i="${i}" data-k="n" value="${esc(g.n||'')}">
+  <select aria-label="Segment ${i+1} type" data-i="${i}" data-k="k">${KINDS.map(([v,t])=>`<option value="${v}"${v===g.k?' selected':''}>${t}</option>`).join('')}</select>
+  <button class="x" type="button" aria-label="Remove segment ${i+1}" data-del="${i}">&times;</button></div>
+  <div class="lg"><div><label for="sg${i}L">Length (ft)</label><input id="sg${i}L" type="number" inputmode="decimal" min="0" step="0.5" data-i="${i}" data-k="L" value="${g.L??''}"></div>
+  <div><label for="sg${i}g">Grade (%)</label><input id="sg${i}g" type="number" inputmode="decimal" step="0.1" data-i="${i}" data-k="g" value="${g.g??''}"></div>
+  <div><label for="sg${i}v">Transition (ft)</label><input id="sg${i}v" type="number" inputmode="decimal" min="0" step="0.5" data-i="${i}" data-k="vc" value="${g.vc??0}"${i?'':' disabled'}></div></div><div class="o" data-so="${i}"></div></div>`).join('');
+ $$('input,select',host).forEach(inp=>inp.addEventListener(inp.tagName==='SELECT'?'change':'input',()=>{const g=A[+inp.dataset.i],k=inp.dataset.k;g[k]=k==='n'||k==='k'?inp.value:(inp.value===''?null:parseFloat(inp.value));UPD()}));
+ $$('[data-del]',host).forEach(b=>b.addEventListener('click',()=>{A.splice(+b.dataset.del,1);buildSeg(S);UPD()}));$('#addSeg').disabled=A.length>=12}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'site.driveway-profile',
+ defaults:{proj:'Sample: 14 Maple Court driveway, garage above street',by:'',z0:100,
+  segs:[{n:'Street, crown to gutter',k:'street',L:14,g:-2,vc:0},{n:'Apron, depressed curb to walk',k:'apron',L:6,g:8,vc:0},{n:'Sidewalk crossing',k:'walk',L:5,g:2,vc:0},{n:'Driveway',k:'drive',L:22,g:10,vc:0},{n:'Garage floor',k:'garage',L:20,g:1,vc:0}],
+  veh:'p',WB:11,Of:3,Or:5,c:5,aA:15,aD:13,allow:1,gMax:15,walkMax:2},
+ forms:{
+  '#inStart':[{k:'z0',label:'Crown elevation',unit:'ft',type:'number',step:0.01}],
+  '#inVeh':[{k:'veh',label:'Vehicle',type:'select',options:[['p','P passenger car (AASHTO, typical clearances)'],['low','Low-clearance sedan (sample)'],['suv','SUV / pickup (sample)'],['custom','Custom']]},
+   {html:'<p class="note">Presets are typical, not published design values. Wheelbase and overhangs of P are AASHTO; clearance and angles are assumed. Choose Custom to enter a specific vehicle.</p>'},
+   {grid:3,fields:[{k:'WB',label:'Wheelbase',unit:'ft',type:'number',min:4,max:30,step:0.1},{k:'Of',label:'Front overhang',unit:'ft',type:'number',min:0,max:10,step:0.1},{k:'Or',label:'Rear overhang',unit:'ft',type:'number',min:0,max:12,step:0.1}],show:S=>S.veh==='custom'},
+   {grid:3,fields:[{k:'c',label:'Ground clearance',unit:'in',type:'number',min:1,max:24,step:0.1},{k:'aA',label:'Approach angle',unit:'°',type:'number',min:1,max:60,step:0.5},{k:'aD',label:'Departure angle',unit:'°',type:'number',min:1,max:60,step:0.5}],show:S=>S.veh==='custom'}],
+  '#inCrit':[{k:'allow',label:'Clearance allowance',unit:'in',type:'number',min:0,max:6,step:0.25,hint:'Subtracted from ground clearance and bumper heights for load, bounce and tire deflection. Typical 1 in.'},
+   {grid:2,fields:[{k:'gMax',label:'Max driveway / apron grade',unit:'%',type:'number',min:1,max:40,step:0.5},{k:'walkMax',label:'Max sidewalk cross slope',unit:'%',type:'number',min:0.5,max:10,step:0.1}]},
+   {html:'<p class="note">Driveway grade limit is typical; use the municipal ordinance or access permit. Sidewalk: 2010 ADA Standards 403.3 allow 1:48 (2.08%); PROWAG uses 2%.</p>'}]},
+ setup(S,update){UPD=update;buildSeg(S);$('#addSeg').addEventListener('click',()=>{S.segs.push({n:'',k:'drive',L:10,g:0,vc:0});buildSeg(S);update()})},
+ onSync(S){buildSeg(S)},
+ calc,
+ render(S,r){const sm=r.sim,V=r.V;
+  r.pr.segs.forEach(g=>{const o=$(`[data-so="${g.i}"]`);if(!o)return;const c=r.gChk.find(x=>x.s===g);o.className='o'+(c&&!c.ok?' bad':'');o.textContent=`${fsta(r.pr.X[r.pr.segs.indexOf(g)])} to ${fsta(r.pr.X[r.pr.segs.indexOf(g)+1])}; rise ${f(g.g*g.L,2)} ft`+(c&&!c.ok?`; exceeds ${f(c.lim*100,1)}%`:'')});
+  $('#rv').textContent=sm.ok?f(sm.U*100,0):'-';
+  $('#rs').textContent=sm.ok?`Underbody ${f(sm.Umid*100,0)}%, front ${f(sm.Uf*100,0)}%, rear ${f(sm.Ur*100,0)}% · ${V.n}`:'Profile must be longer than the wheelbase; enter vehicle dimensions';
+  const st=$('#rst');st.hidden=false;const w=sm.worst;
+  st.className='status '+(r.status==='ok'?'ok':r.status==='none'?'warn':'bad');
+  st.textContent=r.status==='none'?'Cannot check':r.scrape?`Scrapes: ${w.part==='mid'?'underbody':w.part==='front'?'front overhang':'rear overhang'}${r.raw?'':' (within allowance)'}`:r.gradeBad.length?'No scraping; grade limit exceeded':'No scraping; grades within limits';
+  const W=[];
+  if(!sm.ok)W.push({t:'Cannot run the vehicle check: the profile must be longer than the wheelbase, and the vehicle needs positive clearance (after the allowance) and angles.',cls:'bad'});
+  if(r.ce<=0)W.push({t:'Clearance allowance is at least the ground clearance. Reduce the allowance.',cls:'bad'});
+  if(r.scrape){const part=w.part==='mid'?'Underbody':w.part==='front'?'Front bumper':'Rear bumper',b=r.breaks.reduce((a,bk)=>!a||Math.abs(bk.x-w.q[0])<Math.abs(a.x-w.q[0])?bk:a,null);
+   W.push({t:`${part} scrapes ${w.o==='A'?'driving in forward':'backing in'} near ${fsta(w.q[0])} (${f(w.u*100,0)}% of clearance${r.raw?'':', only after the allowance'}). ${b?`Nearest break at ${fsta(b.x)}: ${f(b.dth,1)}° ${b.type}; `:''}${b&&b.type==='crest'&&Number.isFinite(b.Lmin)&&b.Lmin>=V.WB?`add a ${f(Math.ceil(b.Lmin),0)} ft transition or flatten the grade change.`:'add a transition there or reduce the grade change.'}`,cls:'bad'})}
+  r.breaks.filter(b=>r.ce>0&&!b.sharpOk&&!(b.Lv>0)).forEach(b=>W.push(`Sharp ${b.type} at ${fsta(b.x)}: ${f(Math.abs(b.dth),2)}° exceeds ${f(b.lim,2)}° ${b.type==='crest'?'breakover':'approach/departure'}. Provide a transition${b.type==='crest'&&b.Lmin>=V.WB?` of at least ${f(b.Lmin,1)} ft`:''}.`));
+  r.gradeBad.forEach(o=>W.push({t:`${esc(o.s.n)}: grade ${f(o.s.g*100,1)}% exceeds ${f(o.lim*100,1)}%${o.s.k==='walk'?' for the sidewalk cross slope. Flatten the walk crossing and take the grade in the apron.':'. Lengthen the run or lower the garage.'}`,cls:'bad'}));
+  if(r.pr.scaled)W.push('Transitions overlapped and were shortened to fit their segments.');
+  if(sm.ok&&!r.scrape&&sm.U>0.85)W.push(`Clearance use ${f(sm.U*100,0)}% leaves little margin; lower-clearance vehicles may scrape. Check the low-clearance preset.`);
+  if(!r.pr.segs.some(g=>g.k==='walk'))W.push({t:'No sidewalk segment marked; cross slope not checked.',cls:'warn'});
+  if(r.status==='ok')W.push({t:`${V.n} clears the profile in both directions (worst ${f(sm.U*100,0)}%, minimum underbody clearance ${f(sm.minC,2)} in) and all grades are within limits.`,cls:'ok'});
+  AK.warns($('#warns'),W);
+  AK.kpis($('#kpis'),[{l:'Breakover β (effective)',v:f(r.beta,2),u:'°'},{l:'Approach / departure (eff.)',v:`${f(r.aE,1)}/${f(r.dE,1)}`,u:'°'},{l:'Max grade break',v:r.breaks.length?f(Math.max(...r.breaks.map(b=>Math.abs(b.dth))),2):'-',u:'°'},
+   {l:'Min underbody clearance',v:sm.ok?f(sm.minC,2):'-',u:'in',cls:sm.ok&&sm.Umid>1?'bad':''},{l:'Garage above crown',v:f(r.rise,2),u:'ft'},{l:'Profile length',v:f(r.Lt,1),u:'ft'}]);
+  $('#pOut').textContent=r.pr.n?`${f(r.Lt,1)} ft, rise ${f(r.rise,2)} ft, ${r.breaks.length} grade breaks`:'Segments from the street crown toward the garage';
+  $('#vOut').textContent=`${V.n}: WB ${f(V.WB,1)} ft, c ${f(V.c,1)} in, α ${f(V.a,0)}°, δ ${f(V.d,0)}°`;
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cTr',cfgTr);AK.chart('cGd',cfgGd)},
+ scenarios:{cols:[['Vehicle',(S,r)=>esc(r.V.n)],['Length (ft)',(S,r)=>f(r.Lt,1)],['Rise (ft)',(S,r)=>f(r.rise,2)],['Steepest (%)',(S,r)=>r.steep?f(r.steep.g*100,1):'-'],['Max break (°)',(S,r)=>r.breaks.length?f(Math.max(...r.breaks.map(b=>Math.abs(b.dth))),1):'-'],['Clearance used',(S,r)=>r.sim.ok?f(r.sim.U*100,0)+'%':'-'],['Result',(S,r)=>r.status==='ok'?'Clears':r.status==='none'?'-':r.scrape?'Scrapes':'Grade']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#sec'),1200);const c1=await AK.chartPNG(cfgTr,640,280),c2=await AK.chartPNG(cfgGd,640,280);const sm=r.sim,V=r.V;
+  return{title:'Driveway Profile and Vehicle Clearance',short:'Driveway profile | clearance check',filename:`Driveway profile ${S.proj||''}`,
+   headline:{label:'Clearance used, worst position',value:sm.ok?`${f(sm.U*100,0)} %  ${r.scrape?'(scrapes)':'(clears)'}`:'-',side:[V.n,`Underbody ${f(sm.Umid*100,0)}%, front ${f(sm.Uf*100,0)}%, rear ${f(sm.Ur*100,0)}%`,`Min underbody clearance ${f(sm.minC,2)} in`,r.gradeBad.length?'Grade limit exceeded':'Grades within limits']},
+   sections:[fig&&{h:'Profile and vehicle',image:fig,caption:'Profile from the street crown to the garage with the vehicle at its most critical position (dashed: clearance lines after the allowance); circled ground point governs. Inset: vehicle geometry.',maxH:260},
+    {h:'Vehicle and criteria',kv:[['Vehicle',`${V.n}: WB ${f(V.WB,2)} ft, front ${f(V.Of,2)} ft, rear ${f(V.Or,2)} ft`],['Clearance and angles',`c ${f(V.c,2)} in, approach ${f(V.a,1)} deg, departure ${f(V.d,1)} deg (typical)`],['Allowance',`${f(r.allow*12,2)} in: effective c ${f(r.ce*12,2)} in, approach ${f(r.aE,2)} deg, departure ${f(r.dE,2)} deg, breakover ${f(r.beta,2)} deg`],['Grade limits',`driveway/apron ${f(num(S.gMax),1)}%, sidewalk cross slope ${f(num(S.walkMax),2)}%`]]},
+    {h:'Profile',table:{head:[['Segment','Type','From','To','Length (ft)','Grade (%)','Transition at start (ft)','End elev.']],body:r.pr.segs.map((g,i)=>[g.n,(KINDS.find(k=>k[0]===g.k)||['',''])[1],fsta(r.pr.X[i]),fsta(r.pr.X[i+1]),f(g.L,2),f(g.g*100,2),i?f(r.pr.Lv[i],2):'-',f(r.pr.Z[i+1],2)])},right:[4,5,6,7]},
+    {h:'Grade breaks',table:{head:[['Station','Type','g1 (%)','g2 (%)','Angle (deg)','Limit (deg)','Sharp break','Lv,min crest (ft)']],body:r.breaks.map(b=>[fsta(b.x),b.type,f(b.g1*100,2),f(b.g2*100,2),f(b.dth,2),f(b.lim,2),b.sharpOk?'OK':'Fails',Number.isFinite(b.Lmin)?f(b.Lmin,1)+(b.Lmin>=V.WB?'':' (< WB)'):'-'])},right:[2,3,4,5,7]},
+    {h:'Computation',lines:[`1. Breakover: beta = 2 atan(2 (c - a)/WB) = 2 atan(2 x ${f(r.ce,4)} / ${f(V.WB,2)}) = ${f(r.beta,3)} deg`,`2. Approach: atan((${f(V.Of,2)} tan ${f(V.a,1)} - ${f(r.allow,4)})/${f(V.Of,2)}) = ${f(r.aE,3)} deg; departure ${f(r.dE,3)} deg`,
+     ...r.breaks.map((b,i)=>`${i+3}. Break ${fsta(b.x)}: atan(${f(b.g2,4)}) - atan(${f(b.g1,4)}) = ${f(b.dth,3)} deg (${b.type}, limit ${f(b.lim,3)})`),
+     sm.ok&&`Simulation: rear contact every 0.1 ft, both directions; worst ${f(sm.U*100,1)}% (${sm.worst.part}, ${sm.worst.o==='A'?'driving in':'backing in'}, rear contact ${fsta(sm.worst.P.x1)})`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Clearance used along the profile',image:{url:c1,w:640,h:280},maxH:220},c2&&{h:'Worst case against driveway grade',image:{url:c2,w:640,h:280},maxH:220}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.'}}
+});
+}
+</script>
+</body>
+</html>

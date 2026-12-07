@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paving Quantities | Alaimo Engineering Calculators</title>
+<meta name="description" content="Pavement section quantities: HMA surface and base tonnage from compacted density, aggregate base tons, concrete cubic yards with waste, tack coat gallons and lift thickness checks.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+<style>
+.rows td.o{font-variant-numeric:tabular-nums;text-align:right;font-size:13px;white-space:nowrap;padding-right:4px;color:var(--mute)}
+.rows .x,.lay .x{min-height:40px;min-width:40px}
+.lay{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0;background:var(--card)}
+.lay .lh{display:grid;grid-template-columns:minmax(0,1fr) 118px 40px 40px;gap:6px;align-items:center}
+.lay .lg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}
+.lay label{display:block;font-size:11.5px;color:var(--mute);font-weight:600}
+.lay input,.lay select{width:100%;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--soft);font-size:15px;min-height:40px}
+.lay input[type=number]{text-align:right}
+.lay .x{border:1px solid var(--line);background:transparent;border-radius:6px;color:var(--mute)}
+.lay .o{font-size:12.5px;color:var(--mute);margin-top:4px;font-variant-numeric:tabular-nums}
+.lay .o.bad{color:var(--bad);font-weight:600}
+.lay .dis{opacity:.45}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Site &amp; Land Development</a><span class="sep">/</span><span>Paving quantities</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Site &amp; Land Development</div>
+  <h1>Paving quantities</h1>
+  <p>Quantities for a layered pavement section over one or more areas: HMA and aggregate tons from compacted density, concrete cubic yards, waste, tack coat and lift thickness checks.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="T=\frac{A\,t\,\gamma}{2000}(1+w),\qquad V=\frac{A\,t}{27}(1+w)" data-inline></span><small>T in tons, V in yd&sup3;; A in ft&sup2;, t in ft, &gamma; in pcf, w = waste fraction</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Areas <span id="aOut">Length &times; width &times; count; use a negative count to deduct</span></h2><div id="inAr"></div>
+   <div class="row" style="margin-top:6px"><button class="btn alt mini" id="addAr" type="button">Add area</button></div></div>
+  <div class="sec"><h2>Pavement section <span>Layers from the top down</span></h2><div id="inLay"></div>
+   <div class="row" style="margin-top:6px"><button class="btn alt mini" id="addLay" type="button">Add layer</button></div></div>
+  <div class="sec"><h2>Tack coat <span>Applied under each HMA layer that sits on a bound surface</span></h2><div id="inTack"></div></div>
+  <div class="sec"><h2>Checks and hauling <span>Lift thickness rule and truck payload</span></h2><div id="inChk"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="sec" viewBox="0 0 800 520" role="img" aria-label="Pavement section drawn to scale with layer quantities, and a plan of the areas"></svg>
+   <div class="qbox"><div class="k" id="rk">Total HMA</div><div class="q"><span id="rv">-</span><small id="ru">tons</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>Total HMA against course thicknesses, and total HMA against compacted density for several waste allowances.</p>
+ <div class="charts">
+  <div class="card"><h3>HMA tons against course thickness</h3><p class="sub">Total HMA against the top HMA course thickness, for the next HMA layer at its design thickness and &plusmn;1 in. The red dashed line is the minimum thickness from t/NMAS; the dot is the design.</p><div class="cfig"><canvas id="cTh"></canvas></div></div>
+  <div class="card"><h3>HMA tons against compacted density</h3><p class="sub">Total HMA when every HMA layer's density shifts by the same amount, for 0 to 10% waste. The dot is the design (thickness-weighted mean density, your waste).</p><div class="cfig"><canvas id="cDn"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. 2 in surface on 4 in base" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Area</b>Each area row gives L &times; W &times; count in ft&sup2;; a negative count deducts (islands, structures). Rows with a missing or non-positive length or width are skipped and flagged. The net area applies to every layer.</div>
+  <div><b>2. Volume</b>Compacted volume of each layer is A t / 27 in yd&sup3; with t in feet. One inch over 36 yd&sup2; is exactly 1 yd&sup3;.</div>
+  <div><b>3. Weight</b>HMA and aggregate tons = compacted volume &times; compacted in-place density / 2000, times (1 + waste). For HMA the equivalent spread rate is r = 0.75&gamma; lb/yd&sup2; per inch. Concrete is reported in yd&sup3; with waste, rounded up to the next 0.5 yd&sup3; for ordering.</div>
+  <div><b>4. Tack coat</b>An HMA layer is tacked when the surface below it is HMA, concrete, or existing pavement (overlay or milled surface). Gallons = interface area in yd&sup2; &times; application rate, using the rate for new HMA or for existing, milled or concrete surfaces. A layer on aggregate gets no tack (prime coat is not computed).</div>
+  <div><b>5. Checks</b>Each HMA lift: compacted thickness / NMAS &ge; your minimum ratio (typical 3 fine-graded, 4 coarse-graded). Also flagged: densities outside the usual range, zero or negative net area, and waste above 15%. All closed-form; there is no solver.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Every layer covers the same net plan area with a uniform compacted thickness (no widening of lower layers, no wedge or leveling course). (2) The density entered is the compacted in-place density at the moisture of the delivered material, so tons match scale tickets. (3) Waste covers handling, edge loss and grade tolerance as a single multiplier. (4) Tack is applied over the full area at a uniform rate.</p>
+
+ <div class="thm"><b>1. Volume and weight of a layer.</b> A layer of plan area A (ft&sup2;) and compacted thickness t (in) is a prism of volume At/12 ft&sup3;. Its weight at compacted unit weight &gamma; (lb/ft&sup3;), in tons of 2000 lb, is
+  <div class="eq" data-tex="V=\frac{A\,t}{12\times27}\ \text{yd}^3,\qquad T=\frac{A\,t\,\gamma}{12\times2000}\ \text{tons}"></div>
+  Units: ft&sup2; &times; in &times; (1 ft / 12 in) = ft&sup3;; ft&sup3; / (27 ft&sup3;/yd&sup3;) = yd&sup3;; ft&sup3; &times; lb/ft&sup3; / (2000 lb/ton) = tons.</div>
+
+ <div class="thm"><b>2. The constants 0.75 and 36.</b> One square yard one inch thick is
+  <div class="eq" data-tex="1\ \text{yd}^2\times1\ \text{in}=9\ \text{ft}^2\times\tfrac{1}{12}\ \text{ft}=0.75\ \text{ft}^3=\tfrac{0.75}{27}\ \text{yd}^3=\tfrac{1}{36}\ \text{yd}^3"></div>
+  So the spread rate is r = 0.75&gamma; lb/yd&sup2;/in, and T = A<sub>sy</sub> r t / 2000 with A<sub>sy</sub> in yd&sup2; and t in inches. At &gamma; = 146.7 pcf, r = 110 lb/yd&sup2;/in, the common planning value. <b>Property:</b> at any density, yd&sup3; = A<sub>sy</sub> &times; t / 36; for example 1,000 yd&sup2; at 4 in is 111.1 yd&sup3;, because 36 yd&sup2;&middot;in make one yd&sup3;. &#8718;</div>
+
+ <div class="thm"><b>3. Waste.</b> If a fraction w of material delivered is lost or used beyond the neat lines, the quantity to order Q satisfies Q(1 &minus; w') = Q<sub>net</sub>. Estimators usually apply the simpler Q = Q<sub>net</sub>(1 + w); for w &le; 10% the two differ by less than 1% of Q.
+  <div class="eq" data-tex="\frac{1}{1-w}-(1+w)=\frac{w^2}{1-w}\le\frac{0.01}{0.9}=0.011\quad(w\le0.10)"></div></div>
+
+ <div class="thm"><b>4. Theorem: number of tack interfaces.</b> Let the section have n HMA layers. An HMA layer is tacked if and only if the surface beneath it is bound (HMA, concrete or existing pavement). If the HMA layers are contiguous and the lowest sits on unbound aggregate, every HMA layer except the lowest sits on HMA, so there are n &minus; 1 interfaces. If the lowest sits on existing pavement or concrete it is tacked too, giving n. Each interface covers the full area A<sub>sy</sub>, so
+  <div class="eq" data-tex="G=A_{sy}\sum_{k\in\text{tacked}}r_k,\qquad G=A_{sy}\,[(n-1)\,r_{new}+r_{old}]\ \text{ for an overlay of } n \text{ lifts}\qquad\blacksquare"></div>
+  A thick layer placed in two lifts needs tack between the lifts; enter it as two layers to count it.</div>
+
+ <div class="thm"><b>5. Minimum lift thickness (empirical).</b> NCHRP Report 531 found that density and permeability of a compacted lift depend on its thickness relative to the nominal maximum aggregate size. It recommends t/NMAS of at least 3 for fine-graded and 4 for coarse-graded mixes. In inches:
+  <div class="eq" data-tex="\frac{t}{\text{NMAS}}=\frac{25.4\,t_{\text{in}}}{\text{NMAS}_{\text{mm}}}\ \ge\ k,\qquad t_{min}=\frac{k\,\text{NMAS}}{25.4}"></div>
+  For 9.5 mm NMAS and k = 3, t<sub>min</sub> = 1.12 in; for 19 mm, 2.24 in. The ratio is an empirical construction guide, not a structural requirement.</div>
+
+ <div class="thm"><b>6. Sensitivity.</b> T is a product of A, t, &gamma; and (1 + w), so its relative error is the sum of theirs:
+  <div class="eq" data-tex="\frac{\delta T}{T}\approx\frac{\delta A}{A}+\frac{\delta t}{t}+\frac{\delta\gamma}{\gamma}+\frac{\delta w}{1+w}"></div>
+  A 1/4 in. overrun on a 2 in. course adds 12.5% to its tonnage; a 5 pcf error in density adds only about 3.4%. Thickness control matters more than the density assumption.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Uniform section only. Base widening beyond the curb line, tapers, wedge and leveling courses, and variable-depth milling need separate areas or separate runs.</li>
+  <li>Densities are planning values. Use the job mix formula (G<sub>mm</sub> and target density) for HMA and the producer's compacted unit weight and delivered moisture for aggregate; the NJDOT or municipal specification governs measurement and payment.</li>
+  <li>Tack rates are typical application rates; residual rate depends on the emulsion's residue and any dilution. Prime coat on aggregate base is not included.</li>
+  <li>The t/NMAS check does not replace the specification's minimum and maximum lift thicknesses. Thick layers are placed in several lifts; enter each lift as a layer.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>Brown, E. R., Hainin, M. R., Cooley, L. A. and Hurley, G. (2004). Relationship of Air Voids, Lift Thickness, and Permeability in Hot Mix Asphalt Pavements. NCHRP Report 531, Transportation Research Board. <a href="https://www.trb.org/Publications/Blurbs/154969.aspx">trb.org</a></li>
+  <li>FHWA (2016). Tack Coat Best Practices. Tech Brief FHWA-HIF-16-017. <a href="https://www.fhwa.dot.gov/pavement/asphalt/">fhwa.dot.gov</a></li>
+  <li>New Jersey Department of Transportation (2019). Standard Specifications for Road and Bridge Construction (with current baseline revisions). <a href="https://www.nj.gov/transportation/eng/specs/">nj.gov</a></li>
+  <li>Asphalt Institute (2007). The Asphalt Handbook, MS-4, 7th ed. (mix weight per square yard per inch).</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,$$,f,tf,svg,pal,esc}=AK;
+const TYPES=[['hma','HMA'],['agg','Aggregate'],['pcc','Concrete']];
+const NMAS=[4.75,9.5,12.5,19,25,37.5];
+const num=v=>v!==''&&v!=null&&Number.isFinite(+v)?+v:NaN;
+const pos=v=>Number.isFinite(v)&&v>0;
+
+/* ---------- pure calculation ---------- */
+function calc(S){
+ const areas=(S.areas||[]).map((a,i)=>{const L=num(a.L),W=num(a.W),qn=num(a.q),q=Number.isFinite(qn)?qn:1,ok=pos(L)&&pos(W);return{i,n:a.n||`Area ${i+1}`,L,W,q,ok,sf:ok?L*W*q:0}});
+ const Asf=areas.reduce((s,a)=>s+a.sf,0),okA=Asf>0,Asy=okA?Asf/9:NaN;
+ const rNew=Math.max(0,num(S.tackNew)||0),rOld=Math.max(0,num(S.tackOld)||0),k=num(S.tnm),pay=num(S.pay);
+ const L=(S.layers||[]).map((l,i)=>{const t=num(l.t),g=num(l.d),w=Math.max(0,num(l.w)||0)/100,ty=l.type,ok=pos(t)&&(ty==='pcc'||pos(g));
+  const cyNet=ok&&okA?Asf*t/12/27:NaN,o={i,n:l.n||`Layer ${i+1}`,type:ty,t,g,w,ok,cyNet,cy:cyNet*(1+w)};
+  if(ty!=='pcc'){o.tNet=cyNet*27*g/2000;o.tons=o.tNet*(1+w);o.r=0.75*g;o.lbsy=o.r*t}else{o.order=Number.isFinite(o.cy)?Math.ceil(o.cy*2-1e-9)/2:NaN}
+  if(ty==='hma'){o.nmas=num(l.nmas);o.ratio=pos(t)&&pos(o.nmas)?t*25.4/o.nmas:NaN;o.tmin=pos(o.nmas)&&pos(k)?k*o.nmas/25.4:NaN;o.pass=!(o.ratio<k-1e-9)}
+  return o});
+ // tack: HMA layer on a bound surface
+ L.forEach((o,i)=>{if(o.type!=='hma'){o.tack=0;return}const below=L[i+1];const bound=below?(below.type==='hma'||below.type==='pcc'):S.below==='pave';
+  o.tackOn=bound?(below?(below.type==='hma'?'HMA':'concrete'):'existing pavement'):'';o.tackRate=bound?(below&&below.type==='hma'?rNew:rOld):0;o.tack=bound&&okA?Asy*o.tackRate:0});
+ const sum=(fn)=>L.reduce((s,o)=>s+(Number.isFinite(fn(o))?fn(o):0),0);
+ const hma=L.filter(o=>o.type==='hma'),agg=L.filter(o=>o.type==='agg'),pcc=L.filter(o=>o.type==='pcc');
+ const hmaT=sum(o=>o.type==='hma'?o.tons:0),aggT=sum(o=>o.type==='agg'?o.tons:0),pccCY=sum(o=>o.type==='pcc'?o.cy:0),pccOrder=sum(o=>o.type==='pcc'?o.order:0);
+ const tackGal=sum(o=>o.tack),nTack=L.filter(o=>o.tack>0).length,depth=sum(o=>o.ok?o.t:0),cyAll=sum(o=>o.cyNet);
+ const hmaThk=sum(o=>o.type==='hma'&&o.ok?o.t:0),hmaGbar=hmaThk>0?sum(o=>o.type==='hma'&&o.ok?o.t*o.g:0)/hmaThk:NaN;
+ const fails=hma.filter(o=>o.ok&&!o.pass),bad=L.filter(o=>!o.ok);
+ return{areas,Asf,Asy,okA,L,hma,agg,pcc,hmaT,aggT,pccCY,pccOrder,tackGal,nTack,depth,cyAll,hmaThk,hmaGbar,k,pay,
+  loadsH:pos(pay)?Math.ceil(hmaT/pay-1e-9):NaN,loadsA:pos(pay)?Math.ceil(aggT/pay-1e-9):NaN,fails,bad,status:!okA||bad.length||!L.length?'bad':!hma.length?'none':fails.length?'bad':'ok'}}
+
+/* ---------- figure ---------- */
+function layCol(o,P){return o.type==='hma'?(P.dark?['#2b2f36','#3a3f48']:['#3b3d42','#5a5d63'])[(o.idx||0)%2]:o.type==='agg'?(P.dark?'#7a6a4f':'#c8b48a'):(P.dark?'#8d939b':'#c9ccd0')}
+function draw(S,r){const P=pal(),s=$('#sec');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const defs=svg('defs',{},s);
+ const pa=svg('pattern',{id:'pqAgg',width:14,height:14,patternUnits:'userSpaceOnUse'},defs);svg('rect',{width:14,height:14,fill:P.dark?'#7a6a4f':'#c8b48a'},pa);
+ [[3,4,1.6],[10,9,1.9],[6,12,1.2],[12,2,1.1]].forEach(([x,y,rr])=>svg('circle',{cx:x,cy:y,r:rr,fill:P.dark?'#5d5039':'#9c8760'},pa));
+ const pc=svg('pattern',{id:'pqPcc',width:12,height:12,patternUnits:'userSpaceOnUse'},defs);svg('rect',{width:12,height:12,fill:P.dark?'#8d939b':'#c9ccd0'},pc);
+ [[2,3],[8,7],[5,10]].forEach(([x,y])=>svg('path',{d:`M${x},${y} l2,-2 l1,3 z`,fill:P.dark?'#6c727a':'#9fa4aa'},pc));
+ const ps=svg('pattern',{id:'pqSub',width:16,height:16,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'},defs);svg('rect',{width:16,height:16,fill:P.dark?'#3b3428':'#e3d8c2'},ps);svg('line',{x1:0,y1:0,x2:0,y2:16,stroke:P.dark?'#54493a':'#cdbd9e','stroke-width':3},ps);
+ // section block
+ const x0=60,x1=470,yT=236,valid=r.L.filter(o=>o.ok),D=valid.reduce((a,o)=>a+o.t,0)||1;const k=Math.min(26,224/D);
+ let y=yT;const mids=[];let hi=0;
+ valid.forEach(o=>{o.idx=o.type==='hma'?hi++:0;const h=o.t*k,fill=o.type==='hma'?layCol(o,P):o.type==='agg'?'url(#pqAgg)':'url(#pqPcc)';
+  svg('rect',{x:x0,y,width:x1-x0,height:h,fill,stroke:P.dark?'#1a1f27':'#2f3237','stroke-width':0.8},s);
+  if(o.tack>0)svg('line',{x1:x0,y1:y+h,x2:x1,y2:y+h,stroke:P.gold,'stroke-width':3,'stroke-dasharray':'10 5'},s);
+  if(o.type==='hma'&&!o.pass)svg('rect',{x:x0,y,width:x1-x0,height:h,fill:'none',stroke:P.bad,'stroke-width':3},s);
+  mids.push({o,y:y+h/2,top:y,h});y+=h});
+ // bound surface or subgrade below
+ const below=S.below==='pave';svg('rect',{x:x0,y,width:x1-x0,height:Math.max(0,500-y),fill:below?(P.dark?'#4a4f57':'#9a9da2'):'url(#pqSub)'},s);
+ svg('text',{x:(x0+x1)/2,y:Math.min(510,y+26),'text-anchor':'middle','font-size':13,fill:below?'#fff':P.ink,text:below?'Existing pavement (tacked)':'Prepared subgrade'},s);
+ // surface line and width note
+ svg('line',{x1:x0-20,y1:yT,x2:x1+20,y2:yT,stroke:P.ink,'stroke-width':1.5},s);
+ svg('text',{x:x0,y:yT-12,'font-size':13,fill:P.mute,text:"Section, thicknesses to scale"},s);
+ // total depth dimension
+ const dx=x0-24;svg('line',{x1:dx,y1:yT,x2:dx,y2:y,stroke:P.ink,'stroke-width':1.3},s);[yT,y].forEach(yy=>svg('line',{x1:dx-6,y1:yy,x2:dx+6,y2:yy,stroke:P.ink,'stroke-width':1.3},s));
+ svg('text',{x:dx-6,y:(yT+y)/2,'text-anchor':'middle','font-size':13,'font-weight':600,fill:P.ink,transform:`rotate(-90 ${dx-6} ${(yT+y)/2})`,text:`${f(r.depth,2)} in`},s);
+ // labels, spaced
+ const lab=mids.map(m=>({...m,ly:m.y}));for(let i=1;i<lab.length;i++)lab[i].ly=Math.max(lab[i].ly,lab[i-1].ly+38);
+ const over=lab.length?lab[lab.length-1].ly-492:0;if(over>0)lab.forEach(l=>l.ly-=over);
+ lab.forEach(l=>{const o=l.o,lx=x1+30;svg('path',{d:`M${x1},${l.y} L${x1+14},${l.y} L${lx-4},${l.ly}`,fill:'none',stroke:P.mute,'stroke-width':1},s);
+  svg('text',{x:lx,y:l.ly-3,'font-size':13,'font-weight':600,fill:o.type==='hma'&&!o.pass?P.bad:P.ink,text:o.n.length>34?o.n.slice(0,33)+'…':o.n},s);
+  const q=o.type==='pcc'?`${f(o.t,2)} in · ${f(o.cy,1)} yd³ (order ${f(o.order,1)})`:`${f(o.t,2)} in · ${f(o.tons,1)} t · ${f(o.g,1)} pcf`;
+  svg('text',{x:lx,y:l.ly+13,'font-size':12,fill:P.mute,text:q+(o.type==='hma'&&Number.isFinite(o.ratio)?` · t/NMAS ${f(o.ratio,1)}`:'')},s)});
+ // plan of areas (top right)
+ const px0=360,px1=780,py0=26;svg('text',{x:px0,y:py0,'font-size':13,'font-weight':600,fill:P.ink,text:`Areas in plan, to scale: ${f(r.Asy,0)} yd² net`},s);
+ const ar=r.areas.filter(a=>a.ok),shown=ar.slice(0,4),Lm=Math.max(1,...shown.map(a=>a.L)),Wsum=shown.reduce((a,b)=>a+b.W,0)||1;
+ const sc=Math.min((px1-px0)/Lm,(150-shown.length*20)/Wsum);let py=py0+14;
+ shown.forEach(a=>{const w=Math.max(a.L*sc,3),h=Math.max(a.W*sc,4),neg=a.q<0;
+  svg('text',{x:px0,y:py+11,'font-size':11.5,fill:neg?P.bad:P.mute,text:`${a.n.length>40?a.n.slice(0,39)+'…':a.n}: ${f(a.L,0)} × ${f(a.W,1)} ft × ${f(a.q,0)}`},s);py+=16;
+  svg('rect',{x:px0,y:py,width:w,height:h,fill:neg?'none':(P.dark?'#3a3f48':'#5a5d63'),stroke:neg?P.bad:P.ink,'stroke-width':1,'stroke-dasharray':neg?'4 3':null},s);py+=h+6});
+ if(ar.length>4)svg('text',{x:px0,y:py+10,'font-size':11.5,fill:P.mute,text:`+ ${ar.length-4} more area rows`},s);
+ AK.legend($('#legend'),[[P.dark?'#3a3f48':'#3b3d42','HMA'],[P.dark?'#7a6a4f':'#c8b48a','Aggregate'],[P.dark?'#8d939b':'#c9ccd0','Concrete'],[P.gold,'Tack coat',true],[P.bad,'Lift below t/NMAS minimum']])}
+
+/* ---------- live proof ---------- */
+function live(S,r){const st=[];const ar=r.areas.filter(a=>a.ok);
+ st.push({t:'Net area',tex:`A=\\sum L\\,W\\,n=${ar.slice(0,4).map(a=>`${tf(a.L,1)}\\times${tf(a.W,1)}\\times${a.q<0?`(${tf(a.q,0)})`:tf(a.q,0)}`).join('+')}${ar.length>4?'+\\dots':''}=${tf(r.Asf,0)}\\ \\text{ft}^2=${tf(r.Asy,1)}\\ \\text{yd}^2`,x:`${ar.length} valid area row${ar.length===1?'':'s'}.`});
+ r.L.filter(o=>o.ok).slice(0,8).forEach(o=>{
+  if(o.type==='pcc')st.push({t:`${esc(o.n)} (concrete)`,tex:`V=\\frac{A\\,t}{12\\times27}(1+w)=\\frac{${tf(r.Asf,0)}\\times${tf(o.t,2)}}{324}\\times${tf(1+o.w,2)}=${tf(o.cy,2)}\\ \\text{yd}^3`,x:`Net ${f(o.cyNet,2)} yd³; order ${f(o.order,1)} yd³ (next 0.5 yd³).`});
+  else st.push({t:`${esc(o.n)} (${o.type==='hma'?'HMA':'aggregate'})`,tex:`T=\\frac{A\\,t\\,\\gamma}{12\\times2000}(1+w)=\\frac{${tf(r.Asf,0)}\\times${tf(o.t,2)}\\times${tf(o.g,1)}}{24{,}000}\\times${tf(1+o.w,2)}=${tf(o.tons,2)}\\ \\text{t}`,
+   x:`Compacted volume ${f(o.cyNet,2)} yd³; spread rate r = 0.75 × ${f(o.g,1)} = ${f(o.r,1)} lb/yd²/in, ${f(o.lbsy,1)} lb/yd².`});
+  if(o.type==='hma'&&Number.isFinite(o.ratio))st.push({t:`Lift check: ${esc(o.n)}`,tex:`\\frac{t}{\\text{NMAS}}=\\frac{25.4\\times${tf(o.t,2)}}{${tf(o.nmas,2)}}=${tf(o.ratio,2)}\\ ${o.pass?'\\ge':'<'}\\ ${tf(r.k,1)}`,x:o.pass?`Meets; minimum thickness ${f(o.tmin,2)} in.`:`<b>Too thin</b>: needs at least ${f(o.tmin,2)} in for ${o.nmas} mm NMAS.`})});
+ const tk=r.L.filter(o=>o.tack>0);
+ st.push({t:'Tack coat',tex:tk.length?`G=A_{sy}\\sum r_k=${tf(r.Asy,1)}\\times(${tk.map(o=>tf(o.tackRate,3)).join('+')})=${tf(r.tackGal,1)}\\ \\text{gal}`:`G=0\\ \\text{gal}`,x:tk.length?tk.map(o=>`${esc(o.n)} on ${o.tackOn}`).join('; ')+'.':'No HMA layer sits on a bound surface.'});
+ if(pos(r.pay))st.push({t:'Truckloads',tex:`N_{HMA}=\\left\\lceil\\frac{${tf(r.hmaT,1)}}{${tf(r.pay,1)}}\\right\\rceil=${r.loadsH},\\qquad N_{agg}=\\left\\lceil\\frac{${tf(r.aggT,1)}}{${tf(r.pay,1)}}\\right\\rceil=${r.loadsA}`});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgTh(P){const r=APP.R,ds=[];const hm=r.L.filter(o=>o.ok&&o.type==='hma');const o=AK.chartBase(P,hm.length?`${hm[0].n.length>30?hm[0].n.slice(0,29)+'…':hm[0].n}: thickness (in)`:'Thickness (in)','Total HMA (tons)');o.scales.y.min=0;
+ if(hm.length){const a=hm[0],b=hm[1],per=x=>r.Asf/12*x.g/2000*(1+x.w),rest=hm.slice(1).reduce((s,x)=>s+x.tons,0),xmax=Math.max(3,a.t*1.6),xs=[];for(let k=0;k<=40;k++)xs.push(0.25+k*(xmax-0.25)/40);
+  const fam=b?[-1,0,1].map(d=>b.t+d).filter(v=>v>0):[null];
+  fam.forEach((tb,i)=>{const extra=b?rest-b.tons+per(b)*tb:0;ds.push({label:b?`${b.n.length>22?b.n.slice(0,21)+'…':b.n} ${f(tb,2)} in`:'Total HMA',data:xs.map(x=>({x,y:per(a)*x+extra})),borderColor:[P.series[2],P.series[0],P.series[3]][b?i:1],borderWidth:tb===(b&&b.t)||!b?3:1.8,pointRadius:0})});
+  const ymax=Math.max(...ds.map(d=>d.data[d.data.length-1].y))*1.05;
+  if(Number.isFinite(a.tmin))ds.push({label:`Min t for ${a.nmas} mm NMAS (t/NMAS ${f(r.k,1)})`,data:[{x:a.tmin,y:0},{x:a.tmin,y:ymax}],borderColor:P.bad,borderDash:[6,5],borderWidth:2,pointRadius:0});
+  ds.push({label:'Design',type:'scatter',data:[{x:a.t,y:r.hmaT}],backgroundColor:P.gold,pointRadius:7});o.scales.x.min=0;o.scales.x.max=xmax}
+ return{type:'line',data:{datasets:ds},options:o}}
+function cfgDn(P){const r=APP.R,ds=[];const hm=r.L.filter(o=>o.ok&&o.type==='hma');const g0=r.hmaGbar;
+ const tons=(dg,w)=>hm.reduce((s,o)=>s+r.Asf*o.t/12*(o.g+dg)/2000*(w==null?1+o.w:1+w),0);
+ if(hm.length&&Number.isFinite(g0)){[0,0.03,0.05,0.10].forEach((w,i)=>{const pts=[];for(let x=130;x<=160;x+=1)pts.push({x,y:tons(x-g0,w)});ds.push({label:`${f(w*100,0)}% waste`,data:pts,borderColor:[P.series[2],P.series[0],P.gold,P.series[3]][i],borderWidth:2.2,pointRadius:0,borderDash:i===2?[6,4]:undefined})});
+  ds.push({label:'Design',type:'scatter',data:[{x:g0,y:r.hmaT}],backgroundColor:P.bad,pointRadius:7})}
+ const o=AK.chartBase(P,'Mean compacted HMA density (pcf)','Total HMA (tons)');o.scales.x.min=130;o.scales.x.max=160;return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- custom inputs ---------- */
+let UPD=()=>{};
+function buildAr(S){const host=$('#inAr'),A=S.areas;
+ host.innerHTML=`<div class="scroll"><table class="rows"><thead><tr><th>Description</th><th>L (ft)</th><th>W (ft)</th><th>Count</th><th></th></tr></thead><tbody>${A.map((a,i)=>`<tr>
+  <td><input type="text" aria-label="Area ${i+1} description" data-i="${i}" data-k="n" value="${esc(a.n||'')}"></td>
+  <td style="width:62px"><input type="number" inputmode="decimal" min="0" step="any" aria-label="Area ${i+1} length, ft" data-i="${i}" data-k="L" value="${a.L??''}"></td>
+  <td style="width:54px"><input type="number" inputmode="decimal" min="0" step="any" aria-label="Area ${i+1} width, ft" data-i="${i}" data-k="W" value="${a.W??''}"></td>
+  <td style="width:54px"><input type="number" inputmode="decimal" step="1" aria-label="Area ${i+1} count (negative to deduct)" data-i="${i}" data-k="q" value="${a.q??1}"></td>
+  <td><button class="x" type="button" aria-label="Remove area ${i+1}" data-del="${i}">&times;</button></td></tr>`).join('')}</tbody></table></div>`;
+ $$('input',host).forEach(inp=>inp.addEventListener('input',()=>{const a=A[+inp.dataset.i],k=inp.dataset.k;a[k]=k==='n'?inp.value:(inp.value===''?null:parseFloat(inp.value));UPD()}));
+ $$('[data-del]',host).forEach(b=>b.addEventListener('click',()=>{A.splice(+b.dataset.del,1);buildAr(S);UPD()}));$('#addAr').disabled=A.length>=30}
+function buildLay(S){const host=$('#inLay'),Ls=S.layers;
+ host.innerHTML=Ls.map((l,i)=>`<div class="lay">
+  <div class="lh"><input type="text" aria-label="Layer ${i+1} name" data-i="${i}" data-k="n" value="${esc(l.n||'')}">
+   <select aria-label="Layer ${i+1} material" data-i="${i}" data-k="type">${TYPES.map(([v,t])=>`<option value="${v}"${v===l.type?' selected':''}>${t}</option>`).join('')}</select>
+   <button class="x" type="button" aria-label="Move layer ${i+1} up" data-up="${i}"${i?'':' disabled'}>&uarr;</button><button class="x" type="button" aria-label="Remove layer ${i+1}" data-del="${i}">&times;</button></div>
+  <div class="lg"><div><label for="ly${i}t">Thick. (in)</label><input id="ly${i}t" type="number" inputmode="decimal" min="0" step="0.25" data-i="${i}" data-k="t" value="${l.t??''}"></div>
+   <div class="${l.type==='pcc'?'dis':''}"><label for="ly${i}d">Density (pcf)</label><input id="ly${i}d" type="number" inputmode="decimal" min="0" step="0.5" data-i="${i}" data-k="d" value="${l.d??''}"${l.type==='pcc'?' disabled':''}></div>
+   <div class="${l.type==='hma'?'':'dis'}"><label for="ly${i}m">NMAS (mm)</label><select id="ly${i}m" data-i="${i}" data-k="nmas"${l.type==='hma'?'':' disabled'}>${NMAS.map(v=>`<option value="${v}"${+l.nmas===v?' selected':''}>${v}</option>`).join('')}</select></div>
+   <div><label for="ly${i}w">Waste (%)</label><input id="ly${i}w" type="number" inputmode="decimal" min="0" max="50" step="0.5" data-i="${i}" data-k="w" value="${l.w??0}"></div></div>
+  <div class="o" data-lo="${i}"></div></div>`).join('');
+ $$('input,select',host).forEach(inp=>inp.addEventListener(inp.tagName==='SELECT'?'change':'input',()=>{const l=Ls[+inp.dataset.i],k=inp.dataset.k;
+  if(k==='n')l.n=inp.value;else if(k==='type'){l.type=inp.value;if(l.type==='hma'&&!l.nmas)l.nmas=9.5;if(l.type!=='pcc'&&!pos(num(l.d)))l.d=l.type==='hma'?146.7:140;buildLay(S)}else l[k]=inp.value===''?null:parseFloat(inp.value);UPD()}));
+ $$('[data-del]',host).forEach(b=>b.addEventListener('click',()=>{Ls.splice(+b.dataset.del,1);buildLay(S);UPD()}));
+ $$('[data-up]',host).forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.up;if(i>0){[Ls[i-1],Ls[i]]=[Ls[i],Ls[i-1]];buildLay(S);UPD()}}));$('#addLay').disabled=Ls.length>=10}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'site.paving-quantities',
+ defaults:{proj:'Sample: Oak Street reconstruction, Sta 10+00 to 19+50',by:'',
+  areas:[{n:'Roadway, curb to curb',L:950,W:30,q:1},{n:'Intersection returns at Elm Ave',L:25,W:12,q:2},{n:'Deduct: inlet aprons',L:4,W:3,q:-6}],
+  layers:[{n:'HMA 9.5M64 surface course',type:'hma',t:2,d:146.7,nmas:9.5,w:3},{n:'HMA 19M64 base course',type:'hma',t:4,d:146.7,nmas:19,w:3},{n:'Dense-graded aggregate base',type:'agg',t:6,d:140,w:5}],
+  below:'sub',tackNew:0.05,tackOld:0.08,tnm:3,pay:20},
+ forms:{
+  '#inTack':[{k:'below',label:'Surface under the section',type:'seg',options:[['sub','Subgrade / aggregate'],['pave','Existing pavement']]},
+   {grid:2,fields:[{k:'tackNew',label:'On new HMA',unit:'gal/yd²',type:'number',min:0,max:0.5,step:0.01},{k:'tackOld',label:'On existing / PCC',unit:'gal/yd²',type:'number',min:0,max:0.5,step:0.01}]},
+   {html:'<p class="note">Typical application rates only. Confirm with the specification; FHWA guidance is in residual gal/yd², which depends on the emulsion residue and dilution.</p>'}],
+  '#inChk':[{k:'tnm',label:'Minimum t / NMAS',type:'number',min:1,max:8,step:0.5,hint:'Typical: 3 for fine-graded, 4 for coarse-graded mixes (NCHRP Report 531). Your specification\'s lift limits govern.'},
+   {k:'pay',label:'Truck payload',unit:'tons',type:'number',min:1,max:40,step:0.5,hint:'Typical tri-axle about 20 t; use your hauler\'s legal payload.'}]},
+ setup(S,update){UPD=update;buildAr(S);buildLay(S);
+  $('#addAr').addEventListener('click',()=>{S.areas.push({n:'',L:null,W:null,q:1});buildAr(S);update()});
+  $('#addLay').addEventListener('click',()=>{S.layers.push({n:'Aggregate base',type:'agg',t:4,d:140,nmas:9.5,w:5});buildLay(S);update()})},
+ onSync(S){buildAr(S);buildLay(S)},
+ calc,
+ render(S,r){const hasH=r.hma.length>0,hasA=r.agg.length>0;
+  const head=hasH?['Total HMA',f(r.hmaT,1),'tons']:hasA?['Total aggregate',f(r.aggT,1),'tons']:['Total concrete',f(r.pccCY,1),'yd³'];
+  $('#rk').textContent=head[0];$('#rv').textContent=r.okA?head[1]:'-';$('#ru').textContent=head[2];
+  $('#rs').textContent=r.okA?`${f(r.Asy,1)} yd² net · ${f(r.depth,2)} in section${r.tackGal>0?` · tack ${f(r.tackGal,0)} gal`:''}`:'Enter at least one area with positive length and width';
+  const st=$('#rst');st.hidden=false;st.className='status '+(r.status==='ok'?'ok':r.status==='none'?'warn':'bad');
+  st.textContent=r.status==='ok'?`Meets: all HMA lifts t/NMAS ≥ ${f(r.k,1)}`:r.status==='none'?'No HMA lifts to check':!r.okA?'Does not compute: no net area':!r.L.length?'Does not compute: no layers':r.bad.length?'Does not compute: incomplete layer':`Does not meet: ${r.fails.length} HMA lift${r.fails.length>1?'s':''} too thin`;
+    r.L.forEach(o=>{const e=$(`[data-lo="${o.i}"]`);if(!e)return;e.className='o'+(o.type==='hma'&&o.ok&&!o.pass?' bad':'');
+   e.textContent=!o.ok?'Enter thickness'+(o.type!=='pcc'?' and density':''):o.type==='pcc'?`${f(o.cy,2)} yd³ with waste, order ${f(o.order,1)} yd³`:`${f(o.tons,1)} t · ${f(o.cyNet,1)} yd³ compacted · ${f(o.r,1)} lb/yd²/in`+(o.type==='hma'?` · t/NMAS ${f(o.ratio,2)}${o.tack>0?` · tack ${f(o.tack,0)} gal`:''}`:'')});
+  const W=[];
+  if(!r.okA)W.push({t:'Net area is zero or negative. Enter at least one area row with positive length and width.',cls:'bad'});
+  r.areas.filter(a=>!a.ok&&(a.L!=null||a.W!=null)).forEach(a=>W.push(`Area "${esc(a.n)}" skipped: length and width must both be positive.`));
+  r.bad.forEach(o=>W.push({t:`Layer "${esc(o.n)}" is incomplete: enter a positive thickness${o.type!=='pcc'?' and density':''}.`,cls:'bad'}));
+  r.fails.forEach(o=>W.push({t:`${esc(o.n)}: ${f(o.t,2)} in is ${f(o.ratio,2)} × NMAS ${o.nmas} mm, below ${f(r.k,1)}. Use at least ${f(o.tmin,2)} in, or a mix with NMAS ≤ ${f(o.t*25.4/r.k,1)} mm.`,cls:'bad'}));
+  r.L.filter(o=>o.ok&&o.type==='hma'&&(o.g<135||o.g>160)).forEach(o=>W.push(`${esc(o.n)}: density ${f(o.g,1)} pcf is outside the usual 135 to 160 pcf for compacted dense-graded HMA. Check the JMF.`));
+  r.L.filter(o=>o.ok&&o.type==='agg'&&(o.g<110||o.g>155)).forEach(o=>W.push(`${esc(o.n)}: density ${f(o.g,1)} pcf is outside the usual 110 to 155 pcf for compacted aggregate base.`));
+  r.L.filter(o=>o.w>0.15).forEach(o=>W.push(`${esc(o.n)}: waste ${f(o.w*100,1)}% is high; check the area take-off instead.`));
+  if(S.below==='pave'&&r.L.length&&r.L[r.L.length-1].type!=='hma')W.push('Existing pavement is selected below the section but the lowest layer is not HMA, so no tack is applied to it.');
+  if(r.L.some((o,i)=>o.type==='hma'&&r.L[i+1]&&r.L[i+1].type==='agg'))W.push({t:'An HMA layer sits on aggregate base: no tack is counted there. Add a prime coat item if your specification requires one.',cls:'warn'});
+  if(r.status==='ok')W.push({t:`${r.hma.length>1?`All ${r.hma.length} HMA lifts meet`:'The HMA lift meets'} t/NMAS ≥ ${f(r.k,1)}. ${f(r.hmaT,1)} t HMA, ${f(r.aggT,1)} t aggregate${r.pccCY>0?`, ${f(r.pccCY,1)} yd³ concrete`:''}.`,cls:'ok'});
+  AK.warns($('#warns'),W);
+  AK.kpis($('#kpis'),[{l:'Net area',v:f(r.Asy,1),u:'yd²'},{l:'HMA',v:f(r.hmaT,1),u:pos(r.pay)&&r.hmaT>0?`t · ${r.loadsH} loads`:'t'},{l:'Aggregate',v:f(r.aggT,1),u:pos(r.pay)&&r.aggT>0?`t · ${r.loadsA} loads`:'t'},
+   {l:'Concrete',v:f(r.pccCY,1),u:r.pccCY>0?`yd³ · order ${f(r.pccOrder,1)}`:'yd³'},{l:'Tack coat',v:f(r.tackGal,0),u:`gal · ${r.nTack} interface${r.nTack===1?'':'s'}`},{l:'Compacted volume',v:f(r.cyAll,1),u:'yd³'}]);
+  $('#aOut').textContent=r.okA?`Net ${f(r.Asf,0)} ft² = ${f(r.Asy,1)} yd²`:'Length × width × count; use a negative count to deduct';
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cTh',cfgTh);AK.chart('cDn',cfgDn)},
+ scenarios:{cols:[['Area (yd²)',(S,r)=>f(r.Asy,0)],['Depth (in)',(S,r)=>f(r.depth,2)],['HMA (t)',(S,r)=>f(r.hmaT,1)],['Aggregate (t)',(S,r)=>f(r.aggT,1)],['Concrete (yd³)',(S,r)=>f(r.pccCY,1)],['Tack (gal)',(S,r)=>f(r.tackGal,0)],['Lift check',(S,r)=>r.status==='ok'?'Meets':r.status==='none'?'-':'Fails']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#sec'),1200);const c1=await AK.chartPNG(cfgTh,640,280),c2=await AK.chartPNG(cfgDn,640,280);
+  return{title:'Paving Quantities',short:'Paving quantities | pavement section',filename:`Paving quantities ${S.proj||''}`,
+   headline:{label:'Total HMA / aggregate / concrete',value:`${f(r.hmaT,1)} t HMA`,side:[`${f(r.Asy,1)} yd2 net area`,`${f(r.aggT,1)} t aggregate`,`${f(r.pccCY,1)} yd3 concrete, ${f(r.tackGal,0)} gal tack`,r.status==='ok'?'HMA lifts meet t/NMAS':r.status==='none'?'':'HMA lift check fails']},
+   sections:[fig&&{h:'Pavement section',image:fig,caption:'Section with thicknesses to scale and layer quantities; dashed gold lines are tacked interfaces. Areas are drawn in plan at a common scale.',maxH:250},
+    {h:'Areas',table:{head:[['Description','L (ft)','W (ft)','Count','Area (ft2)','Area (yd2)']],body:r.areas.map(a=>[a.n,f(a.L,1),f(a.W,1),f(a.q,0),a.ok?f(a.sf,0):'skipped',a.ok?f(a.sf/9,1):'-']),foot:[['Net','','','',f(r.Asf,0),f(r.Asy,1)]]},right:[1,2,3,4,5]},
+    {h:'Layers',table:{head:[['Layer','Type','t (in)','Density (pcf)','Waste','Compacted yd3','Quantity','Tack (gal)','t/NMAS']],body:r.L.map(o=>[o.n,o.type==='hma'?`HMA ${o.nmas||''} mm`:o.type==='agg'?'Aggregate':'Concrete',f(o.t,2),o.type==='pcc'?'-':f(o.g,1),f(o.w*100,1)+'%',f(o.cyNet,2),o.type==='pcc'?`${f(o.cy,2)} yd3 (order ${f(o.order,1)})`:`${f(o.tons,2)} t`,o.tack>0?f(o.tack,1):'-',o.type==='hma'?f(o.ratio,2)+(o.pass?'':' *'):'-'])},right:[2,3,4,5,6,7,8]},
+    {h:'Settings',kv:[['Surface under the section',S.below==='pave'?'Existing pavement (tacked)':'Subgrade / aggregate'],['Tack rates (typical)',`${f(num(S.tackNew),3)} gal/yd2 on new HMA; ${f(num(S.tackOld),3)} gal/yd2 on existing, milled or concrete`],['Minimum t/NMAS',f(r.k,1)],['Truck payload',`${f(r.pay,1)} t: ${r.loadsH} HMA loads, ${r.loadsA} aggregate loads`]]},
+    {h:'Computation',lines:[`1. A = sum(L W n) = ${f(r.Asf,1)} ft2 = ${f(r.Asy,2)} yd2`,...r.L.filter(o=>o.ok).map((o,i)=>o.type==='pcc'?`${i+2}. ${o.n}: V = A t/(12 x 27) (1 + w) = ${f(r.Asf,1)} x ${f(o.t,2)} / 324 x ${f(1+o.w,3)} = ${f(o.cy,3)} yd3; order ${f(o.order,1)} yd3`:
+     `${i+2}. ${o.n}: T = A t gamma/(12 x 2000) (1 + w) = ${f(r.Asf,1)} x ${f(o.t,2)} x ${f(o.g,1)} / 24000 x ${f(1+o.w,3)} = ${f(o.tons,3)} t${o.type==='hma'?`; t/NMAS = 25.4 x ${f(o.t,2)} / ${o.nmas} = ${f(o.ratio,2)}`:''}`),
+     `Tack: G = A_sy x sum(r) = ${f(r.Asy,2)} x (${r.L.filter(o=>o.tack>0).map(o=>f(o.tackRate,3)).join(' + ')||'0'}) = ${f(r.tackGal,1)} gal`,`Loads: ceil(${f(r.hmaT,1)}/${f(r.pay,1)}) = ${r.loadsH} HMA; ceil(${f(r.aggT,1)}/${f(r.pay,1)}) = ${r.loadsA} aggregate`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'HMA tons against course thickness',image:{url:c1,w:640,h:280},maxH:220},c2&&{h:'HMA tons against compacted density',image:{url:c2,w:640,h:280},maxH:220}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.'}}
+});
+}
+</script>
+</body>
+</html>

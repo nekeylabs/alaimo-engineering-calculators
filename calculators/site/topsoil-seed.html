@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Topsoil, Seed &amp; Sod | Alaimo Engineering Calculators</title>
+<meta name="description" content="Restoration quantities for disturbed areas: topsoil cubic yards at a depth, seed, fertilizer, lime and mulch at application rates, and sod square yards, checked against NJ soil erosion and sediment control minimums.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+<style>
+.rows .x{min-height:40px;min-width:40px}
+.rows select{font-size:14px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Site &amp; Land Development</a><span class="sep">/</span><span>Topsoil, seed &amp; sod</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Site &amp; Land Development</div>
+  <h1>Topsoil, seed &amp; sod</h1>
+  <p>Restoration quantities for disturbed areas: topsoil at a firmed depth, seed, fertilizer, lime and mulch at application rates, and sod, with a check against the NJ soil erosion and sediment control minimums.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="V=\frac{A\,d}{12\times27}(1+s)(1+w),\qquad M=R\,\frac{A}{43{,}560}" data-inline></span><small>V in yd&sup3;, A in ft&sup2;, d in in; M in lb or tons at rate R per acre</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Disturbed areas <span id="aOut">Area and treatment of each restored area</span></h2><div id="inAr"></div>
+   <div class="row" style="margin-top:6px"><button class="btn alt mini" id="addAr" type="button">Add area</button></div></div>
+  <div class="sec"><h2>Topsoil <span id="tOut">Firmed depth, settlement and waste</span></h2><div id="inTop"></div></div>
+  <div class="sec"><h2>Seeding <span id="sOut">Application rates per acre</span></h2><div id="inSeed"></div></div>
+  <div class="sec"><h2>Sod <span>Waste and pallet coverage</span></h2><div id="inSod"></div></div>
+  <div class="sec"><h2>Criteria <span>Minimums checked</span></h2><div id="inCrit"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="sec" viewBox="0 0 800 520" role="img" aria-label="Section through the restored ground showing topsoil depth, seeded and mulched area and sodded area"></svg>
+   <div class="qbox"><div class="k" id="rk">Topsoil to order</div><div class="q"><span id="rv">-</span><small id="ru">yd³</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>Topsoil volume against depth, and units to order as the share of sod changes.</p>
+ <div class="charts">
+  <div class="card"><h3>Topsoil against depth</h3><p class="sub">Firmed volume, and the loose volume to order at your settlement allowance and at 10 points either side. The dashed line is the required minimum depth; the dot is your design.</p><div class="cfig"><canvas id="cTop"></canvas></div></div>
+  <div class="card"><h3>Seed or sod</h3><p class="sub">Units to order for the same total area as the sodded share goes from 0 to 100%. The dots are the current split.</p><div class="cfig"><canvas id="cMix"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. all lawns sodded" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Areas</b>Each row is a restored area in ft&sup2;, seeded or sodded. Seeded and sodded totals are summed separately and converted to acres (43,560 ft&sup2;/ac).</div>
+  <div><b>2. Topsoil</b>Firmed volume = area &times; depth / (12 &times; 27). Loose volume to order adds the settlement allowance (loose to firmed) and waste as multipliers. Sod beds get topsoil, lime and fertilizer when "prepare sod beds" is on.</div>
+  <div><b>3. Seed, fertilizer, lime and mulch</b>Mass = rate per acre &times; acres treated. Seed and mulch apply to seeded areas only. Fertilizer nutrients are product &times; analysis %. Bags and bales are rounded up.</div>
+  <div><b>4. Sod</b>yd&sup2; = sodded ft&sup2; / 9 &times; (1 + waste); pallets rounded up from the coverage per pallet.</div>
+  <div><b>5. Checks</b>Topsoil depth against the required minimum (5 in. in the NJ Standards); straw mulch rate against 1.5 to 2 tons/acre (70 to 90 lb/1,000 ft&sup2;); seed, lime and fertilizer present when seeded area exists; slopes 3:1 or steeper flagged for blanket or anchored mulch. Closed-form; no solver.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Topsoil is spread to a uniform firmed depth over the whole treated area. (2) Settlement allowance is the ratio of loose delivered volume to firmed volume, minus one. (3) Application rates are uniform and stated per acre of treated surface (plan area; slope area is larger, see limits). (4) Sod is laid on the full sodded area with no gaps; waste covers cutting at edges.</p>
+
+ <div class="thm"><b>1. Topsoil volume.</b> A layer of plan area A (ft&sup2;) and firmed depth d (in) has volume
+  <div class="eq" data-tex="V_f=\frac{A\,d}{12}\ \text{ft}^3=\frac{A\,d}{324}\ \text{yd}^3,\qquad V_{order}=V_f\,(1+s)(1+w)"></div>
+  Units: ft&sup2; &times; in &times; (1 ft/12 in) = ft&sup3;; &divide; 27 ft&sup3;/yd&sup3; = yd&sup3;. One inch over one acre is 43,560/324 = 134.4 yd&sup3;, so the NJ minimum of 5 in. is 672 yd&sup3; per acre firmed.</div>
+
+ <div class="thm"><b>2. Rate conversions.</b> A rate R in lb/acre applied to A ft&sup2; gives
+  <div class="eq" data-tex="M=R\,\frac{A}{43{,}560},\qquad R_{1000}=\frac{1000\,R}{43{,}560}=\frac{R}{43.56}\ \ \text{lb}/1{,}000\ \text{ft}^2"></div>
+  and a rate in tons/acre converts with 2,000 lb/ton.</div>
+
+ <div class="thm"><b>3. Property: the two forms of the NJ mulch rate agree.</b> The standard states straw or hay mulch as 1.5 to 2 tons/acre and as 70 to 90 lb/1,000 ft&sup2;. Converting the ton rates:
+  <div class="eq" data-tex="1.5\times\frac{2000}{43.56}=68.9,\qquad 2.0\times\frac{2000}{43.56}=91.8\ \ \text{lb}/1{,}000\ \text{ft}^2"></div>
+  Both ends agree with 70 and 90 to within 2%, so either form can be used as the check. Bales follow as N = &lceil;2000 M / W<sub>bale</sub>&rceil;. &#8718;</div>
+
+ <div class="thm"><b>4. Nutrients from a fertilizer grade.</b> The grade N-P-K (e.g. 10-20-10) is the percentage by weight of N, P<sub>2</sub>O<sub>5</sub> and K<sub>2</sub>O. Product mass M<sub>F</sub> supplies
+  <div class="eq" data-tex="M_N=M_F\frac{N}{100},\qquad M_{P_2O_5}=M_F\frac{P}{100},\qquad M_{K_2O}=M_F\frac{K}{100}"></div>
+  Lime and fertilizer rates should come from a soil test; the defaults are placeholders.</div>
+
+ <div class="thm"><b>5. Seed or sod.</b> For a fixed total area A with sodded share p, sod yd&sup2; rises as pA/9 and seed and mulch fall as (1 &minus; p)A. Every count to order is linear in p, so the two charts' lines are straight and the split can be read directly. Topsoil changes with p only if sod beds are left unprepared.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Rates are per acre of plan area. On a slope of m:1 the surface area is &radic;(1 + 1/m&sup2;) times the plan area (5.4% more at 3:1); enter slope surface area if your take-off is in plan.</li>
+  <li>Seed mixture, seeding dates, lime and fertilizer rates are site-specific. Use the NJ Standards' tables for the selected mixture and planting zone and a soil test (for example Rutgers). The defaults here are sample values.</li>
+  <li>Soil restoration (testing and mitigating subsoil compaction) required by the current NJ Standards is not quantified here.</li>
+  <li>Settlement of delivered topsoil varies with moisture and organic content; confirm with the supplier and measure firmed depth in the field.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>New Jersey Department of Agriculture, State Soil Conservation Committee (2014, with later revisions). Standards for Soil Erosion and Sediment Control in New Jersey, 7th ed.: Standard for Topsoiling; Permanent Vegetative Cover for Soil Stabilization; Stabilization with Mulch Only; Permanent Stabilization with Sod; Soil Restoration. <a href="https://www.nj.gov/agriculture/divisions/anr/nrc/njerosion.html">nj.gov</a></li>
+  <li>N.J.A.C. 2:90-1.3, Standards for Soil Erosion and Sediment Control (adopts the Standards by reference). <a href="https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-2-90-1-3">law.cornell.edu</a></li>
+  <li>New Jersey Department of Agriculture. Soil Restoration: frequently asked questions (5 in. topsoil and subsoil compaction testing). <a href="https://nj.gov/agriculture/divisions/anr/pdf/Soil%20Restoration%20faq.pdf">nj.gov</a></li>
+  <li>Rutgers Cooperative Extension, Soil Testing Laboratory (lime and fertilizer recommendations). <a href="https://njaes.rutgers.edu/soil-testing-lab/">njaes.rutgers.edu</a></li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,$$,f,tf,svg,pal,esc}=AK;
+const AC=43560;
+const num=v=>v!==''&&v!=null&&Number.isFinite(+v)?+v:NaN;
+const pos=v=>Number.isFinite(v)&&v>0;
+const nn=v=>Math.max(0,num(v)||0);
+const up=(x,d)=>pos(d)&&Number.isFinite(x)?Math.ceil(x/d-1e-9):NaN;
+
+/* ---------- pure calculation ---------- */
+function calc(S){
+ const rows=(S.areas||[]).map((a,i)=>{const A=num(a.A);return{i,n:a.n||`Area ${i+1}`,A,ok:pos(A),tr:a.tr==='sod'?'sod':'seed'}});
+ const Aseed=rows.reduce((s,a)=>s+(a.ok&&a.tr==='seed'?a.A:0),0),Asod=rows.reduce((s,a)=>s+(a.ok&&a.tr==='sod'?a.A:0),0),Atot=Aseed+Asod;
+ const prep=!!S.prepSod,Atop=Aseed+(prep?Asod:0),Aprep=Atop;
+ const d=nn(S.depth),s=nn(S.settle)/100,w=nn(S.waste)/100;
+ const Vf=Atop*d/324,Vo=Vf*(1+s)*(1+w);
+ const acSeed=Aseed/AC,acPrep=Aprep/AC;
+ const seed=nn(S.seedR)*acSeed,fert=nn(S.fertR)*acPrep,lime=nn(S.limeR)*acPrep,mulch=nn(S.mulchR)*acSeed;
+ const sodSY=Asod/9*(1+nn(S.sodW)/100),pallets=up(sodSY*9,num(S.pallet));
+ const N=fert*nn(S.fN)/100,P2=fert*nn(S.fP)/100,K2=fert*nn(S.fK)/100;
+ const mulch1000=nn(S.mulchR)*2000/43.56,slope=num(S.slope);
+ const chk={depth:d>=num(S.dMin)-1e-9,mLo:!(acSeed>0)||nn(S.mulchR)>=num(S.mMin)-1e-9,mHi:!(acSeed>0)||nn(S.mulchR)<=num(S.mMax)+1e-9};
+ const ok=Atot>0&&chk.depth&&chk.mLo;
+ return{rows,Aseed,Asod,Atot,Atop,Aprep,prep,d,s,w,Vf,Vo,acSeed,acPrep,seed,fert,lime,mulch,sodSY,pallets,N,P2,K2,mulch1000,slope,chk,ok,
+  loads:up(Vo,num(S.truck)),seedBags:up(seed,num(S.seedBag)),fertBags:up(fert,num(S.bag)),limeBags:up(lime*2000,num(S.bag)),bales:up(mulch*2000,num(S.bale)),
+  sodShare:Atot>0?Asod/Atot:NaN,status:Atot<=0?'none':ok?'ok':'bad'}}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#sec');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const defs=svg('defs',{},s);const ph=svg('pattern',{id:'tsSub',width:16,height:16,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'},defs);
+ svg('rect',{width:16,height:16,fill:P.dark?'#3b3428':'#e3d6bd'},ph);svg('line',{x1:0,y1:0,x2:0,y2:16,stroke:P.dark?'#54493a':'#cbb995','stroke-width':3},ph);
+ const pt=svg('pattern',{id:'tsTop',width:18,height:12,patternUnits:'userSpaceOnUse'},defs);svg('rect',{width:18,height:12,fill:P.dark?'#5a4330':'#7a5a3c'},pt);
+ [[3,3],[11,8],[15,2],[7,10]].forEach(([x,y])=>svg('circle',{cx:x,cy:y,r:1.1,fill:P.dark?'#3f2e20':'#5c4229'},pt));
+ const x0=40,x1=780,yG=300,k=Math.min(16,110/Math.max(r.d,1)),yT=yG+r.d*k;
+ const share=r.Atot>0?r.Asod/r.Atot:0,xs=r.Asod>0&&r.Aseed>0?x0+(x1-x0)*Math.min(0.75,Math.max(0.25,1-share)):r.Asod>0?x0:x1;
+ // subsoil and topsoil
+ svg('rect',{x:x0,y:yG,width:x1-x0,height:500-yG,fill:'url(#tsSub)'},s);
+ const topEnd=r.prep?x1:xs;if(r.d>0&&topEnd>x0)svg('rect',{x:x0,y:yG,width:topEnd-x0,height:yT-yG,fill:'url(#tsTop)'},s);
+ svg('text',{x:(x0+x1)/2,y:Math.min(492,Math.max(yT,yG)+60),'text-anchor':'middle','font-size':13,fill:P.ink,text:'Subsoil: test and restore compaction before topsoiling'},s);
+ // seeded side: seed dots and straw
+ if(xs>x0){for(let x=x0+6;x<xs-4;x+=9){const j=(x*7)%5;svg('line',{x1:x,y1:yG-1,x2:x+8+j,y2:yG-5-j%3,stroke:P.dark?'#d9c27a':'#c9a648','stroke-width':1.6,'stroke-linecap':'round'},s);if(x%2<1)svg('circle',{cx:x+3,cy:yG-2,r:1.4,fill:P.dark?'#9fd18b':'#4d8a3a'},s)}
+  svg('text',{x:(x0+xs)/2,y:yG-56,'text-anchor':'middle','font-size':14,'font-weight':600,fill:P.ink,text:`Seed & mulch: ${f(r.Aseed,0)} ft² (${f(r.acSeed,3)} ac)`},s);
+  svg('text',{x:(x0+xs)/2,y:yG-38,'text-anchor':'middle','font-size':12,fill:P.mute,text:`${f(r.seed,0)} lb seed · ${f(r.mulch,2)} t straw (${Number.isFinite(r.bales)?r.bales:'-'} bales)`},s);
+  svg('text',{x:(x0+xs)/2,y:yG-22,'text-anchor':'middle','font-size':12,fill:P.mute,text:`${f(r.fert,0)} lb fertilizer · ${f(r.lime,2)} t lime${r.prep&&r.Asod>0?' (incl. sod beds)':''}`},s)}
+ // sod side
+ if(xs<x1){svg('rect',{x:xs,y:yG-9,width:x1-xs,height:9,fill:P.dark?'#3f7a3a':'#4f8f43',stroke:P.dark?'#2c5a29':'#3a6d31'},s);
+  for(let x=xs+3;x<x1-2;x+=5)svg('line',{x1:x,y1:yG-9,x2:x+((x*3)%4)-1.5,y2:yG-15-(x%3),stroke:P.dark?'#7fc06f':'#3f7f35','stroke-width':1.3},s);
+  for(let x=xs+10;x<x1-6;x+=26)svg('line',{x1:x,y1:yG,x2:x,y2:yG+7,stroke:P.dark?'#c7b48b':'#e9dcc0','stroke-width':1},s);
+  svg('text',{x:(xs+x1)/2,y:yG-56,'text-anchor':'middle','font-size':14,'font-weight':600,fill:P.ink,text:`Sod: ${f(r.Asod,0)} ft²`},s);
+  svg('text',{x:(xs+x1)/2,y:yG-38,'text-anchor':'middle','font-size':12,fill:P.mute,text:`${f(r.sodSY,0)} yd² with waste · ${Number.isFinite(r.pallets)?r.pallets:'-'} pallets`},s);
+  if(!r.prep)svg('text',{x:(xs+x1)/2,y:yG-22,'text-anchor':'middle','font-size':12,fill:P.mute,text:'Sod bed not topsoiled'},s)}
+ if(xs>x0&&xs<x1)svg('line',{x1:xs,y1:yG-70,x2:xs,y2:yG+4,stroke:P.mute,'stroke-width':1,'stroke-dasharray':'4 4'},s);
+ svg('line',{x1:x0,y1:yG,x2:x1,y2:yG,stroke:P.ink,'stroke-width':1.5},s);
+ // depth dimension
+ if(r.d>0&&topEnd>x0){const dx=Math.min(topEnd,x1)-30;svg('line',{x1:dx,y1:yG,x2:dx,y2:yT,stroke:'#fff','stroke-width':1.5},s);[yG,yT].forEach(y=>svg('line',{x1:dx-6,y1:y,x2:dx+6,y2:y,stroke:'#fff','stroke-width':1.5},s));
+  svg('text',{x:dx-10,y:(yG+yT)/2+5,'text-anchor':'end','font-size':14,'font-weight':600,fill:'#fff',text:`${f(r.d,1)} in topsoil`},s);
+  svg('text',{x:x0+10,y:(yG+yT)/2+5,'font-size':13,fill:'#fff',text:`${f(r.Vf,1)} yd³ firmed`},s)}
+ svg('line',{x1:x0,y1:yT,x2:topEnd,y2:yT,stroke:r.chk.depth?P.ok:P.bad,'stroke-width':2,'stroke-dasharray':'8 5'},s);
+ const yMin=yG+num(S.dMin)*k;if(Number.isFinite(yMin)&&!r.chk.depth)svg('line',{x1:x0,y1:yMin,x2:topEnd,y2:yMin,stroke:P.bad,'stroke-width':1.5,'stroke-dasharray':'3 4'},s);
+ // area share bar, top right
+ const bx0=370,bx1=780,by=44;svg('text',{x:bx0,y:by-12,'font-size':13,'font-weight':600,fill:P.ink,text:`Restored area ${f(r.Atot,0)} ft² (${f(r.Atot/AC,3)} ac)`},s);
+ if(r.Atot>0){let x=bx0;r.rows.filter(a=>a.ok).forEach((a,i)=>{const w=(bx1-bx0)*a.A/r.Atot;svg('rect',{x,y:by,width:Math.max(w,1),height:22,fill:a.tr==='sod'?(P.dark?'#3f7a3a':'#4f8f43'):(P.dark?'#d9c27a':'#c9a648'),stroke:P.fig,'stroke-width':1.5},s);x+=w});
+  r.rows.filter(a=>a.ok).slice(0,5).forEach((a,i)=>svg('text',{x:bx0,y:by+44+i*17,'font-size':12,fill:P.mute,text:`${a.tr==='sod'?'Sod ':'Seed'}  ${f(a.A,0)} ft²  ${a.n.length>38?a.n.slice(0,37)+'…':a.n}`},s));
+  if(r.rows.filter(a=>a.ok).length>5)svg('text',{x:bx0,y:by+44+5*17,'font-size':12,fill:P.mute,text:'…'},s)}
+ AK.legend($('#legend'),[[P.dark?'#d9c27a':'#c9a648','Seeded, straw mulch'],[P.dark?'#3f7a3a':'#4f8f43','Sod'],[P.dark?'#5a4330':'#7a5a3c','Topsoil'],[r.chk.depth?P.ok:P.bad,'Firmed topsoil depth',true]])}
+
+/* ---------- live proof ---------- */
+function live(S,r){const st=[];
+ st.push({t:'Areas',tex:`A_{seed}=${tf(r.Aseed,0)}\\ \\text{ft}^2=${tf(r.acSeed,4)}\\ \\text{ac},\\quad A_{sod}=${tf(r.Asod,0)}\\ \\text{ft}^2,\\quad A_{prep}=${tf(r.Aprep,0)}\\ \\text{ft}^2=${tf(r.acPrep,4)}\\ \\text{ac}`,x:r.prep?'Sod beds are topsoiled, limed and fertilized.':'Sod beds are not prepared; topsoil, lime and fertilizer cover seeded areas only.'});
+ st.push({t:'Topsoil, firmed',tex:`V_f=\\frac{A\\,d}{324}=\\frac{${tf(r.Atop,0)}\\times${tf(r.d,2)}}{324}=${tf(r.Vf,2)}\\ \\text{yd}^3`,x:`Required minimum ${f(num(S.dMin),1)} in: ${r.chk.depth?'met':'<b>not met</b>'}.`});
+ st.push({t:'Topsoil to order',tex:`V_o=V_f(1+s)(1+w)=${tf(r.Vf,2)}\\times${tf(1+r.s,2)}\\times${tf(1+r.w,2)}=${tf(r.Vo,2)}\\ \\text{yd}^3`,x:Number.isFinite(r.loads)?`${r.loads} loads at ${f(num(S.truck),0)} yd³.`:''});
+ st.push({t:'Seed',tex:`M_s=R_s\\,\\frac{A_{seed}}{43{,}560}=${tf(nn(S.seedR),0)}\\times${tf(r.acSeed,4)}=${tf(r.seed,1)}\\ \\text{lb}`,x:`${f(nn(S.seedR)/43.56,2)} lb/1,000 ft²; ${Number.isFinite(r.seedBags)?r.seedBags:'-'} bags of ${f(num(S.seedBag),0)} lb.`});
+ st.push({t:'Fertilizer',tex:`M_F=${tf(nn(S.fertR),0)}\\times${tf(r.acPrep,4)}=${tf(r.fert,1)}\\ \\text{lb},\\quad M_N=${tf(r.fert,1)}\\times\\frac{${tf(nn(S.fN),0)}}{100}=${tf(r.N,1)}\\ \\text{lb N}`,x:`Grade ${f(nn(S.fN),0)}-${f(nn(S.fP),0)}-${f(nn(S.fK),0)}: ${f(r.P2,1)} lb P₂O₅, ${f(r.K2,1)} lb K₂O.`});
+ st.push({t:'Lime',tex:`M_L=${tf(nn(S.limeR),2)}\\times${tf(r.acPrep,4)}=${tf(r.lime,3)}\\ \\text{tons}=${tf(r.lime*2000,0)}\\ \\text{lb}`});
+ st.push({t:'Straw mulch',tex:`M_m=${tf(nn(S.mulchR),2)}\\times${tf(r.acSeed,4)}=${tf(r.mulch,3)}\\ \\text{tons},\\quad N_b=\\left\\lceil\\frac{2000\\times${tf(r.mulch,3)}}{${tf(num(S.bale),0)}}\\right\\rceil=${Number.isFinite(r.bales)?r.bales:'-'}`,x:`${f(r.mulch1000,1)} lb/1,000 ft²; standard range 1.5 to 2 t/ac.`});
+ st.push({t:'Sod',tex:`Y=\\frac{A_{sod}}{9}(1+w_s)=\\frac{${tf(r.Asod,0)}}{9}\\times${tf(1+nn(S.sodW)/100,2)}=${tf(r.sodSY,1)}\\ \\text{yd}^2`,x:`${Number.isFinite(r.pallets)?r.pallets:'-'} pallets at ${f(num(S.pallet),0)} ft² each.`});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgTop(P){const S=APP.S,r=APP.R,xs=[];for(let k=0;k<=30;k++)xs.push(2+k*0.2);const fv=d=>r.Atop*d/324;
+ const ds=[{label:'Firmed',data:xs.map(x=>({x,y:fv(x)})),borderColor:P.series[2],borderWidth:2,pointRadius:0},
+  {label:`Order, settlement ${f(r.s*100,0)}%`,data:xs.map(x=>({x,y:fv(x)*(1+r.s)*(1+r.w)})),borderColor:P.series[0],borderWidth:3,pointRadius:0},
+  {label:`Settlement ${f(Math.max(0,r.s*100-10),0)}% / ${f(r.s*100+10,0)}%`,data:xs.map(x=>({x,y:fv(x)*(1+Math.max(0,r.s-0.1))*(1+r.w)})),borderColor:P.mute,borderDash:[4,4],borderWidth:1.5,pointRadius:0},
+  {label:'_hi',data:xs.map(x=>({x,y:fv(x)*(1+r.s+0.1)*(1+r.w)})),borderColor:P.mute,borderDash:[4,4],borderWidth:1.5,pointRadius:0}];
+ const ymax=fv(8)*(1+r.s+0.1)*(1+r.w);if(pos(num(S.dMin)))ds.push({label:`Minimum ${f(num(S.dMin),1)} in`,data:[{x:num(S.dMin),y:0},{x:num(S.dMin),y:ymax}],borderColor:P.bad,borderDash:[6,5],borderWidth:2,pointRadius:0});
+ ds.push({label:'Design',type:'scatter',data:[{x:r.d,y:r.Vo}],backgroundColor:P.gold,pointRadius:7});
+ const o=AK.chartBase(P,'Firmed topsoil depth (in)','Topsoil (yd³)');o.scales.x.min=2;o.scales.x.max=8;o.scales.y.min=0;o.plugins.legend.labels.filter=it=>!it.text.startsWith('_');return{type:'line',data:{datasets:ds},options:o}}
+function cfgMix(P){const S=APP.S,r=APP.R,ps=[];for(let k=0;k<=20;k++)ps.push(k*5);
+ const at=p=>{const As=r.Atot*p/100,Ae=r.Atot-As,acE=Ae/AC,sy=As/9*(1+nn(S.sodW)/100);
+  return{pal:up(sy*9,num(S.pallet)),bale:up(nn(S.mulchR)*acE*2000,num(S.bale)),bag:up(nn(S.seedR)*acE,num(S.seedBag)),top:up((Ae+(r.prep?As:0))*r.d/324*(1+r.s)*(1+r.w),num(S.truck))}};
+ const v=ps.map(p=>({p,...at(p)})),cur=r.sodShare*100;
+ const ds=[['Sod pallets','pal',P.series[3]],['Straw bales','bale',P.gold],['Seed bags','bag',P.series[2]],['Topsoil loads','top',P.series[0]]].map(([l,k,c])=>({label:l,data:v.map(o=>({x:o.p,y:o[k]})),borderColor:c,borderWidth:2.4,pointRadius:0,stepped:false}));
+ if(Number.isFinite(cur))ds.push({label:'Current split',type:'scatter',data:[{x:cur,y:r.pallets},{x:cur,y:r.bales},{x:cur,y:r.seedBags},{x:cur,y:r.loads}],backgroundColor:P.bad,pointRadius:6});
+ const o=AK.chartBase(P,'Share of restored area sodded (%)','Units to order');o.scales.x.min=0;o.scales.x.max=100;o.scales.y.min=0;return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- area table ---------- */
+let UPD=()=>{};
+function buildAr(S){const host=$('#inAr'),A=S.areas;
+ host.innerHTML=`<div class="scroll"><table class="rows"><thead><tr><th>Description</th><th>Area (ft²)</th><th>Treatment</th><th></th></tr></thead><tbody>${A.map((a,i)=>`<tr>
+  <td><input type="text" aria-label="Area ${i+1} description" data-i="${i}" data-k="n" value="${esc(a.n||'')}"></td>
+  <td style="width:84px"><input type="number" inputmode="decimal" min="0" step="any" aria-label="Area ${i+1} area, square feet" data-i="${i}" data-k="A" value="${a.A??''}"></td>
+  <td style="width:82px"><select aria-label="Area ${i+1} treatment" data-i="${i}" data-k="tr"><option value="seed"${a.tr!=='sod'?' selected':''}>Seed</option><option value="sod"${a.tr==='sod'?' selected':''}>Sod</option></select></td>
+  <td><button class="x" type="button" aria-label="Remove area ${i+1}" data-del="${i}">&times;</button></td></tr>`).join('')}</tbody></table></div>`;
+ $$('input,select',host).forEach(inp=>inp.addEventListener(inp.tagName==='SELECT'?'change':'input',()=>{const a=A[+inp.dataset.i],k=inp.dataset.k;a[k]=k==='A'?(inp.value===''?null:parseFloat(inp.value)):inp.value;UPD()}));
+ $$('[data-del]',host).forEach(b=>b.addEventListener('click',()=>{A.splice(+b.dataset.del,1);buildAr(S);UPD()}));$('#addAr').disabled=A.length>=30}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'site.topsoil-seed',
+ defaults:{proj:'Sample: Elm Street storm sewer replacement, lawn restoration',by:'',
+  areas:[{n:'Roadside lawn strips, Sta 0+00 to 8+00',A:4800,tr:'seed'},{n:'Detention basin side slopes and bottom',A:12500,tr:'seed'},{n:'Front lawns at driveway aprons',A:1350,tr:'sod'}],
+  prepSod:true,depth:5,settle:20,waste:5,truck:18,seedR:250,seedBag:50,fertR:500,fN:10,fP:20,fK:10,bag:50,limeR:2,mulchR:2,bale:50,sodW:5,pallet:450,dMin:5,mMin:1.5,mMax:2,slope:3},
+ forms:{
+  '#inTop':[{k:'prepSod',label:'Prepare sod beds (topsoil, lime, fertilizer)',type:'check'},
+   {k:'depth',label:'Firmed depth',unit:'in',type:'range',min:0,max:24,smin:2,smax:12,step:0.5,hint:'NJ Standards: uniform application of 5 in. of topsoil, firmed.'},
+   {grid:2,fields:[{k:'settle',label:'Settlement allowance',unit:'%',type:'number',min:0,max:60,step:1},{k:'waste',label:'Waste',unit:'%',type:'number',min:0,max:30,step:1}]},
+   {k:'truck',label:'Truck capacity',unit:'yd³',type:'number',min:1,max:40,step:1,hint:'Settlement and truck size are typical; confirm with the supplier.'}],
+  '#inSeed':[{grid:2,fields:[{k:'seedR',label:'Seed rate',unit:'lb/ac',type:'number',min:0,max:1000,step:5},{k:'seedBag',label:'Seed bag',unit:'lb',type:'number',min:1,max:100,step:1}]},
+   {html:'<p class="note">Sample rate. Use the rate for your mixture and planting zone from the NJ Standards (Permanent Vegetative Cover) or the plans.</p>'},
+   {grid:3,fields:[{k:'fN',label:'N %',type:'number',min:0,max:60,step:1},{k:'fP',label:'P₂O₅ %',type:'number',min:0,max:60,step:1},{k:'fK',label:'K₂O %',type:'number',min:0,max:60,step:1}]},
+   {grid:2,fields:[{k:'fertR',label:'Fertilizer rate',unit:'lb/ac',type:'number',min:0,max:3000,step:10},{k:'bag',label:'Fert. / lime bag',unit:'lb',type:'number',min:1,max:100,step:1}]},
+   {k:'limeR',label:'Ground limestone',unit:'t/ac',type:'number',min:0,max:10,step:0.25,hint:'Typical values only: lime and fertilizer rates come from a soil test.'},
+   {grid:2,fields:[{k:'mulchR',label:'Straw mulch',unit:'t/ac',type:'number',min:0,max:6,step:0.25},{k:'bale',label:'Bale weight',unit:'lb',type:'number',min:10,max:1500,step:5}]},
+   {k:'slope',label:'Steepest seeded slope, horizontal per 1 vertical',unit:'H:1V',type:'number',min:0,max:100,step:0.5,hint:'Enter 0 for flat ground.'}],
+  '#inSod':[{grid:2,fields:[{k:'sodW',label:'Sod waste',unit:'%',type:'number',min:0,max:30,step:1},{k:'pallet',label:'Per pallet',unit:'ft²',type:'number',min:50,max:1000,step:10}]},{html:'<p class="note">Pallet coverage is typical (about 450 to 500 ft²); confirm with the sod farm.</p>'}],
+  '#inCrit':[{k:'dMin',label:'Minimum firmed topsoil depth',unit:'in',type:'number',min:0,max:24,step:0.5,hint:'5 in. in the Standards for Soil Erosion and Sediment Control in New Jersey; use your agency or plan value if greater.'},
+   {grid:2,fields:[{k:'mMin',label:'Mulch min',unit:'t/ac',type:'number',min:0,max:6,step:0.25},{k:'mMax',label:'Mulch max',unit:'t/ac',type:'number',min:0,max:6,step:0.25}]},
+   {html:'<p class="note">NJ Standards: unrotted small-grain straw or salt hay at 1.5 to 2 tons/acre (70 to 90 lb/1,000 ft²).</p>'}]},
+ setup(S,update){UPD=update;buildAr(S);$('#addAr').addEventListener('click',()=>{S.areas.push({n:'',A:null,tr:'seed'});buildAr(S);update()})},
+ onSync(S){buildAr(S)},
+ calc,
+ render(S,r){const has=r.Atot>0;
+  $('#rv').textContent=has&&r.Atop>0?f(r.Vo,1):'-';
+  $('#rs').textContent=has&&!(r.Atop>0)?'No topsoiled area (sod beds not prepared)':has?`${f(r.Vf,1)} yd³ firmed at ${f(r.d,1)} in over ${f(r.Atop,0)} ft²${Number.isFinite(r.loads)?` · ${r.loads} loads`:''}`:'Enter at least one area';
+  const st=$('#rst');st.hidden=false;st.className='status '+(r.status==='ok'?'ok':r.status==='none'?'warn':'bad');
+  st.textContent=r.status==='ok'?'Meets NJ topsoil depth and mulch rate':r.status==='none'?'No area entered':!r.chk.depth?'Does not meet: topsoil depth':'Does not meet: mulch rate';
+  const W=[];
+  if(!has)W.push({t:'Enter at least one restored area with a positive ft² value.',cls:'bad'});
+  r.rows.filter(a=>!a.ok&&a.A!=null).forEach(a=>W.push(`"${esc(a.n)}" skipped: area must be positive.`));
+  if(!r.chk.depth)W.push({t:`Topsoil ${f(r.d,1)} in is below the ${f(num(S.dMin),1)} in minimum firmed depth. Increase to ${f(num(S.dMin),1)} in (${f(r.Atop*num(S.dMin)/324*(1+r.s)*(1+r.w),1)} yd³ to order).`,cls:'bad'});
+  if(r.acSeed>0&&!r.chk.mLo)W.push({t:`Straw mulch ${f(nn(S.mulchR),2)} t/ac (${f(r.mulch1000,0)} lb/1,000 ft²) is below ${f(num(S.mMin),2)} t/ac. Use at least ${f(num(S.mMin)*r.acSeed,2)} t over the seeded area.`,cls:'bad'});
+  if(r.acSeed>0&&!r.chk.mHi)W.push(`Straw mulch ${f(nn(S.mulchR),2)} t/ac exceeds ${f(num(S.mMax),2)} t/ac; heavy mulch can smother seedlings unless the plan calls for it.`);
+  if(r.acSeed>0&&!(nn(S.seedR)>0))W.push({t:'Seed rate is zero with seeded area present. Enter the mixture rate.',cls:'bad'});
+  if(r.Aprep>0&&(!(nn(S.limeR)>0)||!(nn(S.fertR)>0)))W.push('Lime or fertilizer rate is zero. Confirm with the soil test before omitting.');
+  if(r.acSeed>0&&pos(r.slope)&&r.slope<=3)W.push(`Seeded slope ${f(r.slope,1)}:1 is 3:1 or steeper. Specify anchored mulch or an erosion control blanket, and enter slope surface area (${f(Math.sqrt(1+1/(r.slope*r.slope))*100-100,1)}% more than plan).`);
+  if(r.Asod>0&&!r.prep)W.push('Sod beds are not topsoiled, limed or fertilized. Confirm existing topsoil depth under the sod.');
+  if(r.status==='ok')W.push({t:`Topsoil ${f(r.d,1)} in and mulch ${f(nn(S.mulchR),2)} t/ac meet the NJ minimums entered.`,cls:'ok'});
+  AK.warns($('#warns'),W);
+  AK.kpis($('#kpis'),[{l:'Seed',v:f(r.seed,0),u:`lb · ${Number.isFinite(r.seedBags)?r.seedBags:'-'} bags`},{l:'Fertilizer',v:f(r.fert,0),u:`lb · ${f(r.N,0)} lb N`},{l:'Lime',v:f(r.lime,2),u:'tons'},
+   {l:'Straw mulch',v:f(r.mulch,2),u:`t · ${Number.isFinite(r.bales)?r.bales:'-'} bales`,cls:r.acSeed>0&&!r.chk.mLo?'bad':''},{l:'Sod',v:f(r.sodSY,0),u:`yd² · ${Number.isFinite(r.pallets)?r.pallets:'-'} pallets`},{l:'Restored area',v:f(r.Atot/AC,3),u:'acres'}]);
+  $('#aOut').textContent=has?`${f(r.Aseed,0)} ft² seeded, ${f(r.Asod,0)} ft² sodded`:'Area and treatment of each restored area';
+  $('#tOut').textContent=`${f(r.d,1)} in firmed: ${f(r.d*134.44,0)} yd³ per acre`;
+  $('#sOut').textContent=`Seed ${f(nn(S.seedR)/43.56,2)}, fertilizer ${f(nn(S.fertR)/43.56,1)}, mulch ${f(r.mulch1000,0)} lb/1,000 ft²`;
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cTop',cfgTop);AK.chart('cMix',cfgMix)},
+ scenarios:{cols:[['Seeded (ft²)',(S,r)=>f(r.Aseed,0)],['Sodded (ft²)',(S,r)=>f(r.Asod,0)],['Depth (in)',(S,r)=>f(r.d,1)],['Topsoil order (yd³)',(S,r)=>f(r.Vo,1)],['Seed (lb)',(S,r)=>f(r.seed,0)],['Mulch (t)',(S,r)=>f(r.mulch,2)],['Sod (yd²)',(S,r)=>f(r.sodSY,0)],['Check',(S,r)=>r.status==='ok'?'Meets':r.status==='none'?'-':'Fails']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#sec'),1200);const c1=await AK.chartPNG(cfgTop,640,280),c2=await AK.chartPNG(cfgMix,640,280);
+  return{title:'Topsoil, Seed and Sod Quantities',short:'Topsoil, seed & sod | restoration',filename:`Topsoil seed sod ${S.proj||''}`,
+   headline:{label:'Topsoil to order (loose)',value:`${f(r.Vo,1)} yd3`,side:[`${f(r.Vf,1)} yd3 firmed at ${f(r.d,1)} in`,`${f(r.Aseed,0)} ft2 seeded, ${f(r.Asod,0)} ft2 sodded`,`${f(r.sodSY,0)} yd2 sod, ${f(r.mulch,2)} t mulch`,r.status==='ok'?'Meets NJ depth and mulch minimums':r.status==='none'?'':'Does not meet NJ minimums']},
+   sections:[fig&&{h:'Restoration section',image:fig,caption:'Section through the restored ground (vertical scale exaggerated). Seeded and sodded widths are proportional to their areas, limited to 25 to 75% for legibility.',maxH:240},
+    {h:'Areas',table:{head:[['Description','Treatment','Area (ft2)','Area (ac)']],body:r.rows.map(a=>[a.n,a.tr==='sod'?'Sod':'Seed and mulch',a.ok?f(a.A,0):'skipped',a.ok?f(a.A/AC,4):'-']),foot:[['Total','',f(r.Atot,0),f(r.Atot/AC,4)]]},right:[2,3]},
+    {h:'Quantities',table:{head:[['Item','Basis','Quantity','Order']],body:[
+     ['Topsoil',`${f(r.d,1)} in firmed over ${f(r.Atop,0)} ft2; +${f(r.s*100,0)}% settlement, +${f(r.w*100,0)}% waste`,`${f(r.Vf,1)} yd3 firmed`,`${f(r.Vo,1)} yd3 loose (${r.loads} loads)`],
+     ['Seed',`${f(nn(S.seedR),0)} lb/ac over ${f(r.acSeed,4)} ac`,`${f(r.seed,1)} lb`,`${r.seedBags} bags of ${f(num(S.seedBag),0)} lb`],
+     ['Fertilizer',`${f(nn(S.fN),0)}-${f(nn(S.fP),0)}-${f(nn(S.fK),0)} at ${f(nn(S.fertR),0)} lb/ac over ${f(r.acPrep,4)} ac`,`${f(r.fert,1)} lb (${f(r.N,1)} lb N)`,`${r.fertBags} bags of ${f(num(S.bag),0)} lb`],
+     ['Ground limestone',`${f(nn(S.limeR),2)} t/ac over ${f(r.acPrep,4)} ac`,`${f(r.lime,3)} t`,`${r.limeBags} bags of ${f(num(S.bag),0)} lb`],
+     ['Straw mulch',`${f(nn(S.mulchR),2)} t/ac (${f(r.mulch1000,0)} lb/1,000 ft2)`,`${f(r.mulch,3)} t`,`${r.bales} bales of ${f(num(S.bale),0)} lb`],
+     ['Sod',`${f(r.Asod,0)} ft2, +${f(nn(S.sodW),0)}% waste`,`${f(r.sodSY,1)} yd2`,`${r.pallets} pallets of ${f(num(S.pallet),0)} ft2`]]},right:[2,3]},
+    {h:'Computation',lines:[`1. A_seed = ${f(r.Aseed,0)} ft2 = ${f(r.acSeed,4)} ac; A_sod = ${f(r.Asod,0)} ft2; A_prep = ${f(r.Aprep,0)} ft2 = ${f(r.acPrep,4)} ac`,`2. Vf = A d / 324 = ${f(r.Atop,0)} x ${f(r.d,2)} / 324 = ${f(r.Vf,2)} yd3`,`3. Vo = Vf (1+s)(1+w) = ${f(r.Vf,2)} x ${f(1+r.s,2)} x ${f(1+r.w,2)} = ${f(r.Vo,2)} yd3`,
+     `4. Seed = ${f(nn(S.seedR),0)} x ${f(r.acSeed,4)} = ${f(r.seed,1)} lb`,`5. Fertilizer = ${f(nn(S.fertR),0)} x ${f(r.acPrep,4)} = ${f(r.fert,1)} lb; N = ${f(r.N,1)} lb`,`6. Lime = ${f(nn(S.limeR),2)} x ${f(r.acPrep,4)} = ${f(r.lime,3)} t`,`7. Mulch = ${f(nn(S.mulchR),2)} x ${f(r.acSeed,4)} = ${f(r.mulch,3)} t; bales = ceil(2000 x ${f(r.mulch,3)} / ${f(num(S.bale),0)}) = ${r.bales}`,`8. Sod = ${f(r.Asod,0)} / 9 x ${f(1+nn(S.sodW)/100,2)} = ${f(r.sodSY,1)} yd2`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Topsoil against depth',image:{url:c1,w:640,h:280},maxH:220},c2&&{h:'Seed or sod',image:{url:c2,w:640,h:280},maxH:220}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.'}}
+});
+}
+</script>
+</body>
+</html>
