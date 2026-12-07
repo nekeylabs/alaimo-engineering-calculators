@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Load Combinations (ASCE 7-22 LRFD and ASD) | Alaimo Engineering Calculators</title>
+<meta name="description" content="ASCE 7-22 strength (LRFD) and allowable stress (ASD) basic load combinations, including seismic combinations, with governing maximum and minimum (uplift) effects and an optional strength check.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Structural</a><span class="sep">/</span><span>Load combinations</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Structural</div>
+  <h1>Load combinations</h1>
+  <p>Governing maximum and minimum factored load effects for the ASCE 7-22 basic strength (&sect;2.3.1, &sect;2.3.6) and allowable stress (&sect;2.4.1, &sect;2.4.5) combinations, with W and E reversed and transient loads omitted where more critical.</p>
+  <div class="proj">
+   <div><label for="proj">Project / member</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="U=\max_{i}\Big(\sum_j \gamma_{ij}\,Q_j\Big),\qquad U_{min}=\min_{i}\Big(\sum_j \gamma_{ij}\,Q_j\Big)" data-inline></span><small>Q<sub>j</sub> = nominal load effects (any consistent unit); &gamma;<sub>ij</sub> = ASCE 7-22 load factors</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Units and sign <span>Positive = same sense as dead load</span></h2><div id="inU"></div></div>
+  <div class="sec"><h2>Gravity load effects <span>Nominal (unfactored) effects</span></h2><div id="inG"></div></div>
+  <div class="sec"><h2>Wind <span>Strength-level W, ASCE 7-22 Ch. 26 to 31</span></h2><div id="inW"></div></div>
+  <div class="sec"><h2>Seismic <span>E<sub>h</sub> = &rho;Q<sub>E</sub>, E<sub>v</sub> = coefficient &times; S<sub>DS</sub>D</span></h2><div id="inE"></div></div>
+  <div class="sec"><h2>Options <span>Permitted variations</span></h2><div id="inO"></div></div>
+  <div class="sec"><h2>Member strength (optional) <span>Status check of the governing effects</span></h2><div id="inC"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="bars" viewBox="0 0 800 520" role="img" aria-label="Stacked bar diagram of factored load components for each combination"></svg>
+   <div class="qbox"><div class="k" id="rk">Governing LRFD effect</div><div class="q"><span id="rv">-</span><small id="ru">kips</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>How the answer responds</h2>
+ <p>All combinations with their maximum and minimum, the comparison by combination, and the ratio of governing LRFD to ASD effect against the live-to-dead ratio.</p>
+ <div class="card" style="margin-top:20px"><h3>All combinations</h3><p class="sub">Maximum and minimum of each combination after evaluating W and E in both directions and every permitted omission. The governing rows are highlighted.</p><div class="scroll" id="tbl"></div></div>
+ <div class="charts">
+  <div class="card"><h3>Governing combination comparison</h3><p class="sub">Maximum (solid) and minimum (light) effect of each combination. Red bars govern their method.</p><div class="cfig"><canvas id="cCmp"></canvas></div></div>
+  <div class="card"><h3>LRFD / ASD demand ratio</h3><p class="sub">Governing LRFD maximum divided by governing ASD maximum as the transient gravity loads scale, x = (L+L<sub>r</sub>+S+R)/D. The dashed line is &phi;&Omega; = 0.90 &times; 1.67 = 1.50 for AISC compression and flexure. The dot is your design.</p><div class="cfig"><canvas id="cRat"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Save the current inputs to compare members or load cases. Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. Column C-4 axial" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1 substitutes your current inputs into every combination. The logic section explains the enumeration. Part 2 sets out the reliability basis of the factors and states where the method stops being valid.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>How the calculator works</h3>
+ <div class="logic">
+  <div><b>1. Seismic effects</b>E<sub>h</sub> = &rho;Q<sub>E</sub> (reversible, &plusmn;). E<sub>v</sub> = c&middot;S<sub>DS</sub>&middot;D, where c is the vertical seismic coefficient input, so E<sub>v</sub> carries the sign of D. E<sub>v</sub> adds to D in the additive seismic combinations and subtracts in the counteracting ones.</div>
+  <div><b>2. Terms</b>Each combination is a set of terms: permanent terms (D, E<sub>v</sub>) always present, required choice groups (W in either direction, &plusmn;E<sub>h</sub>), and optional groups for transient loads (L, and L<sub>r</sub> or S or R). An optional group may be absent ("effects of one or more loads not acting").</div>
+  <div><b>3. Exact extremes</b>The terms add linearly, so the maximum of a combination is the permanent part plus the largest admissible value of each group (0 included for optional groups). The minimum is built the same way from the smallest values. This is the same as enumerating every variant, which is at most 3&times;3&times;2 per combination, with no search tolerance.</div>
+  <div><b>4. Governing and checks</b>Governing values are the largest maximum and the smallest minimum over the 7 LRFD and 10 ASD combinations. A minimum below zero is flagged as a reversal or uplift. If you enter a strength, U<sub>max</sub> &le; &phi;R<sub>n</sub> and the ASD maximum &le; R<sub>n</sub>/&Omega; are checked. Reversed effects are checked against the reverse strength.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) The structure is linear, so load effects (axial force, moment, shear, reaction) superpose: Q = &Sigma; c<sub>j</sub>Q<sub>j</sub>. (2) The inputs are nominal effects as defined in ASCE 7-22: D and L from Chapters 3 and 4, L<sub>r</sub> from Chapter 4, S from Chapter 7 (strength-level in the 2022 edition), R from Chapter 8, W from Chapters 26 to 31 (strength level), and Q<sub>E</sub> from Chapter 12. (3) Each transient load may be present or absent independently, except that wind and earthquake need not be assumed to act together.</p>
+
+ <div class="thm"><b>1. Reliability basis of the factors.</b> Load and resistance factor design requires a small probability that the resistance R falls below the load effect Q. With lognormal R and Q, the reliability index is
+  <div class="eq" data-tex="\beta=\frac{\ln(\bar R/\bar Q)}{\sqrt{V_R^2+V_Q^2}}\quad\Longrightarrow\quad \phi R_n\ \ge\ \sum_j \gamma_j Q_{nj}"></div>
+  A load factor &gamma;<sub>j</sub> &gt; 1 on the principal variable load covers its maximum lifetime value. Companion factors &lt; 1 cover the arbitrary-point-in-time value of the others (Turkstra's rule: only one variable load is at its maximum at a time). This is why each combination has a single principal load (L, roof load, W or E) with the others reduced.</div>
+
+ <div class="thm"><b>2. Why snow is 1.0S in ASCE 7-22.</b> The 2022 edition maps reliability-targeted (strength-level) ground snow loads, so the nominal S already includes the margin that the former 1.6 factor supplied. The principal snow factor in strength combination 3 is 1.0, and the companion factors are 0.3 in combinations 2 and 4 and 0.15 in seismic combination 6. In ASD the snow terms become 0.7S and 0.75(0.7S) = 0.525S. W has been strength-level since ASCE 7-10, so LRFD uses 1.0W and ASD uses 0.6W.</div>
+
+ <div class="thm"><b>3. Theorem: the extreme of a combination is attained by choosing each group independently.</b> Let a combination be U = c + &Sigma;<sub>g</sub> t<sub>g</sub>, where c is the permanent part and each group g contributes one value t<sub>g</sub> from a finite admissible set T<sub>g</sub> (with 0 &isin; T<sub>g</sub> for optional groups). The groups are chosen independently, so the set of variants is the Cartesian product &Pi;T<sub>g</sub> and
+  <div class="eq" data-tex="\max_{(t_g)\in\prod T_g}\Big(c+\sum_g t_g\Big)=c+\sum_g\max_{t\in T_g}t,\qquad \min(\cdot)=c+\sum_g\min_{t\in T_g}t"></div>
+  because a sum of independent terms is maximised by maximising each term. Enumerating every variant therefore gives the same result as the per-group rule. &#8718; One consequence: for an optional group with only positive values, the minimum takes 0, the load "not acting". That is why 0.9D + 1.0W (or 0.6D + 0.6W) governs uplift, not combinations that carry L.</div>
+
+ <div class="thm"><b>4. The LRFD/ASD ratio for dead plus live load.</b> For D + L only, the governing LRFD effect is max(1.4D, 1.2D + 1.6L) and the ASD effect is D + L. With r = L/D:
+  <div class="eq" data-tex="\frac{U_{LRFD}}{U_{ASD}}=\frac{\max(1.4,\ 1.2+1.6r)}{1+r}\ \xrightarrow{\ r=3\ }\ \frac{6.0}{4}=1.50=\phi\,\Omega=0.90\times1.67"></div>
+  AISC calibrated &Omega; = 1.5/&phi; so that the two methods give the same member at L/D = 3. Below that ratio LRFD needs less member strength than ASD; above it, more. For snow under ASCE 7-22, (1.2 + 1.0s)/(1 + 0.7s) is below 1.5 for all s = S/D, so LRFD is never more demanding than ASD for D + S.</div>
+
+ <div class="thm"><b>5. Units.</b> Every factor is dimensionless, so the combinations work in any consistent unit: kips, kip-ft, lb/ft, psf or kN. Mix units only after converting. E<sub>v</sub> = cS<sub>DS</sub>D has the units of D because S<sub>DS</sub> is a dimensionless spectral acceleration ratio (g = 1). E<sub>h</sub> = &rho;Q<sub>E</sub> has the units of Q<sub>E</sub> because &rho; is dimensionless.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Basic combinations only. The following are not generated: fluid (F) and lateral earth pressure (H) terms, flood (&sect;2.3.2 / &sect;2.4.2), atmospheric ice (&sect;2.3.3 / &sect;2.4.3), self-straining loads, tornado W<sub>T</sub>, extraordinary events and the seismic overstrength (&Omega;<sub>0</sub>) combinations of &sect;12.4.3. Add them by hand from the 2022 text.</li>
+  <li>The vertical seismic coefficient (0.2 in &sect;12.4.2.2) and the snow factor in ASD seismic combination 9 are inputs. Confirm them against your copy of ASCE 7-22; sources disagree on the 2022 snow factor in that combination.</li>
+  <li>The reduced 0.5L factor is an option you must justify (L<sub>o</sub> &le; 100 psf, not garages or public assembly). Check the exact conditions in the 2022 text.</li>
+  <li>Superposition requires a linear analysis. For second-order (P-&Delta;) or nonlinear analysis, combine the loads first and then analyse each combination (AISC 360 Chapter C).</li>
+  <li>The jurisdiction governs. New Jersey adopts the IBC through the Uniform Construction Code (N.J.A.C. 5:23). Confirm the ASCE 7 edition referenced by the adopted building subcode before using these 2022 factors.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>ASCE/SEI (2022). Minimum Design Loads and Associated Criteria for Buildings and Other Structures, ASCE/SEI 7-22. Chapter 2 (&sect;2.3.1, &sect;2.3.6, &sect;2.4.1, &sect;2.4.5) and &sect;12.4.2. <a href="https://ascelibrary.org/doi/book/10.1061/9780784415788">ascelibrary.org</a></li>
+  <li>International Code Council (2024). International Building Code, Section 1605 Load Combinations (references ASCE 7-22).</li>
+  <li>AISC (2022). Specification for Structural Steel Buildings, ANSI/AISC 360-22, Sections B3.1 and B3.2 (LRFD and ASD) and Commentary B3. <a href="https://www.aisc.org/publications/steel-standards/">aisc.org</a></li>
+  <li>Ellingwood, B., Galambos, T. V., MacGregor, J. G. and Cornell, C. A. (1980). Development of a Probability Based Load Criterion for American National Standard A58. NBS Special Publication 577. National Bureau of Standards.</li>
+  <li>Turkstra, C. J. (1970). Theory of Structural Design Decisions. Solid Mechanics Study No. 2, University of Waterloo.</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,sig,svg,pal,esc}=AK;
+const UNITS=['kips','kip-ft','lb','lb/ft','psf','kN','kN-m'];
+const G2=(show,fields)=>({grid:2,fields:fields.map(x=>Object.assign({},x,{show}))});
+/* ASCE 7-22 basic combinations. term types: fix [[load,factor]]; groups {opt, o:[[load,factor],...]}.
+   Loads: D L Lr S R W1 W2 Eh Ev. fL = factor on L where the 0.5L option applies. k9 = snow factor in ASD seismic combination 9 (input). */
+function combos(S){const fL=S.halfL?0.5:1,k9=S.k9;
+ const roofC=[['Lr',0.5],['S',0.3],['R',0.5]],roofA=[['Lr',0.75],['S',0.525],['R',0.75]],W=fc=>({opt:false,o:[['W1',fc],['W2',fc]]}),EH=fc=>({opt:false,o:[['Eh',fc],['Eh',-fc]]});
+ return[
+ {id:'L1',m:'LRFD',n:'1',sec:'2.3.1',t:'1.4D',tex:'1.4D',fix:[['D',1.4]],g:[]},
+ {id:'L2',m:'LRFD',n:'2',sec:'2.3.1',t:'1.2D + 1.6L + (0.5Lr or 0.3S or 0.5R)',tex:'1.2D+1.6L+(0.5L_r\\ \\text{or}\\ 0.3S\\ \\text{or}\\ 0.5R)',fix:[['D',1.2]],g:[{opt:true,o:[['L',1.6]]},{opt:true,o:roofC}]},
+ {id:'L3',m:'LRFD',n:'3',sec:'2.3.1',t:`1.2D + (1.6Lr or 1.0S or 1.6R) + (${fL===1?'':'0.5'}L or 0.5W)`,tex:`1.2D+(1.6L_r\\ \\text{or}\\ 1.0S\\ \\text{or}\\ 1.6R)+(${fL===1?'':'0.5'}L\\ \\text{or}\\ 0.5W)`,fix:[['D',1.2]],g:[{opt:true,o:[['Lr',1.6],['S',1.0],['R',1.6]]},{opt:true,o:[['L',fL],['W1',0.5],['W2',0.5]]}]},
+ {id:'L4',m:'LRFD',n:'4',sec:'2.3.1',t:`1.2D + 1.0W + ${fL===1?'':'0.5'}L + (0.5Lr or 0.3S or 0.5R)`,tex:`1.2D+1.0W+${fL===1?'':'0.5'}L+(0.5L_r\\ \\text{or}\\ 0.3S\\ \\text{or}\\ 0.5R)`,fix:[['D',1.2]],g:[W(1.0),{opt:true,o:[['L',fL]]},{opt:true,o:roofC}]},
+ {id:'L5',m:'LRFD',n:'5',sec:'2.3.1',t:'0.9D + 1.0W',tex:'0.9D+1.0W',fix:[['D',0.9]],g:[W(1.0)]},
+ {id:'L6',m:'LRFD',n:'6',sec:'2.3.6',t:`1.2D + Ev + Eh + ${fL===1?'':'0.5'}L + 0.15S`,tex:`1.2D+E_v+E_h+${fL===1?'':'0.5'}L+0.15S`,fix:[['D',1.2],['Ev',1]],g:[EH(1),{opt:true,o:[['L',fL]]},{opt:true,o:[['S',0.15]]}]},
+ {id:'L7',m:'LRFD',n:'7',sec:'2.3.6',t:'0.9D - Ev + Eh',tex:'0.9D-E_v+E_h',fix:[['D',0.9],['Ev',-1]],g:[EH(1)]},
+ {id:'A1',m:'ASD',n:'1',sec:'2.4.1',t:'D',tex:'D',fix:[['D',1]],g:[]},
+ {id:'A2',m:'ASD',n:'2',sec:'2.4.1',t:'D + L',tex:'D+L',fix:[['D',1]],g:[{opt:true,o:[['L',1]]}]},
+ {id:'A3',m:'ASD',n:'3',sec:'2.4.1',t:'D + (Lr or 0.7S or R)',tex:'D+(L_r\\ \\text{or}\\ 0.7S\\ \\text{or}\\ R)',fix:[['D',1]],g:[{opt:true,o:[['Lr',1],['S',0.7],['R',1]]}]},
+ {id:'A4',m:'ASD',n:'4',sec:'2.4.1',t:'D + 0.75L + 0.75(Lr or 0.7S or R)',tex:'D+0.75L+0.75(L_r\\ \\text{or}\\ 0.7S\\ \\text{or}\\ R)',fix:[['D',1]],g:[{opt:true,o:[['L',0.75]]},{opt:true,o:roofA}]},
+ {id:'A5',m:'ASD',n:'5',sec:'2.4.1',t:'D + 0.6W',tex:'D+0.6W',fix:[['D',1]],g:[W(0.6)]},
+ {id:'A6',m:'ASD',n:'6',sec:'2.4.1',t:'D + 0.75L + 0.75(0.6W) + 0.75(Lr or 0.7S or R)',tex:'D+0.75L+0.75(0.6W)+0.75(L_r\\ \\text{or}\\ 0.7S\\ \\text{or}\\ R)',fix:[['D',1]],g:[{opt:true,o:[['L',0.75]]},W(0.45),{opt:true,o:roofA}]},
+ {id:'A7',m:'ASD',n:'7',sec:'2.4.1',t:'0.6D + 0.6W',tex:'0.6D+0.6W',fix:[['D',0.6]],g:[W(0.6)]},
+ {id:'A8',m:'ASD',n:'8',sec:'2.4.5',t:'1.0D + 0.7Ev + 0.7Eh',tex:'1.0D+0.7E_v+0.7E_h',fix:[['D',1],['Ev',0.7]],g:[EH(0.7)]},
+ {id:'A9',m:'ASD',n:'9',sec:'2.4.5',t:`1.0D + 0.525Ev + 0.525Eh + 0.75L + ${k9}S`,tex:`1.0D+0.525E_v+0.525E_h+0.75L+${k9}S`,fix:[['D',1],['Ev',0.525]],g:[EH(0.525),{opt:true,o:[['L',0.75]]},{opt:true,o:[['S',k9]]}]},
+ {id:'A10',m:'ASD',n:'10',sec:'2.4.5',t:'0.6D - 0.7Ev + 0.7Eh',tex:'0.6D-0.7E_v+0.7E_h',fix:[['D',0.6],['Ev',-0.7]],g:[EH(0.7)]}]}
+const LBL={D:'D',L:'L',Lr:'Lr',S:'S',R:'R',W1:'W',W2:'W',Eh:'Eh',Ev:'Ev'};
+const TEXL={D:'D',L:'L',Lr:'L_r',S:'S',R:'R',W1:'W_1',W2:'W_2',Eh:'E_h',Ev:'E_v'};
+const COMP=['D','L','Lr','S','R','W','E'];const compOf=k=>k==='W1'||k==='W2'?'W':(k==='Eh'||k==='Ev')?'E':k;
+
+/* ---------- pure calculation ---------- */
+const num=x=>Number.isFinite(x)?x:0;
+function evalCombo(c,v){const fixT=c.fix.map(([k,fc])=>({k,fc,val:fc*v[k]}));const base=fixT.reduce((s,t)=>s+t.val,0);
+ const pick=(sel)=>{const terms=[...fixT];let tot=base;c.g.forEach(g=>{let best=g.opt?{k:null,fc:0,val:0}:null;
+  g.o.forEach(([k,fc])=>{const val=fc*v[k];if(!best||(sel>0?val>best.val+1e-12:val<best.val-1e-12))best={k,fc,val}});if(best.k){terms.push(best);tot+=best.val}});return{tot,terms}};
+ const mx=pick(1),mn=pick(-1);return Object.assign({},c,{max:mx.tot,min:mn.tot,tmax:mx.terms,tmin:mn.terms})}
+function vals(S,scale=1){const D=num(S.D);return{D,L:num(S.L)*scale,Lr:num(S.Lr)*scale,S:num(S.S)*scale,R:num(S.R)*scale,W1:num(S.W1),W2:num(S.W2),Eh:num(S.rho)*num(S.QE),Ev:num(S.evC)*num(S.SDS)*D}}
+function govern(list,m){const a=list.filter(c=>c.m===m);let gx=a[0],gn=a[0];a.forEach(c=>{if(c.max>gx.max+1e-12)gx=c;if(c.min<gn.min-1e-12)gn=c});return{max:gx,min:gn}}
+function calc(S){const v=vals(S),list=combos(S).map(c=>evalCombo(c,v));
+ const LR=govern(list,'LRFD'),AS=govern(list,'ASD');
+ const r={v,list,LR,AS,ratio:AS.max.max!==0?LR.max.max/AS.max.max:NaN};
+ r.phiRn=S.Rn>0?S.phi*S.Rn:NaN;r.RnO=S.Rn>0?S.Rn/S.omega:NaN;r.phiRnN=S.RnN>0?S.phi*S.RnN:NaN;r.RnON=S.RnN>0?S.RnN/S.omega:NaN;
+ r.uplift=LR.min.min<-1e-9||AS.min.min<-1e-9;
+ const chk=[];if(S.Rn>0){chk.push({t:'LRFD max',u:Math.max(0,LR.max.max),c:r.phiRn},{t:'ASD max',u:Math.max(0,AS.max.max),c:r.RnO})}
+ if(S.RnN>0){if(LR.min.min<-1e-9)chk.push({t:'LRFD reverse',u:-LR.min.min,c:r.phiRnN});if(AS.min.min<-1e-9)chk.push({t:'ASD reverse',u:-AS.min.min,c:r.RnON})}
+ chk.forEach(c=>c.ok=c.u<=c.c+1e-9);r.chk=chk;r.pass=chk.length?chk.every(c=>c.ok):null;
+ r.uncheckedRev=r.uplift&&!(S.RnN>0);return r}
+
+/* ---------- figure: stacked components ---------- */
+function compCols(P){return{D:P.series[0],L:P.series[2],Lr:P.series[3],S:P.dark?'#9fdcea':'#5fb3c8',R:P.series[4],W:P.series[1],E:P.series[5]}}
+function draw(S,r){const P=pal(),s=$('#bars');s.innerHTML='';const C=compCols(P),u=S.unit;
+ svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const H={stroke:P.fig,'stroke-width':4,'paint-order':'stroke','stroke-linejoin':'round'};
+ const yT=218,yB=455,xL=64,xR=786,n=r.list.length,gap=22,pitch=(xR-xL-gap)/n,bw=Math.min(15,pitch/2-3);
+ // stacked extents
+ const stack=terms=>{let p=0,q=0;terms.forEach(t=>{if(t.val>0)p+=t.val;else q+=t.val});return[p,q]};
+ let hi=0,lo=0;r.list.forEach(c=>{[c.tmax,c.tmin].forEach(t=>{const [p,q]=stack(t);hi=Math.max(hi,p);lo=Math.min(lo,q)})});
+ if(hi-lo<1e-12)hi=1;const pad=(hi-lo)*0.06;hi+=pad;if(lo<0)lo-=pad;const Y=v=>yT+(hi-v)/(hi-lo)*(yB-yT);
+ // grid and ticks
+ const step=(()=>{const raw=(hi-lo)/5,p=Math.pow(10,Math.floor(Math.log10(raw)));return[1,2,2.5,5,10].map(k=>k*p).find(k=>k>=raw)})();
+ for(let t=Math.ceil(lo/step)*step;t<=hi+1e-9;t+=step){svg('line',{x1:xL,y1:Y(t),x2:xR,y2:Y(t),stroke:P.line,'stroke-width':1},s);svg('text',{x:xL-6,y:Y(t)+4,'text-anchor':'end','font-size':12,fill:P.mute,text:sig(t,3)},s)}
+ svg('line',{x1:xL,y1:Y(0),x2:xR,y2:Y(0),stroke:P.ink,'stroke-width':1.6},s);
+ svg('text',{x:16,y:(yT+yB)/2,'font-size':12,fill:P.mute,'text-anchor':'middle',transform:`rotate(-90 16 ${(yT+yB)/2})`,text:`Factored effect (${u})`},s);
+ const xOf=i=>xL+pitch*(i+0.5)+(i>=7?gap:0);
+ r.list.forEach((c,i)=>{const cx=xOf(i);[[c.tmax,cx-bw-1,c.max,'max'],[c.tmin,cx+1,c.min,'min']].forEach(([terms,x,net,kind])=>{let p=0,q=0;
+   terms.forEach(t=>{if(Math.abs(t.val)<1e-12)return;const col=C[compOf(t.k)];let y1,y2;if(t.val>0){y1=Y(p+t.val);y2=Y(p);p+=t.val}else{y1=Y(q);y2=Y(q+t.val);q+=t.val}
+    svg('rect',{x,y:y1,width:bw,height:Math.max(0.5,y2-y1),fill:col,'fill-opacity':0.95,stroke:P.fig,'stroke-width':0.6},s)});
+   svg('line',{x1:x-2,y1:Y(net),x2:x+bw+2,y2:Y(net),stroke:P.ink,'stroke-width':2.2},s);
+   const gov=(kind==='max'&&(c===r.LR.max||c===r.AS.max))||(kind==='min'&&(c===r.LR.min||c===r.AS.min)&&net<0);
+   if(gov){const [pp,qq]=stack(terms);svg('rect',{x:x-2,y:Y(pp)-2,width:bw+4,height:Math.max(4,Y(qq)-Y(pp)+4),fill:'none',stroke:P.bad,'stroke-width':2,rx:2},s);
+    svg('text',{x:x+bw/2,y:kind==='max'?Y(pp)-8:Y(qq)+16,'text-anchor':'middle','font-size':12.5,'font-weight':700,fill:P.bad,...H,text:sig(net,3)},s)}});
+  svg('text',{x:cx,y:yB+20,'text-anchor':'middle','font-size':12.5,fill:P.ink,'font-weight':600,text:c.n},s)});
+ const gx=(a,b,t)=>{const x1=xOf(a)-pitch/2+4,x2=xOf(b)+pitch/2-4;svg('line',{x1,y1:yB+30,x2,y2:yB+30,stroke:P.mute,'stroke-width':1.2},s);svg('text',{x:(x1+x2)/2,y:yB+47,'text-anchor':'middle','font-size':13,fill:P.mute,'font-weight':600,text:t},s)};
+ gx(0,6,'LRFD (ASCE 7-22 §2.3.1, §2.3.6)');gx(7,16,'ASD (§2.4.1, §2.4.5)');
+ // in-figure legend (top right, clear of the result card)
+ let lx=392,ly=28;svg('text',{x:lx,y:ly,'font-size':13,fill:P.ink,'font-weight':600,text:'Factored components; left bar = max variant, right = min'},s);ly+=10;
+ COMP.forEach((k,i)=>{const x=lx+(i%4)*98,y=ly+12+Math.floor(i/4)*22;svg('rect',{x,y,width:14,height:14,fill:C[k],rx:2},s);svg('text',{x:x+20,y:y+12,'font-size':13,fill:P.ink,text:k==='E'?'E (Eh, Ev)':k},s)});
+ svg('line',{x1:lx,y1:ly+66,x2:lx+18,y2:ly+66,stroke:P.ink,'stroke-width':2.2},s);svg('text',{x:lx+24,y:ly+70,'font-size':13,fill:P.ink,text:'net value'},s);
+ svg('rect',{x:lx+110,y:ly+59,width:14,height:14,fill:'none',stroke:P.bad,'stroke-width':2},s);svg('text',{x:lx+130,y:ly+70,'font-size':13,fill:P.ink,text:'governing'},s);
+ AK.legend($('#legend'),COMP.map(k=>[C[k],k==='E'?'Seismic (Eh, Ev)':k==='W'?'Wind':k==='D'?'Dead':k==='L'?'Live':k==='Lr'?'Roof live':k==='S'?'Snow':'Rain']))}
+
+/* ---------- table and proof ---------- */
+const termTxt=(t,u)=>`${f(t.fc,3).replace(/0+$/,'').replace(/\.$/,'')}${LBL[t.k]}${t.k==='W1'?'₁':t.k==='W2'?'₂':''}`;
+const termTex=t=>`${t.fc<0?'-':'+'}${tf(Math.abs(t.fc),3).replace(/0+$/,'').replace(/\.$/,'')}(${tf(APP.R.v[t.k],2)})`;
+function exprTex(terms){if(!terms.length)return'0';return terms.map(termTex).join('').replace(/^\+/,'')}
+function table(S,r){const u=S.unit;const rows=r.list.map(c=>{const g=c===r.LR.max||c===r.AS.max||((c===r.LR.min||c===r.AS.min)&&c.min<0);
+  return`<tr class="${g?'hi':''}"><td>${c.m} ${c.n}</td><td>${esc(c.t)}</td><td class="r">${f(c.max,2)}</td><td class="r">${f(c.min,2)}</td><td>${esc(c.tmax.map(t=>termTxt(t)).join(' + '))}</td></tr>`}).join('');
+ $('#tbl').innerHTML=`<table class="tbl stack"><thead><tr><th>Combination</th><th>ASCE 7-22 expression</th><th class="r">Max (${esc(u)})</th><th class="r">Min (${esc(u)})</th><th>Terms in max</th></tr></thead><tbody>${rows}</tbody></table>`}
+function live(S,r){const v=r.v,u=S.unit;const st=[
+ {t:'Nominal load effects',tex:`D=${tf(v.D,2)},\\ L=${tf(v.L,2)},\\ L_r=${tf(v.Lr,2)},\\ S=${tf(v.S,2)},\\ R=${tf(v.R,2)},\\ W_1=${tf(v.W1,2)},\\ W_2=${tf(v.W2,2)}`,x:`Units: ${esc(u)}. Positive is the sense of D.`},
+ {t:'Seismic load effects',tex:`E_h=\\rho Q_E=${tf(S.rho,2)}\\times${tf(S.QE,2)}=\\pm${tf(Math.abs(v.Eh),2)},\\qquad E_v=${tf(S.evC,2)}\\,S_{DS}D=${tf(S.evC,2)}\\times${tf(S.SDS,3)}\\times${tf(v.D,2)}=${tf(v.Ev,3)}`,x:'E<sub>v</sub> takes the sign of D.'},
+ ...r.list.map(c=>({t:`${c.m} combination ${c.n} (§${c.sec}): ${c.t}`,tex:`U_{max}=${exprTex(c.tmax)}=${tf(c.max,2)},\\qquad U_{min}=${exprTex(c.tmin)}=${tf(c.min,2)}`})),
+ {t:'Governing values',tex:`U_{LRFD}=${tf(r.LR.max.max,2)}\\ (${r.LR.max.n}),\\ U_{LRFD,min}=${tf(r.LR.min.min,2)}\\ (${r.LR.min.n}),\\quad U_{ASD}=${tf(r.AS.max.max,2)}\\ (${r.AS.max.n}),\\ U_{ASD,min}=${tf(r.AS.min.min,2)}\\ (${r.AS.min.n})`},
+ {t:'LRFD to ASD ratio',tex:`\\frac{U_{LRFD}}{U_{ASD}}=\\frac{${tf(r.LR.max.max,2)}}{${tf(r.AS.max.max,2)}}=${tf(r.ratio,3)}\\quad\\text{vs}\\quad \\phi\\Omega=1.50`,x:r.ratio<1.5?'Below 1.50: LRFD needs less nominal strength than ASD for this load mix (AISC φ = 0.90, Ω = 1.67).':'At or above 1.50: ASD needs less nominal strength than LRFD for this load mix.'},
+ S.Rn>0&&{t:'Strength check',tex:`\\phi R_n=${tf(S.phi,2)}\\times${tf(S.Rn,2)}=${tf(r.phiRn,2)}\\ ${r.LR.max.max<=r.phiRn?'\\ge':'<'}\\ ${tf(r.LR.max.max,2)},\\qquad \\frac{R_n}{\\Omega}=\\frac{${tf(S.Rn,2)}}{${tf(S.omega,2)}}=${tf(r.RnO,2)}\\ ${r.AS.max.max<=r.RnO?'\\ge':'<'}\\ ${tf(r.AS.max.max,2)}`},
+ S.RnN>0&&r.uplift&&{t:'Reverse (uplift) check',tex:`\\phi R_{n,rev}=${tf(r.phiRnN,2)}\\ \\text{vs}\\ ${tf(-Math.min(0,r.LR.min.min),2)},\\qquad R_{n,rev}/\\Omega=${tf(r.RnON,2)}\\ \\text{vs}\\ ${tf(-Math.min(0,r.AS.min.min),2)}`}];
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+const alpha=(c,a)=>c.startsWith('#')?c+Math.round(a*255).toString(16).padStart(2,'0'):c.replace(/^rgb\((.*)\)$/,`rgba($1, ${a})`);
+function cfgCmp(P){const r=APP.R,S=APP.S;const labels=r.list.map(c=>`${c.m==='LRFD'?'L':'A'}${c.n}`);
+ const base=c=>c.m==='LRFD'?P.series[0]:P.series[1];
+ const o=AK.chartBase(P,'Combination (L = LRFD, A = ASD)',`Effect (${S.unit})`);o.scales.x=Object.assign({},o.scales.x,{type:'category',offset:true});o.interaction={mode:'index',intersect:false};
+ return{type:'bar',data:{labels,datasets:[{label:'Max',data:r.list.map(c=>c.max),backgroundColor:r.list.map(c=>c===r.LR.max||c===r.AS.max?P.bad:base(c)),borderWidth:0},
+  {label:'Min',data:r.list.map(c=>c.min),backgroundColor:r.list.map(c=>(c===r.LR.min||c===r.AS.min)&&c.min<0?P.bad:alpha(base(c),.4)),borderWidth:0}]},options:o}}
+function cfgRat(P){const r=APP.R,S=APP.S;const o=AK.chartBase(P,'Transient gravity / dead, (L+Lr+S+R)/D','U_LRFD / U_ASD');const ds=[];
+ const D=num(S.D);if(D>0){const live0=num(S.L)+num(S.Lr)+num(S.S)+num(S.R),xs=[];for(let k=0;k<=60;k++)xs.push(k*0.1);
+  const ratioFor=(S2)=>{const v=vals(S2),l=combos(S2).map(c=>evalCombo(c,v)),a=govern(l,'LRFD').max.max,b=govern(l,'ASD').max.max;return b?a/b:NaN};
+  const fam=(lab,col,mk,dash)=>ds.push({label:lab,data:xs.map(x=>({x,y:ratioFor(mk(x))})),borderColor:col,borderWidth:dash?1.8:3,borderDash:dash?[6,4]:[],pointRadius:0});
+  if(live0>0)fam('Your load mix',P.series[0],x=>Object.assign({},S,{L:S.L*x*D/live0,Lr:S.Lr*x*D/live0,S:S.S*x*D/live0,R:S.R*x*D/live0}),false);
+  fam('D + L only',P.series[2],x=>Object.assign({},S,{L:x*D,Lr:0,S:0,R:0,W1:0,W2:0,QE:0}),true);
+  fam('D + S only',P.series[5],x=>Object.assign({},S,{L:0,Lr:0,S:x*D,R:0,W1:0,W2:0,QE:0}),true);
+  fam('D + Lr only',P.series[3],x=>Object.assign({},S,{L:0,Lr:x*D,S:0,R:0,W1:0,W2:0,QE:0}),true);
+  ds.push({label:'φΩ = 1.50',data:[{x:0,y:1.5},{x:6,y:1.5}],borderColor:P.bad,borderDash:[8,5],borderWidth:1.6,pointRadius:0});
+  if(Number.isFinite(r.ratio)&&live0/D<=6)ds.push({label:'This design',type:'scatter',data:[{x:live0/D,y:r.ratio}],backgroundColor:P.bad,pointRadius:7})}
+ o.scales.x.min=0;o.scales.x.max=6;return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'structural.load-combinations',
+ defaults:{proj:'Municipal DPW garage, roof girder reaction at column C-4 (sample)',by:'',unit:'kips',D:42,L:18,Lr:9,S:21,R:0,W1:8,W2:-40,QE:4,rho:1.0,SDS:0.25,evC:0.2,halfL:false,k9:0.525,Rn:150,RnN:30,phi:0.9,omega:1.67,note:''},
+ forms:{
+  '#inU':[{k:'unit',label:'Unit of the load effects',type:'select',options:UNITS.map(u=>[u,u])}],
+  '#inG':[G2(null,[{k:'D',label:'Dead D',type:'number',step:0.1},{k:'L',label:'Live L',type:'number',step:0.1}]),
+   G2(null,[{k:'Lr',label:'Roof live L<sub>r</sub>',type:'number',step:0.1},{k:'S',label:'Snow S',type:'number',step:0.1}]),
+   G2(null,[{k:'R',label:'Rain R',type:'number',step:0.1}]),
+   {html:'<p class="note">S is the ASCE 7-22 Chapter 7 design snow load effect, which is strength-level.</p>'}],
+  '#inW':[G2(null,[{k:'W1',label:'W, direction 1',type:'number',step:0.1},{k:'W2',label:'W, direction 2',type:'number',step:0.1}]),
+   {html:'<p class="hint">Enter the strength-level effect for each wind direction or case (e.g. pressure and suction), with sign. Enter 0 if not applicable.</p>'}],
+  '#inE':[G2(null,[{k:'QE',label:'Q<sub>E</sub>',type:'number',step:0.1},{k:'rho',label:'Redundancy &rho;',type:'number',min:1,max:1.3,step:0.1}]),
+   G2(null,[{k:'SDS',label:'S<sub>DS</sub>',type:'number',min:0,max:3,step:0.01},{k:'evC',label:'E<sub>v</sub> coefficient',type:'number',min:0,max:1,step:0.01}]),
+   {html:'<p class="hint">Q<sub>E</sub> is the horizontal seismic effect and is applied as &plusmn;. &rho; is 1.0 or 1.3 per &sect;12.3.4. The E<sub>v</sub> coefficient is 0.2 per &sect;12.4.2.2 (input; confirm). S<sub>DS</sub> = 0.25 is a sample value; take S<sub>DS</sub> for the site from the ASCE Hazard Tool.</p>'}],
+  '#inO':[{k:'halfL',label:'Use 0.5L in LRFD combinations 3, 4 and 6',type:'check',hint:'Permitted only where L<sub>o</sub> &le; 100 psf, excluding garages and places of public assembly. Confirm the conditions in ASCE 7-22.'},
+   {k:'k9',label:'Snow factor, ASD seismic combination 9',type:'number',min:0,max:1,step:0.005,hint:'Default 0.525 = 0.75 &times; 0.7. Not verified against the 2022 text; some references give a lower value. Confirm with ASCE 7-22 &sect;2.4.5.'},
+   {k:'note',label:'F / H note (not combined)',type:'text',hint:'Fluid (F) and lateral earth pressure (H) are not generated. Record here how they were added; the note prints in the PDF.'}],
+  '#inC':[G2(null,[{k:'Rn',label:'Nominal strength R<sub>n</sub>',type:'number',min:0,step:0.1},{k:'RnN',label:'Reverse R<sub>n</sub>',type:'number',min:0,step:0.1}]),
+   G2(null,[{k:'phi',label:'&phi;',type:'number',min:0.5,max:1,step:0.05},{k:'omega',label:'&Omega;',type:'number',min:1,max:3,step:0.01}]),
+   {html:'<p class="hint">Enter 0 to skip. The reverse strength applies to negative effects (e.g. uplift on anchors). AISC 360 compression and flexure: &phi; = 0.90, &Omega; = 1.67.</p>'}]},
+ calc,
+ render(S,r){const u=S.unit;
+  $('#rk').textContent=`Governing LRFD effect (combination ${r.LR.max.n})`;$('#rv').textContent=f(r.LR.max.max,2);$('#ru').textContent=u;
+  $('#rs').textContent=`ASD ${f(r.AS.max.max,2)} (comb. ${r.AS.max.n}); min ${f(r.LR.min.min,2)} / ${f(r.AS.min.min,2)}`;
+  const W=[];
+  r.chk.forEach(c=>W.push({t:`${c.t}: ${f(c.u,2)} ${c.ok?'≤':'>'} ${f(c.c,2)} ${u} (${f(c.u/c.c*100,0)}%).`,cls:c.ok?'ok':'bad'}));
+  if(r.uplift)W.push({t:`Net reversal: minimum LRFD ${f(r.LR.min.min,2)} ${u} (comb. ${r.LR.min.n}), ASD ${f(r.AS.min.min,2)} ${u} (comb. ${r.AS.min.n}). Design connections and anchorage for the reversed effect.`,cls:r.uncheckedRev?'bad':'warn'});
+  if(r.uncheckedRev)W.push('Reverse strength not entered; the reversal is not checked.');
+  if(S.D<0)W.push('D is negative. Positive is defined as the sense of D, so check the sign convention.');
+  if(S.rho!==1&&S.rho!==1.3)W.push(`ρ = ${f(S.rho,2)}; ASCE 7 assigns 1.0 or 1.3.`);
+  if(S.halfL)W.push('0.5L applied in LRFD 3, 4 and 6. Confirm Lo ≤ 100 psf and the occupancy is not a garage or public assembly.');
+  if(S.k9!==0.525)W.push(`ASD seismic combination 9 uses ${S.k9}S.`);
+  if(!(S.Rn>0))W.push({t:'No strength entered; the status reflects reversal only.',cls:'warn'});
+  AK.warns($('#warns'),W);
+  const st=$('#rst');st.hidden=false;
+  if(r.pass===null){st.className='status '+(r.uplift?'warn':'ok');st.textContent=r.uplift?'Reversal present, not checked':'No reversal'}
+  else{const ok=r.pass&&!r.uncheckedRev;st.className='status '+(ok?'ok':'bad');st.textContent=ok?'Meets strength (LRFD and ASD)':(r.pass?'Reversal not checked':'Does not meet strength')}
+  AK.kpis($('#kpis'),[{l:`LRFD max (comb. ${r.LR.max.n})`,v:f(r.LR.max.max,2),u},{l:`LRFD min (comb. ${r.LR.min.n})`,v:f(r.LR.min.min,2),u,cls:r.LR.min.min<0?'bad':''},
+   {l:`ASD max (comb. ${r.AS.max.n})`,v:f(r.AS.max.max,2),u},{l:`ASD min (comb. ${r.AS.min.n})`,v:f(r.AS.min.min,2),u,cls:r.AS.min.min<0?'bad':''},
+   {l:'LRFD / ASD',v:f(r.ratio,3)},{l:'E_h (±)',v:f(Math.abs(r.v.Eh),2),u},{l:'E_v',v:f(r.v.Ev,2),u},
+   S.Rn>0?{l:'φRn / Rn/Ω',v:`${f(r.phiRn,1)} / ${f(r.RnO,1)}`,u}:null]);
+  draw(S,r)},
+ heavy(S,r){table(S,r);live(S,r);AK.chart('cCmp',cfgCmp);AK.chart('cRat',cfgRat)},
+ scenarios:{cols:[['D',S=>f(S.D,1)],['L / Lr / S',S=>`${f(S.L,1)} / ${f(S.Lr,1)} / ${f(S.S,1)}`],['W1 / W2',S=>`${f(S.W1,1)} / ${f(S.W2,1)}`],['LRFD max',(S,r)=>`${f(r.LR.max.max,2)} (${r.LR.max.n})`],['LRFD min',(S,r)=>`${f(r.LR.min.min,2)} (${r.LR.min.n})`],['ASD max',(S,r)=>`${f(r.AS.max.max,2)} (${r.AS.max.n})`],['ASD min',(S,r)=>`${f(r.AS.min.min,2)} (${r.AS.min.n})`]]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#bars'),1200);const u=S.unit;
+  const [c1,c2]=await Promise.all([AK.chartPNG(cfgCmp,640,280),AK.chartPNG(cfgRat,640,280)]);
+  const lineOf=c=>`${c.m} ${c.n} (${c.sec}): max = ${c.tmax.map(t=>`${t.fc}x${LBL[t.k]}${t.k==='W1'?'1':t.k==='W2'?'2':''}(${f(r.v[t.k],2)})`).join(' + ')||'0'} = ${f(c.max,2)}; min = ${c.tmin.map(t=>`${t.fc}x${LBL[t.k]}${t.k==='W1'?'1':t.k==='W2'?'2':''}(${f(r.v[t.k],2)})`).join(' + ')||'0'} = ${f(c.min,2)}`;
+  return{title:'Load Combinations: ASCE 7-22 LRFD and ASD',short:'Load combinations | ASCE 7-22',filename:`Load combinations ${S.proj||''}`,
+   headline:{label:`Governing LRFD effect (${u})`,value:`U = ${f(r.LR.max.max,2)} ${u}  (comb. ${r.LR.max.n})`,side:[`ASD max ${f(r.AS.max.max,2)} (comb. ${r.AS.max.n})`,`LRFD min ${f(r.LR.min.min,2)} / ASD min ${f(r.AS.min.min,2)}`,r.pass===null?'No strength check':(r.pass&&!r.uncheckedRev?'MEETS STRENGTH':'DOES NOT MEET / NOT CHECKED')]},
+   sections:[{h:'Inputs',kv:[['Units',u],['D / L / Lr',`${f(S.D,2)} / ${f(S.L,2)} / ${f(S.Lr,2)}`],['S / R',`${f(S.S,2)} / ${f(S.R,2)}`],['W direction 1 / 2',`${f(S.W1,2)} / ${f(S.W2,2)}`],
+     ['QE, rho, SDS, Ev coefficient',`${f(S.QE,2)}, ${f(S.rho,2)}, ${f(S.SDS,3)}, ${f(S.evC,2)}`],['Eh / Ev',`+/-${f(Math.abs(r.v.Eh),3)} / ${f(r.v.Ev,3)}`],['0.5L option',S.halfL?'applied':'not applied'],['ASD comb. 9 snow factor',String(S.k9)],
+     ['Strength Rn / reverse Rn',S.Rn>0?`${f(S.Rn,2)} / ${S.RnN>0?f(S.RnN,2):'-'} (phi ${S.phi}, Omega ${S.omega})`:'not entered'],['F / H note',S.note||'none']]},
+    {h:'All combinations',table:{head:[['Comb.','ASCE 7-22 expression',`Max (${u})`,`Min (${u})`]],body:r.list.map(c=>[`${c.m} ${c.n}`,c.t,f(c.max,2),f(c.min,2)])},right:[2,3]},
+    fig&&{h:'Factored components by combination',image:fig,caption:'Left bar of each pair: variant giving the maximum; right bar: variant giving the minimum. Black tick = net value; red outline = governing.',maxH:290},
+    {h:'Computation',lines:[`Eh = rho QE = ${f(S.rho,2)} x ${f(S.QE,2)} = +/-${f(Math.abs(r.v.Eh),3)};  Ev = ${f(S.evC,2)} SDS D = ${f(S.evC,2)} x ${f(S.SDS,3)} x ${f(r.v.D,2)} = ${f(r.v.Ev,3)}`,...r.list.map(lineOf),
+     `Governing: LRFD max ${f(r.LR.max.max,2)} (${r.LR.max.n}), min ${f(r.LR.min.min,2)} (${r.LR.min.n}); ASD max ${f(r.AS.max.max,2)} (${r.AS.max.n}), min ${f(r.AS.min.min,2)} (${r.AS.min.n}); ratio ${f(r.ratio,3)}`,
+     S.Rn>0&&`phi Rn = ${f(r.phiRn,2)}; Rn/Omega = ${f(r.RnO,2)}`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Combination comparison',image:{url:c1,w:640,h:280},maxH:220},c2&&{h:'LRFD / ASD demand ratio',image:{url:c2,w:640,h:280},maxH:220}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions. Basic combinations only; F, H, flood, ice, tornado and overstrength combinations not included.'}}
+});
+}
+</script>
+</body>
+</html>

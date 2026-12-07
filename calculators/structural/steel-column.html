@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Steel Column Axial Capacity (AISC 360-22 E3) | Alaimo Engineering Calculators</title>
+<meta name="description" content="Flexural buckling strength of steel W-shape and HSS columns by AISC 360-22 Section E3, about both axes, with LRFD and ASD available strength and a width-to-thickness check for slender elements.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Structural</a><span class="sep">/</span><span>Steel column</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Structural</div>
+  <h1>Steel column axial capacity</h1>
+  <p>Available compressive strength of a W-shape or HSS column for flexural buckling about both principal axes, by AISC 360-22 Section E3 (&phi;<sub>c</sub> = 0.90, &Omega;<sub>c</sub> = 1.67), with a Table B4.1a check for slender elements.</p>
+  <div class="proj">
+   <div><label for="proj">Project / member</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="F_e=\frac{\pi^2E}{(L_c/r)^2},\quad F_n=\begin{cases}0.658^{F_y/F_e}F_y & \frac{L_c}{r}\le4.71\sqrt{E/F_y}\\[2pt] 0.877F_e & \text{otherwise}\end{cases},\quad P_n=F_nA_g" data-inline></span><small>E and F<sub>y</sub> in ksi, L<sub>c</sub> and r in inches, A<sub>g</sub> in in&sup2;, P<sub>n</sub> in kips</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Section <span>AISC Shapes Database v16.0 or manual entry</span></h2><div id="inSec"></div></div>
+  <div class="sec"><h2>Material <span>Yield stress and modulus</span></h2><div id="inMat"></div></div>
+  <div class="sec"><h2>Length and end restraint <span>L<sub>c</sub> = KL for each axis</span></h2><div id="inLen"></div></div>
+  <div class="sec"><h2>Required strength <span>From the governing load combination</span></h2><div id="inReq"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="col" viewBox="0 0 800 520" role="img" aria-label="Column elevation with buckled shape and effective length, and the cross-section"></svg>
+   <div class="qbox"><div class="k" id="rk">Design strength &phi;P<sub>n</sub></div><div class="q"><span id="rv">-</span><small id="ru">kips</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>How the answer responds</h2>
+ <p>The AISC column curve with both axes of this column marked, and available strength against unbraced length.</p>
+ <div class="charts">
+  <div class="card"><h3>Column curve</h3><p class="sub">F<sub>n</sub> against L<sub>c</sub>/r for your F<sub>y</sub> (bold) and other common grades. The dotted line is the Euler stress, the vertical line is 4.71&radic;(E/F<sub>y</sub>), and the shaded zone is beyond 200. Dots mark the x and y axes.</p><div class="cfig"><canvas id="cCurve"></canvas></div></div>
+  <div class="card"><h3>Available strength against unbraced length</h3><p class="sub">&phi;P<sub>n</sub> (LRFD) or P<sub>n</sub>/&Omega; (ASD) for each axis with your K values and L<sub>x</sub>/L<sub>y</sub> ratio. The dashed line is the required strength, and the dot is your column.</p><div class="cfig"><canvas id="cLen"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Save the current inputs to compare sections, grades and bracing. Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. W10x49, 14 ft" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1 substitutes your current inputs into every equation. The logic section explains the procedure. Part 2 derives the equations and states where they stop being valid.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>How the calculator works</h3>
+ <div class="logic">
+  <div><b>1. Section</b>Preset W-shapes and HSS take A<sub>g</sub>, r<sub>x</sub>, r<sub>y</sub> and the width-to-thickness ratios from the AISC Shapes Database v16.0. HSS values use the design wall thickness t<sub>des</sub> tabulated there. Manual entry takes A<sub>g</sub>, r<sub>x</sub> and r<sub>y</sub> only.</div>
+  <div><b>2. Slender elements</b>For presets, &lambda; = b/t (flanges, b = b<sub>f</sub>/2), h/t<sub>w</sub> (web), b/t (HSS walls) or D/t (round HSS) is compared with &lambda;<sub>r</sub> of Table B4.1a for axial compression. If any element is slender, Section E7 applies; it is not implemented, so the result is flagged as not covered.</div>
+  <div><b>3. Flexural buckling (E3)</b>For each axis: L<sub>c</sub> = K&middot;L, F<sub>e</sub> = &pi;&sup2;E/(L<sub>c</sub>/r)&sup2;, and F<sub>n</sub> from Eq. E3-2 or E3-3 depending on L<sub>c</sub>/r against 4.71&radic;(E/F<sub>y</sub>). This is closed form, with no iteration. The governing axis is the one with the smaller F<sub>n</sub>.</div>
+  <div><b>4. Checks</b>Available strength &phi;<sub>c</sub>P<sub>n</sub> (LRFD) or P<sub>n</sub>/&Omega;<sub>c</sub> (ASD) against the required strength; L<sub>c</sub>/r &le; 200 (the Section E2 user note recommendation); and material and grade consistency for HSS presets.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) The member is prismatic and doubly symmetric (W-shape or square or round HSS) and is loaded concentrically. (2) Flexural buckling governs. Torsional and flexural-torsional buckling (Section E4) are not evaluated; they rarely govern doubly symmetric W-shapes and closed HSS unless the torsional unbraced length exceeds the flexural one. (3) All elements are nonslender per Table B4.1a. (4) L<sub>c</sub> = KL with K from the end restraint you select or enter; for frames use the alignment charts or the direct analysis method (Chapter C, Appendix 7).</p>
+
+ <div class="thm"><b>1. Euler buckling load.</b> A pin-ended straight column of length L under axial load P, displaced laterally by v(z), has bending moment M = &minus;Pv. With EIv&Prime; = M:
+  <div class="eq" data-tex="EI\,v''+P\,v=0,\qquad v=A\sin kz+B\cos kz,\quad k^2=\frac{P}{EI}"></div>
+  v(0) = 0 gives B = 0, and v(L) = 0 with A &ne; 0 requires sin kL = 0. The smallest non-trivial root is kL = &pi;:
+  <div class="eq" data-tex="P_e=\frac{\pi^2EI}{L^2}\quad\xrightarrow{\ I=A_gr^2\ }\quad F_e=\frac{P_e}{A_g}=\frac{\pi^2E}{(L/r)^2}"></div></div>
+
+ <div class="thm"><b>2. Effective length factor.</b> With other end conditions the buckled shape is still a sine wave between inflection points (where M = 0). L<sub>c</sub> = KL is the distance between them. The theoretical values follow from the characteristic equations: fixed-fixed v = (1 &minus; cos 2&pi;z/L)/2, so K = 0.5. Fixed-pinned gives tan kL = kL, so kL = 4.4934 and K = &pi;/4.4934 = 0.699. Fixed-free (flagpole) v = 1 &minus; cos(&pi;z/2L), so K = 2.0. AISC Commentary Appendix 7 recommends somewhat larger design values because real fixity is imperfect. Enter K directly if you use those.</div>
+
+ <div class="thm"><b>3. Inelastic and elastic branches.</b> Residual stresses from rolling and cooling make part of a stocky section yield before buckling, which lowers its tangent stiffness. Initial crookedness reduces strength at every slenderness. AISC fits the SSRC column-strength data with
+  <div class="eq" data-tex="F_n=0.658^{F_y/F_e}F_y\ \ (\text{E3-2, inelastic}),\qquad F_n=0.877F_e\ \ (\text{E3-3, elastic})"></div>
+  The factor 0.877 reduces the ideal Euler stress for the initial out-of-straightness assumed in calibration. Eq. E3-2 tends to F<sub>y</sub> as L<sub>c</sub>/r &rarr; 0.</div>
+
+ <div class="thm"><b>4. Theorem: the branch limit L<sub>c</sub>/r = 4.71&radic;(E/F<sub>y</sub>) is the point F<sub>y</sub>/F<sub>e</sub> = 2.25, where the two branches meet.</b> Substitute L<sub>c</sub>/r = 4.71&radic;(E/F<sub>y</sub>) into F<sub>e</sub>:
+  <div class="eq" data-tex="F_e=\frac{\pi^2E}{4.71^2\,E/F_y}=\frac{\pi^2}{22.18}F_y=0.4449F_y\ \Rightarrow\ \frac{F_y}{F_e}=2.248\approx2.25"></div>
+  At that point the two branches give
+  <div class="eq" data-tex="0.658^{2.25}F_y=0.3903F_y,\qquad 0.877F_e=0.877\,\frac{F_y}{2.25}=0.3898F_y"></div>
+  They differ by 0.1%, so the curve is continuous within rounding, and the branch choice at the boundary does not affect design. &#8718; For F<sub>y</sub> = 50 ksi and E = 29,000 ksi the limit is 4.71&radic;580 = 113.4.</div>
+
+ <div class="thm"><b>5. Resistance factor and safety factor.</b> AISC sets &Omega;<sub>c</sub> = 1.5/&phi;<sub>c</sub> = 1.5/0.90 = 1.67. LRFD and ASD then give the same member when the live-to-dead load ratio is 3 (see the load combinations calculator).</div>
+
+ <div class="thm"><b>6. Units.</b> &pi;&sup2;E has the units of E (ksi) because L<sub>c</sub>/r is dimensionless, provided L<sub>c</sub> and r are in the same unit. The calculator converts L<sub>c</sub> from feet with 12 in/ft before dividing by r in inches. P<sub>n</sub> = F<sub>n</sub>[kip/in&sup2;] &times; A<sub>g</sub>[in&sup2;] is in kips.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Slender-element sections (any &lambda; &gt; &lambda;<sub>r</sub> in Table B4.1a) need Section E7 effective-area reductions. These are not implemented and the result is flagged. Manual entries are not checked; confirm nonslender elements yourself.</li>
+  <li>Torsional and flexural-torsional buckling (E4) are not checked. They matter for singly symmetric shapes (WT, channels, angles), built-up members (E6) and columns with a long torsional unbraced length.</li>
+  <li>Axial load only. Columns with moment (eccentric beam reactions, frame action, lateral load) need the Chapter H interaction check with second-order effects (Chapter C).</li>
+  <li>K must reflect the real end restraint. Sway frames have K &gt; 1. Use the alignment charts or the direct analysis method; the theoretical values here are for braced (non-sway) members.</li>
+  <li>Section properties come from the AISC Shapes Database v16.0. Confirm the grade specified (A992 for W-shapes; A500 Grade C or A1085 for HSS) and the design wall thickness used for HSS.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>AISC (2022). Specification for Structural Steel Buildings, ANSI/AISC 360-22. Sections B4.1 (Table B4.1a), E1, E2, E3 and E7, and the Commentary. <a href="https://www.aisc.org/publications/steel-standards/">aisc.org</a></li>
+  <li>AISC (2023). Shapes Database v16.0. <a href="https://www.aisc.org/publications/steel-construction-manual-resources/16th-ed-steel-construction-manual/aisc-shapes-database-v16.0/">aisc.org</a></li>
+  <li>AISC (2023). Steel Construction Manual, 16th ed., Part 4 (Design of Compression Members) and Tables 4-1 to 4-6. Use them to cross-check the presets.</li>
+  <li>Ziemian, R. D. (ed.) (2010). Guide to Stability Design Criteria for Metal Structures, 6th ed. Structural Stability Research Council. Wiley.</li>
+  <li>Timoshenko, S. P. and Gere, J. M. (1961). Theory of Elastic Stability, 2nd ed. McGraw-Hill. Ch. 2 (buckling of columns, effective length).</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,sig,svg,pal}=AK;
+const G2=(show,fields)=>({grid:2,fields:fields.map(x=>Object.assign({},x,{show}))});
+/* AISC Shapes Database v16.0. W: [A, d, bf, tw, tf, rx, ry, bf/2tf, h/tw]; HSS rect (square): [A, B, tnom, tdes, r, b/tdes]; round: [A, OD, tnom, tdes, r, D/t] */
+const SH={
+ W8X31:['W',9.13,8,8,0.285,0.435,3.47,2.02,9.19,22.3],W8X40:['W',11.7,8.25,8.07,0.36,0.56,3.53,2.04,7.21,17.6],W10X33:['W',9.71,9.73,7.96,0.29,0.435,4.19,1.94,9.15,27.1],
+ W10X49:['W',14.4,10,10,0.34,0.56,4.35,2.54,8.93,23.1],W10X60:['W',17.7,10.2,10.1,0.42,0.68,4.39,2.57,7.41,18.7],W12X40:['W',11.7,11.9,8.01,0.295,0.515,5.13,1.94,7.77,33.6],
+ W12X53:['W',15.6,12.1,10,0.345,0.575,5.23,2.48,8.69,28.1],W12X65:['W',19.1,12.1,12,0.39,0.605,5.28,3.02,9.92,24.9],W12X79:['W',23.2,12.4,12.1,0.47,0.735,5.34,3.05,8.22,20.7],
+ W14X48:['W',14.1,13.8,8.03,0.34,0.595,5.85,1.91,6.75,33.6],W14X61:['W',17.9,13.9,10,0.375,0.645,5.98,2.45,7.75,30.4],W14X68:['W',20,14,10,0.415,0.72,6.01,2.46,6.97,27.5],
+ W14X82:['W',24,14.3,10.1,0.51,0.855,6.05,2.48,5.92,22.4],W14X90:['W',26.5,14,14.5,0.44,0.71,6.14,3.7,10.2,25.9],W14X120:['W',35.3,14.5,14.7,0.59,0.94,6.24,3.74,7.8,19.3],
+ 'HSS4X4X1/4':['R',3.37,4,0.25,0.233,1.52,14.2],'HSS5X5X5/16':['R',5.26,5,0.3125,0.291,1.9,14.2],'HSS6X6X1/4':['R',5.24,6,0.25,0.233,2.34,22.8],'HSS6X6X3/8':['R',7.58,6,0.375,0.349,2.28,14.2],
+ 'HSS8X8X3/8':['R',10.4,8,0.375,0.349,3.1,19.9],'HSS8X8X1/2':['R',13.5,8,0.5,0.465,3.04,14.2],'HSS10X10X1/2':['R',17.2,10,0.5,0.465,3.86,18.5],'HSS6.625X0.280':['O',5.2,6.625,0.28,0.26,2.25,25.5]};
+const MATS={a992:[50,'ASTM A992, Fy = 50 ksi'],a500r:[50,'ASTM A500 Gr. C rectangular HSS, Fy = 50 ksi'],a500o:[46,'ASTM A500 Gr. C round HSS, Fy = 46 ksi'],a36:[36,'ASTM A36, Fy = 36 ksi'],cust:[0,'Custom Fy']};
+const ENDS={pp:[1,'Pinned both ends, K = 1.0'],fp:[0.7,'Fixed base, pinned top, K = 0.7 (theoretical)'],ff:[0.5,'Fixed both ends, K = 0.5 (theoretical)'],fr:[2,'Fixed base, free top, K = 2.0 (theoretical)'],cust:[0,'Custom Kx and Ky']};
+const PHI=0.9,OMG=1.67;
+const lab=k=>k.replace(/X/g,'x');
+
+/* ---------- pure calculation ---------- */
+function fn(E,Fy,lam){const Fe=lam>0?Math.PI*Math.PI*E/(lam*lam):Infinity,lim=4.71*Math.sqrt(E/Fy),inel=lam<=lim;
+ const Fn=inel?Math.pow(0.658,Fy/Fe)*Fy:0.877*Fe;return{Fe,lim,inel,Fn}}
+function sect(S){if(S.mode==='manual')return{type:'M',A:S.A,rx:S.rx,ry:S.ry,name:'Manual entry'};
+ const key=SH[S.shape]?S.shape:'W10X49',p=SH[key];if(p[0]==='W')return{type:'W',A:p[1],d:p[2],bf:p[3],tw:p[4],tf:p[5],rx:p[6],ry:p[7],bt:p[8],htw:p[9],name:lab(key)};
+ if(p[0]==='R')return{type:'R',A:p[1],B:p[2],tn:p[3],td:p[4],rx:p[5],ry:p[5],bt:p[6],name:lab(key)};
+ return{type:'O',A:p[1],D:p[2],tn:p[3],td:p[4],rx:p[5],ry:p[5],Dt:p[6],name:lab(key)}}
+function calc(S){const sc=sect(S),E=+S.E,Fy=S.mat==='cust'?+S.Fy:(MATS[S.mat]||MATS.a992)[0];
+ const K=S.ends==='cust'?[+S.Kx,+S.Ky]:[(ENDS[S.ends]||ENDS.pp)[0],(ENDS[S.ends]||ENDS.pp)[0]];
+ const r={sc,E,Fy,Kx:K[0],Ky:K[1],Lx:+S.Lx,Ly:+S.Ly,ok:false};
+ if(!(sc.A>0&&sc.rx>0&&sc.ry>0&&E>0&&Fy>0&&r.Lx>=0&&r.Ly>=0&&K[0]>=0&&K[1]>=0)){r.err='A, r, E, Fy, lengths and K must be positive.';return r}
+ r.ok=true;
+ const ax=(L,Kk,rr)=>{const Lc=Kk*L*12,lam=Lc/rr,b=fn(E,Fy,lam),Pn=b.Fn*sc.A;return Object.assign({Lc,lam,Pn,phiPn:PHI*Pn,PnO:Pn/OMG,r:rr,K:Kk,L},b)};
+ r.x=ax(r.Lx,r.Kx,sc.rx);r.y=ax(r.Ly,r.Ky,sc.ry);r.gov=r.x.Fn<=r.y.Fn?'x':'y';r.g=r[r.gov];
+ r.avail=S.method==='LRFD'?r.g.phiPn:r.g.PnO;r.req=S.method==='LRFD'?S.Pu:S.Pa;r.util=r.req/r.avail;
+ // width-to-thickness (Table B4.1a, compression)
+ const s=Math.sqrt(E/Fy),el=[];
+ if(sc.type==='W'){el.push({n:'Flange b/t = bf/2tf',v:sc.bt,lr:0.56*s,c:'0.56\\sqrt{E/F_y}',case:1},{n:'Web h/tw',v:sc.htw,lr:1.49*s,c:'1.49\\sqrt{E/F_y}',case:5})}
+ else if(sc.type==='R')el.push({n:'Wall b/t',v:sc.bt,lr:1.40*s,c:'1.40\\sqrt{E/F_y}',case:6});
+ else if(sc.type==='O')el.push({n:'D/t',v:sc.Dt,lr:0.11*E/Fy,c:'0.11E/F_y',case:9});
+ el.forEach(e=>e.slender=e.v>e.lr);r.el=el;r.slender=el.some(e=>e.slender);
+ r.pass=!r.slender&&r.util<=1+1e-9;r.over200=Math.max(r.x.lam,r.y.lam)>200;return r}
+
+/* ---------- figure ---------- */
+const fpRaw=z=>{const k=4.493409,a=-1/Math.tan(k);return a*Math.sin(k*z)+Math.cos(k*z)-a*k*z-1};
+const FPN=(()=>{let m=0;for(let i=0;i<=400;i++){const v=fpRaw(i/400);if(Math.abs(v)>Math.abs(m))m=v}return m})();
+function mode(ends,z){// normalised lateral displacement, z from 0 (base) to 1 (top)
+ if(ends==='ff')return(1-Math.cos(2*Math.PI*z))/2;if(ends==='fr')return 1-Math.cos(Math.PI*z/2);
+ if(ends==='fp')return fpRaw(z)/FPN;
+ return Math.sin(Math.PI*z)}
+function draw(S,r){const P=pal(),s=$('#col');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const H={stroke:P.fig,'stroke-width':4,'paint-order':'stroke','stroke-linejoin':'round'};
+ if(!r.ok){svg('text',{x:520,y:300,'text-anchor':'middle','font-size':18,fill:P.bad,text:r.err},s);return}
+ const BC=P.series[2],ST=P.dark?'#9aa8ba':'#5a6472';
+ const cx=455,yTop=48,yBot=470,Hc=Math.max(r.Lx,r.Ly)||1,Y=z=>yBot-(yBot-yTop)*z;
+ // ground + base / top restraint
+ const endsB=S.ends==='cust'?'pp':S.ends;
+ const fixed=(y,down)=>{svg('rect',{x:cx-34,y:down?y:y-14,width:68,height:14,fill:P.dark?'#3a4658':'#c9c4b8'},s);svg('line',{x1:cx-34,y1:y,x2:cx+34,y2:y,stroke:P.ink,'stroke-width':2.5},s);
+  for(let k=-30;k<34;k+=9)svg('line',{x1:cx+k,y1:down?y+14:y-14,x2:cx+k+7,y2:y+(down?4:-4),stroke:P.mute,'stroke-width':1.2},s)};
+ const pin=(y,top)=>{const d=top?-1:1;svg('path',{d:`M${cx},${y} L${cx-14},${y+24*d} L${cx+14},${y+24*d} Z`,fill:P.card,stroke:P.ink,'stroke-width':2},s);svg('line',{x1:cx-26,y1:y+24*d,x2:cx+26,y2:y+24*d,stroke:P.ink,'stroke-width':2},s)};
+ if(endsB==='ff'||endsB==='fp'||endsB==='fr')fixed(yBot,true);else pin(yBot,false);
+ if(endsB==='ff')fixed(yTop,false);else if(endsB==='pp'||endsB==='fp')pin(yTop,true);
+ // load arrow at the top
+ svg('line',{x1:cx,y1:yTop-44,x2:cx,y2:yTop-(endsB==='fr'?6:30),stroke:P.bad,'stroke-width':3},s);
+ svg('path',{d:`M${cx-7},${yTop-(endsB==='fr'?16:40)} L${cx},${yTop-(endsB==='fr'?4:28)} L${cx+7},${yTop-(endsB==='fr'?16:40)} Z`,fill:P.bad},s);
+ svg('text',{x:cx+14,y:yTop-30,'font-size':14,'font-weight':600,fill:P.bad,...H,text:`${S.method==='LRFD'?'Pu':'Pa'} = ${f(r.req,0)} k`},s);
+ // straight column
+ svg('rect',{x:cx-7,y:yTop,width:14,height:yBot-yTop,fill:ST,'fill-opacity':.35,stroke:ST,'stroke-dasharray':'4 3'},s);
+ // buckled shape of governing axis (weak-axis bracing creates segments)
+ const g=r.gov,Lg=g==='x'?r.Lx:r.Ly,nSeg=Math.max(1,Math.round(Hc/Math.max(Lg,1e-9))),amp=46;
+ let d='';for(let i=0;i<=200;i++){const z=i/200;let u;if(nSeg>1){const zz=z*nSeg,k=Math.min(nSeg-1,Math.floor(zz));u=Math.sin(Math.PI*(zz-k))*(k%2?-1:1)}else u=mode(endsB,z);d+=(i?'L':'M')+(cx+amp*u).toFixed(1)+','+Y(z).toFixed(1)}
+ svg('path',{d,fill:'none',stroke:BC,'stroke-width':5,'stroke-linecap':'round'},s);
+ if(nSeg>1)for(let k=1;k<nSeg;k++){const y=Y(k/nSeg);svg('line',{x1:cx-40,y1:y,x2:cx+40,y2:y,stroke:P.gold,'stroke-width':3},s);svg('text',{x:cx+46,y:y+5,'font-size':13,fill:P.gold,...H,text:'brace (y-axis)'},s)}
+ // dimension: height and effective length
+ const defs=svg('defs',{},s),mm=svg('marker',{id:'arc',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:P.ink},mm);
+ const dx=cx-92;svg('line',{x1:dx,y1:yTop,x2:dx,y2:yBot,stroke:P.ink,'stroke-width':1.5,'marker-start':'url(#arc)','marker-end':'url(#arc)'},s);
+ svg('text',{x:dx-8,y:(yTop+yBot)/2+4,'text-anchor':'end','font-size':15,'font-weight':600,fill:P.ink,...H,text:`L = ${f(Hc,1)} ft`},s);
+ // Lc bracket between inflection points (governing axis)
+ let z1=0,z2=1;if(nSeg>1){z1=0;z2=1/nSeg}else if(endsB==='ff'){z1=0.25;z2=0.75}else if(endsB==='fp'){z1=0.3008;z2=1}
+ const bx=cx+70;
+ const vt=(x,y,t,o)=>svg('text',Object.assign({x,y,'text-anchor':'middle',transform:`rotate(-90 ${x} ${y})`,...H,text:t},o),s);
+ if(endsB==='fr'&&nSeg===1){svg('line',{x1:bx,y1:yTop,x2:bx,y2:yBot,stroke:BC,'stroke-width':2},s);vt(bx+18,(yTop+yBot)/2,`Lc,${g} = ${f(r.g.K,2)} × ${f(Lg,1)} = ${f(r.g.Lc/12,1)} ft (quarter wave)`,{'font-size':14,'font-weight':600,fill:BC})}
+ else{[z1,z2].forEach(z=>svg('line',{x1:bx-6,y1:Y(z),x2:bx+6,y2:Y(z),stroke:BC,'stroke-width':2},s));svg('line',{x1:bx,y1:Y(z2),x2:bx,y2:Y(z1),stroke:BC,'stroke-width':2},s);
+  vt(bx+18,(Y(z1)+Y(z2))/2,`Lc,${g} = ${f(r.g.Lc/12,2)} ft`+(S.ends==='cust'?` (K = ${f(r.g.K,2)}; pinned shape shown)`:''),{'font-size':14,'font-weight':600,fill:BC})}
+ // section sketch (right)
+ const sx0=680,sy0=318,box=118;const sc=r.sc;svg('text',{x:sx0,y:sy0-box/2-34,'text-anchor':'middle','font-size':15,'font-weight':700,fill:P.ink,text:sc.name},s);
+ const steel=P.dark?'#8fa3bb':'#55606e';
+ if(sc.type==='W'){const k=box/Math.max(sc.d,sc.bf),d=sc.d*k,bf=sc.bf*k,tf=Math.max(2,sc.tf*k),tw=Math.max(2,sc.tw*k);
+  svg('path',{d:`M${sx0-bf/2},${sy0-d/2} h${bf} v${tf} h${-(bf-tw)/2} v${d-2*tf} h${(bf-tw)/2} v${tf} h${-bf} v${-tf} h${(bf-tw)/2} v${-(d-2*tf)} h${-(bf-tw)/2} Z`,fill:steel},s);
+  svg('text',{x:sx0,y:sy0+d/2+20,'text-anchor':'middle','font-size':12.5,fill:P.mute,...H,text:`d = ${sc.d} in, bf = ${sc.bf} in`},s)}
+ else if(sc.type==='R'){const k=box/sc.B,b=sc.B*k,t=Math.max(2,sc.td*k);svg('rect',{x:sx0-b/2,y:sy0-b/2,width:b,height:b,rx:2*t,fill:steel},s);svg('rect',{x:sx0-b/2+t,y:sy0-b/2+t,width:b-2*t,height:b-2*t,rx:t,fill:P.fig},s);
+  svg('text',{x:sx0,y:sy0+b/2+20,'text-anchor':'middle','font-size':12.5,fill:P.mute,...H,text:`tdes = ${sc.td} in`},s)}
+ else if(sc.type==='O'){const R=box/2,t=Math.max(2,sc.td*box/sc.D);svg('circle',{cx:sx0,cy:sy0,r:R-t/2,fill:'none',stroke:steel,'stroke-width':t},s);svg('text',{x:sx0,y:sy0+R+20,'text-anchor':'middle','font-size':12.5,fill:P.mute,...H,text:`tdes = ${sc.td} in`},s)}
+ else{svg('rect',{x:sx0-box/2,y:sy0-box/2,width:box,height:box,fill:'none',stroke:steel,'stroke-width':2,'stroke-dasharray':'6 4'},s);svg('text',{x:sx0,y:sy0+4,'text-anchor':'middle','font-size':13,fill:P.mute,text:`A = ${f(sc.A,2)} in²`},s)}
+ // axes
+ const al=box/2+16;svg('line',{x1:sx0-al,y1:sy0,x2:sx0+al,y2:sy0,stroke:r.gov==='x'?BC:P.mute,'stroke-width':1.3,'stroke-dasharray':'8 4 2 4'},s);svg('line',{x1:sx0,y1:sy0-al,x2:sx0,y2:sy0+box/2+6,stroke:r.gov==='y'?BC:P.mute,'stroke-width':1.3,'stroke-dasharray':'8 4 2 4'},s);
+ svg('text',{x:sx0+al+4,y:sy0+4,'font-size':13,fill:P.ink,text:'x'},s);svg('text',{x:sx0+4,y:sy0-al-4,'font-size':13,fill:P.ink,text:'y'},s);
+ svg('text',{x:sx0,y:sy0+box/2+42,'text-anchor':'middle','font-size':13,fill:P.ink,...H,text:`rx = ${f(sc.rx,2)}, ry = ${f(sc.ry,2)} in`},s);
+ svg('text',{x:sx0,y:sy0+box/2+60,'text-anchor':'middle','font-size':13,fill:BC,'font-weight':600,text:`Governs: ${r.gov}-axis, Lc/r = ${f(r.g.lam,1)}`},s);
+ AK.legend($('#legend'),[[BC,`Buckled shape, ${r.gov}-axis (governing)`],[P.bad,'Axial load'],[P.gold,'Weak-axis brace'],[ST,'Undeformed column',true]])}
+
+/* ---------- live proof ---------- */
+function live(S,r){if(!r.ok){AK.steps($('#live'),[{t:'Inputs cannot be evaluated',x:r.err}]);return}
+ const sc=r.sc,st=[{t:'Section and material',tex:`A_g=${tf(sc.A,2)}\\ \\text{in}^2,\\ r_x=${tf(sc.rx,2)},\\ r_y=${tf(sc.ry,2)}\\ \\text{in},\\quad F_y=${tf(r.Fy,0)},\\ E=${tf(r.E,0)}\\ \\text{ksi}`,x:`${sc.name}${S.mode==='manual'?'':', AISC Shapes Database v16.0'}.`}];
+ r.el.forEach(e=>st.push({t:`Table B4.1a case ${e.case}: ${e.n}`,tex:`\\lambda=${tf(e.v,1)}\\ ${e.slender?'>':'\\le'}\\ \\lambda_r=${e.c}=${tf(e.lr,1)}`,x:e.slender?'<b>Slender element: Section E7 applies (not implemented).</b>':'Nonslender.'}));
+ st.push({t:'Branch limit',tex:`4.71\\sqrt{E/F_y}=4.71\\sqrt{${tf(r.E,0)}/${tf(r.Fy,0)}}=${tf(r.x.lim,1)}`});
+ ['x','y'].forEach(a=>{const q=r[a];st.push(
+  {t:`${a}-axis effective length and slenderness`,tex:`L_{c${a}}=K_${a}L_${a}=${tf(q.K,2)}\\times${tf(q.L,2)}\\times12=${tf(q.Lc,1)}\\ \\text{in},\\quad \\frac{L_{c${a}}}{r_${a}}=\\frac{${tf(q.Lc,1)}}{${tf(q.r,2)}}=${tf(q.lam,1)}`},
+  {t:`${a}-axis elastic buckling stress (E3-4)`,tex:`F_{e${a}}=\\frac{\\pi^2(${tf(r.E,0)})}{(${tf(q.lam,1)})^2}=${q.lam>0?tf(q.Fe,2):'\\infty'}\\ \\text{ksi}`},
+  {t:`${a}-axis nominal stress (${q.inel?'E3-2':'E3-3'})`,tex:q.inel?`F_{n${a}}=0.658^{F_y/F_e}F_y=0.658^{${tf(r.Fy/q.Fe,4)}}(${tf(r.Fy,0)})=${tf(q.Fn,2)}\\ \\text{ksi}`:`F_{n${a}}=0.877F_e=0.877(${tf(q.Fe,2)})=${tf(q.Fn,2)}\\ \\text{ksi}`,x:q.inel?`Lc/r = ${f(q.lam,1)} ≤ ${f(q.lim,1)}: inelastic buckling.`:`Lc/r = ${f(q.lam,1)} > ${f(q.lim,1)}: elastic buckling.`})});
+ st.push({t:`Nominal strength (governing ${r.gov}-axis, E3-1)`,tex:`P_n=F_nA_g=${tf(r.g.Fn,2)}\\times${tf(sc.A,2)}=${tf(r.g.Pn,1)}\\ \\text{kips}`},
+  {t:'Available strength',tex:`\\phi_cP_n=0.90(${tf(r.g.Pn,1)})=${tf(r.g.phiPn,1)},\\qquad \\frac{P_n}{\\Omega_c}=\\frac{${tf(r.g.Pn,1)}}{1.67}=${tf(r.g.PnO,1)}\\ \\text{kips}`},
+  {t:`Check (${S.method})`,tex:`\\frac{${S.method==='LRFD'?'P_u':'P_a'}}{${S.method==='LRFD'?'\\phi_cP_n':'P_n/\\Omega_c'}}=\\frac{${tf(r.req,1)}}{${tf(r.avail,1)}}=${tf(r.util,3)}\\ ${r.util<=1?'\\le':'>'}\\ 1.0`,x:r.slender?'Not valid: slender element present.':''},
+  {t:'Slenderness recommendation (E2 user note)',tex:`\\max\\left(\\frac{L_c}{r}\\right)=${tf(Math.max(r.x.lam,r.y.lam),1)}\\ ${r.over200?'>':'\\le'}\\ 200`});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+const alpha=(c,a)=>c.startsWith('#')?c+Math.round(a*255).toString(16).padStart(2,'0'):c.replace(/^rgb\((.*)\)$/,`rgba($1, ${a})`);
+function cfgCurve(P){const r=APP.R,S=APP.S;const o=AK.chartBase(P,'Slenderness Lc/r','Fn (ksi)');if(!r||!r.ok)return{type:'line',data:{datasets:[]},options:o};
+ const xs=[];for(let k=0;k<=250;k+=2)xs.push(k);const ds=[];
+ const grades=[...new Set([36,46,50,65,r.Fy])].sort((a,b)=>a-b);
+ grades.forEach((Fy,i)=>{const me=Math.abs(Fy-r.Fy)<1e-9;ds.push({label:me?`Fy = ${sig(Fy,3)} ksi (this)`:`Fy = ${Fy}`,data:xs.map(x=>({x,y:fn(r.E,Fy,x).Fn})),borderColor:me?P.series[0]:[P.series[3],P.series[5],P.series[4],P.series[2]][i%4],borderWidth:me?3:1.4,borderDash:me?[]:[5,4],pointRadius:0})});
+ ds.push({label:'Euler Fe',data:xs.filter(x=>x>=25).map(x=>({x,y:Math.PI**2*r.E/x/x})),borderColor:P.mute,borderDash:[2,3],borderWidth:1.5,pointRadius:0});
+ const ymax=Math.max(70,r.Fy*1.15);ds.push({label:'4.71√(E/Fy)',data:[{x:r.x.lim,y:0},{x:r.x.lim,y:ymax}],borderColor:P.gold,borderWidth:1.5,pointRadius:0});
+ ds.push({label:'Lc/r > 200',data:[{x:200,y:ymax},{x:250,y:ymax}],borderColor:'transparent',backgroundColor:alpha(P.bad,.1),fill:'origin',pointRadius:0});
+ ds.push({label:'x-axis',type:'scatter',data:[{x:Math.min(250,r.x.lam),y:r.x.Fn}],backgroundColor:r.gov==='x'?P.bad:P.series[2],pointRadius:7,pointStyle:'rectRot'});
+ ds.push({label:'y-axis',type:'scatter',data:[{x:Math.min(250,r.y.lam),y:r.y.Fn}],backgroundColor:r.gov==='y'?P.bad:P.series[2],pointRadius:7});
+ o.scales.x.min=0;o.scales.x.max=250;o.scales.y.min=0;o.scales.y.max=ymax;return{type:'line',data:{datasets:ds},options:o}}
+function cfgLen(P){const r=APP.R,S=APP.S;const lr=S.method==='LRFD';const o=AK.chartBase(P,`Unbraced length Ly (ft), Lx = ${f(r.ok&&r.Ly>0?r.Lx/r.Ly:1,2)} × Ly`,lr?'φcPn (kips)':'Pn/Ωc (kips)');if(!r||!r.ok)return{type:'line',data:{datasets:[]},options:o};
+ const ratio=r.Ly>0?r.Lx/r.Ly:1,Lmax=Math.max(30,Math.ceil(r.Ly*2/5)*5),xs=[];for(let k=0;k<=120;k++)xs.push(Lmax*k/120);
+ const av=(L,Kk,rr)=>{const q=fn(r.E,r.Fy,Kk*L*12/rr);return(lr?PHI:1/OMG)*q.Fn*r.sc.A};
+ const ds=[{label:'x-axis buckling',data:xs.map(L=>({x:L,y:av(L*ratio,r.Kx,r.sc.rx)})),borderColor:P.series[2],borderDash:[6,4],borderWidth:1.8,pointRadius:0},
+  {label:'y-axis buckling',data:xs.map(L=>({x:L,y:av(L,r.Ky,r.sc.ry)})),borderColor:P.series[4],borderDash:[6,4],borderWidth:1.8,pointRadius:0},
+  {label:'Governing',data:xs.map(L=>({x:L,y:Math.min(av(L*ratio,r.Kx,r.sc.rx),av(L,r.Ky,r.sc.ry))})),borderColor:P.series[0],borderWidth:3,pointRadius:0}];
+ if(r.req>0)ds.push({label:lr?'Pu':'Pa',data:[{x:0,y:r.req},{x:Lmax,y:r.req}],borderColor:P.bad,borderDash:[8,5],borderWidth:1.8,pointRadius:0});
+ ds.push({label:'This column',type:'scatter',data:[{x:r.Ly,y:r.avail}],backgroundColor:P.bad,pointRadius:7});
+ o.scales.x.min=0;o.scales.x.max=Lmax;o.scales.y.min=0;return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'structural.steel-column',
+ defaults:{proj:'Municipal building addition, column C-4 (sample)',by:'',mode:'preset',shape:'W10X49',A:14.4,rx:4.35,ry:2.54,mat:'a992',Fy:50,E:29000,ends:'pp',Kx:1,Ky:1,Lx:14,Ly:14,method:'LRFD',Pu:350,Pa:230},
+ forms:{
+  '#inSec':[{k:'mode',label:'Section input',type:'seg',options:[['preset','Preset shape'],['manual','Manual A, r']]},
+   {k:'shape',label:'Shape',type:'select',options:Object.keys(SH).map(k=>[k,`${lab(k)}  (A = ${SH[k][1]} in², ${SH[k][0]==='W'?`rx = ${SH[k][6]}, ry = ${SH[k][7]}`:`r = ${SH[k][5]}`} in)`]),show:S=>S.mode==='preset'},
+   {k:'A',label:'Gross area A<sub>g</sub>',unit:'in²',type:'number',min:0.1,max:500,step:0.01,show:S=>S.mode==='manual'},
+   G2(S=>S.mode==='manual',[{k:'rx',label:'r<sub>x</sub>',unit:'in',type:'number',min:0.1,max:40,step:0.01},{k:'ry',label:'r<sub>y</sub>',unit:'in',type:'number',min:0.1,max:40,step:0.01}]),
+   {html:'<p class="note">Manual entry: width-to-thickness ratios are not checked. Confirm the section is nonslender per Table B4.1a, otherwise Section E7 governs.</p>',show:S=>S.mode==='manual'}],
+  '#inMat':[{k:'mat',label:'Steel grade',type:'select',options:Object.entries(MATS).map(([k,v])=>[k,v[1]])},
+   {k:'Fy',label:'Custom F<sub>y</sub>',unit:'ksi',type:'number',min:20,max:100,step:1,show:S=>S.mat==='cust'},
+   {k:'E',label:'Modulus E',unit:'ksi',type:'number',min:10000,max:40000,step:100},
+   {html:'<p class="hint">Grade F<sub>y</sub> values are typical; confirm the specified grade.</p>'}],
+  '#inLen':[{k:'ends',label:'End restraint',type:'select',options:Object.entries(ENDS).map(([k,v])=>[k,v[1]])},
+   G2(S=>S.ends==='cust',[{k:'Kx',label:'K<sub>x</sub>',type:'number',min:0.1,max:10,step:0.05},{k:'Ky',label:'K<sub>y</sub>',type:'number',min:0.1,max:10,step:0.05}]),
+   {k:'Lx',label:'Unbraced length L<sub>x</sub> (strong axis)',unit:'ft',type:'range',min:0,max:100,smin:2,smax:40,step:0.5},
+   {k:'Ly',label:'Unbraced length L<sub>y</sub> (weak axis)',unit:'ft',type:'range',min:0,max:100,smin:2,smax:40,step:0.5,hint:'Set L<sub>y</sub> to the spacing of weak-axis bracing (e.g. girts) if braced at intermediate points.'}],
+  '#inReq':[{k:'method',label:'Design method',type:'seg',options:[['LRFD','LRFD'],['ASD','ASD']]},
+   {k:'Pu',label:'Required strength P<sub>u</sub>',unit:'kips',type:'number',min:0,max:20000,step:1,show:S=>S.method==='LRFD'},
+   {k:'Pa',label:'Required strength P<sub>a</sub>',unit:'kips',type:'number',min:0,max:20000,step:1,show:S=>S.method==='ASD'}]},
+ calc,
+ render(S,r){const lr=S.method==='LRFD';
+  if(!r.ok){$('#rv').textContent='-';$('#rs').textContent=r.err;const st=$('#rst');st.hidden=false;st.className='status bad';st.textContent='Cannot evaluate';AK.kpis($('#kpis'),[]);AK.warns($('#warns'),[{t:r.err,cls:'bad'}]);draw(S,r);return}
+  $('#rk').innerHTML=lr?'Design strength &phi;<sub>c</sub>P<sub>n</sub>':'Allowable strength P<sub>n</sub>/&Omega;<sub>c</sub>';$('#rv').textContent=f(r.avail,0);$('#ru').textContent='kips';
+  $('#rs').textContent=`${r.gov}-axis governs, Lc/r = ${f(r.g.lam,1)} · ${lr?'Pu/φPn':'Pa/(Pn/Ω)'} = ${f(r.util,2)}`;
+  const W=[];
+  if(r.slender)W.push({t:`Slender element: ${r.el.filter(e=>e.slender).map(e=>`${e.n} = ${f(e.v,1)} > λr = ${f(e.lr,1)}`).join('; ')}. Section E7 governs and is not implemented; the strength shown is unconservative.`,cls:'bad'});
+  if(r.util>1)W.push({t:`${lr?'Pu':'Pa'} = ${f(r.req,0)} k exceeds ${lr?'φcPn':'Pn/Ωc'} = ${f(r.avail,0)} k (ratio ${f(r.util,2)}).`,cls:'bad'});
+  else if(!r.slender)W.push({t:`${lr?'Pu':'Pa'}/${lr?'φcPn':'Pn/Ωc'} = ${f(r.util,2)} ≤ 1.0.`,cls:'ok'});
+  if(r.over200)W.push(`Lc/r = ${f(Math.max(r.x.lam,r.y.lam),0)} exceeds the recommended 200 (Section E2 user note).`);
+  if(r.gov==='y'&&r.sc.type==='W'&&r.y.lam>1.3*r.x.lam)W.push(`Weak axis governs (Lc/ry = ${f(r.y.lam,0)} vs Lc/rx = ${f(r.x.lam,0)}). Weak-axis bracing at mid-height would give Ly = ${f(r.Ly/2,1)} ft.`);
+  if(S.mode==='preset'&&SH[S.shape]){const t=SH[S.shape][0];if(t==='W'&&S.mat!=='a992'&&S.mat!=='a36'&&S.mat!=='cust')W.push('W-shape with an HSS grade selected.');if(t!=='W'&&S.mat==='a992')W.push('HSS with A992 selected; HSS are typically A500 Gr. C or A1085.');if(t==='O'&&S.mat==='a500r')W.push('Round HSS: A500 Gr. C rectangular grade selected.')}
+  if(S.mode==='manual')W.push({t:'Manual section: local buckling (Table B4.1a) not checked.',cls:'warn'});
+  W.push({t:'Flexural buckling only; E4 torsional and flexural-torsional buckling not evaluated.',cls:'warn'});
+  AK.warns($('#warns'),W);
+  const st=$('#rst');st.hidden=false;st.className='status '+(r.slender?'warn':r.pass?'ok':'bad');st.textContent=r.slender?'Not covered: slender element (E7)':r.pass?'Meets required strength':'Does not meet required strength';
+  AK.kpis($('#kpis'),[{l:'Pn (nominal)',v:f(r.g.Pn,0),u:'k'},{l:'φcPn (LRFD)',v:f(r.g.phiPn,0),u:'k'},{l:'Pn/Ωc (ASD)',v:f(r.g.PnO,0),u:'k'},
+   {l:'Fn, governing',v:f(r.g.Fn,2),u:'ksi'},{l:'Lc/rx · Lc/ry',v:`${f(r.x.lam,1)} · ${f(r.y.lam,1)}`},{l:'Fe,x · Fe,y',v:`${sig(r.x.Fe,3)} · ${sig(r.y.Fe,3)}`,u:'ksi'},
+   {l:'Utilisation',v:f(r.util,2),cls:r.util>1?'bad':r.slender?'':'ok'},{l:'Branch',v:r.g.inel?'E3-2 inelastic':'E3-3 elastic'}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cCurve',cfgCurve);AK.chart('cLen',cfgLen)},
+ scenarios:{cols:[['Section',(S,r)=>r.sc.name],['Fy',(S,r)=>f(r.Fy,0)],['KLx / KLy (ft)',(S,r)=>r.ok?`${f(r.x.Lc/12,1)} / ${f(r.y.Lc/12,1)}`:'-'],['Gov. Lc/r',(S,r)=>r.ok?`${f(r.g.lam,1)} (${r.gov})`:'-'],['φPn (k)',(S,r)=>r.ok?f(r.g.phiPn,0):'-'],['Pn/Ω (k)',(S,r)=>r.ok?f(r.g.PnO,0):'-'],['Ratio',(S,r)=>r.ok?f(r.util,2)+(r.slender?' (E7)':''):'-']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#col'),1200);const lr=S.method==='LRFD';
+  const [c1,c2]=await Promise.all([AK.chartPNG(cfgCurve,640,280),AK.chartPNG(cfgLen,640,280)]);
+  const ax=a=>{const q=r[a];return[`${a}-axis: Lc = ${f(q.K,2)} x ${f(q.L,2)} x 12 = ${f(q.Lc,1)} in; Lc/r = ${f(q.Lc,1)}/${f(q.r,2)} = ${f(q.lam,2)}`,
+   `   Fe = pi^2 E/(Lc/r)^2 = ${f(q.Fe,3)} ksi; limit 4.71 sqrt(E/Fy) = ${f(q.lim,2)} -> ${q.inel?`Fn = 0.658^(Fy/Fe) Fy = 0.658^${f(r.Fy/q.Fe,4)} x ${f(r.Fy,1)}`:`Fn = 0.877 Fe`} = ${f(q.Fn,3)} ksi`]};
+  return{title:'Steel Column Axial Capacity: AISC 360-22 E3',short:'Steel column | AISC 360-22 E3',filename:`Steel column ${S.proj||''} ${r.sc.name}`,
+   headline:{label:lr?'Design strength phi Pn (LRFD)':'Allowable strength Pn/Omega (ASD)',value:r.ok?`${f(r.avail,0)} kips  (ratio ${f(r.util,2)})`:'-',side:r.ok?[`${r.gov}-axis governs, Lc/r = ${f(r.g.lam,1)}`,`Pn = ${f(r.g.Pn,0)} k, phiPn = ${f(r.g.phiPn,0)} k, Pn/Omega = ${f(r.g.PnO,0)} k`,r.slender?'NOT COVERED: SLENDER ELEMENT (E7)':r.pass?'MEETS REQUIRED STRENGTH':'DOES NOT MEET']:[]},
+   sections:[{h:'Inputs',kv:[['Section',`${r.sc.name}${S.mode==='manual'?'':' (AISC Shapes Database v16.0)'}`],['Ag / rx / ry',`${f(r.sc.A,2)} in2 / ${f(r.sc.rx,2)} in / ${f(r.sc.ry,2)} in`],['Grade',S.mat==='cust'?`Custom Fy = ${S.Fy} ksi`:MATS[S.mat][1]],['E',`${f(r.E,0)} ksi`],
+     ['End restraint',ENDS[S.ends][1]],['Kx / Ky',`${f(r.Kx,2)} / ${f(r.Ky,2)}`],['Lx / Ly',`${f(r.Lx,2)} ft / ${f(r.Ly,2)} ft`],['Required strength',`${lr?'Pu':'Pa'} = ${f(r.req,1)} kips (${S.method})`]]},
+    r.ok&&{h:'Results',table:{head:[['Quantity','x-axis','y-axis']],body:[['Lc (ft)',f(r.x.Lc/12,2),f(r.y.Lc/12,2)],['Lc/r',f(r.x.lam,1),f(r.y.lam,1)],['Fe (ksi)',f(r.x.Fe,2),f(r.y.Fe,2)],['Branch',r.x.inel?'E3-2':'E3-3',r.y.inel?'E3-2':'E3-3'],['Fn (ksi)',f(r.x.Fn,2),f(r.y.Fn,2)],['Pn (kips)',f(r.x.Pn,1),f(r.y.Pn,1)],['phi Pn (kips)',f(r.x.phiPn,1),f(r.y.phiPn,1)],['Pn/Omega (kips)',f(r.x.PnO,1),f(r.y.PnO,1)]]},right:[1,2]},
+    r.ok&&r.el.length&&{h:'Width-to-thickness (Table B4.1a)',table:{head:[['Element','lambda','lambda_r','Result']],body:r.el.map(e=>[`Case ${e.case}: ${e.n}`,f(e.v,1),f(e.lr,1),e.slender?'Slender (E7)':'Nonslender'])},right:[1,2]},
+    fig&&{h:'Column elevation and section',image:fig,caption:'Buckled shape of the governing axis with effective length between inflection points; section drawn to scale.',maxH:290},
+    r.ok&&{h:'Computation',lines:[`Ag = ${f(r.sc.A,2)} in2, rx = ${f(r.sc.rx,2)} in, ry = ${f(r.sc.ry,2)} in, Fy = ${f(r.Fy,1)} ksi, E = ${f(r.E,0)} ksi`,...ax('x'),...ax('y'),
+     `Governing ${r.gov}-axis: Pn = Fn Ag = ${f(r.g.Fn,3)} x ${f(r.sc.A,2)} = ${f(r.g.Pn,1)} kips`,`phi_c Pn = 0.90 x ${f(r.g.Pn,1)} = ${f(r.g.phiPn,1)} kips; Pn/Omega_c = ${f(r.g.Pn,1)}/1.67 = ${f(r.g.PnO,1)} kips`,
+     `${lr?'Pu/phiPn':'Pa/(Pn/Omega)'} = ${f(r.req,1)}/${f(r.avail,1)} = ${f(r.util,3)}`,...r.el.map(e=>`Table B4.1a case ${e.case}: ${e.n} = ${f(e.v,2)} vs lambda_r = ${f(e.lr,2)} (${e.slender?'slender':'nonslender'})`)]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Column curve',image:{url:c1,w:640,h:280},maxH:220},c2&&{h:'Available strength against unbraced length',image:{url:c2,w:640,h:280},maxH:220}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions. Flexural buckling (E3) only; E4 and E7 not evaluated.'}}
+});
+}
+</script>
+</body>
+</html>

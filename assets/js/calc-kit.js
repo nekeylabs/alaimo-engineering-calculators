@@ -165,7 +165,10 @@ async function pdf(opts){if(!window.jspdf){toast('PDF library is still loading, 
  const head=()=>{if(LOGO)doc.addImage(LOGO,'PNG',M,28,150,150*84/771,'alaimo-logo','FAST');doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(86,98,117);doc.text(opts.short||opts.title,W-M,40,{align:'right'});doc.setDrawColor(...GD);doc.setLineWidth(1.5);doc.line(M,54,W-M,54)};
  let y;const need=h=>{if(y+h>H-56){doc.addPage();head();y=80}};
  const h2=t=>{need(34);doc.setFont('helvetica','bold');doc.setFontSize(12.5);doc.setTextColor(...NV);doc.text(t,M,y);y+=14};
- const clean=s=>String(s??'').replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/&middot;/g,'·').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>')
+ const GR={'α':'alpha','β':'beta','γ':'gamma','Γ':'Gamma','δ':'delta','Δ':'Delta','ε':'eps','ζ':'zeta','η':'eta','θ':'theta','Θ':'Theta','κ':'kappa','λ':'lambda','μ':'µ','ν':'nu','ξ':'xi','π':'pi','ρ':'rho','σ':'sigma','Σ':'Sum','τ':'tau','φ':'phi','ϕ':'phi','Φ':'Phi','ψ':'psi','Ψ':'Psi','ω':'omega','Ω':'Omega','≤':'<=','≥':'>=','≈':'~','≠':'!=','√':'sqrt','∞':'inf','→':'->','←':'<-','−':'-','∎':'','′':"'",'″':'"','ᐟ':'/','⁄':'/','∑':'Sum','∆':'Delta','⋅':'·','∙':'·','✓':'OK','✗':'X','⁰':'^0','⁴':'^4','⁵':'^5','⁶':'^6','⁷':'^7','⁸':'^8','⁹':'^9','⁻':'^-','ⁿ':'^n'};
+ /* PDF text: strip HTML tags, decode entities, and map characters outside WinAnsi (Greek, math, sub/superscripts) to ASCII so the standard fonts render them */
+ const clean=s=>String(s??'').replace(/<\/?[a-zA-Z][^>]*>/g,'').replace(/&nbsp;/g,' ').replace(/&middot;/g,'·').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&le;/g,'<=').replace(/&ge;/g,'>=').replace(/&amp;/g,'&')
+  .replace(/[₀-₉]/g,c=>String(c.charCodeAt(0)-0x2080)).replace(/[\u0370-\u03ff\u2032\u2033\u2044\u2190-\u22ff\u2070-\u207f\u1427\u220e\u2713\u2717]/g,c=>GR[c]??c)
    .replace(/[−]/g,'-').replace(/[≤]/g,'<=').replace(/[≥]/g,'>=').replace(/[×]/g,'x').replace(/[≈]/g,'~').replace(/[√]/g,'sqrt').replace(/[Δ]/g,'Delta ').replace(/[θ]/g,'theta').replace(/[π]/g,'pi').replace(/[–—]/g,'-').replace(/[→]/g,'->').replace(/[′]/g,"'").replace(/[″]/g,'"');
  head();y=84;
  doc.setFont('helvetica','bold');doc.setFontSize(18);doc.setTextColor(...NV);doc.splitTextToSize(clean(opts.title),W-2*M).forEach(l=>{doc.text(l,M,y);y+=20});

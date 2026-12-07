@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beam Shear, Moment &amp; Deflection | Alaimo Engineering Calculators</title>
+<meta name="description" content="Reactions, shear, moment and deflection of simply supported, cantilever, fixed-fixed and propped cantilever beams under uniform, partial and point loads, with compatibility solution of the redundants and L/360, L/240, L/180 checks.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Structural</a><span class="sep">/</span><span>Beam analysis</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Structural</div>
+  <h1>Beam shear, moment &amp; deflection</h1>
+  <p>Reactions, shear, moment and elastic deflection of a prismatic beam (simple, cantilever, propped or fixed-fixed) by closed-form double integration of EI&thinsp;y&Prime; = M, with redundants solved by compatibility. Deflection is compared with L/360, L/240 and L/180.</p>
+  <div class="proj">
+   <div><label for="proj">Project / member</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="EI\,\frac{d^2y}{dx^2}=M(x),\qquad \frac{dM}{dx}=V,\qquad \frac{dV}{dx}=-w" data-inline></span><small>US customary: loads in kips and kip/ft, L in ft, E in ksi, I in in&sup4;, deflection in inches</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Span and supports <span>End A is on the left, end B on the right</span></h2><div id="inSup"></div></div>
+  <div class="sec"><h2>Section and material <span>Flexural stiffness EI</span></h2><div id="inSec"></div></div>
+  <div class="sec"><h2>Uniform load <span>Full span or a partial patch, kip/ft</span></h2><div id="inW"></div></div>
+  <div class="sec"><h2>Point loads <span>Up to three, measured from end A (0 kips = none)</span></h2><div id="inP"></div></div>
+  <div class="sec"><h2>Deflection criterion <span>Serviceability limit for the status check</span></h2><div id="inLim"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="bm" viewBox="0 0 800 520" role="img" aria-label="Beam elevation with supports, loads, reactions and the exaggerated deflected shape"></svg>
+   <div class="qbox"><div class="k" id="rk">Maximum deflection</div><div class="q"><span id="rv">-</span><small id="ru">in</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>How the answer responds</h2>
+ <p>Shear, moment and deflection along the span. Moment and deflection charts include the other three support types under the same loads. The last chart gives maximum deflection against span.</p>
+ <div class="charts">
+  <div class="card"><h3>Shear diagram</h3><p class="sub">V(x) in kips. Steps occur at point loads and supports; the dot marks the largest |V|.</p><div class="cfig"><canvas id="cV"></canvas></div></div>
+  <div class="card"><h3>Bending moment diagram</h3><p class="sub">M(x) in kip-ft, sagging positive. Bold is your support type; thin lines are the other three with the same loads. Dots mark the extremes.</p><div class="cfig"><canvas id="cM"></canvas></div></div>
+  <div class="card"><h3>Deflected shape</h3><p class="sub">y(x) in inches, downward negative, for each support type (axis clipped to the design range). Dashed lines: &minus;L/360 and &minus;L/240.</p><div class="cfig"><canvas id="cY"></canvas></div></div>
+  <div class="card"><h3>Deflection against span</h3><p class="sub">Maximum deflection if the span changes with load positions scaled in proportion, compared with L/360, L/240 and L/180. The dot is your design.</p><div class="cfig"><canvas id="cS"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Save the current inputs to compare sections, support conditions and load cases. Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. W18x35 simple span" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1 substitutes your current inputs into every equation. The logic section explains how the calculator gets from inputs to answer. Part 2 derives each equation from first principles and states where it stops being valid.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>How the calculator works</h3>
+ <div class="logic">
+  <div><b>1. Loads</b>Point loads, the uniform patch and the self-weight are written as singularity (Macaulay) functions of x measured from end A. Positions outside 0 to L are clamped to the span and flagged.</div>
+  <div><b>2. Integration</b>The bending moment is M(x) = M<sub>0</sub> + V<sub>0</sub>x &minus; M<sub>load</sub>(x). It is integrated twice in closed form, which adds two constants: EI&theta;<sub>0</sub> and EIy<sub>0</sub>. There are no numerical integration errors.</div>
+  <div><b>3. Redundants by compatibility</b>The four unknowns (M<sub>0</sub>, V<sub>0</sub>, EI&theta;<sub>0</sub>, EIy<sub>0</sub>) come from four boundary conditions chosen by the support type: zero deflection, slope, moment or shear at each end. The 4&times;4 linear system is solved by Gaussian elimination with partial pivoting. Fixed-end moments and the prop reaction therefore satisfy compatibility exactly.</div>
+  <div><b>4. Extremes</b>V, M and y are evaluated on 1,200 equal intervals plus every load point and patch end. The moment peak inside each interval is found where V changes sign (V is linear there, so the root is exact). The deflection peak is found where the slope changes sign, by bisection to 60 halvings (about 10<sup>-18</sup>L).</div>
+  <div><b>5. Checks</b>The vertical equilibrium &Sigma;F<sub>y</sub> = 0 is recomputed from the reactions. For a uniform load over the full span, the result is compared with the AISC Table 3-23 / AWC DA6 closed form. The maximum deflection is compared with L/360, L/240 and L/180 (cantilevers: 2L if selected).</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) The beam is prismatic (constant E and I) and linearly elastic. (2) Plane sections remain plane and normal to the axis (Euler&ndash;Bernoulli); shear deformation is neglected. (3) Slopes are small, so the curvature is y&Prime;. (4) Loads act in the plane of symmetry, and the beam is braced against lateral-torsional buckling. (5) Supports are rigid: pins and rollers prevent deflection, fixed ends prevent deflection and rotation.</p>
+
+ <div class="thm"><b>1. Equilibrium of a beam element.</b> Cut an element dx carrying a downward load w. Vertical and moment equilibrium give
+  <div class="eq" data-tex="V-(V+dV)-w\,dx=0\ \Rightarrow\ \frac{dV}{dx}=-w,\qquad M+V\,dx-(M+dM)-w\frac{dx^2}{2}=0\ \Rightarrow\ \frac{dM}{dx}=V"></div>
+  Hence M is stationary where V = 0 or where V jumps through zero at a point load. This is why the calculator looks for its moment extremes at sign changes of V.</div>
+
+ <div class="thm"><b>2. Moment&ndash;curvature relation.</b> If plane sections stay plane, the strain at distance z from the neutral axis is &epsilon; = &minus;z/&rho;. Hooke's law gives &sigma; = E&epsilon;. The resultant moment is
+  <div class="eq" data-tex="M=-\int_A \sigma z\,dA=\frac{E}{\rho}\int_A z^2\,dA=\frac{EI}{\rho},\qquad \frac{1}{\rho}=\frac{y''}{(1+y'^2)^{3/2}}\approx y''\ \Rightarrow\ EI\,y''=M"></div>
+  Here y is upward positive, so a sagging (positive) moment curves the beam concave-up and the midspan deflection is negative.</div>
+
+ <div class="thm"><b>3. Singularity functions and the general solution.</b> With &lang;x&minus;a&rang;<sup>n</sup> = (x&minus;a)<sup>n</sup> for x &gt; a and 0 otherwise, a point load P at a and a patch w on a&ndash;b give
+  <div class="eq" data-tex="M(x)=M_0+V_0x-\sum P_i\langle x-a_i\rangle-\sum \frac{w_j}{2}\left(\langle x-a_j\rangle^2-\langle x-b_j\rangle^2\right)"></div>
+  <div class="eq" data-tex="EI\,y'=EI\theta_0+M_0x+\frac{V_0x^2}{2}-\sum\frac{P_i}{2}\langle x-a_i\rangle^2-\sum\frac{w_j}{6}\left(\langle x-a_j\rangle^3-\langle x-b_j\rangle^3\right)"></div>
+  <div class="eq" data-tex="EI\,y=EIy_0+EI\theta_0x+\frac{M_0x^2}{2}+\frac{V_0x^3}{6}-\sum\frac{P_i}{6}\langle x-a_i\rangle^3-\sum\frac{w_j}{24}\left(\langle x-a_j\rangle^4-\langle x-b_j\rangle^4\right)"></div>
+  Each Macaulay bracket integrates like an ordinary power, and the brackets are continuous with continuous lower derivatives, so no extra constants appear at load points. The four unknowns are fixed by two conditions at each end:</div>
+ <div class="tblwrap scroll"><table class="tbl"><thead><tr><th>Support</th><th>End A (x = 0)</th><th>End B (x = L)</th><th>Degree of indeterminacy</th></tr></thead><tbody>
+  <tr><td>Simply supported</td><td>y = 0, M = 0</td><td>y = 0, M = 0</td><td>0</td></tr>
+  <tr><td>Cantilever</td><td>y = 0, y&prime; = 0</td><td>M = 0, V = 0</td><td>0</td></tr>
+  <tr><td>Propped cantilever</td><td>y = 0, y&prime; = 0</td><td>y = 0, M = 0</td><td>1</td></tr>
+  <tr><td>Fixed-fixed</td><td>y = 0, y&prime; = 0</td><td>y = 0, y&prime; = 0</td><td>2</td></tr></tbody></table></div>
+
+ <div class="thm"><b>4. Theorem: the boundary-value problem has exactly one solution for each support type.</b> The equations are linear in (M<sub>0</sub>, V<sub>0</sub>, EI&theta;<sub>0</sub>, EIy<sub>0</sub>), so it suffices that the homogeneous problem (no load) has only the trivial solution. With no load, EI y = EIy<sub>0</sub> + EI&theta;<sub>0</sub>x + M<sub>0</sub>x&sup2;/2 + V<sub>0</sub>x&sup3;/6, a cubic. For the propped cantilever, y(0) = y&prime;(0) = 0 leave y = M<sub>0</sub>x&sup2;/2 + V<sub>0</sub>x&sup3;/6. Then M(L) = M<sub>0</sub> + V<sub>0</sub>L = 0 and y(L) = L&sup2;(M<sub>0</sub>/2 + V<sub>0</sub>L/6) = 0. Subtracting gives V<sub>0</sub>L(1/6 &minus; 1/2) = 0, so V<sub>0</sub> = 0 and M<sub>0</sub> = 0. The determinant for fixed-fixed is L<sup>4</sup>/12 &ne; 0. For the simply supported beam and the cantilever, the determinant is L&sup2; and 1. Each support set therefore has a non-singular matrix, and the computed reactions are the unique compatible ones. &#8718;</div>
+
+ <div class="thm"><b>5. Theorem (handbook check): propped cantilever under a full uniform load.</b> Remove the prop to leave a cantilever fixed at A. Under w, the tip deflects wL<sup>4</sup>/(8EI). An upward tip force R<sub>B</sub> lifts the tip by R<sub>B</sub>L&sup3;/(3EI). Compatibility at the prop requires the sum to be zero:
+  <div class="eq" data-tex="\frac{wL^4}{8EI}=\frac{R_BL^3}{3EI}\ \Rightarrow\ R_B=\frac{3wL}{8},\quad R_A=\frac{5wL}{8},\quad M_A=R_BL-\frac{wL^2}{2}=-\frac{wL^2}{8}"></div>
+  Measuring &xi; from the prop, the slope is zero where 8&xi;&sup3; &minus; 9L&xi;&sup2; + L&sup3; = 0. The root in (0, L) is &xi; = (1+&radic;33)L/16 = 0.4215L, and there
+  <div class="eq" data-tex="\Delta_{max}=\frac{wL^4}{48EI}\left(\frac{\xi}{L}\right)\left(1-3\frac{\xi^2}{L^2}+2\frac{\xi^3}{L^3}\right)=0.005416\,\frac{wL^4}{EI}=\frac{wL^4}{184.6\,EI}\qquad\blacksquare"></div>
+  This matches the AISC Manual Table 3-23 / AWC DA6 entry wL<sup>4</sup>/185EI, which is rounded. The same compatibility argument with a second redundant gives the fixed-fixed values wL&sup2;/12 at the ends and wL<sup>4</sup>/(384EI) at midspan. Part 1 repeats this check with your numbers whenever the uniform load covers the full span.</div>
+
+ <div class="thm"><b>6. Units: where 144 and 1,728 come from.</b> E is in ksi (kip/in&sup2;) and I is in in<sup>4</sup>, while spans are in feet and loads in kip/ft. Converting EI to kip&middot;ft&sup2; and the deflection back to inches:
+  <div class="eq" data-tex="EI\ [\text{kip·ft}^2]=\frac{E\,[\text{kip/in}^2]\;I\,[\text{in}^4]}{144\ \text{in}^2/\text{ft}^2},\qquad \Delta\,[\text{in}]=12\,\frac{\text{(kip·ft}^3)}{EI\,[\text{kip·ft}^2]}"></div>
+  Written with E and I in inch units directly, the familiar simple-span formula becomes &Delta; = 5wL<sup>4</sup>(1,728)/(384EI). Here 1,728 = 12&sup3; in&sup3;/ft&sup3; converts (kip/ft)&middot;ft<sup>4</sup> = kip&middot;ft&sup3; into kip&middot;in&sup3;. Self-weight in lb/ft is divided by 1,000 to give kip/ft. Wood self-weight is b&middot;d/144 ft&sup2; times the density.</div>
+
+ <div class="thm"><b>7. Theorem: the maximum deflection occurs where the slope is zero, or at a free end.</b> y is continuous and differentiable on [0, L], so |y| attains its maximum either at an interior point, where y&prime; = 0, or at an end. At a pin, roller or fixed end, y = 0, so an end maximum can occur only at a free end. The calculator therefore checks all sign changes of y&prime; (by bisection) and both ends. &#8718;</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>This is an analysis tool, not a member design check. Flexural and shear strength, lateral-torsional buckling, web local yielding and crippling, and bearing are not checked. Use AISC 360 Chapters F, G and J, or NDS, for those checks.</li>
+  <li>Shear deformation is ignored. For deep beams (span/depth below about 10), short timber headers and glulam with a low shear modulus, deflection is underestimated.</li>
+  <li>Linear elastic and small displacement only. There is no P-&Delta;, no ponding (use IBC 1611 and AISC Appendix 2 for flat roofs), and no plastic redistribution.</li>
+  <li>Long-term creep of wood is not included. NDS requires a time-dependent deformation factor on sustained loads, so apply it to the dead-load deflection by hand.</li>
+  <li>The deflection limits apply to the load the code names: L/360 is normally for live load alone. Running total load against L/360 is conservative. Confirm the limits for your occupancy and the IBC edition adopted in New Jersey (N.J.A.C. 5:23, Uniform Construction Code).</li>
+  <li>Supports are idealised as rigid. Real connections are partially fixed, so a "fixed" end gives an unconservative deflection unless the connection is truly moment-resisting.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>AISC (2023). Steel Construction Manual, 16th ed., Part 3, Table 3-23 Shears, Moments and Deflections. American Institute of Steel Construction, Chicago. <a href="https://www.aisc.org/publications/steel-construction-manual-resources/">aisc.org</a></li>
+  <li>American Wood Council (2007). Design Aid No. 6, Beam Design Formulas with Shear and Moment Diagrams. <a href="https://awc.org/publications/da6/">awc.org</a></li>
+  <li>AISC (2023). Shapes Database v16.0 (W-shape A, I<sub>x</sub>, S<sub>x</sub>, nominal weight). <a href="https://www.aisc.org/publications/steel-construction-manual-resources/16th-ed-steel-construction-manual/aisc-shapes-database-v16.0/">aisc.org</a></li>
+  <li>International Code Council (2021). International Building Code, Section 1604.3 and Table 1604.3, Deflection Limits.</li>
+  <li>Macaulay, W. H. (1919). Note on the deflection of beams. Messenger of Mathematics, 48, 129-130.</li>
+  <li>Gere, J. M. and Goodno, B. J. (2018). Mechanics of Materials, 9th ed. Cengage. Ch. 9 (deflections) and Ch. 10 (statically indeterminate beams).</li>
+  <li>American Wood Council (2018). National Design Specification (NDS) Supplement: Design Values for Wood Construction. Use it for the E of the species and grade you specify.</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,sig,svg,pal}=AK;
+/* W-shapes: nominal weight (lb/ft), Ix (in^4), Sx (in^3), d (in). AISC Shapes Database v16.0. */
+const STEEL={W8X18:[18,61.9,15.2,8.14],W10X22:[22,118,23.2,10.2],W12X19:[19,130,21.3,12.2],W12X26:[26,204,33.4,12.2],W14X22:[22,199,29.0,13.7],
+ W16X26:[26,301,38.4,15.7],W16X31:[31,375,47.2,15.9],W18X35:[35,510,57.6,17.7],W18X40:[40,612,68.4,17.9],W21X44:[44,843,81.6,20.7],W24X55:[55,1350,114,23.6]};
+const MATS={steel:[29000,'Structural steel, E = 29,000 ksi'],dfl:[1600,'Douglas fir-larch No. 2, E = 1,600 ksi (typical)'],sp:[1400,'Southern pine No. 2, E = 1,400 ksi (typical)'],
+ lvl:[2000,'LVL 2.0E, E = 2,000 ksi (typical)'],glu:[1800,'Glulam 24F-1.8E, E = 1,800 ksi (typical)'],cust:[0,'Custom E']};
+/* dressed (actual) dimensions b x d in inches */
+const WOOD={'2x8':[1.5,7.25],'2x10':[1.5,9.25],'2x12':[1.5,11.25],'4x10':[3.5,9.25],'4x12':[3.5,11.25],'6x10':[5.5,9.5],'6x12':[5.5,11.5],'gl12':[5.125,12],'gl15':[5.125,15],cust:[0,0]};
+const WOODL={'2x8':'2x8 (1.5 x 7.25 in)','2x10':'2x10 (1.5 x 9.25 in)','2x12':'2x12 (1.5 x 11.25 in)','4x10':'4x10 (3.5 x 9.25 in)','4x12':'4x12 (3.5 x 11.25 in)','6x10':'6x10 (5.5 x 9.5 in)','6x12':'6x12 (5.5 x 11.5 in)','gl12':'Glulam 5-1/8 x 12 in','gl15':'Glulam 5-1/8 x 15 in',cust:'Custom b x d'};
+const SUPS={ss:'Simply supported',cant:'Cantilever (fixed at A, free at B)',ff:'Fixed at both ends',prop:'Propped cantilever (fixed at A, roller at B)'};
+const SUPS_SHORT={ss:'Simple',cant:'Cantilever',ff:'Fixed-fixed',prop:'Propped'};
+const BC={ss:['y0','m0','yL','mL'],cant:['y0','t0','mL','vL'],ff:['y0','t0','yL','tL'],prop:['y0','t0','yL','mL']};
+const BCTEX={y0:'y(0)=0',t0:"y'(0)=0",m0:'M(0)=0',yL:'y(L)=0',tL:"y'(L)=0",mL:'M(L)=0',vL:'V(L)=0'};
+/* handbook closed forms for a full-span uniform load: [M coefficient (x wL^2), location text, deflection coefficient (x wL^4/EI), table text] */
+const HB={ss:[1/8,'midspan',5/384,'5wL^4/384EI'],cant:[1/2,'fixed end',1/8,'wL^4/8EI'],ff:[1/12,'fixed ends',1/384,'wL^4/384EI'],prop:[1/8,'fixed end',0.0054161,'wL^4/185EI']};
+
+/* ---------- pure calculation ---------- */
+const pos=x=>x>0?x:0;
+/* AK.form: [hidden] loses to .grid2{display:grid}, so put show() on each field of a grid */
+const G2=(show,fields)=>({grid:2,fields:fields.map(x=>Object.assign({},x,{show}))});
+function gauss(A,b){const n=b.length;const M=A.map((r,i)=>[...r,b[i]]);
+ for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;if(!(Math.abs(M[p][c])>1e-14))return null;[M[c],M[p]]=[M[p],M[c]];
+  for(let r=0;r<n;r++)if(r!==c){const m=M[r][c]/M[c][c];for(let k=c;k<=n;k++)M[r][k]-=m*M[c][k]}}
+ const u=M.map((r,i)=>r[n]/r[i]);return u.every(Number.isFinite)?u:null}
+/* model in kip, ft: returns closed-form V, M, EI*theta, EI*y */
+function mk(sup,L,ld){
+ const Ml=x=>{let s=0;for(const p of ld.pts)s+=p.P*pos(x-p.a);for(const d of ld.dist)s+=d.w/2*(pos(x-d.a)**2-pos(x-d.b)**2);return s};
+ const Vl=(x,sd)=>{let s=0;for(const p of ld.pts)if(sd>0?x>=p.a:x>p.a)s+=p.P;for(const d of ld.dist)s+=d.w*(pos(x-d.a)-pos(x-d.b));return s};
+ const I1=x=>{let s=0;for(const p of ld.pts)s+=p.P*pos(x-p.a)**2/2;for(const d of ld.dist)s+=d.w/6*(pos(x-d.a)**3-pos(x-d.b)**3);return s};
+ const I2=x=>{let s=0;for(const p of ld.pts)s+=p.P*pos(x-p.a)**3/6;for(const d of ld.dist)s+=d.w/24*(pos(x-d.a)**4-pos(x-d.b)**4);return s};
+ const rows={y0:[[0,0,0,1],0],t0:[[0,0,1,0],0],m0:[[1,0,0,0],0],yL:[[L*L/2,L**3/6,L,1],I2(L)],tL:[[L,L*L/2,1,0],I1(L)],mL:[[1,L,0,0],Ml(L)],vL:[[0,1,0,0],Vl(L,1)]};
+ const bc=BC[sup]||BC.ss,u=gauss(bc.map(k=>rows[k][0]),bc.map(k=>rows[k][1]));if(!u)return null;const [M0,V0,C1,C2]=u;
+ return{M0,V0,C1,C2,rows,bc,Ml,Vl,I1,I2,V:(x,sd=1)=>V0-Vl(x,sd),M:x=>M0+V0*x-Ml(x),th:x=>C1+M0*x+V0*x*x/2-I1(x),y:x=>C2+C1*x+M0*x*x/2+V0*x**3/6-I2(x)}}
+function loadsOf(S,L,wsw,scale=1){const cl=x=>Math.min(L,Math.max(0,x*scale));const pts=[],dist=[];let clamped=false;
+ [[S.P1,S.a1],[S.P2,S.a2],[S.P3,S.a3]].forEach(([P,a],i)=>{if(Number.isFinite(P)&&P!==0&&Number.isFinite(a)){if(a*scale<0||a*scale>L)clamped=true;pts.push({P,a:cl(a),i:i+1})}});
+ if(Number.isFinite(S.w)&&S.w!==0){let a=0,b=L;if(S.wMode==='part'){a=cl(S.wa);b=cl(S.wb);if(S.wa<0||S.wb*scale>L)clamped=true}if(b>a)dist.push({w:S.w,a,b})}
+ if(wsw>0)dist.push({w:wsw,a:0,b:L,sw:true});return{pts,dist,clamped}}
+/* evaluate extremes (and optionally arrays) */
+function analyze(sup,L,ld,EI,N=1200,arrays=false){const m=mk(sup,L,ld);if(!m)return null;
+ let xs=[];for(let i=0;i<=N;i++)xs.push(L*i/N);ld.pts.forEach(p=>xs.push(p.a));ld.dist.forEach(d=>xs.push(d.a,d.b));
+ xs=[...new Set(xs.map(x=>+x.toFixed(10)))].filter(x=>x>=0&&x<=L).sort((a,b)=>a-b);
+ let vmax={v:0,x:0},mp={v:-Infinity,x:0},mn={v:Infinity,x:0},dmax={v:0,x:0};
+ const chk=x=>{const v=m.M(x);if(v>mp.v)mp={v,x};if(v<mn.v)mn={v,x}};
+ for(let i=0;i<xs.length;i++){const x=xs[i];for(const sd of[-1,1]){const v=m.V(x,sd);if(Math.abs(v)>Math.abs(vmax.v)+1e-12)vmax={v,x}}chk(x);
+  const yv=m.y(x);if(Math.abs(yv)>Math.abs(dmax.v))dmax={v:yv,x};
+  if(i<xs.length-1){const x2=xs[i+1],v1=m.V(x,1),v2=m.V(x2,-1);if(v1*v2<0)chk(x+v1/(v1-v2)*(x2-x));
+   const t1=m.th(x),t2=m.th(x2);if(t1*t2<0){let lo=x,hi=x2,flo=t1;for(let k=0;k<60;k++){const mid=(lo+hi)/2,fm=m.th(mid);if((fm>0)===(flo>0)){lo=mid;flo=fm}else hi=mid}
+    const xr=(lo+hi)/2,yr=m.y(xr);if(Math.abs(yr)>Math.abs(dmax.v))dmax={v:yr,x:xr}}}}
+ const total=m.Vl(L,1),RA=m.V0,RB=(sup==='cant')?0:total-m.V0,MB=m.M(L);
+ const o={m,xs,total,RA,RB,MA:m.M0,MB,vmax,mp,mn,dIn:dmax.v/EI*12,dx:dmax.x};
+ if(arrays)o.arr=xs.map(x=>({x,M:m.M(x),y:m.y(x)/EI*12}));return o}
+function props(S){const E=S.mat==='cust'?S.Ec:(MATS[S.mat]||MATS.steel)[0];let I,Sm,wsw,name,dIn;
+ if(STEEL[S.sec]){const p=STEEL[S.sec];I=p[1];Sm=p[2];wsw=p[0];dIn=p[3];name=S.sec.replace('X','x')}
+ else if(S.sec==='rect'){const wd=S.wsz==='cust'?[S.b,S.d]:(WOOD[S.wsz]||WOOD['2x10']);const b=wd[0]*Math.max(1,Math.round(S.ply||1)),d=wd[1];I=b*d**3/12;Sm=b*d*d/6;wsw=b*d/144*S.dens;dIn=d;
+  name=(S.ply>1?`${Math.round(S.ply)}-ply `:'')+(S.wsz==='cust'?`${f(wd[0],3)} x ${f(d,2)} in`:WOODL[S.wsz])}
+ else{I=S.Ic;Sm=S.Sc;wsw=S.swC;dIn=NaN;name=`Custom (I = ${f(S.Ic,1)} in4)`}
+ return{E,I,Sm,wsw,name,dIn}}
+function calc(S){const L=+S.L,pr=props(S),EI=pr.E*pr.I/144,lims=[360,240,180];
+ const r={L,...pr,EI,sup:S.sup,ok:false};
+ if(!(L>0&&EI>0&&Number.isFinite(EI))){r.err='Span, E and I must all be positive.';return r}
+ const wsw=S.sw?pr.wsw/1000:0;r.wsw=wsw;const ld=loadsOf(S,L,wsw);r.ld=ld;
+ const a=analyze(S.sup,L,ld,EI);if(!a){r.err='The support conditions could not be solved.';return r}
+ Object.assign(r,a,{ok:true});
+ r.Lref=(S.sup==='cant'&&S.cant2)?2*L:L;r.lim=lims.map(n=>({n,d:r.Lref*12/n}));r.ratio=r.Lref*12/Math.abs(r.dIn);
+ r.allow=r.Lref*12/S.lim;r.pass=Math.abs(r.dIn)<=r.allow+1e-12;
+ r.Mabs=Math.abs(r.mp.v)>=Math.abs(r.mn.v)?r.mp:r.mn;r.fb=Math.abs(r.Mabs.v)*12/pr.Sm;
+ r.eq=r.RA+r.RB-r.total;
+ // handbook check on the uniform part when it spans the full beam
+ const wu=ld.dist.filter(d=>d.a<=1e-9&&d.b>=L-1e-9).reduce((s,d)=>s+d.w,0);const part=ld.dist.some(d=>!(d.a<=1e-9&&d.b>=L-1e-9));
+ if(wu>0){const h=HB[S.sup]||HB.ss,au=analyze(S.sup,L,{pts:[],dist:[{w:wu,a:0,b:L}]},EI,400);
+  r.hb={w:wu,Mf:h[0]*wu*L*L,Df:h[2]*wu*L**4/EI*12,Mm:Math.max(Math.abs(au.mp.v),Math.abs(au.mn.v)),Dm:Math.abs(au.dIn),loc:h[1],txt:h[3],cM:h[0],cD:h[2]}}
+ r.partOnly=part&&!wu;return r}
+
+/* ---------- figure ---------- */
+function arrowDown(s,x,yTop,yBot,col,w=2.4){svg('line',{x1:x,y1:yTop,x2:x,y2:yBot-7,stroke:col,'stroke-width':w},s);svg('path',{d:`M${x-5},${yBot-9} L${x},${yBot} L${x+5},${yBot-9} Z`,fill:col},s)}
+function arrowUp(s,x,yBot,yTop,col,w=2.4){svg('line',{x1:x,y1:yBot,x2:x,y2:yTop+7,stroke:col,'stroke-width':w},s);svg('path',{d:`M${x-5},${yTop+9} L${x},${yTop} L${x+5},${yTop+9} Z`,fill:col},s)}
+function draw(S,r){const P=pal(),s=$('#bm');s.innerHTML='';
+ svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const LC=P.bad,RC=P.ok,DC='#3f7cac',SW=P.dark?'#7d8ea3':'#8a95a5',BEAM=P.dark?'#9aa8ba':'#4a5568';
+ const H={stroke:P.fig,'stroke-width':4,'paint-order':'stroke','stroke-linejoin':'round'};
+ const x0=100,x1=740,yb=318,bh=12,sx=(x1-x0)/(r.L>0?r.L:1),X=x=>x0+x*sx;
+ if(!r.ok){svg('text',{x:420,y:300,'text-anchor':'middle','font-size':18,fill:P.bad,text:r.err||'Check inputs'},s);return}
+ const ld=r.ld;
+ // deflected shape (exaggerated) behind the beam
+ const m=r.m,dmaxAbs=Math.abs(r.dIn)||1,amp=52,ex=dmaxAbs>0?amp/(dmaxAbs/12*sx):0;
+ let dp='';for(let i=0;i<=160;i++){const x=r.L*i/160,yy=m.y(x)/r.EI*12;dp+=(i?'L':'M')+X(x).toFixed(1)+','+(yb-yy/dmaxAbs*amp).toFixed(1)}
+ if(Math.abs(r.dIn)>0)svg('path',{d:dp,fill:'none',stroke:DC,'stroke-width':2.5,'stroke-dasharray':'9 6'},s);
+ // beam
+ svg('rect',{x:x0,y:yb-bh/2,width:x1-x0,height:bh,fill:BEAM,rx:2},s);
+ // supports
+ const ground=(x,y,w)=>{svg('line',{x1:x-w,y1:y,x2:x+w,y2:y,stroke:P.mute,'stroke-width':2},s);for(let k=-w+6;k<=w;k+=9)svg('line',{x1:k+x,y1:y,x2:k+x-7,y2:y+8,stroke:P.mute,'stroke-width':1.3},s)};
+ const pin=(x,roller)=>{const t=yb+bh/2;svg('path',{d:`M${x},${t} L${x-17},${t+28} L${x+17},${t+28} Z`,fill:P.card,stroke:P.ink,'stroke-width':2},s);
+  if(roller){[-9,9].forEach(o=>svg('circle',{cx:x+o,cy:t+34,r:5,fill:P.card,stroke:P.ink,'stroke-width':1.8},s));ground(x,t+40,26)}else ground(x,t+29,26)};
+ const wall=(x,dir)=>{const wx=dir<0?x-16:x;svg('rect',{x:wx,y:yb-56,width:16,height:112,fill:P.dark?'#3a4658':'#c9c4b8'},s);svg('line',{x1:x,y1:yb-56,x2:x,y2:yb+56,stroke:P.ink,'stroke-width':2.5},s);
+  for(let k=yb-52;k<yb+56;k+=11)svg('line',{x1:dir<0?x-16:x+16,y1:k+8,x2:dir<0?x-4:x+4,y2:k,stroke:P.mute,'stroke-width':1.2},s)};
+ const sup=S.sup;
+ if(sup==='ss'){pin(x0,false);pin(x1,true)}else if(sup==='cant'){wall(x0,-1)}else if(sup==='ff'){wall(x0,-1);wall(x1,1)}else{wall(x0,-1);pin(x1,true)}
+ // loads
+ let top=yb-bh/2;
+ const swd=ld.dist.find(d=>d.sw);if(swd){svg('rect',{x:x0,y:top-9,width:x1-x0,height:9,fill:SW,'fill-opacity':.55},s);top-=9}
+ const ud=ld.dist.find(d=>!d.sw);
+ if(ud){const h=40,xa=X(ud.a),xb=X(ud.b),up=ud.w<0;svg('rect',{x:xa,y:top-h,width:xb-xa,height:h,fill:LC,'fill-opacity':.12,stroke:LC,'stroke-width':1.5},s);
+  const n=Math.max(2,Math.round((xb-xa)/34));for(let k=0;k<=n;k++){const xx=xa+(xb-xa)*k/n;if(up)arrowUp(s,xx,top-2,top-h+2,LC,1.6);else arrowDown(s,xx,top-h+2,top,LC,1.6)}
+  svg('text',{x:(xa+xb)/2,y:top-h-8,'text-anchor':'middle','font-size':15,'font-weight':600,fill:LC,...H,text:`w = ${f(ud.w,3)} k/ft`+(S.wMode==='part'?`  (${f(ud.a,1)} to ${f(ud.b,1)} ft)`:'')},s)}
+ const Pm=Math.max(...ld.pts.map(p=>Math.abs(p.P)),1e-9);const sorted=[...ld.pts].sort((a,b)=>a.a-b.a);let lastX=-1e9,lvl=0;
+ sorted.forEach(p=>{const len=40+56*Math.abs(p.P)/Pm,xx=X(p.a);
+  if(p.P>0)arrowDown(s,xx,top-len,top,LC,3);else arrowUp(s,xx,top-2,top-len,LC,3)});
+ sorted.forEach(p=>{const xx=X(p.a);if(xx-lastX<150)lvl++;else lvl=0;lastX=xx;
+  svg('text',{x:Math.min(730,Math.max(110,xx)),y:top-104-lvl*18,'text-anchor':'middle','font-size':14,'font-weight':600,fill:LC,...H,text:`P${p.i} = ${f(p.P,1)} k @ ${f(p.a,1)} ft`},s)});
+ // reactions labels
+ const lab=(x,lines,anchor)=>lines.forEach((t,i)=>svg('text',{x,y:yb+70+i*18,'text-anchor':anchor,'font-size':14,'font-weight':i?400:600,fill:RC,...H,text:t},s));
+ const Ltxt=[`R_A = ${f(r.RA,2)} k`];if(sup!=='ss')Ltxt.push(`M_A = ${f(r.MA,1)} k-ft`);lab(x0-4,Ltxt,'start');
+ if(sup!=='cant'){const Rt=[`R_B = ${f(r.RB,2)} k`];if(sup==='ff')Rt.push(`M_B = ${f(r.MB,1)} k-ft`);lab(x1+4,Rt,'end')}
+ // deflection marker
+ if(Math.abs(r.dIn)>0){const xd=X(r.dx),yd=yb-(r.dIn/dmaxAbs)*amp;svg('circle',{cx:xd,cy:yd,r:5,fill:DC},s);
+  const tx=Math.min(700,Math.max(200,xd));svg('text',{x:tx,y:r.dIn<0?yd+24:yd-14,'text-anchor':'middle','font-size':14,'font-weight':600,fill:DC,...H,text:`Δmax = ${f(Math.abs(r.dIn),3)} in @ ${f(r.dx,2)} ft  (shape ×${sig(ex,2)})`},s)}
+ // span dimension
+ const defs=svg('defs',{},s),mm=svg('marker',{id:'arb',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:P.ink},mm);
+ const dy=478;svg('line',{x1:x0,y1:dy,x2:x1,y2:dy,stroke:P.ink,'stroke-width':1.5,'marker-start':'url(#arb)','marker-end':'url(#arb)'},s);
+ [x0,x1].forEach(x=>svg('line',{x1:x,y1:yb+50,x2:x,y2:dy+8,stroke:P.mute,'stroke-width':1,'stroke-dasharray':'3 3'},s));
+ ld.pts.forEach(p=>svg('line',{x1:X(p.a),y1:dy-7,x2:X(p.a),y2:dy+7,stroke:P.mute,'stroke-width':1.5},s));
+ svg('text',{x:(x0+x1)/2,y:dy-8,'text-anchor':'middle','font-size':16,fill:P.ink,'font-weight':600,text:`L = ${f(r.L,2)} ft  ·  ${r.name}  ·  E = ${f(r.E,0)} ksi`},s);
+ svg('text',{x:x0,y:yb-bh/2-4,'font-size':13,fill:P.mute,'text-anchor':'end',dx:-22,text:'A'},s);svg('text',{x:x1+22,y:yb-bh/2-4,'font-size':13,fill:P.mute,text:'B'},s);
+ AK.legend($('#legend'),[[LC,'Applied load'],[SW,'Self-weight'],[DC,'Deflected shape (exaggerated)',true],[RC,'Reactions']]);
+}
+
+/* ---------- live proof (Part 1) ---------- */
+function live(S,r){if(!r.ok){AK.steps($('#live'),[{t:'Inputs cannot be analysed',x:r.err}]);return}
+ const ld=r.ld,m=r.m,L=r.L;
+ const lt=[...ld.pts.map(p=>`P_${p.i}=${tf(p.P,2)}\\ \\text{k at }a_${p.i}=${tf(p.a,2)}`),...ld.dist.map(d=>`${d.sw?'w_{sw}':'w'}=${tf(d.w,4)}\\ \\text{k/ft on }${tf(d.a,2)}\\text{–}${tf(d.b,2)}`)];
+ const st=[
+ {t:'Flexural stiffness',tex:`EI=\\frac{E\\,I}{144}=\\frac{${tf(r.E,0)}\\times${tf(r.I,2)}}{144}=${tf(r.EI,0)}\\ \\text{kip·ft}^2`,x:`Section: ${r.name}. E in ksi, I in in⁴; 144 in²/ft² converts to kip·ft².`},
+ S.sw&&{t:'Self-weight',tex:`w_{sw}=${tf(r.wsw*1000,1)}\\ \\text{lb/ft}=${tf(r.wsw,4)}\\ \\text{k/ft}`,x:STEEL[S.sec]?'Nominal weight of the W-shape.':S.sec==='rect'?`b·d/144 × ${f(S.dens,0)} pcf (typical density, replace with your species).`:'Entered value.'},
+ {t:'Loads on the span',tex:lt.length?lt.join(',\\quad '):'\\text{no load}',x:`Total downward load ΣP + Σw(b−a) = ${f(r.total,3)} kips.`},
+ {t:'Moment in terms of the end actions',tex:`M(x)=M_0+V_0x-\\sum P_i\\langle x-a_i\\rangle-\\sum\\tfrac{w}{2}\\left(\\langle x-a\\rangle^2-\\langle x-b\\rangle^2\\right)`,x:'M₀ and V₀ are the internal moment and shear just right of end A.'},
+ {t:`Boundary conditions (${SUPS_SHORT[S.sup]})`,tex:m.bc.map(k=>BCTEX[k]).join(',\\quad '),x:'Four conditions for the four unknowns M₀, V₀, EIθ₀ and EIy₀.'},
+ {t:'Compatibility equations at end B',tex:m.bc.filter(k=>/L$/.test(k)).map(k=>{const [row,rhs]=m.rows[k];const lab=['M_0','V_0','EI\\theta_0','EIy_0'];
+  return row.map((c,i)=>c?`${tf(c,2)}\\,${lab[i]}`:'').filter(Boolean).join('+').replace(/\+-/g,'-')+`=${tf(rhs,2)}`}).join(',\\qquad '),x:'Right-hand sides are the load integrals M_load(L), ∫M_load and ∬M_load at x = L, all in kip and ft.'},
+ {t:'Solved end actions',tex:`M_0=${tf(m.M0,3)}\\ \\text{k·ft},\\quad V_0=${tf(m.V0,3)}\\ \\text{k},\\quad EI\\theta_0=${tf(m.C1,2)},\\quad EIy_0=${tf(m.C2,2)}`},
+ {t:'Reactions and equilibrium',tex:`R_A=V_0=${tf(r.RA,3)}\\ \\text{k}`+(S.sup!=='cant'?`,\\ R_B=\\Sigma W-V_0=${tf(r.RB,3)}\\ \\text{k}`:'')+(S.sup!=='ss'?`,\\ M_A=${tf(r.MA,2)}\\ \\text{k·ft}`:'')+(S.sup==='ff'?`,\\ M_B=${tf(r.MB,2)}`:'')+`,\\quad \\Sigma F_y=${tf(r.eq,6)}`,x:'Negative moments are hogging (tension on top).'},
+ {t:'Maximum shear',tex:`|V|_{max}=${tf(Math.abs(r.vmax.v),3)}\\ \\text{k at }x=${tf(r.vmax.x,2)}\\ \\text{ft}`},
+ {t:'Maximum moments (where V = 0 or at a load)',tex:`M^+_{max}=${tf(Math.max(0,r.mp.v),3)}\\ \\text{k·ft at }x=${tf(r.mp.x,3)},\\qquad M^-_{max}=${tf(Math.min(0,r.mn.v),3)}\\ \\text{k·ft at }x=${tf(r.mn.x,3)}`,x:`Bending stress for information: f_b = |M|·12/S = ${f(Math.abs(r.Mabs.v),2)}×12/${f(r.Sm,2)} = ${f(r.fb,2)} ksi (not a strength check).`},
+ {t:'Maximum deflection (where y′ = 0)',tex:`\\Delta_{max}=\\frac{12\\,|EIy(x^*)|}{EI}=${tf(Math.abs(r.dIn),4)}\\ \\text{in at }x^*=${tf(r.dx,3)}\\ \\text{ft}`,x:`${r.dIn<0?'Downward':'Upward'} deflection.`},
+ {t:'Serviceability limits',tex:r.lim.map(l=>`\\frac{L}{${l.n}}=${tf(l.d,3)}`).join(',\\ ')+`\\ \\text{in},\\qquad \\frac{L}{\\Delta}=${tf(r.ratio,0)}`,x:`${S.sup==='cant'&&S.cant2?'Cantilever: L taken as 2 × span. ':''}Selected limit L/${S.lim} = ${f(r.allow,3)} in: ${r.pass?'meets':'does not meet'}.`}];
+ if(r.hb){const h=r.hb;st.push({t:'Handbook check, full-span uniform load alone (AISC Table 3-23)',tex:`M=${tf(h.cM,5)}wL^2=${tf(h.Mf,3)}\\ (\\text{model }${tf(h.Mm,3)}),\\quad \\Delta=${tf(h.cD,6)}\\frac{wL^4}{EI}=${tf(h.Df,4)}\\ \\text{in}\\ (\\text{model }${tf(h.Dm,4)})`,x:`w = ${f(h.w,4)} k/ft, handbook ${h.txt.replace('^4','⁴')}, moment at ${h.loc}. Equal results confirm the compatibility solution.`})}
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+const alpha=(c,a)=>c.startsWith('#')?c+Math.round(a*255).toString(16).padStart(2,'0'):c.replace(/^rgb\((.*)\)$/,`rgba($1, ${a})`);
+function curves(S,r,sup,N=300){const a=analyze(sup,r.L,r.ld,r.EI,N,true);return a}
+function cfgV(P){const r=APP.R;const o=AK.chartBase(P,'Distance from A, x (ft)','Shear V (kips)');if(!r||!r.ok)return{type:'line',data:{datasets:[]},options:o};
+ const pts=[];r.xs.filter((x,i)=>i%4===0||r.ld.pts.some(p=>Math.abs(p.a-x)<1e-9)||r.ld.dist.some(d=>Math.abs(d.a-x)<1e-9||Math.abs(d.b-x)<1e-9)||i===r.xs.length-1).forEach(x=>{pts.push({x,y:r.m.V(x,-1)});pts.push({x,y:r.m.V(x,1)})});
+ pts[0].y=0;pts.push({x:r.L,y:0});o.scales.x.min=0;o.scales.x.max=r.L;
+ return{type:'line',data:{datasets:[{label:'V(x)',data:pts,borderColor:P.series[0],backgroundColor:alpha(P.series[0],.13),fill:'origin',borderWidth:2.5,pointRadius:0,tension:0},
+  {label:'Max |V|',type:'scatter',data:[{x:r.vmax.x,y:r.vmax.v}],backgroundColor:P.bad,pointRadius:7}]},options:o}}
+function cfgM(P){const r=APP.R,S=APP.S;const o=AK.chartBase(P,'Distance from A, x (ft)','Moment M (kip-ft)');if(!r||!r.ok)return{type:'line',data:{datasets:[]},options:o};
+ const cols={ss:P.series[2],cant:P.series[4],ff:P.series[3],prop:P.series[5]};const ds=[];
+ Object.keys(SUPS).forEach(k=>{const a=k===S.sup?{arr:r.xs.filter((x,i)=>i%3===0||i===r.xs.length-1).map(x=>({x,M:r.m.M(x)}))}:curves(S,r,k,240);if(!a)return;
+  ds.push({label:SUPS_SHORT[k],data:a.arr.map(p=>({x:p.x,y:p.M})),borderColor:k===S.sup?P.series[0]:cols[k],borderWidth:k===S.sup?3:1.4,borderDash:k===S.sup?[]:[5,4],pointRadius:0,fill:k===S.sup?'origin':false,backgroundColor:alpha(P.series[0],.1)})});
+ ds.push({label:'Extremes',type:'scatter',data:[r.mp.v>0?{x:r.mp.x,y:r.mp.v}:null,r.mn.v<0?{x:r.mn.x,y:r.mn.v}:null].filter(Boolean),backgroundColor:P.bad,pointRadius:7});
+ o.scales.x.min=0;o.scales.x.max=r.L;return{type:'line',data:{datasets:ds},options:o}}
+function cfgY(P){const r=APP.R,S=APP.S;const o=AK.chartBase(P,'Distance from A, x (ft)','Deflection y (in)');if(!r||!r.ok)return{type:'line',data:{datasets:[]},options:o};
+ const cols={ss:P.series[2],cant:P.series[4],ff:P.series[3],prop:P.series[5]};const ds=[];
+ Object.keys(SUPS).forEach(k=>{const a=k===S.sup?{arr:r.xs.filter((x,i)=>i%3===0||i===r.xs.length-1).map(x=>({x,y:r.m.y(x)/r.EI*12}))}:curves(S,r,k,240);if(!a)return;
+  ds.push({label:SUPS_SHORT[k],data:a.arr.map(p=>({x:p.x,y:p.y})),borderColor:k===S.sup?P.series[0]:cols[k],borderWidth:k===S.sup?3:1.4,borderDash:k===S.sup?[]:[5,4],pointRadius:0})});
+ [[360,P.bad],[240,P.gold]].forEach(([n,c])=>ds.push({label:`-L/${n}`,data:[{x:0,y:-r.Lref*12/n},{x:r.L,y:-r.Lref*12/n}],borderColor:c,borderDash:[7,5],borderWidth:1.6,pointRadius:0}));
+ ds.push({label:'Max deflection',type:'scatter',data:[{x:r.dx,y:r.dIn}],backgroundColor:P.bad,pointRadius:7});
+ const span=Math.max(2.5*Math.abs(r.dIn),1.4*r.Lref*12/240,0.05);if(r.dIn<=0){o.scales.y.min=-span;o.scales.y.max=0.25*span}else{o.scales.y.max=span;o.scales.y.min=-0.25*span}
+ o.scales.x.min=0;o.scales.x.max=r.L;return{type:'line',data:{datasets:ds},options:o}}
+function cfgS(P){const r=APP.R,S=APP.S;const o=AK.chartBase(P,'Span L (ft)','Maximum deflection (in)');if(!r||!r.ok)return{type:'line',data:{datasets:[]},options:o};
+ const xs=[],d=[];for(let k=0;k<=40;k++){const Ls=r.L*(0.5+k/40);xs.push(Ls);const ld=loadsOf(S,Ls,r.wsw,Ls/r.L),a=analyze(S.sup,Ls,ld,r.EI,200);d.push({x:Ls,y:a?Math.abs(a.dIn):NaN})}
+ const f2=S.sup==='cant'&&S.cant2?2:1;
+ const ds=[{label:'Δmax',data:d,borderColor:P.series[0],borderWidth:3,pointRadius:0},
+  ...[[360,P.bad],[240,P.gold],[180,P.series[3]]].map(([n,c])=>({label:`L/${n}`,data:xs.map(x=>({x,y:f2*x*12/n})),borderColor:c,borderDash:[6,4],borderWidth:1.8,pointRadius:0})),
+  {label:'This design',type:'scatter',data:[{x:r.L,y:Math.abs(r.dIn)}],backgroundColor:P.bad,pointRadius:7}];
+ o.scales.y.min=0;o.scales.x.min=xs[0];o.scales.x.max=xs[xs.length-1];return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'structural.beam-analysis',
+ defaults:{proj:'Municipal building, 2nd floor beam B-3 (sample)',by:'',sup:'ss',L:24,sec:'W18X35',mat:'steel',Ec:29000,wsz:'2x12',ply:1,b:3.5,d:11.25,dens:35,Ic:500,Sc:60,swC:30,
+  w:0.8,wMode:'full',wa:0,wb:12,P1:6,a1:8,P2:0,a2:16,P3:0,a3:20,sw:true,lim:360,cant2:true},
+ forms:{
+  '#inSup':[{k:'sup',label:'Support type',type:'select',options:Object.entries(SUPS)},
+   {k:'L',label:'Span L',unit:'ft',type:'range',min:1,max:200,smin:4,smax:60,step:0.25}],
+  '#inSec':[{k:'sec',label:'Section',type:'select',options:[...Object.keys(STEEL).map(k=>[k,`${k.replace('X','x')}  (Ix = ${STEEL[k][1]} in⁴)`]),['rect','Rectangular timber or glulam, b x d'],['cust','Custom I and S']]},
+   {k:'wsz',label:'Timber size (dressed)',type:'select',options:Object.keys(WOOD).map(k=>[k,WOODL[k]]),show:S=>S.sec==='rect'},
+   G2(S=>S.sec==='rect'&&S.wsz==='cust',[{k:'b',label:'Width b',unit:'in',type:'number',min:0.5,max:24,step:0.125},{k:'d',label:'Depth d',unit:'in',type:'number',min:1,max:72,step:0.125}]),
+   G2(S=>S.sec==='rect',[{k:'ply',label:'Plies',type:'number',min:1,max:6,step:1},{k:'dens',label:'Density',unit:'pcf',type:'number',min:20,max:60,step:1}]),
+   G2(S=>S.sec==='cust',[{k:'Ic',label:'I',unit:'in⁴',type:'number',min:0.1,max:100000,step:0.1},{k:'Sc',label:'S',unit:'in³',type:'number',min:0.1,max:10000,step:0.1}]),
+   {k:'swC',label:'Self-weight',unit:'lb/ft',type:'number',min:0,max:2000,step:1,show:S=>S.sec==='cust'},
+   {k:'mat',label:'Material (modulus E)',type:'select',options:Object.entries(MATS).map(([k,v])=>[k,v[1]])},
+   {k:'Ec',label:'Custom E',unit:'ksi',type:'number',min:100,max:40000,step:10,show:S=>S.mat==='cust'},
+   {k:'sw',label:'Include self-weight',type:'check'},
+   {html:'<p class="note">W-shape properties: AISC Shapes Database v16.0. Wood E values and the 35 pcf density are typical; confirm with the NDS Supplement or manufacturer.</p>'}],
+  '#inW':[{k:'w',label:'Uniform load w',unit:'k/ft',type:'range',min:-20,max:50,smin:0,smax:5,step:0.01,hint:'Superimposed load excluding self-weight. 1 k/ft = 1,000 lb/ft.'},
+   {k:'wMode',label:'Extent',type:'seg',options:[['full','Full span'],['part','Partial patch']]},
+   G2(S=>S.wMode==='part',[{k:'wa',label:'Starts at',unit:'ft',type:'number',min:0,max:200,step:0.25},{k:'wb',label:'Ends at',unit:'ft',type:'number',min:0,max:200,step:0.25}])],
+  '#inP':[{grid:2,fields:[{k:'P1',label:'P1',unit:'k',type:'number',min:-500,max:500,step:0.1},{k:'a1',label:'at a1',unit:'ft',type:'number',min:0,max:200,step:0.25}]},
+   {grid:2,fields:[{k:'P2',label:'P2',unit:'k',type:'number',min:-500,max:500,step:0.1},{k:'a2',label:'at a2',unit:'ft',type:'number',min:0,max:200,step:0.25}]},
+   {grid:2,fields:[{k:'P3',label:'P3',unit:'k',type:'number',min:-500,max:500,step:0.1},{k:'a3',label:'at a3',unit:'ft',type:'number',min:0,max:200,step:0.25}]},
+   {html:'<p class="hint">Downward positive.</p>'}],
+  '#inLim':[{k:'lim',label:'Limit for the status check',type:'select',options:[[360,'L/360 (floor live load)'],[240,'L/240 (floor total load, roofs with ceilings)'],[180,'L/180 (roofs without ceilings, total load)']]},
+   {k:'cant2',label:'Cantilever: use 2 × span as L in the limit',type:'check',show:S=>S.sup==='cant'},
+   {html:'<p class="note">Ratios from IBC Table 1604.3. Apply to the load component and code edition governing the project.</p>'}]},
+ calc,
+ render(S,r){
+  if(!r.ok){$('#rv').textContent='-';$('#rs').textContent=r.err||'';const st=$('#rst');st.hidden=false;st.className='status bad';st.textContent='Cannot analyse';AK.kpis($('#kpis'),[]);AK.warns($('#warns'),[{t:r.err,cls:'bad'}]);draw(S,r);return}
+  $('#rk').textContent=`Maximum deflection, ${SUPS_SHORT[S.sup].toLowerCase()} span`;$('#rv').textContent=f(Math.abs(r.dIn),3);$('#ru').textContent='in';
+  $('#rs').textContent=`L/Δ = ${Number.isFinite(r.ratio)?f(r.ratio,0):'∞'} · limit L/${S.lim} = ${f(r.allow,3)} in`;
+  const W=[];
+  if(!r.pass)W.push({t:`Δ = ${f(Math.abs(r.dIn),3)} in exceeds L/${S.lim} = ${f(r.allow,3)} in (${f(Math.abs(r.dIn)/r.allow*100,0)}%). Required I ≥ ${f(r.I*Math.abs(r.dIn)/r.allow,0)} in⁴ at this span and fixity.`,cls:'bad'});
+  else W.push({t:`Δ = ${f(Math.abs(r.dIn),3)} in ≤ L/${S.lim} = ${f(r.allow,3)} in (${f(Math.abs(r.dIn)/r.allow*100,0)}% of limit).`,cls:'ok'});
+  r.lim.forEach(l=>{if(l.n!==S.lim&&Math.abs(r.dIn)>l.d)W.push(`Also exceeds L/${l.n} = ${f(l.d,3)} in.`)});
+  if(r.ld.clamped)W.push('Load position outside 0 to L; clamped to the nearest end.');
+  if(S.wMode==='part'&&!(S.wb>S.wa))W.push('Patch end ≤ start; uniform load ignored.');
+  if(STEEL[S.sec]&&S.mat!=='steel')W.push('W-shape selected with a non-steel E.');
+  if(S.sec==='rect'&&S.mat==='steel')W.push('Timber section selected with steel E.');
+  if(S.sup==='ff'||S.sup==='prop')W.push({t:`Fixed-end moment ${f(Math.abs(r.MA),1)} k-ft assumes a fully restrained connection and support.`,cls:'warn'});
+  if(r.dIn>0)W.push('Net upward deflection. Check the uplift case and bracing of the compression flange.');
+  if(S.lim===360)W.push({t:'L/360 is normally a live-load limit; deflection shown is for all loads entered.',cls:'warn'});
+  AK.warns($('#warns'),W);
+  const st=$('#rst');st.hidden=false;st.className='status '+(r.pass?'ok':'bad');st.textContent=r.pass?`Meets L/${S.lim}`:`Does not meet L/${S.lim}`;
+  AK.kpis($('#kpis'),[{l:'Reaction R_A',v:f(r.RA,2),u:'k'},S.sup!=='cant'?{l:'Reaction R_B',v:f(r.RB,2),u:'k'}:{l:'Fixed-end moment M_A',v:f(r.MA,1),u:'k-ft'},
+   S.sup==='ff'||S.sup==='prop'?{l:'Fixed-end moment M_A',v:f(r.MA,1),u:'k-ft'}:null,S.sup==='ff'?{l:'Fixed-end moment M_B',v:f(r.MB,1),u:'k-ft'}:null,
+   {l:'Max |shear|',v:f(Math.abs(r.vmax.v),2),u:'k'},{l:`Max moment @ ${f(r.Mabs.x,2)} ft`,v:f(r.Mabs.v,1),u:'k-ft'},
+   r.mp.v>1e-9&&r.mn.v<-1e-9?{l:r.Mabs===r.mp?`Max hogging @ ${f(r.mn.x,2)} ft`:`Max sagging @ ${f(r.mp.x,2)} ft`,v:f(r.Mabs===r.mp?r.mn.v:r.mp.v,1),u:'k-ft'}:null,
+   {l:`Max deflection @ ${f(r.dx,2)} ft`,v:f(Math.abs(r.dIn),3),u:'in',cls:r.pass?'ok':'bad'},{l:'Span / deflection',v:Number.isFinite(r.ratio)?'L/'+f(r.ratio,0):'-'},{l:'f_b = M/S (info)',v:f(r.fb,1),u:'ksi'}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cV',cfgV);AK.chart('cM',cfgM);AK.chart('cY',cfgY);AK.chart('cS',cfgS)},
+ scenarios:{cols:[['Support',S=>SUPS_SHORT[S.sup]],['L (ft)',S=>f(S.L,2)],['Section',(S,r)=>r.name],['R_A (k)',(S,r)=>r.ok?f(r.RA,2):'-'],['M max (k-ft)',(S,r)=>r.ok?f(r.Mabs.v,1):'-'],['V max (k)',(S,r)=>r.ok?f(Math.abs(r.vmax.v),2):'-'],['Δ max (in)',(S,r)=>r.ok?f(Math.abs(r.dIn),3):'-'],['L/Δ',(S,r)=>r.ok&&Number.isFinite(r.ratio)?f(r.ratio,0):'-']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#bm'),1200);
+  const [cv,cm,cy,cs]=await Promise.all([AK.chartPNG(cfgV,640,260),AK.chartPNG(cfgM,640,260),AK.chartPNG(cfgY,640,260),AK.chartPNG(cfgS,640,260)]);
+  const ld=r.ld||{pts:[],dist:[]};
+  return{title:'Beam Shear, Moment and Deflection',short:'Beam analysis | shear, moment, deflection',filename:`Beam analysis ${S.proj||''} ${SUPS_SHORT[S.sup]} ${S.L}ft`,
+   headline:{label:`Maximum deflection (${SUPS_SHORT[S.sup].toLowerCase()} span)`,value:r.ok?`${f(Math.abs(r.dIn),3)} in  (L/${Number.isFinite(r.ratio)?f(r.ratio,0):'-'})`:'-',
+    side:r.ok?[`Limit L/${S.lim} = ${f(r.allow,3)} in: ${r.pass?'MEETS':'DOES NOT MEET'}`,`Max M = ${f(r.Mabs.v,1)} k-ft @ ${f(r.Mabs.x,2)} ft`,`Max V = ${f(Math.abs(r.vmax.v),2)} k`]:[]},
+   sections:[{h:'Inputs',kv:[['Support',SUPS[S.sup]],['Span L',`${f(S.L,2)} ft`],['Section',r.name],['Modulus E',`${f(r.E,0)} ksi`],['Moment of inertia I',`${f(r.I,2)} in4`],['Section modulus S',`${f(r.Sm,2)} in3`],
+     ['Uniform load',S.w?`${f(S.w,3)} k/ft ${S.wMode==='part'?`from ${f(S.wa,2)} to ${f(S.wb,2)} ft`:'full span'}`:'none'],
+     ...ld.pts.map(p=>[`Point load P${p.i}`,`${f(p.P,2)} k at ${f(p.a,2)} ft`]),['Self-weight',S.sw?`${f(r.wsw*1000,1)} lb/ft included`:'not included'],['Deflection limit',`L/${S.lim}${S.sup==='cant'&&S.cant2?' (L = 2 x cantilever)':''}`]]},
+    r.ok&&{h:'Results',kv:[['Reaction R_A',`${f(r.RA,3)} k`],...(S.sup!=='cant'?[['Reaction R_B',`${f(r.RB,3)} k`]]:[]),...(S.sup!=='ss'?[['Moment M_A',`${f(r.MA,2)} k-ft`]]:[]),...(S.sup==='ff'?[['Moment M_B',`${f(r.MB,2)} k-ft`]]:[]),
+     ['Max |shear|',`${f(Math.abs(r.vmax.v),3)} k at x = ${f(r.vmax.x,2)} ft`],['Max positive moment',`${f(Math.max(0,r.mp.v),2)} k-ft at x = ${f(r.mp.x,3)} ft`],['Max negative moment',`${f(Math.min(0,r.mn.v),2)} k-ft at x = ${f(r.mn.x,3)} ft`],
+     ['Max deflection',`${f(Math.abs(r.dIn),4)} in at x = ${f(r.dx,3)} ft`],...r.lim.map(l=>[`Limit L/${l.n}`,`${f(l.d,3)} in (${Math.abs(r.dIn)<=l.d?'meets':'exceeds'})`]),['Equilibrium residual',`${f(r.eq,6)} k`]]},
+    fig&&{h:'Beam elevation',image:fig,caption:'Load positions and supports to scale; arrow lengths proportional to load; deflected shape exaggerated; reactions in green.',maxH:300},
+    r.ok&&{h:'Computation',lines:[`1. EI = E I / 144 = ${f(r.E,0)} x ${f(r.I,2)} / 144 = ${f(r.EI,1)} kip-ft2`,
+     `2. Loads: ${[...ld.pts.map(p=>`P${p.i}=${f(p.P,2)} k @ ${f(p.a,2)} ft`),...ld.dist.map(d=>`${d.sw?'w_sw':'w'}=${f(d.w,4)} k/ft on ${f(d.a,2)}-${f(d.b,2)} ft`)].join('; ')||'none'}; total ${f(r.total,3)} k`,
+     `3. M(x) = M0 + V0 x - sum P<x-a> - sum w/2(<x-a>^2 - <x-b>^2); EI y = EIy0 + EIth0 x + M0 x^2/2 + V0 x^3/6 - integrals`,
+     `4. Boundary conditions (${SUPS_SHORT[S.sup]}): ${r.m.bc.map(k=>BCTEX[k]).join(', ')}`,
+     `5. Solved: M0 = ${f(r.m.M0,4)} k-ft, V0 = ${f(r.m.V0,4)} k, EI th0 = ${f(r.m.C1,3)}, EI y0 = ${f(r.m.C2,3)}`,
+     `6. Reactions: RA = ${f(r.RA,3)} k${S.sup!=='cant'?`, RB = ${f(r.RB,3)} k`:''}${S.sup!=='ss'?`, MA = ${f(r.MA,3)} k-ft`:''}${S.sup==='ff'?`, MB = ${f(r.MB,3)} k-ft`:''}; sum Fy residual ${f(r.eq,6)}`,
+     `7. Max |V| = ${f(Math.abs(r.vmax.v),3)} k; M+ = ${f(Math.max(0,r.mp.v),3)} k-ft @ ${f(r.mp.x,3)} ft; M- = ${f(Math.min(0,r.mn.v),3)} k-ft @ ${f(r.mn.x,3)} ft (V = 0 roots)`,
+     `8. Max deflection where y' = 0 (bisection): ${f(Math.abs(r.dIn),4)} in @ ${f(r.dx,3)} ft; L/D = ${Number.isFinite(r.ratio)?f(r.ratio,0):'-'}`,
+     r.hb&&`9. Handbook check (uniform ${f(r.hb.w,4)} k/ft alone, ${r.hb.txt}): formula ${f(r.hb.Df,4)} in vs model ${f(r.hb.Dm,4)} in; M formula ${f(r.hb.Mf,3)} vs model ${f(r.hb.Mm,3)} k-ft`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    cv&&{h:'Shear diagram',image:{url:cv,w:640,h:260},maxH:200},cm&&{h:'Moment diagram (all support types)',image:{url:cm,w:640,h:260},maxH:200},
+    cy&&{h:'Deflected shape (all support types)',image:{url:cy,w:640,h:260},maxH:200},cs&&{h:'Deflection against span',image:{url:cs,w:640,h:260},maxH:200}],
+   footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions. Elastic analysis only; strength, stability and connections not checked.'}}
+});
+}
+</script>
+</body>
+</html>
