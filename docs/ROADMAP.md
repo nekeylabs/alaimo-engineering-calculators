@@ -46,10 +46,7 @@ Shown as "Planned" on the site. To build one, follow [BUILDING-A-CALCULATOR.md](
 - **TSS removal in series**: Combined removal efficiency for BMPs in series. (N.J.A.C. 7:8)
 - **Sediment basin sizing**: Storage and surface area for temporary sediment basins. (NJ SESC)
 - **Groundwater recharge**: Annual recharge deficit for new development. (NJGRS)
-- **First-order decay**: Concentration and half-life for decaying contaminants. (Kinetics)
-- **Tank volume**: Volume of horizontal and vertical tanks at a gauged depth. (UST)
 - **Buffer & transition area**: Buffer areas and averaging for regulated features. (N.J.A.C. 7:7A)
-- **Air emissions estimate**: Emissions from activity data and emission factors. (AP-42)
 ### Construction Management & Inspection
 
 - **Rebar takeoff**: Bar weights, lengths and laps from a bar schedule. (CRSI)

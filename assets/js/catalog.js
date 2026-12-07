@@ -112,10 +112,10 @@ disciplines:[
  {slug:'tss-removal',title:'TSS removal in series',desc:'Combined removal efficiency for BMPs in series.',tags:['N.J.A.C. 7:8'],status:'planned'},
  {slug:'sediment-basin',title:'Sediment basin sizing',desc:'Storage and surface area for temporary sediment basins.',tags:['NJ SESC'],status:'planned'},
  {slug:'groundwater-recharge',title:'Groundwater recharge',desc:'Annual recharge deficit for new development.',tags:['NJGRS'],status:'planned'},
- {slug:'first-order-decay',title:'First-order decay',desc:'Concentration and half-life for decaying contaminants.',tags:['Kinetics'],status:'planned'},
- {slug:'tank-volume',title:'Tank volume',desc:'Volume of horizontal and vertical tanks at a gauged depth.',tags:['UST'],status:'planned'},
+ {slug:'first-order-decay',title:'First-order decay',desc:'Concentration and half-life for decaying contaminants.',tags:['Kinetics'],tex:'C=C_0\\,e^{-kt},\\qquad t_{1/2}=\\frac{\\ln 2}{k}',status:'ready'},
+ {slug:'tank-volume',title:'Tank volume',desc:'Volume of horizontal and vertical tanks at a gauged depth.',tags:['UST'],tex:'V=L\\Big[R^2\\cos^{-1}\\!\\frac{R-h}{R}-(R-h)\\sqrt{2Rh-h^2}\\Big]+\\frac{\\pi a}{3R}h^2(3R-h)',status:'ready'},
  {slug:'wetland-buffer',title:'Buffer & transition area',desc:'Buffer areas and averaging for regulated features.',tags:['N.J.A.C. 7:7A'],status:'planned'},
- {slug:'air-emissions',title:'Air emissions estimate',desc:'Emissions from activity data and emission factors.',tags:['AP-42'],status:'planned'}]},
+ {slug:'air-emissions',title:'Air emissions estimate',desc:'Emissions from activity data and emission factors.',tags:['AP-42'],tex:'E=A\\times EF\\times\\Big(1-\\frac{ER}{100}\\Big)',status:'ready'}]},
 {id:'construction',name:'Construction Management & Inspection',short:'Construction',blurb:'Field quantities, testing acceptance, safety and cost control for inspectors and CMs.',
  icon:'hardhat',calcs:[
  {slug:'concrete-quantities',title:'Concrete quantities & testing',desc:'Cubic yards, truckloads, pour time and acceptance test frequency.',tags:['ACI 301','ASTM C31'],tex:'V=\\frac{L\\,W\\,t}{27}',status:'ready'},

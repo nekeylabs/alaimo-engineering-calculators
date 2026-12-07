@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Air Emissions Estimate | Alaimo Engineering Calculators</title>
+<meta name="description" content="Annual air emissions from activity data and emission factors, E = A x EF x (1 - ER/100), for several sources such as emergency generators and boilers: tons per year of NOx, CO, VOC, SO2, PM10 and PM2.5 against editable permit thresholds, with an operating-hours limit and the full derivation.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+<style>
+.el{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0;background:var(--soft)}
+.el .elh{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center}
+.el .sw{width:14px;height:14px;border-radius:4px;display:inline-block}
+.el .elg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.el label{display:block;font-size:12px;color:var(--mute);font-weight:600}
+.el input,.el select{width:100%;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--card);font-size:15px;min-height:40px}
+.el input[type=number]{text-align:right}
+.el .x{min-height:40px;min-width:40px;border:1px solid var(--line);background:transparent;border-radius:6px;color:var(--mute);font-size:18px}
+.el .act{font-size:13px;color:var(--mute);margin-top:6px}
+.el details{margin-top:8px}.el summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--navyT);min-height:32px;display:flex;align-items:center}
+.el table{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}.el th{font-size:12px;color:var(--mute);text-align:left;padding:2px 4px;font-weight:600}.el td{padding:2px 4px}
+.el td.o{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.el td input{min-height:36px;font-size:14px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Environmental</a><span class="sep">/</span><span>Air emissions estimate</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Environmental</div>
+  <h1>Air emissions estimate</h1>
+  <p>Annual emissions of criteria pollutants from activity data and emission factors for several sources, totalled in tons per year and compared with permit thresholds. Emission factors and thresholds are editable samples to be verified.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="E=A\times EF\times\Big(1-\frac{ER}{100}\Big)" data-inline></span><small>E in lb/yr (&divide; 2,000 for tons/yr), A in activity units/yr, EF in lb per activity unit, ER in %</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Sources <span>Activity = units &times; rate &times; hours/yr</span></h2><div id="inSrc"></div>
+   <div class="row" style="margin-top:4px"><button class="btn alt mini" id="addSrc" type="button">Add source</button></div>
+   <p class="note">Preset factors are <b>sample values</b> taken from AP-42 tables for illustration. Check every factor against the current AP-42 section, manufacturer or stack-test data before use. Sections 3.3 and 3.4 were revised in April 2025.</p></div>
+  <div class="sec"><h2>Thresholds <span>Facility total, tons per year</span></h2><div id="inThr"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="fg" viewBox="0 0 800 520" role="img" aria-label="Facility sources with stacks and plumes, and pollutant totals against thresholds"></svg>
+   <div class="qbox"><div class="k" id="rk">Governing pollutant</div><div class="q"><span id="rv">-</span><small id="ru">tpy</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>Each pollutant as a share of its threshold by source, and facility totals against the operating hours of the limited-use sources.</p>
+ <div class="charts">
+  <div class="card"><h3>Percent of threshold by source</h3><p class="sub">Facility total for each pollutant divided by its threshold, stacked by source. Red line: threshold (100%). Gold line: your flag level.</p><div class="cfig"><canvas id="cB"></canvas></div></div>
+  <div class="card"><h3>Operating hours of limited-use sources</h3><p class="sub">Facility tons/yr as a percent of threshold when every source with fewer than 8,760 h/yr runs the hours on the x-axis. Dots: your current hours.</p><div class="cfig"><canvas id="cH"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. WWTP PTE with 500 h generators" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Activity</b>For each source, annual activity A = units &times; rate &times; hours/yr &times; k, where k scales the rate to the unit of the emission factor: 1 for hp-hr, MMBtu and tons, 1/1,000 for gallons to 10&sup3; gal, 1/10<sup>6</sup> for scf to 10<sup>6</sup> scf.</div>
+  <div><b>2. Emissions</b>For each source and pollutant, E = A &times; EF &times; (1 &minus; ER/100) in lb/yr, then &divide; 2,000 lb/ton. Facility totals are plain sums over sources. All closed form; no solver.</div>
+  <div><b>3. Governing pollutant</b>The ratio of each facility total to its threshold is computed; the largest ratio governs the headline. A total at or above its threshold fails; at or above your flag level it is flagged.</div>
+  <div><b>4. Hours limit</b>Sources with fewer than 8,760 h/yr are treated as limited use. Each total is linear in their common hours x, so the x that reaches each threshold is solved directly, and the smallest governs.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Emissions are proportional to activity: the emission factor is a long-term average mass per unit of activity, independent of load and ambient conditions. (2) Control efficiency is a constant mass fraction removed. (3) Sources are independent, so facility totals add. (4) Hours entered represent potential to emit (maximum or enforceable limits) or actual operation, as you choose; the result means only what the inputs mean.</p>
+
+ <div class="thm"><b>1. The emission factor equation.</b> Let m&#775;(t) be the uncontrolled mass emission rate and a&#775;(t) the activity rate (fuel burned, power output). An emission factor is defined as their ratio, EF = m&#775;/a&#775;, taken as constant. A control device removes the fraction &eta; = ER/100 of what enters it. Integrating over a year:
+  <div class="eq" data-tex="E=\int_{yr}(1-\eta)\,\dot m\,dt=(1-\eta)\,EF\int_{yr}\dot a\,dt=A\cdot EF\cdot\Big(1-\frac{ER}{100}\Big)"></div>
+  With n identical units at rate r for H hours, A = n&middot;r&middot;H&middot;k.</div>
+
+ <div class="thm"><b>2. Units and conversion constants.</b> Tons per year are short tons:
+  <div class="eq" data-tex="E\,[\text{tpy}]=\frac{E\,[\text{lb/yr}]}{2{,}000\ \text{lb/ton}}"></div>
+  A factor per volume of fuel converts to one per heat input by dividing by the heating value. For natural gas at a higher heating value of 1,020 Btu/scf, 10<sup>6</sup> scf carries 1,020 MMBtu, so
+  <div class="eq" data-tex="EF\Big[\frac{\text{lb}}{\text{MMBtu}}\Big]=\frac{EF\,[\text{lb}/10^6\,\text{scf}]}{10^6\,\text{scf}\times1{,}020\,\frac{\text{Btu}}{\text{scf}}\times\frac{1\,\text{MMBtu}}{10^6\,\text{Btu}}}=\frac{EF\,[\text{lb}/10^6\,\text{scf}]}{1{,}020}"></div>
+  In the same way a diesel factor in lb/MMBtu times 137 MMBtu/10&sup3; gal (137,000 Btu/gal, a typical distillate heating value) gives lb/10&sup3; gal. The 1,020 and 137 values are AP-42 conventions; use the fuel supplier's heating value where it differs.</div>
+
+ <div class="thm"><b>3. Sulfur dioxide by mass balance.</b> Each atom of fuel sulfur (32.06 g/mol) burns to one molecule of SO<sub>2</sub> (64.06 g/mol), so complete conversion emits 64.06/32.06 = 1.998 lb SO<sub>2</sub> per lb S. For fuel of density &rho; (lb/gal) and sulfur content S (weight %):
+  <div class="eq" data-tex="EF_{SO_2}=1.998\times1{,}000\ \tfrac{\text{gal}}{10^3\,\text{gal}}\times\rho\times\frac{S}{100}\approx 20\,\rho\,S\ \ \frac{\text{lb}}{10^3\,\text{gal}}"></div>
+  With &rho; &asymp; 7.1 lb/gal this is about 142S, the form AP-42 uses for distillate oil. Ultra-low-sulfur fuel at 15 ppm (S = 0.0015%) gives about 0.21 lb/10&sup3; gal, far below factors developed for older, higher-sulfur fuel.</div>
+
+ <div class="thm"><b>4. Theorem: the hours limit for limited-use sources.</b> Split the sources into those that run all year (set F) and those with fewer than 8,760 h (set V). If every source in V runs x hours, its emissions scale with x, so for each pollutant p
+  <div class="eq" data-tex="E_p(x)=\sum_{i\in F}E_{p,i}+x\sum_{i\in V}\frac{E_{p,i}}{H_i}=E_{p,F}+x\,e_{p,V}"></div>
+  This is a straight line, increasing when e<sub>p,V</sub> &gt; 0. It reaches the threshold T<sub>p</sub> at x<sub>p</sub> = (T<sub>p</sub> &minus; E<sub>p,F</sub>)/e<sub>p,V</sub>, and stays below it for every x &lt; x<sub>p</sub>. All pollutants stay below their thresholds exactly when x &lt; min<sub>p</sub> x<sub>p</sub>, so the binding hours limit is that minimum. If E<sub>p,F</sub> &ge; T<sub>p</sub> for some p, no hours limit on V can bring the facility below that threshold. &#8718;</div>
+
+ <div class="thm"><b>5. Potential to emit for emergency generators.</b> Potential to emit is normally based on 8,760 h/yr at maximum capacity unless an enforceable limit applies. EPA guidance (Seitz, 1995) allows 500 h/yr as a default for emergency generators. The default 500 h in this calculator follows that guidance; replace it with the limit in your permit or rule.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>AP-42 factors are averages for a source category, rated A to E for quality, and EPA states they are not recommended as source-specific permit limits. Prefer certified engine data (for example NSPS Subpart IIII certification), manufacturer guarantees or stack tests.</li>
+  <li>Thresholds depend on the rule, the pollutant and the attainment status of the area. Totals below a threshold do not mean no permit is needed: New Jersey preconstruction permits are triggered by equipment type and size (N.J.A.C. 7:27-8), not only by tons.</li>
+  <li>Hazardous air pollutants, greenhouse gases, startup and shutdown emissions, fugitive and insignificant sources are not included.</li>
+  <li>PM factors may cover filterable PM only or filterable plus condensable; PM<sub>2.5</sub> is not always reported separately. Match the factor to the definition the rule uses.</li>
+  <li>Control efficiency applies only while the control operates; use the enforceable or demonstrated efficiency.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>U.S. EPA. Compilation of Air Pollutant Emission Factors (AP-42), Fifth Edition, Volume I: Stationary Point and Area Sources. Section 1.3 Fuel Oil Combustion; Section 1.4 Natural Gas Combustion; Section 3.3 Gasoline and Diesel Industrial Engines and Section 3.4 Large Stationary Diesel and All Stationary Dual-fuel Engines (both revised April 2025). <a href="https://www.epa.gov/air-emissions-factors-and-quantification/ap-42-compilation-air-emissions-factors">epa.gov</a></li>
+  <li>Seitz, J. S. (1995). Calculating Potential to Emit (PTE) for Emergency Generators. Memorandum, U.S. EPA Office of Air Quality Planning and Standards, September 6, 1995.</li>
+  <li>40 CFR Part 70, State Operating Permit Programs, &sect;70.2 definitions (major source). <a href="https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-70">ecfr.gov</a></li>
+  <li>N.J.A.C. 7:27-8, Permits and Certificates for Minor Facilities (and Major Facilities Without an Operating Permit), and N.J.A.C. 7:27-22, Operating Permits. New Jersey Department of Environmental Protection. <a href="https://dep.nj.gov/rules/">dep.nj.gov/rules</a></li>
+  <li>40 CFR Part 60, Subpart IIII, Standards of Performance for Stationary Compression Ignition Internal Combustion Engines.</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,$$,f,tf,sig,svg,pal,esc}=AK;
+/* pollutants: key, html, plain, tex, svg label */
+const POL=[['NOx','NO<sub>x</sub>','NOx','\\text{NO}_x','NOₓ'],['CO','CO','CO','\\text{CO}','CO'],['VOC','VOC','VOC','\\text{VOC}','VOC'],['SO2','SO<sub>2</sub>','SO2','\\text{SO}_2','SO₂'],['PM10','PM<sub>10</sub>','PM10','\\text{PM}_{10}','PM₁₀'],['PM25','PM<sub>2.5</sub>','PM2.5','\\text{PM}_{2.5}','PM₂.₅']];
+const PK=POL.map(p=>p[0]);
+const BAS={hp:{rate:'hp',act:'hp-hr',ef:'lb/hp-hr',k:1,tk:'1',at:'\\text{hp-hr}'},mmbtu:{rate:'MMBtu/hr',act:'MMBtu',ef:'lb/MMBtu',k:1,tk:'1',at:'\\text{MMBtu}'},gal:{rate:'gal/hr',act:'10³ gal',ef:'lb/10³ gal',k:1e-3,tk:'10^{-3}',at:'(10^3\\ \\text{gal})'},scf:{rate:'scf/hr',act:'10⁶ scf',ef:'lb/10⁶ scf',k:1e-6,tk:'10^{-6}',at:'(10^6\\ \\text{scf})'},ton:{rate:'ton/hr',act:'ton',ef:'lb/ton',k:1,tk:'1',at:'\\text{ton}'}};
+const BASN={hp:'hp-hr',mmbtu:'MMBtu',gal:'10³ gal',scf:'10⁶ scf',ton:'ton'};
+/* SAMPLE factors (lb per activity unit). Values as published in earlier AP-42 tables; verify against the current section before use. */
+const PRE={
+ dsl_s:{n:'Diesel engine ≤ 600 hp, per hp-hr (AP-42 Table 3.3-1, sample)',b:'hp',ef:{NOx:0.031,CO:6.68e-3,VOC:2.51e-3,SO2:2.05e-3,PM10:2.20e-3,PM25:2.20e-3}},
+ dsl_g:{n:'Diesel engine ≤ 600 hp, per fuel use (Table 3.3-1 lb/MMBtu × 137, sample)',b:'gal',ef:{NOx:604,CO:130,VOC:49.3,SO2:39.7,PM10:42.5,PM25:42.5}},
+ dsl_l:{n:'Diesel engine > 600 hp, uncontrolled (AP-42 Table 3.4-1, sample)',b:'hp',ef:{NOx:0.024,CO:5.5e-3,VOC:7.05e-4,SO2:1.21e-5,PM10:7.0e-4,PM25:7.0e-4}},
+ ng:{n:'Natural gas boiler < 100 MMBtu/hr, uncontrolled (AP-42 1.4 ÷ 1,020, sample)',b:'mmbtu',ef:{NOx:0.098,CO:0.0824,VOC:0.0054,SO2:0.00059,PM10:0.0075,PM25:0.0075}},
+ ng_lnb:{n:'Natural gas boiler < 100 MMBtu/hr, low-NOx burner (AP-42 1.4 ÷ 1,020, sample)',b:'mmbtu',ef:{NOx:0.049,CO:0.0824,VOC:0.0054,SO2:0.00059,PM10:0.0075,PM25:0.0075}},
+ oil2:{n:'No. 2 oil boiler < 100 MMBtu/hr, 15 ppm S (AP-42 1.3, sample)',b:'gal',ef:{NOx:20,CO:5,VOC:0.2,SO2:0.213,PM10:3.3,PM25:3.3}},
+ custom:{n:'Custom factors',b:null,ef:null}};
+const num=x=>Number.isFinite(x)?(+x.toPrecision(6)).toLocaleString('en-US',{maximumFractionDigits:6}):'-';
+const efs=x=>!Number.isFinite(x)?'-':x===0?'0':Math.abs(x)<0.01||Math.abs(x)>=1e5?x.toExponential(2).replace('e','E'):num(x);
+const tpy=x=>!Number.isFinite(x)?'-':Math.abs(x)>=100?f(x,1):Math.abs(x)>=0.01?f(x,2):x===0?'0':sig(x,2);
+const texN=x=>{if(!Number.isFinite(x))return'\\text{-}';if(x!==0&&(Math.abs(x)<0.001||Math.abs(x)>=1e7)){const e=Math.floor(Math.log10(Math.abs(x))),m=x/Math.pow(10,e);return`${(+m.toPrecision(3))}\\times10^{${e}}`}return num(x).replace(/,/g,'{,}')};
+const SCOL=['#3f7cac','#B6985B','#2a9d8f','#c8553d','#7b5ea7','#5c946e','#d08c2e','#6d7f99'];
+
+/* ---------- pure calculation ---------- */
+function calc(S){const thr={},rows=[];PK.forEach(p=>thr[p]=S['t'+p]);
+ (S.src||[]).forEach((s,i)=>{const b=BAS[s.bas]||BAS.hp,n0=Number.isFinite(s.n)?s.n:1,r0=Number.isFinite(s.rate)?s.rate:0,h0=Number.isFinite(s.hrs)?s.hrs:0;
+  const n=Math.max(0,n0),rate=Math.max(0,r0),hrs=Math.min(8784,Math.max(0,h0));
+  const A=n*rate*hrs*b.k,o={i,name:s.name||`Source ${i+1}`,b,n,rate,hrs,A,lb:{},t:{},bad:!(n0>=0&&r0>=0&&h0>=0&&h0<=8784)};
+  PK.forEach(p=>{const ef=Number(s.ef&&s.ef[p])||0,er=Math.min(100,Math.max(0,Number(s.er&&s.er[p])||0));o.lb[p]=A*ef*(1-er/100);o.t[p]=o.lb[p]/2000});rows.push(o)});
+ const tot={},ratio={};PK.forEach(p=>{tot[p]=rows.reduce((a,r)=>a+r.t[p],0);ratio[p]=thr[p]>0?tot[p]/thr[p]:NaN});
+ let gov=null;PK.forEach(p=>{if(Number.isFinite(ratio[p])&&(gov==null||ratio[p]>ratio[gov]))gov=p});
+ const over=PK.filter(p=>ratio[p]>=1),flag=PK.filter(p=>ratio[p]>=S.flag/100&&ratio[p]<1);
+ // hours limit for limited-use sources
+ const V=rows.filter(r=>r.hrs>0&&r.hrs<8760),Fx=rows.filter(r=>!(r.hrs>0&&r.hrs<8760)),hl={};
+ PK.forEach(p=>{const EF_=Fx.reduce((a,r)=>a+r.t[p],0),eV=V.reduce((a,r)=>a+r.t[p]/r.hrs,0);hl[p]={EF:EF_,eV,x:thr[p]>0?(EF_>=thr[p]?0:eV>0?(thr[p]-EF_)/eV:Infinity):NaN}});
+ let hLim=Infinity,hP=null;PK.forEach(p=>{if(Number.isFinite(hl[p].x)&&hl[p].x<hLim){hLim=hl[p].x;hP=p}});
+ return{rows,thr,tot,ratio,gov,over,flag,pass:over.length===0,V,Fx,hl,hLim:V.length?hLim:NaN,hP,totAll:PK.reduce((a,p)=>a+tot[p],0)}}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#fg');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const g=r.gov||'NOx',gi=PK.indexOf(g);
+ // bar gauges top right
+ const BX=470,BW=270,BY=26,BH=22,GAP=9,sc=BW/1.25;
+ svg('text',{x:BX-90,y:BY-8,'font-size':13,fill:P.mute,text:'Facility total as % of threshold'},s);
+ POL.forEach((pp,j)=>{const p=pp[0],y=BY+j*(BH+GAP),ra=r.ratio[p];svg('text',{x:BX-8,y:y+BH/2+5,'text-anchor':'end','font-size':14,fill:P.ink,'font-weight':p===g?700:500,text:pp[4]},s);
+  svg('rect',{x:BX,y,width:BW,height:BH,rx:4,fill:P.dark?'#14294a':'#e6e1d6'},s);
+  let x0=BX;if(r.thr[p]>0)r.rows.forEach((row,k)=>{const w=Math.min(BX+BW-x0,row.t[p]/r.thr[p]*sc);if(w>0.2){svg('rect',{x:x0,y,width:w,height:BH,fill:SCOL[k%SCOL.length]},s);x0+=w}});
+  svg('line',{x1:BX+sc,y1:y-3,x2:BX+sc,y2:y+BH+3,stroke:P.bad,'stroke-width':2.2},s);svg('line',{x1:BX+sc*S.flag/100,y1:y,x2:BX+sc*S.flag/100,y2:y+BH,stroke:P.gold,'stroke-width':1.6,'stroke-dasharray':'3 3'},s);
+  svg('text',{x:BX+BW+6,y:y+BH/2+5,'font-size':13,fill:ra>=1?P.bad:P.ink,'font-weight':600,text:Number.isFinite(ra)?`${f(ra*100,0)}%`:'-'},s)});
+ svg('text',{x:BX+sc,y:BY+6*(BH+GAP)+12,'text-anchor':'middle','font-size':12,fill:P.bad,text:'100%'},s);
+ // facility along the ground
+ const G=452,n=Math.max(1,r.rows.length),slot=Math.min(190,740/n),x0=400-slot*n/2,gmax=Math.max(1e-9,...r.rows.map(x=>x.t[g]));
+ svg('line',{x1:20,y1:G,x2:780,y2:G,stroke:P.ink,'stroke-width':2},s);for(let x=24;x<780;x+=16)svg('line',{x1:x,y1:G,x2:x-8,y2:G+8,stroke:P.line,'stroke-width':1.3},s);
+ r.rows.forEach((row,k)=>{const c=SCOL[k%SCOL.length],cx=x0+slot*(k+0.5),bw=Math.min(110,slot*0.62),bh=row.b===BAS.hp||S.src[k].bas==='hp'?54:70,sx=cx+bw*0.22,stH=bh+60,st=G-stH;
+  const isEng=S.src[k].bas==='hp'||/dsl/.test(S.src[k].pre||'');
+  svg('rect',{x:cx-bw/2,y:G-bh,width:bw,height:bh,rx:isEng?10:2,fill:P.dark?'#22385a':'#d9d3c6',stroke:c,'stroke-width':3},s);
+  if(isEng){for(let v=0;v<4;v++)svg('line',{x1:cx-bw/2+10+v*8,y1:G-bh+12,x2:cx-bw/2+10+v*8,y2:G-14,stroke:P.mute,'stroke-width':2},s)}
+  else{svg('path',{d:`M${cx-bw/2},${G-bh} L${cx},${G-bh-18} L${cx+bw/2},${G-bh} Z`,fill:P.dark?'#22385a':'#d9d3c6',stroke:c,'stroke-width':3},s)}
+  if(row.n>1)svg('text',{x:cx-bw/2+6,y:G-bh+20,'font-size':13,fill:P.ink,'font-weight':700,text:`×${num(row.n)}`},s);
+  svg('rect',{x:sx-6,y:st,width:12,height:stH-bh+2,fill:P.dark?'#8ea0b8':'#5a6878'},s);
+  // plume sized by governing pollutant
+  const fr=Math.sqrt(Math.max(0,row.t[g])/gmax);if(fr>0.01)for(let q=0;q<4;q++){const rr=(6+q*5)*fr+2;svg('circle',{cx:sx+q*16*fr+q*4,cy:st-10-q*(12*fr+4),r:rr,fill:c,'fill-opacity':(0.5-q*0.09).toFixed(2)},s)}
+  const nm=row.name.length>Math.floor(slot/7.5)?row.name.slice(0,Math.floor(slot/7.5)-1)+'…':row.name;
+  svg('text',{x:cx,y:G+24,'text-anchor':'middle','font-size':13,fill:P.ink,'font-weight':600,text:nm},s);
+  svg('text',{x:cx,y:G+40,'text-anchor':'middle','font-size':12,fill:P.mute,text:`${tpy(row.t[g])} tpy ${POL[gi>=0?gi:0][4]}`},s)});
+ if(!r.rows.length)svg('text',{x:400,y:G-40,'text-anchor':'middle','font-size':16,fill:P.mute,text:'Add a source'},s);
+ AK.legend($('#legend'),[...r.rows.slice(0,8).map((row,k)=>[SCOL[k%SCOL.length],row.name]),[P.bad,'Threshold'],[P.gold,'Flag level',true]]);
+}
+
+/* ---------- live proof ---------- */
+function live(S,r){const st=[];
+ r.rows.forEach((row,k)=>{const s=S.src[k],b=row.b;
+  const lines=POL.map(pp=>{const p=pp[0],ef=Number(s.ef&&s.ef[p])||0,er=Math.min(100,Math.max(0,Number(s.er&&s.er[p])||0));return`E_{${pp[3]}}&=${texN(row.A)}\\times${texN(ef)}\\times(1-${texN(er)}/100)=${texN(row.lb[p])}\\ \\text{lb/yr}=${texN(+row.t[p].toPrecision(4))}\\ \\text{tpy}`}).join('\\\\');
+  st.push({t:`${row.name}`,tex:`A=n\\,r\\,H\\,k=${texN(row.n)}\\times${texN(row.rate)}\\ \\text{${b.rate}}\\times${texN(row.hrs)}\\ \\text{h}\\times${b.tk}=${texN(row.A)}\\ ${b.at}/\\text{yr}`,x:`${esc((PRE[s.pre]||PRE.custom).n)}. EF in ${esc(b.ef)}.`});
+  st.push({t:`${row.name}: emissions`,tex:`\\begin{aligned}${lines}\\end{aligned}`})});
+ if(r.rows.length){
+  st.push({t:'Facility totals',tex:`\\begin{aligned}${POL.map(pp=>`E_{${pp[3]}}&=\\textstyle\\sum_i E_{${pp[3]},i}=${texN(+r.tot[pp[0]].toPrecision(4))}\\ \\text{tpy}`).join('\\\\')}\\end{aligned}`});
+  st.push({t:'Ratio to threshold',tex:`\\begin{aligned}${POL.map(pp=>{const p=pp[0];return`\\frac{E_{${pp[3]}}}{T_{${pp[3]}}}&=\\frac{${texN(+r.tot[p].toPrecision(4))}}{${texN(r.thr[p])}}=${Number.isFinite(r.ratio[p])?tf(r.ratio[p]*100,1)+'\\%':'\\text{no threshold}'}`}).join('\\\\')}\\end{aligned}`,x:r.gov?`Governing: ${POL.find(q=>q[0]===r.gov)[1]} at ${f(r.ratio[r.gov]*100,1)}% of its threshold.`:''});
+  if(r.V.length&&r.hP){const h=r.hl[r.hP],pp=POL.find(q=>q[0]===r.hP);st.push({t:'Hours limit for limited-use sources',tex:Number.isFinite(r.hLim)?`x=\\frac{T-E_F}{e_V}=\\frac{${texN(r.thr[r.hP])}-${texN(+h.EF.toPrecision(4))}}{${texN(+h.eV.toPrecision(4))}}=${texN(Math.round(r.hLim))}\\ \\text{h/yr}\\ \\ (${pp[3]})`:'x=\\infty',x:`Limited-use sources: ${r.V.map(v=>esc(v.name)).join(', ')}. e<sub>V</sub> is in tpy per hour.`})}}
+ else st.push({t:'No sources entered'});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgB(P){const S=APP.S,r=APP.R;const labels=POL.map(p=>p[2]);
+ const ds=r.rows.map((row,k)=>({type:'bar',label:row.name,data:PK.map(p=>r.thr[p]>0?row.t[p]/r.thr[p]*100:0),backgroundColor:SCOL[k%SCOL.length],stack:'s',borderWidth:0}));
+ ds.push({type:'line',label:'Threshold',stack:'thr',data:PK.map(()=>100),borderColor:P.bad,borderWidth:2,pointRadius:0,stepped:'middle'});
+ ds.push({type:'line',label:'Flag level',stack:'flg',data:PK.map(()=>S.flag),borderColor:P.gold,borderDash:[6,4],borderWidth:1.8,pointRadius:0});
+ const o=AK.chartBase(P,'Pollutant','Percent of threshold (%)');o.scales.x=Object.assign({},o.scales.x,{type:'category',stacked:true,offset:true});o.scales.y.stacked=true;o.scales.y.min=0;
+ const mx=Math.max(110,...PK.map(p=>Number.isFinite(r.ratio[p])?r.ratio[p]*100*1.1:0));o.scales.y.max=Math.ceil(mx/10)*10;
+ o.plugins.tooltip.callbacks={label:c=>`${c.dataset.label}: ${f(c.parsed.y,1)}%`};
+ return{type:'bar',data:{labels,datasets:ds},options:o}}
+function cfgH(P){const S=APP.S,r=APP.R,xs=[];for(let i=0;i<=88;i++)xs.push(i*100);const ds=[];
+ POL.forEach((pp,j)=>{const p=pp[0],h=r.hl[p];if(!(r.thr[p]>0))return;ds.push({label:pp[2],data:xs.map(x=>({x,y:(h.EF+x*h.eV)/r.thr[p]*100})),borderColor:P.series[j%6],borderWidth:p===r.gov?3:1.6,pointRadius:0})});
+ ds.push({label:'Threshold',data:[{x:0,y:100},{x:8800,y:100}],borderColor:P.bad,borderDash:[6,5],borderWidth:2,pointRadius:0});
+ if(r.V.length){const xc=r.V.map(v=>v.hrs);const x=xc.reduce((a,b)=>a+b,0)/xc.length;ds.push({label:'Current hours (mean)',type:'scatter',data:PK.filter(p=>r.thr[p]>0).map(p=>({x,y:(r.hl[p].EF+x*r.hl[p].eV)/r.thr[p]*100})),backgroundColor:P.gold,pointRadius:5})}
+ if(Number.isFinite(r.hLim)&&r.hLim<8760)ds.push({label:`Limit ${f(r.hLim,0)} h/yr`,type:'scatter',data:[{x:r.hLim,y:100}],backgroundColor:P.bad,pointStyle:'crossRot',pointRadius:9,borderColor:P.bad,borderWidth:2});
+ const o=AK.chartBase(P,'Hours/yr of limited-use sources','Facility total (% of threshold)');o.scales.x.min=0;o.scales.x.max=8760;o.scales.y.min=0;
+ if(!r.V.length)o.plugins.title={display:true,text:'No source has fewer than 8,760 h/yr',color:P.mute};return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- source editor ---------- */
+let UPD=()=>{},LASTR=null;
+function srcOut(S,r){(r&&r.rows||[]).forEach((row,k)=>{const a=$(`[data-act="${k}"]`);if(a)a.textContent=`A = ${num(+row.A.toPrecision(5))} ${row.b.act}/yr · ${POL.map(pp=>`${pp[2]} ${tpy(row.t[pp[0]])}`).join(' · ')} tpy`;PK.forEach(p=>{const c=$(`[data-t="${k}-${p}"]`);if(c)c.textContent=tpy(row.t[p])})})}
+function buildSrc(S){const host=$('#inSrc'),L=S.src||(S.src=[]);host.innerHTML='';
+ L.forEach((s,i)=>{const b=BAS[s.bas]||BAS.hp,d=document.createElement('div');d.className='el';s.ef=s.ef||{};s.er=s.er||{};
+  d.innerHTML=`<div class="elh"><span class="sw" style="background:${SCOL[i%SCOL.length]}"></span><input type="text" aria-label="Source ${i+1} name" data-k="name" value="${esc(s.name||'')}" placeholder="Source name"><button class="x" type="button" aria-label="Remove source ${i+1}" data-del>&times;</button></div>
+  <div style="margin-top:6px"><label for="s${i}pre">Emission factor preset</label><select id="s${i}pre" data-k="pre">${Object.entries(PRE).map(([k,v])=>`<option value="${k}" ${k===s.pre?'selected':''}>${esc(v.n)}</option>`).join('')}</select></div>
+  <div class="elg"><div><label for="s${i}b">EF per</label><select id="s${i}b" data-k="bas">${Object.keys(BAS).map(k=>`<option value="${k}" ${k===s.bas?'selected':''}>${BASN[k]}</option>`).join('')}</select></div>
+  <div><label for="s${i}r">Rate (${b.rate})</label><input id="s${i}r" type="number" inputmode="decimal" min="0" step="any" data-k="rate" value="${s.rate??''}"></div>
+  <div><label for="s${i}n">Units</label><input id="s${i}n" type="number" inputmode="numeric" min="0" step="1" data-k="n" value="${s.n??1}"></div></div>
+  <div class="elg" style="grid-template-columns:1fr 2fr"><div><label for="s${i}h">Hours/yr</label><input id="s${i}h" type="number" inputmode="decimal" min="0" max="8784" step="any" data-k="hrs" value="${s.hrs??''}"></div><div class="act" data-act="${i}"></div></div>
+  <details><summary>Emission factors (${esc(b.ef)}) and control</summary><table><thead><tr><th>Pollutant</th><th>EF</th><th>Control ER %</th><th style="text-align:right">tpy</th></tr></thead><tbody>${POL.map(pp=>`<tr><td>${pp[1]}</td>
+   <td><input type="number" inputmode="decimal" min="0" step="any" aria-label="Source ${i+1} ${pp[2]} emission factor" data-ef="${pp[0]}" value="${s.ef[pp[0]]??''}"></td>
+   <td><input type="number" inputmode="decimal" min="0" max="100" step="any" aria-label="Source ${i+1} ${pp[2]} control efficiency" data-er="${pp[0]}" value="${s.er[pp[0]]??0}"></td><td class="o" data-t="${i}-${pp[0]}">-</td></tr>`).join('')}</tbody></table></details>`;
+  $$('[data-k]',d).forEach(inp=>inp.addEventListener(inp.tagName==='SELECT'?'change':'input',()=>{const k=inp.dataset.k;
+   if(k==='pre'){s.pre=inp.value;const pr=PRE[s.pre];if(pr.ef){s.bas=pr.b;s.ef=Object.assign({},pr.ef);s.er={}}const open=$('details',d).open;buildSrc(S);if(open)$$('#inSrc .el')[i].querySelector('details').open=true;UPD();return}
+   if(k==='bas'){s.bas=inp.value;s.pre='custom';const open=$('details',d).open;buildSrc(S);if(open)$$('#inSrc .el')[i].querySelector('details').open=true;UPD();return}
+   if(k==='name'){s.name=inp.value;UPD();return}
+   const v=parseFloat(inp.value);s[k]=Number.isFinite(v)?v:null;UPD()}));
+  $$('[data-ef]',d).forEach(inp=>inp.addEventListener('input',()=>{const v=parseFloat(inp.value);s.ef[inp.dataset.ef]=Number.isFinite(v)?v:0;UPD()}));
+  $$('[data-er]',d).forEach(inp=>inp.addEventListener('input',()=>{const v=parseFloat(inp.value);s.er[inp.dataset.er]=Number.isFinite(v)?Math.min(100,Math.max(0,v)):0;UPD()}));
+  $('[data-del]',d).addEventListener('click',()=>{L.splice(i,1);buildSrc(S);UPD()});host.appendChild(d)});
+ $('#addSrc').disabled=L.length>=8;srcOut(S,LASTR)}
+
+/* ---------- app ---------- */
+const mk=(name,pre,rate,n,hrs)=>({name,pre,bas:PRE[pre].b,rate,n,hrs,ef:Object.assign({},PRE[pre].ef),er:{}});
+const APP=AK.app({key:'environmental.air-emissions',
+ defaults:{proj:'Sample township wastewater treatment plant, facility-wide PTE',by:'',
+  src:[mk('EG-1 standby generator, 750 hp','dsl_l',750,1,500),mk('EG-2 pump station generator','dsl_g',10.5,1,500),mk('B-1/B-2 boilers, 4.0 MMBtu/hr','ng',4.0,2,8760),mk('B-3 standby oil boiler','oil2',20,1,500)],
+  tNOx:25,tCO:100,tVOC:25,tSO2:100,tPM10:100,tPM25:100,flag:80},
+ forms:{'#inThr':[{grid:3,fields:POL.map(pp=>({k:'t'+pp[0],label:pp[1],unit:'tpy',type:'number',min:0,max:1e6,step:'any'}))},
+  {k:'flag',label:'Flag totals at or above',unit:'% of threshold',type:'number',min:1,max:100,step:1},
+  {html:'<p class="note">Sample values only: major-facility levels commonly applied in New Jersey (25 tpy NO<sub>x</sub> and VOC in the ozone transport region; 100 tpy for the others). Confirm the applicable thresholds in N.J.A.C. 7:27-22 and 7:27-8 and for the facility location before relying on them.</p>'}]},
+ setup(S,update){UPD=update;buildSrc(S);$('#addSrc').addEventListener('click',()=>{S.src.push(mk(`Source ${S.src.length+1}`,'ng',1,1,8760));buildSrc(S);update()})},
+ onSync(S){buildSrc(S)},
+ calc,
+ render(S,r){LASTR=r;srcOut(S,r);const g=r.gov,gp=POL.find(q=>q[0]===g);
+  $('#rk').innerHTML=g?`Facility ${gp[1]}, governing pollutant`:'Facility emissions';
+  $('#rv').textContent=g?tpy(r.tot[g]):'-';$('#ru').textContent='tpy';
+  $('#rs').innerHTML=g?`${f(r.ratio[g]*100,1)}% of the ${num(r.thr[g])} tpy threshold`:'Enter sources and thresholds';
+  const W=[];
+  r.over.forEach(p=>{const pp=POL.find(q=>q[0]===p);W.push({t:`${pp[1]} total ${tpy(r.tot[p])} tpy meets or exceeds the ${num(r.thr[p])} tpy threshold. The facility would be major for ${pp[1]} unless enforceable limits reduce its potential to emit${Number.isFinite(r.hLim)&&r.hP===p&&r.hLim>0&&r.hLim<8760?`, e.g. limited-use sources below ${f(Math.floor(r.hLim),0)} h/yr`:''}.`,cls:'bad'})});
+  r.flag.forEach(p=>{const pp=POL.find(q=>q[0]===p);W.push(`${pp[1]} total ${tpy(r.tot[p])} tpy is ${f(r.ratio[p]*100,0)}% of the threshold. Confirm factors with vendor or test data and consider an enforceable limit.`)});
+  if(r.pass&&r.rows.length)W.push({t:`All totals are below their thresholds; highest is ${gp?gp[1]:''} at ${f(r.ratio[g]*100,1)}%.`,cls:'ok'});
+  if(r.V.length&&Number.isFinite(r.hLim)&&r.pass)W.push({t:r.hLim>=8760?'Limited-use sources could run all 8,760 h/yr without reaching any threshold.':`Limited-use sources could run up to ${f(Math.floor(r.hLim),0)} h/yr each before ${POL.find(q=>q[0]===r.hP)[1]} reaches its threshold.`,cls:'ok'});
+  if(r.V.length&&r.hLim===0&&r.hP)W.push({t:`Year-round sources alone reach the ${POL.find(q=>q[0]===r.hP)[1]} threshold, so no hours limit on the limited-use sources avoids it.`,cls:'bad'});
+  if(!r.rows.length)W.push({t:'Add at least one source.',cls:'bad'});
+  r.rows.forEach(row=>{if(row.bad)W.push(`${esc(row.name)}: check units, rate and hours (0 to 8,760 h/yr).`);else if(row.A===0)W.push(`${esc(row.name)} has zero activity.`)});
+  if(S.src.some(s=>s.pre!=='custom'))W.push('Preset emission factors are samples. Verify each against the current AP-42 section, manufacturer certification or stack-test data.');
+  AK.warns($('#warns'),W);const st=$('#rst');st.hidden=!r.rows.length;st.className='status '+(r.pass?'ok':'bad');st.textContent=r.pass?'Below all thresholds':`At or above threshold: ${r.over.map(p=>POL.find(q=>q[0]===p)[2]).join(', ')}`;
+  AK.kpis($('#kpis'),[...POL.map(pp=>({l:`${pp[2]} total`,v:tpy(r.tot[pp[0]]),u:`tpy, ${Number.isFinite(r.ratio[pp[0]])?f(r.ratio[pp[0]]*100,0)+'%':'-'}`,cls:r.ratio[pp[0]]>=1?'bad':''})),
+   {l:'Hours limit',v:!r.V.length?'-':!Number.isFinite(r.hLim)||r.hLim>=8760?'none needed':r.hLim===0?'not possible':f(Math.floor(r.hLim),0),u:Number.isFinite(r.hLim)&&r.hLim>0&&r.hLim<8760?'h/yr':''},{l:'Sources',v:String(r.rows.length)}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cB',cfgB);AK.chart('cH',cfgH)},
+ scenarios:{cols:[['Sources',(S,r)=>r.rows.length],...POL.map(pp=>[`${pp[2]} (tpy)`,(S,r)=>tpy(r.tot[pp[0]])]),['Governing',(S,r)=>r.gov?`${POL.find(q=>q[0]===r.gov)[2]} ${f(r.ratio[r.gov]*100,0)}%`:'-']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#fg'),1200);const c1=await AK.chartPNG(cfgB,640,280),c2=await AK.chartPNG(cfgH,640,280);const g=r.gov,gn=g?POL.find(q=>q[0]===g)[2]:'';
+  const L=[];let n=1;r.rows.forEach((row,k)=>{const s=S.src[k];L.push(`${n++}. ${row.name}: A = ${num(row.n)} x ${num(row.rate)} ${row.b.rate} x ${num(row.hrs)} h x ${row.b.k} = ${num(+row.A.toPrecision(6))} ${row.b.act.replace('³','^3').replace('⁶','^6')}/yr`);
+   L.push('   '+POL.map(pp=>{const p=pp[0];return`${pp[2]} = A x ${efs(Number(s.ef[p])||0)} x (1-${num(Number(s.er[p])||0)}/100) = ${num(+row.lb[p].toPrecision(5))} lb/yr = ${tpy(row.t[p])} tpy`}).join(';  '))});
+  L.push(`${n++}. Totals: `+POL.map(pp=>`${pp[2]} ${tpy(r.tot[pp[0]])} tpy (${Number.isFinite(r.ratio[pp[0]])?f(r.ratio[pp[0]]*100,1)+' %':'no threshold'})`).join(';  '));
+  if(r.V.length&&r.hP)L.push(`${n++}. Hours limit for limited-use sources: x = (T - E_F)/e_V for ${POL.find(q=>q[0]===r.hP)[2]} = (${num(r.thr[r.hP])} - ${num(+r.hl[r.hP].EF.toPrecision(5))})/${num(+r.hl[r.hP].eV.toPrecision(5))} = ${Number.isFinite(r.hLim)?f(r.hLim,0):'none'} h/yr`);
+  return{title:'Air Emissions Estimate',short:'Air emissions estimate',filename:`Air emissions ${S.proj||''}`,
+   headline:{label:'Governing pollutant (facility total)',value:g?`${gn} ${tpy(r.tot[g])} tpy  (${f(r.ratio[g]*100,1)} %)`:'-',side:[g?`Threshold ${num(r.thr[g])} tpy`:'',r.pass?'Below all thresholds':'At or above threshold',Number.isFinite(r.hLim)&&r.hLim>0&&r.hLim<8760?`Hours limit ${f(Math.floor(r.hLim),0)} h/yr`:'']},
+   sections:[{h:'Sources and activity',table:{head:[['Source','Factor basis','Rate','Units','Hours/yr','Activity A / yr']],body:r.rows.map((row,k)=>[row.name,(PRE[S.src[k].pre]||PRE.custom).n.replace(/≤/g,'<=').replace(/÷/g,'/').replace(/×/g,'x'),`${num(row.rate)} ${row.b.rate}`,num(row.n),num(row.hrs),`${num(+row.A.toPrecision(5))} ${row.b.act.replace('³','^3').replace('⁶','^6')}`])},right:[2,3,4,5]},
+    {h:'Emission factors (lb per activity unit) and control efficiency (%)',table:{head:[['Source','EF unit',...POL.map(pp=>pp[2])]],body:r.rows.map((row,k)=>[row.name,row.b.ef.replace('³','^3').replace('⁶','^6'),...PK.map(p=>{const e=Number(S.src[k].er[p])||0;return efs(Number(S.src[k].ef[p])||0)+(e>0?` (${num(e)}%)`:'')})])},right:[2,3,4,5,6,7]},
+    {h:'Emissions (tons per year)',table:{head:[['Source',...POL.map(pp=>pp[2])]],body:r.rows.map(row=>[row.name,...PK.map(p=>tpy(row.t[p]))]),foot:[['Facility total',...PK.map(p=>tpy(r.tot[p]))],['Threshold (sample)',...PK.map(p=>num(r.thr[p]))],['% of threshold',...PK.map(p=>Number.isFinite(r.ratio[p])?f(r.ratio[p]*100,1):'-')]]},right:[1,2,3,4,5,6]},
+    fig&&{h:'Facility',image:fig,caption:'Sources with plumes scaled to the governing pollutant; bars show each facility total as a percent of its threshold, stacked by source.',maxH:210},
+    {h:'Computation',lines:L},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Percent of threshold by source',image:{url:c1,w:640,h:280},maxH:210},c2&&{h:'Operating hours of limited-use sources',image:{url:c2,w:640,h:280},maxH:210}],
+   footer:'Screening estimate. Emission factors and thresholds are samples to be verified against current AP-42, manufacturer or test data and the governing N.J.A.C. 7:27 provisions.'}}
+});
+}
+</script>
+</body>
+</html>

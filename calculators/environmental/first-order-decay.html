@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>First-Order Decay | Alaimo Engineering Calculators</title>
+<meta name="description" content="First-order decay C = C0 e^(-kt): half-life and rate constant conversions, time to reach a target concentration, k fitted from monitoring data by log-linear regression with R-squared and a 95% interval, and plug flow against CSTR reactor comparison, with the full derivation.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+<style>
+#paste{width:100%;min-height:76px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--soft);font:14px/1.4 ui-monospace,Consolas,monospace;color:var(--ink);margin-top:6px}
+.rows td.o{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute);font-size:13px;white-space:nowrap}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Environmental</a><span class="sep">/</span><span>First-order decay</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Environmental</div>
+  <h1>First-order decay</h1>
+  <p>Concentration, half-life and time to reach a target for a contaminant that decays at a rate proportional to its concentration. The rate constant can be entered or fitted to monitoring data, and ideal plug flow and mixed reactors can be compared.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="C=C_0\,e^{-kt},\qquad t_{1/2}=\frac{\ln 2}{k}" data-inline></span><small>C in any concentration unit, t in the chosen time unit, k in 1/time</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Decay rate <span>Fit k to data, or enter k or the half-life</span></h2><div id="inRate"></div></div>
+  <div class="sec"><h2>Monitoring data <span id="dataSub">Concentration against elapsed time at one location</span></h2><div id="inData"></div>
+   <div class="row" style="margin-top:8px"><button class="btn alt mini" id="addRow" type="button">Add row</button><button class="btn alt mini" id="clrRows" type="button">Clear</button></div>
+   <div class="fld"><label for="paste">Paste pairs (t, C), one per line</label><textarea id="paste" placeholder="0, 120&#10;0.5, 104&#10;1, 81"></textarea>
+    <div class="row" style="margin-top:6px"><button class="btn alt mini" id="pasteBtn" type="button">Replace rows with pasted data</button></div></div>
+   <div id="inFit"></div></div>
+  <div class="sec"><h2>Target and horizon <span>Cleanup standard and the time it must be met by</span></h2><div id="inTgt"></div></div>
+  <div class="sec"><h2>Reactor comparison <span>Ideal plug flow against mixed tanks, same k</span></h2><div id="inReac"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="fg" viewBox="0 0 800 520" role="img" aria-label="Decay curve with monitoring data, target concentration and time to target"></svg>
+   <div class="qbox"><div class="k" id="rk">Time to reach target</div><div class="q"><span id="rv">-</span><small id="ru">yr</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>Projection against the data on a log scale, fit residuals, time to target against the rate constant, and effluent from ideal reactors.</p>
+ <div class="charts">
+  <div class="card"><h3>Concentration against time</h3><p class="sub">Log scale, so first-order decay plots as a straight line. Dotted lines use the 95% bounds on a fitted k. Dashed: target. Dot: C at the horizon.</p><div class="cfig"><canvas id="cC"></canvas></div></div>
+  <div class="card"><h3>Fit residuals</h3><p class="sub">ln C minus the fitted line. A trend or curve in the residuals means a single first-order rate does not describe the data. Dashed: &plusmn;2 standard errors of the fit.</p><div class="cfig"><canvas id="cE"></canvas></div></div>
+  <div class="card"><h3>Time to target against k</h3><p class="sub">t* = ln(C<sub>0</sub>/C<sub>t</sub>)/k for this C<sub>0</sub>/C<sub>t</sub> and for ratios 10 times smaller and larger. Dashed: horizon. Dot: design point.</p><div class="cfig"><canvas id="cT"></canvas></div></div>
+  <div class="card"><h3>Ideal reactors</h3><p class="sub">Effluent fraction C/C<sub>0</sub> against kτ for plug flow, one mixed tank and N tanks in series. Dashed: target fraction C<sub>t</sub>/C<sub>0</sub>. Dots: your kτ when the comparison is on.</p><div class="cfig"><canvas id="cR"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. MW-3 benzene 2019-2024" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Rate constant</b>k comes from one of three sources: entered directly, converted from an entered half-life (k = ln 2 / t<sub>1/2</sub>), or fitted to the monitoring data. Data rows with a blank value or C &le; 0 are skipped, because ln C is undefined.</div>
+  <div><b>2. Log-linear fit</b>Ordinary least squares of y = ln C on t, in closed form: b<sub>1</sub> = S<sub>ty</sub>/S<sub>tt</sub>, b<sub>0</sub> = &#563; &minus; b<sub>1</sub>t&#772;. Then k = &minus;b<sub>1</sub> and the fitted C<sub>0</sub> = e<sup>b<sub>0</sub></sup> at t = 0 of the data clock. R&sup2; is computed on ln C. No iteration is needed.</div>
+  <div><b>3. Interval on k</b>Standard error s<sub>b</sub> = &radic;(SSE/(n&minus;2)/S<sub>tt</sub>). The two-sided 95% Student t quantile for n&minus;2 degrees of freedom is found by bisection on the t distribution function (regularised incomplete beta, continued fraction), bracket 0 to 1000, tolerance 10<sup>-10</sup>.</div>
+  <div><b>4. Projection</b>C(t) = C<sub>0</sub>e<sup>&minus;kt</sup> at the horizon, and t* = ln(C<sub>0</sub>/C<sub>t</sub>)/k in closed form. With a fitted k, t* is also computed with the lower and upper 95% values of k (intercept held fixed).</div>
+  <div><b>5. Checks</b>Pass when C at the horizon is at or below the target. Warnings: k &le; 0 (no decline), 95% interval on k that includes zero, R&sup2; below your minimum, fewer than 4 points, and t* more than 2 times beyond the data record.</div>
+  <div><b>6. Reactors</b>Closed forms for steady state with the same k: plug flow e<sup>&minus;k&tau;</sup>, one mixed tank 1/(1+k&tau;), N equal tanks (1+k&tau;/N)<sup>&minus;N</sup>, and the &tau; each needs to reach C<sub>t</sub> from C<sub>0</sub>.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) The loss rate is proportional to concentration, with one constant k over the period (fixed temperature, redox and microbial conditions). (2) For monitoring data, k is a bulk "point" rate at one well: it lumps degradation, dispersion, sorption and source depletion. (3) Regression residuals of ln C are independent and roughly normal with constant variance. (4) Reactors are at steady state with constant flow, ideal hydraulics and the same k.</p>
+
+ <div class="thm"><b>1. The first-order rate law.</b> If the rate of loss is proportional to the amount present,
+  <div class="eq" data-tex="\frac{dC}{dt}=-kC\quad\Longrightarrow\quad\int_{C_0}^{C}\frac{dC}{C}=-k\int_0^t dt\quad\Longrightarrow\quad\ln\frac{C}{C_0}=-kt\quad\Longrightarrow\quad C=C_0e^{-kt}"></div>
+  Solving the same relation for time gives the time to fall from C<sub>0</sub> to a target C<sub>t</sub>:
+  <div class="eq" data-tex="t^*=\frac{1}{k}\ln\frac{C_0}{C_t}=t_{1/2}\,\log_2\frac{C_0}{C_t}"></div></div>
+
+ <div class="thm"><b>2. Theorem: the half-life does not depend on concentration.</b> Let C(t<sub>a</sub>) = C<sub>a</sub> for any t<sub>a</sub>. The time &Delta;t for C to fall to C<sub>a</sub>/2 satisfies
+  <div class="eq" data-tex="\frac{C_a}{2}=C_0e^{-k(t_a+\Delta t)}=C_a\,e^{-k\Delta t}\ \Longrightarrow\ e^{-k\Delta t}=\tfrac12\ \Longrightarrow\ \Delta t=\frac{\ln 2}{k}"></div>
+  which contains neither C<sub>a</sub> nor t<sub>a</sub>. So every halving takes the same time t<sub>1/2</sub> = ln 2/k, and the number of half-lives to reach a target is log<sub>2</sub>(C<sub>0</sub>/C<sub>t</sub>). The same argument gives one log cycle (a factor of 10) every ln 10/k = 2.303/k. &#8718;</div>
+
+ <div class="thm"><b>3. Units of k and the constants.</b> In ln(C/C<sub>0</sub>) = &minus;kt the left side is dimensionless, so k has units of 1/time and kt is a pure number. The concentration unit cancels in the ratio C/C<sub>0</sub>, so any unit may be used as long as C, C<sub>0</sub> and C<sub>t</sub> share it. Converting k between time units scales by the length of the unit:
+  <div class="eq" data-tex="k\,[\text{yr}^{-1}]=k\,[\text{d}^{-1}]\times 365.25\ \tfrac{\text{d}}{\text{yr}},\qquad k\,[\text{h}^{-1}]=\frac{k\,[\text{d}^{-1}]}{24\ \text{h/d}},\qquad \ln 2=0.693147,\quad \ln 10=2.302585"></div>
+  365.25 d/yr is the Julian year; use 365 if the data clock counts calendar days only. 1/k is the e-folding time, after which C has fallen to 1/e = 36.8% of its start.</div>
+
+ <div class="thm"><b>4. Fitting k by log-linear least squares.</b> Taking logarithms makes the model linear: y = ln C = ln C<sub>0</sub> &minus; kt = b<sub>0</sub> + b<sub>1</sub>t. Minimising SSE = &Sigma;(y<sub>i</sub> &minus; b<sub>0</sub> &minus; b<sub>1</sub>t<sub>i</sub>)&sup2; by setting &part;SSE/&part;b<sub>0</sub> = &part;SSE/&part;b<sub>1</sub> = 0 gives the normal equations, whose solution is
+  <div class="eq" data-tex="b_1=\frac{S_{ty}}{S_{tt}}=\frac{\sum(t_i-\bar t)(y_i-\bar y)}{\sum(t_i-\bar t)^2},\quad b_0=\bar y-b_1\bar t,\quad R^2=1-\frac{SSE}{\sum(y_i-\bar y)^2}"></div>
+  If the residuals are independent and normal with constant variance, (b<sub>1</sub> &minus; &beta;<sub>1</sub>)/s<sub>b</sub> follows Student's t with n&minus;2 degrees of freedom, so
+  <div class="eq" data-tex="s_b=\sqrt{\frac{SSE/(n-2)}{S_{tt}}},\qquad k\in\left[\,k-t_{0.975,\,n-2}\,s_b,\ k+t_{0.975,\,n-2}\,s_b\,\right]\ \text{at 95\% confidence}"></div>
+  Because the fit is done on ln C, it minimises relative rather than absolute error, and e<sup>b<sub>0</sub></sup> estimates the geometric mean, not the arithmetic mean, of C at t = 0.</div>
+
+ <div class="thm"><b>5. Ideal reactors.</b> <i>Plug flow:</i> a fluid element travels through the reactor without mixing with its neighbours, so it is a batch of age t; a mass balance on a thin slice gives the same equation as Section 1 with t replaced by the residence time &tau; = V/Q, so C<sub>e</sub>/C<sub>0</sub> = e<sup>&minus;k&tau;</sup>. <i>Completely mixed tank:</i> at steady state, in = out + reaction:
+  <div class="eq" data-tex="QC_0=QC_e+kC_eV\quad\Longrightarrow\quad\frac{C_e}{C_0}=\frac{1}{1+k\tau},\qquad N\ \text{tanks of}\ \tau/N\ \text{each:}\ \ \frac{C_e}{C_0}=\Big(1+\frac{k\tau}{N}\Big)^{-N}"></div>
+  Solving each for &tau; with C<sub>e</sub> = C<sub>t</sub>:
+  <div class="eq" data-tex="\tau_{PF}=\frac{1}{k}\ln\frac{C_0}{C_t},\qquad \tau_{CM}=\frac{1}{k}\Big(\frac{C_0}{C_t}-1\Big),\qquad \tau_{N}=\frac{N}{k}\Big[\Big(\frac{C_0}{C_t}\Big)^{1/N}-1\Big]"></div></div>
+
+ <div class="thm"><b>6. Theorem: a mixed tank always needs more volume than plug flow.</b> For x = k&tau; &gt; 0, the Taylor series of e<sup>x</sup> has only positive terms, so e<sup>x</sup> &gt; 1 + x. Taking reciprocals,
+  <div class="eq" data-tex="\frac{C_{CM}}{C_0}=\frac{1}{1+x}>e^{-x}=\frac{C_{PF}}{C_0}\qquad\text{and}\qquad \lim_{N\to\infty}\Big(1+\frac{x}{N}\Big)^{-N}=e^{-x}"></div>
+  So at equal &tau; the mixed tank always discharges more, and tanks in series approach plug flow as N grows. For 90% removal (C<sub>0</sub>/C<sub>t</sub> = 10): k&tau;<sub>CM</sub> = 9 against k&tau;<sub>PF</sub> = ln 10 = 2.303, a volume ratio of 3.91. &#8718;</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>A single k only describes data that plot as a straight line on ln C against t. Curvature (fast early decline, then a tail), rebound or seasonal swings mean first-order kinetics do not hold; fit segments separately or use another model.</li>
+  <li>A concentration-against-time k at one well is a site point rate. It includes source depletion and dispersion and is not a biodegradation rate; do not use it in a fate-and-transport model.</li>
+  <li>Non-detects cannot be logged. Excluding them, or substituting the reporting limit, biases k. Projections beyond the monitoring record are extrapolations.</li>
+  <li>k depends on temperature, redox, nutrients and, at high concentration, saturation kinetics (Monod). A k from one set of conditions does not transfer to another.</li>
+  <li>Real reactors fall between ideal plug flow and complete mixing because of dispersion and short-circuiting; use a tracer-derived N or dispersion number for design.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>Newell, C. J., Rifai, H. S., Wilson, J. T., Connor, J. A., Aziz, J. A., and Suarez, M. P. (2002). Calculation and Use of First-Order Rate Constants for Monitored Natural Attenuation Studies. U.S. EPA Ground Water Issue, EPA/540/S-02/500.</li>
+  <li>Wiedemeier, T. H., Rifai, H. S., Newell, C. J., and Wilson, J. T. (1999). Natural Attenuation of Fuels and Chlorinated Solvents in the Subsurface. John Wiley &amp; Sons.</li>
+  <li>Levenspiel, O. (1999). Chemical Reaction Engineering, 3rd ed. John Wiley &amp; Sons (ideal reactors, reactors in series).</li>
+  <li>Montgomery, D. C., Peck, E. A., and Vining, G. G. (2012). Introduction to Linear Regression Analysis, 5th ed. John Wiley &amp; Sons.</li>
+  <li>N.J.A.C. 7:9C, Ground Water Quality Standards, and N.J.A.C. 7:26E, Technical Requirements for Site Remediation. New Jersey Department of Environmental Protection. <a href="https://dep.nj.gov/rules/">dep.nj.gov/rules</a></li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,$$,f,tf,sig,svg,pal,esc}=AK;
+const LN2=Math.LN2;
+const TU={min:{l:'min',d:1/1440},h:{l:'h',d:1/24},d:{l:'d',d:1},yr:{l:'yr',d:365.25}};
+const CU=['µg/L','mg/L','mg/kg','ppb','ppm','%','CFU/100 mL'];
+const tsig=(x,n=3)=>sig(x,n).replace(/,/g,'{,}');
+const num=x=>Number.isFinite(x)?(+x.toPrecision(6)).toLocaleString('en-US',{maximumFractionDigits:6}):'-';
+const logTick=v=>{const l=Math.log10(v);if(Math.abs(l-Math.round(l))>1e-6)return'';return v>=1?v.toLocaleString('en-US'):v>=1e-3?String(+v.toPrecision(1)):'1e'+Math.round(l)};
+
+/* ---------- statistics: Student t quantile ---------- */
+function lgam(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5];let y=x,t=x+5.5;t-=(x+0.5)*Math.log(t);let s=1.000000000190015;for(const v of c)s+=v/++y;return -t+Math.log(2.5066282746310005*s/x)}
+function betacf(a,b,x){const E=3e-16,TINY=1e-300;let qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap;if(Math.abs(d)<TINY)d=TINY;d=1/d;let h=d;
+ for(let m=1;m<=300;m++){const m2=2*m;let aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<TINY)d=TINY;c=1+aa/c;if(Math.abs(c)<TINY)c=TINY;d=1/d;h*=d*c;
+  aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<TINY)d=TINY;c=1+aa/c;if(Math.abs(c)<TINY)c=TINY;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<E)break}return h}
+function ibeta(a,b,x){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgam(a+b)-lgam(a)-lgam(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?bt*betacf(a,b,x)/a:1-bt*betacf(b,a,1-x)/b}
+/* two-sided tail probability P(|T|>t) for df degrees of freedom */
+const tTail=(t,df)=>ibeta(df/2,0.5,df/(df+t*t));
+function tq(df,p=0.05){if(!(df>=1))return NaN;let lo=0,hi=1000;for(let i=0;i<200&&hi-lo>1e-10;i++){const m=(lo+hi)/2;if(tTail(m,df)>p)lo=m;else hi=m}return(lo+hi)/2}
+
+/* ---------- pure calculation ---------- */
+function fitLL(data){const pts=(data||[]).filter(r=>r&&Number.isFinite(r[0])&&Number.isFinite(r[1])&&r[1]>0).map(r=>[r[0],r[1]]);const n=pts.length,o={n,pts,ok:false};
+ if(n<2)return o;const x=pts.map(p=>p[0]),y=pts.map(p=>Math.log(p[1])),xm=x.reduce((a,b)=>a+b,0)/n,ym=y.reduce((a,b)=>a+b,0)/n;
+ let Sxx=0,Sxy=0,Syy=0;for(let i=0;i<n;i++){Sxx+=(x[i]-xm)**2;Sxy+=(x[i]-xm)*(y[i]-ym);Syy+=(y[i]-ym)**2}
+ if(!(Sxx>1e-300))return Object.assign(o,{why:'All data times are equal.'});
+ const b1=Sxy/Sxx,b0=ym-b1*xm;let SSE=0;const res=[];for(let i=0;i<n;i++){const e=y[i]-b0-b1*x[i];res.push(e);SSE+=e*e}
+ const df=n-2,se=df>0?Math.sqrt(SSE/df/Sxx):NaN,tc=df>0?tq(df):NaN;
+ return Object.assign(o,{ok:true,x,y,xm,ym,Sxx,Sxy,Syy,b1,b0,SSE,res,R2:Syy>0?1-SSE/Syy:NaN,df,se,tc,tmin:Math.min(...x),tmax:Math.max(...x)})}
+function calc(S){const tu=TU[S.tu]||TU.yr,r={tu,src:S.src,fit:fitLL(S.data)};
+ if(S.src==='fit'){if(r.fit.ok){r.k=-r.fit.b1;r.C0=Math.exp(r.fit.b0)}else{r.k=NaN;r.C0=NaN}}
+ else if(S.src==='half'){r.k=S.th>0?LN2/S.th:NaN;r.C0=S.C0}
+ else{r.k=S.k;r.C0=S.C0}
+ const k=r.k,C0=r.C0,Ct=S.Ct,t=S.t;
+ r.th=k>0?LN2/k:NaN;r.tau_e=k>0?1/k:NaN;
+ r.kd=k/tu.d;r.kh=r.kd/24;r.ky=r.kd*365.25;r.thd=r.th*tu.d;
+ r.ratio=C0>0&&Ct>0?C0/Ct:NaN;
+ const tOf=kk=>!(Ct>0)||!(C0>0)||!Number.isFinite(kk)?NaN:C0<=Ct?0:kk>0?Math.log(C0/Ct)/kk:Infinity;
+ r.tStar=tOf(k);r.nHalf=r.ratio>1?Math.log2(r.ratio):0;
+ r.Ce=Number.isFinite(k)&&C0>0?C0*Math.exp(-k*t):NaN;r.removal=1-r.Ce/C0;
+ r.pass=Number.isFinite(r.Ce)&&Ct>0?r.Ce<=Ct*(1+1e-9):null;
+ const F=r.fit;
+ if(S.src==='fit'&&F.ok&&F.df>0){r.kLo=k-F.tc*F.se;r.kHi=k+F.tc*F.se;r.tSlow=tOf(r.kLo>0?r.kLo:0);r.tFast=tOf(r.kHi);r.span=F.tmax-F.tmin;r.left=r.tStar-F.tmax}
+ // reactors
+ if(S.reac){const x=k*S.tau,N=Math.max(1,Math.round(S.N||1));r.N=N;r.x=x;r.fP=Math.exp(-x);r.fC=1/(1+x);r.fN=Math.pow(1+x/N,-N);
+  r.CeP=C0*r.fP;r.CeC=C0*r.fC;r.CeN=C0*r.fN;
+  if(r.ratio>1&&k>0){r.tauP=Math.log(r.ratio)/k;r.tauC=(r.ratio-1)/k;r.tauN=N*(Math.pow(r.ratio,1/N)-1)/k;r.vr=r.tauC/r.tauP;r.vrN=r.tauN/r.tauP}}
+ return r}
+
+/* ---------- figure ---------- */
+function nice(x){if(!(x>0))return 1;const e=Math.pow(10,Math.floor(Math.log10(x))),m=x/e;return(m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*e}
+function draw(S,r){const P=pal(),s=$('#fg');s.innerHTML='';const tu=r.tu.l,cu=S.cu,blue='#3f7cac';
+ svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const defs=svg('defs',{},s),m=svg('marker',{id:'ar',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:P.ink},m);
+ const X0=86,X1=760,Y0=232,Y1=452;
+ const dMax=r.fit.n?Math.max(...r.fit.pts.map(p=>p[0])):0,cDat=r.fit.n?Math.max(...r.fit.pts.map(p=>p[1])):0;
+ let tEnd=Math.max(S.t||0,dMax,Number.isFinite(r.tStar)?Math.min(r.tStar,3*Math.max(S.t||1,dMax||1)):0);tEnd=Math.ceil(tEnd*1.04/(nice(tEnd/5)||1))*(nice(tEnd/5)||1)||1;
+ const cTop=nice(Math.max(Number.isFinite(r.C0)?r.C0:0,cDat,S.Ct||0)*1.05)||1;
+ const sx=t=>X0+t/tEnd*(X1-X0),sy=c=>Y1-Math.max(0,Math.min(1.02,c/cTop))*(Y1-Y0);
+ // grid and axes
+ for(let i=0;i<=5;i++){const t=tEnd*i/5,x=sx(t);svg('line',{x1:x,y1:Y0,x2:x,y2:Y1,stroke:P.line,'stroke-width':1},s);svg('text',{x,y:Y1+20,'text-anchor':'middle','font-size':13,fill:P.mute,text:num(t)},s)}
+ for(let i=0;i<=4;i++){const c=cTop*i/4,y=sy(c);svg('line',{x1:X0,y1:y,x2:X1,y2:y,stroke:P.line,'stroke-width':1},s);svg('text',{x:X0-8,y:y+4,'text-anchor':'end','font-size':13,fill:P.mute,text:num(c)},s)}
+ svg('line',{x1:X0,y1:Y1,x2:X1,y2:Y1,stroke:P.ink,'stroke-width':1.5},s);svg('line',{x1:X0,y1:Y0-6,x2:X0,y2:Y1,stroke:P.ink,'stroke-width':1.5},s);
+ svg('text',{x:(X0+X1)/2,y:Y1+42,'text-anchor':'middle','font-size':14,fill:P.ink,text:`Elapsed time t (${tu})`},s);
+ svg('text',{x:22,y:(Y0+Y1)/2,'text-anchor':'middle','font-size':14,fill:P.ink,transform:`rotate(-90 22 ${(Y0+Y1)/2})`,text:`C (${cu})`},s);
+ const okK=Number.isFinite(r.k)&&r.C0>0;
+ // half-life guide
+ if(okK&&r.th>0&&r.th<tEnd*0.9){const x=sx(r.th),y=sy(r.C0/2);svg('path',{d:`M${x},${Y1} L${x},${y} L${X0},${y}`,fill:'none',stroke:P.mute,'stroke-width':1.2,'stroke-dasharray':'2 4'},s);
+  svg('text',{x:x+6,y:Y1-12,'font-size':13,fill:P.mute,text:`t½ = ${sig(r.th,3)} ${tu}`},s);svg('text',{x:X0+6,y:y-5,'font-size':13,fill:P.mute,text:'C₀/2'},s)}
+ // target line
+ if(S.Ct>0){const y=sy(S.Ct);svg('line',{x1:X0,y1:y,x2:X1,y2:y,stroke:P.gold,'stroke-width':2.2,'stroke-dasharray':'9 6'},s);
+  svg('text',{x:X1,y:y-7,'text-anchor':'end','font-size':14,fill:P.goldT,'font-weight':600,text:`Target ${sig(S.Ct,3)} ${cu}`},s)}
+ // projection curve
+ if(okK){let d='';for(let i=0;i<=160;i++){const t=tEnd*i/160;d+=(i?'L':'M')+sx(t).toFixed(1)+','+sy(r.C0*Math.exp(-r.k*t)).toFixed(1)}svg('path',{d,fill:'none',stroke:blue,'stroke-width':3},s)}
+ // data
+ r.fit.pts.forEach(p=>{if(p[0]<=tEnd*1.001)svg('circle',{cx:sx(p[0]),cy:sy(p[1]),r:5.5,fill:P.card,stroke:P.ink,'stroke-width':2},s)});
+ // time to target
+ if(Number.isFinite(r.tStar)&&r.tStar>0&&r.tStar<=tEnd){const x=sx(r.tStar),y=sy(S.Ct);svg('line',{x1:x,y1:y,x2:x,y2:Y1,stroke:P.gold,'stroke-width':1.8},s);
+  svg('line',{x1:x,y1:Y0+30,x2:x,y2:y,stroke:P.gold,'stroke-width':1.2,'stroke-dasharray':'3 4'},s);
+  svg('text',{x:x+(x>X1-150?-6:6),y:Y0+44,'text-anchor':x>X1-150?'end':'start','font-size':15,fill:P.ink,'font-weight':600,text:`t* = ${sig(r.tStar,3)} ${tu}`},s)}
+ // horizon point
+ if(Number.isFinite(r.Ce)&&S.t<=tEnd){const x=sx(S.t),y=sy(r.Ce),col=r.pass?P.ok:P.bad;svg('line',{x1:x,y1:Y0,x2:x,y2:Y1,stroke:col,'stroke-width':1.3,'stroke-dasharray':'4 4'},s);
+  svg('circle',{cx:x,cy:y,r:7,fill:col},s);const right=x<X1-200;
+  svg('text',{x:x+(right?8:-8),y:Y0+20,'text-anchor':right?'start':'end','font-size':15,fill:col,'font-weight':700,text:`C(${num(S.t)} ${tu}) = ${sig(r.Ce,3)} ${cu}`},s)}
+ // top-right panel
+ const PX=400,PW=372;
+ if(S.reac&&Number.isFinite(r.x)){
+  svg('text',{x:PX,y:30,'font-size':14,fill:P.ink,'font-weight':600,text:`Same k, τ = ${sig(S.tau,3)} ${tu}, kτ = ${sig(r.x,3)}`},s);
+  const g=svg('linearGradient',{id:'pfg',x1:0,x2:1,y1:0,y2:0},defs);for(let i=0;i<=10;i++)svg('stop',{offset:i/10,'stop-color':blue,'stop-opacity':(0.12+0.78*Math.exp(-r.x*i/10)).toFixed(3)},g);
+  svg('rect',{x:PX,y:44,width:220,height:34,rx:17,fill:'url(#pfg)',stroke:P.ink,'stroke-width':1.5},s);
+  svg('line',{x1:PX-24,y1:61,x2:PX-4,y2:61,stroke:P.ink,'stroke-width':1.5,'marker-end':'url(#ar)'},s);svg('line',{x1:PX+224,y1:61,x2:PX+244,y2:61,stroke:P.ink,'stroke-width':1.5,'marker-end':'url(#ar)'},s);
+  svg('text',{x:PX+250,y:57,'font-size':13,fill:P.mute,text:'Plug flow'},s);svg('text',{x:PX+250,y:74,'font-size':14,fill:P.ink,'font-weight':600,text:`Cₑ ${sig(r.CeP,3)}`},s);
+  const nT=Math.min(r.N,6),w=Math.min(60,200/nT-6);for(let i=0;i<nT;i++){const x=PX+i*(w+6),o=0.12+0.78*(r.N===1?r.fC:Math.pow(1+r.x/r.N,-(i+1)));svg('rect',{x,y:100,width:w,height:34,rx:4,fill:blue,'fill-opacity':o.toFixed(3),stroke:P.ink,'stroke-width':1.5},s)}
+  svg('text',{x:PX+250,y:113,'font-size':13,fill:P.mute,text:`${r.N} mixed tank${r.N>1?'s':''}`},s);svg('text',{x:PX+250,y:130,'font-size':14,fill:P.ink,'font-weight':600,text:`Cₑ ${sig(r.CeN,3)}`},s);
+  svg('rect',{x:PX,y:150,width:60,height:34,rx:4,fill:blue,'fill-opacity':(0.12+0.78*r.fC).toFixed(3),stroke:P.ink,'stroke-width':1.5},s);
+  svg('text',{x:PX+250,y:163,'font-size':13,fill:P.mute,text:'1 mixed tank'},s);svg('text',{x:PX+250,y:180,'font-size':14,fill:P.ink,'font-weight':600,text:`Cₑ ${sig(r.CeC,3)}`},s)}
+ else if(r.nHalf>0&&okK&&r.k>0){
+  const nb=Math.min(Math.ceil(r.nHalf),12),bw=Math.min(52,(PW-(nb-1)*4)/nb);
+  svg('text',{x:PX,y:34,'font-size':14,fill:P.ink,'font-weight':600,text:`${f(r.nHalf,2)} half-lives from C₀ to target`},s);
+  for(let i=0;i<nb;i++){const x=PX+i*(bw+4),frac=Math.min(1,(r.nHalf-i)),o=0.15+0.75*(1-i/Math.max(1,nb));
+   svg('rect',{x,y:50,width:bw*frac,height:56,rx:3,fill:blue,'fill-opacity':o.toFixed(3)},s);svg('rect',{x,y:50,width:bw,height:56,rx:3,fill:'none',stroke:P.line,'stroke-width':1},s);
+   if(nb<=8)svg('text',{x:x+bw/2,y:84,'text-anchor':'middle','font-size':12,fill:o>0.5?'#fff':P.ink,text:sig(r.C0/Math.pow(2,i+1),2)},s)}
+  svg('text',{x:PX,y:128,'font-size':13,fill:P.mute,text:`Each block is one half-life of ${sig(r.th,3)} ${tu}; ${nb<=8?'labels give C at its end':'C halves across each block'}.`},s);
+  svg('text',{x:PX,y:150,'font-size':13,fill:P.mute,text:`k = ${sig(r.k,3)} /${tu} = ${sig(r.kd,3)} /d,  1/k = ${sig(r.tau_e,3)} ${tu}`},s)}
+ AK.legend($('#legend'),[[blue,'Projection C₀e^(−kt)'],[P.ink,'Monitoring data'],[P.gold,'Target concentration',true],[r.pass?P.ok:P.bad,'C at the horizon']]);
+}
+
+/* ---------- live proof (Part 1) ---------- */
+function live(S,r){const tu=r.tu.l,cu=S.cu.replace('%','\\%'),F=r.fit,st=[];const cuT=`\\ \\text{${cu}}`;
+ if(S.src==='fit'){
+  if(!F.ok){st.push({t:'Fit not possible',x:`Need at least two rows with different times and C &gt; 0 (have ${F.n}). ${F.why||''}`});AK.steps($('#live'),st);return}
+  st.push({t:'Log-transform and centre the data',tex:`n=${F.n},\\quad \\bar t=${tsig(F.xm,4)}\\ \\text{${tu}},\\quad \\overline{\\ln C}=${tsig(F.ym,5)},\\quad S_{tt}=${tsig(F.Sxx,5)},\\quad S_{ty}=${tsig(F.Sxy,5)}`,x:`y = ln C for each row with C &gt; 0. Rows skipped: ${(S.data||[]).length-F.n}.`},
+  {t:'Least-squares slope and intercept',tex:`b_1=\\frac{S_{ty}}{S_{tt}}=\\frac{${tsig(F.Sxy,5)}}{${tsig(F.Sxx,5)}}=${tsig(F.b1,5)},\\qquad b_0=\\overline{\\ln C}-b_1\\bar t=${tsig(F.b0,5)}`},
+  {t:'Rate constant and fitted C₀',tex:`k=-b_1=${tsig(r.k,4)}\\ \\text{${tu}}^{-1},\\qquad C_0=e^{b_0}=e^{${tsig(F.b0,5)}}=${tsig(r.C0,4)}${cuT}`},
+  {t:'Goodness of fit on ln C',tex:`R^2=1-\\frac{SSE}{S_{yy}}=1-\\frac{${tsig(F.SSE,4)}}{${tsig(F.Syy,4)}}=${tf(F.R2,4)}`});
+  if(F.df>0)st.push({t:'95% confidence interval on k',tex:`s_b=\\sqrt{\\frac{${tsig(F.SSE,4)}/${F.df}}{${tsig(F.Sxx,5)}}}=${tsig(F.se,3)},\\quad t_{0.975,${F.df}}=${tf(F.tc,3)},\\quad k=${tsig(r.k,4)}\\pm${tsig(F.tc*F.se,3)}=[${tsig(r.kLo,3)},\\ ${tsig(r.kHi,3)}]\\ \\text{${tu}}^{-1}`,x:F.df<2?'Only one degree of freedom: the interval is very wide.':''});
+ }else if(S.src==='half')st.push({t:'Rate constant from half-life',tex:`k=\\frac{\\ln 2}{t_{1/2}}=\\frac{0.693147}{${tsig(S.th,4)}}=${tsig(r.k,4)}\\ \\text{${tu}}^{-1}`});
+ else st.push({t:'Rate constant (entered)',tex:`k=${tsig(r.k,4)}\\ \\text{${tu}}^{-1},\\qquad C_0=${tsig(r.C0,4)}${cuT}`});
+ if(!Number.isFinite(r.k)){AK.steps($('#live'),st);return}
+ if(r.k>0)st.push({t:'Half-life and e-folding time',tex:`t_{1/2}=\\frac{\\ln 2}{k}=\\frac{0.693147}{${tsig(r.k,4)}}=${tsig(r.th,4)}\\ \\text{${tu}},\\qquad \\frac1k=${tsig(r.tau_e,4)}\\ \\text{${tu}}`});
+ st.push({t:'Rate constant in other time units',tex:`k=\\frac{${tsig(r.k,4)}\\ \\text{${tu}}^{-1}}{${num(r.tu.d).replace(/,/g,'{,}')}\\ \\text{d/${tu}}}=${tsig(r.kd,4)}\\ \\text{d}^{-1}=${tsig(r.kh,4)}\\ \\text{h}^{-1}=${tsig(r.ky,4)}\\ \\text{yr}^{-1}`,x:'1 yr = 365.25 d, 1 d = 24 h.'});
+ st.push({t:'Concentration at the horizon',tex:`C(t)=C_0e^{-kt}=${tsig(r.C0,4)}\\,e^{-${tsig(r.k,4)}\\times${tsig(S.t,4)}}=${tsig(r.Ce,4)}${cuT}`,x:`Reduction ${f(r.removal*100,1)}%. Target ${sig(S.Ct,3)} ${esc(S.cu)}: ${r.pass?'met':'not met'}.`});
+ if(r.ratio>1)st.push({t:'Time to reach the target',tex:r.k>0?`t^*=\\frac{1}{k}\\ln\\frac{C_0}{C_t}=\\frac{1}{${tsig(r.k,4)}}\\ln\\frac{${tsig(r.C0,4)}}{${tsig(S.Ct,4)}}=${tsig(r.tStar,4)}\\ \\text{${tu}}=${tf(r.nHalf,2)}\\,t_{1/2}`:`k\\le 0\\ \\Rightarrow\\ t^*=\\infty`});
+ else st.push({t:'Time to reach the target',tex:`C_0=${tsig(r.C0,4)}\\le C_t=${tsig(S.Ct,4)}\\ \\Rightarrow\\ t^*=0`});
+ if(S.src==='fit'&&Number.isFinite(r.kLo)&&r.ratio>1)st.push({t:'Time to target with the 95% bounds on k',tex:`t^*_{slow}=\\frac{\\ln(C_0/C_t)}{k_{lo}}=${Number.isFinite(r.tSlow)?tsig(r.tSlow,4):'\\infty'},\\qquad t^*_{fast}=\\frac{\\ln(C_0/C_t)}{k_{hi}}=${tsig(r.tFast,4)}\\ \\text{${tu}}`,x:`Last sample at t = ${sig(F.tmax,4)} ${tu}; ${Number.isFinite(r.left)?`${sig(Math.max(0,r.left),3)} ${tu} remain after it.`:''}`});
+ if(S.reac&&Number.isFinite(r.x)){st.push({t:'Ideal reactor effluent at the same τ',tex:`k\\tau=${tsig(r.x,4)}:\\quad \\frac{C_{PF}}{C_0}=e^{-k\\tau}=${tsig(r.fP,4)},\\quad \\frac{C_{CM}}{C_0}=\\frac{1}{1+k\\tau}=${tsig(r.fC,4)},\\quad \\Big(1+\\frac{k\\tau}{${r.N}}\\Big)^{-${r.N}}=${tsig(r.fN,4)}`});
+  if(Number.isFinite(r.tauP))st.push({t:'Residence time to reach the target',tex:`\\tau_{PF}=${tsig(r.tauP,4)},\\quad \\tau_{CM}=\\frac{C_0/C_t-1}{k}=${tsig(r.tauC,4)},\\quad \\tau_{${r.N}}=${tsig(r.tauN,4)}\\ \\text{${tu}},\\quad \\frac{V_{CM}}{V_{PF}}=${tf(r.vr,2)}`})}
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgC(P){const S=APP.S,r=APP.R,F=r.fit,ds=[];const dMax=F.n?Math.max(...F.pts.map(p=>p[0])):0;
+ let tEnd=Math.max(S.t,dMax,Number.isFinite(r.tStar)?Math.min(r.tStar*1.1,3*Math.max(S.t,dMax,1)):0)||1;tEnd=Math.ceil(tEnd/(nice(tEnd/6)||1))*(nice(tEnd/6)||1);const line=k=>{const a=[];for(let i=0;i<=80;i++){const t=tEnd*i/80;a.push({x:t,y:r.C0*Math.exp(-k*t)})}return a};
+ const ok=Number.isFinite(r.k)&&r.C0>0;
+ if(ok)ds.push({label:'Projection',data:line(r.k),borderColor:P.series[0],borderWidth:2.5,pointRadius:0});
+ if(ok&&Number.isFinite(r.kLo)){ds.push({label:'95% bounds on k',data:line(r.kLo),borderColor:P.series[2],borderWidth:1.6,borderDash:[2,4],pointRadius:0});ds.push({label:'_hi',data:line(r.kHi),borderColor:P.series[2],borderWidth:1.6,borderDash:[2,4],pointRadius:0})}
+ if(F.n)ds.push({label:'Data',type:'scatter',data:F.pts.map(p=>({x:p[0],y:p[1]})),backgroundColor:P.card,borderColor:P.ink,borderWidth:2,pointRadius:5});
+ if(S.Ct>0)ds.push({label:'Target',data:[{x:0,y:S.Ct},{x:tEnd,y:S.Ct}],borderColor:P.gold,borderDash:[7,5],borderWidth:2,pointRadius:0});
+ if(Number.isFinite(r.Ce)&&r.Ce>0)ds.push({label:'At horizon',type:'scatter',data:[{x:S.t,y:r.Ce}],backgroundColor:r.pass?P.ok:P.bad,pointRadius:7});
+ const o=AK.chartBase(P,`Time (${r.tu.l})`,`C (${S.cu}), log scale`);o.scales.y.type='logarithmic';o.scales.x.min=0;o.scales.x.max=tEnd;
+ const all=[...ds.flatMap(d=>d.data.map(p=>p.y))].filter(v=>v>0);if(all.length){o.scales.y.min=Math.pow(10,Math.floor(Math.log10(Math.min(...all))));o.scales.y.max=Math.pow(10,Math.ceil(Math.log10(Math.max(...all))))}
+ o.scales.y.ticks.callback=logTick;o.plugins.legend.labels.filter=it=>it.text!=='_hi';return{type:'line',data:{datasets:ds},options:o}}
+function cfgT(P){const S=APP.S,r=APP.R,ds=[];const k0=r.k>0?r.k:0.1,rr=r.ratio>1?r.ratio:10;const xs=[];for(let i=1;i<=80;i++)xs.push(k0*(0.25+2.75*i/80));
+ [[rr/10,P.series[2],'C₀/Cₜ = '],[rr,P.series[0],'C₀/Cₜ = '],[rr*10,P.series[3],'C₀/Cₜ = ']].forEach(([q,c,l],j)=>{if(q>1)ds.push({label:l+sig(q,3),data:xs.map(x=>({x,y:Math.log(q)/x})),borderColor:c,borderWidth:j===1?3:1.8,pointRadius:0})});
+ ds.push({label:'Horizon',data:[{x:xs[0],y:S.t},{x:xs[xs.length-1],y:S.t}],borderColor:P.bad,borderDash:[6,5],borderWidth:2,pointRadius:0});
+ if(r.k>0&&Number.isFinite(r.tStar))ds.push({label:'This design',type:'scatter',data:[{x:r.k,y:r.tStar}],backgroundColor:P.gold,pointRadius:7});
+ const o=AK.chartBase(P,`Rate constant k (1/${r.tu.l})`,`Time to target t* (${r.tu.l})`);o.scales.y.min=0;o.scales.y.max=Math.max(S.t*2,Number.isFinite(r.tStar)?r.tStar*1.6:0,1);return{type:'line',data:{datasets:ds},options:o}}
+function cfgE(P){const S=APP.S,r=APP.R,F=r.fit,ds=[];const ok=S.src==='fit'&&F.ok;const xs=F.n?F.pts.map(p=>p[0]):[0,1],x0=Math.min(...xs),x1=Math.max(...xs);
+ if(ok){ds.push({label:'Residual ln C − (b₀ + b₁t)',type:'scatter',data:F.pts.map((p,i)=>({x:p[0],y:F.res[i]})),backgroundColor:P.series[0],pointRadius:6});
+  if(F.df>0){const sd=Math.sqrt(F.SSE/F.df);ds.push({label:'±2 standard errors',data:[{x:x0,y:2*sd},{x:x1,y:2*sd}],borderColor:P.mute,borderDash:[4,4],borderWidth:1.5,pointRadius:0},{label:'_lo',data:[{x:x0,y:-2*sd},{x:x1,y:-2*sd}],borderColor:P.mute,borderDash:[4,4],borderWidth:1.5,pointRadius:0})}}
+ ds.push({label:'_zero',data:[{x:x0,y:0},{x:x1,y:0}],borderColor:P.ink,borderWidth:1.5,pointRadius:0});
+ const o=AK.chartBase(P,`Time (${r.tu.l})`,'Residual of ln C');o.plugins.legend.labels.filter=it=>it.text[0]!=='_';
+ if(!ok){o.plugins.title={display:true,text:'Residuals apply only to a fitted k',color:P.mute}}const m=ok?Math.max(0.1,...F.res.map(Math.abs))*1.4:1;o.scales.y.min=-m;o.scales.y.max=m;return{type:'line',data:{datasets:ds},options:o}}
+function cfgR(P){const S=APP.S,r=APP.R,N=Math.max(2,Math.round(S.N||3));const xm=Math.min(200,Math.max(6,S.reac&&r.x>0?r.x*1.4:0,r.ratio>1?2*Math.log(r.ratio):0)),xs=[];for(let i=0;i<=120;i++)xs.push(xm*i/120);
+ const ds=[{label:'Plug flow',data:xs.map(x=>({x,y:Math.exp(-x)})),borderColor:P.series[0],borderWidth:2.5,pointRadius:0},
+  {label:`${N} tanks in series`,data:xs.map(x=>({x,y:Math.pow(1+x/N,-N)})),borderColor:P.series[2],borderWidth:2,pointRadius:0},
+  {label:'1 mixed tank',data:xs.map(x=>({x,y:1/(1+x)})),borderColor:P.series[3],borderWidth:2,pointRadius:0}];
+ if(r.ratio>1)ds.push({label:'Target fraction',data:[{x:0,y:1/r.ratio},{x:xm,y:1/r.ratio}],borderColor:P.gold,borderDash:[7,5],borderWidth:2,pointRadius:0});
+ if(S.reac&&Number.isFinite(r.x))ds.push({label:'Your kτ',type:'scatter',data:[{x:r.x,y:r.fP},{x:r.x,y:r.fN},{x:r.x,y:r.fC}],backgroundColor:P.bad,pointRadius:6});
+ const o=AK.chartBase(P,'kτ (dimensionless)','Cₑ / C₀, log scale');o.scales.y.type='logarithmic';o.scales.x.min=0;o.scales.x.max=xm;o.scales.y.max=1;o.scales.y.min=Math.pow(10,Math.floor(Math.log10(Math.max(1e-8,Math.min(1e-2,r.ratio>1?0.3/r.ratio:1e-2)))));o.scales.y.ticks.callback=logTick;
+ return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- data rows ---------- */
+let UPD=()=>{};
+function buildRows(S){const host=$('#inData'),D=S.data||(S.data=[]),tu=(TU[S.tu]||TU.yr).l;
+ host.innerHTML=`<div class="scroll"><table class="rows"><thead><tr><th>#</th><th>Time t (${tu})</th><th>C (${esc(S.cu)})</th><th style="text-align:right">ln C</th><th></th></tr></thead><tbody>${D.map((r,i)=>`<tr>
+  <td>${i+1}</td><td><input type="number" inputmode="decimal" step="any" aria-label="Row ${i+1} time" data-i="${i}" data-j="0" value="${r[0]??''}"></td>
+  <td><input type="number" inputmode="decimal" min="0" step="any" aria-label="Row ${i+1} concentration" data-i="${i}" data-j="1" value="${r[1]??''}"></td>
+  <td class="o" data-ln="${i}">${r[1]>0?f(Math.log(r[1]),3):'-'}</td><td><button class="x" type="button" aria-label="Remove row ${i+1}" data-del="${i}">&times;</button></td></tr>`).join('')}</tbody></table></div>`;
+ $$('input',host).forEach(inp=>inp.addEventListener('input',()=>{const i=+inp.dataset.i,j=+inp.dataset.j,v=parseFloat(inp.value);D[i][j]=Number.isFinite(v)?v:null;
+  if(j===1){const c=$(`[data-ln="${i}"]`,host);if(c)c.textContent=v>0?f(Math.log(v),3):'-'}UPD()}));
+ $$('[data-del]',host).forEach(b=>b.addEventListener('click',()=>{D.splice(+b.dataset.del,1);buildRows(S);UPD()}));
+ $('#addRow').disabled=D.length>=40}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'environmental.first-order-decay',
+ defaults:{proj:'Sample former service station, MW-3 benzene',by:'',src:'fit',tu:'yr',cu:'µg/L',C0:120,k:0.33,th:2.1,
+  data:[[0,120],[0.5,96],[1,88],[1.5,64],[2,71],[3,41],[4,36],[5,21]],r2Min:0.8,Ct:1,t:15,reac:false,tau:4,N:3},
+ forms:{
+  '#inRate':[{k:'src',label:'Rate constant from',type:'seg',options:[['fit','Fit to data'],['k','Enter k'],['half','Enter half-life']]},
+   {grid:2,fields:[{k:'tu',label:'Time unit',type:'select',options:[['min','minutes'],['h','hours'],['d','days'],['yr','years']]},{k:'cu',label:'Concentration unit',type:'select',options:CU.map(c=>[c,c])}]},
+   {k:'C0',label:'Initial concentration C<sub>0</sub>',type:'number',min:0,max:1e9,step:'any',show:S=>S.src!=='fit'},
+   {k:'k',label:'Rate constant k',unit:'1/time',type:'number',min:-100,max:1e6,step:'any',show:S=>S.src==='k',hint:'Per the selected time unit. Negative k means growth.'},
+   {k:'th',label:'Half-life t<sub>1/2</sub>',unit:'time',type:'number',min:1e-9,max:1e9,step:'any',show:S=>S.src==='half'},
+   {html:'<p class="note">With a fitted k, C<sub>0</sub> is the regression intercept at t = 0 of the data clock and all times are measured on that clock.</p>',show:S=>S.src==='fit'}],
+  '#inFit':[{k:'r2Min',label:'Minimum R² to rely on the fit',type:'number',min:0,max:1,step:0.05,hint:'Judgement value; 0.8 is a common screening choice. Set by your project team or agency.'}],
+  '#inTgt':[{k:'Ct',label:'Target concentration C<sub>t</sub>',type:'number',min:0,max:1e9,step:'any',hint:'Sample value. Use the applicable standard (for NJ ground water, N.J.A.C. 7:9C) and confirm it with your agency.'},
+   {k:'t',label:'Horizon t (time to be met by)',unit:'time',type:'range',min:0,max:1e6,smin:0,smax:60,step:0.5,hint:'Elapsed time on the same clock as the data, e.g. the remedial timeframe.'}],
+  '#inReac':[{k:'reac',label:'Compare ideal reactors with this k',type:'check'},
+   {grid:2,show:S=>S.reac,fields:[{k:'tau',label:'Residence time τ = V/Q',type:'number',min:0,max:1e9,step:'any'},{k:'N',label:'Tanks in series N',type:'number',min:1,max:50,step:1}]},
+   {html:'<p class="note">τ uses the selected time unit. C<sub>0</sub> is taken as the influent and C<sub>t</sub> as the required effluent.</p>',show:S=>S.reac}]},
+ setup(S,update){UPD=update;buildRows(S);
+  $('#addRow').addEventListener('click',()=>{const D=S.data;const last=D[D.length-1];D.push([last&&Number.isFinite(last[0])?last[0]+1:0,null]);buildRows(S);update()});
+  $('#clrRows').addEventListener('click',()=>{S.data=[[0,null],[1,null]];buildRows(S);update()});
+  $('#pasteBtn').addEventListener('click',()=>{const rows=$('#paste').value.split(/\r?\n/).map(l=>l.trim().split(/[\s,;]+/).map(parseFloat)).filter(a=>a.length>=2&&Number.isFinite(a[0])&&Number.isFinite(a[1])).slice(0,40).map(a=>[a[0],a[1]]);
+   if(!rows.length){AK.toast('No (t, C) pairs found. Use one pair per line, separated by a comma, tab or space.');return}S.data=rows;buildRows(S);update();AK.toast(`Loaded ${rows.length} rows`)})},
+ onSync(S){buildRows(S)},
+ calc,
+ render(S,r){const tu=r.tu.l,F=r.fit;
+  if(this._tu!==S.tu+S.cu){this._tu=S.tu+S.cu;buildRows(S)}
+  const fin=Number.isFinite(r.tStar);
+  $('#rk').textContent='Time to reach target';
+  $('#rv').textContent=fin?sig(r.tStar,3):Number.isFinite(r.k)&&S.Ct>0&&r.C0>0?'never':'-';$('#ru').textContent=fin?tu:'';
+  $('#rs').textContent=Number.isFinite(r.Ce)?`C at ${num(S.t)} ${tu} = ${sig(r.Ce,3)} ${S.cu} against target ${sig(S.Ct,3)}`:S.src==='fit'?'Enter at least two data rows with C > 0':'Enter k or the half-life';
+  const W=[];let bad=false;
+  if(!(S.Ct>0))W.push({t:'Enter a target concentration greater than zero. First-order decay never reaches zero.',cls:'bad'});
+  if(S.src!=='fit'&&!(S.C0>0))W.push({t:'Enter an initial concentration greater than zero.',cls:'bad'});
+  if(S.src==='fit'&&!F.ok)W.push({t:`Fit needs at least two rows with different times and C &gt; 0 (have ${F.n}).`,cls:'bad'});
+  if(Number.isFinite(r.k)&&r.k<=0){W.push({t:`${S.src==='fit'?'Fitted ':''}k = ${sig(r.k,3)} /${tu}: concentration is not declining, so the target is never reached by decay alone.`,cls:'bad'});bad=true}
+  if(r.pass===false&&r.k>0){W.push({t:`C at ${num(S.t)} ${tu} is ${sig(r.Ce,3)} ${esc(S.cu)}, above the ${sig(S.Ct,3)} target. Decay alone reaches it at ${sig(r.tStar,3)} ${tu}; an active remedy or a longer timeframe is needed.`,cls:'bad'});bad=true}
+  if(S.src==='fit'&&F.ok){
+   if(Number.isFinite(F.R2)&&F.R2<S.r2Min)W.push(`R² = ${f(F.R2,2)} is below your ${f(S.r2Min,2)} minimum. The trend is weak; collect more rounds before relying on t*.`);
+   if(F.n<4)W.push(`Only ${F.n} data points. The 95% interval on k is wide or undefined; four or more rounds are advisable.`);
+   if(Number.isFinite(r.kLo)&&r.kLo<=0&&r.k>0)W.push(`The 95% interval on k (${sig(r.kLo,3)} to ${sig(r.kHi,3)} /${tu}) includes zero: the decline is not statistically significant.`);
+   else if(Number.isFinite(r.tSlow)&&r.pass&&r.tSlow>S.t)W.push(`At the lower 95% bound on k the target is reached at ${sig(r.tSlow,3)} ${tu}, after the ${num(S.t)} ${tu} horizon. Continue monitoring to confirm the rate.`);
+   if(fin&&r.span>0&&r.tStar>F.tmax+2*r.span)W.push(`t* = ${sig(r.tStar,3)} ${tu} extrapolates ${f((r.tStar-F.tmax)/r.span,1)} record lengths beyond the last sample.`)}
+  if(S.reac&&Number.isFinite(r.vr))W.push({t:`Ideal reactors to reach ${sig(S.Ct,3)} from ${sig(r.C0,3)}: plug flow τ = ${sig(r.tauP,3)} ${tu}, ${r.N} tank${r.N>1?'s':''} in series ${sig(r.tauN,3)} ${tu}, one mixed tank ${sig(r.tauC,3)} ${tu} (${f(r.vr,2)} times the plug-flow volume).`,cls:'ok'});
+  if(!bad&&r.pass)W.unshift({t:`Target met at the horizon: ${sig(r.Ce,3)} ${esc(S.cu)} at ${num(S.t)} ${tu}.`,cls:'ok'});
+  AK.warns($('#warns'),W);const st=$('#rst');st.hidden=r.pass==null;st.className='status '+(bad||!r.pass?'bad':'ok');st.textContent=bad||!r.pass?'Target not met at horizon':'Target met at horizon';
+  AK.kpis($('#kpis'),[{l:'Rate constant k',v:sig(r.k,3),u:`/${tu}`},{l:'Half-life',v:r.k>0?sig(r.th,3):'-',u:tu},{l:'k per day',v:sig(r.kd,3),u:'/d'},
+   {l:`C at ${num(S.t)} ${tu}`,v:sig(r.Ce,3),u:S.cu,cls:r.pass==null?'':r.pass?'ok':'bad'},S.src==='fit'&&{l:'Fitted C₀',v:sig(r.C0,3),u:S.cu},
+   S.src==='fit'&&{l:'R² (ln C)',v:F.ok?f(F.R2,3):'-',cls:F.ok&&F.R2<S.r2Min?'bad':''},S.src==='fit'&&{l:'k, 95% interval',v:Number.isFinite(r.kLo)?`${sig(r.kLo,2)} to ${sig(r.kHi,2)}`:'-'},
+   S.src==='fit'&&{l:'t* at lower k',v:Number.isFinite(r.kLo)?(Number.isFinite(r.tSlow)?sig(r.tSlow,3):'never'):'-',u:Number.isFinite(r.tSlow)?tu:''},
+   {l:'Half-lives to target',v:f(r.nHalf,2)}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cC',cfgC);AK.chart('cE',cfgE);AK.chart('cT',cfgT);AK.chart('cR',cfgR)},
+ scenarios:{cols:[['k from',S=>({fit:'data fit',k:'entered',half:'half-life'})[S.src]],['k (1/time)',(S,r)=>sig(r.k,3)+' /'+r.tu.l],['t½',(S,r)=>r.k>0?sig(r.th,3)+' '+r.tu.l:'-'],['C₀',(S,r)=>sig(r.C0,3)],['Target',S=>sig(S.Ct,3)],
+  ['t*',(S,r)=>Number.isFinite(r.tStar)?sig(r.tStar,3)+' '+r.tu.l:'never'],['C at horizon',(S,r)=>sig(r.Ce,3)],['R²',(S,r)=>S.src==='fit'&&r.fit.ok?f(r.fit.R2,3):'-']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#fg'),1200);const tu=r.tu.l,F=r.fit;
+  const c1=await AK.chartPNG(cfgC,640,280),c2=await AK.chartPNG(cfgT,640,280),c3=await AK.chartPNG(cfgR,640,280),c4=await AK.chartPNG(cfgE,640,280);
+  const L=[];let n=1;const p=s=>L.push(`${n++}. ${s}`);
+  if(S.src==='fit'&&F.ok){p(`Fit ln C = b0 + b1 t to n = ${F.n} rows: tbar = ${sig(F.xm,5)} ${tu}, mean ln C = ${sig(F.ym,6)}, Stt = ${sig(F.Sxx,6)}, Sty = ${sig(F.Sxy,6)}`);
+   p(`b1 = Sty/Stt = ${sig(F.b1,6)};  b0 = ${sig(F.b0,6)};  k = -b1 = ${sig(r.k,5)} /${tu};  C0 = e^b0 = ${sig(r.C0,5)} ${S.cu}`);
+   p(`R2 = 1 - SSE/Syy = 1 - ${sig(F.SSE,5)}/${sig(F.Syy,5)} = ${f(F.R2,4)}`);
+   if(F.df>0)p(`sb = sqrt(SSE/(n-2)/Stt) = ${sig(F.se,4)};  t(0.975, ${F.df}) = ${f(F.tc,3)};  k 95% = ${sig(r.kLo,4)} to ${sig(r.kHi,4)} /${tu}`)}
+  else if(S.src==='half')p(`k = ln 2 / t1/2 = 0.693147 / ${sig(S.th,5)} = ${sig(r.k,5)} /${tu}`);else p(`k = ${sig(r.k,5)} /${tu} (entered);  C0 = ${sig(r.C0,5)} ${S.cu}`);
+  if(r.k>0)p(`t1/2 = ln 2 / k = ${sig(r.th,5)} ${tu};  1/k = ${sig(r.tau_e,5)} ${tu}`);
+  p(`k = ${sig(r.kd,4)} /d = ${sig(r.kh,4)} /h = ${sig(r.ky,4)} /yr  (1 yr = 365.25 d)`);
+  p(`C(t) = C0 e^(-k t) = ${sig(r.C0,5)} e^(-${sig(r.k,5)} x ${sig(S.t,5)}) = ${sig(r.Ce,5)} ${S.cu}`);
+  p(`t* = ln(C0/Ct)/k = ln(${sig(r.C0,5)}/${sig(S.Ct,5)})/${sig(r.k,5)} = ${Number.isFinite(r.tStar)?sig(r.tStar,5)+' '+tu:'never'}  (${f(r.nHalf,3)} half-lives)`);
+  if(Number.isFinite(r.kLo))p(`t* at k(lo) = ${Number.isFinite(r.tSlow)?sig(r.tSlow,4):'never'} ${tu};  at k(hi) = ${sig(r.tFast,4)} ${tu}`);
+  if(S.reac&&Number.isFinite(r.x)){p(`k tau = ${sig(r.x,5)}:  PF e^(-k tau) = ${sig(r.fP,4)};  CM 1/(1+k tau) = ${sig(r.fC,4)};  ${r.N} tanks (1+k tau/N)^-N = ${sig(r.fN,4)}`);
+   if(Number.isFinite(r.tauP))p(`tau to reach target: PF ${sig(r.tauP,4)}, ${r.N} tanks ${sig(r.tauN,4)}, CM ${sig(r.tauC,4)} ${tu};  V(CM)/V(PF) = ${f(r.vr,3)}`)}
+  const srcT={fit:'Fitted to monitoring data',k:'Entered k',half:'From entered half-life'}[S.src];
+  return{title:'First-Order Decay',short:'First-order decay',filename:`First-order decay ${S.proj||''}`,
+   headline:{label:'Time to reach target',value:Number.isFinite(r.tStar)?`t* = ${sig(r.tStar,3)} ${tu}`:'Target not reached',side:[`k = ${sig(r.k,3)} /${tu}`,r.k>0?`t1/2 = ${sig(r.th,3)} ${tu}`:'',`C(${num(S.t)} ${tu}) = ${sig(r.Ce,3)} ${S.cu}`,r.pass?'Target met at horizon':'Target not met at horizon']},
+   sections:[{h:'Inputs',kv:[['Rate constant source',srcT],S.src==='k'&&['Rate constant k',`${sig(S.k,4)} /${tu}`],S.src==='half'&&['Half-life',`${sig(S.th,4)} ${tu}`],S.src!=='fit'&&['Initial concentration C0',`${sig(S.C0,4)} ${S.cu}`],
+     ['Target concentration Ct',`${sig(S.Ct,4)} ${S.cu} (sample, confirm the applicable standard)`],['Horizon',`${sig(S.t,4)} ${tu}`],S.src==='fit'&&['Minimum R2',f(S.r2Min,2)],S.reac&&['Reactor residence time / tanks',`${sig(S.tau,4)} ${tu} / N = ${r.N}`]].filter(Boolean)},
+    {h:'Results',kv:[['Rate constant k',`${sig(r.k,4)} /${tu} = ${sig(r.kd,4)} /d`],['Half-life',r.k>0?`${sig(r.th,4)} ${tu}`:'-'],['C0 used',`${sig(r.C0,4)} ${S.cu}`],['C at horizon',`${sig(r.Ce,4)} ${S.cu} (${f(r.removal*100,1)} % reduction)`],
+     ['Time to target t*',Number.isFinite(r.tStar)?`${sig(r.tStar,4)} ${tu}`:'never'],...(S.src==='fit'&&F.ok?[['R2 on ln C',f(F.R2,4)],['k, 95 % interval',Number.isFinite(r.kLo)?`${sig(r.kLo,3)} to ${sig(r.kHi,3)} /${tu}`:'-'],['t* at lower k',Number.isFinite(r.kLo)?(Number.isFinite(r.tSlow)?`${sig(r.tSlow,4)} ${tu}`:'never'):'-']]:[])]},
+    fig&&{h:'Decay projection',image:fig,caption:'Projection C0 e^(-kt) with the data, target and horizon. Top right: half-lives to target, or ideal reactors when the comparison is on.',maxH:215},
+    {h:'Computation',lines:L},
+    F.n&&{h:'Monitoring data',table:{head:[['#',`t (${tu})`,`C (${S.cu})`,'ln C',S.src==='fit'&&F.ok?'Fitted C':'','Residual (ln)']],body:F.pts.map((q,i)=>[String(i+1),sig(q[0],4),sig(q[1],4),f(Math.log(q[1]),4),S.src==='fit'&&F.ok?sig(r.C0*Math.exp(-r.k*q[0]),4):'',S.src==='fit'&&F.ok?f(F.res[i],4):''])},right:[1,2,3,4,5]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Concentration against time',image:{url:c1,w:640,h:280},maxH:220},c2&&{h:'Time to target against k',image:{url:c2,w:640,h:280},maxH:220},c4&&S.src==='fit'&&{h:'Fit residuals',image:{url:c4,w:640,h:280},maxH:220},c3&&{h:'Ideal reactors',image:{url:c3,w:640,h:280},maxH:220}],
+   footer:'Preliminary calculation. First-order kinetics assumed; confirm the target standard, data quality and rate constant with the governing agency.'}}
+});
+}
+</script>
+</body>
+</html>

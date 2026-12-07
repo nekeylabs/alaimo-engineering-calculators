@@ -8,7 +8,7 @@ Engineering calculators for Alaimo Group disciplines. Each calculator includes:
 - The computation, with the inputs substituted into each equation, followed by the derivation, assumptions, limits of applicability and references.
 - PDF output (inputs, results, computation listing, figures), saved scenarios, and links that reproduce a set of inputs.
 
-<!-- COUNTS -->**75 calculators ready** across 9 disciplines, with 33 more on the roadmap.<!-- /COUNTS -->
+<!-- COUNTS -->**78 calculators ready** across 9 disciplines, with 30 more on the roadmap.<!-- /COUNTS -->
 
 ## Calculators
 
@@ -112,7 +112,7 @@ Engineering calculators for Alaimo Group disciplines. Each calculator includes:
 | [Open space ratio](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/planning/open-space.html) | Open space and recreation area requirements. | Ordinance |
 | [Lot averaging](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/planning/lot-averaging.html) | Average lot size for clustered subdivisions. | MLUL |
 
-### Environmental (5 ready)
+### Environmental (8 ready)
 
 | Calculator | What it does | Basis |
 |---|---|---|
@@ -121,6 +121,9 @@ Engineering calculators for Alaimo Group disciplines. Each calculator includes:
 | [Stream mixing & dilution](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/environmental/stream-mixing.html) | Fully mixed downstream concentration and allowable discharge. | Mass balance |
 | [Groundwater velocity & travel time](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/environmental/groundwater-velocity.html) | Darcy flux, seepage velocity and plume travel time. | Darcy's law |
 | [Noise propagation](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/environmental/noise.html) | Point and line source attenuation and decibel addition. | FHWA TNM |
+| [First-order decay](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/environmental/first-order-decay.html) | Concentration and half-life for decaying contaminants. | Kinetics |
+| [Tank volume](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/environmental/tank-volume.html) | Volume of horizontal and vertical tanks at a gauged depth. | UST |
+| [Air emissions estimate](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/environmental/air-emissions.html) | Emissions from activity data and emission factors. | AP-42 |
 
 ### Construction Management & Inspection (8 ready)
 

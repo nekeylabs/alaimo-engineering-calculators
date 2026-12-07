@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tank Volume | Alaimo Engineering Calculators</title>
+<meta name="description" content="Liquid volume of horizontal and vertical cylindrical tanks at a gauged depth: flat, 2:1 elliptical and hemispherical heads, cone and dish bottoms, percent full, fill-limit depth, water bottom and a strapping table in gallons, with the full derivation.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+<style>
+.strap{max-height:440px;overflow:auto;border:1px solid var(--line);border-radius:10px;margin-top:12px}
+.strap table.tbl th{position:sticky;top:0;background:var(--card);z-index:1}
+.strap tr.hi td{background:var(--warnbg)}
+.strap tr.me td{background:var(--okbg);font-weight:600}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Environmental</a><span class="sep">/</span><span>Tank volume</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Environmental</div>
+  <h1>Tank volume</h1>
+  <p>Liquid volume of a horizontal or vertical cylindrical tank at a gauged depth, with percent full, the depth at the fill limit, net product above a water bottom and a strapping table in gallons.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="V=L\Big[R^2\cos^{-1}\!\frac{R-h}{R}-(R-h)\sqrt{2Rh-h^2}\Big]+\frac{\pi a}{3R}h^2(3R-h)" data-inline></span><small>Horizontal tank: R, L, h, a in ft, V in ft&sup3;; 1 ft&sup3; = 7.48052 US gal</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Tank <span>Inside dimensions</span></h2><div id="inTank"></div></div>
+  <div class="sec"><h2>Gauge reading <span>Measured from the lowest point inside the tank</span></h2><div id="inGauge"></div></div>
+  <div class="sec"><h2>Fill limit and strapping table <span>Overfill check and table increment</span></h2><div id="inFill"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="fg" viewBox="0 0 800 520" role="img" aria-label="Tank elevation and end view showing the liquid level"></svg>
+   <div class="qbox"><div class="k" id="rk">Volume at gauged depth</div><div class="q"><span id="rv">-</span><small id="ru">gal</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>Volume against depth for each head or bottom shape, and the volume represented by one inch on the gauge stick.</p>
+ <div class="charts">
+  <div class="card"><h3>Strapping curve</h3><p class="sub">Gallons against gauged depth for this diameter and length with each end shape. Heavy line: your tank. Dashed: fill limit. Dot: your reading.</p><div class="cfig"><canvas id="cV"></canvas></div></div>
+  <div class="card"><h3>Gallons per inch of gauge</h3><p class="sub">dV/dh against depth. A stick reading error of 1/8 in costs one eighth of this. Dot: your reading.</p><div class="cfig"><canvas id="cD"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="strapSec" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Strapping table</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0" id="strapSub">Calculated volume at each depth increment.</p>
+ <div class="row" style="margin-top:10px"><button class="btn alt mini" id="csv" type="button">Download CSV</button></div>
+ <div class="strap" id="strap"></div>
+</div></div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. UST-1 diesel 8 ft x 27 ft" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Geometry</b>A horizontal tank is a cylinder of length L (tangent to tangent) plus two identical heads of depth a: 0 for flat, D/4 for 2:1 elliptical, D/2 for hemispherical. A vertical tank is a straight shell of height L on a bottom of depth b: 0 for flat, the cone height, D/4 for a 2:1 dish or D/2 for a hemispherical dish.</div>
+  <div><b>2. Volume at depth</b>Closed forms only: a circular segment times L for the shell of a horizontal tank, a scaled sphere cap for its two heads together, and a cone or ellipsoidal cap for a vertical bottom. Depth is measured from the lowest point.</div>
+  <div><b>3. Inverse solve</b>The depth at the fill limit solves V(h) = f&middot;V<sub>total</sub> by bisection on 0 &le; h &le; H, which converges because V increases monotonically with h. Tolerance 10<sup>-10</sup> ft.</div>
+  <div><b>4. Checks</b>Percent full against your fill limit; gauge readings above the tank height or below the water bottom are flagged; the table runs from 0 to the full depth at your increment, with the full depth always included.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Inside dimensions, a true circular cylinder, and a level tank. (2) Elliptical heads are exact half-ellipsoids of depth D/4 and hemispherical heads exact half-spheres; any straight flange is included in L. (3) Rigid walls, no internal fittings, no deflection. (4) Volume at the observed temperature; no thermal correction.</p>
+
+ <div class="thm"><b>1. Horizontal shell: the circular segment.</b> Let the liquid surface at depth h cut the circle of radius R in a chord that subtends the central angle &theta;, with cos(&theta;/2) = (R &minus; h)/R. The wetted area is the sector minus the triangle above the chord:
+  <div class="eq" data-tex="A(h)=\frac{R^2\theta}{2}-\frac{R^2\sin\theta}{2}=R^2\cos^{-1}\!\Big(\frac{R-h}{R}\Big)-(R-h)\sqrt{2Rh-h^2}"></div>
+  using sin&theta; = 2 sin(&theta;/2) cos(&theta;/2) and R sin(&theta;/2) = &radic;(2Rh &minus; h&sup2;), half the chord. The shell volume is V<sub>s</sub> = L&middot;A(h). At h = 2R, A = &pi;R&sup2;.</div>
+
+ <div class="thm"><b>2. Hemispherical heads: the sphere cap.</b> Two hemispherical heads make one sphere of radius R. Slicing it horizontally into discs of radius r(z) = &radic;(R&sup2; &minus; (R &minus; z)&sup2;):
+  <div class="eq" data-tex="V_{cap}(h)=\int_0^h\pi\big(2Rz-z^2\big)\,dz=\pi\Big(Rh^2-\frac{h^3}{3}\Big)=\frac{\pi h^2}{3}(3R-h)"></div>
+  At h = 2R this is 4&pi;R&sup3;/3, the full sphere.</div>
+
+ <div class="thm"><b>3. Theorem: two heads of depth a hold (a/R) times the sphere cap.</b> Two half-ellipsoidal heads with semi-axes a (along the tank), R and R make one ellipsoid. The map (x, y, z) &rarr; ((a/R)x, y, z) takes the sphere of radius R onto that ellipsoid and leaves the depth coordinate z unchanged, so it takes the liquid region of the sphere onto the liquid region of the ellipsoid at the same h. A linear map multiplies every volume by its determinant, a/R. Therefore
+  <div class="eq" data-tex="V_{heads}(h)=\frac{a}{R}\cdot\frac{\pi h^2}{3}(3R-h),\qquad a=\tfrac{D}{4}\ (2{:}1)\ \Rightarrow\ V_{heads}=\frac{\pi h^2}{6}(3R-h)\qquad\blacksquare"></div>
+  The same result holds with a = 0 (flat) and a = R (hemispherical), so one formula covers all three head types.</div>
+
+ <div class="thm"><b>4. Theorem: a horizontal tank is most sensitive to gauge error at mid-depth.</b> Differentiating the volume with respect to depth gives the area of the liquid surface:
+  <div class="eq" data-tex="\frac{dV}{dh}=L\cdot2\sqrt{2Rh-h^2}+\frac{\pi a}{R}\,h\,(2R-h)"></div>
+  Both terms are increasing in h(2R &minus; h), which has its maximum at h = R. So the gallons per inch peak when the tank is half full, where dV/dh = 2RL + &pi;aR, and fall to zero at the bottom and the crown. &#8718;</div>
+
+ <div class="thm"><b>5. Vertical tank bottoms.</b> <i>Cone</i> of height h<sub>c</sub>: by similar triangles the radius at depth z is Rz/h<sub>c</sub>, so for h &le; h<sub>c</sub>
+  <div class="eq" data-tex="V(h)=\int_0^h\pi\Big(\frac{Rz}{h_c}\Big)^2dz=\frac{\pi R^2h^3}{3h_c^2},\qquad V(h_c)=\frac{\pi R^2h_c}{3}"></div>
+  <i>Dish</i> of depth a (half-ellipsoid, a = D/4 or R): the radius at height z above the bottom satisfies r&sup2; = R&sup2;(2az &minus; z&sup2;)/a&sup2;, so for h &le; a
+  <div class="eq" data-tex="V(h)=\frac{\pi R^2}{a^2}\Big(ah^2-\frac{h^3}{3}\Big),\qquad V(a)=\frac{2}{3}\pi R^2a"></div>
+  Above the bottom, each foot of straight shell adds &pi;R&sup2;.</div>
+
+ <div class="thm"><b>6. Unit constants.</b> The US gallon is defined as exactly 231 in&sup3;, and the foot as exactly 0.3048 m, so
+  <div class="eq" data-tex="1\ \text{ft}^3=\frac{12^3\ \text{in}^3}{231\ \text{in}^3/\text{gal}}=\frac{1728}{231}=7.480519\ \text{gal},\qquad 1\ \text{ft}^3=0.3048^3\ \text{m}^3=28.31685\ \text{L}"></div>
+  Gallons per inch of gauge: dV/dh [ft&sup3;/ft] &times; (1/12 ft/in) &times; 7.480519 gal/ft&sup3;.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Use the manufacturer's calibration chart where one exists. Fiberglass and double-wall tanks deflect when installed, and real heads (ASME flanged and dished, torispherical, or shallow dished heads on steel USTs) are not exact half-ellipsoids or hemispheres.</li>
+  <li>Inside dimensions are required. Nominal diameter and length, wall thickness and the straight flange on formed heads can shift capacity by several percent.</li>
+  <li>A tilted tank changes the volume at a given stick reading; correct the reading or gauge at the tank centre. The stick must sit on the strike plate at the lowest point.</li>
+  <li>Volumes are at the observed temperature. Custody transfer and inventory reconciliation need temperature correction and calibration by an approved method.</li>
+  <li>Vertical tanks: the roof is ignored, so depth is limited to the top of the straight shell.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>40 CFR Part 280, Technical Standards and Corrective Action Requirements for Owners and Operators of Underground Storage Tanks, &sect;280.20(c) spill and overfill prevention; revised 80 FR 41566 (July 15, 2015). <a href="https://www.ecfr.gov/current/title-40/chapter-I/subchapter-I/part-280">ecfr.gov</a></li>
+  <li>N.J.A.C. 7:14B, Underground Storage Tanks. New Jersey Department of Environmental Protection. <a href="https://dep.nj.gov/rules/">dep.nj.gov/rules</a></li>
+  <li>NIST Handbook 44 (current edition), Specifications, Tolerances, and Other Technical Requirements for Weighing and Measuring Devices, Appendix C, General Tables of Units of Measurement (1 gallon = 231 in&sup3;). National Institute of Standards and Technology.</li>
+  <li>Thompson, A. and Taylor, B. N. (2008). Guide for the Use of the International System of Units (SI). NIST Special Publication 811, Appendix B (conversion factors).</li>
+  <li>ASME (2023). Boiler and Pressure Vessel Code, Section VIII, Division 1, UG-32 (2:1 ellipsoidal heads, depth D/4).</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,sig,svg,pal,esc}=AK;
+const GAL=1728/231,LIT=0.3048**3*1000;
+const HEADS={flat:'Flat heads',ell:'2:1 elliptical heads',hemi:'Hemispherical heads'};
+const BOTS={flat:'Flat bottom',cone:'Cone bottom',ell:'2:1 elliptical dish',hemi:'Hemispherical dish'};
+const num=x=>Number.isFinite(x)?(+x.toPrecision(6)).toLocaleString('en-US',{maximumFractionDigits:4}):'-';
+
+/* ---------- pure calculation ---------- */
+function segA(R,h){h=Math.min(Math.max(h,0),2*R);const c=Math.min(1,Math.max(-1,(R-h)/R));return R*R*Math.acos(c)-(R-h)*Math.sqrt(Math.max(0,2*R*h-h*h))}
+function capV(R,h){h=Math.min(Math.max(h,0),2*R);return Math.PI*h*h*(3*R-h)/3}
+function endDepth(orient,type,D,hc){const R=D/2;if(orient==='h')return type==='ell'?D/4:type==='hemi'?R:0;return type==='cone'?Math.max(0,hc):type==='ell'?D/4:type==='hemi'?R:0}
+/* geometry object: V(h) ft3, dV(h) ft2, H total depth ft */
+function tank(orient,type,D,L,hc){const R=D/2,a=endDepth(orient,type,D,hc);
+ if(orient==='h')return{R,a,H:D,len:L+2*a,V:h=>L*segA(R,h)+(R>0?a/R*capV(R,h):0),dV:h=>{h=Math.min(Math.max(h,0),D);const w=Math.sqrt(Math.max(0,2*R*h-h*h));return L*2*w+(R>0?Math.PI*a/R*h*(D-h):0)}};
+ const A=Math.PI*R*R,b=a;let Vb,rb;
+ if(type==='cone'&&b>0){Vb=h=>Math.PI*R*R*h*h*h/(3*b*b);rb=h=>R*h/b}
+ else if((type==='ell'||type==='hemi')&&b>0){Vb=h=>Math.PI*R*R/(b*b)*(b*h*h-h*h*h/3);rb=h=>R*Math.sqrt(Math.max(0,2*b*h-h*h))/b}
+ else{Vb=h=>A*h;rb=()=>R}
+ const Vbt=Vb(b);
+ return{R,a:b,H:b+L,len:D,V:h=>{h=Math.min(Math.max(h,0),b+L);return h<=b?Vb(h):Vbt+A*(h-b)},dV:h=>{h=Math.min(Math.max(h,0),b+L);const r=h<b?rb(h):R;return Math.PI*r*r}}}
+function solveH(T,Vt){let lo=0,hi=T.H;for(let i=0;i<200&&hi-lo>1e-10;i++){const m=(lo+hi)/2;if(T.V(m)<Vt)lo=m;else hi=m}return(lo+hi)/2}
+function calc(S){const orient=S.orient==='v'?'v':'h',type=orient==='h'?S.head:S.bot,D=S.D,L=S.L;
+ const r={orient,type,D,L,R:D/2,ok:D>0&&L>=0,why:'Enter a diameter greater than zero.'};if(!r.ok)return r;
+ const T=tank(orient,type,D,L,S.hc);if(!(T.V(T.H)>0))return Object.assign(r,{ok:false,why:'The tank has no volume. Enter a shell length greater than zero.'});Object.assign(r,{a:T.a,H:T.H,len:T.len});r.T=T;
+ r.hIn=S.h;r.over=S.h/12>T.H+1e-9;const h=Math.min(Math.max(S.h/12,0),T.H);r.hft=h;
+ r.Vt=T.V(T.H);r.V=T.V(h);r.gal=r.V*GAL;r.galT=r.Vt*GAL;r.lit=r.V*LIT;r.pct=r.Vt>0?r.V/r.Vt*100:NaN;
+ r.Vshell=orient==='h'?L*segA(r.R,h):NaN;r.Vends=orient==='h'?r.V-r.Vshell:NaN;
+ r.seg=orient==='h'?segA(r.R,h):NaN;r.cap=orient==='h'?capV(r.R,h):NaN;
+ r.gpi=T.dV(h)/12*GAL;
+ const fl=Math.min(Math.max(S.fill,0),100)/100;r.Vfill=r.Vt*fl;r.galFill=r.Vfill*GAL;r.hFill=solveH(T,r.Vfill);r.ullage=r.galFill-r.gal;r.pass=r.pct<=S.fill+1e-9;
+ const hw=Math.min(Math.max(S.hw/12,0),T.H);r.galW=T.V(hw)*GAL;r.net=r.gal-r.galW;r.wAbove=S.hw>S.h&&S.hw>0;
+ // strapping table
+ const Hin=T.H*12,st=Math.max(0.125,S.step||1,Hin/600),rows=[];const n=Math.floor(Hin/st+1e-9);
+ for(let i=0;i<=n;i++)rows.push(i*st);if(Hin-rows[rows.length-1]>1e-6)rows.push(Hin);
+ r.strap=rows.map((d,i)=>{const g=T.V(d/12)*GAL;return{d,g,p:r.Vt>0?g/r.galT*100:NaN}});r.strap.forEach((x,i)=>x.inc=i?x.g-r.strap[i-1].g:0);r.stepUsed=st;
+ return r}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#fg');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);if(!r.ok)return;
+ const defs=svg('defs',{},s),mk=svg('marker',{id:'ar',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:P.ink},mk);
+ const steel=P.dark?'#8ea0b8':'#5a6878',liq='#3f7cac',wat='#2a9d8f',fillC=P.bad;
+ const dim=(x1,y1,x2,y2,t,ox,oy,anc)=>{svg('line',{x1,y1,x2,y2,stroke:P.ink,'stroke-width':1.4,'marker-start':'url(#ar)','marker-end':'url(#ar)'},s);svg('text',{x:(x1+x2)/2+(ox||0),y:(y1+y2)/2+(oy||0),'text-anchor':anc||'middle','font-size':15,fill:P.ink,'font-weight':600,text:t},s)};
+ const level=(clipId,outline,yTop,yBot,yL,yW,x0,x1)=>{const cp=svg('clipPath',{id:clipId},defs);svg('path',{d:outline},cp);const g=svg('g',{'clip-path':`url(#${clipId})`},s);
+  svg('rect',{x:x0,y:yL,width:x1-x0,height:Math.max(0,yBot-yL),fill:liq,'fill-opacity':.55},g);if(yW<yBot-0.5)svg('rect',{x:x0,y:yW,width:x1-x0,height:yBot-yW,fill:wat,'fill-opacity':.8},g);
+  return g};
+ if(r.orient==='h'){
+  // side elevation along the bottom
+  const R=r.R,a=r.a,Ltot=r.len,sc=Math.min(640/Math.max(Ltot,1e-6),190/Math.max(r.D,1e-6)),cx=430,yb=470,yt=yb-r.D*sc,xL=cx-r.L*sc/2,xR=cx+r.L*sc/2,ah=a*sc,rr=R*sc;
+  const out=`M${xL},${yt} L${xR},${yt} ${ah>0.5?`A${ah},${rr} 0 0 1 ${xR},${yb}`:`L${xR},${yb}`} L${xL},${yb} ${ah>0.5?`A${ah},${rr} 0 0 1 ${xL},${yt}`:`L${xL},${yt}`} Z`;
+  svg('path',{d:out,fill:P.card},s);
+  const yL=yb-r.hft*sc,yW=yb-Math.min(S.hw/12,r.D)*sc;level('clS',out,yt,yb,yL,yW,xL-ah-2,xR+ah+2);
+  svg('path',{d:out,fill:'none',stroke:steel,'stroke-width':4},s);if(ah>0.5){svg('line',{x1:xL,y1:yt,x2:xL,y2:yb,stroke:steel,'stroke-width':1,'stroke-dasharray':'4 4'},s);svg('line',{x1:xR,y1:yt,x2:xR,y2:yb,stroke:steel,'stroke-width':1,'stroke-dasharray':'4 4'},s)}
+  // fill limit
+  const yF=yb-r.hFill*sc;svg('line',{x1:xL-ah,y1:yF,x2:xR+ah,y2:yF,stroke:fillC,'stroke-width':1.8,'stroke-dasharray':'8 5'},s);
+  svg('text',{x:xR+ah+6,y:yF+4,'font-size':13,fill:fillC,'font-weight':600,text:`${num(S.fill)}%`},s);
+  // gauge stick
+  const gx=cx+r.L*sc*0.18;svg('line',{x1:gx,y1:yt-38,x2:gx,y2:yb,stroke:P.gold,'stroke-width':5,'stroke-linecap':'round'},s);svg('rect',{x:gx-9,y:yb-3,width:18,height:3,fill:P.ink},s);
+  // dims
+  dim(xL,yb+14,xR,yb+14,`L = ${num(r.L)} ft`,0,20);
+  [xL,xR].forEach(x=>svg('line',{x1:x,y1:yb+4,x2:x,y2:yb+20,stroke:P.mute,'stroke-width':1},s));
+  const dx=xL-ah-26;dim(dx,yb,dx,yL,`h = ${num(S.h)} in`,-8,5,'end');svg('line',{x1:dx-6,y1:yL,x2:xL,y2:yL,stroke:P.mute,'stroke-width':1,'stroke-dasharray':'3 3'},s);
+  svg('text',{x:cx,y:Math.min(yb-8,yL+(yb-yL)/2+6),'text-anchor':'middle','font-size':16,fill:'#fff','font-weight':700,text:r.hft>r.D*0.12?`${f(r.pct,1)}% full`:''},s);
+  // end view top right
+  const er=Math.min(92,rr+0),ecx=680,ecy=24+er+8,eyb=ecy+er,eyL=eyb-r.hft/r.D*2*er,eyW=eyb-Math.min(S.hw/12,r.D)/r.D*2*er;
+  const eo=`M${ecx-er},${ecy} A${er},${er} 0 1 1 ${ecx+er},${ecy} A${er},${er} 0 1 1 ${ecx-er},${ecy} Z`;svg('path',{d:eo,fill:P.card},s);level('clE',eo,ecy-er,eyb,eyL,eyW,ecx-er-2,ecx+er+2);
+  svg('path',{d:eo,fill:'none',stroke:steel,'stroke-width':4},s);
+  dim(ecx-er-16,ecy-er,ecx-er-16,eyb,`D = ${num(r.D)} ft`,-8,5,'end');svg('text',{x:ecx,y:eyb+22,'text-anchor':'middle','font-size':13,fill:P.mute,text:'End view'},s);
+  svg('text',{x:xL-ah,y:yt-12,'text-anchor':'start','font-size':14,fill:P.mute,text:`${HEADS[r.type]}${a>0?`, a = ${num(a*12)} in`:''}`},s)}
+ else{
+  const R=r.R,b=r.a,H=r.H,sc=Math.min(400/Math.max(H,1e-6),330/Math.max(r.D,1e-6)),cx=570,yb=478,ys=yb-b*sc,yt=yb-H*sc,xl=cx-R*sc,xr=cx+R*sc,bh=b*sc,rr=R*sc;
+  let out;if(r.type==='cone'&&bh>0.5)out=`M${xl},${yt} L${xr},${yt} L${xr},${ys} L${cx},${yb} L${xl},${ys} Z`;
+  else if((r.type==='ell'||r.type==='hemi')&&bh>0.5)out=`M${xl},${yt} L${xr},${yt} L${xr},${ys} A${rr},${bh} 0 0 1 ${xl},${ys} Z`;else out=`M${xl},${yt} L${xr},${yt} L${xr},${yb} L${xl},${yb} Z`;
+  svg('path',{d:out,fill:P.card},s);const yL=yb-r.hft*sc,yW=yb-Math.min(S.hw/12,H)*sc;level('clV',out,yt,yb,yL,yW,xl-2,xr+2);
+  svg('path',{d:out,fill:'none',stroke:steel,'stroke-width':4},s);if(bh>0.5)svg('line',{x1:xl,y1:ys,x2:xr,y2:ys,stroke:steel,'stroke-width':1,'stroke-dasharray':'4 4'},s);
+  const yF=yb-r.hFill*sc;svg('line',{x1:xl-8,y1:yF,x2:xr+8,y2:yF,stroke:fillC,'stroke-width':1.8,'stroke-dasharray':'8 5'},s);svg('text',{x:xr+12,y:yF+4,'font-size':13,fill:fillC,'font-weight':600,text:`${num(S.fill)}% fill limit`},s);
+  dim(xl,yt-18,xr,yt-18,`D = ${num(r.D)} ft`,0,-8);
+  const dx=xl-30;dim(dx,yb,dx,yL,`h = ${num(S.h)} in`,-8,5,'end');svg('line',{x1:dx-6,y1:yL,x2:xl,y2:yL,stroke:P.mute,'stroke-width':1,'stroke-dasharray':'3 3'},s);svg('line',{x1:dx-6,y1:yb,x2:cx,y2:yb,stroke:P.mute,'stroke-width':1,'stroke-dasharray':'3 3'},s);
+  const dx2=xr+40;dim(dx2,ys,dx2,yt,`L = ${num(r.L)} ft`,8,5,'start');if(bh>0.5){dim(dx2,yb,dx2,ys,`${r.type==='cone'?'h꜀':'a'} = ${num(b*12)} in`,8,5,'start');}
+  [ys,yt,yb].forEach(y=>svg('line',{x1:xr+4,y1:y,x2:dx2+6,y2:y,stroke:P.mute,'stroke-width':1,'stroke-dasharray':'3 3'},s));
+  svg('text',{x:cx,y:Math.min(yb-12,yL+(yb-yL)/2+6),'text-anchor':'middle','font-size':16,fill:'#fff','font-weight':700,text:r.hft*sc>40?`${f(r.pct,1)}% full`:''},s);
+  svg('text',{x:cx,y:yt-44,'text-anchor':'middle','font-size':14,fill:P.mute,text:BOTS[r.type]},s)}
+ AK.legend($('#legend'),[[liq,'Liquid at gauged depth'],...(S.hw>0?[[wat,'Water bottom']]:[]),[fillC,'Fill limit',true],...(r.orient==='h'?[[P.gold,'Gauge stick']]:[])]);
+}
+
+/* ---------- live proof ---------- */
+function live(S,r){if(!r.ok){AK.steps($('#live'),[{t:r.why}]);return}
+ const R=r.R,h=r.hft,st=[];
+ st.push({t:'Gauged depth in feet',tex:`h=\\frac{${tf(S.h,3)}\\ \\text{in}}{12}=${tf(h,4)}\\ \\text{ft},\\qquad R=\\frac{D}{2}=${tf(R,4)}\\ \\text{ft}`,x:r.over?`Reading exceeds the tank depth; limited to ${f(r.H*12,2)} in.`:''});
+ if(r.orient==='h'){
+  st.push({t:'Circular segment area',tex:`A=R^2\\cos^{-1}\\!\\frac{R-h}{R}-(R-h)\\sqrt{2Rh-h^2}=${tf(R,4)}^2\\cos^{-1}\\!\\frac{${tf(R-h,4)}}{${tf(R,4)}}-(${tf(R-h,4)})\\sqrt{${tf(2*R*h-h*h,4)}}=${tf(r.seg,4)}\\ \\text{ft}^2`},
+   {t:'Shell volume',tex:`V_s=L\\,A=${tf(r.L,3)}\\times${tf(r.seg,4)}=${tf(r.Vshell,3)}\\ \\text{ft}^3`});
+  if(r.a>0)st.push({t:'Two heads',tex:`V_h=\\frac{a}{R}\\cdot\\frac{\\pi h^2}{3}(3R-h)=\\frac{${tf(r.a,4)}}{${tf(R,4)}}\\cdot\\frac{\\pi(${tf(h,4)})^2}{3}(${tf(3*R-h,4)})=${tf(r.Vends,3)}\\ \\text{ft}^3`,x:`${HEADS[r.type]}: a = ${r.type==='ell'?'D/4':'R'} = ${f(r.a,4)} ft.`});
+  else st.push({t:'Heads',tex:'V_h=0',x:'Flat heads add no volume.'});
+  st.push({t:'Total at gauged depth',tex:`V=V_s+V_h=${tf(r.V,3)}\\ \\text{ft}^3`})}
+ else{const b=r.a,A=Math.PI*R*R;
+  if(r.type==='flat'||b<=0)st.push({t:'Flat-bottom cylinder',tex:`V=\\pi R^2h=\\pi(${tf(R,4)})^2(${tf(h,4)})=${tf(r.V,3)}\\ \\text{ft}^3`});
+  else{const hb=Math.min(h,b),Vb=r.T.V(hb);
+   st.push(r.type==='cone'?{t:'Cone bottom',tex:h<=b?`V=\\frac{\\pi R^2h^3}{3h_c^2}=\\frac{\\pi(${tf(R,4)})^2(${tf(h,4)})^3}{3(${tf(b,4)})^2}=${tf(Vb,3)}\\ \\text{ft}^3`:`V_b=\\frac{\\pi R^2h_c}{3}=\\frac{\\pi(${tf(R,4)})^2(${tf(b,4)})}{3}=${tf(Vb,3)}\\ \\text{ft}^3`}
+    :{t:'Dish bottom',tex:h<=b?`V=\\frac{\\pi R^2}{a^2}\\Big(ah^2-\\frac{h^3}{3}\\Big)=\\frac{\\pi(${tf(R,4)})^2}{(${tf(b,4)})^2}\\Big(${tf(b,4)}(${tf(h,4)})^2-\\frac{(${tf(h,4)})^3}{3}\\Big)=${tf(Vb,3)}\\ \\text{ft}^3`:`V_b=\\frac{2}{3}\\pi R^2a=\\frac{2}{3}\\pi(${tf(R,4)})^2(${tf(b,4)})=${tf(Vb,3)}\\ \\text{ft}^3`,x:`${BOTS[r.type]}: a = ${r.type==='ell'?'D/4':'R'} = ${f(b,4)} ft.`});
+   if(h>b)st.push({t:'Straight shell above the bottom',tex:`V=V_b+\\pi R^2(h-b)=${tf(Vb,3)}+${tf(A,4)}\\times${tf(h-b,4)}=${tf(r.V,3)}\\ \\text{ft}^3`})}}
+ st.push({t:'Convert to gallons',tex:`V=${tf(r.V,3)}\\ \\text{ft}^3\\times7.480519\\ \\tfrac{\\text{gal}}{\\text{ft}^3}=${tf(r.gal,1)}\\ \\text{gal}=${tf(r.lit,0)}\\ \\text{L}`});
+ st.push({t:'Total capacity and percent full',tex:`V_{tot}=V(${tf(r.H,4)}\\ \\text{ft})=${tf(r.galT,1)}\\ \\text{gal},\\qquad \\frac{V}{V_{tot}}=\\frac{${tf(r.gal,1)}}{${tf(r.galT,1)}}=${tf(r.pct,2)}\\%`});
+ st.push({t:'Fill limit',tex:`V(h_f)=${tf(S.fill/100,3)}\\,V_{tot}=${tf(r.galFill,1)}\\ \\text{gal}\\ \\Rightarrow\\ h_f=${tf(r.hFill*12,2)}\\ \\text{in},\\qquad \\text{ullage}=${tf(r.ullage,1)}\\ \\text{gal}`,x:'h<sub>f</sub> by bisection on V(h).'});
+ st.push({t:'Gallons per inch at this depth',tex:`\\frac{dV}{dh}=${tf(r.T.dV(h),4)}\\ \\tfrac{\\text{ft}^3}{\\text{ft}}\\times\\frac{1}{12}\\times7.480519=${tf(r.gpi,2)}\\ \\text{gal/in}`});
+ if(S.hw>0)st.push({t:'Net product above the water bottom',tex:`V_{net}=V(h)-V(h_w)=${tf(r.gal,1)}-${tf(r.galW,1)}=${tf(r.net,1)}\\ \\text{gal}`});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function famTypes(S){return S.orient==='v'?Object.keys(BOTS):Object.keys(HEADS)}
+function cfgV(P){const S=APP.S,r=APP.R,ds=[];if(!r.ok)return{type:'line',data:{datasets:[]},options:AK.chartBase(P,'','')};const types=famTypes(S),cur=r.type;let Hm=0;
+ types.forEach((t,j)=>{const T=tank(r.orient,t,S.D,S.L,S.hc);Hm=Math.max(Hm,T.H);const pts=[];for(let i=0;i<=100;i++){const h=T.H*i/100;pts.push({x:h*12,y:T.V(h)*GAL})}
+  ds.push({label:(S.orient==='v'?BOTS:HEADS)[t],data:pts,borderColor:t===cur?P.series[0]:P.series[(j+1)%6],borderWidth:t===cur?3.2:1.6,borderDash:t===cur?[]:[5,4],pointRadius:0})});
+ ds.push({label:'Fill limit',data:[{x:0,y:r.galFill},{x:Hm*12,y:r.galFill}],borderColor:P.bad,borderDash:[7,5],borderWidth:1.8,pointRadius:0});
+ ds.push({label:'Your reading',type:'scatter',data:[{x:r.hft*12,y:r.gal}],backgroundColor:P.gold,pointRadius:7});
+ const o=AK.chartBase(P,'Gauged depth (in)','Volume (gal)');o.scales.x.min=0;o.scales.x.max=Math.ceil(Hm*12);o.scales.y.min=0;return{type:'line',data:{datasets:ds},options:o}}
+function cfgD(P){const S=APP.S,r=APP.R;if(!r.ok)return{type:'line',data:{datasets:[]},options:AK.chartBase(P,'','')};const T=r.T,pts=[];for(let i=0;i<=200;i++){const h=T.H*i/200;pts.push({x:h*12,y:T.dV(h)/12*GAL})}
+ const ds=[{label:'Gallons per inch',data:pts,borderColor:P.series[0],borderWidth:2.6,pointRadius:0,fill:{target:'origin'},backgroundColor:AK.alpha(P.series[0],.12)},
+  {label:'Fill-limit depth',data:[{x:r.hFill*12,y:0},{x:r.hFill*12,y:Math.max(...pts.map(p=>p.y))}],borderColor:P.bad,borderDash:[7,5],borderWidth:1.8,pointRadius:0},
+  {label:'Your reading',type:'scatter',data:[{x:r.hft*12,y:r.gpi}],backgroundColor:P.gold,pointRadius:7}];
+ const o=AK.chartBase(P,'Gauged depth (in)','dV/dh (gal per in)');o.scales.x.min=0;o.scales.x.max=Math.ceil(T.H*12);o.scales.y.min=0;return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- strapping table ---------- */
+function strapHTML(S,r){if(!r.ok)return'<p class="empty" style="padding:12px">Enter tank dimensions.</p>';const me=r.hft*12,fd=r.hFill*12;let near=-1,bd=1e9;r.strap.forEach((x,i)=>{const d=Math.abs(x.d-me);if(d<bd){bd=d;near=i}});
+ return`<table class="tbl"><thead><tr><th class="r">Depth (in)</th><th class="r">Depth (ft-in)</th><th class="r">Volume (gal)</th><th class="r">Increment (gal)</th><th class="r">% full</th></tr></thead><tbody>${r.strap.map((x,i)=>{const ft=Math.floor(x.d/12+1e-9),inch=x.d-12*ft;
+  return`<tr class="${i===near?'me':x.d>fd+1e-9?'hi':''}"><td class="r">${num(x.d)}</td><td class="r">${ft}'-${num(inch)}"</td><td class="r">${f(x.g,1)}</td><td class="r">${i?f(x.inc,1):'-'}</td><td class="r">${f(x.p,1)}</td></tr>`}).join('')}</tbody></table>`}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'environmental.tank-volume',
+ defaults:{proj:'Sample DPW garage, UST-1 diesel',by:'',orient:'h',D:8,L:27,head:'flat',bot:'cone',hc:2,h:58,hw:0.5,fill:90,step:1},
+ forms:{
+  '#inTank':[{k:'orient',label:'Orientation',type:'seg',options:[['h','Horizontal'],['v','Vertical']]},
+   {k:'D',label:'Inside diameter D',unit:'ft',type:'range',min:0.5,max:60,smin:2,smax:16,step:0.01},
+   {k:'L',label:'Shell length L (tangent to tangent)',unit:'ft',type:'range',min:0,max:200,smin:2,smax:60,step:0.01,show:S=>S.orient!=='v'},
+   {k:'L',label:'Straight shell height L',unit:'ft',type:'range',min:0,max:100,smin:1,smax:40,step:0.01,show:S=>S.orient==='v'},
+   {k:'head',label:'Heads',type:'select',options:Object.entries(HEADS),show:S=>S.orient!=='v'},
+   {k:'bot',label:'Bottom',type:'select',options:Object.entries(BOTS),show:S=>S.orient==='v'},
+   {k:'hc',label:'Cone height h<sub>c</sub>',unit:'ft',type:'number',min:0,max:50,step:0.01,show:S=>S.orient==='v'&&S.bot==='cone'},
+   {html:'<p class="note">Use inside dimensions. L excludes the heads of a horizontal tank. Where the manufacturer publishes a calibration chart, use it.</p>'}],
+  '#inGauge':[{k:'h',label:'Liquid depth h',unit:'in',type:'range',min:0,max:2000,smin:0,smax:200,step:0.125,hint:'Stick or gauge reading from the lowest point, in inches.'},
+   {k:'hw',label:'Water bottom h<sub>w</sub>',unit:'in',type:'number',min:0,max:2000,step:0.125,hint:'Water-finding paste reading; 0 if none.'}],
+  '#inFill':[{k:'fill',label:'Maximum fill',unit:'%',type:'number',min:1,max:100,step:1,hint:'Typical: 90% (high-level alarm) or 95% (automatic shutoff) for USTs under 40 CFR 280.20(c). Confirm with the equipment, permit and agency.'},
+   {k:'step',label:'Strapping table increment',unit:'in',type:'number',min:0.125,max:24,step:0.125}]},
+ calc,
+ render(S,r){
+  if(!r.ok){$('#rv').textContent='-';$('#rs').textContent=r.why;AK.kpis($('#kpis'),[]);AK.warns($('#warns'),[{t:r.why,cls:'bad'}]);$('#rst').hidden=true;draw(S,r);return}
+  $('#rv').textContent=f(r.gal,r.gal<100?1:0);$('#ru').textContent='gal';
+  $('#rs').textContent=`${f(r.pct,1)}% of ${f(r.galT,0)} gal at h = ${num(Math.min(S.h,r.H*12))} in`;
+  const W=[];let bad=false;
+  if(r.over){W.push({t:`Reading ${num(S.h)} in exceeds the tank depth of ${f(r.H*12,2)} in. Check the reading and the dimensions.`,cls:'bad'});bad=true}
+  if(!r.pass){W.push({t:`Tank is ${f(r.pct,1)}% full, above the ${num(S.fill)}% fill limit by ${f(-r.ullage,0)} gal. Stop delivery and confirm overfill equipment; the limit corresponds to ${f(r.hFill*12,2)} in on the stick.`,cls:'bad'});bad=true}
+  else W.push({t:`${f(r.ullage,0)} gal can be added before the ${num(S.fill)}% fill limit at ${f(r.hFill*12,2)} in.`,cls:'ok'});
+  if(r.wAbove)W.push('Water bottom reading is above the product level. Re-gauge; net product cannot be negative.');
+  else if(S.hw>=2)W.push(`Water bottom of ${num(S.hw)} in (${f(r.galW,0)} gal). Investigate water entry and remove the water.`);
+  if(r.stepUsed>(S.step||1)+1e-9)W.push(`Strapping table increment raised to ${num(r.stepUsed)} in to keep the table under 600 rows.`);
+  if(r.orient==='h'&&S.L>0&&S.L<S.D)W.push('L is shorter than D. Confirm this is a horizontal tank and that L is tangent to tangent.');
+  if(r.orient==='v'&&S.bot==='cone'&&!(S.hc>0))W.push('Cone height is zero, so the bottom is treated as flat.');
+  AK.warns($('#warns'),W);const st=$('#rst');st.hidden=false;st.className='status '+(bad?'bad':'ok');st.textContent=bad?'Above fill limit or out of range':'Within fill limit';
+  AK.kpis($('#kpis'),[{l:'Total capacity',v:f(r.galT,0),u:'gal'},{l:'Percent full',v:f(r.pct,1),u:'%',cls:r.pass?'':'bad'},{l:'Ullage to fill limit',v:f(r.ullage,0),u:'gal',cls:r.pass?'':'bad'},
+   {l:'Fill-limit depth',v:f(r.hFill*12,2),u:'in'},{l:'Gallons per inch',v:f(r.gpi,1),u:'gal/in'},{l:'Volume',v:f(r.V,1),u:'ft³'},{l:'Volume',v:f(r.lit,0),u:'L'},
+   S.hw>0&&{l:'Water bottom',v:f(r.galW,1),u:'gal'},S.hw>0&&{l:'Net product',v:f(r.net,0),u:'gal'}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cV',cfgV);AK.chart('cD',cfgD);const sb=$('#strap');sb.innerHTML=strapHTML(S,r);const me=$('tr.me',sb);if(me)sb.scrollTop=Math.max(0,me.offsetTop-sb.clientHeight/2);
+  $('#strapSub').textContent=r.ok?`${r.orient==='h'?'Horizontal':'Vertical'} tank, D = ${num(S.D)} ft, L = ${num(S.L)} ft, ${(r.orient==='h'?HEADS:BOTS)[r.type].toLowerCase()}. ${num(r.stepUsed)} in increments. Green row: nearest to your reading; shaded rows: above the ${num(S.fill)}% fill limit.`:''},
+ setup(S){$('#csv').addEventListener('click',()=>{const r=APP.R;if(!r||!r.ok)return;const csv='Depth (in),Volume (gal),Percent full\n'+r.strap.map(x=>`${+x.d.toFixed(4)},${x.g.toFixed(2)},${x.p.toFixed(2)}`).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`Strapping table ${(S.proj||'tank').replace(/[^\w .-]/g,'')}.csv`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)})},
+ scenarios:{cols:[['Tank',S=>`${S.orient==='v'?'Vert.':'Horiz.'} ${num(S.D)} x ${num(S.L)} ft`],['Ends',S=>S.orient==='v'?BOTS[S.bot]:HEADS[S.head]],['Capacity (gal)',(S,r)=>r.ok?f(r.galT,0):'-'],['Depth (in)',S=>num(S.h)],['Volume (gal)',(S,r)=>r.ok?f(r.gal,0):'-'],['% full',(S,r)=>r.ok?f(r.pct,1):'-'],['Fill-limit depth (in)',(S,r)=>r.ok?f(r.hFill*12,2):'-']]},
+ async pdf(S,r){if(!r.ok)throw new Error('Enter tank dimensions first');const fig=await AK.svgPNG($('#fg'),1200);const c1=await AK.chartPNG(cfgV,640,280),c2=await AK.chartPNG(cfgD,640,280);
+  const h=r.hft,R=r.R,L=[];let n=1;const p=x=>L.push(`${n++}. ${x}`);
+  p(`h = ${num(S.h)} in / 12 = ${f(h,4)} ft;  R = D/2 = ${f(R,4)} ft`);
+  if(r.orient==='h'){p(`A = R^2 acos((R-h)/R) - (R-h) sqrt(2Rh-h^2) = ${f(r.seg,4)} ft2`);p(`Vs = L A = ${num(S.L)} x ${f(r.seg,4)} = ${f(r.Vshell,3)} ft3`);
+   p(`Vh = (a/R) pi h^2 (3R-h)/3, a = ${f(r.a,4)} ft (${HEADS[r.type]}) = ${f(r.Vends,3)} ft3`)}
+  else p(`${BOTS[r.type]}, bottom depth b = ${f(r.a,4)} ft: V = ${r.type==='cone'?'pi R^2 h^3/(3 hc^2) for h <= hc':r.type==='flat'?'pi R^2 h':'pi R^2/a^2 (a h^2 - h^3/3) for h <= a'}; above: V(b) + pi R^2 (h-b) = ${f(r.V,3)} ft3`);
+  p(`V = ${f(r.V,3)} ft3 x 7.480519 gal/ft3 = ${f(r.gal,1)} gal (${f(r.lit,0)} L)`);
+  p(`Vtot = V(${f(r.H,4)} ft) = ${f(r.galT,1)} gal;  percent full = ${f(r.pct,2)} %`);
+  p(`Fill limit ${num(S.fill)} %: V = ${f(r.galFill,1)} gal; bisection on V(h) gives hf = ${f(r.hFill*12,2)} in; ullage = ${f(r.ullage,1)} gal`);
+  p(`dV/dh = ${f(r.T.dV(h),4)} ft3/ft x 7.480519/12 = ${f(r.gpi,2)} gal/in`);if(S.hw>0)p(`Net = V(h) - V(hw) = ${f(r.gal,1)} - ${f(r.galW,1)} = ${f(r.net,1)} gal`);
+  return{title:'Tank Volume',short:'Tank volume',filename:`Tank volume ${S.proj||''}`,
+   headline:{label:'Volume at gauged depth',value:`${f(r.gal,0)} gal  (${f(r.pct,1)} % full)`,side:[`Capacity ${f(r.galT,0)} gal`,`Depth ${num(Math.min(S.h,r.H*12))} in`,`Fill-limit depth ${f(r.hFill*12,2)} in`,r.pass?'Within fill limit':'Above fill limit']},
+   sections:[{h:'Inputs',kv:[['Orientation',r.orient==='h'?'Horizontal':'Vertical'],['Inside diameter',`${num(S.D)} ft`],[r.orient==='h'?'Shell length (tangent to tangent)':'Straight shell height',`${num(S.L)} ft`],['Ends',(r.orient==='h'?HEADS:BOTS)[r.type]+(r.orient==='v'&&r.type==='cone'?`, hc = ${num(S.hc)} ft`:'')],
+     ['Gauged depth',`${num(S.h)} in`],['Water bottom',`${num(S.hw)} in`],['Maximum fill',`${num(S.fill)} % (typical, confirm)`]]},
+    {h:'Results',kv:[['Volume at depth',`${f(r.gal,1)} gal = ${f(r.V,2)} ft3 = ${f(r.lit,0)} L`],['Total capacity',`${f(r.galT,1)} gal`],['Percent full',`${f(r.pct,2)} %`],['Ullage to fill limit',`${f(r.ullage,1)} gal`],['Fill-limit depth',`${f(r.hFill*12,2)} in`],['Gallons per inch at depth',`${f(r.gpi,2)} gal/in`],...(S.hw>0?[['Water / net product',`${f(r.galW,1)} / ${f(r.net,1)} gal`]]:[])]},
+    fig&&{h:'Tank',image:fig,caption:'Drawn to scale at the gauged depth. Dashed red line: fill limit.',maxH:220},
+    {h:'Computation',lines:L},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Strapping curve',image:{url:c1,w:640,h:280},maxH:210},c2&&{h:'Gallons per inch of gauge',image:{url:c2,w:640,h:280},maxH:210},
+    {pagebreak:true},
+    {h:`Strapping table (${num(r.stepUsed)} in increments)`,table:{head:[['Depth (in)','Volume (gal)','Increment (gal)','% full']],body:r.strap.map((x,i)=>[num(x.d),f(x.g,1),i?f(x.inc,1):'-',f(x.p,1)])},right:[0,1,2,3]}],
+   footer:'Calculated volumes for ideal geometry. Use the manufacturer calibration chart where available; confirm fill limits with the overfill equipment and the governing agency.'}}
+});
+}
+</script>
+</body>
+</html>
