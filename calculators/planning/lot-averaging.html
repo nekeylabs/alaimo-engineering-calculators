@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lot Averaging | Alaimo Engineering Calculators</title>
+<meta name="description" content="Lot-size averaging for clustered subdivisions: average and minimum individual lot area, lots permitted against a yield plan, and the open space that results.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+<style>
+.lots{table-layout:fixed}.lots th:nth-child(1){width:40%}.lots th:nth-child(2){width:17%}.lots th:nth-child(3){width:30%}.lots th:nth-child(4){width:48px}
+.lots td,.lots th{padding-left:3px;padding-right:3px}
+.rows .x{min-height:40px;min-width:40px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Planning &amp; Zoning</a><span class="sep">/</span><span>Lot averaging</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Planning &amp; Zoning</div>
+  <h1>Lot averaging</h1>
+  <p>Lot-size averaging for a clustered subdivision: proposed lots against the required average and the minimum individual lot area, the lot count against the yield plan, and the open space that results. Ordinance values are editable samples.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="\bar a=\frac{\sum a_i}{N}\ge\bar a_{req},\quad a_i\ge a_{min},\quad N\le\min\!\Big(N_y,\Big\lfloor\frac{A_{av}}{\bar a_{req}}\Big\rfloor\Big)" data-inline></span><small>a in ft&sup2;, A in ft&sup2; (1 ac = 43,560 ft&sup2;), N<sub>y</sub> yield-plan lot count</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Tract <span>Areas in acres</span></h2><div id="inTract"></div></div>
+  <div class="sec"><h2>Zoning <span>Sample R-30 values, replace with your ordinance</span></h2><div id="inZone"></div></div>
+  <div class="sec"><h2>Yield plan <span id="yOut">Conventional lot count (density cap)</span></h2><div id="inYield"></div></div>
+  <div class="sec"><h2>Proposed lots <span>Groups of lots with the same area</span></h2><div id="inLots"></div>
+   <div class="row" style="margin-top:6px"><button class="btn alt mini" id="addL" type="button">Add lot group</button></div></div>
+  <div class="sec"><h2>Open space <span>Minimum set-aside, if required</span></h2><div id="inOS"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="sec" viewBox="0 0 800 520" role="img" aria-label="Schematic subdivision plan with lots, road, basin and open space drawn to scale by area"></svg>
+   <div class="qbox"><div class="k" id="rk">Average lot area</div><div class="q"><span id="rv">-</span><small id="ru">sf</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>Each proposed lot against the limits, and how the lot count and open space respond to the required average.</p>
+ <div class="charts">
+  <div class="card"><h3>Lot areas against the limits</h3><p class="sub">Every proposed lot, smallest first, with the minimum individual lot, the required average and the actual average.</p><div class="cfig"><canvas id="cLots"></canvas></div></div>
+  <div class="card"><h3>Lots and open space against required average</h3><p class="sub">Lots possible (left axis, capped by the yield plan) and open space if the proposed lots are all at that average (right axis). Dots are your design.</p><div class="cfig"><canvas id="cAvg"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. 12 lots, 25,000 sf average" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Yield plan</b>The permitted density is the number of lots a conforming conventional subdivision would yield: net area (gross less constrained land) less a road and infrastructure fraction, divided by the zone minimum lot area, rounded down. Or enter the lot count from an approved yield plan.</div>
+  <div><b>2. Proposed lots</b>Lots are entered in groups of equal area. N = &Sigma;count, &Sigma;a = &Sigma;count &times; area, average = &Sigma;a / N.</div>
+  <div><b>3. Checks</b>Every lot at least the minimum individual lot area; average at least the required average; N no more than the yield-plan count; lots, roads and other uses no more than the tract; open space at least the required percentage of the gross tract.</div>
+  <div><b>4. Lots possible</b>Land available for lots = gross &minus; constrained &minus; roads &minus; other uses (constrained land kept out of lots). Lots possible = min(N<sub>y</sub>, &lfloor;available / required average&rfloor;). No solver is needed; both bounds are closed-form.</div>
+  <div><b>5. Open space</b>Open space = gross &minus; roads &minus; other uses &minus; &Sigma;a, all in acres. Constrained land not inside lots is counted in the open space. The area released by averaging is compared with a conventional layout of the same N lots at the zone minimum.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) The ordinance permits lot-size averaging with a required average (usually the zone minimum) and a floor on individual lots. (2) Density may not exceed what a conventional subdivision of the tract would yield; the yield plan is the measure. (3) Lot areas are net of rights-of-way. (4) Land not in lots, roads or other uses becomes common or public open space. Ordinances vary on all four; the values entered govern.</p>
+
+ <div class="thm"><b>1. Statutory basis.</b> The Municipal Land Use Law allows a zoning ordinance to include provisions for lot-size averaging (N.J.S.A. 40:55D-65) and a subdivision ordinance to let the planning board approve subdivisions with varying lot areas, with or without limits on the variation (N.J.S.A. 40:55D-40). P.L.2013, c.106 amended the MLUL to expand contiguous and noncontiguous clustering and lot-size averaging. The average, the individual minimum and any open-space requirement come from the municipal ordinance.</div>
+
+ <div class="thm"><b>2. The average condition is a total-area condition.</b> For N lots,
+  <div class="eq" data-tex="\bar a=\frac{1}{N}\sum_{i=1}^N a_i\ge\bar a_{req}\iff\sum_{i=1}^N\big(a_i-\bar a_{req}\big)\ge 0\iff\underbrace{\sum_{a_i<\bar a_{req}}(\bar a_{req}-a_i)}_{\text{deficit}}\le\underbrace{\sum_{a_i>\bar a_{req}}(a_i-\bar a_{req})}_{\text{surplus}}"></div>
+  Every square foot taken from a small lot must be given to a large one. With k lots at the floor a<sub>min</sub>, the remaining N &minus; k lots must carry a surplus of at least k(<span style="text-decoration:overline">a</span><sub>req</sub> &minus; a<sub>min</sub>).</div>
+
+ <div class="thm"><b>3. Theorem: the maximum number of lots is N<sub>max</sub> = min(N<sub>y</sub>, &lfloor;A<sub>av</sub>/<span style="text-decoration:overline">a</span><sub>req</sub>&rfloor;), provided a<sub>min</sub> &le; <span style="text-decoration:overline">a</span><sub>req</sub>.</b> <i>Upper bound.</i> N &le; N<sub>y</sub> by the density condition. Lots fit in the available land, so N<span style="text-decoration:overline">a</span><sub>req</sub> &le; &Sigma;a<sub>i</sub> &le; A<sub>av</sub>, hence N &le; A<sub>av</sub>/<span style="text-decoration:overline">a</span><sub>req</sub>, and N is an integer. <i>Attainment.</i> Let N = N<sub>max</sub> and give every lot a<sub>i</sub> = A<sub>av</sub>/N. Then a<sub>i</sub> &ge; <span style="text-decoration:overline">a</span><sub>req</sub> &ge; a<sub>min</sub>, the average condition holds, and &Sigma;a<sub>i</sub> = A<sub>av</sub>. So the bound is reached.
+  <div class="eq" data-tex="N_{max}=\min\Big(N_y,\ \Big\lfloor\frac{A_{av}}{\bar a_{req}}\Big\rfloor\Big)\qquad\blacksquare"></div>
+  The floor a<sub>min</sub> does not change N<sub>max</sub>; it limits how unequal the lots may be.</div>
+
+ <div class="thm"><b>4. Open space released by averaging.</b> A conventional layout of N lots at the zone minimum a<sub>z</sub> uses at least Na<sub>z</sub>. If the ordinance allows a cluster average <span style="text-decoration:overline">a</span><sub>req</sub> &lt; a<sub>z</sub>, the land released for open space is
+  <div class="eq" data-tex="\Delta OS=\frac{N\,(a_z-\bar a_{req})}{43{,}560}\ \text{ac},\qquad OS=A_g-A_{road}-A_{other}-\frac{\sum a_i}{43{,}560}"></div>
+  When <span style="text-decoration:overline">a</span><sub>req</sub> = a<sub>z</sub> (pure lot-size averaging), &Delta;OS = 0: averaging redistributes lot area but does not by itself create open space beyond what the proposed lots leave.</div>
+
+ <div class="thm"><b>5. Units and the constant 43,560.</b> One acre is one chain by one furlong, 66 ft &times; 660 ft:
+  <div class="eq" data-tex="1\ \text{ac}=66\ \text{ft}\times 660\ \text{ft}=43{,}560\ \text{ft}^2,\qquad N_y=\Big\lfloor\frac{(A_g-A_c)(1-f)\times 43{,}560}{a_z}\Big\rfloor"></div>
+  with A in acres, a<sub>z</sub> in ft&sup2;, and f the dimensionless road and infrastructure fraction.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>The yield-plan formula is a screening estimate. Many ordinances require an engineered yield plan showing conforming lots, frontage, setbacks and septic or stormwater constraints; enter that count instead.</li>
+  <li>Ordinances may also limit the proportion of undersized lots, require larger lots on the tract perimeter, or set minimum lot width, frontage and depth for averaged lots. Check those separately.</li>
+  <li>Whether constrained land (wetlands, transition areas, flood hazard areas, steep slopes) may count toward lot area or open space is set by ordinance and by NJDEP permits; this tool keeps it out of the land available for lots.</li>
+  <li>Noncontiguous clustering (density transferred between parcels) is not modelled.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>New Jersey Municipal Land Use Law, N.J.S.A. 40:55D-1 et seq.; in particular N.J.S.A. 40:55D-40 (subdivision ordinance, varying lot areas) and N.J.S.A. 40:55D-65 (zoning ordinance contents, lot-size averaging).</li>
+  <li>P.L.2013, c.106 (New Jersey), amending the Municipal Land Use Law for contiguous and noncontiguous cluster development and lot-size averaging.</li>
+  <li>Cox, W. M. and Koenig, S. M. New Jersey Zoning and Land Use Administration. Gann Law Books (annual edition).</li>
+  <li>Arendt, R. G. (1996). Conservation Design for Subdivisions: A Practical Guide to Creating Open Space Networks. Island Press.</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,$$,f,tf,svg,pal,esc}=AK;
+const AC=43560;
+const num=x=>x!==null&&x!==''&&Number.isFinite(+x)?+x:0,pos=x=>Math.max(0,num(x));
+const k1=x=>Number.isFinite(x)?(x/1000).toFixed(x>=99950?0:1)+'k':'-';
+
+/* ---------- pure calculation ---------- */
+function calc(S){
+ const Ag=pos(S.gross),Ac=Math.min(pos(S.cons),Ag),Ar=pos(S.road),Ao=pos(S.other),az=pos(S.zmin),abar=pos(S.avgReq),amin=pos(S.absMin),fr=Math.min(0.95,pos(S.rf)/100);
+ const Anet=Math.max(0,Ag-Ac),Ny=S.ymode==='enter'?Math.floor(pos(S.yEnt)):(az>0?Math.floor(Anet*(1-fr)*AC/az+1e-9):NaN);
+ const G=(S.lots||[]).map((l,i)=>({i,n:l.n||`Group ${i+1}`,c:Math.floor(pos(l.c)),a:pos(l.a)})).filter(g=>g.c>0&&g.a>0);
+ const lots=[];G.forEach(g=>{for(let j=0;j<g.c&&lots.length<2000;j++)lots.push({g:g.i,a:g.a,lab:g.n})});
+ const N=G.reduce((s,g)=>s+g.c,0),Sa=G.reduce((s,g)=>s+g.c*g.a,0),avg=N>0?Sa/N:NaN;
+ const aLo=N?Math.min(...G.map(g=>g.a)):NaN,aHi=N?Math.max(...G.map(g=>g.a)):NaN;
+ const nUnder=G.filter(g=>g.a<amin-1e-9).reduce((s,g)=>s+g.c,0),nBelowAvg=G.filter(g=>g.a<abar-1e-9).reduce((s,g)=>s+g.c,0);
+ const deficit=G.reduce((s,g)=>s+g.c*Math.max(0,abar-g.a),0),surplus=G.reduce((s,g)=>s+g.c*Math.max(0,g.a-abar),0);
+ const Aav=Math.max(0,Ag-Ac-Ar-Ao),Navg=abar>0?Math.floor(Aav*AC/abar+1e-9):NaN,Nposs=Math.min(Number.isFinite(Ny)?Ny:Infinity,Number.isFinite(Navg)?Navg:Infinity);
+ const lotsAc=Sa/AC,OS=Ag-Ar-Ao-lotsAc,osPct=Ag>0?OS/Ag*100:NaN,osCons=Math.max(0,Math.min(Ac,OS)),consInLots=Math.max(0,Ac-Math.max(0,OS));
+ const osMin=S.osReq?pos(S.osPct):0,osReqAc=osMin/100*Ag;
+ const OSconv=Ag-Ar-Ao-N*az/AC,dOS=N*(az-abar)/AC;
+ const ok={min:N>0&&nUnder===0,avg:N>0&&avg>=abar-1e-9,dens:N>0&&Number.isFinite(Ny)&&N<=Ny,land:OS>=-1e-9,os:!S.osReq||OS>=osReqAc-1e-9};
+ const pass=N>0&&ok.min&&ok.avg&&ok.dens&&ok.land&&ok.os;
+ return{Ag,Ac,Ar,Ao,az,abar,amin,fr,Anet,Ny,G,lots,N,Sa,avg,aLo,aHi,nUnder,nBelowAvg,deficit,surplus,Aav,Navg,Nposs,lotsAc,OS,osPct,osCons,consInLots,osMin,osReqAc,OSconv,dOS,ok,pass,
+  minIncons:amin>abar+1e-9}}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#sec');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const defs=svg('defs',{},s),hp=svg('pattern',{id:'lah',width:7,height:7,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'},defs);svg('line',{x1:0,y1:0,x2:0,y2:7,stroke:P.dark?'#9fc3a3':'#4f7d55','stroke-width':1.6},hp);
+ const osCol=P.dark?'#24402c':'#d4e6c8',roadCol=P.dark?'#56606e':'#a8a49b',basin=P.dark?'#2f5d86':'#8fbbe0';
+ const cLot=a=>a<r.amin-1e-9?P.bad:a<r.abar-1e-9?P.gold:P.series[0];
+ // tract (right): areas drawn to scale
+ const X0=414,Y0=14,W=370,H=492;
+ svg('rect',{x:X0-26,y:Y0,width:22,height:H,fill:roadCol},s);svg('text',{x:X0-11,y:Y0+H/2,'text-anchor':'middle','font-size':11,fill:'#fff',transform:`rotate(-90 ${X0-11} ${Y0+H/2})`,text:'Existing road'},s);
+ if(r.Ag>0){const sc=W*H/(r.Ag*AC),lotPx=r.Sa*sc,roadPx=r.Ar*AC*sc,Lr0=(lotPx+roadPx)/H,over=Lr0>W,Lr=Math.min(W,Lr0);
+  svg('rect',{x:X0,y:Y0,width:W,height:H,fill:osCol},s);
+  const colW=W-Lr;
+  // constrained (hatched) at top of open-space column, basin at bottom
+  if(colW>2){const ch=Math.min(H,r.Ac*AC*sc/colW),bh=Math.min(H-ch,r.Ao*AC*sc/colW);
+   if(ch>1){svg('rect',{x:X0+Lr,y:Y0,width:colW,height:ch,fill:'url(#lah)'},s);if(ch>40&&colW>50)['Constrained',`${f(r.Ac,2)} ac`].forEach((t,j)=>svg('text',{x:X0+Lr+colW/2,y:Y0+Math.min(ch/2,ch-24)+j*15,'text-anchor':'middle','font-size':11.5,'font-weight':600,fill:P.ink,stroke:osCol,'stroke-width':3,'paint-order':'stroke',text:t},s))}
+   if(bh>1){svg('rect',{x:X0+Lr+6,y:Y0+H-bh+4,width:Math.max(2,colW-12),height:Math.max(2,bh-8),rx:Math.min(16,bh/3),fill:basin},s);if(bh>40&&colW>50)['Basin',`${f(r.Ao,2)} ac`].forEach((t,j)=>svg('text',{x:X0+Lr+colW/2,y:Y0+H-bh/2-3+j*15,'text-anchor':'middle','font-size':11.5,fill:P.dark?'#e6f0fa':'#0f2a44',text:t},s))}
+   const osTxtY=Y0+ch+(H-ch-bh)/2;if(H-ch-bh>40&&colW>60)svg('text',{x:X0+Lr+colW/2,y:osTxtY,'text-anchor':'middle','font-size':13,'font-weight':700,fill:P.dark?'#cfe6c9':'#2e5a33',text:'Open space'},s),svg('text',{x:X0+Lr+colW/2,y:osTxtY+16,'text-anchor':'middle','font-size':12,fill:P.dark?'#cfe6c9':'#2e5a33',text:`${f(r.OS,2)} ac (${f(r.osPct,1)}%)`},s)}
+  else if(r.Ao>0){/* no room left: draw basin note */}
+  // road strip through the middle of the lot area
+  const hr=Lr>0?Math.min(H*0.4,roadPx/Lr):0,d=(H-hr)/2,yr=Y0+d;
+  if(Lr>0){svg('rect',{x:X0,y:yr,width:Lr,height:hr,fill:roadCol},s);
+   if(hr>12)svg('text',{x:X0+8,y:yr+hr/2+4,'font-size':11,fill:'#fff',text:`ROW ${f(r.Ar,2)} ac`},s);
+   // lots, balanced into two rows
+   const rows=[[],[]],wsum=[0,0];[...r.lots].sort((a,b)=>b.a-a.a).forEach(l=>{const k=wsum[0]<=wsum[1]?0:1;rows[k].push(l);wsum[k]+=l.a});
+   rows.forEach((row,k)=>{row.sort((a,b)=>a.g-b.g||a.a-b.a);const tot=row.reduce((s2,l)=>s2+l.a,0);let x=X0;const y=k?yr+hr:Y0;
+    row.forEach(l=>{const w=tot>0?Lr*l.a/tot:0;svg('rect',{x,y,width:w,height:d,fill:cLot(l.a),'fill-opacity':.72,stroke:P.fig,'stroke-width':row.length>80?0.4:1.2},s);
+     if(w>=24&&d>40){const tx=x+w/2,ty=y+d/2;svg('text',{x:tx,y:ty+4,'text-anchor':'middle','font-size':Math.min(12,w/2.6),'font-weight':600,fill:'#fff',transform:w<44?`rotate(-90 ${tx} ${ty})`:null,text:k1(l.a)},s)}
+     x+=w})});
+   if(over)svg('text',{x:X0+W/2,y:Y0+H/2,'text-anchor':'middle','font-size':15,'font-weight':700,fill:P.bad,stroke:P.fig,'stroke-width':4,'paint-order':'stroke',text:'Lots and roads exceed the tract'},s)}
+  svg('rect',{x:X0,y:Y0,width:W,height:H,fill:'none',stroke:P.ink,'stroke-width':2.2,'stroke-dasharray':'16 5 3 5'},s);
+ }
+ // land budget inset (left, below the result box)
+ const bx=18,by=236,bw=356,bh=270;svg('rect',{x:bx,y:by,width:bw,height:bh,rx:8,fill:P.card,stroke:P.line},s);
+ svg('text',{x:bx+12,y:by+20,'font-size':13,'font-weight':700,fill:P.ink,text:`Land budget, ${f(r.Ag,2)} ac gross`},s);
+ const parts=[['Lots',Math.max(0,r.lotsAc),P.series[0]],['Roads',r.Ar,roadCol],['Basin / other',r.Ao,basin],['Open space',Math.max(0,r.OS),P.dark?'#4f8a5a':'#8fc08a']];
+ const tot=Math.max(r.Ag,parts.reduce((a,p)=>a+p[1],0))||1,BW=bw-24;let x=bx+12;
+ parts.forEach(([l,v,c])=>{const w=BW*v/tot;if(w>0)svg('rect',{x,y:by+32,width:w,height:24,fill:c},s);x+=w});
+ if(r.osCons>0){const w=BW*r.osCons/tot,xe=bx+12+BW*parts.reduce((a,p)=>a+p[1],0)/tot;svg('rect',{x:xe-w,y:by+32,width:w,height:24,fill:'url(#lah)'},s)}
+ parts.forEach(([l,v,c],i)=>{const yy=by+76+i*19;svg('rect',{x:bx+12,y:yy-10,width:12,height:12,fill:c},s);svg('text',{x:bx+30,y:yy,'font-size':12.5,fill:P.ink,text:l},s);
+  svg('text',{x:bx+bw-12,y:yy,'text-anchor':'end','font-size':12.5,'font-variant-numeric':'tabular-nums',fill:P.ink,text:`${f(v,2)} ac  ${r.Ag>0?f(v/r.Ag*100,1):'-'}%`},s)});
+ // lot count bars
+ const cy=by+170;svg('text',{x:bx+12,y:cy,'font-size':13,'font-weight':700,fill:P.ink,text:'Lot count'},s);
+ const cnts=[['Proposed',r.N,r.ok.dens?P.series[0]:P.bad],['Yield plan',r.Ny,P.mute],['By average',r.Navg,P.gold]],cm=Math.max(1,...cnts.map(c=>Number.isFinite(c[1])?c[1]:0));
+ cnts.forEach(([l,v,c],i)=>{const yy=cy+12+i*26,w=(bw-150)*(Number.isFinite(v)?v:0)/cm;svg('text',{x:bx+12,y:yy+13,'font-size':12.5,fill:P.ink,text:l},s);
+  svg('rect',{x:bx+92,y:yy,width:Math.max(0,w),height:18,rx:3,fill:c,'fill-opacity':.8},s);svg('text',{x:bx+98+w,y:yy+13,'font-size':12.5,'font-weight':700,fill:P.ink,text:Number.isFinite(v)?String(v):'-'},s)});
+ AK.legend($('#legend'),[[P.series[0],'Lot at or above required average'],[P.gold,'Lot below average (averaged)'],[P.bad,'Lot below minimum'],[P.dark?'#4f8a5a':'#8fc08a','Open space'],[P.dark?'#9fc3a3':'#4f7d55','Constrained land',true]]);
+}
+
+/* ---------- live proof (Part 1) ---------- */
+function live(S,r){const st=[];
+ st.push({t:'Net area',tex:`A_{net}=A_g-A_c=${tf(r.Ag,2)}-${tf(r.Ac,2)}=${tf(r.Anet,2)}\\ \\text{ac}`});
+ st.push(S.ymode==='enter'?{t:'Yield plan',tex:`N_y=${r.Ny}`,x:'Lot count entered from the yield plan.'}:
+  {t:'Yield plan',tex:`N_y=\\Big\\lfloor\\frac{A_{net}(1-f)\\times43{,}560}{a_z}\\Big\\rfloor=\\Big\\lfloor\\frac{${tf(r.Anet,2)}(1-${tf(r.fr,2)})\\times43{,}560}{${tf(r.az,0)}}\\Big\\rfloor=\\lfloor ${tf(r.az>0?r.Anet*(1-r.fr)*AC/r.az:NaN,2)}\\rfloor=${Number.isFinite(r.Ny)?r.Ny:'-'}`});
+ st.push({t:'Proposed lots',tex:`N=\\sum c_j=${r.N},\\quad\\sum a_i=${r.G.length?r.G.map(g=>`${g.c}(${tf(g.a,0)})`).join('+'):'0'}=${tf(r.Sa,0)}\\ \\text{ft}^2`});
+ st.push({t:'Average lot area',tex:`\\bar a=\\frac{${tf(r.Sa,0)}}{${r.N}}=${tf(r.avg,0)}\\ ${r.ok.avg?'\\ge':'<'}\\ \\bar a_{req}=${tf(r.abar,0)}\\ \\text{ft}^2`,x:`Deficit below the average ${f(r.deficit,0)} ft², surplus above ${f(r.surplus,0)} ft².`});
+ st.push({t:'Minimum individual lot',tex:`a_{min,prop}=${tf(r.aLo,0)}\\ ${r.ok.min?'\\ge':'<'}\\ a_{min}=${tf(r.amin,0)}\\ \\text{ft}^2`,x:r.nUnder?`${r.nUnder} lot(s) below the minimum.`:`${r.nBelowAvg} lot(s) below the average, none below the minimum.`});
+ st.push({t:'Density',tex:`N=${r.N}\\ ${r.ok.dens?'\\le':'>'}\\ N_y=${Number.isFinite(r.Ny)?r.Ny:'-'}`});
+ st.push({t:'Lots possible',tex:`A_{av}=A_g-A_c-A_{road}-A_{other}=${tf(r.Ag,2)}-${tf(r.Ac,2)}-${tf(r.Ar,2)}-${tf(r.Ao,2)}=${tf(r.Aav,3)}\\ \\text{ac},\\quad N_{max}=\\min\\Big(${Number.isFinite(r.Ny)?r.Ny:'-'},\\Big\\lfloor\\frac{${tf(r.Aav,3)}\\times43{,}560}{${tf(r.abar,0)}}\\Big\\rfloor\\Big)=\\min(${Number.isFinite(r.Ny)?r.Ny:'-'},${Number.isFinite(r.Navg)?r.Navg:'-'})=${Number.isFinite(r.Nposs)?r.Nposs:'-'}`});
+ st.push({t:'Open space',tex:`OS=A_g-A_{road}-A_{other}-\\frac{\\sum a_i}{43{,}560}=${tf(r.Ag,2)}-${tf(r.Ar,2)}-${tf(r.Ao,2)}-${tf(r.lotsAc,3)}=${tf(r.OS,3)}\\ \\text{ac}\\ (${tf(r.osPct,1)}\\%)`,x:`Includes ${f(r.osCons,2)} ac of constrained land.`+(S.osReq?` Required ${f(r.osMin,1)}% = ${f(r.osReqAc,2)} ac.`:'')});
+ st.push({t:'Released by averaging',tex:`\\Delta OS=\\frac{N(a_z-\\bar a_{req})}{43{,}560}=\\frac{${r.N}(${tf(r.az,0)}-${tf(r.abar,0)})}{43{,}560}=${tf(r.dOS,3)}\\ \\text{ac}`,x:`A conventional layout of ${r.N} lots at ${f(r.az,0)} ft² would leave at most ${f(r.OSconv,2)} ac.`});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgLots(P){const r=APP.R,L=[...r.lots].sort((a,b)=>a.a-b.a),lab=L.map((l,i)=>String(i+1));
+ const o=AK.chartBase(P,'Lot (sorted by area)','Lot area (sf)');o.scales.x={type:'category',ticks:{color:P.mute,autoSkip:true,maxRotation:0},grid:{display:false},border:{color:P.line},title:{display:true,text:'Lot (sorted by area)',color:P.mute}};
+ o.scales.y.min=0;o.scales.y.ticks.callback=v=>Number(v).toLocaleString('en-US');
+ const hl=(v,l,c,dash)=>({type:'line',label:l,data:lab.map(()=>v),borderColor:c,borderDash:dash,borderWidth:2,pointRadius:0});
+ return{type:'bar',data:{labels:lab,datasets:[{type:'bar',label:'Lot area',data:L.map(l=>l.a),backgroundColor:L.map(l=>AK.alpha(l.a<r.amin-1e-9?P.bad:l.a<r.abar-1e-9?P.gold:P.series[0],.75)),borderWidth:0,order:2},
+  hl(r.amin,'Minimum individual',P.bad,[4,4]),hl(r.abar,'Required average',P.ok,[8,5]),hl(r.avg,'Actual average',P.ink,[])]},options:o}}
+function cfgAvg(P){const S=APP.S,r=APP.R;const lo=Math.max(1000,Math.min(r.amin||r.abar,r.abar)*0.7),hi=Math.max(r.az,r.abar)*1.5;const xs=[];for(let i=0;i<=120;i++)xs.push(lo+(hi-lo)*i/120);
+ const Np=a=>Math.min(Number.isFinite(r.Ny)?r.Ny:Infinity,Math.floor(r.Aav*AC/a+1e-9)),OSa=a=>r.Ag-r.Ar-r.Ao-r.N*a/AC;
+ const o=AK.chartBase(P,'Required average lot area (sf)','Lots possible');o.scales.x.min=lo;o.scales.x.max=hi;o.scales.y.min=0;o.scales.x.ticks.callback=v=>Number(v).toLocaleString('en-US');
+ o.scales.y2={position:'right',ticks:{color:P.mute},grid:{display:false},border:{color:P.line},title:{display:true,text:'Open space (ac)',color:P.mute}};
+ const ds=[{label:'Lots possible',data:xs.map(a=>({x:a,y:Np(a)})),borderColor:P.series[0],borderWidth:2.5,pointRadius:0,stepped:true,yAxisID:'y'},
+  {label:`Open space, ${r.N} lots at average`,data:xs.map(a=>({x:a,y:OSa(a)})),borderColor:P.ok,borderDash:[6,4],borderWidth:2.2,pointRadius:0,yAxisID:'y2'},
+  {label:'Yield plan',data:Number.isFinite(r.Ny)?[{x:lo,y:r.Ny},{x:hi,y:r.Ny}]:[],borderColor:P.mute,borderDash:[3,4],borderWidth:1.6,pointRadius:0,yAxisID:'y'},
+  {label:'Your design',type:'scatter',data:[{x:r.abar,y:r.N}],backgroundColor:r.ok.dens?P.gold:P.bad,pointRadius:7,yAxisID:'y'},
+  {label:'Your open space',type:'scatter',data:[{x:r.abar,y:r.OS}],backgroundColor:P.ok,pointStyle:'rectRot',pointRadius:7,yAxisID:'y2'}];
+ if(S.osReq)ds.push({label:'Required open space',data:[{x:lo,y:r.osReqAc},{x:hi,y:r.osReqAc}],borderColor:P.bad,borderDash:[7,5],borderWidth:1.6,pointRadius:0,yAxisID:'y2'});
+ return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- lot table ---------- */
+let UPD=()=>{};
+function buildLots(S){const host=$('#inLots'),T=S.lots||[];
+ host.innerHTML=`<table class="rows lots"><thead><tr><th>Lots</th><th>Count</th><th>Area each (sf)</th><th></th></tr></thead><tbody>${T.map((l,i)=>`<tr>
+  <td><input type="text" aria-label="Lot group ${i+1} label" data-i="${i}" data-k="n" value="${esc(l.n||'')}"></td>
+  <td><input type="number" inputmode="numeric" min="1" step="1" aria-label="Lot group ${i+1} number of lots" data-i="${i}" data-k="c" value="${l.c??''}"></td>
+  <td><input type="number" inputmode="decimal" min="0" step="100" aria-label="Lot group ${i+1} area of each lot in square feet" data-i="${i}" data-k="a" value="${l.a??''}"></td>
+  <td><button class="x" type="button" aria-label="Remove lot group ${i+1}" data-del="${i}">&times;</button></td></tr>`).join('')}</tbody></table>`;
+ $$('input',host).forEach(inp=>inp.addEventListener('input',()=>{const k=inp.dataset.k;T[+inp.dataset.i][k]=k==='n'?inp.value:(inp.value===''?null:parseFloat(inp.value));UPD()}));
+ $$('[data-del]',host).forEach(b=>b.addEventListener('click',()=>{T.splice(+b.dataset.del,1);buildLots(S);UPD()}));$('#addL').disabled=T.length>=40}
+
+/* ---------- app ---------- */
+const DEF_LOTS=[{n:'Lots 1-5 (cul-de-sac)',c:5,a:23000},{n:'Lots 6-9',c:4,a:30000},{n:'Lots 10-12 (rear, wooded)',c:3,a:44000}];
+const APP=AK.app({key:'planning.lot-averaging',
+ defaults:{proj:'Sample: 12.5 ac tract, R-30 zone, lot-size averaging',by:'',gross:12.5,cons:1.8,road:1.35,other:0.75,zmin:30000,avgReq:30000,absMin:22500,ymode:'calc',rf:15,yEnt:13,lots:DEF_LOTS,osReq:false,osPct:15},
+ forms:{
+  '#inTract':[{grid:2,fields:[{k:'gross',label:'Gross tract',unit:'ac',type:'number',min:0,max:100000,step:0.01},{k:'cons',label:'Constrained land',unit:'ac',type:'number',min:0,max:100000,step:0.01}]},
+   {grid:2,fields:[{k:'road',label:'Proposed roads (ROW)',unit:'ac',type:'number',min:0,max:100000,step:0.01},{k:'other',label:'Basin / other non-lot',unit:'ac',type:'number',min:0,max:100000,step:0.01}]},
+   {html:'<p class="hint">Constrained: wetlands, transition areas, flood hazard areas, steep slopes, as the ordinance defines.</p>'}],
+  '#inZone':[{k:'zmin',label:'Zone minimum lot area a<sub>z</sub>',unit:'sf',type:'number',min:0,max:1e7,step:500},
+   {grid:2,fields:[{k:'avgReq',label:'Required average',unit:'sf',type:'number',min:0,max:1e7,step:500},{k:'absMin',label:'Minimum individual lot',unit:'sf',type:'number',min:0,max:1e7,step:500}]},
+   {html:'<p class="hint">Sample: average equal to the zone minimum, no lot below 75% of it. A cluster option may allow a lower average; use the ordinance values.</p>'}],
+  '#inYield':[{k:'ymode',label:'Yield plan',type:'seg',options:[['calc','Estimate from net area'],['enter','Enter lot count']]},
+   {k:'rf',label:'Road and infrastructure fraction f',unit:'%',type:'range',min:0,max:60,smin:0,smax:35,step:1,show:S=>S.ymode!=='enter',hint:'Typical 10 to 20% for single-family subdivisions; replace with an engineered yield plan where required.'},
+   {k:'yEnt',label:'Lots on the yield plan N<sub>y</sub>',type:'number',min:0,max:100000,step:1,show:S=>S.ymode==='enter'}],
+  '#inOS':[{k:'osReq',label:'Ordinance requires a minimum open space',type:'check'},
+   {k:'osPct',label:'Minimum open space',unit:'% of gross',type:'number',min:0,max:100,step:1,show:S=>S.osReq,hint:'Sample value; cluster ordinances in NJ commonly require a set percentage of the tract.'}]},
+ setup(S,update){UPD=update;buildLots(S);$('#addL').addEventListener('click',()=>{S.lots.push({n:`Group ${S.lots.length+1}`,c:1,a:S.avgReq||30000});buildLots(S);update()})},
+ onSync(S){buildLots(S)},
+ calc,
+ render(S,r){
+  const has=r.N>0;$('#rv').textContent=has?f(r.avg,0):'-';
+  $('#rs').textContent=has?`${r.N} lots · open space ${f(r.OS,2)} ac (${f(r.osPct,1)}%)`:'Enter proposed lots';
+  $('#yOut').textContent=Number.isFinite(r.Ny)?`Yield plan N_y = ${r.Ny} lots`:'Conventional lot count (density cap)';
+  const st=$('#rst');st.hidden=!has;st.className='status '+(r.pass?'ok':'bad');st.textContent=r.pass?'Meets averaging rules':'Does not meet';
+  const W=[];
+  if(has){
+   if(!r.ok.avg){const need=r.N*r.abar-r.Sa;W.push({t:`Average ${f(r.avg,0)} sf is below the required ${f(r.abar,0)} sf. Add ${f(need,0)} sf of lot area in total (${f(need/r.N,0)} sf per lot) or drop ${Math.max(1,r.N-Math.floor(r.Sa/r.abar))} lot(s).`,cls:'bad'})}
+   if(!r.ok.min)W.push({t:`${r.nUnder} lot(s) at ${f(r.aLo,0)} sf are below the ${f(r.amin,0)} sf minimum individual lot. Enlarge them by ${f(r.amin-r.aLo,0)} sf each.`,cls:'bad'});
+   if(!Number.isFinite(r.Ny))W.push({t:'No yield-plan count: enter the zone minimum lot area or the yield-plan lot count.',cls:'bad'});
+   if(!r.ok.dens&&Number.isFinite(r.Ny))W.push({t:`${r.N} lots exceed the yield-plan density of ${r.Ny}. Remove ${r.N-r.Ny} lot(s).`,cls:'bad'});
+   if(!r.ok.land)W.push({t:`Lots, roads and other uses total ${f(r.lotsAc+r.Ar+r.Ao,2)} ac, more than the ${f(r.Ag,2)} ac tract.`,cls:'bad'});
+   if(!r.ok.os)W.push({t:`Open space ${f(r.OS,2)} ac (${f(r.osPct,1)}%) is below the required ${f(r.osMin,1)}% (${f(r.osReqAc,2)} ac). Reduce lot area by ${f((r.osReqAc-r.OS)*AC,0)} sf in total.`,cls:'bad'});
+   if(r.consInLots>0.005&&r.ok.land)W.push(`${f(r.consInLots,2)} ac of constrained land must lie inside lots because the open space (${f(r.OS,2)} ac) is smaller than the constrained area. Confirm the ordinance allows constrained land in lot area.`);
+   if(r.minIncons)W.push('Minimum individual lot exceeds the required average; check the inputs.');
+   if(r.N<r.Nposs&&Number.isFinite(r.Nposs))W.push(`Up to ${r.Nposs} lots are possible at the required average within the yield plan; ${r.Nposs-r.N} more than proposed.`);
+   if(r.pass)W.push({t:`All ${r.N} lots meet the ${f(r.amin,0)} sf minimum and average ${f(r.avg,0)} sf, within the yield of ${r.Ny}.`,cls:'ok'})}
+  else W.push('Enter at least one lot group with a count and an area.');
+  AK.warns($('#warns'),W);
+  AK.kpis($('#kpis'),[{l:'Lots proposed',v:String(r.N),cls:r.ok.dens?'':'bad'},{l:'Yield plan Ny',v:Number.isFinite(r.Ny)?String(r.Ny):'-'},{l:'Lots possible',v:Number.isFinite(r.Nposs)?String(r.Nposs):'-'},
+   {l:'Smallest lot',v:f(r.aLo,0),u:'sf',cls:r.ok.min||!has?'':'bad'},{l:'Largest lot',v:f(r.aHi,0),u:'sf'},{l:'Lots below average',v:String(r.nBelowAvg)},
+   {l:'Open space',v:f(r.OS,2),u:'ac',cls:r.ok.os&&r.ok.land?'':'bad'},{l:'Released by averaging',v:f(r.dOS,2),u:'ac'}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cLots',cfgLots);AK.chart('cAvg',cfgAvg)},
+ scenarios:{cols:[['Lots',(S,r)=>r.N],['Yield',(S,r)=>Number.isFinite(r.Ny)?r.Ny:'-'],['Avg (sf)',(S,r)=>f(r.avg,0)],['Req. avg (sf)',(S,r)=>f(r.abar,0)],['Smallest (sf)',(S,r)=>f(r.aLo,0)],['Open space (ac)',(S,r)=>f(r.OS,2)],['OS (%)',(S,r)=>f(r.osPct,1)],['Result',(S,r)=>r.pass?'Meets':'Fails']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#sec'),1200);const c1=await AK.chartPNG(cfgLots,640,280),c2=await AK.chartPNG(cfgAvg,640,280);
+  return{title:'Lot Averaging',short:'Lot averaging',filename:`Lot averaging ${S.proj||''}`,
+   headline:{label:'Average lot area',value:`${f(r.avg,0)} sf  ${r.pass?'meets':'does not meet'}`,side:[`${r.N} lots, yield plan ${Number.isFinite(r.Ny)?r.Ny:'-'}`,`Required average ${f(r.abar,0)} sf, minimum ${f(r.amin,0)} sf`,`Open space ${f(r.OS,2)} ac (${f(r.osPct,1)}%)`]},
+   sections:[{h:'Inputs',kv:[['Gross tract / constrained',`${f(r.Ag,2)} ac / ${f(r.Ac,2)} ac`],['Roads / basin and other',`${f(r.Ar,2)} ac / ${f(r.Ao,2)} ac`],['Zone minimum lot area (sample)',`${f(r.az,0)} sf`],
+     ['Required average / minimum individual (sample)',`${f(r.abar,0)} sf / ${f(r.amin,0)} sf`],['Yield plan',S.ymode==='enter'?`Entered: ${r.Ny} lots`:`Estimated, road fraction ${f(r.fr*100,0)}%`],['Minimum open space (sample)',S.osReq?`${f(r.osMin,1)}% of gross`:'Not required']]},
+    {h:'Proposed lots',table:{head:[['Group','Count','Area each (sf)','Total (sf)','vs average','Status']],body:r.G.map(g=>[g.n,g.c,f(g.a,0),f(g.c*g.a,0),(g.a>=r.abar?'+':'')+f(g.a-r.abar,0),g.a<r.amin-1e-9?'below minimum':g.a<r.abar-1e-9?'averaged':'at or above average']),
+     foot:[['Total',r.N,`avg ${f(r.avg,0)}`,f(r.Sa,0),`net ${(r.Sa-r.N*r.abar>=0?'+':'')+f(r.Sa-r.N*r.abar,0)}`,'']]},right:[1,2,3,4]},
+    {h:'Results',kv:[['Yield plan N_y',Number.isFinite(r.Ny)?`${r.Ny} lots`:'-'],['Average lot area',`${f(r.avg,0)} sf (required ${f(r.abar,0)})`],['Smallest lot',`${f(r.aLo,0)} sf (minimum ${f(r.amin,0)})`],
+     ['Land available for lots',`${f(r.Aav,3)} ac`],['Lots possible',`min(${Number.isFinite(r.Ny)?r.Ny:'-'}, ${Number.isFinite(r.Navg)?r.Navg:'-'}) = ${Number.isFinite(r.Nposs)?r.Nposs:'-'}`],['Open space',`${f(r.OS,3)} ac (${f(r.osPct,1)}%), incl. ${f(r.osCons,2)} ac constrained`],['Released by averaging vs conventional',`${f(r.dOS,3)} ac`]]},
+    fig&&{h:'Schematic plan',image:fig,caption:'Areas to scale; lot shapes, road alignment and open-space location are schematic.',maxH:240},
+    {h:'Computation',lines:[`1. Anet = Ag - Ac = ${f(r.Ag,3)} - ${f(r.Ac,3)} = ${f(r.Anet,3)} ac`,S.ymode==='enter'?`2. Ny = ${r.Ny} (entered)`:`2. Ny = floor(Anet (1 - f) x 43,560 / az) = floor(${f(r.Anet,3)} x ${f(1-r.fr,2)} x 43,560 / ${f(r.az,0)}) = ${Number.isFinite(r.Ny)?r.Ny:'-'}`,
+     `3. N = ${r.N}; sum a = ${f(r.Sa,0)} sf; average = ${f(r.avg,1)} sf ${r.ok.avg?'>=':'<'} ${f(r.abar,0)} sf`,`4. Smallest lot ${f(r.aLo,0)} sf ${r.ok.min?'>=':'<'} ${f(r.amin,0)} sf`,`5. N = ${r.N} ${r.ok.dens?'<=':'>'} Ny = ${Number.isFinite(r.Ny)?r.Ny:'-'}`,
+     `6. Aav = ${f(r.Ag,3)} - ${f(r.Ac,3)} - ${f(r.Ar,3)} - ${f(r.Ao,3)} = ${f(r.Aav,3)} ac; Nmax = min(Ny, floor(${f(r.Aav*AC,0)} / ${f(r.abar,0)})) = ${Number.isFinite(r.Nposs)?r.Nposs:'-'}`,
+     `7. OS = ${f(r.Ag,3)} - ${f(r.Ar,3)} - ${f(r.Ao,3)} - ${f(r.Sa,0)}/43,560 = ${f(r.OS,3)} ac (${f(r.osPct,1)} %)`,`8. Released by averaging = N (az - avg req)/43,560 = ${f(r.dOS,3)} ac`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Lot areas against the limits',image:{url:c1,w:640,h:280},maxH:210},c2&&{h:'Lots and open space against required average',image:{url:c2,w:640,h:280},maxH:210}],
+   footer:'Ordinance values shown are samples; confirm lot-size averaging, density and open-space standards with the governing municipal ordinance.'}}
+});
+}
+</script>
+</body>
+</html>

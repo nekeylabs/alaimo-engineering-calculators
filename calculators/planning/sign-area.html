@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign Area Compliance | Alaimo Engineering Calculators</title>
+<meta name="description" content="Sign area by geometry (rectangle, circle, oval, triangle, composite letters) by enclosing rectangle or sum of shapes, double-faced rule, frontage-based allowance with a cap, and height check.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+<style>
+.el{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:10px 0;background:var(--soft)}
+.el .elh{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;gap:6px;align-items:center}
+.el .elg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}
+.el label{display:block;font-size:12px;color:var(--mute);font-weight:600}
+.el input,.el select{width:100%;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--card);font-size:15px;min-height:40px}
+.el input[type=number]{text-align:right}
+.el .v{font-size:13px;color:var(--mute);margin-top:6px}
+.el .x{min-height:40px;min-width:40px;border:1px solid var(--line);background:transparent;border-radius:6px;color:var(--mute)}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Planning &amp; Zoning</a><span class="sep">/</span><span>Sign area compliance</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Planning &amp; Zoning</div>
+  <h1>Sign area compliance</h1>
+  <p>Measured sign area by enclosing rectangle or by sum of shapes, the double-faced rule, and a check against a frontage-based allowance, area cap and height limit. All ordinance values are editable samples.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="A_c=n_f\,\frac{A_{face}}{144}\;\le\;\min\!\big(A_{cap},\,r\,L_f\big)-A_{other}" data-inline></span><small>A<sub>face</sub> in in&sup2;, A in ft&sup2;, r in ft&sup2; per linear ft, L<sub>f</sub> in ft</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Sign <span>Type and shape of the sign face</span></h2><div id="inType"></div></div>
+  <div class="sec" id="secDims"><h2>Face dimensions <span>Sign face, excluding supports</span></h2><div id="inDims"></div></div>
+  <div class="sec" id="secComp" hidden><h2>Elements <span>Letter groups and logos, offsets from lower-left</span></h2><div id="inEls"></div>
+   <div class="row" style="margin-top:6px"><button class="btn alt mini" id="addEl" type="button">Add element</button></div></div>
+  <div class="sec"><h2>Measurement <span>How the ordinance measures area</span></h2><div id="inMeth"></div></div>
+  <div class="sec"><h2>Faces <span>Double-faced rule</span></h2><div id="inFace"></div></div>
+  <div class="sec"><h2>Ordinance limits <span>Sample values, replace with your municipality's</span></h2><div id="inLim"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="sec" viewBox="0 0 800 520" role="img" aria-label="Sign elevation with the measured area box, and plan of the sign faces"></svg>
+   <div class="qbox"><div class="k" id="rk">Counted sign area</div><div class="q"><span id="rv">-</span><small id="ru">sf</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>Allowance against frontage, and counted area against sign size for both measurement methods.</p>
+ <div class="charts">
+  <div class="card"><h3>Allowance against frontage</h3><p class="sub">Allowed area = min(cap, rate &times; frontage). The dashed line is the proposed total (counted area plus other signs); the dot is your frontage.</p><div class="cfig"><canvas id="cFr"></canvas></div></div>
+  <div class="card"><h3>Counted area against sign scale</h3><p class="sub">Both faces' dimensions scaled together (frame held constant). Enclosing rectangle and sum of shapes, against the area available. The dot is the current sign.</p><div class="cfig"><canvas id="cSc"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. 8 x 4 monument, double-faced" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Measured outline</b>The face is measured to the outside of any frame or cabinet (frame width t added on every side), excluding supports. A rectangle, circle or oval grows by 2t in each dimension; a triangle with a mitred frame stays similar, scaled by (r + t)/r about its incentre, where r is the inradius.</div>
+  <div><b>2. Area by method</b><i>Enclosing rectangle</i>: the smallest axis-aligned rectangle around the whole sign (for composite signs, the bounding box of all elements). <i>Sum of shapes</i>: the true area of the shape, or for composite signs the sum of each element's own figure (rectangle wh, oval &pi;wh/4, triangle wh/2). Square inches are divided by 144.</div>
+  <div><b>3. Faces</b>A single-faced sign counts one face. A double-faced sign counts one face only if the interior angle between faces is no more than the ordinance angle and the faces are no further apart than the ordinance distance; otherwise both faces count.</div>
+  <div><b>4. Allowance</b>Allowed area is the lesser of the cap and rate &times; frontage. Other signs counted against the same allowance are added to the proposed area before comparison.</div>
+  <div><b>5. Height</b>Top of sign = height of the bottom of the face above grade + measured face height. Compared with the maximum height.</div>
+  <div><b>6. Largest compliant size</b>The counted area A(k) and the top height h(k) increase monotonically with a uniform scale factor k on the face dimensions. The calculator finds the largest k meeting each limit by bisection on 0 &le; k &le; k<sub>hi</sub> (k<sub>hi</sub> doubled from 1 until it brackets the limit) to 10<sup>-10</sup>, and reports the smaller.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) The sign face is planar and measured in its own plane (elevation), not in plan or perspective. (2) Shapes are ideal: the oval is an ellipse, the triangle is isosceles with its base horizontal. (3) The ordinance measures the face including frame or cabinet and excluding the supporting structure; if your ordinance excludes the frame, set t = 0. (4) Ordinance thresholds (rate, cap, height, double-faced angle and distance) are sample values to be replaced with the governing ordinance.</p>
+
+ <div class="thm"><b>1. Areas of the basic figures.</b> A rectangle of width W and height H has area WH. A circle of diameter D has area &pi;D&sup2;/4. An ellipse with axes W and H is the image of the unit circle under the linear map diag(W/2, H/2), whose determinant is WH/4, so
+  <div class="eq" data-tex="A_{rect}=WH,\qquad A_{circ}=\frac{\pi D^2}{4},\qquad A_{oval}=\pi\frac{W}{2}\frac{H}{2}=\frac{\pi WH}{4},\qquad A_{tri}=\frac{bh}{2}"></div>
+  The triangle area follows by completing it to its b &times; h enclosing rectangle: the two outer right triangles are congruent to the two halves of the sign triangle.</div>
+
+ <div class="thm"><b>2. Frame on a triangle.</b> Offsetting every side of a triangle outward by t with mitred corners moves each side parallel to itself by t. The incentre is at distance r from all three sides before the offset, so it is at r + t from all three after: the new triangle has the same angles and incentre, hence it is similar with ratio m = (r + t)/r. With side s = &radic;((b/2)&sup2; + h&sup2;) and perimeter P = b + 2s,
+  <div class="eq" data-tex="r=\frac{2A}{P}=\frac{bh}{b+2s},\qquad b'=mb,\quad h'=mh,\quad A'=m^2A"></div></div>
+
+ <div class="thm"><b>3. Theorem: the enclosing rectangle overstates a circle or ellipse by exactly 4/&pi; and a triangle by exactly 2, and no rotated rectangle does better for the ellipse.</b> From 1, A<sub>box</sub>/A = WH/(&pi;WH/4) = 4/&pi; = 1.273 for the circle and ellipse, and bh/(bh/2) = 2 for the triangle. For the ellipse with semi-axes a, b, a circumscribed rectangle rotated by &phi; has half-widths equal to the support function in its two directions:
+  <div class="eq" data-tex="A(\varphi)=4\sqrt{a^2c^2+b^2s^2}\,\sqrt{a^2s^2+b^2c^2},\qquad c=\cos\varphi,\ s=\sin\varphi"></div>
+  Expanding the product under the root,
+  <div class="eq" data-tex="(a^2c^2+b^2s^2)(a^2s^2+b^2c^2)=a^2b^2(c^4+s^4)+(a^4+b^4)c^2s^2=a^2b^2+(a^2-b^2)^2c^2s^2\ \ge\ a^2b^2"></div>
+  using c<sup>4</sup> + s<sup>4</sup> = 1 &minus; 2c&sup2;s&sup2;. Equality holds at &phi; = 0 or 90&deg;, so the axis-aligned box 4ab = WH is the minimum, and A<sub>box</sub>/A = 4/&pi; whatever the orientation of the measurement. &#8718;</div>
+
+ <div class="thm"><b>4. Composite signs: sum of shapes never exceeds the enclosing rectangle when elements do not overlap.</b> Each element lies inside the bounding box B of all elements. If the elements are pairwise disjoint, their union has area &Sigma;A<sub>i</sub>, and since the union is a subset of B, &Sigma;A<sub>i</sub> &le; A(B). The gap A(B) &minus; &Sigma;A<sub>i</sub> is the background between letter groups, which is what an enclosing-rectangle ordinance deliberately counts. If elements overlap, &Sigma;A<sub>i</sub> counts the overlap twice; the calculator flags it.</div>
+
+ <div class="thm"><b>5. Units and the constant 144.</b> Dimensions are entered in inches and areas reported in square feet. Since 1 ft = 12 in,
+  <div class="eq" data-tex="1\ \text{ft}^2=(12\ \text{in})^2=144\ \text{in}^2\quad\Longrightarrow\quad A[\text{ft}^2]=\frac{A[\text{in}^2]}{144}"></div>
+  The allowance rate r has units ft&sup2;/ft, so r L<sub>f</sub> is in ft&sup2;. Height: h<sub>top</sub>[ft] = h<sub>clr</sub>[ft] + H[in]/12.</div>
+
+ <div class="thm"><b>6. Scaling.</b> With no frame, every area method is homogeneous of degree 2 in the face dimensions: A(k) = k&sup2;A(1). The largest compliant scale is therefore
+  <div class="eq" data-tex="k_{max}=\sqrt{\frac{A_{allow}-A_{other}}{A_c(1)}}\qquad(t=0)"></div>
+  With a frame, A(k) is a quadratic in k with a positive linear term, still increasing, so bisection on k converges to the same root definition.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Ordinances differ on what is measured: some include the frame or cabinet and exclude supports, some include architectural embellishments, some measure "the smallest regular geometric figure" rather than a rectangle. Read the definition of sign area in the governing ordinance before choosing a method.</li>
+  <li>Composite signs: elements are approximated by rectangles, ovals or triangles. Irregular logos need their own enclosing figure; enter that figure as an element.</li>
+  <li>The double-faced rule here is one common form (angle and separation). Some ordinances count only the larger face, count all faces of multi-sided signs, or limit V-signs by angle alone.</li>
+  <li>Allowances may also depend on zone, sign type, building frontage versus street frontage, corner lots, setback and illumination; this tool checks one allowance at a time.</li>
+  <li>Content-based distinctions in sign regulation are constitutionally constrained (Reed v. Town of Gilbert, 2015); this calculator applies only content-neutral size and height limits.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>New Jersey Municipal Land Use Law, N.J.S.A. 40:55D-1 et seq. (zoning ordinance authority under which municipal sign standards are adopted).</li>
+  <li>Reed v. Town of Gilbert, 576 U.S. 155 (2015).</li>
+  <li>Mandelker, D. R., Baker, J. D. and Crawford, R. (2015). Street Graphics and the Law, 4th ed. Planning Advisory Service Report 580. American Planning Association.</li>
+  <li>Freeman, H. and Shapira, R. (1975). Determining the minimum-area encasing rectangle for an arbitrary closed curve. Communications of the ACM, 18(7), 409-413.</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,$$,f,tf,svg,pal,esc}=AK;
+const SH={rect:'Rectangle',circle:'Circle',oval:'Oval (ellipse)',tri:'Triangle',comp:'Composite letters'};
+const ESH={rect:'Rectangle',oval:'Oval',tri:'Triangle'};
+const num=x=>Number.isFinite(+x)&&x!==null&&x!==''?+x:0;
+const pos=x=>Math.max(0,num(x));
+
+/* ---------- pure calculation ---------- */
+function elArea(s,w,h){return s==='oval'?Math.PI*w*h/4:s==='tri'?w*h/2:w*h}
+/** Geometry at uniform scale k on the face dimensions (frame t held fixed). Lengths in inches. */
+function geo(S,k){const t=S.shape==='comp'?0:pos(S.frame);
+ if(S.shape==='comp'){const E=(S.els||[]).map((e,i)=>({i,n:e.n||`Element ${i+1}`,s:ESH[e.s]?e.s:'rect',w:pos(e.w)*k,h:pos(e.h)*k,x:num(e.x)*k,y:num(e.y)*k})).filter(e=>e.w>0&&e.h>0);
+  E.forEach(e=>e.A=elArea(e.s,e.w,e.h));
+  if(!E.length)return{w:0,h:0,Ash:0,Abox:0,E,x0:0,y0:0,t:0};
+  const x0=Math.min(...E.map(e=>e.x)),y0=Math.min(...E.map(e=>e.y)),x1=Math.max(...E.map(e=>e.x+e.w)),y1=Math.max(...E.map(e=>e.y+e.h));
+  return{w:x1-x0,h:y1-y0,Ash:E.reduce((a,e)=>a+e.A,0),Abox:(x1-x0)*(y1-y0),E,x0,y0,t:0}}
+ if(S.shape==='circle'){const D=pos(S.D)*k,Dp=D+2*t;return{w:Dp,h:Dp,Ash:Math.PI*Dp*Dp/4,Abox:Dp*Dp,core:Math.PI*D*D/4,D,Dp,t}}
+ const W=pos(S.W)*k,H=pos(S.H)*k;
+ if(S.shape==='tri'){const s=Math.hypot(W/2,H),P=W+2*s,A=W*H/2,r=P>0&&A>0?2*A/P:0,m=r>0?(r+t)/r:1,Wp=W*m,Hp=H*m;
+  return{w:Wp,h:Hp,Ash:Wp*Hp/2,Abox:Wp*Hp,core:A,W,H,s,P,r,m,t}}
+ const Wp=W+2*t,Hp=H+2*t;
+ return{w:Wp,h:Hp,Ash:S.shape==='oval'?Math.PI*Wp*Hp/4:Wp*Hp,Abox:Wp*Hp,core:S.shape==='oval'?Math.PI*W*H/4:W*H,W,H,t}}
+function bisect(fn,lo,hi,it=200){let flo=fn(lo);for(let i=0;i<it;i++){const m=(lo+hi)/2,fm=fn(m);if((fm>0)===(flo>0)){lo=m;flo=fm}else hi=m;if(hi-lo<1e-10)break}return(lo+hi)/2}
+/** Largest k in [0,∞) with g(k) <= target, g increasing. */
+function kLimit(g,target){if(!Number.isFinite(target))return NaN;if(g(0)>target+1e-12)return 0;let hi=1;while(g(hi)<=target&&hi<1e4)hi*=2;if(hi>=1e4)return Infinity;return bisect(k=>g(k)-target,0,hi)}
+function calc(S){
+ const g=geo(S,1),box=S.method==='box';
+ const faceIn=box?g.Abox:g.Ash,face=faceIn/144;
+ const two=S.faces===2,ang=pos(S.ang),sep=pos(S.sep),angOk=ang<=pos(S.rAng)+1e-9,sepOk=sep<=pos(S.rSep)+1e-9;
+ const oneRule=two&&angOk&&sepOk,nCnt=two&&!oneRule?2:1;
+ const Ac=face*nCnt,other=pos(S.other);
+ const Afr=pos(S.rate)*pos(S.front),cap=pos(S.cap),Aall=Math.min(cap,Afr),govern=Afr<cap?'frontage':'cap';
+ const tot=Ac+other,util=Aall>0?tot/Aall:(tot>0?Infinity:0),areaOk=tot<=Aall+1e-9;
+ const clr=pos(S.clr),top=clr+g.h/12,hOk=top<=pos(S.hMax)+1e-9;
+ const gA=k=>{const q=geo(S,k);return(box?q.Abox:q.Ash)/144*nCnt},gH=k=>clr+geo(S,k).h/12;
+ const kA=g.Abox>0?kLimit(gA,Aall-other):NaN,kH=g.h>0?kLimit(gH,pos(S.hMax)):NaN,kMax=Math.min(Number.isFinite(kA)?kA:Infinity,Number.isFinite(kH)?kH:Infinity);
+ // overlaps between composite elements (pairwise rectangle intersection)
+ const ov=[];if(S.shape==='comp')for(let i=0;i<g.E.length;i++)for(let j=i+1;j<g.E.length;j++){const a=g.E[i],b=g.E[j],ox=Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x),oy=Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y);if(ox>1e-9&&oy>1e-9)ov.push([a.i+1,b.i+1])}
+ const has=g.Abox>0;
+ return{g,box,faceIn,face,faceBox:g.Abox/144,faceSh:g.Ash/144,ratio:g.Ash>0?g.Abox/g.Ash:NaN,two,ang,sep,angOk,sepOk,oneRule,nCnt,Ac,other,Afr,cap,Aall,govern,tot,util,areaOk,clr,top,hOk,kA,kH,kMax,ov,has,
+  pass:has&&areaOk&&hOk,AcAlt:(box?g.Ash:g.Abox)/144*nCnt}}
+
+/* ---------- figure ---------- */
+const ftin=inch=>{if(!Number.isFinite(inch))return'-';const tot=Math.round(inch);const ft=Math.floor(tot/12),i=tot-ft*12;return ft?`${ft}'-${i}"`:`${i}"`};
+function shapePath(s,x,y,w,h){ // x,y = top-left in px
+ if(s==='oval'||s==='circle')return{tag:'ellipse',a:{cx:x+w/2,cy:y+h/2,rx:w/2,ry:h/2}};
+ if(s==='tri')return{tag:'path',a:{d:`M${x},${y+h} L${x+w/2},${y} L${x+w},${y+h} Z`}};
+ return{tag:'rect',a:{x,y,width:w,height:h}}}
+function put(p,attrs,parent){return svg(p.tag,Object.assign({},p.a,attrs),parent)}
+function fitText(s,txt,cx,cy,w,h,col,weight=700){if(!txt||w<14||h<8)return;const fs=Math.max(7,Math.min(h*0.42,w/(Math.max(3,txt.length)*0.62)));svg('text',{x:cx,y:cy+fs*0.35,'text-anchor':'middle','font-size':fs,'font-weight':weight,fill:col,'letter-spacing':0.5,text:txt},s)}
+function draw(S,r){const P=pal(),s=$('#sec');s.innerHTML='';
+ svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const defs=svg('defs',{},s),mk=svg('marker',{id:'sar',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:P.ink},mk);
+ const hp=svg('pattern',{id:'sgh',width:8,height:8,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'},defs);svg('line',{x1:0,y1:0,x2:0,y2:8,stroke:P.mute,'stroke-width':1.4},hp);
+ const g=r.g,wall=S.stype==="wall",Yg=452,X0=372,X1=680,Ytop=48;
+ const hTot=r.clr*12+g.h,sc=g.w>0&&hTot>0?Math.min((X1-X0)/g.w,(Yg-Ytop)/hTot,6):1;
+ const cx=(X0+X1)/2,sw=g.w*sc,sh=g.h*sc,sx0=cx-sw/2,sy1=Yg-r.clr*12*sc,sy0=sy1-sh;
+ // background: wall facade or sky/grade
+ if(wall){svg('rect',{x:X0-30,y:Math.max(14,sy0-40),width:X1-X0+60,height:Yg-Math.max(14,sy0-40),fill:P.dark?'#4a3d36':'#d8c3ad'},s);
+  for(let yy=Yg-12;yy>Math.max(14,sy0-40);yy-=12)svg('line',{x1:X0-30,y1:yy,x2:X1+30,y2:yy,stroke:P.dark?'#5b4c43':'#c9ae94','stroke-width':1},s);
+  svg('text',{x:X0-24,y:Yg-8,'font-size':12,fill:P.dark?'#e8dccf':'#5d4635',text:'Building facade'},s)}
+ svg('line',{x1:X0-40,y1:Yg,x2:790,y2:Yg,stroke:P.ink,'stroke-width':2},s);
+ svg('rect',{x:X0-40,y:Yg,width:790-X0+40,height:12,fill:'url(#sgh)'},s);
+ svg('text',{x:788,y:Yg+30,'text-anchor':'end','font-size':12,fill:P.mute,text:'Grade'},s);
+ // supports
+ if(!wall&&r.clr>0&&sw>0){const bw=Math.max(16,Math.min(sw*0.7,sw-10));svg('rect',{x:cx-bw/2,y:sy1,width:bw,height:Yg-sy1,fill:P.dark?'#6b6358':'#b9ad9a',stroke:P.dark?'#857b6d':'#9c8f7a'},s);
+  svg('text',{x:cx,y:(sy1+Yg)/2+4,'text-anchor':'middle','font-size':11,fill:P.dark?'#e6ded2':'#4b4135',text:Yg-sy1>16?'Base / supports (not counted)':''},s)}
+ const face=P.dark?'#21426b':'#1f4f86',frame=P.dark?'#5a6b80':'#3b4a5e',hl=P.gold;
+ if(g.w>0&&g.h>0){
+  if(S.shape==='comp'){g.E.forEach(e=>{const ex=sx0+(e.x-g.x0)*sc,ey=sy1-(e.y-g.y0+e.h)*sc,ew=e.w*sc,eh=e.h*sc;
+    put(shapePath(e.s,ex,ey,ew,eh),{fill:face},s);
+    if(!r.box)put(shapePath(e.s,ex,ey,ew,eh),{fill:hl,'fill-opacity':.28,stroke:hl,'stroke-width':2,'stroke-dasharray':'6 4'},s);
+    fitText(s,e.n.toUpperCase(),ex+ew/2,ey+eh*(e.s==='tri'?0.66:0.5),ew*(e.s==='tri'?0.5:0.86),eh*(e.s==='tri'?0.5:0.8),'#fff')})}
+  else{const sp=S.shape==='circle'?'circle':S.shape;put(shapePath(sp,sx0,sy0,sw,sh),{fill:g.t>0?frame:face},s);
+   if(g.t>0){let ix,iy,iw,ih;if(S.shape==='tri'){const m=g.m;iw=sw/m;ih=sh/m;const icy=sy1-g.r*g.m*sc;ix=cx-iw/2;iy=icy-(icy-sy0)/m}else{ix=sx0+g.t*sc;iy=sy0+g.t*sc;iw=sw-2*g.t*sc;ih=sh-2*g.t*sc}
+    if(iw>0&&ih>0)put(shapePath(sp,ix,iy,iw,ih),{fill:face},s)}
+   fitText(s,(S.copy||'').toUpperCase(),cx,sy0+sh*(S.shape==='tri'?0.68:0.5),sw*(S.shape==='tri'?0.4:S.shape==='rect'?0.84:0.7),sh*(S.shape==='tri'?0.4:0.5),'#fff');
+   if(!r.box)put(shapePath(sp,sx0,sy0,sw,sh),{fill:hl,'fill-opacity':.25,stroke:hl,'stroke-width':2.5,'stroke-dasharray':'7 5'},s)}
+  // enclosing rectangle
+  svg('rect',{x:sx0,y:sy0,width:sw,height:sh,fill:r.box?hl:'none','fill-opacity':r.box?.22:0,stroke:r.box?hl:P.mute,'stroke-width':r.box?2.5:1.3,'stroke-dasharray':r.box?'8 5':'3 4'},s);
+  // width dimension above
+  const dy=sy0-20;svg('line',{x1:sx0,y1:dy,x2:sx0+sw,y2:dy,stroke:P.ink,'stroke-width':1.4,'marker-start':'url(#sar)','marker-end':'url(#sar)'},s);
+  [sx0,sx0+sw].forEach(x=>svg('line',{x1:x,y1:dy-6,x2:x,y2:sy0,stroke:P.mute,'stroke-width':1,'stroke-dasharray':'3 3'},s));
+  svg('text',{x:cx,y:dy-8,'text-anchor':'middle','font-size':15,'font-weight':600,fill:P.ink,stroke:P.fig,'stroke-width':5,'paint-order':'stroke',text:`${f(g.w,1)} in (${ftin(g.w)})`},s);
+  // height dimension right of sign
+  const hx=sx0+sw+16;svg('line',{x1:hx,y1:sy0,x2:hx,y2:sy1,stroke:P.ink,'stroke-width':1.4,'marker-start':'url(#sar)','marker-end':'url(#sar)'},s);
+  svg('text',{x:hx+6,y:(sy0+sy1)/2+5,'font-size':15,'font-weight':600,fill:P.ink,text:`${f(g.h,1)} in`},s);
+  // overall height above grade
+  const yMax=Yg-pos(S.hMax)*12*sc;if(yMax>8&&yMax<Yg)svg('line',{x1:X0-20,y1:yMax,x2:790,y2:yMax,stroke:P.bad,'stroke-width':1.6,'stroke-dasharray':'9 6'},s),svg('text',{x:X0-18,y:yMax-6,'font-size':12.5,fill:P.bad,stroke:P.fig,'stroke-width':4,'paint-order':'stroke',text:`Max height ${f(S.hMax,1)} ft`},s);
+  const tx=772;svg('line',{x1:tx,y1:Yg,x2:tx,y2:sy0,stroke:r.hOk?P.ink:P.bad,'stroke-width':1.6,'marker-start':'url(#sar)','marker-end':'url(#sar)'},s);
+  svg('line',{x1:hx+4,y1:sy0,x2:tx+6,y2:sy0,stroke:P.mute,'stroke-width':1,'stroke-dasharray':'3 3'},s);
+  const ty=(Yg+sy0)/2;svg('text',{x:tx-8,y:ty,'text-anchor':'middle','font-size':14,'font-weight':600,fill:r.hOk?P.ink:P.bad,stroke:P.fig,'stroke-width':5,'paint-order':'stroke',transform:`rotate(-90 ${tx-8} ${ty})`,text:`top ${f(r.top,2)} ft`},s);
+  if(r.clr>0){svg('text',{x:sx0-8,y:(sy1+Yg)/2+5,'text-anchor':'end','font-size':13,fill:P.mute,text:`${f(r.clr,2)} ft`},s)}
+ }
+ // plan inset: faces (bottom-left, below the result box)
+ const bx=18,by=372,bw=290,bh=132;svg('rect',{x:bx,y:by,width:bw,height:bh,rx:8,fill:P.card,stroke:P.line},s);
+ svg('text',{x:bx+12,y:by+20,'font-size':13,'font-weight':700,fill:P.ink,text:'Plan of faces (not to scale)'},s);
+ const L=140,ax=bx+62,ay=by+92;
+ const fc=(x1,y1,x2,y2,c)=>svg('line',{x1,y1,x2,y2,stroke:c,'stroke-width':6,'stroke-linecap':'round'},s);
+ if(!r.two){fc(ax,ay,ax+L,ay,face);svg('text',{x:ax+L/2,y:ay-12,'text-anchor':'middle','font-size':12,fill:P.mute,text:'Single face'},s)}
+ else{const a=Math.min(170,r.ang)*Math.PI/180,gap=Math.min(28,6+r.sep*0.9);
+  fc(ax,ay,ax+L,ay,face);const x2=ax,y2=ay-gap,L2=Math.sin(a)>0?Math.min(L,(y2-by-34)/Math.sin(a)):L;fc(x2,y2,x2+L2*Math.cos(a),y2-L2*Math.sin(a),r.oneRule?face:P.bad);
+  svg('line',{x1:ax-14,y1:ay,x2:ax-14,y2:y2,stroke:P.ink,'stroke-width':1.2,'marker-start':'url(#sar)','marker-end':'url(#sar)'},s);
+  svg('text',{x:ax-20,y:(ay+y2)/2+4,'text-anchor':'end','font-size':12,fill:P.ink,text:`${f(r.sep,0)} in`},s);
+  if(r.ang>0){const R=46;svg('path',{d:`M${x2+R},${y2} A${R},${R} 0 0 0 ${x2+R*Math.cos(a)},${y2-R*Math.sin(a)}`,fill:'none',stroke:P.gold,'stroke-width':1.6},s);
+   svg('line',{x1:x2,y1:y2,x2:x2+L,y2:y2,stroke:P.mute,'stroke-width':1,'stroke-dasharray':'3 3'},s)}
+  svg('text',{x:ax+L+8,y:ay-gap/2+4,'font-size':12,fill:P.ink,text:`θ = ${f(r.ang,0)}°`},s)}
+ svg('text',{x:bx+12,y:by+bh-14,'font-size':13,'font-weight':600,fill:r.oneRule||!r.two?P.ink:P.bad,text:`${r.nCnt} face${r.nCnt>1?'s':''} counted`+(r.two?(r.oneRule?' (one-face rule met)':' (rule not met)'):'')},s);
+ AK.legend($('#legend'),[[P.gold,r.box?'Measured area: enclosing rectangle':'Measured area: sum of shapes',true],[P.mute,r.box?'Sign face':'Enclosing rectangle (not counted)',!r.box],[P.bad,'Maximum height / face counted twice']]);
+}
+
+/* ---------- live proof (Part 1) ---------- */
+function live(S,r){const g=r.g,st=[];const t=pos(S.frame);
+ if(S.shape==='comp'){
+  st.push({t:'Elements (in)',tex:g.E.length?g.E.map(e=>`${e.s==='oval'?`\\tfrac{\\pi}{4}`:e.s==='tri'?`\\tfrac12`:''}(${tf(e.w,1)})(${tf(e.h,1)})=${tf(e.A,1)}`).join(',\\ \\ '):'\\text{no elements}',x:g.E.map((e,i)=>`${i+1}. ${esc(e.n)}: ${ESH[e.s].toLowerCase()} ${f(e.w,1)} × ${f(e.h,1)} in at (${f(e.x,1)}, ${f(e.y,1)})`).join('; ')});
+  st.push({t:'Sum of shapes',tex:`\\sum A_i=${tf(g.Ash,1)}\\ \\text{in}^2=\\frac{${tf(g.Ash,1)}}{144}=${tf(r.faceSh,2)}\\ \\text{ft}^2`});
+  st.push({t:'Smallest enclosing rectangle',tex:`(x_{max}-x_{min})(y_{max}-y_{min})=${tf(g.w,1)}\\times${tf(g.h,1)}=${tf(g.Abox,1)}\\ \\text{in}^2=${tf(r.faceBox,2)}\\ \\text{ft}^2`,x:'Bounding box of all elements.'})}
+ else{
+  if(S.shape==='tri')st.push({t:'Frame on the triangle',tex:`s=\\sqrt{(${tf(g.W/2,2)})^2+(${tf(g.H,2)})^2}=${tf(g.s,2)},\\ r=\\frac{bh}{b+2s}=${tf(g.r,3)}\\ \\text{in},\\ m=\\frac{r+t}{r}=\\frac{${tf(g.r,3)}+${tf(t,2)}}{${tf(g.r,3)}}=${tf(g.m,4)}`,x:`Outside of frame: b′ = ${f(g.w,2)} in, h′ = ${f(g.h,2)} in.`});
+  else if(S.shape==='circle')st.push({t:'Measured outline',tex:`D'=D+2t=${tf(g.D,2)}+2(${tf(t,2)})=${tf(g.Dp,2)}\\ \\text{in}`});
+  else st.push({t:'Measured outline',tex:`W'=W+2t=${tf(g.W,2)}+2(${tf(t,2)})=${tf(g.w,2)},\\quad H'=H+2t=${tf(g.H,2)}+2(${tf(t,2)})=${tf(g.h,2)}\\ \\text{in}`});
+  const sa=S.shape==='rect'?`W'H'=${tf(g.w,2)}\\times${tf(g.h,2)}`:S.shape==='circle'?`\\frac{\\pi D'^2}{4}=\\frac{\\pi(${tf(g.w,2)})^2}{4}`:S.shape==='oval'?`\\frac{\\pi W'H'}{4}=\\frac{\\pi(${tf(g.w,2)})(${tf(g.h,2)})}{4}`:`\\frac{b'h'}{2}=\\frac{${tf(g.w,2)}\\times${tf(g.h,2)}}{2}`;
+  st.push({t:'Shape area',tex:`A_{shape}=${sa}=${tf(g.Ash,1)}\\ \\text{in}^2=${tf(r.faceSh,2)}\\ \\text{ft}^2`});
+  st.push({t:'Smallest enclosing rectangle',tex:`A_{box}=${tf(g.w,2)}\\times${tf(g.h,2)}=${tf(g.Abox,1)}\\ \\text{in}^2=${tf(r.faceBox,2)}\\ \\text{ft}^2,\\quad \\frac{A_{box}}{A_{shape}}=${tf(r.ratio,3)}`})}
+ st.push({t:'Face area by the selected method',tex:`A_{face}=${r.box?'A_{box}':'A_{shape}'}=${tf(r.face,2)}\\ \\text{ft}^2`,x:r.box?'Smallest enclosing rectangle.':'Sum of shapes.'});
+ st.push(r.two?{t:'Double-faced rule',tex:`\\theta=${tf(r.ang,0)}^\\circ\\ ${r.angOk?'\\le':'>'}\\ ${tf(pos(S.rAng),0)}^\\circ,\\quad d=${tf(r.sep,1)}\\ ${r.sepOk?'\\le':'>'}\\ ${tf(pos(S.rSep),1)}\\ \\text{in}\\ \\Rightarrow\\ n_f=${r.nCnt}`,x:r.oneRule?'Both conditions met: one face counted.':'A condition is not met: both faces counted.'}:{t:'Faces counted',tex:`n_f=1`,x:'Single-faced sign.'});
+ st.push({t:'Counted area',tex:`A_c=n_f\\,A_{face}=${r.nCnt}\\times${tf(r.face,2)}=${tf(r.Ac,2)}\\ \\text{ft}^2`});
+ st.push({t:'Allowance',tex:`A_{allow}=\\min(A_{cap},\\,r L_f)=\\min(${tf(r.cap,1)},\\ ${tf(pos(S.rate),2)}\\times${tf(pos(S.front),1)})=\\min(${tf(r.cap,1)},\\ ${tf(r.Afr,1)})=${tf(r.Aall,2)}\\ \\text{ft}^2`,x:`Governed by the ${r.govern==='cap'?'area cap':'frontage rate'}.`});
+ st.push({t:'Area check',tex:`A_c+A_{other}=${tf(r.Ac,2)}+${tf(r.other,2)}=${tf(r.tot,2)}\\ ${r.areaOk?'\\le':'>'}\\ ${tf(r.Aall,2)}\\ \\text{ft}^2\\quad(${tf(r.util*100,1)}\\%)`,x:r.areaOk?'Area complies.':'Area exceeds the allowance.'});
+ st.push({t:'Height check',tex:`h_{top}=h_{clr}+\\frac{H'}{12}=${tf(r.clr,2)}+\\frac{${tf(g.h,2)}}{12}=${tf(r.top,2)}\\ ${r.hOk?'\\le':'>'}\\ ${tf(pos(S.hMax),2)}\\ \\text{ft}`});
+ st.push({t:'Largest compliant scale',tex:`k_A=${Number.isFinite(r.kA)?tf(r.kA,4):'\\infty'},\\quad k_H=${Number.isFinite(r.kH)?tf(r.kH,4):'\\infty'},\\quad k_{max}=${Number.isFinite(r.kMax)?tf(r.kMax,4):'\\infty'}`,x:Number.isFinite(r.kMax)&&r.kMax>0?`Bisection on A(k) and h(k). At k<sub>max</sub> the face is ${f(geo(S,r.kMax).w,1)} × ${f(geo(S,r.kMax).h,1)} in measured.`:'No positive scale meets the limits (frame or other signs alone use the allowance).'});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgFr(P){const S=APP.S,r=APP.R,rate=pos(S.rate),cap=pos(S.cap),L0=pos(S.front);
+ const Lb=rate>0?cap/rate:L0,xmax=Math.max(20,L0*1.6,Lb*1.5);const pts=[];for(let i=0;i<=80;i++){const L=xmax*i/80;pts.push({x:L,y:Math.min(cap,rate*L)})}
+ const o=AK.chartBase(P,'Frontage (ft)','Area (sf)');o.scales.x.min=0;o.scales.x.max=xmax;o.scales.y.min=0;
+ return{type:'line',data:{datasets:[{label:'Allowed area',data:pts,borderColor:P.series[0],borderWidth:2.5,pointRadius:0},
+  {label:'Proposed total',data:[{x:0,y:r.tot},{x:xmax,y:r.tot}],borderColor:r.areaOk?P.gold:P.bad,borderDash:[6,5],borderWidth:2,pointRadius:0},
+  {label:'Your frontage',type:'scatter',data:[{x:L0,y:r.Aall}],backgroundColor:r.areaOk?P.ok:P.bad,pointRadius:7}]},options:o}}
+function cfgSc(P){const S=APP.S,r=APP.R,ks=[];const kTop=Math.max(1.6,Number.isFinite(r.kMax)?Math.min(3,r.kMax*1.25):1.6);for(let i=0;i<=60;i++)ks.push(0.3+(kTop-0.3)*i/60);
+ const nf=r.nCnt,A=(k,b)=>{const q=geo(S,k);return(b?q.Abox:q.Ash)/144*nf};
+ const avail=r.Aall-r.other;const o=AK.chartBase(P,'Scale factor on face dimensions','Counted area (sf)');o.scales.x.min=0.3;o.scales.x.max=kTop;o.scales.y.min=0;
+ const ds=[{label:'Enclosing rectangle',data:ks.map(k=>({x:k,y:A(k,true)})),borderColor:P.series[0],borderWidth:r.box?3:1.8,pointRadius:0},
+  {label:S.shape==='comp'?'Sum of shapes':'Shape area',data:ks.map(k=>({x:k,y:A(k,false)})),borderColor:P.series[2],borderWidth:r.box?1.8:3,pointRadius:0,borderDash:[5,4]},
+  {label:'Area available',data:[{x:0.3,y:avail},{x:kTop,y:avail}],borderColor:P.bad,borderDash:[7,5],borderWidth:2,pointRadius:0},
+  {label:'Current sign',type:'scatter',data:[{x:1,y:r.Ac}],backgroundColor:P.gold,pointRadius:7}];
+ return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- composite element cards ---------- */
+let UPD=()=>{};
+function buildEls(S){const host=$('#inEls');host.innerHTML='';(S.els||[]).forEach((e,i)=>{const d=document.createElement('div');d.className='el';
+ d.innerHTML=`<div class="elh"><input type="text" aria-label="Element ${i+1} name" data-k="n" value="${esc(e.n||'')}" placeholder="Name">
+  <select aria-label="Element ${i+1} shape" data-k="s">${Object.entries(ESH).map(([k,v])=>`<option value="${k}" ${k===e.s?'selected':''}>${v}</option>`).join('')}</select>
+  <button class="x" type="button" aria-label="Remove element ${i+1}" data-del>&times;</button></div>
+  <div class="elg">${[['w','Width'],['h','Height'],['x','x offset'],['y','y offset']].map(([k,l])=>`<div><label for="se${i}${k}">${l} (in)</label><input id="se${i}${k}" type="number" inputmode="decimal" ${k==='w'||k==='h'?'min="0"':''} step="any" data-k="${k}" value="${e[k]??''}"></div>`).join('')}</div>
+  <div class="v" data-out="${i}"></div>`;
+ d.querySelectorAll('[data-k]').forEach(inp=>inp.addEventListener(inp.tagName==='SELECT'?'change':'input',()=>{const k=inp.dataset.k;e[k]=k==='n'||k==='s'?inp.value:(inp.value===''?null:parseFloat(inp.value));UPD()}));
+ d.querySelector('[data-del]').addEventListener('click',()=>{S.els.splice(i,1);buildEls(S);UPD()});host.appendChild(d)});
+ $('#addEl').disabled=(S.els||[]).length>=10}
+
+/* ---------- app ---------- */
+const DEF_ELS=[{n:'Logo',s:'oval',w:36,h:30,x:0,y:3},{n:'Main Street',s:'rect',w:120,h:18,x:44,y:18},{n:'Deli & Cafe',s:'rect',w:96,h:12,x:56,y:0}];
+const APP=AK.app({key:'planning.sign-area',
+ defaults:{proj:'Sample: Riverside Plaza monument sign, County Route frontage',by:'',stype:'free',shape:'rect',copy:'Riverside Plaza',W:96,H:48,D:48,frame:3,els:DEF_ELS,method:'box',
+  faces:2,ang:0,sep:12,rAng:45,rSep:24,front:150,rate:0.5,cap:40,other:0,clr:2.5,hMax:8},
+ forms:{
+  '#inType':[{k:'stype',label:'Sign type',type:'seg',options:[['free','Freestanding'],['wall','Wall / facade']]},
+   {k:'shape',label:'Face shape',type:'select',options:Object.entries(SH).map(([k,v])=>[k,v])}],
+  '#inDims':[{grid:2,show:S=>S.shape!=='circle',fields:[{k:'W',label:'Width W',unit:'in',type:'number',min:0,max:2000,step:1},{k:'H',label:'Height H',unit:'in',type:'number',min:0,max:2000,step:1}]},
+   {k:'D',label:'Diameter D',unit:'in',type:'number',min:0,max:2000,step:1,show:S=>S.shape==='circle'},
+   {k:'frame',label:'Frame / cabinet width t',unit:'in',type:'number',min:0,max:48,step:0.5,hint:'Added on every side. Set 0 if your ordinance excludes the frame.'},
+   {k:'copy',label:'Sign copy (figure only)',type:'text'}],
+  '#inMeth':[{k:'method',label:'Area method',type:'seg',options:[['box','Smallest enclosing rectangle'],['shape','Sum of shapes']]},
+   {html:'<p class="note">Use the definition of sign area in the governing ordinance. Many measure the smallest rectangle enclosing all copy, frame and background; some allow the sum of individual geometric figures around letter groups.</p>'}],
+  '#inFace':[{k:'faces',label:'Faces',type:'seg',options:[[1,'Single-faced'],[2,'Double-faced']]},
+   {grid:2,show:S=>S.faces===2,fields:[{k:'ang',label:'Angle between faces',unit:'°',type:'number',min:0,max:180,step:1},{k:'sep',label:'Separation',unit:'in',type:'number',min:0,max:600,step:1}]},
+   {grid:2,show:S=>S.faces===2,fields:[{k:'rAng',label:'Rule: max angle',unit:'°',type:'number',min:0,max:180,step:1},{k:'rSep',label:'Rule: max separation',unit:'in',type:'number',min:0,max:600,step:1}]},
+   {html:'<p class="hint">Sample rule: count one face if the faces are back-to-back within 45° and 24 in. Confirm with your ordinance.</p>',show:S=>S.faces===2}],
+  '#inLim':[{grid:2,fields:[{k:'front',label:'Frontage L<sub>f</sub>',unit:'ft',type:'number',min:0,max:5000,step:1},{k:'rate',label:'Rate r',unit:'sf/lf',type:'number',min:0,max:10,step:0.05}]},
+   {grid:2,fields:[{k:'cap',label:'Maximum area',unit:'sf',type:'number',min:0,max:2000,step:1},{k:'other',label:'Other signs counted',unit:'sf',type:'number',min:0,max:5000,step:0.5}]},
+   {grid:2,fields:[{k:'clr',label:'Bottom of face above grade',unit:'ft',type:'number',min:0,max:100,step:0.25},{k:'hMax',label:'Maximum height',unit:'ft',type:'number',min:0,max:100,step:0.5}]},
+   {html:'<p class="hint">Sample values (0.5 sf per ft, 40 sf cap, 8 ft monument height) are typical of NJ commercial-zone ordinances but vary widely; replace with the governing ordinance.</p>'}]},
+ setup(S,update){UPD=update;buildEls(S);$('#addEl').addEventListener('click',()=>{S.els.push({n:`Element ${S.els.length+1}`,s:'rect',w:24,h:12,x:0,y:0});buildEls(S);update()})},
+ onSync(S){buildEls(S)},
+ calc,
+ render(S,r){
+  $('#secDims').hidden=S.shape==='comp';$('#secComp').hidden=S.shape!=='comp';
+  if(S.shape==='comp')r.g.E.forEach(e=>{const o=document.querySelector(`#inEls [data-out="${e.i}"]`);if(o)o.innerHTML=`${ESH[e.s]}: <b>${f(e.A/144,2)} sf</b>`});
+  $('#rv').textContent=r.has?f(r.Ac,2):'-';
+  $('#rs').textContent=r.has?`Allowed ${f(r.Aall,2)} sf (${r.govern==='cap'?'cap':'frontage'}) · top ${f(r.top,2)} of ${f(pos(S.hMax),2)} ft`:'Enter sign dimensions';
+  const st=$('#rst');st.hidden=!r.has;st.className='status '+(r.pass?'ok':'bad');st.textContent=r.pass?'Complies':'Does not comply';
+  const W=[];
+  if(r.has){
+   if(!r.areaOk){const q=Number.isFinite(r.kA)&&r.kA>0?geo(S,r.kA):null;
+    W.push({t:`Proposed area ${f(r.tot,2)} sf exceeds the ${f(r.Aall,2)} sf allowance by ${f(r.tot-r.Aall,2)} sf.`+(q?` At these proportions, reduce the measured face to ${f(q.w,1)} × ${f(q.h,1)} in.`:' The frame or other signs alone use the allowance.'),cls:'bad'})}
+   if(!r.hOk)W.push({t:`Top of sign ${f(r.top,2)} ft exceeds the ${f(pos(S.hMax),2)} ft maximum. Lower the face by ${f(r.top-pos(S.hMax),2)} ft or reduce its height.`,cls:'bad'});
+   if(r.two&&!r.oneRule)W.push(`Faces ${!r.angOk?`at ${f(r.ang,0)}° (rule ≤ ${f(pos(S.rAng),0)}°)`:''}${!r.angOk&&!r.sepOk?' and ':''}${!r.sepOk?`${f(r.sep,0)} in apart (rule ≤ ${f(pos(S.rSep),0)} in)`:''} do not qualify as one face; both are counted.`);
+   if(r.ov.length&&!r.box)W.push(`Elements ${r.ov.map(p=>p.join(' and ')).join(', ')} overlap; the sum of shapes counts the overlap twice. Adjust offsets or use the enclosing rectangle.`);
+   if(r.areaOk&&r.AcAlt>r.Aall-r.other+1e-9)W.push(`Measured by the ${r.box?'sum of shapes':'enclosing rectangle'} the counted area would be ${f(r.AcAlt,2)} sf and would not comply. Confirm which method the ordinance uses.`);
+   if(r.Afr<=0)W.push('Frontage or rate is zero, so no sign area is allowed. Enter the frontage the ordinance measures.');
+   if(r.pass)W.push({t:`Sign complies: ${f(r.tot,2)} sf of ${f(r.Aall,2)} sf allowed, top ${f(r.top,2)} ft.`,cls:'ok'})}
+  else W.push('Enter the sign face dimensions.');
+  AK.warns($('#warns'),W);
+  const q=Number.isFinite(r.kMax)&&r.kMax>0?geo(S,r.kMax):null;
+  AK.kpis($('#kpis'),[{l:'Face area (method)',v:f(r.face,2),u:'sf'},{l:'Enclosing rectangle',v:f(r.faceBox,2),u:'sf'},{l:S.shape==='comp'?'Sum of shapes':'Shape area',v:f(r.faceSh,2),u:'sf'},
+   {l:'Faces counted',v:String(r.nCnt)},{l:'Allowed area',v:f(r.Aall,2),u:'sf'},{l:'Utilisation',v:f(r.util*100,0),u:'%',cls:r.areaOk?'':'bad'},
+   {l:'Top height',v:f(r.top,2),u:'ft',cls:r.hOk?'':'bad'},{l:'Largest compliant face',v:q&&r.has?`${f(q.w,0)} × ${f(q.h,0)}`:'-',u:q?'in':''}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cFr',cfgFr);AK.chart('cSc',cfgSc)},
+ scenarios:{cols:[['Shape',S=>SH[S.shape]],['Method',S=>S.method==='box'?'Rectangle':'Shapes'],['Face (sf)',(S,r)=>f(r.face,2)],['Faces',(S,r)=>r.nCnt],['Counted (sf)',(S,r)=>f(r.Ac,2)],['Allowed (sf)',(S,r)=>f(r.Aall,2)],['Top (ft)',(S,r)=>f(r.top,2)],['Result',(S,r)=>r.pass?'Complies':'Fails']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#sec'),1200);const c1=await AK.chartPNG(cfgFr,640,280),c2=await AK.chartPNG(cfgSc,640,280);const g=r.g,t=pos(S.frame);
+  const dims=S.shape==='comp'?`${g.E.length} elements, bounding ${f(g.w,1)} x ${f(g.h,1)} in`:S.shape==='circle'?`D = ${f(pos(S.D),1)} in, frame ${f(t,2)} in`:`W = ${f(pos(S.W),1)} in, H = ${f(pos(S.H),1)} in, frame ${f(t,2)} in`;
+  const q=Number.isFinite(r.kMax)&&r.kMax>0?geo(S,r.kMax):null;
+  const geoL=S.shape==='comp'?[...g.E.map((e,i)=>`   element ${i+1} ${e.n}: ${ESH[e.s].toLowerCase()} ${f(e.w,1)} x ${f(e.h,1)} in, A = ${f(e.A,1)} in2`),`1. Sum of shapes = ${f(g.Ash,1)} in2 / 144 = ${f(r.faceSh,3)} sf`,`2. Enclosing rectangle = ${f(g.w,1)} x ${f(g.h,1)} = ${f(g.Abox,1)} in2 / 144 = ${f(r.faceBox,3)} sf`]
+   :[S.shape==='tri'?`1. Triangle: s = ${f(g.s,3)} in, inradius r = bh/(b+2s) = ${f(g.r,3)} in, m = (r+t)/r = ${f(g.m,4)}, b' = ${f(g.w,2)} in, h' = ${f(g.h,2)} in`:`1. Measured outline (frame t = ${f(t,2)} in): ${f(g.w,2)} x ${f(g.h,2)} in`,
+    `2. Shape area (${SH[S.shape].toLowerCase()}) = ${f(g.Ash,1)} in2 / 144 = ${f(r.faceSh,3)} sf`,`3. Enclosing rectangle = ${f(g.w,2)} x ${f(g.h,2)} = ${f(g.Abox,1)} in2 / 144 = ${f(r.faceBox,3)} sf  (ratio ${f(r.ratio,3)})`];
+  const steps=[...geoL,`4. Face area by ${S.method==='box'?'enclosing rectangle':'sum of shapes'} = ${f(r.face,3)} sf`,
+   r.two?`5. Double-faced: angle ${f(r.ang,0)} deg ${r.angOk?'<=':'>'} ${f(pos(S.rAng),0)} deg, separation ${f(r.sep,1)} ${r.sepOk?'<=':'>'} ${f(pos(S.rSep),1)} in -> faces counted nf = ${r.nCnt}`:'5. Single-faced: nf = 1',
+   `6. Ac = nf x Aface = ${r.nCnt} x ${f(r.face,3)} = ${f(r.Ac,3)} sf`,`7. Aallow = min(cap, r Lf) = min(${f(r.cap,2)}, ${f(pos(S.rate),2)} x ${f(pos(S.front),1)} = ${f(r.Afr,2)}) = ${f(r.Aall,2)} sf (${r.govern})`,
+   `8. Ac + Aother = ${f(r.Ac,3)} + ${f(r.other,2)} = ${f(r.tot,3)} sf ${r.areaOk?'<=':'>'} ${f(r.Aall,2)} sf (${f(r.util*100,1)} %)`,
+   `9. htop = hclr + H'/12 = ${f(r.clr,2)} + ${f(g.h,2)}/12 = ${f(r.top,3)} ft ${r.hOk?'<=':'>'} ${f(pos(S.hMax),2)} ft`,
+   `10. Largest compliant scale by bisection: kA = ${Number.isFinite(r.kA)?f(r.kA,4):'unbounded'}, kH = ${Number.isFinite(r.kH)?f(r.kH,4):'unbounded'}`+(q?` -> measured face ${f(q.w,1)} x ${f(q.h,1)} in`:'')];
+  return{title:'Sign Area Compliance',short:'Sign area compliance',filename:`Sign area ${S.proj||''}`,
+   headline:{label:'Counted sign area',value:`${f(r.Ac,2)} sf  ${r.pass?'complies':'does not comply'}`,side:[`Allowed ${f(r.Aall,2)} sf (${r.govern})`,`Top ${f(r.top,2)} ft, max ${f(pos(S.hMax),2)} ft`,`${r.nCnt} face(s) counted`]},
+   sections:[{h:'Inputs',kv:[['Sign type',S.stype==='wall'?'Wall / facade':'Freestanding'],['Shape',SH[S.shape]],['Dimensions',dims],['Area method',S.method==='box'?'Smallest enclosing rectangle':'Sum of shapes'],
+     ['Faces',S.faces===2?`Double-faced, angle ${f(r.ang,0)} deg, separation ${f(r.sep,1)} in`:'Single-faced'],S.faces===2&&['One-face rule (sample)',`angle <= ${f(pos(S.rAng),0)} deg and separation <= ${f(pos(S.rSep),1)} in`],
+     ['Frontage / rate (sample)',`${f(pos(S.front),1)} ft x ${f(pos(S.rate),2)} sf/lf`],['Area cap (sample)',`${f(r.cap,1)} sf`],['Other signs counted',`${f(r.other,2)} sf`],['Bottom of face / max height (sample)',`${f(r.clr,2)} ft / ${f(pos(S.hMax),2)} ft`]].filter(Boolean)},
+    S.shape==='comp'&&g.E.length&&{h:'Elements',table:{head:[['#','Element','Shape','W (in)','H (in)','x (in)','y (in)','Area (sf)']],body:g.E.map((e,i)=>[i+1,e.n,ESH[e.s],f(e.w,1),f(e.h,1),f(e.x,1),f(e.y,1),f(e.A/144,2)]),foot:[['','Sum of shapes','','','','','',f(r.faceSh,2)],['','Enclosing rectangle','',f(g.w,1),f(g.h,1),'','',f(r.faceBox,2)]]},right:[3,4,5,6,7]},
+    {h:'Results',kv:[['Shape area / enclosing rectangle',`${f(r.faceSh,2)} sf / ${f(r.faceBox,2)} sf (ratio ${f(r.ratio,3)})`],['Face area (selected method)',`${f(r.face,2)} sf`],['Faces counted',String(r.nCnt)],['Counted area',`${f(r.Ac,2)} sf`],
+     ['Allowed area',`min(${f(r.cap,1)}, ${f(r.Afr,1)}) = ${f(r.Aall,2)} sf`],['Proposed total / utilisation',`${f(r.tot,2)} sf / ${f(r.util*100,1)} %`],['Top of sign',`${f(r.top,2)} ft`],['Largest compliant scale',Number.isFinite(r.kMax)?f(r.kMax,4):'unbounded']]},
+    fig&&{h:'Sign elevation',image:fig,caption:'Elevation drawn to scale; dashed gold outline is the measured area. Plan of faces not to scale.',maxH:250},
+    {h:'Computation',lines:steps},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Allowance against frontage',image:{url:c1,w:640,h:280},maxH:210},c2&&{h:'Counted area against sign scale',image:{url:c2,w:640,h:280},maxH:210}],
+   footer:'Ordinance values shown are samples; confirm sign area definition, allowances and height limits with the governing municipal ordinance.'}}
+});
+}
+</script>
+</body>
+</html>

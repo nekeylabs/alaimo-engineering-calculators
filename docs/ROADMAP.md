@@ -44,9 +44,7 @@ Shown as "Planned" on the site. To build one, follow [BUILDING-A-CALCULATOR.md](
 - **Vertical curve stakeout**: Grade-stake elevations at stations along a vertical curve. (Layout)
 ### Planning & Zoning
 
-- **Sign area compliance**: Sign area by geometry against ordinance limits. (Ordinance)
-- **Tree replacement**: Replacement trees by DBH removed. (Ordinance)
-- **Lot averaging**: Average lot size for clustered subdivisions. (MLUL)
+
 ### Environmental
 
 - **TSS removal in series**: Combined removal efficiency for BMPs in series. (N.J.A.C. 7:8)

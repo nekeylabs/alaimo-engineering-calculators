@@ -8,7 +8,7 @@ Engineering calculators for Alaimo Group disciplines. Each calculator includes:
 - The computation, with the inputs substituted into each equation, followed by the derivation, assumptions, limits of applicability and references.
 - PDF output (inputs, results, computation listing, figures), saved scenarios, and links that reproduce a set of inputs.
 
-<!-- COUNTS -->**66 calculators ready** across 9 disciplines, with 42 more on the roadmap.<!-- /COUNTS -->
+<!-- COUNTS -->**69 calculators ready** across 9 disciplines, with 39 more on the roadmap.<!-- /COUNTS -->
 
 ## Calculators
 
@@ -89,7 +89,7 @@ Engineering calculators for Alaimo Group disciplines. Each calculator includes:
 | [NJ State Plane scale factor](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/survey/scale-factor.html) | Grid, elevation and combined factors for grid-to-ground conversion. | NAD83 NJ 2900 |
 | [Slope reduction & trig heights](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/survey/slope-reduction.html) | Horizontal distance and elevation difference with curvature and refraction. | Geodesy |
 
-### Planning & Zoning (9 ready)
+### Planning & Zoning (12 ready)
 
 | Calculator | What it does | Basis |
 |---|---|---|
@@ -100,8 +100,11 @@ Engineering calculators for Alaimo Group disciplines. Each calculator includes:
 | [Population & growth projection](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/planning/growth-projection.html) | Linear, geometric and logistic projections from census counts. | Census |
 | [Affordable housing set-aside](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/planning/affordable-setaside.html) | Set-aside units and income/bedroom distribution. | UHAC |
 | [School-age children](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/planning/school-children.html) | Projected public school children from housing mix. | Rutgers CUPR |
+| [Sign area compliance](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/planning/sign-area.html) | Sign area by geometry against ordinance limits. | Ordinance |
+| [Tree replacement](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/planning/tree-replacement.html) | Replacement trees by DBH removed. | Ordinance |
 | [Fiscal impact](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/planning/fiscal-impact.html) | Per-capita multiplier revenue and cost estimate. | Rutgers CUPR |
 | [Open space ratio](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/planning/open-space.html) | Open space and recreation area requirements. | Ordinance |
+| [Lot averaging](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/planning/lot-averaging.html) | Average lot size for clustered subdivisions. | MLUL |
 
 ### Environmental (5 ready)
 

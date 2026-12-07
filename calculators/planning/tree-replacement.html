@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tree Replacement | Alaimo Engineering Calculators</title>
+<meta name="description" content="Replacement trees required for trees removed, by a tiered DBH schedule, basal area or DBH inches, with on-site planting capacity and fee in lieu.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+<style>
+.rows td.o{font-variant-numeric:tabular-nums;text-align:right;font-size:14px;white-space:nowrap;padding-right:6px}
+.rows td.o.mute{color:var(--mute)}
+.rows .x{min-height:40px;min-width:40px}
+.rows input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--navy)}
+.rows td.c{text-align:center}
+.trees{table-layout:fixed}.trees th:nth-child(1){width:15%}.trees th:nth-child(2){width:31%}.trees th:nth-child(3){width:17%}.trees th:nth-child(4){width:13%}.trees th:nth-child(5),.trees th:nth-child(6){width:8%}.trees th:nth-child(7){width:44px}
+.trees td,.trees th{padding-left:2px;padding-right:2px}.trees input[type=text],.trees input[type=number]{padding:6px 4px}
+.tiers{max-width:330px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Planning &amp; Zoning</a><span class="sep">/</span><span>Tree replacement</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Planning &amp; Zoning</div>
+  <h1>Tree replacement</h1>
+  <p>Replacement trees required for regulated trees removed, by a tiered DBH schedule, basal area or DBH inches, with on-site planting capacity and the fee in lieu for the shortfall. Schedules and fees are editable samples.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="N=\sum_i q_i\,n(D_i),\qquad F=\$_t\,\big(N-N_{on}\big)^{+}" data-inline></span><small>D in inches DBH at 4.5 ft, n(D) from the schedule, q quantity, F fee in lieu</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Trees removed <span>Regulated unless exempt or below threshold</span></h2><div id="inTrees"></div>
+   <div class="row" style="margin-top:6px"><button class="btn alt mini" id="addT" type="button">Add tree</button></div>
+   <p class="hint">DBH = trunk diameter at 4.5 ft above grade. Exempt: dead, hazard, invasive or other ordinance exemption.</p></div>
+  <div class="sec"><h2>Regulation <span>Sample thresholds, replace with your ordinance</span></h2><div id="inReg"></div></div>
+  <div class="sec"><h2>Replacement schedule <span id="schOut">Trees per removed tree by DBH</span></h2>
+   <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn alt mini" id="preGen" type="button">Load tiered sample</button><button class="btn alt mini" id="preNJ" type="button">Load NJ model-style categories</button></div>
+   <div id="inTiers"></div>
+   <div class="row" style="margin-top:6px"><button class="btn alt mini" id="addTier" type="button">Add tier</button></div>
+   <div id="inMeth"></div></div>
+  <div class="sec"><h2>Planting and fee <span>On-site capacity and fee in lieu</span></h2><div id="inPlant"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="sec" viewBox="0 0 800 520" role="img" aria-label="Plan of trees removed and replacement trees, with a DBH measurement diagram"></svg>
+   <div class="qbox"><div class="k" id="rk">Replacement trees required</div><div class="q"><span id="rv">-</span><small id="ru">trees</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>Replacements per removed tree under each method, and the fee in lieu against the number planted on site.</p>
+ <div class="charts">
+  <div class="card"><h3>Replacements per removed tree</h3><p class="sub">Trees required for one removed tree against its DBH: the tiered schedule, basal area and DBH-inch methods (log scale). Dots are your regulated trees.</p><div class="cfig"><canvas id="cPer"></canvas></div></div>
+  <div class="card"><h3>Fee in lieu against trees planted</h3><p class="sub">Fee for the shortfall under each method as more replacements are planted on site. The dashed line is on-site capacity; the dot is the current design.</p><div class="cfig"><canvas id="cFee"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. Preserve white oak T-3" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Screening</b>Each row is regulated if it is not marked exempt and its DBH is at least the threshold (the street-tree threshold for street trees, the general threshold otherwise). Rows with zero or blank DBH or quantity are ignored.</div>
+  <div><b>2. Tiered schedule</b>Tiers are sorted by their upper bound. A regulated tree takes the count of the first tier whose upper bound exceeds its DBH (bounds are exclusive: a 12.0 in tree falls in the tier starting at 12). The last tier, with no upper bound, applies to all larger trees. This is a table lookup, no interpolation.</div>
+  <div><b>3. Basal area</b>Basal area removed, 0.005454 D&sup2; ft&sup2; per tree, times the replacement ratio, divided by the basal area of one replacement tree at the planting caliper.</div>
+  <div><b>4. DBH inches</b>DBH inches removed, times the ratio, divided by the replacement caliper.</div>
+  <div><b>5. Rounding</b>Per tree: each removed tree's requirement is rounded up, then summed. Aggregate: the total is rounded up once. Tiered counts are already whole numbers.</div>
+  <div><b>6. Planting and fee</b>Capacity on a square grid = &lfloor;A / s&sup2;&rfloor;. Trees credited on site = min(proposed, required). Shortfall = required &minus; credited; fee = shortfall &times; fee per tree. Checks: proposed planting against capacity, and whether the requirement is met on site.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) DBH is measured at 4.5 ft above grade on the uphill side, the US forestry convention; multi-stem trees are entered as the ordinance directs (often the square root of the sum of squared stem diameters, which preserves basal area). (2) Replacement trees are measured by caliper per the nursery standard. (3) The schedule, thresholds, ratios and fees are ordinance values; the defaults are samples. (4) The planting grid is square with spacing s and the planting area is usable throughout.</p>
+
+ <div class="thm"><b>1. The tiered schedule as a step function.</b> With upper bounds b<sub>1</sub> &lt; b<sub>2</sub> &lt; &hellip; &lt; b<sub>m-1</sub> and counts n<sub>1</sub>&hellip;n<sub>m</sub>,
+  <div class="eq" data-tex="n(D)=\begin{cases}0 & D<D_{thr}\ \text{or exempt}\\ n_k & b_{k-1}\le D<b_k\quad(b_0=D_{thr},\ b_m=\infty)\end{cases},\qquad N_{tier}=\sum_i q_i\,n(D_i)"></div>
+  The NJDEP model ordinance prepared for the Tier A MS4 permit uses this form, with categories by DBH and a count of replacement trees per category. The counts in the "NJ model-style" preset are samples; confirm the categories and counts in your municipality's adopted ordinance.</div>
+
+ <div class="thm"><b>2. Basal area and the constant 0.005454.</b> Basal area is the cross-sectional area of the stem at breast height. For a circular stem of diameter D inches,
+  <div class="eq" data-tex="BA=\frac{\pi}{4}\Big(\frac{D}{12}\Big)^2=\frac{\pi}{576}D^2=0.0054542\,D^2\ \ \text{ft}^2"></div>
+  The units: D/12 converts inches to feet, so 0.0054542 carries ft&sup2;/in&sup2;. Replacing a fraction &rho; of the removed basal area with trees of caliper c requires
+  <div class="eq" data-tex="N_{BA}=\Big\lceil\frac{\rho\sum q_i\,0.005454\,D_i^2}{0.005454\,c^2}\Big\rceil=\Big\lceil\rho\sum q_i\Big(\frac{D_i}{c}\Big)^2\Big\rceil"></div>
+  so the constant cancels: the method depends only on (D/c)&sup2;. The DBH-inch method is the linear analogue, N<sub>in</sub> = &lceil;&rho;<sub>in</sub>&Sigma;q<sub>i</sub>D<sub>i</sub>/c&rceil;.</div>
+
+ <div class="thm"><b>3. Theorem: rounding per tree never requires fewer trees than rounding the total, and at most n &minus; 1 more.</b> For reals x<sub>1</sub>&hellip;x<sub>n</sub> &ge; 0 write &lceil;x<sub>i</sub>&rceil; = x<sub>i</sub> + &epsilon;<sub>i</sub> with 0 &le; &epsilon;<sub>i</sub> &lt; 1. Then &Sigma;&lceil;x<sub>i</sub>&rceil; = &Sigma;x<sub>i</sub> + &Sigma;&epsilon;<sub>i</sub> &ge; &Sigma;x<sub>i</sub>, and since the left side is an integer it is at least &lceil;&Sigma;x<sub>i</sub>&rceil;. For the upper bound,
+  <div class="eq" data-tex="\sum_i\lceil x_i\rceil=\sum_i x_i+\sum_i\varepsilon_i<\Big\lceil\sum_i x_i\Big\rceil+n\quad\Longrightarrow\quad \Big\lceil\sum_i x_i\Big\rceil\le\sum_i\lceil x_i\rceil\le\Big\lceil\sum_i x_i\Big\rceil+n-1\qquad\blacksquare"></div>
+  The calculator reports both so the effect of the ordinance's rounding rule is visible.</div>
+
+ <div class="thm"><b>4. Why the methods diverge for large trees.</b> For one tree of diameter D, the basal-area requirement grows as D&sup2;, the DBH-inch requirement as D, and a tiered schedule is bounded by its last count. Doubling D multiplies N<sub>BA</sub> by 4, N<sub>in</sub> by 2, and the tiered count by at most n<sub>m</sub>/n<sub>1</sub>. Basal area is the closest of the three to the canopy and stormwater function lost, which scale with stem cross-section; tiered schedules are simpler to administer but under-replace the largest trees.</div>
+
+ <div class="thm"><b>5. Planting capacity.</b> On a square grid each tree occupies an s &times; s cell, so an area A holds
+  <div class="eq" data-tex="N_{cap}=\Big\lfloor\frac{A}{s^2}\Big\rfloor"></div>
+  A triangular (offset) grid holds up to 2/&radic;3 &asymp; 1.155 times as many at the same spacing; edge effects reduce both for narrow beds.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Ordinances differ on which trees are regulated (street, non-street, woodland, critical area), exemptions (lot size, agriculture, nurseries, hazard, invasive species) and whether credit is given for preserved trees. Model these with the exempt flag and the thresholds.</li>
+  <li>The NJ model-style preset reproduces the category structure only. Category counts, thresholds, replacement caliper and fees must be taken from the ordinance the municipality actually adopted.</li>
+  <li>Planting capacity is a gross estimate. Utilities, sight triangles, stormwater facilities and species-specific spacing govern the actual landscape plan.</li>
+  <li>Fee in lieu here is a flat amount per tree not planted. Some ordinances charge by DBH inch or by category, or set the fee by resolution.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>New Jersey Department of Environmental Protection (2022). Tier A Municipal Stormwater General Permit, NJPDES Permit No. NJ0141852, renewal effective January 1, 2023 (tree removal and replacement ordinance requirement).</li>
+  <li>New Jersey Department of Environmental Protection (2023). Model Tree Removal / Replacement Ordinance, Tier A MS4 permit.</li>
+  <li>Avery, T. E. and Burkhart, H. E. (2002). Forest Measurements, 5th ed. McGraw-Hill. Diameter at breast height and basal area.</li>
+  <li>AmericanHort (2014). American Standard for Nursery Stock, ANSI Z60.1-2014. Caliper measurement of nursery trees.</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,$$,f,tf,svg,pal,esc}=AK;
+const KBA=Math.PI/576;
+const METH={tier:'Tiered schedule',ba:'Basal area',inch:'DBH inches'};
+const num=x=>x!==null&&x!==''&&Number.isFinite(+x)?+x:0,pos=x=>Math.max(0,num(x));
+const TIER_GEN=[{hi:12,n:1},{hi:18,n:2},{hi:24,n:3},{hi:30,n:4},{hi:null,n:5}];
+const TIER_NJ=[{hi:13,n:1},{hi:23,n:2},{hi:33,n:3},{hi:null,n:4}];
+
+/* ---------- pure calculation ---------- */
+function sortTiers(T){const t=(T||[]).map(x=>({hi:x.hi===null||x.hi===''||!Number.isFinite(+x.hi)?Infinity:+x.hi,n:pos(x.n)}));t.sort((a,b)=>a.hi-b.hi);return t}
+function tierOf(T,D){for(let k=0;k<T.length;k++)if(D<T[k].hi)return k;return -1}
+function calc(S){
+ const T=sortTiers(S.tiers),thr=pos(S.thr),thrSt=pos(S.thrSt),cal=pos(S.cal),rBA=pos(S.rBA),rIn=pos(S.rIn),perTree=S.round==='tree';
+ const rows=(S.trees||[]).map((t,i)=>{const D=pos(t.dbh),q=Math.floor(pos(t.qty)),th=t.st?thrSt:thr;
+  const valid=D>0&&q>0,reg=valid&&!t.ex&&D>=th-1e-12,k=reg?tierOf(T,D):-1,nT=reg&&k>=0?T[k].n:0;
+  const xBA=reg&&cal>0?rBA*(D/cal)**2:0,xIn=reg&&cal>0?rIn*D/cal:0;
+  return{i,id:t.id||`T-${i+1}`,sp:t.sp||'',D,q,st:!!t.st,ex:!!t.ex,th,valid,reg,below:valid&&!t.ex&&D<th-1e-12,k,nT,xBA,xIn,BA:valid?q*KBA*D*D:0}});
+ const R=rows.filter(r=>r.reg),nReg=R.reduce((a,r)=>a+r.q,0),nEx=rows.filter(r=>r.valid&&r.ex).reduce((a,r)=>a+r.q,0),nBelow=rows.filter(r=>r.below).reduce((a,r)=>a+r.q,0);
+ const BAreg=R.reduce((a,r)=>a+r.BA,0),inReg=R.reduce((a,r)=>a+r.q*r.D,0),BAc=KBA*cal*cal;
+ const Ntier=R.reduce((a,r)=>a+r.q*r.nT,0);
+ const sBA=R.reduce((a,r)=>a+r.q*r.xBA,0),sIn=R.reduce((a,r)=>a+r.q*r.xIn,0);
+ const cp=x=>Math.ceil(x-1e-9);
+ const NbaAgg=cal>0?cp(sBA):NaN,NbaPer=cal>0?R.reduce((a,r)=>a+r.q*cp(r.xBA),0):NaN,NinAgg=cal>0?cp(sIn):NaN,NinPer=cal>0?R.reduce((a,r)=>a+r.q*cp(r.xIn),0):NaN;
+ const Nba=perTree?NbaPer:NbaAgg,Nin=perTree?NinPer:NinAgg;
+ const N={tier:T.length?Ntier:NaN,ba:Nba,inch:Nin},Nreq=N[S.method]??N.tier;
+ const sp=pos(S.spacing),area=pos(S.area),cap=sp>0?Math.floor(area/(sp*sp)+1e-9):0;
+ const prop=Math.floor(pos(S.prop)),Non=Number.isFinite(Nreq)?Math.min(prop,Nreq):0,short=Number.isFinite(Nreq)?Math.max(0,Nreq-Non):NaN,fee=pos(S.fee),F=short*fee;
+ const feeOf=n=>Number.isFinite(n)?Math.max(0,n-Non)*fee:NaN;
+ return{T,rows,R,nReg,nEx,nBelow,BAreg,inReg,BAc,Ntier,sBA,sIn,NbaAgg,NbaPer,NinAgg,NinPer,Nba,Nin,N,Nreq,cap,prop,Non,short,fee,F,overCap:prop>cap,met:Number.isFinite(Nreq)&&short===0,
+  Fall:{tier:feeOf(Ntier),ba:feeOf(Nba),inch:feeOf(Nin)},thr,thrSt,cal,rBA,rIn,perTree,area,sp,tierBad:!T.length}}
+
+/* ---------- figure ---------- */
+function rng(seed){let x=seed*9301+49297;return()=>{x=(x*9301+49297)%233280;return x/233280}}
+function draw(S,r){const P=pal(),s=$('#sec');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const defs=svg('defs',{},s),mk=svg('marker',{id:'tar',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:P.ink},mk);
+ const green=P.dark?'#5fa86a':'#3d8a4a',lawn=P.dark?'#1f3326':'#e5efdc',tcol=['#3d8a4a','#7aa63a','#c9a227','#d9822b','#b5462f','#8a3a8a'];
+ // site plan (right)
+ const X0=428,Y0=16,W=356,H=330;svg('rect',{x:X0,y:Y0,width:W,height:H,fill:lawn,stroke:P.ink,'stroke-width':2,'stroke-dasharray':'14 5 3 5',rx:2},s);
+ svg('text',{x:X0+10,y:Y0+20,'font-size':13,'font-weight':700,fill:P.ink,text:'Trees removed (plan, crowns schematic)'},s);
+ // building footprint
+ svg('rect',{x:X0+W*0.36,y:Y0+H*0.38,width:W*0.3,height:H*0.3,fill:P.dark?'#3a4658':'#c9c4b8',stroke:P.mute},s);svg('text',{x:X0+W*0.51,y:Y0+H*0.53+4,'text-anchor':'middle','font-size':12,fill:P.ink,text:'Proposed building'},s);
+ // street along bottom
+ svg('rect',{x:X0,y:Y0+H-26,width:W,height:26,fill:P.dark?'#2d3644':'#d4d2cc'},s);svg('text',{x:X0+W-8,y:Y0+H-9,'text-anchor':'end','font-size':11,fill:P.mute,text:'Street (ROW)'},s);
+ const items=[];r.rows.filter(t=>t.valid).forEach(t=>{for(let j=0;j<Math.min(t.q,12);j++)items.push({t,j})});
+ const rand=rng(7),placed=[];
+ items.forEach((it,ii)=>{const t=it.t,rad=Math.max(5,Math.min(30,3+t.D*0.75));let x,y,tries=0;
+  do{x=X0+18+rad+rand()*(W-36-2*rad);y=t.st?Y0+H-40-rand()*10:Y0+34+rad+rand()*(H-110-2*rad);tries++}
+  while(tries<60&&(placed.some(p=>Math.hypot(p.x-x,p.y-y)<p.r+rad+4)||(!t.st&&x>X0+W*0.36-rad&&x<X0+W*0.66+rad&&y>Y0+H*0.38-rad&&y<Y0+H*0.68+rad)));
+  placed.push({x,y,r:rad});
+  const col=t.reg?tcol[Math.min(t.k<0?0:t.k,5)]:P.mute;
+  svg('circle',{cx:x,cy:y,r:rad,fill:col,'fill-opacity':t.reg?.55:.18,stroke:col,'stroke-width':1.5,'stroke-dasharray':t.below?'3 3':null},s);
+  if(t.reg||t.ex){const d=rad*0.55;svg('path',{d:`M${x-d},${y-d}L${x+d},${y+d}M${x+d},${y-d}L${x-d},${y+d}`,stroke:t.reg?P.bad:P.mute,'stroke-width':2},s)}
+  if(it.j===0&&rad>=9)svg('text',{x,y:y-rad-4,'text-anchor':'middle','font-size':11,'font-weight':600,fill:P.ink,stroke:lawn,'stroke-width':3,'paint-order':'stroke',text:`${t.id} ${f(t.D,0)}″${t.reg?` → ${S.method==='tier'?t.nT:''}`:''}`.replace(/ → $/,'')},s)});
+ // replacement strip (right bottom)
+ const RX=362,RY=360,RW=422,RH=146;svg('rect',{x:RX,y:RY,width:RW,height:RH,rx:8,fill:P.card,stroke:P.line},s);
+ svg('text',{x:RX+10,y:RY+20,'font-size':13,'font-weight':700,fill:P.ink,text:`Replacements: ${Number.isFinite(r.Nreq)?r.Nreq:'-'} required (${METH[S.method].toLowerCase()})`},s);
+ const n=Number.isFinite(r.Nreq)?r.Nreq:0,tot=Math.max(n,r.Non),cols=Math.max(10,Math.ceil(Math.sqrt(tot*RW/(RH-40))));let cell=Math.min(30,(RW-20)/cols);const rowsN=Math.ceil(tot/Math.floor((RW-20)/cell));
+ if(rowsN*cell>RH-46)cell=Math.max(4,(RH-46)/Math.max(1,rowsN));const per=Math.max(1,Math.floor((RW-20)/cell));
+ const shown=Math.min(tot,400);for(let i=0;i<shown;i++){const cx=RX+10+cell/2+(i%per)*cell,cy=RY+34+cell/2+Math.floor(i/per)*cell;if(cy>RY+RH-6)break;
+  const on=i<r.Non;svg('circle',{cx,cy,r:Math.max(1.5,cell*0.36),fill:on?green:'none',stroke:on?green:P.bad,'stroke-width':on?1:1.6,'stroke-dasharray':on?null:'3 2'},s)}
+ if(tot>shown)svg('text',{x:RX+RW-10,y:RY+RH-8,'text-anchor':'end','font-size':11,fill:P.mute,text:`first ${shown} shown`},s);
+ // DBH inset (left bottom)
+ const big=r.R.length?r.R.reduce((a,b)=>b.D>a.D?b:a):(r.rows.find(t=>t.valid)||null);
+ const bx=18,by=226,bw=330,bh=280;svg('rect',{x:bx,y:by,width:bw,height:bh,rx:8,fill:P.card,stroke:P.line},s);
+ svg('text',{x:bx+12,y:by+20,'font-size':13,'font-weight':700,fill:P.ink,text:'DBH measured at 4.5 ft above grade'},s);
+ const gy=by+bh-26,tcx=bx+72,ft=(bh-70)/9;svg('line',{x1:bx+12,y1:gy,x2:bx+bw-12,y2:gy,stroke:P.ink,'stroke-width':2},s);
+ const D=big?big.D:12,tw=Math.max(10,Math.min(54,D*1.6));
+ svg('path',{d:`M${tcx-tw/2-10},${gy} Q${tcx-tw/2},${gy-14} ${tcx-tw/2},${gy-30} L${tcx-tw/2+3},${by+40} L${tcx+tw/2-3},${by+40} L${tcx+tw/2},${gy-30} Q${tcx+tw/2},${gy-14} ${tcx+tw/2+10},${gy} Z`,fill:P.dark?'#6b5642':'#8b6b4a'},s);
+ svg('ellipse',{cx:tcx,cy:by+46,rx:Math.min(58,tw+22),ry:20,fill:green,'fill-opacity':.7},s);
+ const yb=gy-4.5*ft;svg('line',{x1:tcx-tw/2-8,y1:yb,x2:tcx+tw/2+8,y2:yb,stroke:P.gold,'stroke-width':2.5},s);
+ svg('line',{x1:tcx-tw/2,y1:yb-12,x2:tcx+tw/2,y2:yb-12,stroke:P.ink,'stroke-width':1.3,'marker-start':'url(#tar)','marker-end':'url(#tar)'},s);
+ svg('text',{x:tcx,y:yb-18,'text-anchor':'middle','font-size':13,'font-weight':700,fill:P.ink,stroke:P.card,'stroke-width':4,'paint-order':'stroke',text:`DBH ${f(D,1)} in`},s);
+ const hx=tcx+tw/2+18;svg('line',{x1:hx,y1:gy,x2:hx,y2:yb,stroke:P.ink,'stroke-width':1.3,'marker-start':'url(#tar)','marker-end':'url(#tar)'},s);svg('text',{x:hx+6,y:(gy+yb)/2+4,'font-size':12.5,fill:P.ink,text:'4.5 ft'},s);
+ if(big){const lines=[`${big.id}${big.sp?' '+big.sp:''}`,big.reg?`Tier ${big.k+1}: ${big.nT} tree${big.nT===1?'':'s'}`:(big.ex?'Exempt':'Below threshold'),big.reg?`BA ${f(KBA*big.D*big.D,2)} ft²`:'',big.reg?`${f(big.xBA,1)} trees by basal area`:'',big.reg?`${f(big.xIn,1)} trees by DBH inches`:''];
+  lines.filter(Boolean).forEach((l,i)=>svg('text',{x:bx+152,y:by+70+i*19,'text-anchor':'start','font-size':12.5,'font-weight':i?400:700,fill:P.ink,text:l},s))}
+ AK.legend($('#legend'),[[P.bad,'Removed, regulated (×)'],[P.mute,'Exempt or below threshold'],[green,'Replacement planted on site'],[P.bad,'Shortfall: fee in lieu',true]]);
+}
+
+/* ---------- live proof (Part 1) ---------- */
+function live(S,r){const st=[];const R=r.R;
+ st.push({t:'Screening',tex:`n_{reg}=${r.nReg},\\quad n_{exempt}=${r.nEx},\\quad n_{<thr}=${r.nBelow}`,x:`Thresholds: ${f(r.thr,1)} in DBH (general), ${f(r.thrSt,1)} in (street trees).`});
+ st.push({t:'Tiered schedule',tex:R.length?`N_{tier}=\\sum q_i\\,n(D_i)=${R.map(t=>`${t.q>1?t.q+'\\times':''}${t.nT}`).join('+')}=${r.Ntier}`:'N_{tier}=0',x:R.map(t=>`${esc(t.id)} ${f(t.D,1)} in → tier ${t.k+1}, ${t.nT}`).join('; ')});
+ st.push({t:'Basal area removed',tex:`\\sum BA=0.005454\\sum q_iD_i^2=0.005454\\times${tf(R.reduce((a,t)=>a+t.q*t.D*t.D,0),1)}=${tf(r.BAreg,3)}\\ \\text{ft}^2`});
+ st.push({t:'Basal area replacement',tex:`N_{BA}=\\Big\\lceil\\frac{\\rho\\sum BA}{0.005454\\,c^2}\\Big\\rceil=\\Big\\lceil\\frac{${tf(r.rBA,2)}\\times${tf(r.BAreg,3)}}{0.005454\\times${tf(r.cal,2)}^2}\\Big\\rceil=\\lceil ${tf(r.sBA,2)}\\rceil=${Number.isFinite(r.NbaAgg)?r.NbaAgg:'-'}`,x:`Rounded per tree: ${Number.isFinite(r.NbaPer)?r.NbaPer:'-'}. Replacement basal area ${f(r.BAc,4)} ft² per tree.`});
+ st.push({t:'DBH-inch replacement',tex:`N_{in}=\\Big\\lceil\\frac{\\rho_{in}\\sum q_iD_i}{c}\\Big\\rceil=\\Big\\lceil\\frac{${tf(r.rIn,2)}\\times${tf(r.inReg,1)}}{${tf(r.cal,2)}}\\Big\\rceil=${Number.isFinite(r.NinAgg)?r.NinAgg:'-'}`,x:`Rounded per tree: ${Number.isFinite(r.NinPer)?r.NinPer:'-'}.`});
+ st.push({t:'Required replacements',tex:`N=N_{${S.method==='tier'?'tier':S.method==='ba'?'BA':'in'}}=${Number.isFinite(r.Nreq)?r.Nreq:'-'}`,x:`${METH[S.method]}${S.method!=='tier'?`, rounded ${r.perTree?'per tree':'on the total'}`:''}.`});
+ st.push({t:'On-site capacity',tex:`N_{cap}=\\Big\\lfloor\\frac{A}{s^2}\\Big\\rfloor=\\Big\\lfloor\\frac{${tf(r.area,0)}}{${tf(r.sp,1)}^2}\\Big\\rfloor=${r.cap}`,x:r.overCap?`Proposed ${r.prop} exceeds capacity.`:`Proposed ${r.prop} within capacity.`});
+ st.push({t:'Shortfall and fee in lieu',tex:`N_{on}=\\min(${r.prop},${Number.isFinite(r.Nreq)?r.Nreq:'-'})=${r.Non},\\quad F=\\$${tf(r.fee,0)}\\times(${Number.isFinite(r.Nreq)?r.Nreq:'-'}-${r.Non})=\\$${tf(r.F,0)}`});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgPer(P){const S=APP.S,r=APP.R,Dm=Math.max(40,...r.R.map(t=>t.D*1.15));const xs=[];for(let i=0;i<=200;i++)xs.push(Math.max(0.5,r.thr)+(Dm-Math.max(0.5,r.thr))*i/200);
+ const nT=D=>{const k=tierOf(r.T,D);return k>=0?r.T[k].n:0};
+ const o=AK.chartBase(P,'DBH of removed tree (in)','Replacement trees per removed tree');o.scales.y.type='logarithmic';o.scales.y.min=0.5;o.scales.x.min=0;o.scales.x.max=Dm;
+ o.scales.y.ticks.callback=v=>[0.5,1,2,5,10,20,50,100,200,500,1000].includes(+v)?v:'';
+ return{type:'line',data:{datasets:[{label:'Tiered schedule',data:xs.map(D=>({x:D,y:Math.max(0.5,nT(D))})),borderColor:P.series[0],borderWidth:S.method==='tier'?3:2,pointRadius:0,stepped:true},
+  {label:'Basal area',data:xs.map(D=>({x:D,y:Math.max(0.5,r.rBA*(D/Math.max(r.cal,1e-6))**2)})),borderColor:P.series[2],borderWidth:S.method==='ba'?3:2,pointRadius:0,borderDash:[6,4]},
+  {label:'DBH inches',data:xs.map(D=>({x:D,y:Math.max(0.5,r.rIn*D/Math.max(r.cal,1e-6))})),borderColor:P.gold,borderWidth:S.method==='inch'?3:2,pointRadius:0,borderDash:[2,3]},
+  {label:'Your trees',type:'scatter',data:r.R.map(t=>({x:t.D,y:Math.max(0.5,S.method==='tier'?t.nT:S.method==='ba'?t.xBA:t.xIn)})),backgroundColor:P.bad,pointRadius:6}]},options:o}}
+function cfgFee(P){const r=APP.R,S=APP.S;const Ns=[r.Ntier,r.Nba,r.Nin].filter(Number.isFinite),nmax=Math.max(10,r.cap,r.prop,...Ns.map(n=>Math.min(n,Math.max(r.cap*2,r.Ntier*2,20))));
+ const o=AK.chartBase(P,'Replacement trees planted on site','Fee in lieu ($)');o.scales.x.min=0;o.scales.x.max=nmax;o.scales.y.min=0;o.scales.y.ticks.callback=v=>'$'+Number(v).toLocaleString('en-US');
+ const line=N=>Number.isFinite(N)?[{x:0,y:N*r.fee},{x:Math.min(N,nmax),y:Math.max(0,N-Math.min(N,nmax))*r.fee},{x:nmax,y:Math.max(0,N-nmax)*r.fee}]:[];
+ const fmax=Math.max(1,...[r.Ntier,Math.min(r.Nba,nmax*3),r.Nin].filter(Number.isFinite).map(N=>N*r.fee));o.scales.y.max=Math.min(fmax*1.05,Math.max(r.Ntier,r.Nin,20)*r.fee*1.6);
+ return{type:'line',data:{datasets:[{label:'Tiered',data:line(r.Ntier),borderColor:P.series[0],borderWidth:S.method==='tier'?3:2,pointRadius:0},{label:'Basal area',data:line(r.Nba),borderColor:P.series[2],borderWidth:S.method==='ba'?3:2,borderDash:[6,4],pointRadius:0},
+  {label:'DBH inches',data:line(r.Nin),borderColor:P.gold,borderWidth:S.method==='inch'?3:2,borderDash:[2,3],pointRadius:0},
+  {label:'Capacity',data:[{x:r.cap,y:0},{x:r.cap,y:o.scales.y.max}],borderColor:P.ok,borderDash:[7,5],borderWidth:2,pointRadius:0},
+  {label:'Design',type:'scatter',data:[{x:r.Non,y:r.F}],backgroundColor:P.bad,pointRadius:7}]},options:o}}
+
+/* ---------- row tables ---------- */
+let UPD=()=>{};
+function buildTrees(S){const host=$('#inTrees'),T=S.trees||[];
+ host.innerHTML=`<div class="scroll"><table class="rows trees"><thead><tr><th>ID</th><th>Species</th><th>DBH (in)</th><th>Qty</th><th><abbr title="Street tree">St.</abbr></th><th><abbr title="Exempt">Ex.</abbr></th><th></th></tr></thead><tbody>${T.map((t,i)=>`<tr>
+  <td><input type="text" aria-label="Tree ${i+1} ID" data-i="${i}" data-k="id" value="${esc(t.id||'')}"></td>
+  <td><input type="text" aria-label="Tree ${i+1} species" data-i="${i}" data-k="sp" value="${esc(t.sp||'')}"></td>
+  <td><input type="number" inputmode="decimal" min="0" step="0.5" aria-label="Tree ${i+1} DBH inches" data-i="${i}" data-k="dbh" value="${t.dbh??''}"></td>
+  <td><input type="number" inputmode="numeric" min="1" step="1" aria-label="Tree ${i+1} quantity" data-i="${i}" data-k="qty" value="${t.qty??1}"></td>
+  <td class="c"><input type="checkbox" aria-label="Tree ${i+1} is a street tree" data-i="${i}" data-c="st" ${t.st?'checked':''}></td>
+  <td class="c"><input type="checkbox" aria-label="Tree ${i+1} is exempt" data-i="${i}" data-c="ex" ${t.ex?'checked':''}></td>
+  <td><button class="x" type="button" aria-label="Remove tree ${i+1}" data-del="${i}">&times;</button></td></tr>`).join('')}</tbody></table></div>`;
+ $$('input[data-k]',host).forEach(inp=>inp.addEventListener('input',()=>{const k=inp.dataset.k;T[+inp.dataset.i][k]=k==='id'||k==='sp'?inp.value:(inp.value===''?null:parseFloat(inp.value));UPD()}));
+ $$('input[data-c]',host).forEach(inp=>inp.addEventListener('change',()=>{T[+inp.dataset.i][inp.dataset.c]=inp.checked;UPD()}));
+ $$('[data-del]',host).forEach(b=>b.addEventListener('click',()=>{T.splice(+b.dataset.del,1);buildTrees(S);UPD()}));$('#addT').disabled=T.length>=60}
+function buildTiers(S){const host=$('#inTiers'),T=S.tiers||[];
+ host.innerHTML=`<table class="rows tiers"><thead><tr><th>Tier</th><th>DBH below (in)</th><th>Trees each</th><th></th></tr></thead><tbody>${T.map((t,i)=>`<tr><td style="color:var(--mute)">${i+1}</td>
+  <td><input type="number" inputmode="decimal" min="0" step="0.5" aria-label="Tier ${i+1} upper DBH bound, blank for no limit" placeholder="no limit" data-i="${i}" data-k="hi" value="${t.hi??''}"></td>
+  <td><input type="number" inputmode="numeric" min="0" step="1" aria-label="Tier ${i+1} replacement trees per removed tree" data-i="${i}" data-k="n" value="${t.n??''}"></td>
+  <td><button class="x" type="button" aria-label="Remove tier ${i+1}" data-del="${i}">&times;</button></td></tr>`).join('')}</tbody></table>`;
+ $$('input',host).forEach(inp=>inp.addEventListener('input',()=>{T[+inp.dataset.i][inp.dataset.k]=inp.value===''?null:parseFloat(inp.value);UPD()}));
+ $$('[data-del]',host).forEach(b=>b.addEventListener('click',()=>{T.splice(+b.dataset.del,1);buildTiers(S);UPD()}));$('#addTier').disabled=T.length>=10}
+
+/* ---------- app ---------- */
+const DEF_TREES=[['T-1','Red maple',8,1,0,0],['T-2','Pin oak',14,1,0,0],['T-3','White oak',26,1,0,0],['T-4','Black cherry',10,1,0,0],['T-5','Norway maple',16,1,0,1],['T-6','Sweetgum',19,1,0,0],
+ ['T-7','London planetree',4,1,1,0],['T-8','Tulip poplar',34,1,0,0],['T-9','Green ash (dead)',18,1,0,1],['T-10','Eastern red cedar',5,6,0,0]].map(a=>({id:a[0],sp:a[1],dbh:a[2],qty:a[3],st:!!a[4],ex:!!a[5]}));
+const APP=AK.app({key:'planning.tree-replacement',
+ defaults:{proj:'Sample: medical office site plan, Block 12 Lot 4, Mercer County',by:'',trees:DEF_TREES,thr:6,thrSt:2.5,tiers:TIER_GEN,method:'tier',cal:2.5,rBA:1,rIn:1,round:'total',area:6000,spacing:20,prop:12,fee:500},
+ forms:{
+  '#inReg':[{grid:2,fields:[{k:'thr',label:'Regulated DBH',unit:'in',type:'number',min:0,max:60,step:0.5},{k:'thrSt',label:'Street tree DBH',unit:'in',type:'number',min:0,max:60,step:0.5}]},
+   {html:'<p class="hint">Sample thresholds: 6 in DBH for non-street trees and 2.5 in for street trees, as in many NJ ordinances adopted for the Tier A MS4 permit. Confirm with your ordinance.</p>'}],
+  '#inMeth':[{k:'method',label:'Method that governs',type:'seg',options:[['tier','Tiered'],['ba','Basal area'],['inch','DBH inches']]},
+   {grid:2,fields:[{k:'cal',label:'Replacement caliper c',unit:'in',type:'number',min:0.5,max:8,step:0.25},{k:'rBA',label:'Basal area ratio ρ',type:'number',min:0,max:5,step:0.05}]},
+   {grid:2,fields:[{k:'rIn',label:'Inch ratio ρ<sub>in</sub>',type:'number',min:0,max:5,step:0.05},{k:'round',label:'Rounding',type:'select',options:[['total','Round the total'],['tree','Round per tree']]}]},
+   {html:'<p class="hint">Caliper and ratios are samples. Basal area ratio 1.0 replaces all removed stem area.</p>'}],
+  '#inPlant':[{grid:2,fields:[{k:'area',label:'Planting area available',unit:'sf',type:'number',min:0,max:1e7,step:100},{k:'spacing',label:'Tree spacing s',unit:'ft',type:'number',min:1,max:100,step:1}]},
+   {grid:2,fields:[{k:'prop',label:'Trees proposed on site',type:'number',min:0,max:100000,step:1},{k:'fee',label:'Fee per tree not planted',unit:'$',type:'number',min:0,max:100000,step:25}]},
+   {html:'<p class="hint">Fee is a sample; NJ municipalities set it by ordinance or resolution.</p>'}]},
+ setup(S,update){UPD=update;buildTrees(S);buildTiers(S);
+  $('#addT').addEventListener('click',()=>{S.trees.push({id:`T-${S.trees.length+1}`,sp:'',dbh:null,qty:1,st:false,ex:false});buildTrees(S);update()});
+  $('#addTier').addEventListener('click',()=>{S.tiers.push({hi:null,n:1});buildTiers(S);update()});
+  $('#preGen').addEventListener('click',()=>{S.tiers=AK.clone(TIER_GEN);S.thr=6;S.thrSt=2.5;S.cal=2.5;buildTiers(S);update();AK.toast('Tiered sample loaded')});
+  $('#preNJ').addEventListener('click',()=>{S.tiers=AK.clone(TIER_NJ);S.thr=6;S.thrSt=2.5;S.cal=1.5;buildTiers(S);update();AK.toast('NJ model-style categories loaded (sample counts)')})},
+ onSync(S){buildTrees(S);buildTiers(S)},
+ calc,
+ render(S,r){
+  const ok=Number.isFinite(r.Nreq);
+  $('#rv').textContent=ok?String(r.Nreq):'-';
+  $('#rs').textContent=ok?`${r.nReg} regulated removed · ${r.Non} on site · fee $${f(r.F,0)}`:S.method==='tier'?'Add schedule tiers':'Enter a replacement caliper';
+  const st=$('#rst');st.hidden=!ok;st.className='status '+(r.met?'ok':'bad');st.textContent=r.met?'Met on site':`Not met on site: ${r.short} short`;
+  const W=[];
+  if(r.tierBad&&S.method==='tier')W.push({t:'The schedule has no tiers. Load a preset or add tiers.',cls:'bad'});
+  if(!(r.cal>0)&&S.method!=='tier')W.push({t:'Enter a replacement caliper greater than zero.',cls:'bad'});
+  if(r.T.length&&Number.isFinite(r.T[r.T.length-1].hi))W.push(`The last tier ends at ${f(r.T[r.T.length-1].hi,1)} in; larger trees get 0 replacements. Leave the last upper bound blank.`);
+  if(ok&&!r.met){const room=Math.max(0,Math.min(r.cap,r.Nreq)-r.prop),more=Math.max(0,r.Nreq-Math.max(r.cap,r.prop));
+   W.push({t:`${r.short} replacement tree${r.short===1?'':'s'} not planted on site: fee in lieu ${r.short} × $${f(r.fee,0)} = $${f(r.F,0)}.`+(room?` ${room} more fit in the planting area as entered.`:'')+(more&&r.sp>0?` ${more} more need about ${f(more*r.sp*r.sp,0)} sf of additional planting area at ${f(r.sp,0)} ft spacing.`:''),cls:'bad'})}
+  if(r.overCap)W.push(`Proposed ${r.prop} trees exceed the ${r.cap}-tree capacity of ${f(r.area,0)} sf at ${f(r.sp,0)} ft spacing. Check the landscape plan or reduce spacing.`);
+  if(S.method==='tier'&&r.R.length&&Number.isFinite(r.Nba)&&r.Nba>2*r.Ntier){const b=r.R.reduce((a,t)=>t.D>a.D?t:a);W.push(`By basal area the requirement would be ${r.Nba} trees, against ${r.Ntier} tiered; ${b.id} (${f(b.D,0)} in) alone accounts for ${f(b.q*b.xBA,0)}. Preserving the largest trees saves the most stem area.`)}
+  const zero=(S.trees||[]).filter(t=>!(pos(t.dbh)>0&&pos(t.qty)>0)).length;if(zero)W.push(`${zero} row${zero===1?'':'s'} with no DBH or quantity ignored.`);
+  if(ok&&r.met)W.push({t:`Replacement met on site: ${r.Nreq} required, ${r.prop} proposed.`,cls:'ok'});
+  AK.warns($('#warns'),W);
+  AK.kpis($('#kpis'),[{l:'Regulated removed',v:String(r.nReg),u:'trees'},{l:'Exempt / below',v:`${r.nEx} / ${r.nBelow}`},{l:'Tiered',v:String(r.Ntier),u:'trees',cls:S.method==='tier'?'ok':''},
+   {l:'Basal area',v:Number.isFinite(r.Nba)?String(r.Nba):'-',u:'trees',cls:S.method==='ba'?'ok':''},{l:'DBH inches',v:Number.isFinite(r.Nin)?String(r.Nin):'-',u:'trees',cls:S.method==='inch'?'ok':''},
+   {l:'BA removed',v:f(r.BAreg,2),u:'ft²'},{l:'On-site capacity',v:String(r.cap),u:'trees',cls:r.overCap?'bad':''},{l:'Fee in lieu',v:'$'+f(r.F,0),cls:r.F>0?'bad':''}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cPer',cfgPer);AK.chart('cFee',cfgFee)},
+ scenarios:{cols:[['Method',S=>METH[S.method]],['Regulated',(S,r)=>r.nReg],['Tiered',(S,r)=>r.Ntier],['Basal area',(S,r)=>Number.isFinite(r.Nba)?r.Nba:'-'],['DBH in.',(S,r)=>Number.isFinite(r.Nin)?r.Nin:'-'],['Required',(S,r)=>Number.isFinite(r.Nreq)?r.Nreq:'-'],['On site',(S,r)=>r.Non],['Fee ($)',(S,r)=>f(r.F,0)]]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#sec'),1200);const c1=await AK.chartPNG(cfgPer,640,280),c2=await AK.chartPNG(cfgFee,640,280);
+  return{title:'Tree Replacement',short:'Tree replacement',filename:`Tree replacement ${S.proj||''}`,
+   headline:{label:'Replacement trees required',value:`${Number.isFinite(r.Nreq)?r.Nreq:'-'} trees  (${METH[S.method].toLowerCase()})`,side:[`${r.nReg} regulated trees removed`,`${r.Non} credited on site, capacity ${r.cap}`,`Fee in lieu $${f(r.F,0)}`]},
+   sections:[{h:'Trees removed',table:{head:[['ID','Species','DBH (in)','Qty','Street','Status','Tier','Tiered','BA (ft2)','By BA','By inch']],
+     body:r.rows.filter(t=>t.valid).map(t=>[t.id,t.sp,f(t.D,1),t.q,t.st?'yes':'',t.ex?'exempt':t.below?'below thr.':'regulated',t.reg?t.k+1:'',t.reg?t.q*t.nT:'',f(t.BA,3),t.reg?f(t.q*t.xBA,2):'',t.reg?f(t.q*t.xIn,2):'']),
+     foot:[['Total','','',r.rows.filter(t=>t.valid).reduce((a,t)=>a+t.q,0),'',`${r.nReg} reg.`,'',r.Ntier,f(r.BAreg,3),f(r.sBA,2),f(r.sIn,2)]]},right:[2,3,6,7,8,9,10]},
+    {h:'Inputs',kv:[['Thresholds (sample)',`${f(r.thr,1)} in DBH general, ${f(r.thrSt,1)} in street trees`],['Tiered schedule (sample)',r.T.map((t,i)=>`${i?f(r.T[i-1].hi,1):'thr'}-${Number.isFinite(t.hi)?f(t.hi,1):'up'} in: ${f(t.n,0)}`).join('; ')],
+     ['Governing method',METH[S.method]],['Replacement caliper / ratios',`${f(r.cal,2)} in; BA ratio ${f(r.rBA,2)}; inch ratio ${f(r.rIn,2)}; ${r.perTree?'rounded per tree':'total rounded'}`],
+     ['Planting area / spacing',`${f(r.area,0)} sf at ${f(r.sp,1)} ft`],['Trees proposed on site',String(r.prop)],['Fee per tree not planted (sample)',`$${f(r.fee,0)}`]]},
+    {h:'Results',kv:[['Tiered / basal area / DBH inches',`${r.Ntier} / ${Number.isFinite(r.Nba)?r.Nba:'-'} / ${Number.isFinite(r.Nin)?r.Nin:'-'} trees`],['Required (governing)',`${Number.isFinite(r.Nreq)?r.Nreq:'-'} trees`],['On-site capacity',`${r.cap} trees`],['Credited on site',`${r.Non} trees`],['Shortfall / fee in lieu',`${Number.isFinite(r.short)?r.short:'-'} trees / $${f(r.F,0)}`]]},
+    fig&&{h:'Site plan',image:fig,caption:'Schematic plan: removed trees by category, replacements planted (solid) and shortfall (dashed). Crowns not to scale.',maxH:240},
+    {h:'Computation',lines:[`1. Regulated ${r.nReg}, exempt ${r.nEx}, below threshold ${r.nBelow}`,`2. Ntier = sum q n(D) = ${r.Ntier}`,`3. Sum BA = 0.005454 sum qD^2 = ${f(r.BAreg,4)} ft2; replacement BA = 0.005454 x ${f(r.cal,2)}^2 = ${f(r.BAc,4)} ft2`,
+     `4. NBA = ceil(${f(r.rBA,2)} x ${f(r.BAreg,4)} / ${f(r.BAc,4)}) = ceil(${f(r.sBA,3)}) = ${Number.isFinite(r.NbaAgg)?r.NbaAgg:'-'}; per tree ${Number.isFinite(r.NbaPer)?r.NbaPer:'-'}`,
+     `5. Nin = ceil(${f(r.rIn,2)} x ${f(r.inReg,1)} / ${f(r.cal,2)}) = ${Number.isFinite(r.NinAgg)?r.NinAgg:'-'}; per tree ${Number.isFinite(r.NinPer)?r.NinPer:'-'}`,
+     `6. Required N = ${Number.isFinite(r.Nreq)?r.Nreq:'-'} (${METH[S.method]})`,`7. Ncap = floor(${f(r.area,0)} / ${f(r.sp,1)}^2) = ${r.cap}`,`8. Non = min(${r.prop}, N) = ${r.Non}; fee = $${f(r.fee,0)} x ${Number.isFinite(r.short)?r.short:'-'} = $${f(r.F,0)}`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Replacements per removed tree',image:{url:c1,w:640,h:280},maxH:210},c2&&{h:'Fee in lieu against trees planted',image:{url:c2,w:640,h:280},maxH:210}],
+   footer:'Schedules, thresholds and fees shown are samples; confirm with the adopted municipal tree removal and replacement ordinance.'}}
+});
+}
+</script>
+</body>
+</html>
