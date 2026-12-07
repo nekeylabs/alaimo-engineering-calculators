@@ -42,7 +42,4 @@ Shown as "Planned" on the site. To build one, follow [BUILDING-A-CALCULATOR.md](
 - **Buffer & transition area**: Buffer areas and averaging for regulated features. (N.J.A.C. 7:7A)
 ### Construction Management & Inspection
 
-- **Rebar takeoff**: Bar weights, lengths and laps from a bar schedule. (CRSI)
-- **Aggregate & stone quantities**: Tons and cubic yards of base, bedding and backfill. (Quantities)
-- **Production rate & crew sizing**: Duration from quantity, productivity and crew. (Scheduling)
-- **Pipe bedding quantities**: Stone bedding and backfill per foot of trench. (Quantities)
+

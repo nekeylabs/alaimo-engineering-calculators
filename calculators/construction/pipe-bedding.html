@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pipe Bedding Quantities | Alaimo Engineering Calculators</title>
+<meta name="description" content="Stone bedding and trench backfill per foot of pipe trench: trench width from OD and clearance, bedding below the pipe, embedment above the crown, pipe displacement, cubic yards and tons over a run.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Construction Management &amp; Inspection</a><span class="sep">/</span><span>Pipe bedding quantities</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Construction Management &amp; Inspection</div>
+  <h1>Pipe bedding quantities</h1>
+  <p>Stone bedding and embedment, and trench backfill, per foot of pipe trench and over a run: trench width from OD and side clearance, bedding below the pipe, embedment to the springline or above the crown, less the pipe.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="A_s=B\,H_s+zH_s^2-A_{pipe}(y),\quad B=D_o+2c" data-inline></span><small>A in ft&sup2; per ft of trench (&divide; 27 for yd&sup3;/LF); H<sub>s</sub> = b + embedment; y = embedded height of the pipe</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Pipe <span id="pOut">Outside diameter sets the trench</span></h2><div id="inPipe"></div></div>
+  <div class="sec"><h2>Trench and embedment <span>Detail dimensions</span></h2><div id="inTr"></div></div>
+  <div class="sec"><h2>Backfill and run <span>Above the embedment zone</span></h2><div id="inBf"></div></div>
+  <div class="sec"><h2>Materials <span>Typical values; replace with supplier and lab data</span></h2><div id="inMat"></div></div>
+  <div class="sec"><h2>Detail criteria <span>Checks applied to the section</span></h2><div id="inCrit"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="sec" viewBox="0 0 800 520" role="img" aria-label="Trench cross-section with stone bedding, pipe and backfill"></svg>
+   <div class="qbox"><div class="k" id="rk">Stone bedding per foot</div><div class="q"><span id="rv">-</span><small id="ru">yd³/LF</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>Stone quantity against side clearance and embedment height, and quantities per foot across the pipe sizes of the same series.</p>
+ <div class="charts">
+  <div class="card"><h3>Stone against side clearance</h3><p class="sub">Stone yd&sup3;/LF for this pipe against side clearance c, for several embedment heights above the crown. The dot is your design.</p><div class="cfig"><canvas id="cC"></canvas></div></div>
+  <div class="card"><h3>Quantities by pipe size</h3><p class="sub">Stone, backfill and pipe displacement per foot for each size in the selected series, same clearance, bedding, embedment and depth. Your size is outlined.</p><div class="cfig"><canvas id="cD"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. 12 in PVC, stone to 12 in over crown" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Pipe</b>OD comes from the series table (PVC ASTM D3034 average OD; RCP ASTM C76 Wall B: ID + 2 &times; wall) or your custom value. Bells and collars are ignored.</div>
+  <div><b>2. Trench</b>Bottom width B = D<sub>o</sub> + 2c. Width at height y is B + 2zy. Stone zone height H<sub>s</sub> = b + D<sub>o</sub> + h (above the crown) or b + D<sub>o</sub>/2 (to the springline).</div>
+  <div><b>3. Displacement</b>The pipe area below the top of stone is a circular segment of height y = H<sub>s</sub> &minus; b, clamped to 0 &le; y &le; D<sub>o</sub>, computed in closed form. No solver is needed.</div>
+  <div><b>4. Quantities</b>Stone and backfill areas per foot, &divide; 27 for yd&sup3;/LF, &times; run length for yd&sup3;, &times; in-place unit weight &divide; 2000 for tons, plus waste. Backfill runs from the top of stone to the bottom of the surface restoration.</div>
+  <div><b>5. Checks</b>Side clearance, bedding thickness and cover over the crown against your minimums; the stone zone must fit below the restoration.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Neat-line trench: planar walls at slope z (0 for a trench box or sheeting) and a flat bottom. (2) The pipe barrel is a circle of outside diameter D<sub>o</sub> resting on the bedding, centred in the trench. (3) Bell holes, collars and joint gaps are ignored. (4) The unit weights are in-place (compacted) values as weighed.</p>
+
+ <div class="thm"><b>1. Trench section.</b> At height y above the trench bottom the width is B + 2zy. The area of the band from y<sub>1</sub> to y<sub>2</sub> is
+  <div class="eq" data-tex="\int_{y_1}^{y_2}(B+2zy)\,dy=B(y_2-y_1)+z(y_2^2-y_1^2)"></div>
+  so the stone zone (0 to H<sub>s</sub>) is BH<sub>s</sub> + zH<sub>s</sub>&sup2; and the backfill (H<sub>s</sub> to H<sub>b</sub>) is B(H<sub>b</sub> &minus; H<sub>s</sub>) + z(H<sub>b</sub>&sup2; &minus; H<sub>s</sub>&sup2;), with H<sub>b</sub> = trench depth &minus; restoration thickness.</div>
+
+ <div class="thm"><b>2. Pipe displacement: circular segment.</b> For a circle of radius R = D<sub>o</sub>/2 filled to height y above its bottom, the half-angle of the chord is &alpha; = arccos((R &minus; y)/R). The segment is the sector less the triangle above the chord:
+  <div class="eq" data-tex="A_{pipe}(y)=R^2\alpha-(R-y)\,R\sin\alpha=R^2\arccos\!\Big(\frac{R-y}{R}\Big)-(R-y)\sqrt{2Ry-y^2}"></div>
+  Checks: y = R gives &pi;R&sup2;/2 (springline), y = 2R gives &pi;R&sup2; = &pi;D<sub>o</sub>&sup2;/4 (fully embedded).</div>
+
+ <div class="thm"><b>3. Theorem: with full embedment, stone per foot always increases with pipe size.</b> With z = 0 and the stone above the crown, A<sub>s</sub>(D) = (D + 2c)(b + D + h) &minus; &pi;D&sup2;/4. Differentiating:
+  <div class="eq" data-tex="\frac{dA_s}{dD}=(b+D+h)+(D+2c)-\frac{\pi D}{2}=b+h+2c+\Big(2-\frac{\pi}{2}\Big)D>0"></div>
+  since 2 &minus; &pi;/2 = 0.429 &gt; 0 and b, h, c &ge; 0. For z &gt; 0 the extra term 2zH<sub>s</sub> is also positive. A larger pipe never displaces more stone than the wider, deeper zone adds. &#8718;</div>
+
+ <div class="thm"><b>4. Units.</b> Areas are ft&sup2; per foot of trench, i.e. ft&sup3;/LF. Dividing by 27 ft&sup3;/yd&sup3; gives yd&sup3;/LF. Tons over a run L:
+  <div class="eq" data-tex="T=\frac{A\,[\text{ft}^3/\text{ft}]\times L\,[\text{ft}]\times\gamma\,[\text{lb/ft}^3]}{2000\ \text{lb/ton}}\,(1+f)"></div></div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Bell-and-spigot and RCP joints need bell holes and have larger OD at the joints; the barrel OD understates displacement slightly and overstates stone slightly.</li>
+  <li>Trench width, bedding depth and embedment height are set by the specification, the pipe standard installation (e.g. ASTM D2321 for thermoplastic pipe, ASCE 15 / AASHTO for concrete pipe) and the manufacturer. The defaults are sample values.</li>
+  <li>Overbreak, sloughing, undercut and stabilisation stone in soft or wet trench bottoms are not included; use the waste allowance or pay by ticket.</li>
+  <li>Sloped walls are assumed continuous from the bottom. Benched or stepped trenches and a trench box over a sloped upper section need separate bands.</li>
+  <li>Unit weights vary with source, gradation and moisture. Use the supplier's data or the project's lab results.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>ASTM D3034-16, Standard Specification for Type PSM Poly(Vinyl Chloride) (PVC) Sewer Pipe and Fittings. Table 1, average outside diameters (4 to 15 in).</li>
+  <li>ASTM C76-22, Standard Specification for Reinforced Concrete Culvert, Storm Drain, and Sewer Pipe. Wall B thickness; as tabulated in Iowa DOT Design Manual Section 1B-5, Pipe thickness tables. <a href="https://iowadot.gov/design-manual/chapter-1-general-information/1b-5-pipe-thickness-tables">iowadot.gov</a></li>
+  <li>ASTM D2321-20, Standard Practice for Underground Installation of Thermoplastic Pipe for Sewers and Other Gravity-Flow Applications (embedment zones).</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,sig,svg,pal,esc}=AK;
+/* PVC: ASTM D3034 average OD (in). RCP: ASTM C76 Wall B, OD = ID + 2 x wall (in). */
+const PVC=[[4,4.215],[6,6.275],[8,8.400],[10,10.500],[12,12.500],[15,15.300]];
+const RCPW=[[12,2],[15,2.25],[18,2.5],[21,2.75],[24,3],[27,3.25],[30,3.5],[33,3.75],[36,4],[42,4.5],[48,5]];
+const PIPES=[...PVC.map(([d,od])=>({s:'pvc',d,od,t:`${d} in PVC SDR 35 (D3034), OD ${od.toFixed(3)} in`})),...RCPW.map(([d,w])=>({s:'rcp',d,od:d+2*w,t:`${d} in RCP Wall B (C76), OD ${(d+2*w).toFixed(1)} in`})),{s:'cus',d:0,od:0,t:'Custom OD'}];
+const CUS=PIPES.length-1;
+const num=v=>typeof v==='number'&&Number.isFinite(v);
+
+/* ---------- pure calculation ---------- */
+function segA(R,y){y=Math.min(Math.max(y,0),2*R);if(R<=0)return 0;const a=Math.acos(Math.max(-1,Math.min(1,(R-y)/R)));return R*R*a-(R-y)*Math.sqrt(Math.max(0,2*R*y-y*y))}
+function section(Do,c,b,h,top,z,H,ts){// all ft
+ const B=Do+2*c,R=Do/2,Hs=top==='spring'?b+R:b+Do+h,y=Hs-b,Hb=H-ts;
+ const gross=B*Hs+z*Hs*Hs,Ap=segA(R,y),As=gross-Ap,Ab=Hb>Hs?B*(Hb-Hs)+z*(Hb*Hb-Hs*Hs):0,Ex=B*H+z*H*H,At=Hb>0?B*Hb+z*Hb*Hb:0,Arest=Ex-At;
+ return{B,R,Hs,y,Hb,gross,Ap,As,Ab,Ex,Arest,fits:Hb>=Hs-1e-9}}
+function calc(S){
+ const p=PIPES[S.pipe]||PIPES[CUS],odIn=p.s==='cus'?S.od:p.od,valid=[odIn,S.c,S.b,S.H,S.L,S.ts,S.z].every(num)&&odIn>0&&S.c>=0&&S.b>=0&&S.H>0&&S.ts>=0&&S.z>=0&&(S.top==='spring'||num(S.h)&&S.h>=0);
+ const r={p,odIn,valid,fw:S.waste/100};if(!valid)return r;
+ const Do=odIn/12,c=S.c/12,b=S.b/12,h=S.top==='spring'?0:S.h/12,ts=S.ts/12;
+ Object.assign(r,section(Do,c,b,h,S.top,S.z,S.H,ts),{Do,c,b,h,ts,H:S.H,z:S.z,L:S.L});
+ r.sCY=r.As/27;r.bCY=r.Ab/27;r.pCY=r.Ap/27;
+ r.sCYt=r.sCY*S.L;r.bCYt=r.bCY*S.L;r.sT=r.As*S.L*S.gS/2000;r.bT=r.Ab*S.L*S.gB/2000;
+ r.sTo=r.sT*(1+r.fw);r.bTo=r.bT*(1+r.fw);r.sTLF=r.sTo/Math.max(S.L,1e-9);
+ r.cover=S.top==='spring'?-Do/2:h;// embedment above crown (ft)
+ r.coverBF=r.Hb-b-Do;// soil above crown to restoration
+ r.cBad=S.c<S.minC-1e-9;r.bBad=S.b<S.minB-1e-9;r.hBad=S.top==='spring'?false:S.h<S.minH-1e-9;r.fitBad=!r.fits;
+ r.bad=r.cBad||r.bBad||r.hBad||r.fitBad;return r}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#sec');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const defs=svg('defs',{},s),mk=svg('marker',{id:'ar',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:6,markerHeight:6,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:P.ink},mk);
+ const stoneC='#9a9a92',bfC=P.dark?'#6b5a42':'#c9b48e',soil=P.dark?'#3d3428':'#e3d6bf',pave=P.dark?'#22262c':'#3a3d42',pipeC=P.dark?'#8fa3bd':'#7d8b9c';
+ AK.legend($('#legend'),[[stoneC,'Stone bedding and embedment'],[bfC,'Trench backfill'],[pave,'Surface restoration'],[pipeC,'Pipe (outside diameter)']]);
+ if(!r.valid){svg('text',{x:520,y:280,'text-anchor':'middle','font-size':17,fill:P.mute,text:'Enter the pipe OD and all trench dimensions'},s);return}
+ const pt=svg('pattern',{id:'stn',width:12,height:12,patternUnits:'userSpaceOnUse'},defs);svg('rect',{width:12,height:12,fill:stoneC},pt);
+ [[3,3,2],[9,5,1.6],[5,9.5,1.8]].forEach(([x,y,rr])=>svg('circle',{cx:x,cy:y,r:rr,fill:P.dark?'#5c5c56':'#6d6d66'},pt));
+ const H=r.H,z=r.z,B=r.B,Wtop=B+2*z*H;
+ const Hd=Math.max(H,r.Hs),top=50,bot=455,sc=Math.min((bot-top)/(Hd*1.05),330/(Wtop+1.2));
+ const cx=575,gy=top+(bot-top-Hd*sc)/2+(Hd-H)*sc,x=v=>cx+v*sc,y=v=>gy+(H-v)*sc;// v = height above trench bottom
+ const half=v=>B/2+z*v;
+ // ground around
+ svg('rect',{x:0,y:y(H),width:800,height:520-y(H),fill:soil},s);
+ const band=(y1,y2,fill,stroke)=>svg('path',{d:`M${x(-half(y1))},${y(y1)} L${x(half(y1))},${y(y1)} L${x(half(y2))},${y(y2)} L${x(-half(y2))},${y(y2)} Z`,fill,stroke:stroke||'none','stroke-width':1},s);
+ if(r.Hb>r.Hs)band(r.Hs,r.Hb,bfC);
+ band(0,Math.min(r.Hs,H),'url(#stn)');
+ if(r.ts>0)band(r.Hb,H,pave);
+ // trench walls
+ svg('path',{d:`M${x(-half(H))},${y(H)} L${x(-B/2)},${y(0)} L${x(B/2)},${y(0)} L${x(half(H))},${y(H)}`,fill:'none',stroke:P.ink,'stroke-width':1.6},s);
+ svg('line',{x1:0,y1:y(H),x2:800,y2:y(H),stroke:P.ink,'stroke-width':1.6},s);
+ // pipe
+ const pcx=x(0),pcy=y(r.b+r.R);svg('circle',{cx:pcx,cy:pcy,r:r.R*sc,fill:pipeC,stroke:P.ink,'stroke-width':1.2},s);
+ const wall=r.p.s==='rcp'?(r.odIn-r.p.d)/2/12:Math.max(r.R*0.06,0.02);svg('circle',{cx:pcx,cy:pcy,r:Math.max(1,(r.R-wall)*sc),fill:P.fig},s);
+ // dimensions (right side)
+ const dxR=x(half(r.Hs))+14,dxR2=Math.max(x(half(H))+14,dxR+80);
+ const vd=(xx,y1,y2,lab)=>{svg('line',{x1:xx,y1:y(y1),x2:xx,y2:y(y2),stroke:P.ink,'stroke-width':1.2,'marker-start':'url(#ar)','marker-end':'url(#ar)'},s);if(lab)svg('text',{x:xx+6,y:(y(y1)+y(y2))/2+5,'font-size':13,fill:P.ink,'font-weight':600,text:lab},s)};
+ const spans=[r.b,r.Do,S.top!=='spring'?r.h:1].filter(v=>v>0).map(v=>v*sc),tight=Math.min(...spans)<16;
+ if(r.b>0)vd(dxR,0,r.b,tight?'':`b ${f(S.b,1)}″`);
+ if(S.top!=='spring'&&r.h>0)vd(dxR,r.b+r.Do,r.Hs,tight?'':`h ${f(S.h,1)}″`);
+ vd(dxR,r.b,r.b+r.Do,tight?'':`Do ${f(r.odIn,2)}″`);
+ if(tight)svg('text',{x:dxR>560?790:dxR+8,'text-anchor':dxR>560?'end':'start',y:y(r.Hs)-8,'font-size':13,fill:P.ink,'font-weight':600,text:`b ${f(S.b,1)}″ · Do ${f(r.odIn,2)}″${S.top!=='spring'?` · h ${f(S.h,1)}″`:''}`},s);
+ vd(Math.min(dxR2,730),0,H,`H ${f(H,2)}′`);
+ // width dim below
+ const by=y(0)+22;svg('line',{x1:x(-B/2),y1:by,x2:x(B/2),y2:by,stroke:P.ink,'stroke-width':1.2,'marker-start':'url(#ar)','marker-end':'url(#ar)'},s);
+ svg('text',{x:cx,y:by+18,'text-anchor':'middle','font-size':13,fill:P.ink,'font-weight':600,text:`B = ${f(B*12,2)} in (Do + 2 × ${f(S.c,1)} in)`},s);
+ // left labels
+ const lx=x(-half(H))-12;
+ svg('text',{x:lx,y:y(r.Hs/2)+5,'text-anchor':'end','font-size':13,fill:P.ink,'font-weight':600,text:`Stone ${f(r.sCY,4)} yd³/LF`},s);
+ if(r.Hb>r.Hs)svg('text',{x:lx,y:y((r.Hs+r.Hb)/2)+5,'text-anchor':'end','font-size':13,fill:P.ink,'font-weight':600,text:`Backfill ${f(r.bCY,4)} yd³/LF`},s);
+ if(r.ts>0)svg('text',{x:lx,y:(y(H)+y(r.Hb))/2+5,'text-anchor':'end','font-size':12,fill:P.ink,text:`restoration ${f(S.ts,1)} in`},s);
+ if(r.fitBad)svg('text',{x:cx,y:y(H)-14,'text-anchor':'middle','font-size':14,fill:P.bad,'font-weight':700,text:'Stone zone extends into the restoration'},s);
+ svg('text',{x:790,y:22,'text-anchor':'end','font-size':12,fill:P.mute,text:`Section to scale${z>0?`; walls ${f(z,2)}H:1V`:'; vertical walls (trench box)'}`},s)}
+
+/* ---------- live proof (Part 1) ---------- */
+function live(S,r){if(!r.valid){AK.steps($('#live'),[{t:'Inputs incomplete',x:'Enter the pipe OD and all trench dimensions.'}]);return}
+ const st=[
+ {t:'Pipe and trench width',tex:`D_o=${tf(r.odIn,3)}\\ \\text{in}=${tf(r.Do,4)}\\ \\text{ft},\\quad B=D_o+2c=${tf(r.odIn,3)}+2(${tf(S.c,2)})=${tf(r.B*12,3)}\\ \\text{in}=${tf(r.B,4)}\\ \\text{ft}`,x:r.p.s==='rcp'?`RCP Wall B: OD = ${r.p.d} + 2 × ${f((r.odIn-r.p.d)/2,2)} in.`:r.p.s==='pvc'?'ASTM D3034 average OD.':'Custom OD.'},
+ {t:'Height of the stone zone',tex:S.top==='spring'?`H_s=b+\\frac{D_o}{2}=${tf(r.b,4)}+${tf(r.R,4)}=${tf(r.Hs,4)}\\ \\text{ft}`:`H_s=b+D_o+h=${tf(r.b,4)}+${tf(r.Do,4)}+${tf(r.h,4)}=${tf(r.Hs,4)}\\ \\text{ft}`},
+ {t:'Gross stone zone area',tex:`A_g=BH_s+zH_s^2=${tf(r.B,4)}(${tf(r.Hs,4)})+${tf(r.z,2)}(${tf(r.Hs,4)})^2=${tf(r.gross,4)}\\ \\text{ft}^2`},
+ {t:'Pipe displacement',tex:`y=H_s-b=${tf(Math.min(r.y,r.Do),4)}\\ \\text{ft},\\quad A_p=R^2\\arccos\\frac{R-y}{R}-(R-y)\\sqrt{2Ry-y^2}=${tf(r.Ap,4)}\\ \\text{ft}^2`,x:r.y>=r.Do-1e-9?`Fully embedded: πD<sub>o</sub>²/4 = ${f(Math.PI*r.Do*r.Do/4,4)} ft².`:S.top==='spring'?`To springline: πD<sub>o</sub>²/8 = ${f(Math.PI*r.Do*r.Do/8,4)} ft².`:''},
+ {t:'Stone per foot',tex:`A_s=${tf(r.gross,4)}-${tf(r.Ap,4)}=${tf(r.As,4)}\\ \\text{ft}^3/\\text{LF}=\\frac{${tf(r.As,4)}}{27}=${tf(r.sCY,5)}\\ \\text{yd}^3/\\text{LF}`},
+ {t:'Backfill per foot',tex:r.Hb>r.Hs?`H_b=H-t_s=${tf(r.H,3)}-${tf(r.ts,3)}=${tf(r.Hb,3)},\\quad A_b=B(H_b-H_s)+z(H_b^2-H_s^2)=${tf(r.Ab,4)}\\ \\text{ft}^3/\\text{LF}=${tf(r.bCY,5)}\\ \\text{yd}^3/\\text{LF}`:`H_b=${tf(r.Hb,3)}\\le H_s=${tf(r.Hs,3)}\\Rightarrow A_b=0`},
+ {t:'Over the run',tex:`V_s=${tf(r.sCY,5)}\\times${tf(S.L,1)}=${tf(r.sCYt,2)}\\ \\text{yd}^3,\\quad T_s=\\frac{${tf(r.As,4)}\\times${tf(S.L,1)}\\times${tf(S.gS,1)}}{2000}(1+${tf(r.fw,3)})=${tf(r.sTo,2)}\\ \\text{tons}`},
+ {t:'Backfill over the run',tex:`V_b=${tf(r.bCYt,2)}\\ \\text{yd}^3,\\quad T_b=\\frac{${tf(r.Ab,4)}\\times${tf(S.L,1)}\\times${tf(S.gB,1)}}{2000}(1+${tf(r.fw,3)})=${tf(r.bTo,2)}\\ \\text{tons}`},
+ {t:'Excavation (for reference)',tex:`A_x=BH+zH^2=${tf(r.Ex,3)}\\ \\text{ft}^3/\\text{LF}=${tf(r.Ex/27,4)}\\ \\text{yd}^3/\\text{LF};\\quad ${tf(r.Ex/27*S.L,1)}\\ \\text{yd}^3\\ \\text{over the run}`}];
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgC(P){const S=APP.S,r=APP.R,o=AK.chartBase(P,'Side clearance c (in)','Stone (yd³/LF)');o.scales.y.min=0;o.scales.x.min=0;o.scales.x.max=24;
+ if(!r.valid)return{type:'line',data:{datasets:[]},options:o};const ds=[];
+ const hs=S.top==='spring'?[null]:[6,12,18,24];
+ hs.forEach((hh,j)=>{const pts=[];for(let c=0;c<=24;c+=0.5){const q=section(r.Do,c/12,r.b,(hh||0)/12,S.top,r.z,r.H,r.ts);pts.push({x:c,y:q.As/27})}
+  ds.push({label:hh==null?'To springline':`h = ${hh} in above crown`,data:pts,borderColor:hh===S.h?P.series[0]:[P.series[2],P.series[3],P.series[4],P.series[5]][j],borderWidth:hh===S.h||hh==null?2.8:1.5,pointRadius:0})});
+ if(S.top!=='spring'&&!hs.includes(S.h)){const pts=[];for(let c=0;c<=24;c+=0.5){const q=section(r.Do,c/12,r.b,r.h,S.top,r.z,r.H,r.ts);pts.push({x:c,y:q.As/27})}ds.push({label:`h = ${f(S.h,1)} in (yours)`,data:pts,borderColor:P.series[0],borderWidth:2.8,pointRadius:0})}
+ ds.push({label:'This design',type:'scatter',data:[{x:S.c,y:r.sCY}],backgroundColor:P.gold,borderColor:P.dark?'#fff':P.navy,pointRadius:7});
+ ds.push({label:`Min clearance ${f(S.minC,1)} in`,data:[{x:S.minC,y:0},{x:S.minC,y:Math.max(...ds[0].data.map(p=>p.y))}],borderColor:P.bad,borderDash:[6,5],borderWidth:1.8,pointRadius:0});
+ return{type:'line',data:{datasets:ds},options:o}}
+function cfgD(P){const S=APP.S,r=APP.R,o=AK.chartBase(P,'Nominal size','yd³ per LF');o.scales.x={...o.scales.x,type:'category'};o.scales.y.min=0;
+ if(!r.valid)return{type:'bar',data:{labels:[],datasets:[]},options:o};
+ const ser=r.p.s==='cus'?PIPES.filter(p=>p.s==='rcp'):PIPES.filter(p=>p.s===r.p.s);
+ const q=ser.map(p=>section(p.od/12,r.c,r.b,r.h,S.top,r.z,r.H,r.ts));const me=ser.map(p=>p===r.p);
+ const bw=me.map(m=>m?3:0),bc=P.dark?'#fff':P.navy;
+ return{type:'bar',data:{labels:ser.map(p=>`${p.d} in`),datasets:[{label:'Stone',data:q.map(x=>x.As/27),backgroundColor:P.series[0],borderColor:bc,borderWidth:bw},{label:'Backfill',data:q.map(x=>x.Ab/27),backgroundColor:P.gold,borderColor:bc,borderWidth:bw},{label:'Pipe displacement',data:q.map(x=>x.Ap/27),backgroundColor:AK.alpha(P.mute,.5),borderColor:bc,borderWidth:bw}]},
+  options:Object.assign(o,{plugins:Object.assign(o.plugins,{title:{display:true,text:r.p.s==='pvc'?'PVC SDR 35 (ASTM D3034)':'RCP Wall B (ASTM C76)',color:P.mute}})})}}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'construction.pipe-bedding',
+ defaults:{proj:'Sample: Maple Avenue sanitary sewer replacement, MH-4 to MH-7',by:'',pipe:4,od:13.2,c:9,b:6,top:'crown',h:12,z:0,H:9,ts:10,L:350,gS:102,gB:125,waste:5,minC:6,minB:6,minH:12},
+ forms:{
+  '#inPipe':[{k:'pipe',label:'Pipe',type:'select',options:PIPES.map((p,i)=>[i,p.t])},
+   {k:'od',label:'Outside diameter',unit:'in',type:'number',min:1,max:200,step:0.01,show:S=>S.pipe===CUS,hint:'Barrel OD from the manufacturer (e.g. ductile iron, HDPE, larger PVC).'}],
+  '#inTr':[{k:'c',label:'Side clearance each side c',unit:'in',type:'range',min:0,max:48,smin:0,smax:24,step:0.5,hint:'Trench width B = OD + 2c at the bottom.'},
+   {k:'b',label:'Bedding below pipe b',unit:'in',type:'range',min:0,max:24,smin:0,smax:18,step:0.5},
+   {k:'top',label:'Stone embedment to',type:'seg',options:[['crown','Above crown'],['spring','Springline']]},
+   {k:'h',label:'Embedment above crown h',unit:'in',type:'range',min:0,max:48,smin:0,smax:36,step:0.5,show:S=>S.top!=='spring'},
+   {k:'z',label:'Trench wall slope z',unit:'H:1V',type:'number',min:0,max:3,step:0.25,hint:'0 for a trench box or sheeting. Slopes are applied from the trench bottom.'}],
+  '#inBf':[{grid:2,fields:[{k:'H',label:'Trench depth',unit:'ft',type:'number',min:0.5,max:40,step:0.25},{k:'ts',label:'Restoration thickness',unit:'in',type:'number',min:0,max:36,step:0.5}]},
+   {html:'<p class="note">Depth is from finished grade to the trench bottom. Backfill runs from the top of stone to the bottom of the restoration (pavement and base).</p>'},
+   {k:'L',label:'Run length',unit:'ft',type:'range',min:1,max:20000,smin:10,smax:2000,step:1}],
+  '#inMat':[{grid:2,fields:[{k:'gS',label:'Stone in place',unit:'lb/ft³',type:'number',min:40,max:200,step:1},{k:'gB',label:'Backfill in place',unit:'lb/ft³',type:'number',min:40,max:200,step:1}]},
+   {k:'waste',label:'Waste allowance',unit:'%',type:'range',min:0,max:50,smin:0,smax:25,step:0.5},
+   {html:'<p class="note">Typical: clean crushed stone about 100 lb/ft³ (1.35 t/yd³); compacted soil aggregate about 125 lb/ft³ (1.7 t/yd³). Replace with supplier and lab values.</p>'}],
+  '#inCrit':[{grid:3,fields:[{k:'minC',label:'Min clearance',unit:'in',type:'number',min:0,max:36,step:0.5},{k:'minB',label:'Min bedding',unit:'in',type:'number',min:0,max:24,step:0.5},{k:'minH',label:'Min over crown',unit:'in',type:'number',min:0,max:36,step:0.5}]},
+   {html:'<p class="note">Sample values. Take the minimums from the project specification, the pipe standard (e.g. ASTM D2321) or the manufacturer.</p>'}]},
+ calc,
+ render(S,r){const W=[];
+  $('#pOut').textContent=r.valid?`OD ${f(r.odIn,2)} in · trench ${f(r.B*12,1)} in wide`:'Outside diameter sets the trench';
+  if(!r.valid){$('#rv').textContent='-';$('#rs').textContent='Enter the pipe OD and all dimensions';$('#rst').hidden=true;AK.kpis($('#kpis'),[]);AK.warns($('#warns'),[{t:'Inputs incomplete: enter a positive OD, depth and run length, and non-negative clearances.',cls:'bad'}]);draw(S,r);return}
+  $('#rv').textContent=f(r.sCY,4);$('#ru').textContent='yd³/LF';
+  $('#rs').textContent=`${f(r.sCYt,1)} yd³ · ${f(r.sTo,1)} tons of stone over ${f(S.L,0)} ft`;
+  if(r.fitBad)W.push({t:`The stone zone (${f(r.Hs,2)} ft) extends above the bottom of the restoration (${f(r.Hb,2)} ft). Reduce the embedment or check the trench depth.`,cls:'bad'});
+  if(r.cBad)W.push({t:`Side clearance ${f(S.c,1)} in is below your ${f(S.minC,1)} in minimum. Widen the trench to ${f(r.odIn+2*S.minC,1)} in.`,cls:'bad'});
+  if(r.bBad)W.push({t:`Bedding ${f(S.b,1)} in is below your ${f(S.minB,1)} in minimum.`,cls:'bad'});
+  if(r.hBad)W.push({t:`Embedment ${f(S.h,1)} in above the crown is below your ${f(S.minH,1)} in minimum.`,cls:'bad'});
+  if(S.top==='spring')W.push('Stone only to the springline: the zone above must be compacted embedment material as the detail requires; it is counted here as backfill.');
+  if(r.B*12<r.odIn+12-1e-9&&!r.cBad)W.push(`Trench width ${f(r.B*12,1)} in leaves under 6 in each side; check that the haunches can be compacted.`);
+  if(r.coverBF<1&&r.fits)W.push(`Only ${f(r.coverBF*12,1)} in between the crown and the restoration. Check cover and loading on the pipe.`);
+  if(!W.length)W.push({t:'Section meets the clearance, bedding and embedment minimums entered.',cls:'ok'});
+  AK.warns($('#warns'),W);const st=$('#rst');st.hidden=false;st.className='status '+(r.bad?'bad':'ok');st.textContent=r.bad?'Does not meet criteria':'Meets criteria';
+  AK.kpis($('#kpis'),[{l:'Stone over run',v:f(r.sCYt,1),u:'yd³'},{l:'Stone with waste',v:f(r.sTo,1),u:'tons'},{l:'Stone per foot',v:f(r.sTLF,3),u:'tons/LF'},{l:'Backfill per foot',v:f(r.bCY,4),u:'yd³/LF'},
+   {l:'Backfill with waste',v:f(r.bTo,1),u:'tons'},{l:'Pipe displacement',v:f(r.pCY,4),u:'yd³/LF'},{l:'Excavation',v:f(r.Ex/27*S.L,1),u:'yd³'}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cC',cfgC);AK.chart('cD',cfgD)},
+ scenarios:{cols:[['OD (in)',(S,r)=>f(r.odIn,2)],['B (in)',(S,r)=>r.valid?f(r.B*12,1):'-'],['b / h (in)',S=>`${f(S.b,1)} / ${S.top==='spring'?'SL':f(S.h,1)}`],['Stone (yd³/LF)',(S,r)=>r.valid?f(r.sCY,4):'-'],['Stone (tons)',(S,r)=>r.valid?f(r.sTo,1):'-'],['Backfill (tons)',(S,r)=>r.valid?f(r.bTo,1):'-']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#sec'),1200);const v=r.valid;
+  const c1=await AK.chartPNG(cfgC,640,260),c2=await AK.chartPNG(cfgD,640,260);
+  return{title:'Pipe Bedding Quantities',short:'Pipe bedding quantities',filename:`Pipe bedding ${S.proj||''}`,
+   headline:{label:'Stone bedding and embedment',value:v?`${f(r.sCY,4)} yd3/LF  (${f(r.sTo,1)} tons)`:'-',side:v?[`${f(r.sCYt,1)} yd3 over ${f(S.L,0)} ft`,`Backfill ${f(r.bCYt,1)} yd3 / ${f(r.bTo,1)} t`,`Trench width ${f(r.B*12,1)} in`]:[]},
+   sections:[{h:'Inputs',kv:[['Pipe',r.p.s==='cus'?`Custom, OD ${f(S.od,2)} in`:r.p.t],['Side clearance each side',`${f(S.c,1)} in`],['Bedding below pipe',`${f(S.b,1)} in`],['Stone embedment',S.top==='spring'?'To springline':`${f(S.h,1)} in above crown`],['Trench wall slope',S.z>0?`${f(S.z,2)}H:1V`:'Vertical (trench box)'],
+     ['Trench depth / restoration',`${f(S.H,2)} ft / ${f(S.ts,1)} in`],['Run length',`${f(S.L,0)} ft`],['Unit weights in place (typical)',`stone ${f(S.gS,0)}, backfill ${f(S.gB,0)} lb/ft3`],['Waste',`${f(S.waste,1)} %`],['Minimums (c / b / h)',`${f(S.minC,1)} / ${f(S.minB,1)} / ${f(S.minH,1)} in`]]},
+    v&&{h:'Results',table:{head:[['Quantity','Per LF (ft3)','Per LF (yd3)','Run (yd3)','Run (tons, with waste)']],body:[['Stone bedding and embedment',f(r.As,4),f(r.sCY,5),f(r.sCYt,2),f(r.sTo,2)],['Trench backfill',f(r.Ab,4),f(r.bCY,5),f(r.bCYt,2),f(r.bTo,2)],['Pipe displacement',f(r.Ap,4),f(r.pCY,5),f(r.pCY*S.L,2),'-'],['Excavation',f(r.Ex,4),f(r.Ex/27,5),f(r.Ex/27*S.L,2),'-']]},right:[1,2,3,4]},
+    fig&&{h:'Trench section',image:fig,caption:'Section drawn to scale; stone zone hatched, backfill above, surface restoration at top.',maxH:250},
+    v&&{h:'Computation',lines:[`1. Do = ${f(r.odIn,3)} in = ${f(r.Do,4)} ft; B = Do + 2c = ${f(r.B*12,3)} in = ${f(r.B,4)} ft`,`2. Hs = ${S.top==='spring'?'b + Do/2':'b + Do + h'} = ${f(r.Hs,4)} ft`,`3. Ag = B Hs + z Hs^2 = ${f(r.gross,4)} ft2`,
+     `4. y = Hs - b = ${f(Math.min(r.y,r.Do),4)} ft; Ap = R^2 acos((R-y)/R) - (R-y) sqrt(2Ry - y^2) = ${f(r.Ap,4)} ft2`,`5. As = Ag - Ap = ${f(r.As,4)} ft3/LF = ${f(r.sCY,5)} yd3/LF`,
+     `6. Hb = H - ts = ${f(r.Hb,3)} ft; Ab = B(Hb - Hs) + z(Hb^2 - Hs^2) = ${f(r.Ab,4)} ft3/LF = ${f(r.bCY,5)} yd3/LF`,
+     `7. Stone: ${f(r.sCY,5)} x ${f(S.L,1)} = ${f(r.sCYt,2)} yd3; T = ${f(r.As,4)} x ${f(S.L,1)} x ${f(S.gS,1)}/2000 x (1+${f(r.fw,3)}) = ${f(r.sTo,2)} t`,
+     `8. Backfill: ${f(r.bCYt,2)} yd3; T = ${f(r.Ab,4)} x ${f(S.L,1)} x ${f(S.gB,1)}/2000 x (1+${f(r.fw,3)}) = ${f(r.bTo,2)} t`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Stone against side clearance',image:{url:c1,w:640,h:260},maxH:200},c2&&{h:'Quantities by pipe size',image:{url:c2,w:640,h:260},maxH:200}],
+   footer:'Neat-line quantity estimate. Trench dimensions, minimums and unit weights are user inputs; confirm against the project specification and supplier data.'}}
+});
+}
+</script>
+</body>
+</html>

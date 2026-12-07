@@ -8,7 +8,7 @@ Engineering calculators for Alaimo Group disciplines. Each calculator includes:
 - The computation, with the inputs substituted into each equation, followed by the derivation, assumptions, limits of applicability and references.
 - PDF output (inputs, results, computation listing, figures), saved scenarios, and links that reproduce a set of inputs.
 
-<!-- COUNTS -->**87 calculators ready** across 9 disciplines, with 21 more on the roadmap.<!-- /COUNTS -->
+<!-- COUNTS -->**91 calculators ready** across 9 disciplines, with 17 more on the roadmap.<!-- /COUNTS -->
 
 ## Calculators
 
@@ -134,7 +134,7 @@ Engineering calculators for Alaimo Group disciplines. Each calculator includes:
 | [Tank volume](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/environmental/tank-volume.html) | Volume of horizontal and vertical tanks at a gauged depth. | UST |
 | [Air emissions estimate](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/environmental/air-emissions.html) | Emissions from activity data and emission factors. | AP-42 |
 
-### Construction Management & Inspection (8 ready)
+### Construction Management & Inspection (12 ready)
 
 | Calculator | What it does | Basis |
 |---|---|---|
@@ -143,8 +143,12 @@ Engineering calculators for Alaimo Group disciplines. Each calculator includes:
 | [Field density & compaction](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/construction/compaction.html) | Percent compaction, moisture window and pass/fail against Proctor. | ASTM D698, D1557 |
 | [OSHA trench sloping](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/construction/trench-sloping.html) | Maximum allowable slopes, benching and top width by soil type. | 29 CFR 1926 Subpart P |
 | [Earned value & performance](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/construction/earned-value.html) | CPI, SPI, estimate at completion and variance. | PMI, AACE |
+| [Rebar takeoff](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/construction/rebar-takeoff.html) | Bar weights, lengths and laps from a bar schedule. | CRSI |
+| [Aggregate & stone quantities](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/construction/aggregate-quantities.html) | Tons and cubic yards of base, bedding and backfill. | Quantities |
 | [Change order pricing](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/construction/change-order.html) | Labor, equipment, materials and markups. | NJ Local Public Contracts |
 | [Liquidated damages & time](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/construction/liquidated-damages.html) | Contract time, extensions and LDs owed. | Contracts |
+| [Production rate & crew sizing](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/construction/production-rate.html) | Duration from quantity, productivity and crew. | Scheduling |
+| [Pipe bedding quantities](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/construction/pipe-bedding.html) | Stone bedding and backfill per foot of trench. | Quantities |
 | [Pay estimate & retainage](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/construction/pay-estimate.html) | Progress payment, retainage and balance to finish. | N.J.S.A. 40A:11-16.3 |
 <!-- /CALCS -->
 

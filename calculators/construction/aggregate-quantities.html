@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aggregate &amp; Stone Quantities | Alaimo Engineering Calculators</title>
+<meta name="description" content="Tons, compacted and loose cubic yards of base, bedding and backfill from area times depth or a trench section, with compaction, moisture and bulking, truckloads and lifts.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+<style>
+.el{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:10px 0;background:var(--soft)}
+.el .elh{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;gap:6px;align-items:center}
+.el .elh.m{grid-template-columns:minmax(0,1fr) auto}
+.el .elg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
+.el label{display:block;font-size:12px;color:var(--mute);font-weight:600}
+.el input,.el select{width:100%;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--card);font-size:15px;min-height:40px}
+.el input[type=number]{text-align:right}
+.el .v{font-size:13px;color:var(--mute);align-self:end;padding-bottom:4px}
+.el .v b{color:var(--navyT);font-variant-numeric:tabular-nums}
+.el .x{min-height:40px;min-width:40px;border:1px solid var(--line);background:transparent;border-radius:6px;color:var(--mute)}
+.el.sel{border-color:var(--gold);box-shadow:inset 4px 0 0 var(--gold)}
+.el .tag{font-size:12px;color:var(--mute);white-space:nowrap}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Construction Management &amp; Inspection</a><span class="sep">/</span><span>Aggregate &amp; stone quantities</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Construction Management &amp; Inspection</div>
+  <h1>Aggregate &amp; stone quantities</h1>
+  <p>Tons, compacted cubic yards and loose cubic yards of base, bedding and backfill from area &times; depth or a trench section, using in-place density, moisture and loose unit weight.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="T=\frac{V_c\,P\,\gamma_{ref}\,(1+w)}{2000}(1+f),\quad V_L=\frac{2000\,T}{\gamma_L}" data-inline></span><small>T in tons; V in ft&sup3; (&divide; 27 for yd&sup3;); &gamma; in lb/ft&sup3;; P compaction; w moisture; f waste</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Items <span id="iOut">Area &times; depth or trench section</span></h2>
+   <div id="inItems"></div>
+   <div class="row" style="margin-top:8px"><button class="btn alt mini" id="addI" type="button">Add item</button></div>
+   <p class="note">Area items: length &times; width &times; compacted depth. Trench items: a layer of compacted thickness t on a bottom width b with side slopes z H:1V; the pipe OD is deducted only if the layer fully encloses the pipe (for partial embedment use the pipe bedding calculator).</p></div>
+  <div class="sec"><h2>Materials <span>Typical values; replace with supplier and lab data</span></h2>
+   <div id="inMats"></div>
+   <p class="note">Reference density: lab maximum dry density (ASTM D698/D1557) for graded materials, or dry-rodded unit weight for open-graded stone with P = 100%. Loose unit weight is as delivered in the truck. All defaults are typical values, not specification values. Bid quantity (optional) is compared with the order tons.</p></div>
+  <div class="sec"><h2>Order and placement <span>Waste, trucks and lifts</span></h2><div id="inOrd"></div></div>
+  <div class="sec"><h2>Figure <span>Item drawn in section</span></h2><div class="fld"><label for="figSel">Item shown in figure</label><select id="figSel"></select></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="sec" viewBox="0 0 800 520" role="img" aria-label="Cross-section of the selected item with compacted and loose thickness"></svg>
+   <div class="qbox"><div class="k" id="rk">Total order quantity</div><div class="q"><span id="rv">-</span><small id="ru">tons</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>How the figure item's tonnage responds to thickness and material, how loose volume depends on bulking, and order tons against bid quantities.</p>
+ <div class="charts">
+  <div class="card"><h3>Tons against thickness</h3><p class="sub">Order tons for the figure item at other compacted thicknesses, for each material in the library. The dot is your design.</p><div class="cfig"><canvas id="cTh"></canvas></div></div>
+  <div class="card"><h3>Loose volume against loose unit weight</h3><p class="sub">Loose yd&sup3; to haul for the figure item as the loose unit weight varies. Tonnage does not change (Theorem 3). Dashed: compacted volume.</p><div class="cfig"><canvas id="cLo"></canvas></div></div>
+  <div class="card"><h3>Order tons by material</h3><p class="sub">Neat in-place tons plus waste for each material, against the bid quantity where entered.</p><div class="cfig"><canvas id="cMat"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. 8 in DGA base" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Geometry</b>Area item: V = L &times; W &times; d. Trench item: V = L(bt + zt&sup2;) &minus; L&pi;D<sub>o</sub>&sup2;/4 when a pipe is deducted. All volumes are compacted, in place. Closed form; no solver.</div>
+  <div><b>2. In-place density</b>&gamma;<sub>d</sub> = P&middot;&gamma;<sub>ref</sub> (dry), &gamma; = &gamma;<sub>d</sub>(1 + w) (as weighed). Each item takes the values of its material.</div>
+  <div><b>3. Quantities</b>Neat tons = V&gamma;/2000; order tons = neat &times; (1 + f). Loose yd&sup3; = 2000T/&gamma;<sub>L</sub>/27. Truckloads = &lceil;T/capacity&rceil; per material. Lifts = &lceil;thickness/max lift&rceil;.</div>
+  <div><b>4. Checks</b>Every item complete; a deducted pipe fits inside the layer; loose unit weight below the in-place unit weight (bulking &ge; 0); order tons against the bid quantity where entered.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) The compacted layer has uniform density equal to the specified percentage of the reference density; overcompaction or undercut is not included. (2) Material is weighed at the moisture content entered; water added on site is not paid by the ton. (3) Dimensions are neat lines; overbreak, subgrade irregularity and tolerance are covered by the waste allowance. (4) The trench walls are planar.</p>
+
+ <div class="thm"><b>1. Mass of a compacted layer.</b> A compacted volume V<sub>c</sub> holds dry solids of weight W<sub>s</sub> = &gamma;<sub>d</sub>V<sub>c</sub>, with &gamma;<sub>d</sub> = P&gamma;<sub>ref</sub>. Moisture content is defined on dry weight, w = W<sub>w</sub>/W<sub>s</sub>, so the weight on the scale ticket is
+  <div class="eq" data-tex="W=W_s+W_w=W_s(1+w)=P\,\gamma_{ref}\,(1+w)\,V_c"></div>
+  Units: (lb/ft&sup3;)(ft&sup3;) = lb, and T = W/(2000 lb/ton).</div>
+
+ <div class="thm"><b>2. The tons-per-yard constant.</b> With V in yd&sup3; and &gamma; in lb/ft&sup3;:
+  <div class="eq" data-tex="\frac{T}{V}=\gamma\ \frac{\text{lb}}{\text{ft}^3}\times27\ \frac{\text{ft}^3}{\text{yd}^3}\times\frac{1\ \text{ton}}{2000\ \text{lb}}=0.0135\,\gamma\ \ \text{tons/yd}^3"></div>
+  For example, 140 lb/ft&sup3; in place gives 1.89 tons/yd&sup3;.</div>
+
+ <div class="thm"><b>3. Theorem: tonnage is independent of the loose unit weight.</b> The same solids and water are in the truck and in the layer (assumption 2), so W = &gamma;<sub>L</sub>V<sub>L</sub> = &gamma;V<sub>c</sub>. Solving for each quantity:
+  <div class="eq" data-tex="T=\frac{\gamma V_c}{2000},\qquad V_L=\frac{\gamma}{\gamma_L}\,V_c,\qquad \frac{\partial T}{\partial\gamma_L}=0\qquad\blacksquare"></div>
+  T depends only on the in-place density, moisture and geometry; the uncertain loose (bulked) unit weight affects only the haul volume. The ratio &gamma;/&gamma;<sub>L</sub> is the loose-to-compacted volume factor (1 + bulking). Measuring and paying aggregate by weight avoids the bulking uncertainty, which is why most specifications do.</div>
+
+ <div class="thm"><b>4. Trench section.</b> A trench with bottom width b and side slopes z (horizontal per unit vertical) has width b + 2zy at height y. Integrating over a layer of thickness t from the bottom:
+  <div class="eq" data-tex="A=\int_0^t (b+2zy)\,dy=bt+zt^2,\qquad A_{net}=bt+zt^2-\frac{\pi D_o^2}{4}"></div>
+  The pipe deduction applies only if 0 &lt; D<sub>o</sub> &le; t and D<sub>o</sub> &le; b, i.e. the pipe lies wholly inside the layer. With z = 0 (trench box or sheeting) the section is a rectangle.</div>
+
+ <div class="thm"><b>5. Sensitivity.</b> Taking logarithms of T = V P &gamma;<sub>ref</sub>(1 + w)(1 + f)/2000:
+  <div class="eq" data-tex="\frac{\delta T}{T}=\frac{\delta V}{V}+\frac{\delta P}{P}+\frac{\delta\gamma_{ref}}{\gamma_{ref}}+\frac{\delta w}{1+w}"></div>
+  Thickness dominates: on a 6 in base, a 1/2 in overrun is +8.3% tonnage, while a 2-point change in moisture is about 2%.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Unit weights, compaction and moisture vary by source, gradation and season. Use the supplier's data and the project's Proctor or rodded unit weight; the defaults are typical values only.</li>
+  <li>Graded aggregate placed over soft subgrade or geotextile is often consumed in excess of neat lines (rutting, pumping). Allow for it in the waste factor or measure by ticket.</li>
+  <li>Payment quantities follow the contract's method of measurement (by ticket weight, by compacted volume, or by plan quantity); this calculator only estimates them.</li>
+  <li>Trench items assume planar walls and a pipe fully within the layer. Bell holes, haunching and partial embedment are handled by the pipe bedding calculator.</li>
+  <li>Truck capacity is a legal and practical load limit; check the hauler's actual payload and the axle weight limits.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>ASTM D698-12(2021), Standard Test Methods for Laboratory Compaction Characteristics of Soil Using Standard Effort.</li>
+  <li>ASTM D1557-12(2021), Standard Test Methods for Laboratory Compaction Characteristics of Soil Using Modified Effort.</li>
+  <li>ASTM C29/C29M-17a, Standard Test Method for Bulk Density ("Unit Weight") and Voids in Aggregate (rodded and loose unit weight).</li>
+  <li>Das, B. M. and Sobhan, K. Principles of Geotechnical Engineering, 9th ed. Cengage, 2018. Ch. 3, weight-volume relationships (w, &gamma;<sub>d</sub> = &gamma;/(1 + w)).</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,$$,f,tf,sig,svg,pal,esc}=AK;
+const num=v=>typeof v==='number'&&Number.isFinite(v);
+const pos=v=>num(v)&&v>0;
+const nn=v=>num(v)&&v>=0;
+
+/* ---------- pure calculation ---------- */
+function matProps(m){const ok=m&&pos(m.ref)&&pos(m.P)&&nn(m.w)&&pos(m.loose);const gd=ok?m.ref*m.P/100:NaN,g=gd*(1+(ok?m.w:0)/100);
+ return{ok,gd,g,gL:ok?m.loose:NaN,tpc:g*27/2000,bulk:ok?g/m.loose:NaN}}
+function itemVol(it){const o={ok:false,V:NaN,A:NaN,t:NaN,pipeBad:false};
+ if(it.mode==='a'){if(pos(it.L)&&pos(it.W)&&pos(it.d)){o.t=it.d/12;o.A=it.W*o.t;o.V=it.L*it.W*o.t;o.ok=true}}
+ else{const D=nn(it.od)?it.od/12:0,z=nn(it.z)?it.z:0;if(pos(it.L)&&pos(it.b)&&pos(it.t)){o.t=it.t;o.Ag=it.b*it.t+z*it.t*it.t;o.Ap=D>0?Math.PI*D*D/4:0;o.pipeBad=D>0&&(D>it.t+1e-9||D>it.b+1e-9);
+  o.A=o.Ag-o.Ap;o.V=it.L*o.A;o.ok=!o.pipeBad&&o.A>0;o.D=D;o.z=z}}
+ return o}
+function calc(S){
+ const fw=S.waste/100,cap=S.truck,lift=S.lift;
+ const MP=(S.mats||[]).map(matProps);
+ const I=(S.items||[]).map((it,i)=>{const g=itemVol(it),mp=MP[it.mat]||{ok:false};const o=Object.assign({i,name:it.name||('Item '+(i+1)),mode:it.mode,mat:it.mat,mp},g);
+  o.ok=g.ok&&mp.ok;o.cy=o.ok?g.V/27:0;o.neat=o.ok?g.V*mp.g/2000:0;o.ord=o.neat*(1+fw);o.looseCY=o.ok?o.ord*2000/mp.gL/27:0;
+  o.lifts=o.ok&&pos(lift)?Math.ceil(g.t*12/lift-1e-9):NaN;return o});
+ const M=(S.mats||[]).map((m,j)=>{const its=I.filter(o=>o.ok&&o.mat===j);const q={j,name:m.name||('Material '+(j+1)),mp:MP[j],used:I.some(o=>o.mat===j),bid:pos(m.bid)?m.bid:0};
+  q.cy=its.reduce((a,o)=>a+o.cy,0);q.neat=its.reduce((a,o)=>a+o.neat,0);q.ord=q.neat*(1+fw);q.looseCY=its.reduce((a,o)=>a+o.looseCY,0);q.loads=pos(cap)?Math.ceil(q.ord/cap-1e-9):NaN;
+  q.over=q.bid>0&&q.ord>q.bid+1e-9;q.pctBid=q.bid>0?q.ord/q.bid*100:NaN;return q});
+ const used=M.filter(q=>q.cy>0);
+ const tot={cy:used.reduce((a,q)=>a+q.cy,0),neat:used.reduce((a,q)=>a+q.neat,0),looseCY:used.reduce((a,q)=>a+q.looseCY,0),loads:used.reduce((a,q)=>a+(q.loads||0),0)};tot.ord=tot.neat*(1+fw);
+ const bad=I.filter(o=>!o.ok),overBid=M.filter(q=>q.over),bulkBad=M.filter(q=>q.used&&q.mp.ok&&q.mp.gL>=q.mp.g);
+ const figI=Math.min(Math.max(0,S.fig|0),Math.max(0,I.length-1));
+ return{I,M,used,tot,fw,cap,lift,bad,overBid,bulkBad,figI,fi:I[figI],anyBid:M.some(q=>q.bid>0&&q.used)}}
+
+/* ---------- figure ---------- */
+function dim(s,P,x1,y1,x2,y2,label,o={}){svg('line',{x1,y1,x2,y2,stroke:P.ink,'stroke-width':1.3,'marker-start':'url(#ar)','marker-end':'url(#ar)'},s);
+ if(y1===y2)svg('text',{x:(x1+x2)/2,y:y1+(o.below?18:-7),'text-anchor':'middle','font-size':o.fs||14,fill:P.ink,'font-weight':600,text:label},s);
+ else svg('text',{x:x1+(o.left?-8:8),y:(y1+y2)/2+5,'text-anchor':o.left?'end':'start','font-size':o.fs||14,fill:P.ink,'font-weight':600,text:label},s)}
+const MCOL=['#b8a27a','#8d8d8d','#c7b9a6','#d9c38f','#a5865f','#7f9aa8'];
+function hatch(s,P,id,col){const pt=svg('pattern',{id,width:10,height:10,patternUnits:'userSpaceOnUse'},s.querySelector('defs'));svg('rect',{width:10,height:10,fill:col},pt);svg('circle',{cx:3,cy:3,r:1.3,fill:P.dark?'#222':'#5d5446','fill-opacity':.55},pt);svg('circle',{cx:8,cy:7.5,r:1,fill:P.dark?'#222':'#5d5446','fill-opacity':.45},pt)}
+function draw(S,r){const P=pal(),s=$('#sec');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const defs=svg('defs',{},s),mk=svg('marker',{id:'ar',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:6,markerHeight:6,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:P.ink},mk);
+ const o=r.fi;const soil=P.dark?'#4a4136':'#d8cbb5';
+ AK.legend($('#legend'),[[MCOL[o?o.mat%6:0],'Compacted layer'],[P.bad,'Loose thickness before compaction',true],[P.mute,'Compacted lifts',true],[soil,'Existing ground']]);
+ if(!o||!o.ok){svg('text',{x:520,y:300,'text-anchor':'middle','font-size':17,fill:P.mute,text:o?`${o.name}: enter all dimensions to draw it`:'Add an item to draw it'},s);return}
+ hatch(s,P,'agg',MCOL[o.mat%6]);
+ /* header and volume blocks, top right */
+ const mp=o.mp,mat=S.mats[o.mat];
+ svg('text',{x:770,y:30,'text-anchor':'end','font-size':16,fill:P.ink,'font-weight':700,text:(o.name.length>42?o.name.slice(0,41)+'…':o.name)},s);
+ svg('text',{x:770,y:50,'text-anchor':'end','font-size':13,fill:P.mute,text:(mat.name.length>26?mat.name.slice(0,25)+'…':mat.name)+' · '+(o.mode==='a'?`${f(S.items[o.i].L,1)} × ${f(S.items[o.i].W,1)} ft × ${f(S.items[o.i].d,1)} in`:`${f(S.items[o.i].L,1)} ft, b ${f(S.items[o.i].b,2)} ft, t ${f(o.t,2)} ft${o.z>0?`, ${f(o.z,2)}H:1V`:''}${o.D>0?`, OD ${f(o.D*12,1)} in`:''}`)},s);
+ const sq=v=>Math.sqrt(v),base=Math.max(o.cy,o.looseCY),k=78/sq(base||1);const a1=k*sq(o.cy),a2=k*sq(o.looseCY);
+ const bx=420,by=150;
+ svg('rect',{x:bx,y:by-a1,width:a1,height:a1,fill:'url(#agg)',stroke:P.ink,'stroke-width':1},s);
+ svg('rect',{x:bx+a1+70,y:by-a2,width:a2,height:a2,fill:MCOL[o.mat%6],'fill-opacity':.45,stroke:P.bad,'stroke-width':1.5,'stroke-dasharray':'6 4'},s);
+ svg('text',{x:bx+a1/2,y:by+18,'text-anchor':'middle','font-size':13,fill:P.ink,'font-weight':600,text:`${f(o.cy,1)} yd³ in place`},s);
+ svg('text',{x:bx+a1+70+a2/2,y:by+18,'text-anchor':'middle','font-size':13,fill:P.ink,'font-weight':600,text:`${f(o.looseCY,1)} yd³ loose`},s);
+ svg('text',{x:bx+a1+35,y:by-a2/2+4,'text-anchor':'middle','font-size':18,fill:P.mute,text:'→'},s);
+ svg('text',{x:770,y:by+40,'text-anchor':'end','font-size':14,fill:P.ink,text:`${f(o.ord,1)} tons with waste · ${f(mp.tpc,3)} t/yd³ in place · ×${f(mp.bulk,3)} loose`},s);
+ /* section, bottom */
+ const SX0=70,SX1=770,SY0=230,SY1=470;
+ if(o.mode==='a'){const it=S.items[o.i],t=o.t,tl=t*mp.bulk;const vs=Math.min(150/tl,600);const hs=(SX1-SX0-130)/it.W;// independent scales
+  const gy=SY1-40,top=gy-t*vs;
+  svg('rect',{x:SX0-20,y:gy,width:SX1-SX0+40,height:SY1-gy+30,fill:soil},s);
+  svg('rect',{x:SX0+20,y:top,width:it.W*hs,height:t*vs,fill:'url(#agg)',stroke:P.ink,'stroke-width':1.2},s);
+  svg('rect',{x:SX0+20,y:gy-tl*vs,width:it.W*hs,height:tl*vs,fill:'none',stroke:P.bad,'stroke-width':1.6,'stroke-dasharray':'7 5'},s);
+  for(let j=1;j<(o.lifts||1);j++){const yy=gy-t*vs*j/o.lifts;svg('line',{x1:SX0+20,y1:yy,x2:SX0+20+it.W*hs,y2:yy,stroke:P.mute,'stroke-width':1,'stroke-dasharray':'3 4'},s)}
+  dim(s,P,SX0+20,gy+22,SX0+20+it.W*hs,gy+22,`W = ${f(it.W,2)} ft`,{below:true});
+  const dx=SX0+20+it.W*hs+22;dim(s,P,dx,gy,dx,top,'',{});svg('text',{x:dx+8,y:top+t*vs/2+5,'text-anchor':'start','font-size':14,fill:P.ink,'font-weight':600,text:`d = ${f(it.d,2)} in`},s);
+  svg('text',{x:SX0+30,y:gy-tl*vs-8,'font-size':13,fill:P.bad,text:`loose ≈ ${f(tl*12,2)} in before compaction`},s);
+  svg('text',{x:SX0+30,y:top+t*vs/2+5,'font-size':13,fill:P.ink,'font-weight':600,text:o.lifts>1?`${o.lifts} lifts`:''},s);
+  svg('text',{x:SX1,y:SY0-12,'text-anchor':'end','font-size':12,fill:P.mute,text:'Section across the width; vertical scale exaggerated'},s)}
+ else{const it=S.items[o.i],t=o.t,z=o.z,b=it.b,Wt=b+2*z*t,dep=t*1.25;const sc=Math.min((SX1-SX0-120)/(Wt+1),(SY1-SY0-30)/dep);
+  const cx=(SX0+SX1)/2+30,gy=SY1-10,topY=gy-dep*sc,x=v=>cx+v*sc,y=v=>gy-v*sc;
+  // ground with trench cut
+  svg('path',{d:`M${SX0-20},${topY} L${x(-Wt/2-z*(dep-t))},${topY} L${x(-b/2)},${y(0)} L${x(b/2)},${y(0)} L${x(Wt/2+z*(dep-t))},${topY} L${SX1+20},${topY} L${SX1+20},${SY1+40} L${SX0-20},${SY1+40} Z`,fill:soil},s);
+  svg('path',{d:`M${x(-b/2)},${y(0)} L${x(b/2)},${y(0)} L${x(b/2+z*t)},${y(t)} L${x(-b/2-z*t)},${y(t)} Z`,fill:'url(#agg)',stroke:P.ink,'stroke-width':1.2},s);
+  for(let j=1;j<(o.lifts||1);j++){const h=t*j/o.lifts;svg('line',{x1:x(-b/2-z*h),y1:y(h),x2:x(b/2+z*h),y2:y(h),stroke:P.mute,'stroke-width':1,'stroke-dasharray':'3 4'},s)}
+  if(o.D>0){svg('circle',{cx:x(0),cy:y(o.D/2),r:o.D/2*sc,fill:P.dark?'#5d6b80':'#9aa5b4',stroke:P.ink,'stroke-width':1.2},s);svg('circle',{cx:x(0),cy:y(o.D/2),r:Math.max(1,(o.D/2-0.15)*sc),fill:P.fig},s)}
+  dim(s,P,x(-b/2),y(0)+22,x(b/2),y(0)+22,`b = ${f(b,2)} ft`,{below:true});
+  dim(s,P,x(b/2+z*t)+24,y(0),x(b/2+z*t)+24,y(t),`t = ${f(t,2)} ft`,{});
+  if(o.lifts>1)svg('text',{x:x(-b/2-z*t)-10,y:y(t/2)+5,'text-anchor':'end','font-size':13,fill:P.ink,'font-weight':600,text:`${o.lifts} lifts`},s);
+  svg('text',{x:SX1,y:SY0-12,'text-anchor':'end','font-size':12,fill:P.mute,text:`Trench section to scale; net area ${f(o.A,3)} ft²`},s)}}
+
+/* ---------- live proof (Part 1) ---------- */
+function live(S,r){const st=[];
+ r.M.filter(q=>q.used).forEach(q=>{const m=S.mats[q.j],mp=q.mp;if(!mp.ok){st.push({t:`Material: ${esc(q.name)}`,x:'<b>Incomplete material properties.</b>'});return}
+  st.push({t:`Material: ${esc(q.name)}`,tex:`\\gamma_d=P\\gamma_{ref}=${tf(m.P/100,3)}\\times${tf(m.ref,1)}=${tf(mp.gd,2)},\\quad \\gamma=\\gamma_d(1+w)=${tf(mp.gd,2)}\\times${tf(1+m.w/100,3)}=${tf(mp.g,2)}\\ \\text{lb/ft}^3`,
+   x:`${f(mp.tpc,3)} tons/yd³ in place; loose-to-compacted volume factor γ/γ<sub>L</sub> = ${f(mp.g,2)}/${f(mp.gL,1)} = ${f(mp.bulk,3)}.`})});
+ r.I.slice(0,10).forEach(o=>{const it=S.items[o.i];if(!o.ok){st.push({t:esc(o.name),x:'<b>Incomplete or invalid</b>; excluded from totals.'});return}
+  const vol=o.mode==='a'?`V=${tf(it.L,2)}\\times${tf(it.W,2)}\\times\\frac{${tf(it.d,2)}}{12}=${tf(o.V,1)}\\ \\text{ft}^3`
+   :`V=${tf(it.L,2)}\\Big[${tf(it.b,2)}(${tf(o.t,2)})${o.z>0?`+${tf(o.z,2)}(${tf(o.t,2)})^2`:''}${o.D>0?`-\\frac{\\pi(${tf(o.D,3)})^2}{4}`:''}\\Big]=${tf(o.V,1)}\\ \\text{ft}^3`;
+  st.push({t:`${esc(o.name)} (${esc(S.mats[o.mat].name)})`,tex:`\\begin{gathered}${vol}=${tf(o.cy,2)}\\ \\text{yd}^3\\\\ T=\\frac{${tf(o.V,1)}\\times${tf(o.mp.g,2)}}{2000}(1+${tf(r.fw,3)})=${tf(o.ord,2)}\\ \\text{tons},\\quad V_L=\\frac{2000\\times${tf(o.ord,2)}}{${tf(o.mp.gL,1)}\\times27}=${tf(o.looseCY,2)}\\ \\text{yd}^3\\end{gathered}`,
+   x:pos(r.lift)?`Lifts: ⌈${f(o.t*12,2)} / ${f(r.lift,1)}⌉ = ${o.lifts}.`:''})});
+ if(r.I.length>10)st.push({t:`Items 11 to ${r.I.length}`,x:'Computed the same way; see the PDF table.'});
+ r.used.forEach(q=>st.push({t:`Total: ${esc(q.name)}`,tex:`T=${tf(q.ord,2)}\\ \\text{tons},\\quad \\text{loads}=\\Big\\lceil\\frac{${tf(q.ord,2)}}{${tf(r.cap,1)}}\\Big\\rceil=${q.loads}`+(q.bid>0?`,\\quad \\frac{T}{T_{bid}}=\\frac{${tf(q.ord,1)}}{${tf(q.bid,1)}}=${tf(q.pctBid,1)}\\%`:'')}));
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgTh(P){const r=APP.R,S=APP.S,o=r.fi,op=AK.chartBase(P,o&&o.mode==='t'?'Layer thickness t (ft)':'Compacted depth d (in)','Order tons');op.scales.y.min=0;
+ if(!o||!o.ok)return{type:'line',data:{datasets:[]},options:op};const it=S.items[o.i],ds=[];
+ const cur=o.mode==='a'?it.d:it.t,xmax=Math.max(cur*2,o.mode==='a'?12:4);
+ S.mats.forEach((m,j)=>{const mp=matProps(m);if(!mp.ok)return;const pts=[];for(let k=0;k<=60;k++){const xv=xmax*k/60,g=itemVol(Object.assign({},it,o.mode==='a'?{d:xv}:{t:xv}));pts.push({x:xv,y:g.ok?g.V*mp.g/2000*(1+r.fw):null})}
+  ds.push({label:m.name,data:pts,borderColor:j===o.mat?P.series[0]:P.series[[2,3,4,5,1,2][j]],borderWidth:j===o.mat?3:1.5,pointRadius:0,spanGaps:false})});
+ ds.push({label:'This design',type:'scatter',data:[{x:cur,y:o.ord}],backgroundColor:P.gold,borderColor:P.dark?'#fff':P.navy,pointRadius:7});
+ op.scales.x.min=0;op.scales.x.max=xmax;op.plugins.title={display:true,text:o.name,color:P.mute};return{type:'line',data:{datasets:ds},options:op}}
+function cfgLo(P){const r=APP.R,o=r.fi,op=AK.chartBase(P,'Loose unit weight γL (lb/ft³)','Volume (yd³)');op.scales.y.min=0;
+ if(!o||!o.ok)return{type:'line',data:{datasets:[]},options:op};const g=o.mp.g,pts=[];
+ for(let k=0;k<=50;k++){const gl=g*(0.6+0.4*k/50);pts.push({x:gl,y:o.ord*2000/gl/27})}
+ return{type:'line',data:{datasets:[{label:'Loose yd³ to haul',data:pts,borderColor:P.series[0],borderWidth:2.6,pointRadius:0},
+  {label:'Compacted yd³ × (1 + f)',data:[{x:pts[0].x,y:o.cy*(1+r.fw)},{x:g,y:o.cy*(1+r.fw)}],borderColor:P.mute,borderDash:[6,5],borderWidth:2,pointRadius:0},
+  {label:'This material',type:'scatter',data:[{x:o.mp.gL,y:o.looseCY}],backgroundColor:P.gold,borderColor:P.dark?'#fff':P.navy,pointRadius:7}]},
+  options:Object.assign(op,{plugins:Object.assign(op.plugins,{title:{display:true,text:`${o.name}: ${f(o.ord,1)} tons at every γL`,color:P.mute}})})}}
+function cfgMat(P){const r=APP.R,op=AK.chartBase(P,'','Tons');op.scales.x={...op.scales.x,type:'category',stacked:true};op.scales.y.stacked=false;op.scales.y.min=0;
+ const U=r.M.filter(q=>q.used);
+ return{type:'bar',data:{labels:U.map(q=>q.name),datasets:[{label:'Neat in place',data:U.map(q=>q.neat),backgroundColor:P.series[0],stack:'a'},{label:`Waste ${f(r.fw*100,1)}%`,data:U.map(q=>q.ord-q.neat),backgroundColor:P.gold,stack:'a'},
+  {label:'Bid quantity',data:U.map(q=>q.bid||null),backgroundColor:AK.alpha(P.mute,.35),borderColor:P.mute,borderWidth:1.5,stack:'b'}]},options:Object.assign(op,{scales:Object.assign(op.scales,{y:Object.assign(op.scales.y,{stacked:true})})})}}
+
+/* ---------- custom inputs ---------- */
+let UPD=()=>{};
+const fld=(id,lab,unit,k,val,step,min)=>`<div><label for="${id}">${lab}${unit?` (${unit})`:''}</label><input id="${id}" type="number" inputmode="decimal" min="${min??0}" step="${step}" data-k="${k}" value="${val??''}"></div>`;
+function buildItems(S){const host=$('#inItems');host.innerHTML='';(S.items||[]).forEach((it,i)=>{const d=document.createElement('div');d.className='el'+(i===(S.fig|0)?' sel':'');
+ d.innerHTML=`<div class="elh"><input type="text" aria-label="Item ${i+1} name" data-t="name" value="${esc(it.name||'')}" placeholder="Item name">
+  <select aria-label="Item ${i+1} material" data-s="mat">${S.mats.map((m,j)=>`<option value="${j}" ${j===it.mat?'selected':''}>${esc(m.name)}</option>`).join('')}</select>
+  <button class="x" type="button" aria-label="Remove item ${i+1}" data-del>&times;</button></div>
+  <div class="elg"><div><label for="i${i}m">Geometry</label><select id="i${i}m" data-s="mode"><option value="a" ${it.mode==='a'?'selected':''}>Area</option><option value="t" ${it.mode==='t'?'selected':''}>Trench</option></select></div>
+  ${it.mode==='a'?fld(`i${i}L`,'Length','ft','L',it.L,1)+fld(`i${i}W`,'Width','ft','W',it.W,0.5)+fld(`i${i}d`,'Depth','in','d',it.d,0.5)
+   :fld(`i${i}L`,'Length','ft','L',it.L,1)+fld(`i${i}b`,'Bottom width b','ft','b',it.b,0.25)+fld(`i${i}t`,'Thickness t','ft','t',it.t,0.25)+fld(`i${i}z`,'Side slope z','H:1V','z',it.z,0.25)+fld(`i${i}o`,'Deduct pipe OD','in','od',it.od,0.5)}
+  <div class="v" data-out="${i}"></div></div>`;
+ d.querySelectorAll('[data-k]').forEach(inp=>inp.addEventListener('input',()=>{it[inp.dataset.k]=inp.value===''?null:parseFloat(inp.value);UPD()}));
+ d.querySelector('[data-t]').addEventListener('input',e=>{it.name=e.target.value;figOpts(S);UPD()});
+ d.querySelectorAll('[data-s]').forEach(sel=>sel.addEventListener('change',()=>{if(sel.dataset.s==='mat')it.mat=parseInt(sel.value,10);else{it.mode=sel.value;if(it.mode==='a'){it.W=it.W??10;it.d=it.d??6}else{it.b=it.b??3;it.t=it.t??1;it.z=it.z??0;it.od=it.od??0}buildItems(S)}UPD()}));
+ d.querySelector('[data-del]').addEventListener('click',()=>{S.items.splice(i,1);if((S.fig|0)>=S.items.length)S.fig=Math.max(0,S.items.length-1);buildItems(S);UPD()});host.appendChild(d)});
+ $('#addI').disabled=(S.items||[]).length>=12;figOpts(S)}
+function buildMats(S){const host=$('#inMats');host.innerHTML='';S.mats.forEach((m,j)=>{const d=document.createElement('div');d.className='el';
+ d.innerHTML=`<div class="elh m"><input type="text" aria-label="Material ${j+1} name" data-t="name" value="${esc(m.name||'')}"><span class="tag" data-used="${j}"></span></div>
+  <div class="elg">${fld(`m${j}r`,'Ref. density','lb/ft³','ref',m.ref,1)+fld(`m${j}p`,'Compaction P','%','P',m.P,0.5)+fld(`m${j}w`,'Moisture w','%','w',m.w,0.5)+fld(`m${j}l`,'Loose unit wt','lb/ft³','loose',m.loose,1)+fld(`m${j}b`,'Bid qty','tons','bid',m.bid,1)}<div class="v" data-mout="${j}"></div></div>`;
+ d.querySelectorAll('[data-k]').forEach(inp=>inp.addEventListener('input',()=>{m[inp.dataset.k]=inp.value===''?null:parseFloat(inp.value);UPD()}));
+ d.querySelector('[data-t]').addEventListener('input',e=>{m.name=e.target.value;$$('#inItems select[data-s=mat]').forEach(sel=>{const o=sel.options[j];if(o)o.textContent=m.name});figOpts(S);UPD()});host.appendChild(d)})}
+function figOpts(S){const sel=$('#figSel');sel.innerHTML=(S.items||[]).map((it,i)=>`<option value="${i}">${esc(it.name||('Item '+(i+1)))}</option>`).join('');sel.value=String(Math.min(S.fig|0,Math.max(0,(S.items||[]).length-1)))}
+
+/* ---------- app ---------- */
+const DEF_MATS=[
+ {name:'Dense-graded aggregate (DGA)',ref:140,P:95,w:5,loose:105,bid:500},
+ {name:'Clean crushed stone (No. 57)',ref:100,P:100,w:2,loose:92,bid:140},
+ {name:'Recycled concrete aggregate',ref:125,P:95,w:7,loose:95,bid:0},
+ {name:'Sand (bedding)',ref:115,P:95,w:6,loose:95,bid:0},
+ {name:'Select fill (soil aggregate)',ref:125,P:95,w:8,loose:100,bid:0}];
+const DEF_I=[
+ {name:'Parking lot base',mat:0,mode:'a',L:120,W:100,d:6,b:3,t:1,z:0,od:0},
+ {name:'Sidewalk base',mat:0,mode:'a',L:400,W:5,d:4,b:3,t:1,z:0,od:0},
+ {name:'Storm pipe bedding (18 in RCP)',mat:1,mode:'t',L:380,W:10,d:6,b:3.5,t:2.5,z:0,od:23},
+ {name:'Storm trench backfill',mat:4,mode:'t',L:380,W:10,d:6,b:3.5,t:4.5,z:0,od:0}];
+const APP=AK.app({key:'construction.aggregate-quantities',
+ defaults:{proj:'Sample: Elm Street storm sewer and municipal lot base',by:'',items:DEF_I,mats:DEF_MATS,waste:5,truck:22,lift:6,fig:0},
+ forms:{'#inOrd':[{k:'waste',label:'Waste and overrun allowance',unit:'%',type:'range',min:0,max:50,smin:0,smax:20,step:0.5,hint:'Covers subgrade loss, overbreak and stockpile waste; 0 for a neat-line quantity.'},
+  {grid:2,fields:[{k:'truck',label:'Truck payload',unit:'tons',type:'number',min:1,max:60,step:0.5},{k:'lift',label:'Max compacted lift',unit:'in',type:'number',min:1,max:24,step:0.5}]},
+  {html:'<p class="note">Payload and lift thickness are sample values: confirm the hauler\'s legal payload and the specification\'s maximum lift.</p>'}]},
+ setup(S,update){UPD=update;buildMats(S);buildItems(S);
+  $('#addI').addEventListener('click',()=>{if(S.items.length>=12)return;S.items.push({name:'Item '+(S.items.length+1),mat:0,mode:'a',L:100,W:10,d:6,b:3,t:1,z:0,od:0});S.fig=S.items.length-1;buildItems(S);update()});
+  $('#figSel').addEventListener('change',e=>{S.fig=parseInt(e.target.value,10)||0;$$('#inItems .el').forEach((el,i)=>el.classList.toggle('sel',i===S.fig));update()})},
+ onSync(S){buildMats(S);buildItems(S)},
+ calc,
+ render(S,r){const T=r.tot;
+  $('#rv').textContent=f(T.ord,1);$('#ru').textContent='tons';
+  $('#rs').textContent=`${f(T.cy,1)} yd³ compacted · ${f(T.looseCY,1)} yd³ loose · ${f(T.loads,0)} loads`;
+  $('#iOut').textContent=`${r.I.length} item${r.I.length===1?'':'s'} · ${r.used.length} material${r.used.length===1?'':'s'}`;
+  r.I.forEach(o=>{const el=$(`[data-out="${o.i}"]`);if(el)el.innerHTML=o.ok?`<b>${f(o.ord,1)} t</b><br>${f(o.cy,1)} yd³${pos(r.lift)?` · ${o.lifts} lift${o.lifts>1?'s':''}`:''}`:o.pipeBad?'<span style="color:var(--bad)">Pipe exceeds layer</span>':'<span style="color:var(--bad)">Incomplete</span>'});
+  r.M.forEach(q=>{const el=$(`[data-mout="${q.j}"]`);if(el)el.innerHTML=q.mp.ok?`<b>${f(q.mp.tpc,3)} t/yd³</b><br>loose ×${f(q.mp.bulk,3)}`:'<span style="color:var(--bad)">Incomplete</span>';
+   const u=$(`[data-used="${q.j}"]`);if(u)u.textContent=q.used?`${f(q.ord,1)} t`:'not used'});
+  const W=[];let bad=false;
+  if(!r.I.length){W.push({t:'Add at least one item.',cls:'bad'});bad=true}
+  r.bad.forEach(o=>{W.push({t:o.pipeBad?`${esc(o.name)}: the pipe OD does not fit inside the layer (t or b smaller than OD). Thicken the layer or use the pipe bedding calculator for partial embedment.`:`${esc(o.name)} is incomplete and is excluded. Enter all dimensions and its material properties.`,cls:'bad'});bad=true});
+  r.bulkBad.forEach(q=>{W.push({t:`${esc(q.name)}: loose unit weight ${f(q.mp.gL,1)} lb/ft³ is not below the in-place ${f(q.mp.g,1)} lb/ft³. Material bulks when loosened; check the inputs.`,cls:'bad'});bad=true});
+  r.overBid.forEach(q=>{W.push({t:`${esc(q.name)}: ${f(q.ord,1)} tons is ${f(q.pctBid-100,1)}% over the ${f(q.bid,1)} ton bid quantity. Check the takeoff, then flag a potential overrun.`,cls:'bad'});bad=true});
+  r.M.filter(q=>q.used&&q.mp.ok&&(q.mp.bulk>1.6)).forEach(q=>W.push(`${esc(q.name)}: loose-to-compacted factor ${f(q.mp.bulk,2)} is high for aggregate; confirm the loose unit weight.`));
+  r.I.filter(o=>o.ok&&o.mode==='a'&&o.t*12<3).forEach(o=>W.push(`${esc(o.name)}: ${f(o.t*12,1)} in is thinner than most aggregate courses can be placed and compacted (about 3 in); check the depth.`));
+  if(!W.length&&r.I.length)W.push({t:r.anyBid?'All items complete; order tons within the bid quantities entered.':'All items complete and unit weights consistent.',cls:'ok'});
+  AK.warns($('#warns'),W);const st=$('#rst');st.hidden=!r.I.length;st.className='status '+(bad?'bad':'ok');
+  st.textContent=bad?(r.overBid.length&&!r.bad.length&&!r.bulkBad.length?'Exceeds bid quantity':'Does not meet checks'):(r.anyBid?'Within bid quantities':'Inputs consistent');
+  AK.kpis($('#kpis'),[{l:'Neat in place',v:f(T.neat,1),u:'tons'},{l:'Compacted volume',v:f(T.cy,1),u:'yd³'},{l:'Loose volume',v:f(T.looseCY,1),u:'yd³'},{l:'Truckloads',v:f(T.loads,0),u:`at ${f(r.cap,1)} t`},
+   ...r.used.slice(0,4).map(q=>({l:q.name,v:f(q.ord,1),u:'tons',cls:q.over?'bad':''}))]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cTh',cfgTh);AK.chart('cLo',cfgLo);AK.chart('cMat',cfgMat)},
+ scenarios:{cols:[['Items',(S,r)=>r.I.length],['Waste (%)',S=>f(S.waste,1)],['Compacted (yd³)',(S,r)=>f(r.tot.cy,1)],['Loose (yd³)',(S,r)=>f(r.tot.looseCY,1)],['Order (tons)',(S,r)=>f(r.tot.ord,1)],['Loads',(S,r)=>f(r.tot.loads,0)]]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#sec'),1200);const T=r.tot;
+  const c1=await AK.chartPNG(cfgTh,640,260),c2=await AK.chartPNG(cfgLo,640,260),c3=await AK.chartPNG(cfgMat,640,260);
+  return{title:'Aggregate & Stone Quantities',short:'Aggregate & stone quantities',filename:`Aggregate quantities ${S.proj||''}`,
+   headline:{label:'Total order quantity (with waste)',value:`${f(T.ord,1)} tons`,side:[`${f(T.cy,1)} yd3 compacted`,`${f(T.looseCY,1)} yd3 loose`,`${f(T.loads,0)} truckloads at ${f(r.cap,1)} t`]},
+   sections:[{h:'Inputs',kv:[['Waste and overrun',`${f(S.waste,1)} %`],['Truck payload',`${f(S.truck,1)} tons (sample; confirm)`],['Max compacted lift',`${f(S.lift,1)} in (sample; confirm)`]]},
+    {h:'Materials (typical values; confirm with supplier and lab)',table:{head:[['Material','Ref (pcf)','P (%)','w (%)','In place (pcf)','t/yd3','Loose (pcf)','Loose factor']],
+     body:S.mats.map((m,j)=>{const mp=r.M[j].mp;return[m.name,f(m.ref,1),f(m.P,1),f(m.w,1),f(mp.g,2),f(mp.tpc,3),f(m.loose,1),f(mp.bulk,3)]})},right:[1,2,3,4,5,6,7]},
+    {h:'Items',table:{head:[['Item','Material','Geometry','Volume (ft3)','Compacted (yd3)','Order (tons)','Loose (yd3)','Lifts']],
+     body:r.I.map(o=>{const it=S.items[o.i];return[o.name,S.mats[o.mat]?S.mats[o.mat].name:'-',it.mode==='a'?`${f(it.L,1)} x ${f(it.W,1)} ft x ${f(it.d,1)} in`:`${f(it.L,1)} ft; b ${f(it.b,2)}, t ${f(it.t,2)} ft${pos(it.z)?`, z ${f(it.z,2)}`:''}${pos(it.od)?`, less OD ${f(it.od,1)} in`:''}`,o.ok?f(o.V,1):'-',o.ok?f(o.cy,2):'-',o.ok?f(o.ord,2):'invalid',o.ok?f(o.looseCY,2):'-',o.ok?String(o.lifts):'-']})},right:[3,4,5,6,7]},
+    {h:'Totals by material',table:{head:[['Material','Compacted (yd3)','Neat (tons)','Order (tons)','Loose (yd3)','Loads','Bid (tons)','% of bid']],body:r.used.map(q=>[q.name,f(q.cy,1),f(q.neat,1),f(q.ord,1),f(q.looseCY,1),f(q.loads,0),q.bid?f(q.bid,1):'-',q.bid?f(q.pctBid,1):'-']),
+     foot:[['Total',f(T.cy,1),f(T.neat,1),f(T.ord,1),f(T.looseCY,1),f(T.loads,0),'','']]},right:[1,2,3,4,5,6,7]},
+    fig&&{h:`Figure: ${r.fi?r.fi.name:''}`,image:fig,caption:'In-place and loose volume blocks (area proportional to volume) and the section of the item; dashed red is the loose thickness before compaction.',maxH:230},
+    {h:'Computation',lines:[...r.M.filter(q=>q.used&&q.mp.ok).map(q=>{const m=S.mats[q.j];return`${q.name}: gd = ${f(m.P/100,3)} x ${f(m.ref,1)} = ${f(q.mp.gd,2)} pcf; g = gd(1+w) = ${f(q.mp.g,2)} pcf; ${f(q.mp.tpc,4)} t/yd3`}),
+     ...r.I.map((o,j)=>o.ok?`${j+1}. ${o.name}: V = ${f(o.V,2)} ft3 = ${f(o.cy,3)} yd3; T = ${f(o.V,2)} x ${f(o.mp.g,2)}/2000 x (1+${f(r.fw,3)}) = ${f(o.ord,3)} t; VL = 2000 x ${f(o.ord,3)}/(${f(o.mp.gL,1)} x 27) = ${f(o.looseCY,3)} yd3`:`${j+1}. ${o.name}: invalid`),
+     ...r.used.map(q=>`${q.name}: ${f(q.ord,2)} t; loads = ceil(${f(q.ord,2)}/${f(r.cap,1)}) = ${q.loads}`)]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Tons against thickness',image:{url:c1,w:640,h:260},maxH:200},c2&&{h:'Loose volume against loose unit weight',image:{url:c2,w:640,h:260},maxH:200},c3&&{h:'Order tons by material',image:{url:c3,w:640,h:260},maxH:200}],
+   footer:'Quantity estimate. Unit weights, compaction, moisture, payload and lift are user inputs or typical values; confirm against supplier data, lab results and the contract method of measurement.'}}
+});
+}
+</script>
+</body>
+</html>

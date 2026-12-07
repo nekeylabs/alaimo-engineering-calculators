@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rebar Takeoff | Alaimo Engineering Calculators</title>
+<meta name="description" content="Reinforcing bar takeoff from a bar schedule: ASTM A615 nominal weights, bar counts from spacing, stock lengths and lap splices, weight by size with a waste allowance.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+<style>
+.el{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:10px 0;background:var(--soft)}
+.el .elh{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,.8fr) minmax(0,1.1fr) auto;gap:6px;align-items:center}
+.el .elg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
+.el label{display:block;font-size:12px;color:var(--mute);font-weight:600}
+.el input,.el select{width:100%;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--card);font-size:15px;min-height:40px}
+.el input[type=number]{text-align:right}
+.el .v{font-size:13px;color:var(--mute);align-self:end;padding-bottom:4px}
+.el .v b{color:var(--navyT);font-variant-numeric:tabular-nums}
+.el .x{min-height:40px;min-width:40px;border:1px solid var(--line);background:transparent;border-radius:6px;color:var(--mute)}
+.el.sel{border-color:var(--gold);box-shadow:inset 4px 0 0 var(--gold)}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Construction Management &amp; Inspection</a><span class="sep">/</span><span>Rebar takeoff</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Construction Management &amp; Inspection</div>
+  <h1>Rebar takeoff</h1>
+  <p>Weight of reinforcing steel from a bar schedule: bar counts from spacing, stock lengths and lap splices, ASTM A615 nominal weights, totals by size and a waste allowance.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="W=(1+f)\sum_i N_i\,\big(L_i+m_i\,\ell_s\big)\,w_i" data-inline></span><small>W in lb; N bars; L and &ell;<sub>s</sub> in ft; m laps per bar; w nominal weight in lb/ft</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Bar schedule <span id="mOut">Marks, size, count or spacing, length</span></h2>
+   <div id="inMarks"></div>
+   <div class="row" style="margin-top:8px"><button class="btn alt mini" id="addM" type="button">Add bar mark</button></div>
+   <p class="note">Length is the straight run of one bar (out-to-out of the run it reinforces). Add hook and bend extensions per bar from the detail. Spacing mode counts bars as &lfloor;over/s&rfloor; + 1, with a bar at each end of the &ldquo;over&rdquo; dimension. Members multiplies the mark (e.g. 2 for two faces).</p></div>
+  <div class="sec"><h2>Stock length and laps <span>Bars longer than stock are lapped</span></h2><div id="inLap"></div></div>
+  <div class="sec"><h2>Allowances <span>Waste and steel intensity</span></h2><div id="inAll"></div></div>
+  <div class="sec"><h2>Spacing checks <span>Applied to marks entered by spacing</span></h2><div id="inChk"></div></div>
+  <div class="sec"><h2>Figure <span>Mark drawn in plan</span></h2><div class="fld"><label for="figSel">Mark shown in figure</label><select id="figSel"></select></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="sec" viewBox="0 0 800 520" role="img" aria-label="Plan of the selected bar mark with stock-length pieces and lap splices"></svg>
+   <div class="qbox"><div class="k" id="rk">Total weight with waste</div><div class="q"><span id="rv">-</span><small id="ru">lb</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>Weight by bar size, the lap overhead that stock length imposes, and the effect of spacing on the figure mark.</p>
+ <div class="charts">
+  <div class="card"><h3>Weight by bar size</h3><p class="sub">Straight bar, lap splices and waste allowance for each size in the schedule.</p><div class="cfig"><canvas id="cSz"></canvas></div></div>
+  <div class="card"><h3>Lap overhead against run length</h3><p class="sub">Extra steel in laps as a percentage of run length for the figure mark's size and lap, by stock length. Dashed: the upper bound &ell;/(L<sub>s</sub> &minus; &ell;) for your stock length. The dot is the mark.</p><div class="cfig"><canvas id="cLap"></canvas></div></div>
+  <div class="card"><h3>Mark weight against spacing</h3><p class="sub">Weight of the figure mark (or the first spaced mark) against bar spacing for its size and the sizes either side. The dot is the current design.</p><div class="cfig"><canvas id="cSp"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. 60 ft stock, 48 db laps" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Bar properties</b>Nominal diameter d<sub>b</sub> and weight w per foot are looked up from ASTM A615 Table 1 by bar number (#3 to #11, #14, #18). No interpolation.</div>
+  <div><b>2. Bar count</b>Count mode uses the number entered. Spacing mode uses n = &lfloor;W<sub>d</sub>/s&rfloor; + 1 (a 10<sup>-9</sup> tolerance stops 120/12 rounding down to 9.999). The count is multiplied by the number of identical members.</div>
+  <div><b>3. Bar length and laps</b>L = straight length + hook/bend extensions. Lap length &ell; = k&middot;d<sub>b</sub>, rounded up to the next whole inch. If L &gt; L<sub>s</sub>, the bar is made from n<sub>p</sub> = &lceil;(L &minus; &ell;)/(L<sub>s</sub> &minus; &ell;)&rceil; pieces with m = n<sub>p</sub> &minus; 1 laps. Closed form; no solver is needed.</div>
+  <div><b>4. Weight</b>Weight per mark = N(L + m&ell;)w. Marks are summed by size; the waste allowance f is applied to the total.</div>
+  <div><b>5. Checks</b>Each spaced mark: s &le; your maximum spacing and clear spacing s &minus; d<sub>b</sub> &ge; your minimum. Schedule: lap shorter than stock length, all dimensions present. The chip reports these checks only; it is not a code check of the design.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Bars are straight runs plus user-entered hook and bend extensions; bend deductions are ignored, which slightly overstates weight. (2) Weight is the ASTM nominal weight, not the actual (heat) weight, which A615 allows to vary within a tolerance. (3) Laps are contact lap splices of one length per bar size; mechanical splices are not modelled. (4) Spaced bars include a bar at each end of the distribution dimension.</p>
+
+ <div class="thm"><b>1. Nominal weight from the plain-round-bar definition.</b> ASTM A615 defines a deformed bar's nominal dimensions as those of a plain round bar with the same weight per foot. For steel of unit weight &gamma;<sub>s</sub>:
+  <div class="eq" data-tex="w=\gamma_s\,\frac{\pi d_b^2}{4}\times 12\ \tfrac{\text{in}}{\text{ft}}"></div>
+  With the tabulated #8 bar (d<sub>b</sub> = 1.000 in, w = 2.670 lb/ft), &gamma;<sub>s</sub> = 2.670/(12&pi;/4) = 0.2833 lb/in&sup3; = 489.5 lb/ft&sup3;. Units: (lb/in&sup3;)(in&sup2;)(in/ft) = lb/ft. Hence
+  <div class="eq" data-tex="w\approx 2.670\,d_b^{2}\quad(\text{lb/ft},\ d_b\ \text{in inches})"></div>
+  Check: #9, 2.670 &times; 1.128&sup2; = 3.397 lb/ft against 3.400 tabulated; #14, 2.670 &times; 1.693&sup2; = 7.653 against 7.650. The table is internally consistent to 0.2%.</div>
+
+ <div class="thm"><b>2. Bar count from spacing.</b> Bars at uniform spacing s along a dimension W<sub>d</sub>, starting with one at the origin, sit at 0, s, 2s, &hellip;, js with js &le; W<sub>d</sub>. The largest j is &lfloor;W<sub>d</sub>/s&rfloor;, so
+  <div class="eq" data-tex="n=\Big\lfloor\frac{W_d}{s}\Big\rfloor+1"></div>
+  If W<sub>d</sub>/s is not an integer the last space is short; most specifications want it no larger than s, which this count satisfies.</div>
+
+ <div class="thm"><b>3. Theorem: minimum number of stock pieces.</b> A run of length L is built from n<sub>p</sub> pieces no longer than L<sub>s</sub>, joined by n<sub>p</sub> &minus; 1 laps of length &ell; &lt; L<sub>s</sub>. The covered length is at most n<sub>p</sub>L<sub>s</sub> &minus; (n<sub>p</sub> &minus; 1)&ell;, which must be at least L:
+  <div class="eq" data-tex="n_pL_s-(n_p-1)\ell\ge L\iff n_p(L_s-\ell)\ge L-\ell\iff n_p\ge\frac{L-\ell}{L_s-\ell}"></div>
+  The smallest integer satisfying this is n<sub>p</sub> = &lceil;(L &minus; &ell;)/(L<sub>s</sub> &minus; &ell;)&rceil;, and it is achievable by using full stock pieces and cutting the last one to suit. The steel length is L + (n<sub>p</sub> &minus; 1)&ell; regardless of how the cuts are arranged. &#8718;</div>
+
+ <div class="thm"><b>4. Theorem: lap overhead is bounded by &ell;/(L<sub>s</sub> &minus; &ell;).</b> From Theorem 3, n<sub>p</sub> &minus; 1 &lt; (L &minus; &ell;)/(L<sub>s</sub> &minus; &ell;), so for L &gt; L<sub>s</sub>
+  <div class="eq" data-tex="\frac{(n_p-1)\,\ell}{L}<\frac{\ell}{L_s-\ell}\cdot\frac{L-\ell}{L}<\frac{\ell}{L_s-\ell}\qquad\blacksquare"></div>
+  Example: a 30 in lap with 40 ft stock adds less than 2.5/37.5 = 6.7% to a long run; with 60 ft stock, less than 4.3%. The overhead jumps at each L = L<sub>s</sub> + j(L<sub>s</sub> &minus; &ell;) and then decays, giving the sawtooth in the chart.</div>
+
+ <div class="thm"><b>5. Totals, waste and intensity.</b> Summing marks by size and applying the waste fraction f:
+  <div class="eq" data-tex="W_{order}=(1+f)\sum_i N_i\,(L_i+m_i\ell_i)\,w_i,\qquad \text{tons}=\frac{W_{order}}{2000\ \text{lb/ton}},\qquad \rho=\frac{W_{net}}{V_c}\ \ (\text{lb/yd}^3)"></div>
+  The intensity &rho; against the concrete volume is a useful check on a takeoff: a value far from similar elements on past jobs usually means a missed or duplicated mark.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>This is a quantity takeoff, not a detailing or design check. Lap length, hooks, spacing limits and cover come from the drawings or ACI 318; enter them, the calculator does not compute them.</li>
+  <li>Bent bars: the entered extension is added to the straight length. Fabricators measure bent bars out-to-out and deduct for bends, so weights may differ by a few percent from a shop schedule.</li>
+  <li>Laps at staggered locations, mechanical couplers, end-bearing splices and welded splices are not modelled. #14 and #18 bars are normally not lap spliced; use couplers and set the length within stock.</li>
+  <li>Weights are the A615 inch-pound nominal weights. For bars to another specification, confirm its table. Epoxy coating and galvanising add a small weight not counted here. Metric (soft-metric designation) bars are covered only through the equivalent inch-pound number.</li>
+  <li>Stock lengths, waste and fabrication drops vary by supplier. Payment quantities follow the contract's method of measurement, which often excludes laps not shown on the plans and waste.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>ASTM International. ASTM A615/A615M-18&epsilon;1, Standard Specification for Deformed and Plain Carbon-Steel Bars for Concrete Reinforcement. Table 1, deformed bar designation numbers, nominal weights and dimensions.</li>
+  <li>American Concrete Institute (2019). ACI 318-19, Building Code Requirements for Structural Concrete. Chapter 25, reinforcement details (spacing, development and splices).</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,$$,f,tf,sig,svg,pal,esc}=AK;
+/* ASTM A615 Table 1: bar no., nominal diameter (in), area (in2), nominal weight (lb/ft) */
+const BARS=[[3,0.375,0.11,0.376],[4,0.500,0.20,0.668],[5,0.625,0.31,1.043],[6,0.750,0.44,1.502],[7,0.875,0.60,2.044],[8,1.000,0.79,2.670],[9,1.128,1.00,3.400],[10,1.270,1.27,4.303],[11,1.410,1.56,5.313],[14,1.693,2.25,7.650],[18,2.257,4.00,13.600]];
+const BAR=n=>BARS.find(b=>b[0]===n);
+const num=v=>typeof v==='number'&&Number.isFinite(v);
+const pos=v=>num(v)&&v>0;
+
+/* ---------- pure calculation ---------- */
+function lapPieces(L,Ls,lap){if(!(L>0))return NaN;if(L<=Ls+1e-9)return 1;if(!(lap<Ls))return NaN;return Math.ceil((L-lap)/(Ls-lap)-1e-9)}
+function calc(S){
+ const Ls=S.stock,k=S.lapK,fw=S.waste/100;
+ const M=(S.marks||[]).map((m,i)=>{const b=BAR(m.sz),o={i,id:m.id||('M'+(i+1)),sz:m.sz,mode:m.mode,ok:false};if(!b)return o;
+  o.db=b[1];o.A=b[2];o.w=b[3];o.lapIn=Math.ceil(k*o.db-1e-9);o.lap=o.lapIn/12;
+  o.nPer=m.mode==='s'?(pos(m.s)&&num(m.over)&&m.over>=0?Math.floor(m.over*12/m.s+1e-9)+1:NaN):(num(m.n)&&m.n>=1?Math.floor(m.n):NaN);
+  o.mult=num(m.mult)&&m.mult>=1?Math.floor(m.mult):NaN;o.cnt=o.nPer*o.mult;
+  o.L0=m.len;o.ext=num(m.ext)&&m.ext>=0?m.ext:0;o.L=pos(m.len)?m.len+o.ext/12:NaN;
+  o.np=lapPieces(o.L,Ls,o.lap);o.m=o.np-1;o.Lt=o.L+o.m*o.lap;
+  o.ok=[o.cnt,o.Lt].every(Number.isFinite)&&o.cnt>0;o.lapBad=o.L>Ls&&!(o.lap<Ls);
+  o.totL=o.ok?o.cnt*o.Lt:0;o.wt=o.totL*o.w;o.lapWt=o.ok?o.cnt*o.m*o.lap*o.w:0;o.pieces=o.ok?o.cnt*o.np:0;o.laps=o.ok?o.cnt*o.m:0;
+  if(m.mode==='s'&&pos(m.s)){o.s=m.s;o.over=m.over;o.clear=m.s-o.db;o.sBad=m.s>S.smax+1e-9;o.cBad=o.clear<S.minClear-1e-9}
+  return o});
+ const by={};M.filter(o=>o.ok).forEach(o=>{const q=by[o.sz]||(by[o.sz]={sz:o.sz,w:o.w,len:0,wt:0,lapWt:0,pieces:0,laps:0});q.len+=o.totL;q.wt+=o.wt;q.lapWt+=o.lapWt;q.pieces+=o.pieces;q.laps+=o.laps});
+ const sizes=Object.values(by).sort((a,b)=>a.sz-b.sz);sizes.forEach(q=>{q.waste=q.wt*fw;q.ord=q.wt+q.waste});
+ const net=sizes.reduce((a,q)=>a+q.wt,0),lapWt=sizes.reduce((a,q)=>a+q.lapWt,0),len=sizes.reduce((a,q)=>a+q.len,0);
+ const waste=net*fw,ord=net+waste,pieces=sizes.reduce((a,q)=>a+q.pieces,0),laps=sizes.reduce((a,q)=>a+q.laps,0);
+ const bad=M.filter(o=>!o.ok),sBad=M.filter(o=>o.ok&&(o.sBad||o.cBad)),lapBad=M.filter(o=>o.lapBad);
+ const figI=Math.min(Math.max(0,S.fig|0),Math.max(0,M.length-1));
+ return{M,sizes,net,lapWt,len,waste,ord,tons:ord/2000,pieces,laps,fw,Ls,k,bad,sBad,lapBad,nOk:M.length-bad.length,
+  lapPct:net>0?lapWt/(net-lapWt)*100:NaN,rho:pos(S.cy)?net/S.cy:NaN,figI,fm:M[figI]}}
+
+/* ---------- figure ---------- */
+function dim(s,P,x1,y1,x2,y2,label,opt={}){const d=svg('line',{x1,y1,x2,y2,stroke:P.ink,'stroke-width':1.3,'marker-start':'url(#ar)','marker-end':'url(#ar)'},s);
+ const mx=(x1+x2)/2,my=(y1+y2)/2;if(y1===y2)svg('text',{x:mx,y:my-(opt.below?-16:7),'text-anchor':'middle','font-size':opt.fs||14,fill:P.ink,'font-weight':600,text:label},s);
+ else{const t=svg('text',{x:mx+(opt.left?-8:8),y:my+5,'text-anchor':opt.left?'end':'start','font-size':opt.fs||14,fill:P.ink,'font-weight':600,text:label},s)}return d}
+function draw(S,r){const P=pal(),s=$('#sec');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const defs=svg('defs',{},s),mk=svg('marker',{id:'ar',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:6,markerHeight:6,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:P.ink},mk);
+ const steel=P.dark?'#d1d7e0':'#3b4656',lapC=P.gold,conc=P.dark?'#2d3746':'#e4dfd4';
+ const o=r.fm;
+ if(!o||!o.ok){svg('text',{x:520,y:300,'text-anchor':'middle','font-size':17,fill:P.mute,text:o?`Mark ${o.id}: enter all dimensions to draw it`:'Add a bar mark to draw it'},s);legendSet(P);return}
+ /* --- top right: one bar made of stock pieces --- */
+ const X0=400,X1=770,y0=96;const sc=(X1-X0)/o.Lt;
+ svg('text',{x:X1,y:30,'text-anchor':'end','font-size':16,fill:P.ink,'font-weight':700,text:`Mark ${o.id} · #${o.sz} · ${o.cnt} bar${o.cnt===1?'':'s'} · ${f(o.Lt,2)} ft each`},s);
+ svg('text',{x:X1,y:50,'text-anchor':'end','font-size':13,fill:P.mute,text:o.np>1?`${o.np} pieces from ${r.Ls} ft stock, ${o.m} lap${o.m===1?'':'s'} of ${o.lapIn} in (${f(r.k,0)} db)`:`Within ${r.Ls} ft stock length, no laps`},s);
+ let x=0;for(let p=0;p<o.np;p++){const len=p<o.np-1?r.Ls:o.Lt-x,yy=y0+(p%2)*9;
+  svg('line',{x1:X0+x*sc,y1:yy,x2:X0+(x+len)*sc,y2:yy,stroke:steel,'stroke-width':Math.max(3,Math.min(7,o.db*7)),'stroke-linecap':'round'},s);
+  if(p<o.np-1)svg('rect',{x:X0+(x+len-o.lap)*sc,y:y0-8,width:Math.max(2,o.lap*sc),height:25,fill:lapC,'fill-opacity':.45,stroke:lapC},s);
+  x+=len-o.lap}
+ dim(s,P,X0,y0+34,X1,y0+34,`L + m·ℓ = ${f(o.Lt,2)} ft`,{below:true,fs:13});
+ if(o.np>1){const xl=X0+(r.Ls-o.lap)*sc;svg('text',{x:xl+Math.max(2,o.lap*sc)/2,y:y0-14,'text-anchor':'middle','font-size':12,fill:P.goldT||P.gold,'font-weight':600,text:`lap ${o.lapIn} in`},s)}
+ /* --- plan of the mark: bars parallel to x, spread over y --- */
+ const PX0=70,PX1=770,PY0=215,PY1=465,W=PX1-PX0,H=PY1-PY0;
+ const over=o.mode==='s'?o.over:Math.max(0,(o.nPer-1));// count mode: unit spacing, schematic
+ const nDraw=o.nPer,step=nDraw>60?Math.ceil(nDraw/60):1;
+ svg('rect',{x:PX0-14,y:PY0-14,width:W+28,height:H+28,fill:conc,stroke:P.line,'stroke-width':1.5,rx:3},s);
+ const yOf=j=>nDraw<=1?PY0+H/2:PY0+H*j/(nDraw-1);
+ for(let j=0;j<nDraw;j+=step){const yy=yOf(j);let xx=0;
+  for(let p=0;p<o.np;p++){const len=p<o.np-1?r.Ls:o.Lt-xx,off=(p%2)*3;
+   svg('line',{x1:PX0+xx/o.Lt*W,y1:yy+off,x2:PX0+(xx+len)/o.Lt*W,y2:yy+off,stroke:steel,'stroke-width':nDraw>30?1.6:2.6},s);
+   if(p<o.np-1)svg('rect',{x:PX0+(xx+len-o.lap)/o.Lt*W,y:yy-3,width:Math.max(2,o.lap/o.Lt*W),height:9,fill:lapC,'fill-opacity':.7},s);
+   xx+=len-o.lap}}
+ if(nDraw-1>0&&(nDraw-1)%step!==0){const yy=yOf(nDraw-1);svg('line',{x1:PX0,y1:yy,x2:PX1,y2:yy,stroke:steel,'stroke-width':1.6},s)}
+ dim(s,P,PX0,PY1+32,PX1,PY1+32,`Bar length ${f(o.Lt,2)} ft (straight ${f(o.L0,2)} ft${o.ext>0?` + ${f(o.ext,0)} in hooks`:''}${o.m>0?` + ${o.m} × ${o.lapIn} in laps`:''})`,{below:false,fs:13});
+ if(o.mode==='s')dim(s,P,PX0-34,PY0,PX0-34,PY1,'',{});
+ const lbl=o.mode==='s'?[`${f(o.over,2)} ft`,`#${o.sz} @ ${f(o.s,1)} in`,`n = ${o.nPer}`]:[`${o.nPer} bar${o.nPer===1?'':'s'}`,'(count)'];
+ lbl.forEach((t,i)=>svg('text',{x:PX0-42,y:PY0+H/2-8+i*17,'text-anchor':'end','font-size':13,fill:P.ink,'font-weight':i?400:600,text:t},s));
+ if(o.mult>1)svg('text',{x:PX1,y:PY0-22,'text-anchor':'end','font-size':13,fill:P.mute,text:`× ${o.mult} members = ${o.cnt} bars`},s);
+ if(step>1)svg('text',{x:PX0,y:PY0-22,'font-size':12,fill:P.mute,text:`every ${step}${step===2?'nd':step===3?'rd':'th'} bar drawn`},s);
+ legendSet(P)}
+function legendSet(P){AK.legend($('#legend'),[[P.dark?'#d1d7e0':'#3b4656','Reinforcing bar'],[P.gold,'Lap splice'],[P.dark?'#2d3746':'#e4dfd4','Concrete element (schematic, lengths to scale along each axis)']])}
+
+/* ---------- live proof (Part 1) ---------- */
+function live(S,r){const st=[];
+ st.push({t:'Lap length',tex:`\\ell=k\\,d_b\\ \\text{rounded up to 1 in};\\quad k=${tf(r.k,0)}`,x:'Lap lengths by size: '+[...new Set(r.M.filter(o=>o.db).map(o=>o.sz))].sort((a,b)=>a-b).map(z=>{const b=BAR(z);return`#${z}: ${f(r.k,0)} × ${b[1].toFixed(3)} = ${f(r.k*b[1],2)} → ${Math.ceil(r.k*b[1]-1e-9)} in`}).join('; ')+'.'});
+ r.M.slice(0,10).forEach(o=>{if(!o.ok){st.push({t:`Mark ${esc(o.id)}`,x:'<b>Incomplete:</b> enter count or spacing, length and members.'});return}
+  const cnt=o.mode==='s'?`n=\\Big\\lfloor\\frac{${tf(o.over,2)}\\times12}{${tf(o.s,2)}}\\Big\\rfloor+1=${o.nPer}`:`n=${o.nPer}`;
+  const pcs=o.np>1?`n_p=\\Big\\lceil\\frac{${tf(o.L,3)}-${tf(o.lap,3)}}{${tf(r.Ls,0)}-${tf(o.lap,3)}}\\Big\\rceil=${o.np},\\ m=${o.m}`:`L=${tf(o.L,3)}\\le L_s\\Rightarrow m=0`;
+  st.push({t:`Mark ${esc(o.id)}: #${o.sz}, w = ${o.w.toFixed(3)} lb/ft`,tex:`\\begin{gathered}${cnt},\\quad N=${o.nPer}\\times${o.mult}=${o.cnt};\\quad ${pcs}\\\\ W=${o.cnt}\\,(${tf(o.L,3)}+${o.m}\\times${tf(o.lap,3)})\\times${o.w.toFixed(3)}=${tf(o.wt,1)}\\ \\text{lb}\\end{gathered}`,
+   x:`L = ${f(o.L0,2)} ft + ${f(o.ext,0)} in hooks = ${f(o.L,3)} ft.`+(o.s?` Clear spacing ${f(o.clear,2)} in.`:'')})});
+ if(r.M.length>10)st.push({t:`Marks 11 to ${r.M.length}`,x:'Computed the same way; see the PDF table.'});
+ if(r.sizes.length)st.push({t:'Totals by size',tex:r.sizes.map(q=>`\\#${q.sz}:\\ ${tf(q.len,1)}\\ \\text{ft}\\times${q.w.toFixed(3)}=${tf(q.wt,0)}\\ \\text{lb}`).join(',\\quad ')});
+ st.push({t:'Waste allowance and order weight',tex:`W_{order}=(1+${tf(r.fw,3)})\\times${tf(r.net,1)}=${tf(r.ord,1)}\\ \\text{lb}=${tf(r.tons,2)}\\ \\text{tons}`,x:`Lap splices account for ${f(r.lapWt,0)} lb (${f(r.lapPct,1)}% over straight bar).`});
+ if(pos(S.cy))st.push({t:'Steel intensity',tex:`\\rho=\\frac{${tf(r.net,0)}}{${tf(S.cy,1)}}=${tf(r.rho,1)}\\ \\text{lb/yd}^3`,x:'Net weight (before waste) over the concrete volume entered.'});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgSz(P){const r=APP.R,o=AK.chartBase(P,'Bar size','Weight (lb)');o.scales.x={...o.scales.x,type:'category',stacked:true};o.scales.y.stacked=true;o.scales.y.min=0;
+ const L=r.sizes.map(q=>'#'+q.sz);
+ return{type:'bar',data:{labels:L,datasets:[{label:'Straight bar and hooks',data:r.sizes.map(q=>q.wt-q.lapWt),backgroundColor:P.series[0]},{label:'Lap splices',data:r.sizes.map(q=>q.lapWt),backgroundColor:P.gold},{label:`Waste ${f(r.fw*100,1)}%`,data:r.sizes.map(q=>q.waste),backgroundColor:AK.alpha(P.mute,.45)}]},options:o}}
+function cfgLap(P){const r=APP.R,m=r.fm&&r.fm.db?r.fm:r.M.find(x=>x.db);const o=AK.chartBase(P,'Run length L (ft)','Lap overhead (% of L)');o.scales.x.min=0;o.scales.y.min=0;
+ if(m)o.scales.x.max=Math.ceil(Math.max(150,(m.L||0)*1.3)/10)*10;
+ if(!m)return{type:'line',data:{datasets:[]},options:o};
+ const lap=m.lap,Lmax=o.scales.x.max,ds=[];
+ [20,30,40,60].forEach((Ls,j)=>{if(lap>=Ls)return;const pts=[];for(let i=0;i<=600;i++){const L=Lmax*i/600,np=lapPieces(L,Ls,lap);pts.push({x:L,y:L>0?(np-1)*lap/L*100:0})}
+  ds.push({label:`${Ls} ft stock`,data:pts,borderColor:Ls===r.Ls?P.series[0]:[P.series[2],P.series[3],P.series[4],P.series[5]][j],borderWidth:Ls===r.Ls?2.8:1.5,pointRadius:0})});
+ if(lap<r.Ls)ds.push({label:`Bound ℓ/(Ls − ℓ), ${r.Ls} ft`,data:[{x:0,y:lap/(r.Ls-lap)*100},{x:Lmax,y:lap/(r.Ls-lap)*100}],borderColor:P.bad,borderDash:[6,5],borderWidth:1.8,pointRadius:0});
+ if(m.ok)ds.push({label:`Mark ${m.id}`,type:'scatter',data:[{x:m.L,y:m.m*m.lap/m.L*100}],backgroundColor:P.gold,borderColor:P.dark?'#fff':P.navy,pointRadius:7});
+ o.plugins.title={display:true,text:`#${m.sz}, lap ${m.lapIn} in`,color:P.mute};
+ return{type:'line',data:{datasets:ds},options:o}}
+function cfgSp(P){const r=APP.R,S=APP.S,m=r.fm&&r.fm.ok&&r.fm.mode==='s'?r.fm:r.M.find(x=>x.ok&&x.mode==='s');const o=AK.chartBase(P,'Spacing s (in)','Mark weight (lb)');o.scales.y.min=0;
+ if(!m)return{type:'line',data:{datasets:[]},options:o};
+ const i=BARS.findIndex(b=>b[0]===m.sz),bs=[BARS[i-1],BARS[i],BARS[i+1]].filter(Boolean),ds=[];
+ bs.forEach((b,j)=>{const lap=Math.ceil(r.k*b[1]-1e-9)/12,np=lapPieces(m.L,r.Ls,lap),Lt=m.L+(np-1)*lap,pts=[];
+  for(let s=3;s<=24.001;s+=0.25){const n=Math.floor(m.over*12/s+1e-9)+1;pts.push({x:s,y:n*m.mult*Lt*b[3]})}
+  ds.push({label:`#${b[0]}`,data:pts,borderColor:b[0]===m.sz?P.series[0]:[P.series[2],P.series[0],P.series[3]][j],borderWidth:b[0]===m.sz?2.8:1.5,pointRadius:0,stepped:true})});
+ ds.push({label:`Mark ${m.id}`,type:'scatter',data:[{x:m.s,y:m.wt}],backgroundColor:P.gold,borderColor:P.dark?'#fff':P.navy,pointRadius:7});
+ ds.push({label:`Max spacing ${f(S.smax,1)} in`,data:[{x:S.smax,y:0},{x:S.smax,y:Math.max(...ds[0].data.map(p=>p.y))}],borderColor:P.bad,borderDash:[6,5],borderWidth:1.8,pointRadius:0});
+ o.scales.x.min=3;o.scales.x.max=24;o.plugins.title={display:true,text:`Mark ${m.id}: over ${f(m.over,2)} ft, ${f(m.L,2)} ft bars × ${m.mult}`,color:P.mute};
+ return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- custom inputs: bar marks ---------- */
+let UPD=()=>{};
+const SZOPT=BARS.map(b=>b[0]);
+function buildMarks(S){const host=$('#inMarks');host.innerHTML='';(S.marks||[]).forEach((m,i)=>{const d=document.createElement('div');d.className='el'+(i===(S.fig|0)?' sel':'');
+ const fld=(lab,k,unit,step,min)=>`<div><label for="m${i}${k}">${lab} (${unit})</label><input id="m${i}${k}" type="number" inputmode="decimal" min="${min}" step="${step}" data-k="${k}" value="${m[k]??''}"></div>`;
+ d.innerHTML=`<div class="elh"><input type="text" aria-label="Mark ${i+1} name" data-t="id" value="${esc(m.id||'')}" placeholder="Mark">
+  <select aria-label="Mark ${i+1} bar size" data-s="sz">${SZOPT.map(z=>`<option value="${z}" ${z===m.sz?'selected':''}>#${z}</option>`).join('')}</select>
+  <select aria-label="Mark ${i+1} count method" data-s="mode"><option value="s" ${m.mode==='s'?'selected':''}>By spacing</option><option value="n" ${m.mode==='n'?'selected':''}>By count</option></select>
+  <button class="x" type="button" aria-label="Remove mark ${i+1}" data-del>&times;</button></div>
+  <div class="elg">${m.mode==='s'?fld('Spacing','s','in','0.5',0.5)+fld('Over','over','ft','0.5',0):fld('Count','n','ea','1',1)}${fld('Length','len','ft','0.5',0)}
+  ${fld('Hooks/bends','ext','in','1',0)}${fld('Members','mult','ea','1',1)}<div class="v" data-out="${i}"></div></div>`;
+ d.querySelectorAll('[data-k]').forEach(inp=>inp.addEventListener('input',()=>{m[inp.dataset.k]=inp.value===''?null:parseFloat(inp.value);UPD()}));
+ d.querySelector('[data-t]').addEventListener('input',e=>{m.id=e.target.value;figOpts(S);UPD()});
+ d.querySelectorAll('[data-s]').forEach(sel=>sel.addEventListener('change',()=>{const k=sel.dataset.s;if(k==='sz')m.sz=parseInt(sel.value,10);else{m.mode=sel.value;if(m.mode==='s'){m.s=m.s||12;m.over=m.over??10}else m.n=m.n||1;buildMarks(S)}UPD()}));
+ d.querySelector('[data-del]').addEventListener('click',()=>{S.marks.splice(i,1);if((S.fig|0)>=S.marks.length)S.fig=Math.max(0,S.marks.length-1);buildMarks(S);UPD()});
+ host.appendChild(d)});
+ $('#addM').disabled=(S.marks||[]).length>=20;figOpts(S)}
+function figOpts(S){const sel=$('#figSel');sel.innerHTML=(S.marks||[]).map((m,i)=>`<option value="${i}">${esc(m.id||('Mark '+(i+1)))} (#${m.sz})</option>`).join('');sel.value=String(Math.min(S.fig|0,Math.max(0,(S.marks||[]).length-1)))}
+
+/* ---------- app ---------- */
+const DEF_M=[
+ {id:'F1',sz:5,mode:'n',n:3,s:12,over:0,len:200,ext:0,mult:1},
+ {id:'F2',sz:4,mode:'s',n:1,s:12,over:198,len:2.5,ext:0,mult:1},
+ {id:'W1',sz:5,mode:'s',n:1,s:12,over:198,len:8.5,ext:12,mult:2},
+ {id:'W2',sz:5,mode:'s',n:1,s:12,over:8,len:200,ext:0,mult:2},
+ {id:'S1',sz:4,mode:'s',n:1,s:12,over:38,len:58,ext:0,mult:1},
+ {id:'S2',sz:4,mode:'s',n:1,s:12,over:58,len:38,ext:0,mult:1}];
+const APP=AK.app({key:'construction.rebar-takeoff',
+ defaults:{proj:'Sample: DPW salt storage building, footing, wall and slab',by:'',marks:DEF_M,stock:40,lapK:48,waste:5,cy:133,smax:18,minClear:1,fig:4},
+ forms:{
+  '#inLap':[{k:'stock',label:'Stock length',type:'seg',options:[[20,'20 ft'],[30,'30 ft'],[40,'40 ft'],[60,'60 ft']],hint:'Typical mill and fabricator lengths; confirm with the supplier and any handling limit on the drawings.'},
+   {k:'lapK',label:'Lap length, in bar diameters',unit:'d<sub>b</sub>',type:'range',min:12,max:120,smin:20,smax:80,step:1,hint:'Not a code calculation. Take the lap from the drawings or compute it to ACI 318 (it depends on f′c, f<sub>y</sub>, coating, cover and splice class). 48 d<sub>b</sub> is a sample value.'}],
+  '#inAll':[{k:'waste',label:'Waste and drops allowance',unit:'%',type:'range',min:0,max:30,smin:0,smax:15,step:0.5,hint:'Estimating allowance for cut-offs and rejects; set 0 for a pay quantity.'},
+   {k:'cy',label:'Concrete volume (optional)',unit:'yd³',type:'number',min:0,max:100000,step:1,hint:'Used only to report steel intensity in lb/yd³. Set 0 to omit.'}],
+  '#inChk':[{grid:2,fields:[{k:'smax',label:'Max spacing',unit:'in',type:'number',min:1,max:48,step:0.5},{k:'minClear',label:'Min clear spacing',unit:'in',type:'number',min:0,max:12,step:0.25}]},
+   {html:'<p class="note">Enter the limits from the drawings or ACI 318 for the element type. The defaults (18 in, 1 in) are sample values.</p>'}]},
+ setup(S,update){UPD=update;buildMarks(S);
+  $('#addM').addEventListener('click',()=>{if(S.marks.length>=20)return;const last=S.marks[S.marks.length-1];S.marks.push(last?Object.assign({},last,{id:'M'+(S.marks.length+1)}):{id:'M1',sz:5,mode:'s',n:1,s:12,over:10,len:10,ext:0,mult:1});S.fig=S.marks.length-1;buildMarks(S);update()});
+  $('#figSel').addEventListener('change',e=>{S.fig=parseInt(e.target.value,10)||0;$$('#inMarks .el').forEach((el,i)=>el.classList.toggle('sel',i===S.fig));update()})},
+ onSync(S){buildMarks(S)},
+ calc,
+ render(S,r){
+  $('#rv').textContent=f(r.ord,0);$('#ru').textContent='lb';
+  $('#rs').textContent=`${f(r.tons,2)} tons incl. ${f(r.fw*100,1)}% waste`;
+  $('#mOut').textContent=`${r.M.length} mark${r.M.length===1?'':'s'} · ${f(r.pieces,0)} pieces · ${f(r.laps,0)} laps`;
+  r.M.forEach(o=>{const el=$(`[data-out="${o.i}"]`);if(el)el.innerHTML=o.ok?`<b>${f(o.wt,0)} lb</b><br>${o.cnt} × ${f(o.Lt,2)} ft${o.m>0?` · ${o.m} lap${o.m>1?'s':''}`:''}`:o.lapBad?'<span style="color:var(--bad)">Lap ≥ stock</span>':'<span style="color:var(--bad)">Incomplete</span>'});
+  const W=[];let bad=false;
+  if(!r.M.length){W.push({t:'Add at least one bar mark.',cls:'bad'});bad=true}
+  r.lapBad.forEach(o=>{W.push({t:`Mark ${esc(o.id)}: lap ${o.lapIn} in is not shorter than the ${r.Ls} ft stock length. Reduce k or use couplers.`,cls:'bad'});bad=true});
+  r.bad.filter(o=>!o.lapBad).forEach(o=>{W.push({t:`Mark ${esc(o.id)} is incomplete and is excluded from the totals. Enter the count or spacing, length and members.`,cls:'bad'});bad=true});
+  r.sBad.forEach(o=>{if(o.sBad)W.push({t:`Mark ${esc(o.id)}: spacing ${f(o.s,1)} in exceeds your ${f(S.smax,1)} in maximum. Reduce the spacing or confirm the limit.`,cls:'bad'});
+   if(o.cBad)W.push({t:`Mark ${esc(o.id)}: clear spacing ${f(o.clear,2)} in is below your ${f(S.minClear,2)} in minimum. Increase the spacing or use a smaller bar.`,cls:'bad'});bad=true});
+  r.M.filter(o=>o.ok&&o.sz>=14&&o.m>0).forEach(o=>W.push(`Mark ${esc(o.id)}: #${o.sz} bars are normally not lap spliced. Use mechanical couplers and price them separately.`));
+  r.M.filter(o=>o.ok&&o.mode==='s'&&o.s&&o.over>0&&Math.abs(o.over*12/o.s-Math.round(o.over*12/o.s))>1e-6).forEach(o=>W.push(`Mark ${esc(o.id)}: ${f(o.over,2)} ft is not a multiple of ${f(o.s,1)} in; the last space is ${f(o.over*12-(o.nPer-1)*o.s,2)} in.`));
+  if(r.nOk&&r.lapPct>8)W.push(`Laps add ${f(r.lapPct,1)}% to straight bar. Longer stock (if it can be handled) or mechanical splices may be cheaper.`);
+  if(!W.length&&r.nOk)W.push({t:'All marks complete; spacing and lap checks met.',cls:'ok'});
+  AK.warns($('#warns'),W);const st=$('#rst');st.hidden=!r.M.length;st.className='status '+(bad?'bad':'ok');st.textContent=bad?'Does not meet checks':'Meets entered checks';
+  AK.kpis($('#kpis'),[{l:'Net weight',v:f(r.net,0),u:'lb'},{l:'Order weight',v:f(r.tons,2),u:'tons'},{l:'Total bar length',v:f(r.len,0),u:'ft'},{l:'Pieces to fabricate',v:f(r.pieces,0)},
+   {l:'Lap splices',v:f(r.laps,0)},{l:'Steel in laps',v:f(r.lapWt,0),u:'lb'},pos(S.cy)&&{l:'Steel intensity',v:f(r.rho,1),u:'lb/yd³'}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cSz',cfgSz);AK.chart('cLap',cfgLap);AK.chart('cSp',cfgSp)},
+ scenarios:{cols:[['Marks',(S,r)=>r.M.length],['Stock (ft)',S=>S.stock],['Lap (db)',S=>f(S.lapK,0)],['Laps',(S,r)=>f(r.laps,0)],['Net (lb)',(S,r)=>f(r.net,0)],['Lap steel (lb)',(S,r)=>f(r.lapWt,0)],['Order (tons)',(S,r)=>f(r.tons,2)]]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#sec'),1200);
+  const sz=await AK.chartPNG(cfgSz,640,260),lp=await AK.chartPNG(cfgLap,640,260),sp=await AK.chartPNG(cfgSp,640,260);
+  return{title:'Rebar Takeoff',short:'Rebar takeoff | ASTM A615 weights',filename:`Rebar takeoff ${S.proj||''}`,
+   headline:{label:'Total weight with waste allowance',value:`${f(r.ord,0)} lb  (${f(r.tons,2)} tons)`,side:[`Net ${f(r.net,0)} lb`,`Laps ${f(r.laps,0)} (${f(r.lapWt,0)} lb)`,`${r.nOk} marks, ${f(r.pieces,0)} pieces`]},
+   sections:[{h:'Inputs',kv:[['Stock length',`${S.stock} ft`],['Lap length',`${f(S.lapK,0)} bar diameters, rounded up to 1 in (user input; not a code calculation)`],['Waste allowance',`${f(S.waste,1)} %`],['Concrete volume',pos(S.cy)?`${f(S.cy,1)} yd3`:'Not entered'],['Spacing checks',`s <= ${f(S.smax,1)} in; clear >= ${f(S.minClear,2)} in`]]},
+    {h:'Bar schedule',table:{head:[['Mark','Size','Count basis','Bars','Length (ft)','Pieces/bar','Laps/bar','Lap (in)','Total (ft)','Weight (lb)']],
+     body:r.M.map(o=>[o.id,'#'+o.sz,o.mode==='s'?`${f(o.s,1)} in over ${f(o.over,2)} ft x ${o.mult}`:`${f(o.nPer,0)} x ${f(o.mult,0)}`,o.ok?o.cnt:'-',o.ok?f(o.L,2):'-',o.ok?o.np:'-',o.ok?o.m:'-',o.lapIn??'-',o.ok?f(o.totL,1):'-',o.ok?f(o.wt,0):'incomplete'])},right:[3,4,5,6,7,8,9]},
+    {h:'Summary by size',table:{head:[['Size','w (lb/ft)','Length (ft)','Laps','Net (lb)','Waste (lb)','Order (lb)']],body:r.sizes.map(q=>['#'+q.sz,q.w.toFixed(3),f(q.len,1),f(q.laps,0),f(q.wt,0),f(q.waste,0),f(q.ord,0)]),
+     foot:[['Total','',f(r.len,1),f(r.laps,0),f(r.net,0),f(r.waste,0),f(r.ord,0)]]},right:[1,2,3,4,5,6]},
+    fig&&{h:`Figure: mark ${r.fm?r.fm.id:''}`,image:fig,caption:'Top: one bar built from stock-length pieces with lap splices. Bottom: plan of the mark (each axis to its own scale).',maxH:230},
+    {h:'Computation',lines:[`Lap length l = k db rounded up to 1 in, k = ${f(r.k,0)}`,...r.M.map((o,j)=>o.ok?`${j+1}. ${o.id}: #${o.sz} w=${o.w.toFixed(3)} lb/ft; n = ${o.mode==='s'?`floor(${f(o.over,2)}x12/${f(o.s,2)})+1 = `:''}${o.nPer}; N = ${o.nPer} x ${o.mult} = ${o.cnt}; L = ${f(o.L,3)} ft; np = ${o.np>1?`ceil((${f(o.L,3)}-${f(o.lap,3)})/(${r.Ls}-${f(o.lap,3)})) = `:''}${o.np}; W = ${o.cnt} x (${f(o.L,3)} + ${o.m} x ${f(o.lap,3)}) x ${o.w.toFixed(3)} = ${f(o.wt,1)} lb`:`${j+1}. ${o.id}: incomplete`),
+     `Net = ${f(r.net,1)} lb; waste = ${f(r.fw,3)} x net = ${f(r.waste,1)} lb; order = ${f(r.ord,1)} lb = ${f(r.tons,3)} tons`,pos(S.cy)&&`Intensity = ${f(r.net,0)} / ${f(S.cy,1)} = ${f(r.rho,1)} lb/yd3`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    sz&&{h:'Weight by bar size',image:{url:sz,w:640,h:260},maxH:200},lp&&{h:'Lap overhead against run length',image:{url:lp,w:640,h:260},maxH:200},sp&&{h:'Mark weight against spacing',image:{url:sp,w:640,h:260},maxH:200}],
+   footer:'Quantity takeoff using ASTM A615 nominal weights. Lap lengths, hooks and spacing limits are user inputs; confirm against the drawings and ACI 318.'}}
+});
+}
+</script>
+</body>
+</html>

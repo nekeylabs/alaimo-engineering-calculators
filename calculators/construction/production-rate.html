@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Production Rate &amp; Crew Sizing | Alaimo Engineering Calculators</title>
+<meta name="description" content="Activity duration from quantity, crew productivity, crews and efficiency; working to calendar days; crew cost per unit; crews needed for a target duration and the least-cost crew count; Wright learning curve.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Construction Management &amp; Inspection</a><span class="sep">/</span><span>Production rate &amp; crew sizing</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Construction Management &amp; Inspection</div>
+  <h1>Production rate &amp; crew sizing</h1>
+  <p>Activity duration from quantity, crew productivity, number of crews and efficiency, converted to calendar days, with crew cost per unit, the crews needed for a target duration and an optional Wright learning curve.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="T_w=\frac{Q}{p\,h\,E\,N}" data-inline></span><small>T<sub>w</sub> working days; Q quantity; p units per crew-hour; h hours/day; E efficiency; N crews</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Work and productivity <span id="wOut">Quantity and crew output</span></h2><div id="inWork"></div></div>
+  <div class="sec"><h2>Crews <span>Number and working day</span></h2><div id="inCrew"></div></div>
+  <div class="sec"><h2>Calendar <span>Working days to calendar days</span></h2><div id="inCal"></div></div>
+  <div class="sec"><h2>Cost <span>Crew, mobilisation and time-related cost</span></h2><div id="inCost"></div></div>
+  <div class="sec"><h2>Target <span>Contract or schedule duration</span></h2><div id="inTgt"></div></div>
+  <div class="sec"><h2>Learning curve <span>Wright cumulative-average model</span></h2><div id="inLrn"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="sec" viewBox="0 0 800 520" role="img" aria-label="Crew schedule bars on a calendar with weekends, allowance days and the target date"></svg>
+   <div class="qbox"><div class="k" id="rk">Duration</div><div class="q"><span id="rv">-</span><small id="ru">calendar days</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>Sensitivity</h2>
+ <p>Duration and cost against the number of crews, duration against productivity, and the learning curve family.</p>
+ <div class="charts">
+  <div class="card"><h3>Duration and cost against crews</h3><p class="sub">Calendar days (bars) and total cost (line) for 1 to 8 crews. Dashed: target duration. The gold point is the least-cost crew count that meets the target.</p><div class="cfig"><canvas id="cN"></canvas></div></div>
+  <div class="card"><h3>Duration against productivity</h3><p class="sub">Calendar days as productivity varies &plusmn;50% about your value, for 1 to 4 crews. The dot is your design.</p><div class="cfig"><canvas id="cP"></canvas></div></div>
+  <div class="card"><h3>Learning curve</h3><p class="sub">Cumulative average crew-hours per cycle against cycles completed (Wright), for learning rates 80 to 95% and yours. The dot is each crew's last cycle.</p><div class="cfig"><canvas id="cL"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. 3 crews, 10 h days" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>Method</h3>
+ <div class="logic">
+  <div><b>1. Output</b>Effective output per crew-day = p &middot; h &middot; E. Without learning, crew-hours = Q/(pE) and working days T<sub>w</sub> = Q/(phEN). With learning, each crew does Q/N in cycles of U units and its hours follow the Wright curve (Part 2, item 3).</div>
+  <div><b>2. Calendar</b>Scheduled workdays n = &lceil;T<sub>w</sub>/(1 &minus; f<sub>w</sub>)&rceil; + holidays. Calendar days are found by stepping day by day from the start date and counting only the working weekdays (Mon&ndash;Fri, Mon&ndash;Sat or every day) until n is reached. Exact; no approximation.</div>
+  <div><b>3. Cost</b>Crew cost = crew-hours &times; hourly crew rate; mobilisation = N &times; cost per crew; time-related cost = calendar days &times; daily rate. Unit cost = total / Q.</div>
+  <div><b>4. Crew sizing</b>Integer search over N = 1 to 60: crews required = smallest N meeting the target; least-cost crews = the N &le; your site maximum with the lowest total cost among those meeting the target. The continuous optimum N* (Part 2, item 4) is shown for comparison.</div>
+  <div><b>5. Checks</b>Duration against the target; crews required against your site maximum; efficiency and learning rate within their usual ranges.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Crews are identical and work in parallel on independent faces, so output adds linearly. (2) Productivity is constant over the activity except for learning; site conditions, access and supply do not limit it. (3) Lost days (weather, utility conflicts) are a fixed fraction of scheduled workdays; holidays fall on working weekdays. (4) Costs are linear in crew-hours and calendar days.</p>
+
+ <div class="thm"><b>1. Duration from production.</b> A crew producing p units per productive hour for E of each h-hour day delivers phE units per day; N crews deliver NphE. The quantity is complete when NphE&middot;T<sub>w</sub> = Q:
+  <div class="eq" data-tex="T_w=\frac{Q}{p\,h\,E\,N}\ \text{days},\qquad \text{crew-hours}=N\,h\,T_w=\frac{Q}{pE}"></div>
+  Crew-hours do not depend on N: adding crews shortens the job but does not change the crew cost (without learning). Units: units &divide; (units/h &times; h/day) = days. The common E = 0.83 is the &ldquo;50-minute hour&rdquo;: 50/60 = 0.833 of each hour productive.</div>
+
+ <div class="thm"><b>2. Working days to calendar days.</b> With d working days per week and the start on the first working day of a week, the n-th workday falls in week &lfloor;(n &minus; 1)/d&rfloor; at position (n &minus; 1) mod d, so
+  <div class="eq" data-tex="C=7\Big\lfloor\frac{n-1}{d}\Big\rfloor+\big((n-1)\bmod d\big)+1"></div>
+  For a start on another weekday the calculator counts days directly, which reduces to this formula for a Monday start. Check: n = 5, d = 5 gives C = 5; n = 6 gives C = 8 (the following Monday).</div>
+
+ <div class="thm"><b>3. Wright learning curve.</b> Wright (1936) observed that the cumulative average time per unit falls by a constant fraction r with each doubling of cumulative output x:
+  <div class="eq" data-tex="\bar Y(x)=Y_1\,x^{b},\qquad b=\frac{\ln r}{\ln 2},\qquad T(x)=x\,\bar Y(x)=Y_1\,x^{1+b}"></div>
+  <b>Property:</b> &#7824;(2x)/&#7824;(x) = 2<sup>b</sup> = e<sup>b ln 2</sup> = e<sup>ln r</sup> = r for every x, so the rate is the same at every doubling. &#8718; The time for the x-th cycle alone is T(x) &minus; T(x &minus; 1) &asymp; (1 + b)Y<sub>1</sub>x<sup>b</sup>. Here a cycle is U units, Y<sub>1</sub> = U/(pE) crew-hours (p is the first-cycle productivity), and each crew does x = Q/(NU) cycles; for x &lt; 1 the time is taken as Y<sub>1</sub>x. Example: r = 90% gives b = ln 0.9/ln 2 = &minus;0.152.</div>
+
+ <div class="thm"><b>4. Theorem: least-cost number of crews.</b> Without learning, total cost as a function of a continuous N is
+  <div class="eq" data-tex="C(N)=\underbrace{\frac{Q\,c_h}{pE}}_{\text{crew}}+\underbrace{M\,N}_{\text{mobilisation}}+\underbrace{\frac{K\,Q}{phE\,N}}_{\text{time-related}}"></div>
+  with K the time-related cost per working day. C&prime;(N) = M &minus; KQ/(phEN&sup2;) and C&Prime;(N) = 2KQ/(phEN&sup3;) &gt; 0, so C is convex and its unique minimum is at
+  <div class="eq" data-tex="N^*=\sqrt{\frac{K\,Q}{p\,h\,E\,M}}\qquad\blacksquare"></div>
+  The integer optimum is &lfloor;N*&rfloor; or &lceil;N*&rceil;; the calculator searches integers directly and converts K from a calendar-day rate with K = K<sub>cal</sub>&middot;(7/d)/(1 &minus; f<sub>w</sub>) for this formula only.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Crews interfere when the work face is limited (one trench, one lane closure, one pump station): beyond the site's practical maximum, extra crews do not shorten the job. Set the maximum to what the site can hold.</li>
+  <li>Productivity rates depend on depth, soil, utilities, traffic and restoration requirements. Use project records or estimating data for comparable work, not a generic rate.</li>
+  <li>Learning curves apply to repetitive cycles by a stable crew. Learning plateaus, and crew turnover or interruptions reset part of it; the model does not include a plateau.</li>
+  <li>Weather and holidays are averages. For a schedule with specific dates use a CPM schedule with a work calendar; for contract time follow the contract's definition of working or calendar days.</li>
+  <li>Overtime, shift premiums and fatigue losses with long days are not modelled; increasing h raises output linearly here.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>Wright, T. P. (1936). Factors affecting the cost of airplanes. Journal of the Aeronautical Sciences, 3(4), 122-128.</li>
+  <li>Peurifoy, R. L., Schexnayder, C. J., Schmitt, R. L. and Shapira, A. (2018). Construction Planning, Equipment, and Methods, 9th ed. McGraw-Hill. (Job efficiency and production estimating.)</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,sig,svg,pal,esc}=AK;
+const num=v=>typeof v==='number'&&Number.isFinite(v);
+const pos=v=>num(v)&&v>0;
+const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const WS={5:[1,2,3,4,5],6:[1,2,3,4,5,6],7:[0,1,2,3,4,5,6]};
+const usd=(x,d=0)=>Number.isFinite(x)?'$'+f(x,d):'-';
+
+/* ---------- pure calculation ---------- */
+function parseDate(s){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s||'').trim());if(!m)return null;const d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3]));return d.getUTCMonth()===+m[2]-1?d:null}
+const ANCHOR=Date.UTC(2027,0,4);// a Monday, used when no valid start date
+function calDays(n,start,d){const ws=WS[d]||WS[5],t0=start?start.getTime():ANCHOR;if(!(n>0))return{C:0,fin:null,days:[]};
+ let cnt=0,i=0;const days=[];for(;i<40000;i++){const dw=new Date(t0+i*864e5).getUTCDay(),w=ws.includes(dw);days.push(w);if(w&&++cnt>=n)break}
+ return{C:i+1,fin:new Date(t0+i*864e5),days}}
+function crewHours(Q,p,E,N,S){// total crew-hours and per-crew hours
+ if(!S.learn){const tot=Q/(p*E);return{tot,per:tot/N,x:NaN,b:0,Y1:NaN}}
+ const U=S.U,r=S.lr/100,b=Math.log(r)/Math.log(2),Y1=U/(p*E),x=Q/N/U,per=x<=1?Y1*x:Y1*Math.pow(x,1+b);return{tot:per*N,per,x,b,Y1}}
+function run(S,N,pOver){// duration and cost for N crews
+ const p=pOver??S.p,ch=crewHours(S.Q,p,S.E/100,N,S),Tw=ch.per/S.h,fw=S.wx/100;
+ const n=Math.ceil(Tw/(1-fw)-1e-9)+Math.max(0,Math.round(S.hol||0)),cal=calDays(n,parseDate(S.start),S.dpw);
+ const crew=ch.tot*S.ch,mob=N*S.mob,ind=cal.C*S.ind,tot=crew+mob+ind;
+ return{N,ch,Tw,n,C:cal.C,fin:cal.fin,days:cal.days,crew,mob,ind,tot,unit:tot/S.Q,crewUnit:crew/S.Q,meets:cal.C<=S.tgt}}
+function calc(S){
+ const ok=[S.Q,S.p,S.h,S.E,S.N].every(pos)&&S.E<=100&&S.h<=24&&num(S.wx)&&S.wx>=0&&S.wx<95&&[S.ch,S.mob,S.ind].every(v=>num(v)&&v>=0)&&pos(S.tgt)&&(!S.learn||(pos(S.U)&&S.lr>=50&&S.lr<=100));
+ const r={ok,start:parseDate(S.start)};if(!ok)return r;
+ const N=Math.max(1,Math.round(S.N));Object.assign(r,run(S,N));r.N=N;r.E=S.E/100;r.daily=S.p*S.h*r.E;r.fw=S.wx/100;
+ const all=[];for(let k=1;k<=60;k++)all.push(run(S,k));r.all=all;
+ r.req=(all.find(x=>x.meets)||{N:NaN}).N;
+ const nmax=Math.max(1,Math.round(S.nmax||1)),cand=all.slice(0,nmax).filter(x=>x.meets);
+ r.best=cand.length?cand.reduce((a,b)=>b.tot<a.tot-1e-9?b:a):null;
+ r.cheap=all.slice(0,nmax).reduce((a,b)=>b.tot<a.tot-1e-9?b:a);
+ const Kw=S.ind*(7/S.dpw)/(1-r.fw);r.Kw=Kw;r.Nstar=S.mob>0?Math.sqrt(Kw*S.Q/(S.p*S.h*r.E*S.mob)):Infinity;
+ r.minC=Math.min(...all.slice(0,nmax).map(x=>x.C));
+ return r}
+
+/* ---------- figure: crew bars on a calendar ---------- */
+function draw(S,r){const P=pal(),s=$('#sec');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ const workC=P.series[0],allowC=P.gold,wkC=P.dark?'#2a3342':'#e7e2d6';
+ AK.legend($('#legend'),[[workC,'Production days (shade = daily output)'],[allowC,'Weather and holiday allowance'],[wkC,'Non-working days'],[P.bad,'Target duration',true]]);
+ if(!r.ok){svg('text',{x:520,y:280,'text-anchor':'middle','font-size':17,fill:P.mute,text:'Enter positive quantity, productivity, hours, efficiency and crews'},s);return}
+ const unit=S.unit||'units';
+ svg('text',{x:770,y:30,'text-anchor':'end','font-size':16,fill:P.ink,'font-weight':700,text:`${r.N} crew${r.N>1?'s':''} · ${f(S.Q,0)} ${unit} at ${f(S.p,2)} ${unit}/crew-h`},s);
+ svg('text',{x:770,y:50,'text-anchor':'end','font-size':13,fill:P.mute,text:`${f(S.h,1)} h/day × E ${f(r.E,2)} = ${f(r.daily,1)} ${unit} per crew-day${S.learn?` (first cycle; ${f(S.lr,0)}% learning)`:''}`},s);
+ svg('text',{x:770,y:70,'text-anchor':'end','font-size':13,fill:P.mute,text:`${f(r.Tw,2)} production days + allowance = ${r.n} workdays, ${S.dpw} per week`},s);
+ const st=r.start;svg('text',{x:770,y:90,'text-anchor':'end','font-size':13,fill:P.ink,'font-weight':600,text:st?`Start ${DOW[st.getUTCDay()]} ${S.start} · finish ${DOW[r.fin.getUTCDay()]} ${r.fin.toISOString().slice(0,10)}`:'No valid start date: Monday start assumed'},s);
+ const X0=70,X1=770,Y0=235,Y1=455,span=Math.max(r.C,S.tgt)*1.04,dx=(X1-X0)/span;
+ // day grid: shade non-working days
+ const t0=st?st.getTime():ANCHOR,ws=WS[S.dpw];
+ for(let i=0;i<Math.ceil(span);i++){const dw=new Date(t0+i*864e5).getUTCDay();if(!ws.includes(dw))svg('rect',{x:X0+i*dx,y:Y0,width:dx,height:Y1-Y0,fill:wkC},s)}
+ svg('rect',{x:X0,y:Y0,width:X1-X0,height:Y1-Y0,fill:'none',stroke:P.line},s);
+ // crews
+ const rows=Math.min(r.N,12),rh=Math.min(56,(Y1-Y0-20)/rows),gap=rh*0.25;
+ // per-day production for each crew (learning makes later days faster)
+ const nProd=Math.ceil(r.Tw-1e-9),fw=r.fw;let workIdx=[];r.days.forEach((w,i)=>{if(w)workIdx.push(i)});
+ const nAllow=r.n-nProd;// allowance days drawn at the end
+ const out=[];for(let k=0;k<nProd;k++){// units in day k for one crew
+  const tA=k*S.h,tB=Math.min((k+1)*S.h,r.ch.per);out.push(unitsAt(S,r,tB)-unitsAt(S,r,tA))}
+ const omax=Math.max(...out,1e-9);
+ for(let j=0;j<rows;j++){const y=Y0+10+j*rh;
+  svg('text',{x:X0-8,y:y+(rh-gap)/2+5,'text-anchor':'end','font-size':12,fill:P.ink,text:`Crew ${j+1}`},s);
+  workIdx.forEach((di,k)=>{const isA=k>=nProd;svg('rect',{x:X0+di*dx+0.5,y,width:Math.max(0.8,dx-1),height:rh-gap,fill:isA?allowC:workC,'fill-opacity':isA?0.85:0.35+0.65*(out[k]||0)/omax},s)})}
+ if(r.N>rows)svg('text',{x:X0,y:Y1+16,'font-size':12,fill:P.mute,text:`${r.N-rows} more crews not drawn`},s);
+ // axis ticks every 7 days
+ for(let i=0;i<=span;i+=7){svg('line',{x1:X0+i*dx,y1:Y1,x2:X0+i*dx,y2:Y1+6,stroke:P.mute},s);svg('text',{x:X0+i*dx,y:Y1+22,'text-anchor':'middle','font-size':12,fill:P.mute,text:String(i)},s)}
+ svg('text',{x:(X0+X1)/2,y:Y1+44,'text-anchor':'middle','font-size':13,fill:P.ink,'font-weight':600,text:`Calendar days from start: ${r.C} to finish${nAllow>0?`, incl. ${nAllow} allowance day${nAllow>1?'s':''}`:''}`},s);
+ // target
+ const xt=X0+S.tgt*dx;svg('line',{x1:xt,y1:Y0-18,x2:xt,y2:Y1,stroke:P.bad,'stroke-width':2,'stroke-dasharray':'7 5'},s);
+ svg('text',{x:Math.min(xt,X1),y:Y0-24,'text-anchor':xt>X1-80?'end':'middle','font-size':13,fill:P.bad,'font-weight':600,text:`Target ${f(S.tgt,0)} days`},s);
+ const xf=X0+r.C*dx;svg('line',{x1:xf,y1:Y0,x2:xf,y2:Y1,stroke:P.ink,'stroke-width':1.5},s);
+}
+function unitsAt(S,r,t){// units completed by one crew after t crew-hours (inverse of the time model)
+ if(t<=0)return 0;const p=S.p,E=r.E;if(!S.learn)return t*p*E;const Y1=r.ch.Y1,b=r.ch.b,U=S.U;
+ if(t<=Y1)return t/Y1*U;return Math.pow(t/Y1,1/(1+b))*U}
+
+/* ---------- live proof (Part 1) ---------- */
+function live(S,r){if(!r.ok){AK.steps($('#live'),[{t:'Inputs incomplete',x:'Enter positive quantity, productivity, hours, efficiency, crews and target.'}]);return}
+ const u=esc(S.unit||'units'),st=[];
+ st.push({t:'Output per crew-day',tex:`p\\,h\\,E=${tf(S.p,2)}\\times${tf(S.h,1)}\\times${tf(r.E,3)}=${tf(r.daily,2)}\\ \\text{${u}/crew-day}`});
+ if(!S.learn)st.push({t:'Crew-hours and production days',tex:`\\text{crew-h}=\\frac{Q}{pE}=\\frac{${tf(S.Q,0)}}{${tf(S.p,2)}\\times${tf(r.E,3)}}=${tf(r.ch.tot,1)},\\quad T_w=\\frac{Q}{phEN}=\\frac{${tf(S.Q,0)}}{${tf(r.daily,2)}\\times${r.N}}=${tf(r.Tw,2)}\\ \\text{days}`});
+ else st.push({t:'Learning curve: cycles and crew-hours per crew',tex:`\\begin{gathered}b=\\frac{\\ln ${tf(S.lr/100,3)}}{\\ln 2}=${tf(r.ch.b,4)},\\quad Y_1=\\frac{U}{pE}=\\frac{${tf(S.U,1)}}{${tf(S.p,2)}\\times${tf(r.E,3)}}=${tf(r.ch.Y1,2)}\\ \\text{h},\\quad x=\\frac{Q}{NU}=${tf(r.ch.x,3)}\\\\ T_{crew}=Y_1x^{1+b}=${tf(r.ch.Y1,2)}\\times${tf(r.ch.x,3)}^{${tf(1+r.ch.b,4)}}=${tf(r.ch.per,1)}\\ \\text{h},\\quad T_w=\\frac{${tf(r.ch.per,1)}}{${tf(S.h,1)}}=${tf(r.Tw,2)}\\ \\text{days}\\end{gathered}`,
+  x:r.ch.x<1?'Each crew does less than one cycle, so time is linear (Y<sub>1</sub>x).':`Without learning the crew would need ${f(r.ch.Y1*r.ch.x,1)} h; learning saves ${f((1-r.ch.per/(r.ch.Y1*r.ch.x))*100,1)}%.`});
+ st.push({t:'Scheduled workdays',tex:`n=\\Big\\lceil\\frac{${tf(r.Tw,3)}}{1-${tf(r.fw,3)}}\\Big\\rceil+${Math.round(S.hol||0)}=${r.n}`,x:'Weather and lost-day allowance, plus holidays falling on working days.'});
+ st.push({t:'Calendar days',tex:`C=${r.C}\\ \\text{days}`+(r.start&&r.start.getUTCDay()===1&&S.dpw<7?`=7\\Big\\lfloor\\frac{${r.n}-1}{${S.dpw}}\\Big\\rfloor+((${r.n}-1)\\bmod ${S.dpw})+1`:''),x:r.start?`Counted from ${DOW[r.start.getUTCDay()]} ${S.start} with ${S.dpw} working days per week; finish ${DOW[r.fin.getUTCDay()]} ${r.fin.toISOString().slice(0,10)}.`:'No valid start date; a Monday start is assumed.'});
+ st.push({t:'Cost',tex:`\\begin{gathered}C_{crew}=${tf(r.ch.tot,1)}\\times${tf(S.ch,0)}=${tf(r.crew,0)},\\quad C_{mob}=${r.N}\\times${tf(S.mob,0)}=${tf(r.mob,0)},\\quad C_{time}=${r.C}\\times${tf(S.ind,0)}=${tf(r.ind,0)}\\\\ C_{total}=${tf(r.tot,0)},\\quad \\frac{C_{total}}{Q}=${tf(r.unit,2)}\\ \\$/\\text{${u}}\\ \\ (\\text{crew only }${tf(r.crewUnit,2)})\\end{gathered}`});
+ st.push({t:'Crews for the target',tex:`\\text{smallest }N:\\ C(N)\\le${tf(S.tgt,0)}\\ \\Rightarrow\\ N=${Number.isFinite(r.req)?r.req:'>60'};\\quad N^*=\\sqrt{\\frac{KQ}{phEM}}=\\sqrt{\\frac{${tf(r.Kw,0)}\\times${tf(S.Q,0)}}{${tf(r.daily,2)}\\times${tf(S.mob,0)}}}=${Number.isFinite(r.Nstar)?tf(r.Nstar,2):'\\infty'}`,
+  x:(r.best?`Least-cost crews meeting the target within your maximum of ${Math.round(S.nmax)}: <b>${r.best.N}</b> (${usd(r.best.tot)}, ${r.best.C} days).`:`No crew count up to your maximum of ${Math.round(S.nmax)} meets the target.`)+` K = ${usd(S.ind)} × 7/${S.dpw} / (1 − ${f(r.fw,2)}) = ${usd(r.Kw)} per working day (for N* only).`});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgN(P){const S=APP.S,r=APP.R,o=AK.chartBase(P,'Number of crews','Calendar days');
+ if(!r.ok)return{type:'bar',data:{labels:[],datasets:[]},options:o};
+ const A=r.all.slice(0,8);o.scales.x={...o.scales.x,type:'category'};o.scales.y.min=0;
+ o.scales.y2={position:'right',ticks:{color:P.mute,callback:v=>'$'+(v/1000).toFixed(0)+'k'},grid:{display:false},border:{color:P.line},title:{display:true,text:'Total cost',color:P.mute}};
+ return{type:'bar',data:{labels:A.map(x=>String(x.N)),datasets:[
+  {type:'line',label:'Total cost',data:A.map(x=>x.tot),yAxisID:'y2',borderColor:P.gold,backgroundColor:P.gold,borderWidth:2.5,pointRadius:A.map(x=>r.best&&x.N===r.best.N?8:3),pointBackgroundColor:A.map(x=>r.best&&x.N===r.best.N?P.gold:P.card),order:0},
+  {type:'line',label:`Target ${f(S.tgt,0)} days`,data:A.map(()=>S.tgt),borderColor:P.bad,borderDash:[6,5],borderWidth:2,pointRadius:0,order:1},
+  {label:'Calendar days',data:A.map(x=>x.C),backgroundColor:A.map(x=>x.N===r.N?P.series[0]:AK.alpha(P.series[0],x.N>Math.round(S.nmax)?.2:.45)),order:2}]},options:o}}
+function cfgP(P){const S=APP.S,r=APP.R,o=AK.chartBase(P,`Productivity p (${S.unit||'units'}/crew-h)`,'Calendar days');o.scales.y.min=0;
+ if(!r.ok)return{type:'line',data:{datasets:[]},options:o};const ds=[];
+ [1,2,3,4].forEach((N,j)=>{const pts=[];for(let k=0;k<=40;k++){const p=S.p*(0.5+k/40);pts.push({x:p,y:run(S,N,p).C})}
+  ds.push({label:`${N} crew${N>1?'s':''}`,data:pts,borderColor:N===r.N?P.series[0]:[P.series[2],P.series[3],P.series[4],P.series[5]][j],borderWidth:N===r.N?2.8:1.5,pointRadius:0,stepped:true})});
+ ds.push({label:`Target ${f(S.tgt,0)} days`,data:[{x:S.p*0.5,y:S.tgt},{x:S.p*1.5,y:S.tgt}],borderColor:P.bad,borderDash:[6,5],borderWidth:2,pointRadius:0});
+ ds.push({label:'This design',type:'scatter',data:[{x:S.p,y:r.C}],backgroundColor:P.gold,borderColor:P.dark?'#fff':P.navy,pointRadius:7});o.scales.x.min=S.p*0.5;o.scales.x.max=S.p*1.5;
+ return{type:'line',data:{datasets:ds},options:o}}
+function cfgL(P){const S=APP.S,r=APP.R,o=AK.chartBase(P,'Cycles completed x','Cumulative average crew-hours per cycle');o.scales.y.min=0;
+ if(!r.ok)return{type:'line',data:{datasets:[]},options:o};
+ const U=pos(S.U)?S.U:1,Y1=U/(S.p*r.E),xc=S.Q/r.N/U,xmax=Math.max(4,Math.ceil(xc*1.2)),ds=[];
+ const rates=[80,85,90,95];if(!rates.includes(S.lr))rates.push(S.lr);
+ rates.sort((a,b)=>b-a).forEach((lr,j)=>{const b=Math.log(lr/100)/Math.log(2),pts=[];for(let k=0;k<=80;k++){const x=1+(xmax-1)*k/80;pts.push({x,y:Y1*Math.pow(x,b)})}
+  ds.push({label:`${lr}%`,data:pts,borderColor:lr===S.lr?P.series[0]:[P.series[2],P.series[3],P.series[4],P.series[5],P.series[1]][j%5],borderWidth:lr===S.lr?2.8:1.4,pointRadius:0})});
+ ds.push({label:'No learning',data:[{x:1,y:Y1},{x:xmax,y:Y1}],borderColor:P.mute,borderDash:[5,5],borderWidth:1.5,pointRadius:0});
+ if(xc>=1)ds.push({label:'Each crew\'s last cycle',type:'scatter',data:[{x:xc,y:Y1*Math.pow(xc,Math.log(S.lr/100)/Math.log(2))}],backgroundColor:P.gold,borderColor:P.dark?'#fff':P.navy,pointRadius:7});
+ o.scales.x.min=1;o.scales.x.max=xmax;o.plugins.title={display:true,text:S.learn?`Cycle U = ${f(U,1)} ${S.unit||'units'}; Y1 = ${f(Y1,1)} crew-h`:'Learning not applied to the result (shown for reference)',color:P.mute};
+ return{type:'line',data:{datasets:ds},options:o}}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'construction.production-rate',
+ defaults:{proj:"Sample: Oak Street sanitary sewer replacement, 8 in PVC",by:"",Q:6500,unit:'LF',p:25,h:8,E:83,N:3,dpw:5,wx:10,hol:1,start:"2027-04-05",ch:1400,mob:8000,ind:1500,tgt:25,nmax:4,learn:false,lr:90,U:200},
+ forms:{
+  '#inWork':[{k:'Q',label:'Quantity Q',type:'range',min:0.01,max:1e7,smin:100,smax:20000,step:1},{k:'unit',label:'Unit of measure',type:'text',hint:'E.g. LF, SY, CY, EA. Used in labels only.'},
+   {k:'p',label:'Productivity p per crew-hour',type:'range',min:0.001,max:100000,smin:1,smax:100,step:0.5,hint:'Productive output per crew-hour (no allowance for delays) from project records or estimating data. Sample: 25 LF/h for 8 in sewer at moderate depth.'}],
+  '#inCrew':[{k:'N',label:'Crews N',type:'range',min:1,max:60,smin:1,smax:10,step:1},
+   {grid:2,fields:[{k:'h',label:'Hours per day h',unit:'h',type:'number',min:1,max:24,step:0.5},{k:'E',label:'Efficiency E',unit:'%',type:'number',min:1,max:100,step:1}]},
+   {html:'<p class="note">E covers delays within the day (layout, moves, inspection, traffic). 83% is the &ldquo;50-minute hour&rdquo;, a typical planning value.</p>'}],
+  '#inCal':[{k:'dpw',label:'Working days per week',type:'seg',options:[[5,'5 (Mon-Fri)'],[6,'6 (Mon-Sat)'],[7,'7']]},
+   {grid:2,fields:[{k:'wx',label:'Lost-day allowance',unit:'%',type:'number',min:0,max:90,step:1},{k:'hol',label:'Holidays in period',unit:'days',type:'number',min:0,max:60,step:1}]},
+   {k:'start',label:'Start date (YYYY-MM-DD)',type:'text',hint:'Weekends are counted from this date. Allowance is a sample value; use local weather records or the contract\'s weather-day provisions.'}],
+  '#inCost':[{k:'ch',label:'Crew cost per hour (labour + equipment)',unit:'$/h',type:'number',min:0,max:100000,step:10},
+   {grid:2,fields:[{k:'mob',label:'Mobilisation per crew',unit:'$',type:'number',min:0,max:1e7,step:100},{k:'ind',label:'Time-related cost',unit:'$/cal. day',type:'number',min:0,max:1e6,step:50}]},
+   {html:'<p class="note">Time-related cost: supervision, field office, traffic control, police, rentals. All costs are sample values.</p>'}],
+  '#inTgt':[{grid:2,fields:[{k:'tgt',label:'Target duration',unit:'cal. days',type:'number',min:1,max:5000,step:1},{k:'nmax',label:'Max crews on site',unit:'crews',type:'number',min:1,max:60,step:1}]}],
+  '#inLrn':[{k:'learn',label:'Apply learning curve',type:'check'},
+   {grid:2,show:S=>S.learn,fields:[{k:'lr',label:'Learning rate r',unit:'%',type:'number',min:50,max:100,step:1},{k:'U',label:'Cycle size U',type:'number',min:0.001,max:1e6,step:1}]},
+   {html:'<p class="note">With learning on, p is the productivity in the first cycle. Each doubling of cycles completed multiplies the cumulative average time per cycle by r (90% is a common value for repetitive site work; confirm from records).</p>',show:S=>S.learn}]},
+ calc,
+ render(S,r){const u=esc(S.unit||'units');
+  if(!r.ok){$('#rv').textContent='-';$('#rs').textContent='Inputs incomplete';$('#rst').hidden=true;AK.kpis($('#kpis'),[]);AK.warns($('#warns'),[{t:'Enter positive quantity, productivity, hours, efficiency (≤ 100%), crews and target; lost-day allowance below 95%.',cls:'bad'}]);$('#wOut').textContent='Quantity and crew output';draw(S,r);return}
+  $('#rv').textContent=f(r.C,0);$('#ru').textContent='calendar days';
+  $('#rs').textContent=`${f(r.Tw,1)} production days · ${r.n} workdays · ${r.N} crew${r.N>1?'s':''}`;
+  $('#wOut').textContent=`${f(r.daily,1)} ${S.unit||'units'} per crew-day`;
+  const W=[];let bad=!r.meets;
+  if(!r.meets)W.push({t:`${r.C} calendar days exceeds the ${f(S.tgt,0)}-day target. ${Number.isFinite(r.req)?`${r.req} crews are needed${r.req>S.nmax?`, more than the ${Math.round(S.nmax)} the site can hold: extend hours, add working days or raise productivity`:''}.`:'Even 60 crews do not meet it; review productivity and the target.'}`,cls:'bad'});
+  else W.push({t:`Meets the ${f(S.tgt,0)}-day target with ${S.tgt-r.C} day${S.tgt-r.C===1?'':'s'} of float.`,cls:'ok'});
+  if(r.best&&r.best.N!==r.N)W.push(`${r.best.N} crew${r.best.N>1?'s':''} would meet the target at lower total cost (${usd(r.best.tot)} vs ${usd(r.tot)}).`);
+  if(r.N>S.nmax)W.push(`${r.N} crews is more than your site maximum of ${Math.round(S.nmax)}.`);
+  if(!r.start)W.push('Start date not recognised (use YYYY-MM-DD); a Monday start is assumed.');
+  if(S.E<50)W.push(`Efficiency ${f(S.E,0)}% is low; check that delays are not counted twice (in p and in E).`);
+  if(S.learn&&S.lr<75)W.push(`Learning rate ${f(S.lr,0)}% is steep for site work; confirm from records.`);
+  if(S.h>10)W.push(`${f(S.h,1)} h days: overtime premiums and fatigue losses are not modelled.`);
+  AK.warns($('#warns'),W);const st=$('#rst');st.hidden=false;st.className='status '+(bad?'bad':'ok');st.textContent=bad?'Does not meet target':'Meets target duration';
+  AK.kpis($('#kpis'),[{l:'Production days',v:f(r.Tw,2),u:'days'},{l:'Finish',v:r.fin?r.fin.toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'}):'-',u:r.fin?String(r.fin.getUTCFullYear()):''},{l:'Crew-hours',v:f(r.ch.tot,0),u:'h'},{l:'Crew cost per unit',v:usd(r.crewUnit,2),u:`/${S.unit||'unit'}`},
+   {l:'Total cost per unit',v:usd(r.unit,2),u:`/${S.unit||'unit'}`},{l:'Total cost',v:usd(r.tot)},{l:'Crews for target',v:Number.isFinite(r.req)?String(r.req):'>60',cls:r.req>S.nmax?'bad':''},{l:'Least-cost crews',v:r.best?String(r.best.N):'none',u:r.best?`N* = ${f(r.Nstar,2)}`:''}]);
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cN',cfgN);AK.chart('cP',cfgP);AK.chart('cL',cfgL)},
+ scenarios:{cols:[['Crews',(S,r)=>r.ok?r.N:'-'],['p',S=>f(S.p,2)],['h × E',S=>`${f(S.h,1)} × ${f(S.E,0)}%`],['Workdays',(S,r)=>r.ok?r.n:'-'],['Calendar days',(S,r)=>r.ok?r.C:'-'],['Total cost',(S,r)=>r.ok?usd(r.tot):'-'],['$/unit',(S,r)=>r.ok?usd(r.unit,2):'-']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#sec'),1200);const u=S.unit||'units';
+  const c1=await AK.chartPNG(cfgN,640,260),c2=await AK.chartPNG(cfgP,640,260),c3=await AK.chartPNG(cfgL,640,260);
+  const ok=r.ok;
+  return{title:'Production Rate & Crew Sizing',short:'Production rate & crew sizing',filename:`Production rate ${S.proj||''}`,
+   headline:{label:'Duration',value:ok?`${r.C} calendar days  (${r.n} workdays)`:'-',side:ok?[`${r.N} crews, ${f(r.Tw,2)} production days`,`Total ${usd(r.tot)} (${usd(r.unit,2)}/${u})`,r.fin?`Finish ${r.fin.toISOString().slice(0,10)}`:'']:[]},
+   sections:[{h:'Inputs',kv:[['Quantity',`${f(S.Q,2)} ${u}`],['Productivity',`${f(S.p,3)} ${u} per crew-hour${S.learn?' (first cycle)':''}`],['Crews / hours / efficiency',`${S.N} / ${f(S.h,1)} h / ${f(S.E,0)} %`],['Calendar',`${S.dpw} days/week; lost-day allowance ${f(S.wx,1)} %; ${Math.round(S.hol||0)} holidays; start ${S.start||'-'}`],
+     ['Costs (sample)',`crew ${usd(S.ch)}/h; mobilisation ${usd(S.mob)}/crew; time-related ${usd(S.ind)}/calendar day`],['Target / max crews',`${f(S.tgt,0)} calendar days / ${Math.round(S.nmax)}`],['Learning curve',S.learn?`Wright, r = ${f(S.lr,0)} %, cycle ${f(S.U,2)} ${u}`:'Not applied']]},
+    ok&&{h:'Results',kv:[['Output per crew-day',`${f(r.daily,2)} ${u}`],['Crew-hours (total)',f(r.ch.tot,1)],['Production days',f(r.Tw,3)],['Scheduled workdays',String(r.n)],['Calendar days',`${r.C}${r.fin?` (finish ${r.fin.toISOString().slice(0,10)})`:''}`],['Crew / mobilisation / time-related cost',`${usd(r.crew)} / ${usd(r.mob)} / ${usd(r.ind)}`],['Total cost and unit cost',`${usd(r.tot)}; ${usd(r.unit,2)}/${u} (crew only ${usd(r.crewUnit,2)}/${u})`],['Crews to meet target',Number.isFinite(r.req)?String(r.req):'> 60'],['Least-cost crews meeting target',r.best?`${r.best.N} (${usd(r.best.tot)}, ${r.best.C} days)`:'None within max crews'],['Continuous optimum N*',f(r.Nstar,2)]]},
+    ok&&{h:'Crew alternatives',table:{head:[['Crews','Production days','Workdays','Calendar days','Crew cost','Mobilisation','Time-related','Total','$/unit','Meets target']],body:r.all.slice(0,Math.max(6,Math.round(S.nmax)+1)).map(x=>[x.N,f(x.Tw,2),x.n,x.C,usd(x.crew),usd(x.mob),usd(x.ind),usd(x.tot),usd(x.unit,2),x.meets?'yes':'no'])},right:[0,1,2,3,4,5,6,7,8]},
+    fig&&{h:'Crew schedule',image:fig,caption:'Crew bars on the calendar from the start date: shaded columns are non-working days, gold days are the weather and holiday allowance, dashed red is the target.',maxH:240},
+    ok&&{h:'Computation',lines:[`1. Output per crew-day = p h E = ${f(S.p,3)} x ${f(S.h,2)} x ${f(r.E,3)} = ${f(r.daily,3)} ${u}`,
+     S.learn?`2. b = ln(${f(S.lr/100,3)})/ln 2 = ${f(r.ch.b,4)}; Y1 = U/(pE) = ${f(r.ch.Y1,3)} h; x = Q/(N U) = ${f(r.ch.x,4)}; T crew = Y1 x^(1+b) = ${f(r.ch.per,2)} h`:`2. Crew-hours = Q/(pE) = ${f(S.Q,2)}/(${f(S.p,3)} x ${f(r.E,3)}) = ${f(r.ch.tot,2)}`,
+     `3. Tw = ${f(r.ch.per,2)} h / ${f(S.h,2)} h = ${f(r.Tw,3)} production days`,`4. n = ceil(${f(r.Tw,3)}/(1 - ${f(r.fw,3)})) + ${Math.round(S.hol||0)} = ${r.n} workdays`,
+     `5. Calendar days counted from ${S.start||'Monday'} at ${S.dpw} days/week = ${r.C}`,`6. Cost = ${f(r.ch.tot,2)} x ${usd(S.ch)} + ${r.N} x ${usd(S.mob)} + ${r.C} x ${usd(S.ind)} = ${usd(r.tot)}; per unit ${usd(r.unit,2)}`,
+     `7. N* = sqrt(K Q/(p h E M)) = sqrt(${f(r.Kw,1)} x ${f(S.Q,1)}/(${f(r.daily,3)} x ${f(S.mob,0)})) = ${f(r.Nstar,3)}`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    c1&&{h:'Duration and cost against crews',image:{url:c1,w:640,h:260},maxH:200},c2&&{h:'Duration against productivity',image:{url:c2,w:640,h:260},maxH:200},c3&&{h:'Learning curve',image:{url:c3,w:640,h:260},maxH:200}],
+   footer:'Planning estimate. Productivity, efficiency, allowances and costs are user inputs or sample values; confirm against project records and the contract time provisions.'}}
+});
+}
+</script>
+</body>
+</html>
