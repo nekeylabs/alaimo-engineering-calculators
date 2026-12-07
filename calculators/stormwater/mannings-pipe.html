@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Manning's Pipe Capacity | Alaimo Engineering Calculators</title>
+<meta name="description" content="Full and partial flow capacity of circular pipes by Manning's equation: normal depth, velocity, Froude number and critical depth, with the full derivation.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to calculator</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><a href="./index.html">Stormwater &amp; Drainage</a><span class="sep">/</span><span>Manning's pipe</span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Stormwater &amp; Drainage</div>
+  <h1>Pipe capacity: Manning's equation</h1>
+  <p>Full-flow capacity of a circular pipe, plus normal depth, velocity and Froude number for a design flow. Change size, material or slope and the section, charts and derivation update as you go. Inputs are remembered in this browser.</p>
+  <div class="proj">
+   <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
+   <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
+  </div>
+ </div>
+ <div class="eqhero"><span data-tex="Q=\frac{1.486}{n}\,A\,R^{2/3}S^{1/2}" data-inline></span><small>US customary: Q in cfs, A in ft&sup2;, R in ft, S in ft/ft</small></div>
+</div></section>
+
+<main id="main">
+<section class="band"><div class="wrap app">
+ <div class="panel">
+  <div class="sec"><h2>Pipe <span>Inside diameter and wall roughness</span></h2><div id="inPipe"></div></div>
+  <div class="sec"><h2>Slope <span>Invert slope of the run</span></h2><div id="inSlope"></div></div>
+  <div class="sec"><h2>Design flow <span id="qOut">Solve normal depth for a known flow</span></h2><div id="inFlow"></div></div>
+  <div class="sec"><h2>Design criteria <span>Checks applied to the result</span></h2><div id="inCrit"></div></div>
+  <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
+ </div>
+
+ <div class="stagewrap"><div class="stage">
+  <div class="fig" id="fig"><svg id="sec" viewBox="0 0 800 520" role="img" aria-label="Pipe cross-section showing the flow depth"></svg>
+   <div class="qbox"><div class="k" id="rk">Full-flow capacity</div><div class="q"><span id="rv">-</span><small id="ru">cfs</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warns" id="warns"></div>
+  <div class="acts"><button class="btn gold" id="pdf" type="button">Export PDF report</button><button class="btn alt" id="share" type="button">Copy share link</button><button class="btn alt" id="toScen" type="button">Save as scenario</button><button class="btn alt" id="toProof" type="button">Show the math</button></div>
+ </div></div>
+</div></section>
+
+<section class="band sect" style="padding-top:0"><div class="wrap">
+ <h2>How the answer responds</h2>
+ <p>The hydraulic elements of a circular section and how capacity changes with slope for this size and its neighbours.</p>
+ <div class="charts">
+  <div class="card"><h3>Hydraulic elements</h3><p class="sub">Flow and velocity as a fraction of full-flow values, against relative depth y/D. The dot is your design point.</p><div class="cfig"><canvas id="cEl"></canvas></div></div>
+  <div class="card"><h3>Capacity against slope</h3><p class="sub">Full-flow Q for this pipe and the next standard sizes either side, same n. The dashed line is your design flow.</p><div class="cfig"><canvas id="cSl"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
+ <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Save the current inputs to compare alternatives (sizes, materials, slopes). Stored in this browser only.</p>
+ <div class="save"><input id="scName" placeholder="Scenario name, e.g. 24 in RCP at 0.5%" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
+ <div id="scList"></div>
+</div></div></section>
+
+<section class="band sect" id="proof"><div class="wrap proof">
+ <h2>Mathematical proof and breakdown</h2>
+ <p class="lead">Part 1 substitutes your current inputs into every equation. The logic section explains how the calculator gets from inputs to answer. Part 2 derives each equation from first principles and states where it stops being valid.</p>
+
+ <h3>Part 1: this calculation, step by step</h3>
+ <div class="steps" id="live"></div>
+
+ <h3>How the calculator works</h3>
+ <div class="logic">
+  <div><b>1. Geometry</b>Full-section area, wetted perimeter and hydraulic radius come straight from D. A partly full pipe is a circular segment described by its central angle &theta;.</div>
+  <div><b>2. Capacity</b>Manning's equation gives full-flow Q and V from n, S and the full-section geometry.</div>
+  <div><b>3. Normal depth</b>For your design Q, the calculator solves Q(&theta;) = Q<sub>design</sub> by bisection on 0 &lt; &theta; &le; 5.278 rad, the rising limb of the Q curve, to 10<sup>-10</sup> precision.</div>
+  <div><b>4. Checks</b>Velocity is compared with your self-cleansing minimum and erosion maximum; depth with your d/D limit; Froude number flags supercritical flow and unstable near-critical flow.</div>
+ </div>
+
+ <h3>Part 2: derivation</h3>
+ <p><b>Assumptions.</b> (1) Steady, uniform flow: depth, area and velocity do not change along the run, so the water surface and energy grade line are parallel to the invert. (2) Fully rough turbulent flow, so the resistance coefficient n depends on the wall, not on Reynolds number. (3) Gravity flow with a free surface (not pressurised). (4) Small slope, so sin&alpha; &asymp; tan&alpha; = S.</p>
+
+ <div class="thm"><b>1. Force balance gives the Ch&eacute;zy form.</b> Take a control volume of length L in uniform flow. The fluid does not accelerate, so the weight component along the slope balances wall shear &tau;<sub>0</sub> acting over the wetted perimeter P:
+  <div class="eq" data-tex="\gamma A L\sin\alpha=\tau_0 P L\quad\Longrightarrow\quad \tau_0=\gamma\frac{A}{P}S=\gamma R S"></div>
+  For rough turbulent flow, wall shear scales with the square of velocity, &tau;<sub>0</sub> = k&rho;V&sup2;. Substituting:
+  <div class="eq" data-tex="k\rho V^2=\rho g R S\quad\Longrightarrow\quad V=\sqrt{\tfrac{g}{k}}\,\sqrt{RS}=C\sqrt{RS}"></div></div>
+
+ <div class="thm"><b>2. Manning's resistance law.</b> Manning (1891) found from measurements that the Ch&eacute;zy C grows with depth as R<sup>1/6</sup>: C = k<sub>u</sub>R<sup>1/6</sup>/n. Then
+  <div class="eq" data-tex="V=\frac{k_u}{n}R^{1/6}\sqrt{RS}=\frac{k_u}{n}R^{2/3}S^{1/2},\qquad Q=VA=\frac{k_u}{n}AR^{2/3}S^{1/2}"></div>
+  n is defined in SI, where k<sub>u</sub> = 1 m<sup>1/3</sup>/s. Converting to feet without changing n:
+  <div class="eq" data-tex="k_u=\left(\frac{1\ \text{m}}{0.3048\ \text{m/ft}}\right)^{1/3}=3.28084^{1/3}=1.4859\ \text{ft}^{1/3}/\text{s}"></div></div>
+
+ <div class="thm"><b>3. Geometry of a part-full circle.</b> Let &theta; be the central angle subtended by the water surface. Area is the sector minus the triangle above the chord; perimeter is the wetted arc; top width is the chord:
+  <div class="eq" data-tex="A=\frac{D^2}{8}(\theta-\sin\theta),\quad P=\frac{D\theta}{2},\quad T=D\sin\frac{\theta}{2},\quad y=\frac{D}{2}\Big(1-\cos\frac{\theta}{2}\Big)"></div>
+  At &theta; = 2&pi; these reduce to A = &pi;D&sup2;/4, P = &pi;D, R = D/4, the full-flow values.</div>
+
+ <div class="thm"><b>4. Theorem: a circular pipe carries more than its full-flow capacity at y &asymp; 0.938D.</b> Write Q &prop; A<sup>5/3</sup>P<sup>-2/3</sup>. Setting d(ln Q)/d&theta; = 0:
+  <div class="eq" data-tex="\frac{5}{3}\frac{A'}{A}=\frac{2}{3}\frac{P'}{P},\qquad A'=\frac{D^2}{8}(1-\cos\theta),\ \ P'=\frac{D}{2}"></div>
+  <div class="eq" data-tex="5\theta(1-\cos\theta)=2(\theta-\sin\theta)\ \Longrightarrow\ \theta^*=5.278\ \text{rad},\ \ \frac{y}{D}=0.938,\ \ \frac{Q_{max}}{Q_{full}}=1.076\qquad\blacksquare"></div>
+  Near the crown the perimeter grows faster than the area, so the last 6% of depth adds friction and reduces Q. Because Q(&theta;) is not monotonic above &theta;*, a flow between Q<sub>full</sub> and 1.076Q<sub>full</sub> has two mathematical depths. The calculator reports the lower, stable one, and the design check treats anything above Q<sub>full</sub> as surcharge risk. The same argument with Q replaced by V = Q/A gives the velocity maximum at y/D = 0.813, V = 1.140V<sub>full</sub>.</div>
+
+ <div class="thm"><b>5. Critical depth and Froude number.</b> Specific energy E = y + Q&sup2;/(2gA&sup2;) is minimised when dE/dy = 0. Using dA/dy = T:
+  <div class="eq" data-tex="1-\frac{Q^2T}{gA^3}=0\quad\Longrightarrow\quad \frac{Q^2}{g}=\frac{A_c^3}{T_c},\qquad \text{Fr}=\frac{V}{\sqrt{g\,A/T}}"></div>
+  Fr &lt; 1 is subcritical (downstream control), Fr &gt; 1 is supercritical (upstream control). Between about 0.86 and 1.13 the surface is wavy and unstable, so designers avoid that band.</div>
+
+ <div class="thm"><b>6. Sensitivity.</b> Taking logarithms of Manning's equation for a full pipe, Q &prop; D<sup>8/3</sup>S<sup>1/2</sup>n<sup>-1</sup>:
+  <div class="eq" data-tex="\frac{\delta Q}{Q}\approx\frac{8}{3}\frac{\delta D}{D}+\frac{1}{2}\frac{\delta S}{S}-\frac{\delta n}{n}"></div>
+  Diameter dominates: one size up (e.g. 24 to 30 in, +25%) raises capacity about 81%, while doubling the slope raises it only 41%.</div>
+
+ <h3>Where the method stops being valid</h3>
+ <ul class="limits">
+  <li>Uniform flow only. Backwater from a downstream pipe, tailwater or a junction changes the depth; use a hydraulic grade line analysis (HEC-22 energy method) for system design.</li>
+  <li>n is a property of the installed pipe and joints, not the material alone. Agencies often require n = 0.013 for all smooth pipe regardless of material.</li>
+  <li>Not for pressure flow. Once the pipe surcharges, use Darcy-Weisbach or Hazen-Williams with the energy gradient.</li>
+  <li>Very flat or very steep slopes: below the minimum self-cleansing velocity solids deposit; above about 10 to 15 ft/s check abrasion, anchoring and the manhole drop.</li>
+ </ul>
+
+ <h3>References</h3>
+ <ol class="refs">
+  <li>Manning, R. (1891). On the flow of water in open channels and pipes. Transactions of the Institution of Civil Engineers of Ireland, 20, 161-207.</li>
+  <li>Chow, V. T. (1959). Open-Channel Hydraulics. McGraw-Hill. Ch. 5 (uniform flow) and Table 5-6 (n values).</li>
+  <li>FHWA (2024). Urban Drainage Design Manual, HEC-22, 4th ed., Ch. 6 storm drain conduits. <a href="https://www.fhwa.dot.gov/engineering/hydraulics/library_arc.cfm?pub_number=22">fhwa.dot.gov</a></li>
+  <li>ASCE and WEF (2007). Gravity Sanitary Sewer Design and Construction, MOP 60 / FD-5, 2nd ed. (self-cleansing velocity).</li>
+ </ol>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Manning's pipe capacity calculator. Results are for preliminary design and must be checked by a licensed professional engineer against the governing agency criteria.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/jspdf.umd.min.js"></script>
+<script src="../../assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script>
+{
+const {$,f,tf,sig,svg,pal}=AK;
+const SIZES=[8,10,12,15,18,21,24,27,30,36,42,48,54,60,66,72,84,96];
+const MAT=[[0.013,'Concrete (RCP), n = 0.013'],[0.012,'HDPE smooth interior, n = 0.012'],[0.010,'PVC, n = 0.010'],[0.013,'Ductile iron, cement lined, n = 0.013'],[0.024,'Corrugated metal (CMP), n = 0.024'],[0,'Custom n']];
+const G=32.174,KU=1.486,TH_MAX=5.27810713;
+
+/* ---------- pure calculation ---------- */
+function geom(D,th){const A=D*D/8*(th-Math.sin(th)),P=D*th/2,T=D*Math.sin(th/2),y=D/2*(1-Math.cos(th/2));return{A,P,T,y,R:P>0?A/P:0}}
+function qOf(D,n,S,th){const g=geom(D,th);return KU/n*g.A*Math.pow(g.R,2/3)*Math.sqrt(S)}
+function bisect(fn,lo,hi,it=200){let flo=fn(lo);for(let i=0;i<it;i++){const m=(lo+hi)/2,fm=fn(m);if((fm>0)===(flo>0)){lo=m;flo=fm}else hi=m;if(hi-lo<1e-12)break}return(lo+hi)/2}
+function calc(S){
+ const D=S.D/12,n=S.mat===5?S.nC:MAT[S.mat][0],Sl=S.slope/100;
+ const Af=Math.PI*D*D/4,Pf=Math.PI*D,Rf=D/4,Qf=KU/n*Af*Math.pow(Rf,2/3)*Math.sqrt(Sl),Vf=Qf/Af,Qmax=qOf(D,n,Sl,TH_MAX);
+ const r={D,n,Sl,Af,Pf,Rf,Qf,Vf,Qmax,ratio:S.Q/Qf,hasQ:S.Q>0};
+ if(r.hasQ&&S.Q<=Qmax){const th=bisect(t=>qOf(D,n,Sl,t)-S.Q,1e-6,TH_MAX);const g=geom(D,th);Object.assign(r,g,{th,V:S.Q/g.A,surch:false});
+  r.Fr=r.V/Math.sqrt(G*g.A/g.T);
+  const thc=bisect(t=>{const q=geom(D,t);return q.A**3/q.T-S.Q*S.Q/G},1e-6,2*Math.PI-1e-6);r.thc=thc;r.yc=geom(D,thc).y}
+ else if(r.hasQ){Object.assign(r,{th:2*Math.PI,A:Af,P:Pf,R:Rf,T:0,y:D,V:S.Q/Af,Fr:NaN,surch:true})}
+ r.dD=r.hasQ?r.y/D:NaN;r.tau=62.4*(r.hasQ?r.R:Rf)*Sl;
+ return r}
+
+/* ---------- figure ---------- */
+function draw(S,r){const P=pal(),s=$('#sec');s.innerHTML='';const cx=540,cy=290,Rr=175;
+ svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
+ // trench and bedding hint
+ svg('path',{d:`M${cx-Rr-70},${cy+Rr+40} L${cx+Rr+70},${cy+Rr+40}`,stroke:P.line,'stroke-width':2},s);
+ for(let x=cx-Rr-60;x<cx+Rr+70;x+=18)svg('line',{x1:x,y1:cy+Rr+40,x2:x-10,y2:cy+Rr+52,stroke:P.line,'stroke-width':1.5},s);
+ // wall
+ svg('circle',{cx,cy,r:Rr+14,fill:P.dark?'#3a4658':'#c9c4b8'},s);svg('circle',{cx,cy,r:Rr,fill:P.card},s);
+ // water segment
+ if(r.hasQ){const th=Math.min(r.th,2*Math.PI-1e-6),yPx=cy+Rr-r.dD*2*Rr,h=th/2;
+  const x1=cx-Rr*Math.sin(h),x2=cx+Rr*Math.sin(h);
+  const col=r.surch?P.bad:'#3f7cac';
+  if(r.surch)svg('circle',{cx,cy,r:Rr,fill:col,'fill-opacity':.55},s);
+  else{svg('path',{d:`M${x1},${yPx} A${Rr},${Rr} 0 ${th>Math.PI?1:0} 0 ${x2},${yPx} Z`,fill:col,'fill-opacity':.55},s);
+   svg('line',{x1,y1:yPx,x2,y2:yPx,stroke:col,'stroke-width':3},s);
+   // flow arrows
+   for(let k=-1;k<=1;k++)svg('text',{x:cx+k*Rr*0.35,y:Math.min(cy+Rr-12,yPx+(cy+Rr-yPx)/2+6),'text-anchor':'middle','font-size':20,fill:'#fff',text:'⊙'},s);
+   // critical depth line
+   if(r.yc){const yc=cy+Rr-r.yc/r.D*2*Rr,hc=Math.acos(Math.max(-1,Math.min(1,(cy-yc)/Rr)));svg('line',{x1:cx-Rr*Math.sin(hc),y1:yc,x2:cx+Rr*Math.sin(hc),y2:yc,stroke:P.gold,'stroke-width':2,'stroke-dasharray':'8 6'},s)}
+   // depth dimension
+   const dx=cx-Rr-36;svg('line',{x1:dx,y1:cy+Rr,x2:dx,y2:yPx,stroke:P.ink,'stroke-width':1.5,'marker-start':'url(#ar)','marker-end':'url(#ar)'},s);
+   svg('line',{x1:dx-8,y1:yPx,x2:x1,y2:yPx,stroke:P.mute,'stroke-width':1,'stroke-dasharray':'3 3'},s);
+   const ly=Math.max(cy+40,(cy+Rr+yPx)/2);
+   svg('text',{x:dx-10,y:ly+5,'text-anchor':'end','font-size':17,fill:P.ink,'font-weight':600,text:`y = ${f(r.y*12,2)} in`},s);
+   svg('text',{x:dx-10,y:ly+25,'text-anchor':'end','font-size':14,fill:P.mute,text:`y/D = ${f(r.dD,3)}`},s)}}
+ // diameter dimension
+ const defs=svg('defs',{},s),m=svg('marker',{id:'ar',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);svg('path',{d:'M0,0 L10,5 L0,10 z',fill:P.ink},m);
+ const dy=cy-Rr-34;svg('line',{x1:cx-Rr,y1:dy,x2:cx+Rr,y2:dy,stroke:P.ink,'stroke-width':1.5,'marker-start':'url(#ar)','marker-end':'url(#ar)'},s);
+ [cx-Rr,cx+Rr].forEach(x=>svg('line',{x1:x,y1:dy-8,x2:x,y2:cy,stroke:P.mute,'stroke-width':1,'stroke-dasharray':'3 3'},s));
+ svg('text',{x:cx,y:dy-10,'text-anchor':'middle','font-size':17,fill:P.ink,'font-weight':600,text:`D = ${S.D} in  ·  n = ${r.n}  ·  S = ${f(S.slope,2)} %`},s);
+ AK.legend($('#legend'),[['#3f7cac','Flow at normal depth'],[P.gold,'Critical depth',true],[P.bad,'Surcharged (Q > capacity)']]);
+}
+
+/* ---------- live proof (Part 1) ---------- */
+function live(S,r){const st=[
+ {t:'Full-section geometry',tex:`A_f=\\frac{\\pi D^2}{4}=\\frac{\\pi(${tf(r.D,3)})^2}{4}=${tf(r.Af,3)}\\ \\text{ft}^2,\\quad R_f=\\frac{D}{4}=${tf(r.Rf,4)}\\ \\text{ft}`,x:`D = ${S.D} in = ${f(r.D,3)} ft.`},
+ {t:'Full-flow capacity',tex:`Q_f=\\frac{1.486}{${r.n}}(${tf(r.Af,3)})(${tf(r.Rf,4)})^{2/3}(${tf(r.Sl,5)})^{1/2}=${tf(r.Qf,2)}\\ \\text{cfs}`,x:`S = ${f(S.slope,3)} % = ${f(r.Sl,5)} ft/ft.`},
+ {t:'Full-flow velocity',tex:`V_f=\\frac{Q_f}{A_f}=\\frac{${tf(r.Qf,2)}}{${tf(r.Af,3)}}=${tf(r.Vf,2)}\\ \\text{ft/s}`}];
+ if(r.hasQ&&!r.surch){st.push(
+ {t:'Solve for the central angle',tex:`\\frac{1.486}{n}\\,A(\\theta)\\,R(\\theta)^{2/3}S^{1/2}=${tf(S.Q,2)}\\ \\Rightarrow\\ \\theta=${tf(r.th,4)}\\ \\text{rad}\\ (${tf(r.th*180/Math.PI,1)}^\\circ)`,x:'Bisection on the rising limb of Q(θ), 0 < θ ≤ 5.278 rad.'},
+ {t:'Flow area and wetted perimeter',tex:`A=\\frac{D^2}{8}(\\theta-\\sin\\theta)=${tf(r.A,4)}\\ \\text{ft}^2,\\quad P=\\frac{D\\theta}{2}=${tf(r.P,3)}\\ \\text{ft},\\quad R=${tf(r.R,4)}\\ \\text{ft}`},
+ {t:'Normal depth',tex:`y_n=\\frac{D}{2}\\Big(1-\\cos\\frac{\\theta}{2}\\Big)=${tf(r.y,3)}\\ \\text{ft}=${tf(r.y*12,2)}\\ \\text{in},\\quad \\frac{y}{D}=${tf(r.dD,3)}`},
+ {t:'Velocity at design flow',tex:`V=\\frac{Q}{A}=\\frac{${tf(S.Q,2)}}{${tf(r.A,4)}}=${tf(r.V,2)}\\ \\text{ft/s}`,x:`Criteria: ${f(S.vMin,1)} ≤ V ≤ ${f(S.vMax,1)} ft/s.`},
+ {t:'Froude number',tex:`\\text{Fr}=\\frac{V}{\\sqrt{gA/T}}=\\frac{${tf(r.V,2)}}{\\sqrt{32.174\\times${tf(r.A,4)}/${tf(r.T,3)}}}=${tf(r.Fr,2)}`,x:r.Fr>1?'Supercritical flow.':'Subcritical flow.'},
+ {t:'Critical depth',tex:`\\frac{Q^2}{g}=\\frac{A_c^3}{T_c}\\ \\Rightarrow\\ y_c=${tf(r.yc,3)}\\ \\text{ft}=${tf(r.yc*12,2)}\\ \\text{in}`},
+ {t:'Utilisation',tex:`\\frac{Q}{Q_f}=\\frac{${tf(S.Q,2)}}{${tf(r.Qf,2)}}=${tf(r.ratio*100,1)}\\%`})}
+ else if(r.surch)st.push({t:'Design flow exceeds the maximum gravity capacity',tex:`Q=${tf(S.Q,2)}>Q_{max}=1.076\\,Q_f=${tf(r.Qmax,2)}\\ \\text{cfs}`,x:'The pipe surcharges. Increase size or slope, or analyse as pressure flow.'});
+ AK.steps($('#live'),st)}
+
+/* ---------- charts ---------- */
+function cfgEl(P){const pts=[],vpts=[];for(let i=1;i<=200;i++){const th=2*Math.PI*i/200,g=geom(1,th),q=g.A*Math.pow(g.R,2/3)/(Math.PI/4*Math.pow(.25,2/3));pts.push({x:g.y,y:q});vpts.push({x:g.y,y:q*(Math.PI/4)/g.A})}
+ const r=APP.R,dp=r&&r.hasQ&&!r.surch?[{x:r.dD,y:r.ratio}]:[];const o=AK.chartBase(P,'Relative depth y/D','Ratio to full-flow value');o.scales.x.min=0;o.scales.x.max=1;o.scales.y.min=0;
+ return{type:'line',data:{datasets:[{label:'Q / Qfull',data:pts,borderColor:P.series[0],borderWidth:2.5,pointRadius:0},{label:'V / Vfull',data:vpts,borderColor:P.gold,borderWidth:2.5,pointRadius:0,borderDash:[6,4]},
+  {label:'Design point',data:dp,type:'scatter',backgroundColor:P.bad,pointRadius:7,pointHoverRadius:8}]},options:o}}
+function cfgSl(P){const S=APP.S,r=APP.R,i=SIZES.indexOf(S.D),sz=[SIZES[i-1],S.D,SIZES[i+1]].filter(Boolean),cols=[P.series[2],P.series[0],P.series[3]];
+ const xs=[];for(let k=0;k<=60;k++)xs.push(0.1+k*(Math.max(2,S.slope*2)-0.1)/60);
+ const ds=sz.map((d,j)=>({label:`${d} in`,data:xs.map(x=>({x,y:KU/r.n*Math.PI*(d/12)**2/4*Math.pow(d/48,2/3)*Math.sqrt(x/100)})),borderColor:d===S.D?P.series[0]:cols[j],borderWidth:d===S.D?3:1.8,pointRadius:0}));
+ if(S.Q>0)ds.push({label:'Design Q',data:[{x:xs[0],y:S.Q},{x:xs[xs.length-1],y:S.Q}],borderColor:P.bad,borderDash:[6,5],borderWidth:2,pointRadius:0});
+ ds.push({label:'This design',type:'scatter',data:[{x:S.slope,y:r.Qf}],backgroundColor:P.gold,pointRadius:7});
+ return{type:'line',data:{datasets:ds},options:AK.chartBase(P,'Slope (%)','Full-flow capacity (cfs)')}}
+
+/* ---------- app ---------- */
+const APP=AK.app({key:'stormwater.mannings-pipe',
+ defaults:{proj:'Sample storm run MH-3 to MH-4',by:'',D:24,mat:0,nC:0.013,slope:0.5,Q:12,vMin:2.5,vMax:15,dMax:1.0},
+ forms:{
+  '#inPipe':[{k:'D',label:'Inside diameter',type:'select',options:SIZES.map(d=>[d,`${d} in`])},
+   {k:'mat',label:'Material and Manning n',type:'select',options:MAT.map((m,i)=>[i,m[1]])},
+   {k:'nC',label:'Custom n',type:'number',min:0.008,max:0.05,step:0.001,show:S=>S.mat===5},
+   {html:'<p class="note">Use the n your reviewing agency specifies. Many require 0.013 for all smooth-wall pipe to allow for joints, deposits and ageing.</p>'}],
+  '#inSlope':[{k:'slope',label:'Slope',unit:'%',type:'range',min:0.01,max:20,smin:0.05,smax:5,step:0.01,hint:'Minimum slopes are set to keep the flow self-cleansing; check your agency table.'}],
+  '#inFlow':[{k:'Q',label:'Design flow Q',unit:'cfs',type:'range',min:0,max:2000,smin:0,smax:100,step:0.1,hint:'Set to 0 to report full-flow capacity only. Get Q from the Rational Method or TR-55 calculators.'}],
+  '#inCrit':[{grid:2,fields:[{k:'vMin',label:'Min velocity',unit:'ft/s',type:'number',min:0,max:10,step:0.1},{k:'vMax',label:'Max velocity',unit:'ft/s',type:'number',min:1,max:40,step:0.5}]},
+   {k:'dMax',label:'Max relative depth y/D',type:'number',min:0.3,max:1,step:0.05,hint:'Storm sewers are usually designed flowing full (1.0); sanitary sewers often 0.5 to 0.8.'}]},
+ calc,
+ render(S,r){
+  const has=r.hasQ&&!r.surch;
+  $('#rk').textContent=has?'Normal depth at design flow':'Full-flow capacity';
+  $('#rv').textContent=has?f(r.y*12,2):f(r.Qf,2);$('#ru').textContent=has?'in':'cfs';
+  $('#rs').textContent=has?`Q = ${f(S.Q,2)} cfs, ${f(r.ratio*100,0)}% of full capacity ${f(r.Qf,2)} cfs`:r.surch?`Design Q ${f(S.Q,2)} cfs exceeds ${f(r.Qmax,2)} cfs maximum`:`Full-flow velocity ${f(r.Vf,2)} ft/s`;
+  const W=[];let bad=false;
+  if(r.surch){W.push({t:`Design flow exceeds the maximum gravity capacity (${f(r.Qmax,2)} cfs). The pipe will surcharge: upsize, steepen, or check the hydraulic grade line.`,cls:'bad'});bad=true}
+  else if(r.hasQ){if(r.ratio>1){W.push({t:`Flow is ${f(r.ratio*100,0)}% of full-flow capacity. It runs in the unstable zone between y/D 0.82 and 0.94 and can seal off at the crown. Treat as surcharged for design.`,cls:'bad'});bad=true}
+   if(r.dD>S.dMax+1e-9){W.push({t:`Relative depth ${f(r.dD,2)} exceeds your limit of ${f(S.dMax,2)}.`,cls:'bad'});bad=true}
+   if(r.V<S.vMin){W.push(`Velocity ${f(r.V,2)} ft/s is below the self-cleansing minimum ${f(S.vMin,1)} ft/s. Steepen the run or reduce the size.`);bad=true}
+   if(r.V>S.vMax){W.push(`Velocity ${f(r.V,2)} ft/s exceeds ${f(S.vMax,1)} ft/s. Check abrasion, anchoring and the downstream structure.`);bad=true}
+   if(r.Fr>0.86&&r.Fr<1.13)W.push(`Froude number ${f(r.Fr,2)} is near critical (0.86 to 1.13); the water surface will be unstable.`)}
+  if(S.mat===5&&(S.nC<0.009||S.nC>0.035))W.push('Custom n is outside the usual 0.009 to 0.035 range for pipe.');
+  if(!W.length&&r.hasQ)W.push({t:'Pipe meets the velocity, depth and capacity criteria entered.',cls:'ok'});
+  AK.warns($('#warns'),W);const st=$('#rst');st.hidden=!r.hasQ;st.className='status '+(bad?'bad':'ok');st.textContent=bad?'Does not meet criteria':'Meets criteria';
+  AK.kpis($('#kpis'),[{l:'Full-flow capacity',v:f(r.Qf,2),u:'cfs'},{l:'Full-flow velocity',v:f(r.Vf,2),u:'ft/s'},
+   r.hasQ&&!r.surch&&{l:'Velocity at Q',v:f(r.V,2),u:'ft/s',cls:(r.V<S.vMin||r.V>S.vMax)?'bad':''},r.hasQ&&!r.surch&&{l:'Froude number',v:f(r.Fr,2)},
+   r.hasQ&&!r.surch&&{l:'Critical depth',v:f(r.yc*12,2),u:'in'},{l:'Boundary shear',v:f(r.tau,3),u:'psf'}]);
+  $('#qOut').textContent=r.hasQ?`Q = ${f(S.Q,2)} cfs`:'Solve normal depth for a known flow';
+  draw(S,r)},
+ heavy(S,r){live(S,r);AK.chart('cEl',cfgEl);AK.chart('cSl',cfgSl)},
+ scenarios:{cols:[['D (in)',S=>S.D],['n',(S,r)=>r.n],['Slope (%)',S=>f(S.slope,2)],['Q full (cfs)',(S,r)=>f(r.Qf,2)],['Q design (cfs)',S=>f(S.Q,2)],['y/D',(S,r)=>r.hasQ&&!r.surch?f(r.dD,2):'-'],['V (ft/s)',(S,r)=>r.hasQ&&!r.surch?f(r.V,2):'-']]},
+ async pdf(S,r){const fig=await AK.svgPNG($('#sec'),1200);const has=r.hasQ&&!r.surch;
+  const el=await AK.chartPNG(cfgEl,640,280),sl=await AK.chartPNG(cfgSl,640,280);
+  return{title:"Pipe Capacity: Manning's Equation",short:"Pipe capacity | Manning's equation",filename:`Manning pipe ${S.proj||''} ${S.D}in`,
+   headline:{label:has?'Normal depth at design flow':'Full-flow capacity',value:has?`y = ${f(r.y*12,2)} in  (y/D ${f(r.dD,3)})`:`Qfull = ${f(r.Qf,2)} cfs`,side:[`Qfull = ${f(r.Qf,2)} cfs`,`Vfull = ${f(r.Vf,2)} ft/s`,has?`V = ${f(r.V,2)} ft/s  Fr = ${f(r.Fr,2)}`:'']},
+   sections:[{h:'Inputs',kv:[['Inside diameter',`${S.D} in`],['Material / n',S.mat===5?`Custom, n = ${S.nC}`:MAT[S.mat][1]],['Slope',`${f(S.slope,3)} %`],['Design flow',r.hasQ?`${f(S.Q,2)} cfs`:'Not entered'],['Velocity criteria',`${f(S.vMin,1)} to ${f(S.vMax,1)} ft/s`],['Max y/D',f(S.dMax,2)]]},
+    {h:'Results',kv:[['Full-flow area / R',`${f(r.Af,3)} ft2 / ${f(r.Rf,4)} ft`],['Full-flow capacity',`${f(r.Qf,2)} cfs`],['Maximum gravity capacity (y/D 0.938)',`${f(r.Qmax,2)} cfs`],['Full-flow velocity',`${f(r.Vf,2)} ft/s`],
+     ...(has?[['Normal depth',`${f(r.y*12,2)} in (y/D ${f(r.dD,3)})`],['Velocity at design flow',`${f(r.V,2)} ft/s`],['Froude number',f(r.Fr,2)],['Critical depth',`${f(r.yc*12,2)} in`],['Utilisation Q/Qfull',`${f(r.ratio*100,1)} %`]]:[])]},
+    fig&&{h:'Cross-section',image:fig,caption:'Section drawn to scale at normal depth; dashed line is critical depth.',maxH:230},
+    {pagebreak:true},
+    {h:'Computation',lines:[`1. Af = pi D^2/4 = pi (${f(r.D,4)})^2/4 = ${f(r.Af,4)} ft2;  Rf = D/4 = ${f(r.Rf,4)} ft`,`2. Qf = 1.486/n Af Rf^(2/3) S^(1/2) = 1.486/${r.n} x ${f(r.Af,4)} x ${f(r.Rf,4)}^(2/3) x ${f(r.Sl,5)}^(1/2) = ${f(r.Qf,3)} cfs`,`3. Vf = Qf/Af = ${f(r.Vf,3)} ft/s`,
+     has&&`4. Solve 1.486/n A(theta) R(theta)^(2/3) S^(1/2) = ${f(S.Q,3)} -> theta = ${f(r.th,5)} rad`,has&&`5. A = D^2/8 (theta - sin theta) = ${f(r.A,4)} ft2; P = D theta/2 = ${f(r.P,4)} ft; R = ${f(r.R,4)} ft`,
+     has&&`6. y = D/2 (1 - cos(theta/2)) = ${f(r.y,4)} ft = ${f(r.y*12,2)} in`,has&&`7. V = Q/A = ${f(r.V,3)} ft/s; Fr = V / sqrt(g A/T) = ${f(r.Fr,3)}`,has&&`8. Critical depth from Q^2/g = Ac^3/Tc: yc = ${f(r.yc*12,2)} in`]},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    el&&{h:'Hydraulic elements',image:{url:el,w:640,h:280},maxH:220},sl&&{h:'Capacity against slope',image:{url:sl,w:640,h:280},maxH:220}],
+   footer:'Preliminary design calculation. Uniform flow assumed; verify n, minimum slopes and velocities against governing agency criteria.'}}
+});
+}
+</script>
+</body>
+</html>

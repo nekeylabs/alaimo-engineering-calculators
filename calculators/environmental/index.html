@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alaimo Engineering Calculators</title>
+<meta name="description" content="Alaimo Group engineering calculators for this discipline, with live drawings, step-by-step proofs and PDF reports.">
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/alaimo.css">
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body data-page="discipline" data-discipline="environmental" data-root="../../">
+<a class="skip" href="#list">Skip to calculators</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../../index.html"><img src="../../assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">All calculators</a><span class="sep">/</span><span id="crumbName"></span>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+<section class="band lhero dhero" style="padding-block:clamp(32px,4.5vw,60px)"><div class="wrap" style="grid-template-columns:1fr">
+ <div>
+  <div class="ic" id="dIcon"></div>
+  <div class="eyebrow">Discipline</div>
+  <h1 id="dName" style="font-size:clamp(34px,4.6vw,56px)"></h1>
+  <p class="lead" id="dBlurb"></p>
+  <div class="search"><span id="searchIc"></span><input id="q" type="search" placeholder="Filter this discipline..." aria-label="Filter calculators" autocomplete="off"></div>
+  <div class="stats" id="dStats"></div>
+  <nav class="dnav" id="dnav" aria-label="Other disciplines"></nav>
+ </div>
+</div></section>
+<main class="band" id="list"><div class="wrap">
+ <div class="shead"><div><div class="kicker">Calculators</div><h2>Tools in this discipline</h2></div><label class="ctoggle"><input type="checkbox" id="onlyReady"> Ready only</label></div>
+ <div class="cgrid" id="cgrid"></div>
+ <p class="none" id="none">No calculators match that filter.</p>
+ <p class="note" style="max-width:none;margin-top:26px">Design aids for preliminary engineering. Review results against governing codes and agency criteria. Want a calculator moved up the roadmap? Ask the engineering team.</p>
+</div></main>
+<footer class="band foot" style="padding-block:26px"><div class="wrap"><span>Alaimo Group &middot; Engineering Calculators</span><span><a href="../../index.html">All disciplines</a></span></div></footer>
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/js/calc-kit.js"></script>
+<script src="../../assets/js/catalog.js"></script>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

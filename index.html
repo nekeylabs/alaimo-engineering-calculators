@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alaimo Engineering Calculators</title>
+<meta name="description" content="Engineering calculators for Alaimo Group disciplines: transportation, stormwater, water and wastewater, site, structural, surveying, planning, environmental and construction management. Every calculator shows its math.">
+<link rel="icon" href="assets/img/favicon.svg">
+<link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="assets/css/alaimo.css">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body data-page="home" data-root="./">
+<a class="skip" href="#all">Skip to calculators</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="./index.html"><img src="assets/img/alaimo-logo.png" alt="Alaimo Group" width="238" height="26"><span>Engineering Calculators</span></a>
+ <nav class="links" aria-label="Primary"><a href="#disciplines">Disciplines</a><a href="#all">All calculators</a><a href="#method">How they work</a>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode"></button></nav>
+</div></header>
+
+<section class="band lhero"><div class="wrap">
+ <div>
+  <div class="eyebrow">Alaimo Group &middot; Engineering toolkit</div>
+  <h1>Calculators that <em>show their work</em>.</h1>
+  <p class="lead">Design aids for every Alaimo discipline. Each one has live drawings and charts, a step-by-step proof with your numbers substituted, a derivation from first principles, and a stamped-style PDF report.</p>
+  <div class="search"><span id="searchIc"></span><input id="q" type="search" placeholder="Search calculators: pipe, curve, footing, traverse, parking..." aria-label="Search calculators" autocomplete="off"></div>
+  <div class="stats"><div><b id="statReady">-</b><span>calculators ready</span></div><div><b id="statDisc">-</b><span>disciplines</span></div><div><b id="statPlanned">-</b><span>more on the roadmap</span></div></div>
+ </div>
+ <div class="heroart" aria-hidden="true">
+  <svg viewBox="0 0 560 520">
+   <defs><pattern id="g" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#ffffff12"/></pattern>
+    <clipPath id="pc"><circle cx="430" cy="392" r="66"/></clipPath>
+    <marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#B6985B"/></marker></defs>
+   <rect x="6" y="6" width="548" height="508" rx="22" fill="#ffffff08" stroke="#ffffff22"/>
+   <rect x="6" y="6" width="548" height="508" rx="22" fill="url(#g)"/>
+   <!-- contours -->
+   <g fill="none" stroke="#ffffff1c" stroke-width="1.2">
+    <path d="M20 250 C120 210 180 300 290 260 S470 200 540 240"/><path d="M20 290 C120 250 190 340 300 300 S470 240 540 280"/><path d="M20 210 C130 170 170 260 280 220 S460 160 540 200"/></g>
+   <!-- road on a horizontal curve -->
+   <g fill="none" stroke-linecap="round">
+    <path class="draw" d="M30 500 C150 470 200 380 250 300 S360 150 540 120" stroke="#ffffffb0" stroke-width="2.2"/>
+    <path class="draw d2" d="M80 512 C200 480 250 400 300 320 S400 190 540 168" stroke="#ffffffb0" stroke-width="2.2"/>
+    <path class="draw d2" d="M55 506 C175 475 225 390 275 310 S380 170 540 144" stroke="#B6985B" stroke-width="2" stroke-dasharray="10 9"/></g>
+   <!-- beam with load and deflection -->
+   <g class="fade">
+    <rect x="46" y="74" width="230" height="14" rx="2" fill="#ffffff20" stroke="#ffffffaa"/>
+    <path d="M46 88 l-12 20h24z M276 88 l-12 20h24z" fill="none" stroke="#ffffffaa" stroke-width="1.5"/>
+    <g stroke="#B6985B" stroke-width="1.6" marker-end="url(#ah)">
+     <path d="M70 40v28"/><path d="M106 40v28"/><path d="M142 40v28"/><path d="M178 40v28"/><path d="M214 40v28"/><path d="M250 40v28"/></g>
+    <path d="M62 40H260" stroke="#B6985B" stroke-width="1.6"/>
+    <path d="M46 128 Q161 168 276 128" fill="none" stroke="#B6985B" stroke-width="2" stroke-dasharray="5 5"/>
+    <text x="300" y="86" fill="#c9d6e6" font-family="Georgia,serif" font-size="17" font-style="italic">M = wL²/8</text></g>
+   <!-- pipe section -->
+   <g class="fade">
+    <circle cx="430" cy="392" r="76" fill="#0a2f57" stroke="#ffffffaa" stroke-width="2"/>
+    <circle cx="430" cy="392" r="66" fill="#0a2f57" stroke="#ffffff66"/>
+    <rect x="350" y="402" width="160" height="70" fill="#3f7cacaa" clip-path="url(#pc)"/>
+    <path d="M369 402H491" stroke="#8fc2ea" stroke-width="2"/>
+    <path d="M524 326V458" stroke="#B6985B" stroke-width="1.4" marker-start="url(#ah)" marker-end="url(#ah)"/>
+    <text x="532" y="398" fill="#B6985B" font-family="Georgia,serif" font-size="16" font-style="italic">D</text>
+    <text x="300" y="500" fill="#c9d6e6" font-family="Georgia,serif" font-size="17" font-style="italic">Q = (1.486/n) A R²ᐟ³ S¹ᐟ²</text></g>
+   <!-- survey target -->
+   <g class="fade" stroke="#B6985B" fill="none" stroke-width="1.6">
+    <circle cx="470" cy="66" r="22"/><circle cx="470" cy="66" r="6" fill="#B6985B"/><path d="M470 32v68M436 66h68"/></g>
+   <!-- traverse -->
+   <g class="fade" fill="none" stroke="#ffffff88" stroke-width="1.4">
+    <path d="M60 220 L150 180 L210 250 L120 300 Z" stroke-dasharray="4 4"/>
+    <g fill="#B6985B" stroke="none"><circle cx="60" cy="220" r="4"/><circle cx="150" cy="180" r="4"/><circle cx="210" cy="250" r="4"/><circle cx="120" cy="300" r="4"/></g></g>
+   <text class="fade" x="40" y="360" fill="#c9d6e6" font-family="Georgia,serif" font-size="17" font-style="italic">e + f = V²/15R</text>
+  </svg>
+ </div>
+</div></section>
+
+<main>
+<section class="band" id="disciplines"><div class="wrap">
+ <div class="shead"><div><div class="kicker">Browse by discipline</div><h2>Nine practice areas, one standard</h2><p>Each discipline has up to twelve of the tools its engineers reach for most. The first wave is ready now; the rest are on the roadmap.</p></div></div>
+ <div class="dgrid" id="dgrid"></div>
+</div></section>
+
+<section class="band" id="all" style="padding-top:0"><div class="wrap">
+ <div class="shead"><div><div class="kicker">Every calculator</div><h2>Find the right tool</h2></div><span id="count" style="color:var(--mute);font-size:14px"></span></div>
+ <div class="filters" id="chips"></div>
+ <div class="filters" style="margin-top:10px"><label class="ctoggle" style="margin-left:0"><input type="checkbox" id="withPlanned"> Include the roadmap (calculators coming soon)</label></div>
+ <div class="cgrid" id="cgrid"></div>
+ <p class="none" id="none">No calculators match. Try another word, or clear the discipline filter.</p>
+</div></section>
+
+<section class="band" id="method" style="background:var(--soft);border-top:1px solid var(--line)"><div class="wrap">
+ <div class="shead"><div><div class="kicker">The Alaimo calc sheet</div><h2>Every calculator works the same way</h2><p>Learn one, and you know them all. Each is built for review: the reasoning is on the page, not hidden in a spreadsheet cell.</p></div></div>
+ <div class="feat">
+  <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 20h18M5 16l4-6 4 3 6-8"/></svg><h3>Live drawing</h3><p>A scaled figure of the pipe, curve, beam or traverse redraws as you type, with dimensions and pass/fail status.</p></div>
+  <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6h10M4 12h16M4 18h7"/><path d="M17 4l3 3-3 3"/></svg><h3>Proof with your numbers</h3><p>Part 1 substitutes your inputs into every equation. Part 2 derives each equation from first principles, with assumptions and limits stated.</p></div>
+  <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg><h3>PDF calc report</h3><p>One click produces a branded report with inputs, results, the computation listing, the figure and the charts, ready for the project file.</p></div>
+  <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg><h3>Scenarios and share links</h3><p>Save alternatives side by side, and send a colleague a link that opens the calculator with your exact inputs.</p></div>
+ </div>
+ <p class="note" style="max-width:none;margin-top:22px">These calculators are design aids for preliminary engineering. Results must be reviewed by a licensed professional against the governing codes, agency criteria and project-specific conditions. Inputs stay in your browser; nothing is sent to a server.</p>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-block:26px"><div class="wrap"><span>Alaimo Group &middot; Engineering Calculators &middot; Catalog updated <span id="updated"></span></span><span>Preliminary design aids. Verify with a licensed professional engineer.</span></div></footer>
+
+<script src="assets/vendor/katex/katex.min.js"></script>
+<script src="assets/js/calc-kit.js"></script>
+<script src="assets/js/catalog.js"></script>
+<script src="assets/js/site.js"></script>
+</body>
+</html>

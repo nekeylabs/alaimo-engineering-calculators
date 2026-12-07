@@ -1,0 +1,165 @@
+# Alaimo Engineering Calculators
+
+**Live site: https://nekeylabs.github.io/alaimo-engineering-calculators/**
+
+Engineering calculators for Alaimo Group's disciplines. Every calculator works the same way and shows its work:
+
+- **Live drawing.** A scaled figure (pipe section, road curve, beam, traverse, trench...) redraws as you type, with dimensions and a pass/fail status.
+- **Charts** that show how the answer responds to the inputs, with the design point marked.
+- **Mathematical proof and breakdown.** Part 1 substitutes your numbers into every equation. "How the calculator works" explains the algorithm and its checks. Part 2 derives each equation from first principles, states its assumptions and limits, and cites the standard it comes from.
+- **PDF calc report**, Alaimo-branded, with inputs, results, the computation listing, the figure and the charts.
+- **Saved scenarios** to compare alternatives, and **share links** that open the calculator with your exact inputs.
+- Light and dark themes; works on phones and tablets.
+
+<!-- COUNTS -->**50 calculators ready** across 9 disciplines, with 58 more on the roadmap.<!-- /COUNTS -->
+
+## Calculators
+
+<!-- CALCS -->
+
+
+### Transportation & Traffic (6 ready)
+
+| Calculator | What it does | Basis |
+|---|---|---|
+| [Superelevation & curve design](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/transportation/superelevation.html) | Design e and side friction for a horizontal curve, with runoff and runout lengths. | AASHTO Green Book |
+| [Vertical curve design](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/transportation/vertical-curve.html) | Crest and sag curve elevations, high/low point and K-value checks against SSD. | AASHTO Green Book |
+| [Horizontal curve & sight distance](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/transportation/horizontal-sight.html) | Curve elements, stopping sight distance and the clear zone (HSO) inside the curve. | AASHTO Green Book |
+| [Intersection sight distance](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/transportation/intersection-sight.html) | Departure sight triangles for stop-controlled approaches (Cases B1, B2, B3). | AASHTO Green Book |
+| [Signal change intervals & cycle length](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/transportation/signal-timing.html) | Yellow and all-red clearance by the ITE kinematic formula and Webster optimum cycle. | ITE, MUTCD |
+| [Flexible pavement design](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/transportation/flexible-pavement.html) | Required structural number and layer thicknesses by the AASHTO 1993 method. | AASHTO 1993 |
+
+### Stormwater & Drainage (6 ready)
+
+| Calculator | What it does | Basis |
+|---|---|---|
+| [Rational Method runoff](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/stormwater/rational-method.html) | Peak runoff from composite C, time of concentration and IDF intensity. | HEC-22, NOAA Atlas 14 |
+| [Manning's pipe capacity](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/stormwater/mannings-pipe.html) | Full and partial flow, normal and critical depth, velocity and Froude number. | HEC-22 |
+| [Open channel flow](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/stormwater/open-channel.html) | Normal and critical depth in trapezoidal, rectangular and triangular channels. | Chow, HEC-15 |
+| [NRCS curve number runoff](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/stormwater/curve-number.html) | Runoff depth and volume from rainfall and composite CN. | TR-55, NJ |
+| [Time of concentration (TR-55)](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/stormwater/time-of-concentration.html) | Segmental travel time: sheet, shallow concentrated and channel flow. | TR-55 |
+| [Outlet structure rating](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/stormwater/orifice-weir.html) | Stage-discharge for orifices and weirs in a multi-stage outlet. | HEC-22 |
+
+### Water & Wastewater (6 ready)
+
+| Calculator | What it does | Basis |
+|---|---|---|
+| [Pipe friction head loss](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/water/pipe-headloss.html) | Hazen-Williams and Darcy-Weisbach (Colebrook) losses with minor losses. | AWWA |
+| [Pump TDH & system curve](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/water/pump-tdh.html) | Total dynamic head, system curve, operating point and brake horsepower. | HI |
+| [Hydrant flow test](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/water/hydrant-flow-test.html) | Available fire flow at 20 psi residual from a flow test. | NFPA 291, AWWA M17 |
+| [Sanitary design flow & peaking](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/water/sewer-design-flow.html) | Average and peak sewage flow from unit flows and peaking factor. | N.J.A.C. 7:14A |
+| [Wet well sizing](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/water/wet-well.html) | Active storage for allowable pump cycle time and float settings. | Ten States |
+| [Thrust block sizing](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/water/thrust-block.html) | Thrust at bends, tees and dead ends and the bearing area required. | AWWA M9, DIPRA |
+
+### Site & Land Development (5 ready)
+
+| Calculator | What it does | Basis |
+|---|---|---|
+| [Earthwork cut & fill](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/site/earthwork.html) | Volumes by average end area and prismoidal formula with shrink and swell. | Average end area |
+| [Pipe profile & inverts](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/site/pipe-profile.html) | Invert elevations, slopes, cover and drops for a storm or sanitary run. | Site |
+| [Accessible route & curb ramp](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/site/ada-ramp.html) | Running slope, cross slope, rise and landing checks. | ADA 2010, PROWAG |
+| [Site grading & spot elevations](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/site/site-grading.html) | Slopes, interpolated spot grades and grade-break checks. | Site |
+| [NJ major development check](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/site/major-development.html) | Disturbance and impervious thresholds that trigger stormwater rules. | N.J.A.C. 7:8 |
+
+### Structural (6 ready)
+
+| Calculator | What it does | Basis |
+|---|---|---|
+| [Beam shear, moment & deflection](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/structural/beam-analysis.html) | Simple, cantilever and fixed beams with uniform and point loads. | Statics |
+| [Reinforced concrete beam flexure](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/structural/rc-beam.html) | Nominal and design moment strength, strain check and reinforcement limits. | ACI 318-19 |
+| [Spread footing design](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/structural/spread-footing.html) | Bearing pressure, one-way and punching shear for a square or rectangular footing. | ACI 318-19 |
+| [Cantilever retaining wall stability](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/structural/retaining-wall.html) | Overturning, sliding and bearing with Rankine earth pressure. | Rankine |
+| [Load combinations](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/structural/load-combinations.html) | LRFD and ASD combinations from dead, live, snow, wind and seismic effects. | ASCE 7-22 |
+| [Steel column axial capacity](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/structural/steel-column.html) | Flexural buckling strength by AISC 360 Chapter E. | AISC 360-22 |
+
+### Surveying & Geomatics (6 ready)
+
+| Calculator | What it does | Basis |
+|---|---|---|
+| [Traverse closure & adjustment](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/survey/traverse.html) | Latitudes, departures, precision, compass rule adjustment and area. | Compass rule |
+| [COGO inverse & forward](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/survey/cogo-inverse.html) | Bearing and distance between points, and coordinates from bearing and distance. | COGO |
+| [Horizontal curve stakeout](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/survey/curve-stakeout.html) | Curve elements, stations and deflection angles and chords for layout. | Arc definition |
+| [Differential leveling](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/survey/leveling.html) | HI method reduction, misclosure, allowable error and adjustment. | FGCS |
+| [NJ State Plane scale factor](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/survey/scale-factor.html) | Grid, elevation and combined factors for grid-to-ground conversion. | NAD83 NJ 2900 |
+| [Slope reduction & trig heights](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/survey/slope-reduction.html) | Horizontal distance and elevation difference with curvature and refraction. | Geodesy |
+
+### Planning & Zoning (5 ready)
+
+| Calculator | What it does | Basis |
+|---|---|---|
+| [Zoning bulk compliance](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/planning/zoning-bulk.html) | Lot coverage, FAR, setbacks and height against ordinance limits. | MLUL |
+| [NJ RSIS residential parking](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/planning/rsis-parking.html) | Required parking by unit type and bedrooms, with EV make-ready spaces. | N.J.A.C. 5:21, P.L.2021 c.171 |
+| [Parking lot layout](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/planning/parking-layout.html) | Module widths, stall counts and efficiency by parking angle. | ITE, ULI |
+| [Density & lot yield](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/planning/density-yield.html) | Net developable area, units per acre and lot yield. | Planning |
+| [Population & growth projection](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/planning/growth-projection.html) | Linear, geometric and logistic projections from census counts. | Census |
+
+### Environmental (5 ready)
+
+| Calculator | What it does | Basis |
+|---|---|---|
+| [Soil erosion (RUSLE)](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/environmental/rusle.html) | Annual soil loss from rainfall, soil, slope, cover and practice factors. | USDA AH-703 |
+| [Pollutant mass loading](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/environmental/mass-loading.html) | Loads in lb/day and kg/day from flow and concentration. | NPDES |
+| [Stream mixing & dilution](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/environmental/stream-mixing.html) | Fully mixed downstream concentration and allowable discharge. | Mass balance |
+| [Groundwater velocity & travel time](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/environmental/groundwater-velocity.html) | Darcy flux, seepage velocity and plume travel time. | Darcy's law |
+| [Noise propagation](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/environmental/noise.html) | Point and line source attenuation and decibel addition. | FHWA TNM |
+
+### Construction Management & Inspection (5 ready)
+
+| Calculator | What it does | Basis |
+|---|---|---|
+| [Concrete quantities & testing](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/construction/concrete-quantities.html) | Cubic yards, truckloads, pour time and acceptance test frequency. | ACI 301, ASTM C31 |
+| [HMA paving yield](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/construction/hma-yield.html) | Planned tonnage, spread rate and field yield check against tickets. | NJDOT |
+| [Field density & compaction](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/construction/compaction.html) | Percent compaction, moisture window and pass/fail against Proctor. | ASTM D698, D1557 |
+| [OSHA trench sloping](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/construction/trench-sloping.html) | Maximum allowable slopes, benching and top width by soil type. | 29 CFR 1926 Subpart P |
+| [Earned value & performance](https://nekeylabs.github.io/alaimo-engineering-calculators/calculators/construction/earned-value.html) | CPI, SPI, estimate at completion and variance. | PMI, AACE |
+<!-- /CALCS -->
+
+The suggested next calculators for each discipline are listed in [docs/ROADMAP.md](docs/ROADMAP.md) and shown on the site as "Coming soon".
+
+## Important
+
+These are **design aids for preliminary engineering**. Results must be reviewed by a licensed professional engineer (or land surveyor, or planner, as applicable) against the governing codes, agency criteria and project conditions. Sample values (IDF coefficients, runoff coefficients, ordinance limits, soil properties, etc.) are labelled as such in each calculator and must be replaced with project-specific values.
+
+Inputs are stored only in the user's browser (localStorage). No data is sent to any server. The only external request is the Google Fonts stylesheet; every library is vendored in this repository.
+
+## Repository layout
+
+```
+index.html                      Landing page (cards rendered from the catalog)
+calculators/<discipline>/       One folder per discipline
+  index.html                    Discipline landing page
+  <slug>.html                   One self-contained page per calculator
+assets/css/alaimo.css           Design system (Alaimo navy #002E5F, gold #B6985B)
+assets/css/site.css             Landing page styles
+assets/js/calc-kit.js           Shared calculator kit: state, forms, KaTeX, charts, SVG, PDF, scenarios, share links
+assets/js/catalog.js            Single source of truth for disciplines and calculators
+assets/js/site.js               Renders the landing and discipline pages
+assets/vendor/                  KaTeX 0.19.1, Chart.js 4.4.1, jsPDF 4.2.1, jsPDF-AutoTable 5.0.9, three.js r128 (all MIT)
+docs/BUILDING-A-CALCULATOR.md   How to build a new calculator to the house standard
+docs/ROADMAP.md                 Suggested next calculators
+tools/check-pages.js            Headless browser smoke test for every page
+tools/gen-readme.py             Regenerates the tables in this README from the catalog
+```
+
+There is no build step. Edit the HTML and push to `main`; GitHub Pages serves the repository root.
+
+## Adding a calculator
+
+1. Copy `calculators/stormwater/mannings-pipe.html` (the reference implementation) to `calculators/<discipline>/<slug>.html`.
+2. Follow [docs/BUILDING-A-CALCULATOR.md](docs/BUILDING-A-CALCULATOR.md).
+3. Set the entry's `status` to `'ready'` in `assets/js/catalog.js` (add a `tex` formula for the card).
+4. Test: `python3 -m http.server 8765` in the repo root, then `node tools/check-pages.js` (needs Playwright).
+5. Run `python3 tools/gen-readme.py` and commit.
+
+## Running locally
+
+Any static server works. From the repository root:
+
+```
+python3 -m http.server 8765
+# open http://localhost:8765/
+```
+
+## Branding
+
+The Alaimo Group name and logo belong to Alaimo Group and are used here for Alaimo's own internal tools.

@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Superelevation Calculator</title>
+<link rel="icon" href="../../assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a precise engineering design aid, calm and authoritative, like a sealed plan sheet.
+   IDEA: a roadway typical section and transition profile sheet that redraws itself as you design.
+   PICTURE: a live banked cross-section with the vehicle, slope and forces, beside the design e in large gold figures.
+   COLOUR and TYPE: Alaimo navy #002E5F dominant, Alaimo gold #B6985B accent, white paper; Libre Caslon (the logo's classical serif) + Source Sans 3.
+   LAYOUT: brand bar, navy calculator band (inputs | live result + section), profile and distribution sheets, design table, method notes. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#081628);--ink:light-dark(#14202e,#e8edf4);--mute:light-dark(#5a6878,#9fb0c4);
+--navy:#002E5F;--navy2:light-dark(#002E5F,#0d2a4d);--gold:#B6985B;--gold2:light-dark(#8f7440,#d2b87f);
+--card:light-dark(#ffffff,#0f2440);--line:light-dark(#dde3ea,#233a58);--soft:light-dark(#f3f5f8,#0c1e36);--bad:#c8372d;--ok:#2f8a57}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+h1,h2,.serif{font-family:"Libre Caslon Text",Georgia,serif;font-weight:700;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,3.6vw,44px)}h2{font-size:clamp(22px,2.4vw,28px);color:var(--ink)}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:14px max(5vw,16px);border-bottom:3px solid var(--gold);background:var(--bg)}
+.plate{background:#fff;padding:8px 12px;border-radius:6px;display:inline-flex}.plate img{height:28px;width:auto;display:block}
+.bar small{color:var(--mute);font-size:14px}
+.brand{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap}
+.home{display:inline-flex;border-radius:6px}.home:focus-visible,.crumbs a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.crumbs{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.crumbs a{color:var(--gold2);font-weight:600;text-decoration:none}.crumbs a:hover{text-decoration:underline}
+.hero{background:var(--navy2);color:#fff}
+.hero .lead{color:#c9d5e4;max-width:70ch;margin:10px 0 0}
+.grid{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:28px;margin-top:28px}
+.panel{background:var(--card);color:var(--ink);border-radius:10px;padding:22px;display:grid;gap:16px;align-content:start}
+label,.lbl{font-size:14px;font-weight:600;color:var(--mute);display:block;margin-bottom:6px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+input[type=number],select{width:100%;font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--soft);color:var(--ink)}
+input:focus-visible,select:focus-visible,button:focus-visible,.seg label:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--gold);min-height:32px}
+.seg{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg label{flex:1 1 0;margin:0;text-align:center;min-height:44px;display:grid;place-items:center;cursor:pointer;color:var(--ink);font-weight:600;border-inline-start:1px solid var(--line);white-space:nowrap;padding:0 6px}
+.seg label:first-child{border:0}.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--navy);color:#fff}
+.unit{font-weight:400;color:var(--mute)}
+.res{display:grid;gap:18px;align-content:start}
+.big{display:flex;align-items:flex-end;gap:22px;flex-wrap:wrap}
+.big .n{font-family:"Libre Caslon Text",Georgia,serif;font-size:clamp(60px,9vw,108px);line-height:.9;color:var(--gold)}
+.big .n span{font-size:.45em}
+.big .k{font-size:15px;color:#c9d5e4;padding-bottom:6px}
+.chip{display:inline-block;padding:4px 12px;border-radius:99px;font-weight:700;font-size:14px;background:#ffffff1f;color:#fff;margin-top:6px}
+.chip.bad{background:var(--bad)}.chip.ok{background:var(--ok)}
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.sect{background:#00264f;border-radius:10px;border:1px solid #ffffff1c}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:#ffffff26;border-radius:10px;overflow:hidden}
+.kpis div{background:var(--navy2);padding:12px 14px}.kpis b{display:block;font-size:22px;color:#fff;white-space:nowrap}.kpis small{color:#b5c3d4;font-size:13px}
+.msg{font-size:15px;color:#dbe4ef;margin:0}
+.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px;margin-top:20px}
+.sheet{border:1px solid var(--line);border-radius:10px;padding:18px;background:var(--card)}
+.sheet p{margin:4px 0 10px;color:var(--mute);font-size:15px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mute)}.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-inline-end:6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-weight:600;color:var(--mute);font-size:14px}th:first-child,td:first-child{text-align:left}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--soft)}
+tr.on{background:color-mix(in srgb,var(--gold) 22%,transparent)!important;font-weight:700}
+td.sel,th.sel{color:var(--gold2)}
+.btn{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border-radius:6px;border:1px solid var(--gold);background:var(--gold);color:#13213a;cursor:pointer}
+.notes{color:var(--mute);font-size:15px;max-width:80ch}.notes li{margin:6px 0}
+.math{background:var(--soft);border-top:3px solid var(--gold)}
+.step{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;padding:26px 0;border-bottom:1px solid var(--line)}
+.step h3{font-family:"Libre Caslon Text",Georgia,serif;font-size:20px;margin:0 0 8px;line-height:1.2}
+.step p{margin:8px 0;max-width:70ch}
+.eq{font-family:"STIX Two Text",Cambria,"Times New Roman",serif;font-size:19px;line-height:1.9;padding:10px 16px;margin:10px 0;background:var(--card);border:1px solid var(--line);border-radius:6px;overflow-x:auto;white-space:nowrap}
+.eq i{font-style:italic}.eq .c{color:var(--mute);font-family:"Source Sans 3",sans-serif;font-size:14px;margin-inline-start:14px}
+.fr{display:inline-grid;vertical-align:middle;text-align:center;margin:0 3px;line-height:1.3}.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 4px}.fr>span:last-child{padding:0 4px}
+.live{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;align-self:start;font-size:15px}
+.live .t{font-weight:700;color:var(--gold2);margin-bottom:6px}
+.live table{font-size:15px}.live td{padding:5px 0;border-bottom:1px solid var(--line)}.live td:last-child{text-align:right;padding-inline-start:12px;white-space:normal}
+.ck{font-weight:700}.ck.y{color:var(--ok)}.ck.n{color:var(--bad)}
+.fbd{width:100%;max-width:440px;height:auto;display:block;margin:8px 0}
+@media(max-width:900px){.step{grid-template-columns:minmax(0,1fr)}}
+footer{border-top:3px solid var(--gold);color:var(--mute);font-size:14px}
+@media(max-width:900px){.grid,.two{grid-template-columns:minmax(0,1fr)}.res{order:-1}}
+@media(max-width:520px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.fig{min-height:240px}}
+@media(prefers-reduced-motion:no-preference){.big .n{transition:color .3s}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="brand">
+  <a class="home" href="../../index.html" aria-label="All Alaimo calculators"><span class="plate"><img id="logo" alt="Alaimo Group" src="../../assets/img/alaimo-logo.png"></span></a>
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">← All calculators</a><span aria-hidden="true">/</span><a href="./index.html">Transportation &amp; Traffic</a></nav>
+  </div>
+  <small>Highway design aid · AASHTO Green Book, Method 5 distribution</small>
+</header>
+
+<section class="band hero">
+ <div class="wrap">
+  <h1>Superelevation calculator</h1>
+  <p class="lead">Enter design speed, curve radius and maximum superelevation. The design rate, side friction demand, minimum radius and transition lengths update instantly.</p>
+  <div class="grid">
+   <form class="panel" id="f" onsubmit="return false">
+    <div><span class="lbl">Units</span>
+     <div class="seg" id="units"><label><input type="radio" name="u" value="US" checked>US customary</label><label><input type="radio" name="u" value="M">Metric</label></div></div>
+    <div class="row2">
+     <div><label for="v">Design speed <span class="unit" id="vu">mph</span></label><select id="v"></select></div>
+     <div><label for="r">Radius <span class="unit lu">ft</span></label><input id="r" type="number" min="10" step="10" inputmode="decimal"></div>
+    </div>
+    <div><label for="rs">Radius slider</label><input id="rs" type="range" min="0" max="1000" step="1"></div>
+    <div><span class="lbl">Maximum superelevation, e<sub>max</sub></span>
+     <div class="seg" id="em"></div></div>
+    <div class="row2">
+     <div><label for="cs">Normal cross slope <span class="unit">%</span></label><input id="cs" type="number" min="1" max="4" step="0.5" value="2"></div>
+     <div><label for="w">Lane width <span class="unit lu">ft</span></label><input id="w" type="number" min="2" step="0.5"></div>
+    </div>
+    <div class="row2">
+     <div><label for="n1">Lanes rotated</label><select id="n1"><option>1</option><option>1.5</option><option>2</option><option>2.5</option><option>3</option><option>3.5</option></select></div>
+     <div><label for="p">Runoff on tangent <span class="unit" id="pv">67%</span></label><input id="p" type="range" min="60" max="80" step="1" value="67"></div>
+    </div>
+    <button class="btn" type="button" id="copy">Copy results</button>
+   </form>
+
+   <div class="res" aria-live="polite">
+    <div class="big">
+     <div class="n" id="eBig">0<span>%</span></div>
+     <div><div class="k">Design superelevation, e<sub>d</sub></div><span class="chip" id="chip">OK</span></div>
+    </div>
+    <div class="fig sect" id="xs"><svg id="xsv" role="img" aria-label="Banked roadway cross-section"></svg></div>
+    <div class="kpis" id="kpi"></div>
+    <p class="msg" id="msg"></p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <h2>Transition and friction distribution</h2>
+  <div class="two">
+   <div class="sheet">
+    <div class="serif" style="font-size:18px">Edge profiles through the transition</div>
+    <p>Pavement rotated about the centerline. Elevations relative to the centerline profile grade.</p>
+    <div class="legend"><span><i style="background:var(--gold)"></i>Outside edge</span><span><i style="background:var(--navy);outline:1px solid #ffffff55"></i>Inside edge</span><span><i style="background:var(--mute)"></i>Centerline</span></div>
+    <div class="fig"><svg id="pf" role="img" aria-label="Superelevation transition edge profiles"></svg></div>
+   </div>
+   <div class="sheet">
+    <div class="serif" style="font-size:18px">Method 5: e and f versus radius</div>
+    <p>How the selected speed and e<sub>max</sub> share the lateral demand between banking and tire friction.</p>
+    <div class="legend"><span><i style="background:var(--gold)"></i>e, superelevation</span><span><i style="background:var(--mute)"></i>f, side friction</span></div>
+    <div class="fig"><svg id="dc" role="img" aria-label="Superelevation and friction distribution chart"></svg></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" style="padding-top:0">
+ <div class="wrap">
+  <h2 id="tt">Design table</h2>
+  <p class="notes" style="margin:8px 0 14px">Runoff lengths for the selected lane width and cross slope. Select a row to load that radius.</p>
+  <div class="scroll sheet" style="padding:6px"><table id="tb"></table></div>
+ </div>
+</section>
+
+<section class="band math" id="math">
+ <div class="wrap">
+  <h2>Mathematics and proof</h2>
+  <p class="notes" style="margin:8px 0 0">Every formula the calculator uses, derived from first principles, with your current inputs substituted alongside. The checks on the right are recomputed live, so each identity is verified for the exact case on screen.</p>
+
+  <div class="step"><div>
+   <h3>1. A vehicle on a banked curve balances weight, friction and banking</h3>
+   <p>Treat the vehicle as a point mass of weight <i>W</i> travelling at speed <i>v</i> on a circular path of radius <i>R</i>, on pavement banked at angle θ with superelevation <i>e</i> = tan θ. Keeping it on the circle needs a horizontal centripetal force <i>W v</i>²/(<i>g R</i>) toward the curve center. The forces acting are the weight <i>W</i>, the normal reaction <i>N</i> and the side friction <i>F</i> along the pavement.</p>
+   <svg class="fbd" viewBox="0 0 440 210" role="img" aria-label="Free-body diagram">
+    <path d="M20 190L420 190L420 80Z" fill="var(--line)"/>
+    <path d="M20 190L420 80" stroke="var(--ink)" stroke-width="2"/>
+    <path d="M330 190A90 90 0 0 0 326 165" fill="none" stroke="var(--gold)" stroke-width="2"/><text x="300" y="182" font-size="16" fill="var(--gold2)" font-style="italic">θ</text>
+    <rect x="200" y="112" width="60" height="30" fill="var(--navy)" transform="rotate(-15.4 230 127)"/>
+    <defs><marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+    <line x1="230" y1="125" x2="230" y2="195" stroke="var(--ink)" stroke-width="2" marker-end="url(#fa)"/><text x="238" y="200" font-size="15" fill="var(--ink)" font-style="italic">W</text>
+    <line x1="230" y1="125" x2="210" y2="53" stroke="var(--ink)" stroke-width="2" marker-end="url(#fa)"/><text x="190" y="52" font-size="15" fill="var(--ink)" font-style="italic">N</text>
+    <line x1="230" y1="125" x2="150" y2="147" stroke="var(--mute)" stroke-width="2" marker-end="url(#fa)"/><text x="120" y="160" font-size="15" fill="var(--ink)" font-style="italic">F</text>
+    <line x1="230" y1="125" x2="120" y2="125" stroke="var(--gold)" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#fa)"/><text x="40" y="118" font-size="14" fill="var(--gold2)">W v²/(gR), to center</text>
+   </svg>
+   <p>Resolve parallel to the pavement (down-slope toward the center positive):</p>
+   <div class="eq"><span class="fr"><span><i>W v</i>²</span><span><i>g R</i></span></span> cos θ = <i>W</i> sin θ + <i>F</i></div>
+   <p>Resolve perpendicular to the pavement:</p>
+   <div class="eq"><i>N</i> = <i>W</i> cos θ + <span class="fr"><span><i>W v</i>²</span><span><i>g R</i></span></span> sin θ</div>
+   <p>Side friction factor is <i>f</i> = <i>F</i>/<i>N</i>. Write <i>k</i> = <i>v</i>²/(<i>g R</i>), divide numerator and denominator by <i>W</i> cos θ, and use tan θ = <i>e</i>:</p>
+   <div class="eq"><i>f</i> = <span class="fr"><span><i>k</i> cos θ − sin θ</span><span>cos θ + <i>k</i> sin θ</span></span> = <span class="fr"><span><i>k</i> − <i>e</i></span><span>1 + <i>e k</i></span></span></div>
+   <p>Multiply out: <i>f</i> + <i>e f k</i> = <i>k</i> − <i>e</i>, so <i>e</i> + <i>f</i> = <i>k</i>(1 − <i>e f</i>). This is the exact point-mass relation:</p>
+   <div class="eq"><span class="fr"><span><i>e</i> + <i>f</i></span><span>1 − <i>e f</i></span></span> = <span class="fr"><span><i>v</i>²</span><span><i>g R</i></span></span><span class="c">exact</span></div>
+   <p>Because <i>e f</i> is under about 0.015 in practice, AASHTO drops it. Since 1 − <i>ef</i> &lt; 1, the simplified form asks for slightly more <i>e</i> + <i>f</i> than the exact one, so it errs on the safe side.</p>
+   <div class="eq"><i>e</i> + <i>f</i> ≈ <span class="fr"><span><i>v</i>²</span><span><i>g R</i></span></span><span class="c">simplified</span></div>
+   <p>Converting to design units. US: <i>v</i> = 1.46667<i>V</i> ft/s for <i>V</i> in mph, and <i>g</i> = 32.174 ft/s², so <i>v</i>²/<i>g</i> = 2.15111<i>V</i>²/32.174 = <i>V</i>²/14.957, rounded to 15. Metric: <i>v</i> = <i>V</i>/3.6 m/s and <i>g</i> = 9.80665 m/s², so <i>v</i>²/<i>g</i> = <i>V</i>²/127.09, rounded to 127.</p>
+   <div class="eq"><i>e</i> + <i>f</i> = <span class="fr"><span><i>V</i>²</span><span>15 <i>R</i></span></span><span class="c">US</span>&emsp;&emsp;<i>e</i> + <i>f</i> = <span class="fr"><span><i>V</i>²</span><span>127 <i>R</i></span></span><span class="c">metric</span></div>
+  </div><div class="live" id="lv1"></div></div>
+
+  <div class="step"><div>
+   <h3>2. Minimum radius occurs when both banking and friction are at their limits</h3>
+   <p>For a fixed <i>V</i>, the demand <i>V</i>²/(<i>K R</i>) falls as <i>R</i> grows (<i>K</i> = 15 or 127). Both <i>e</i> ≤ <i>e</i><sub>max</sub> and <i>f</i> ≤ <i>f</i><sub>max</sub>, so the sharpest allowable curve is the one where both limits are reached together:</p>
+   <div class="eq"><i>R</i><sub>min</sub> = <span class="fr"><span><i>V</i>²</span><span><i>K</i> (<i>e</i><sub>max</sub> + <i>f</i><sub>max</sub>)</span></span></div>
+   <p><b>Proof.</b> If <i>R</i> &lt; <i>R</i><sub>min</sub>, then <i>V</i>²/(<i>K R</i>) &gt; <i>V</i>²/(<i>K R</i><sub>min</sub>) = <i>e</i><sub>max</sub> + <i>f</i><sub>max</sub>, so no admissible pair (<i>e</i>, <i>f</i>) satisfies the equation. If <i>R</i> ≥ <i>R</i><sub>min</sub>, the pair (<i>e</i><sub>max</sub>, demand − <i>e</i><sub>max</sub>) has friction at or below <i>f</i><sub>max</sub>, so at least one admissible design exists. ∎</p>
+  </div><div class="live" id="lv2"></div></div>
+
+  <div class="step"><div>
+   <h3>3. Method 5 splits the demand between e and f along a smooth curve</h3>
+   <p>Work in curvature <i>x</i> = 1/<i>R</i>. At a driver's average running speed <i>V</i><sub>R</sub>, AASHTO lets superelevation carry the whole load up to <i>e</i><sub>max</sub>. That happens at curvature 1/<i>R</i><sub>PI</sub>, where <i>e</i><sub>max</sub> = <i>V</i><sub>R</sub>²/(<i>K R</i><sub>PI</sub>):</p>
+   <div class="eq"><span class="fr"><span>1</span><span><i>R</i><sub>PI</sub></span></span> = <span class="fr"><span><i>K e</i><sub>max</sub></span><span><i>V</i><sub>R</sub>²</span></span></div>
+   <p>At that same curvature, a vehicle at design speed <i>V</i> has demand <i>e</i><sub>max</sub><i>V</i>²/<i>V</i><sub>R</sub>². Subtracting <i>e</i><sub>max</sub> gives the friction there:</p>
+   <div class="eq"><i>h</i><sub>PI</sub> = <i>e</i><sub>max</sub> ( <span class="fr"><span><i>V</i>²</span><span><i>V</i><sub>R</sub>²</span></span> − 1 )</div>
+   <p>Straight lines from (0, 0) to (1/<i>R</i><sub>PI</sub>, <i>h</i><sub>PI</sub>), then on to (1/<i>R</i><sub>min</sub>, <i>f</i><sub>max</sub>), have slopes:</p>
+   <div class="eq"><i>S</i><sub>1</sub> = <i>h</i><sub>PI</sub> <i>R</i><sub>PI</sub>&emsp;&emsp;<i>S</i><sub>2</sub> = <span class="fr"><span><i>f</i><sub>max</sub> − <i>h</i><sub>PI</sub></span><span>1/<i>R</i><sub>min</sub> − 1/<i>R</i><sub>PI</sub></span></span></div>
+   <p>Method 5 replaces this broken line with an asymmetric parabola that keeps its end points and its value at the PI but removes the kink:</p>
+   <div class="eq"><i>f</i><sub>1</sub>(<i>x</i>) = <i>M</i><sub>0</sub> ( <i>x R</i><sub>PI</sub> )² + <i>S</i><sub>1</sub> <i>x</i><span class="c">0 ≤ x ≤ 1/R<sub>PI</sub></span></div>
+   <div class="eq"><i>f</i><sub>2</sub>(<i>x</i>) = <i>M</i><sub>0</sub> ( <span class="fr"><span>1/<i>R</i><sub>min</sub> − <i>x</i></span><span>1/<i>R</i><sub>min</sub> − 1/<i>R</i><sub>PI</sub></span></span> )² + <i>h</i><sub>PI</sub> + <i>S</i><sub>2</sub> ( <i>x</i> − 1/<i>R</i><sub>PI</sub> )<span class="c">1/R<sub>PI</sub> &lt; x ≤ 1/R<sub>min</sub></span></div>
+   <div class="eq"><i>M</i><sub>0</sub> = <span class="fr"><span>(1/<i>R</i><sub>PI</sub>)(1/<i>R</i><sub>min</sub> − 1/<i>R</i><sub>PI</sub>)(<i>S</i><sub>2</sub> − <i>S</i><sub>1</sub>)</span><span>2 (1/<i>R</i><sub>min</sub>)</span></span>&emsp;&emsp;<i>e</i> = <span class="fr"><span><i>V</i>²</span><span><i>K R</i></span></span> − <i>f</i></div>
+   <p><b>Proof that the curve meets its four requirements.</b> Write <i>a</i> = 1/<i>R</i><sub>PI</sub> and <i>b</i> = 1/<i>R</i><sub>min</sub>.</p>
+   <p>(a) Tangent: <i>f</i><sub>1</sub>(0) = 0, so <i>e</i>(0) = 0. A straight road gets no banking.</p>
+   <p>(b) Minimum radius: <i>f</i><sub>2</sub>(<i>b</i>) = 0 + <i>h</i><sub>PI</sub> + <i>S</i><sub>2</sub>(<i>b</i> − <i>a</i>) = <i>h</i><sub>PI</sub> + <i>f</i><sub>max</sub> − <i>h</i><sub>PI</sub> = <i>f</i><sub>max</sub>. Then <i>e</i> = <i>V</i>²<i>b</i>/<i>K</i> − <i>f</i><sub>max</sub> = (<i>e</i><sub>max</sub> + <i>f</i><sub>max</sub>) − <i>f</i><sub>max</sub> = <i>e</i><sub>max</sub>.</p>
+   <p>(c) Continuity at the PI: <i>f</i><sub>1</sub>(<i>a</i>) = <i>M</i><sub>0</sub> + <i>S</i><sub>1</sub><i>a</i> = <i>M</i><sub>0</sub> + <i>h</i><sub>PI</sub>, and <i>f</i><sub>2</sub>(<i>a</i>) = <i>M</i><sub>0</sub>·1 + <i>h</i><sub>PI</sub> + 0. They are equal.</p>
+   <p>(d) No kink at the PI: <i>f</i><sub>1</sub>′(<i>a</i>) = 2<i>M</i><sub>0</sub>/<i>a</i> + <i>S</i><sub>1</sub> and <i>f</i><sub>2</sub>′(<i>a</i>) = −2<i>M</i><sub>0</sub>/(<i>b</i> − <i>a</i>) + <i>S</i><sub>2</sub>. Setting them equal gives 2<i>M</i><sub>0</sub>[1/<i>a</i> + 1/(<i>b</i> − <i>a</i>)] = <i>S</i><sub>2</sub> − <i>S</i><sub>1</sub>, and since 1/<i>a</i> + 1/(<i>b</i> − <i>a</i>) = <i>b</i>/[<i>a</i>(<i>b</i> − <i>a</i>)], this solves to exactly the <i>M</i><sub>0</sub> above. So <i>M</i><sub>0</sub> is the unique middle ordinate that makes the slopes match. ∎</p>
+  </div><div class="live" id="lv3"></div></div>
+
+  <div class="step"><div>
+   <h3>4. Rounding and the crown decision</h3>
+   <p>The computed <i>e</i> is rounded to the nearest 0.2%, matching the Green Book tables:</p>
+   <div class="eq"><i>e</i><sub>d</sub> = <span class="fr"><span>round(500 <i>e</i>)</span><span>500</span></span>, capped at <i>e</i><sub>max</sub></div>
+   <p>On flat curves the needed <i>e</i> is smaller than the normal crown slope <i>e</i><sub>NC</sub>. If <i>e</i> &lt; 0.75 <i>e</i><sub>NC</sub>, the normal crown stays (NC). The outside lane then slopes the wrong way at −<i>e</i><sub>NC</sub>, so friction there carries <i>f</i> = <i>V</i>²/(<i>KR</i>) + <i>e</i><sub>NC</sub>. If 0.75 <i>e</i><sub>NC</sub> ≤ <i>e</i> &lt; <i>e</i><sub>NC</sub>, the adverse crown is removed (RC) and the whole section is planed at <i>e</i><sub>NC</sub>.</p>
+  </div><div class="live" id="lv4"></div></div>
+
+  <div class="step"><div>
+   <h3>5. Runoff length follows from the relative gradient</h3>
+   <p>Over the runoff <i>L</i><sub>r</sub>, the pavement edge, a distance <i>w n</i><sub>1</sub> from the axis of rotation, rises by <i>w n</i><sub>1</sub><i>e</i><sub>d</sub> relative to the centerline. The relative gradient is that rise divided by the length, and it may not exceed AASHTO's Δ for the design speed:</p>
+   <div class="eq">Δ = <span class="fr"><span><i>w n</i><sub>1</sub> <i>e</i><sub>d</sub></span><span><i>L</i><sub>r</sub></span></span> &ensp;⇒&ensp; <i>L</i><sub>r</sub> = <span class="fr"><span><i>w n</i><sub>1</sub> <i>e</i><sub>d</sub></span><span>Δ</span></span> <i>b</i><sub>w</sub></div>
+   <p><i>b</i><sub>w</sub> is AASHTO's adjustment for multilane rotation (1.00, 0.83, 0.75, 0.70, 0.67, 0.64 for 1 to 3.5 lanes). With <i>e</i><sub>d</sub> and Δ both in percent, the ratio is dimensionless and <i>L</i><sub>r</sub> has the units of <i>w</i>.</p>
+  </div><div class="live" id="lv5"></div></div>
+
+  <div class="step"><div>
+   <h3>6. Tangent runout uses the same rate of rotation</h3>
+   <p>To avoid a break in the edge profile, the outside lane turns from −<i>e</i><sub>NC</sub> to 0 at the same rate as in the runoff, <i>e</i><sub>d</sub>/<i>L</i><sub>r</sub> per unit length. Covering a change of <i>e</i><sub>NC</sub> at that rate takes:</p>
+   <div class="eq"><i>L</i><sub>t</sub> = <span class="fr"><span><i>e</i><sub>NC</sub></span><span><i>e</i><sub>d</sub>/<i>L</i><sub>r</sub></span></span> = <span class="fr"><span><i>e</i><sub>NC</sub></span><span><i>e</i><sub>d</sub></span></span> <i>L</i><sub>r</sub></div>
+  </div><div class="live" id="lv6"></div></div>
+
+  <div class="step"><div>
+   <h3>7. Edge profiles are piecewise linear</h3>
+   <p>Let <i>s</i> be the distance from the start of the tangent runout. The cross slope of the outside lane rises linearly and stops at <i>e</i><sub>d</sub>. The inside lane keeps its normal crown until the outside lane reaches +<i>e</i><sub>NC</sub>, then rotates with it:</p>
+   <div class="eq"><i>s</i><sub>o</sub>(<i>s</i>) = min( <i>e</i><sub>d</sub>, −<i>e</i><sub>NC</sub> + <i>s</i> · <i>e</i><sub>d</sub>/<i>L</i><sub>r</sub> )&emsp;&emsp;<i>s</i><sub>i</sub>(<i>s</i>) = max( <i>e</i><sub>NC</sub>, <i>s</i><sub>o</sub>(<i>s</i>) )</div>
+   <div class="eq"><i>z</i><sub>out</sub> = <i>w n</i><sub>1</sub> <i>s</i><sub>o</sub>&emsp;&emsp;<i>z</i><sub>in</sub> = −<i>w n</i><sub>1</sub> <i>s</i><sub>i</sub><span class="c">relative to centerline</span></div>
+   <p>The PC sits at <i>L</i><sub>t</sub> + <i>p L</i><sub>r</sub> from the start, where <i>p</i> is the share of runoff placed on the tangent.</p>
+  </div><div class="live" id="lv7"></div></div>
+
+  <div class="step" style="border:0"><div>
+   <h3>8. Highest design speed a radius supports</h3>
+   <p>From step 2, a speed <i>V</i> works when <i>R</i> ≥ <i>V</i>²/[<i>K</i>(<i>e</i><sub>max</sub> + <i>f</i><sub>max</sub>(<i>V</i>))]. Because <i>f</i><sub>max</sub> falls as <i>V</i> rises, <i>R</i><sub>min</sub>(<i>V</i>) strictly increases with <i>V</i>. So the calculator checks the tabulated speeds in order and reports the last one that passes.</p>
+  </div><div class="live" id="lv8"></div></div>
+ </div>
+</section>
+<footer class="band">
+ <div class="wrap">
+  <h2 style="font-size:22px">Assumptions and limits</h2>
+  <ul class="notes">
+      <li>f<sub>max</sub>, average running speeds and maximum relative gradients follow the AASHTO Green Book tables for high-speed open roadways. Design e is distributed by Method 5 and rounded to the nearest 0.2%; published table values can differ by one rounding step.</li>
+   <li>Runoff L<sub>r</sub> = (w · n<sub>1</sub> · e<sub>d</sub> / Δ) · b<sub>w</sub>; tangent runout L<sub>t</sub> = (e<sub>NC</sub> / e<sub>d</sub>) · L<sub>r</sub>. Lengths are shown unrounded to whole units.</li>
+   <li>Normal crown (NC) is retained when computed e is below 75% of the normal cross slope; between that and the cross slope the adverse crown is removed (RC) to a plane section at the cross slope. Confirm thresholds against agency criteria.</li>
+   <li>A design aid only. Verify against the current AASHTO Green Book, the governing agency manual (for example the NJDOT Roadway Design Manual) and the engineer of record's judgment. Low-speed urban streets use different f<sub>max</sub> values and distribution.</li>
+  </ul>
+  <p style="margin-top:18px">Alaimo Group · Consulting Engineers</p>
+ </div>
+</footer>
+
+<script>
+{
+const D={
+ US:{K:15,len:'ft',spd:'mph',lane:12,r0:1500,rLo:50,rHi:20000,
+  f:{15:.32,20:.27,25:.23,30:.20,35:.18,40:.16,45:.15,50:.14,55:.13,60:.12,65:.11,70:.10,75:.09,80:.08},
+  vr:{15:15,20:20,25:24,30:28,35:32,40:36,45:40,50:44,55:48,60:52,65:55,70:58,75:61,80:64},
+  d:{15:.78,20:.74,25:.70,30:.66,35:.62,40:.58,45:.54,50:.50,55:.47,60:.45,65:.43,70:.40,75:.38,80:.35},
+  radii:[20000,14000,10000,7000,5000,4000,3000,2500,2000,1800,1600,1500,1400,1300,1200,1100,1000,900,800,700,600,500,450,400,350,300,250,200,150,100,75,50]},
+ M:{K:127,len:'m',spd:'km/h',lane:3.6,r0:450,rLo:15,rHi:6000,
+  f:{20:.35,30:.28,40:.23,50:.19,60:.17,70:.15,80:.14,90:.13,100:.12,110:.11,120:.09,130:.08},
+  vr:{20:20,30:30,40:40,50:47,60:55,70:63,80:70,90:77,100:85,110:91,120:98,130:102},
+  d:{20:.80,30:.75,40:.70,50:.65,60:.60,70:.55,80:.50,90:.47,100:.44,110:.41,120:.38,130:.35},
+  radii:[7000,5000,4000,3000,2500,2000,1500,1400,1300,1200,1000,900,800,700,600,500,450,400,350,300,250,200,175,150,120,100,90,80,70,60,50,40,30,20,15]}};
+const BW={1:1,1.5:.83,2:.75,2.5:.70,3:.67,3.5:.64};
+const EM=[4,6,8,10,12];
+const $=id=>document.getElementById(id);
+const S={u:'US',v:60,r:1500,em:8,cs:2,w:12,n1:1,p:67};
+try{Object.assign(S,JSON.parse(localStorage.getItem('alaimo-se')||'{}'))}catch(e){}
+
+$('em').innerHTML=EM.map(x=>`<label><input type="radio" name="em" value="${x}">${x}%</label>`).join('');
+
+function m5(R,V,emax,u){const c=D[u],K=c.K,fm=c.f[V],vr=c.vr[V];
+ const iPi=K*emax/(vr*vr),iMin=K*(emax+fm)/(V*V),h=emax*(V*V/(vr*vr)-1),
+  S1=h/iPi,S2=(fm-h)/(iMin-iPi),M0=iPi*(iMin-iPi)*(S2-S1)/(2*iMin),x=1/R;
+ const f=x<=iPi?M0*(x/iPi)**2+S1*x:M0*((iMin-x)/(iMin-iPi))**2+h+S2*(x-iPi);
+ return{e:V*V*x/K-f,f,fm,Rmin:V*V/(K*(emax+fm)),dem:V*V/(K*R)}}
+
+function calc(R){const c=D[S.u],em=S.em/100,cs=S.cs/100,r=m5(R,S.v,em,S.u);
+ let mode='SE',ed=Math.round(r.e*500)/500;
+ if(R<r.Rmin){mode='FAIL';ed=em}else if(r.e<cs*.75){mode='NC';ed=-cs}else if(r.e<cs){mode='RC';ed=cs}
+ ed=Math.min(ed,em);
+ const de=c.d[S.v],eT=mode==='NC'?0:ed,
+  Lr=eT>0?S.w*S.n1*(eT*100)/de*BW[S.n1]:0,Lt=eT>0?cs/eT*Lr:0;
+ return{...r,mode,ed,Lr,Lt,de,fd:r.dem-(mode==='NC'?-cs:ed)}}
+
+const fx=(x,d=0)=>Number(x).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pc=x=>fx(x*100,1)+'%';
+const lg=v=>{const c=D[S.u];return Math.round(c.rLo*Math.pow(c.rHi/c.rLo,v/1000))};
+const ilg=R=>{const c=D[S.u];return Math.round(1000*Math.log(R/c.rLo)/Math.log(c.rHi/c.rLo))};
+
+function sync(){const c=D[S.u];
+ $('v').innerHTML=Object.keys(c.f).map(k=>`<option ${+k===S.v?'selected':''}>${k}</option>`).join('');
+ document.querySelectorAll('.lu').forEach(e=>e.textContent=c.len);$('vu').textContent=c.spd;
+ document.querySelector(`input[name=u][value=${S.u}]`).checked=true;
+ document.querySelector(`input[name=em][value="${S.em}"]`).checked=true;
+ $('r').value=S.r;$('rs').value=ilg(S.r);$('cs').value=S.cs;$('w').value=S.w;$('n1').value=S.n1;$('p').value=S.p;$('pv').textContent=S.p+'%'}
+
+let R0;
+function run(){const c=D[S.u],L=c.len,o=calc(S.r);R0=o;
+ try{localStorage.setItem('alaimo-se',JSON.stringify(S))}catch(e){}
+ $('eBig').innerHTML=(o.mode==='NC'?'NC':fx(o.ed*100,1)+'<span>%</span>');
+ const chip=$('chip');chip.className='chip '+(o.mode==='FAIL'?'bad':'ok');
+ chip.textContent={SE:'Full superelevation',NC:'Normal crown',RC:'Remove adverse crown',FAIL:'Radius below minimum'}[o.mode];
+ let vmax=null;for(const k of Object.keys(c.f).map(Number))if(S.r>=m5(S.r,k,S.em/100,S.u).Rmin)vmax=k;
+ const K=[[fx(o.Rmin)+' '+L,'Minimum radius'],[fx(o.fd,3),'Side friction demand'],[fx(o.fm,2),'f max allowed'],
+  [o.Lr?fx(o.Lr)+' '+L:'n/a','Runoff length, Lr'],[o.Lt?fx(o.Lt)+' '+L:'n/a','Tangent runout, Lt'],[fx(o.de,2)+'%','Max relative gradient']];
+ $('kpi').innerHTML=K.map(k=>`<div><b>${k[0]}</b><small>${k[1]}</small></div>`).join('');
+ $('msg').textContent=o.mode==='FAIL'?`This radius is ${fx(o.Rmin-S.r)} ${L} short of the ${fx(o.Rmin)} ${L} minimum for ${S.v} ${c.spd} at ${S.em}% emax. `+(vmax?`It supports a design speed up to ${vmax} ${c.spd}.`:'Increase the radius or emax.')
+  :o.mode==='NC'?`Lateral demand is low enough to keep the normal crown. Highest design speed this radius supports at ${S.em}% emax: ${vmax} ${c.spd}.`
+  :`Place ${S.p}% of the ${fx(o.Lr)} ${L} runoff on the tangent (${fx(o.Lr*S.p/100)} ${L}) and ${100-S.p}% on the curve. Highest design speed this radius supports at ${S.em}% emax: ${vmax} ${c.spd}.`;
+ table();proof();drawX();drawP();drawD()}
+
+function table(){const c=D[S.u],L=c.len,em=S.em/100,cs=S.cs/100,de=c.d[S.v];
+ const Rm=m5(1000,S.v,em,S.u).Rmin,rs=[...c.radii.filter(r=>r>Rm),Math.ceil(Rm)];
+ let near=rs.reduce((a,b)=>Math.abs(b-S.r)<Math.abs(a-S.r)?b:a);
+ $('tt').textContent=`Design table: ${S.v} ${c.spd}, emax ${S.em}%`;
+ const N=[1,1.5,2,3];
+ $('tb').innerHTML=`<thead><tr><th>Radius (${L})</th><th>e (%)</th>${N.map(n=>`<th class="${n==S.n1?'sel':''}">Lr, ${n} lane${n>1?'s':''} (${L})</th>`).join('')}</tr></thead><tbody>`+
+ rs.map(r=>{const e=m5(r,S.v,em,S.u).e;let ed=Math.min(Math.round(e*500)/500,em),lab=fx(ed*100,1);
+  if(e<cs*.75){lab='NC';ed=0}else if(e<cs){lab='RC';ed=cs}
+  return `<tr data-r="${r}" class="${r===near?'on':''}"><td>${fx(r)}${r===Math.ceil(Rm)?' (min)':''}</td><td>${lab}</td>${N.map(n=>`<td class="${n==S.n1?'sel':''}">${ed?fx(S.w*n*ed*100/de*BW[n]):'-'}</td>`).join('')}</tr>`}).join('')+'</tbody>'}
+
+function drawX(){const s=$('xsv'),W=s.clientWidth,H=s.clientHeight,o=R0;if(!W)return;
+ const cs=S.cs/100,ex=3,cx=W/2,y0=H*.6,hw=Math.min(W*.34,260),sh=hw*.18;
+ let sL,sR;if(o.mode==='NC'){sL=cs;sR=-cs}else{sL=sR=o.ed}
+ const yL=y0+hw*sL*ex,yR=y0-hw*sR*ex,t=9,gY=H-26;
+ const lx=cx-hw-sh,rx=cx+hw+sh,ylS=yL+sh*.06*ex*2,yrS=yR+sh*.06*ex*2;
+ const ang=-Math.atan(sR*ex)*180/Math.PI,px=cx+hw*.5,py=y0-hw*.5*sR*ex;
+ const nar=W<420;
+ s.innerHTML=`<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#B6985B"/></marker><marker id="aw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#fff"/></marker>
+ <linearGradient id="emb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5c4d2e"/><stop offset="1" stop-color="#2b2a24"/></linearGradient></defs>
+ <line x1="0" y1="${gY}" x2="${W}" y2="${gY}" stroke="#ffffff33"/>
+ <path d="M${lx-60} ${gY}L${lx} ${ylS+t}L${rx} ${yrS+t}L${rx+60} ${gY}Z" fill="url(#emb)" opacity=".9"/>
+ <path d="M${lx} ${ylS}L${cx-hw} ${yL}L${cx} ${y0}L${cx+hw} ${yR}L${rx} ${yrS}L${rx} ${yrS+t}L${cx+hw} ${yR+t}L${cx} ${y0+t}L${cx-hw} ${yL+t}L${lx} ${ylS+t}Z" fill="#8d96a3"/>
+ <path d="M${cx-hw} ${yL}L${cx} ${y0}L${cx+hw} ${yR}L${cx+hw} ${yR+t}L${cx} ${y0+t}L${cx-hw} ${yL+t}Z" fill="#3b4350"/>
+ <path d="M${cx-hw} ${yL}L${cx} ${y0}L${cx+hw} ${yR}" stroke="#cfd6df" stroke-width="1.5" fill="none"/>
+ <line x1="${cx}" y1="${y0-4}" x2="${cx}" y2="${y0+1}" stroke="#B6985B" stroke-width="3"/>
+ <g transform="translate(${px} ${py}) rotate(${ang})">
+  <path d="M-34 -6L-30 -20L-16 -22L-8 -34L16 -34L26 -22L34 -18L34 -6Z" fill="#fff"/>
+  <path d="M-5 -31L14 -31L21 -22L-12 -22Z" fill="#00264f"/>
+  <circle cx="-20" cy="-6" r="6" fill="#111"/><circle cx="22" cy="-6" r="6" fill="#111"/>
+  <line x1="0" y1="-24" x2="0" y2="${o.mode==='NC'?14:30}" stroke="#fff" stroke-width="2" marker-end="url(#aw)" transform="rotate(${-ang} 0 -24)"/>
+  <line x1="0" y1="-24" x2="-70" y2="-24" stroke="#B6985B" stroke-width="2.5" marker-end="url(#ah)" transform="rotate(${-ang} 0 -24)"/>
+ </g>
+ <text x="16" y="26" fill="#B6985B" font-size="14" font-weight="700">${nar?'To curve center':'Toward curve center (inside)'}</text>
+ <text x="16" y="44" fill="#c9d5e4" font-size="13">Slope exaggerated 3x</text>
+ <text x="${W-16}" y="26" fill="#fff" font-size="14" font-weight="700" text-anchor="end">${o.mode==='NC'?'Crown '+pc(cs)+' each way':'e = '+pc(o.ed)}</text>
+ <text x="${W-16}" y="44" fill="#c9d5e4" font-size="13" text-anchor="end">f demand ${fx(o.fd,3)}</text>
+ <text x="${cx}" y="${gY+18}" fill="#c9d5e4" font-size="13" text-anchor="middle">CL</text>`}
+
+function axes(W,H,P,xs,ys,xt,yt,fmtX,fmtY){
+ return yt.map(v=>`<line x1="${P.l}" x2="${W-P.r}" y1="${ys(v)}" y2="${ys(v)}" stroke="var(--line)"/><text x="${P.l-8}" y="${ys(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${fmtY(v)}</text>`).join('')+
+ xt.map(v=>`<text x="${xs(v)}" y="${H-P.b+18}" text-anchor="${xs(v)>W-P.r-40?'end':xs(v)<P.l+40?'start':'middle'}" font-size="12" fill="var(--mute)">${fmtX(v)}</text>`).join('')}
+
+function drawP(){const s=$('pf'),W=s.clientWidth,H=s.clientHeight,o=R0;if(!W)return;
+ const L=D[S.u].len,cs=S.cs/100,Wd=S.w*S.n1;
+ if(!o.Lr){s.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--mute)" font-size="15">${o.mode==='FAIL'?'No transition: radius is below minimum':'Normal crown: no transition required'}</text>`;return}
+ const e=o.ed,Lr=o.Lr,Lt=o.Lt,p=S.p/100,x0=-Lt-p*Lr,xA=Lt+Lr,x1=(1-p)*Lr+.25*xA;
+ const P={l:52,r:14,t:16,b:44},yMax=Wd*e*1.15,yMin=-Wd*Math.max(e,cs)*1.15;
+ const xs=x=>P.l+(x-x0)/(x1-x0)*(W-P.l-P.r),ys=y=>P.t+(yMax-y)/(yMax-yMin)*(H-P.t-P.b);
+ const so=x=>Math.min(e,-cs+(x-x0)*e/Lr),si=x=>Math.max(cs,so(x));
+ const pts=[x0,x0+Lt,x0+2*Lt,x0+Lt+Lr,x1];
+ const line=(f,c,w,d)=>`<polyline fill="none" stroke="${c}" stroke-width="${w}" ${d?'stroke-dasharray="5 4"':''} points="${pts.map(x=>xs(x)+','+ys(f(x))).join(' ')}"/>`;
+ const st=W<520?[0]:[x0,0,x0+Lt+Lr];
+ const yt=[yMin,0,yMax].map(v=>Math.round(v*100)/100);
+ const zones=[[x0,x0+Lt,'Runout'],[x0+Lt,x0+Lt+Lr,'Runoff'],[x0+Lt+Lr,x1,'Full super']];
+ s.innerHTML=zones.map((z,i)=>`<rect x="${xs(z[0])}" y="${P.t}" width="${xs(z[1])-xs(z[0])}" height="${H-P.t-P.b}" fill="var(--gold)" opacity="${[.07,.16,.28][i]}"/><text x="${(xs(z[0])+xs(z[1]))/2}" y="${H-6}" text-anchor="middle" font-size="12" fill="var(--mute)">${xs(z[1])-xs(z[0])>54?z[2]:''}</text>`).join('')+
+ axes(W,H,P,xs,ys,st,yt,v=>v===0?'PC':fx(v-0)+' '+L,v=>fx(v,2))+
+ `<line x1="${xs(0)}" x2="${xs(0)}" y1="${P.t}" y2="${H-P.b}" stroke="var(--ink)" stroke-dasharray="3 3"/>`+
+ line(()=>0,'var(--mute)',2,1)+line(x=>Wd*so(x),'var(--gold)',3)+line(x=>-Wd*si(x),'var(--navy)',3)+
+ `<text x="${P.l+4}" y="${P.t+12}" font-size="12" fill="var(--mute)">elev. (${L})</text>`}
+
+function drawD(){const s=$('dc'),W=s.clientWidth,H=s.clientHeight,o=R0;if(!W)return;
+ const em=S.em/100,Rm=o.Rmin,P={l:44,r:14,t:16,b:40},iMax=1/Rm,N=80;
+ const ar=Array.from({length:N+1},(_,i)=>{const x=iMax*i/N,r=i?m5(1/x,S.v,em,S.u):{e:0,f:0};return[x,r.e,r.f]});
+ const yM=Math.max(em,o.fm)*1.12;
+ const xs=x=>P.l+x/iMax*(W-P.l-P.r),ys=y=>P.t+(yM-y)/yM*(H-P.t-P.b);
+ const pl=(k,c,d)=>`<polyline fill="none" stroke="${c}" stroke-width="3" ${d?'stroke-dasharray="6 4"':''} points="${ar.map(a=>xs(a[0])+','+ys(Math.max(0,a[k]))).join(' ')}"/>`;
+ const xr=Math.min(1/S.r,iMax*1.0),ok=S.r>=Rm;
+ const ticks=W<360?[Rm]:W<520?[Rm*3,Rm]:[Rm*4,Rm*2,Rm*1.33,Rm];
+ s.innerHTML=axes(W,H,P,xs,ys,ticks.map(r=>1/r),[0,em/2,em,yM/1.12].filter((v,i,a)=>a.indexOf(v)===i),x=>'R '+fx(Math.round(1/x)),v=>fx(v*100,0)+'%')+
+ pl(1,'var(--gold)')+pl(2,'var(--mute)',1)+
+ (ok?`<line x1="${xs(xr)}" x2="${xs(xr)}" y1="${P.t}" y2="${H-P.b}" stroke="var(--ink)" stroke-dasharray="3 3"/><circle cx="${xs(xr)}" cy="${ys(Math.max(0,m5(S.r,S.v,em,S.u).e))}" r="6" fill="var(--gold)" stroke="var(--card)" stroke-width="2"/>`:'')+
+ `<text x="${W-P.r}" y="${H-4}" text-anchor="end" font-size="12" fill="var(--mute)">1/R, sharper curves to the right</text>`}
+
+
+function m5x(R,V,emax,u){const c=D[u],K=c.K,fm=c.f[V],vr=c.vr[V];
+ const a=K*emax/(vr*vr),b=K*(emax+fm)/(V*V),h=emax*(V*V/(vr*vr)-1),S1=h/a,S2=(fm-h)/(b-a),M0=a*(b-a)*(S2-S1)/(2*b),x=1/R;
+ const f1=t=>M0*(t/a)**2+S1*t,f2=t=>M0*((b-t)/(b-a))**2+h+S2*(t-a),f=x<=a?f1(x):f2(x);
+ return{K,fm,vr,a,b,h,S1,S2,M0,x,f,f1,f2,br:x<=a?1:2,e:V*V*x/K-f}}
+const ck=(ok,t)=>`<span class="ck ${ok?'y':'n'}">${ok?'✓':'✗'} ${t}</span>`;
+const tb=(t,rows)=>`<div class="t">${t}</div><table>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>`;
+const g=(x,d=4)=>fx(x,d);
+function proof(){const c=D[S.u],L=c.len,o=R0,V=S.v,R=S.r,em=S.em/100,cs=S.cs/100,q=m5x(R,V,em,S.u),K=q.K,US=S.u==='US';
+ const v=US?V*1.466667:V/3.6,gg=US?32.174:9.80665,kx=v*v/(gg*R),k=V*V/(K*R);
+ const eUse=o.mode==='NC'?-cs:o.ed,fS=k-eUse,fE=(k-eUse)/(1+eUse*k);
+ $('lv1').innerHTML=tb('With your inputs',[
+  ['Speed v',`${V} ${c.spd} = ${g(v,3)} ${US?'ft/s':'m/s'}`],['v²/(gR), exact g',g(kx)],[`V²/(${K}R), design form`,g(k)],
+  ['Superelevation used, e',g(eUse)],['f, simplified (k − e)',g(fS)],['f, exact (k − e)/(1 + ek)',g(fE)],
+  ['Simplified minus exact',fS>=fE-1e-12?ck(true,g(fS-fE,5)+' (simplified is higher, conservative)'):`${g(fS-fE,5)} (adverse crown, e &lt; 0: negligible)`],[`Effect of rounding ${US?'14.957 to 15':'127.09 to 127'}`,`${g(Math.abs(kx-k)/kx*100,2)}% ${k<kx?'lower':'higher'} demand`],
+  ['Check e + f = V²/(KR)',ck(Math.abs(eUse+fS-k)<1e-12,`${g(eUse)} + ${g(fS)} = ${g(k)}`)]]);
+ const Rm=V*V/(K*(em+q.fm));
+ $('lv2').innerHTML=tb('With your inputs',[
+  ['e<sub>max</sub> + f<sub>max</sub>',`${g(em,2)} + ${g(q.fm,2)} = ${g(em+q.fm,2)}`],['R<sub>min</sub>',`${V}² / (${K} × ${g(em+q.fm,2)}) = ${g(Rm,1)} ${L}`],
+  ['Your radius',`${fx(R)} ${L}`],['Check R ≥ R<sub>min</sub>',ck(R>=Rm,R>=Rm?'curve is admissible':'radius too small')]]);
+ const d1=2*q.M0/q.a+q.S1,d2=-2*q.M0/(q.b-q.a)+q.S2;
+ $('lv3').innerHTML=tb('With your inputs',[
+  ['Running speed V<sub>R</sub>',`${q.vr} ${c.spd}`],['1/R<sub>PI</sub> (R<sub>PI</sub>)',`${g(q.a,7)} (${fx(1/q.a)} ${L})`],['1/R<sub>min</sub>',g(q.b,7)],
+  ['h<sub>PI</sub>',g(q.h,5)],['S<sub>1</sub>',g(q.S1,3)],['S<sub>2</sub>',g(q.S2,3)],['M<sub>0</sub>',g(q.M0,6)],
+  ['x = 1/R',`${g(q.x,7)}, branch f<sub>${q.br}</sub>`+(q.x>q.b?' (beyond R<sub>min</sub>)':'')],['f at your radius',g(q.f,5)],['e = V²x/K − f',`${g(k,5)} − ${g(q.f,5)} = ${g(q.e,5)}`],
+  ['(a) f(0) = 0',ck(Math.abs(q.f1(0))<1e-12,'0')],['(b) f(1/R<sub>min</sub>) = f<sub>max</sub>',ck(Math.abs(q.f2(q.b)-q.fm)<1e-9,g(q.f2(q.b),5))],
+  ['(b) e at R<sub>min</sub> = e<sub>max</sub>',ck(Math.abs(V*V*q.b/K-q.f2(q.b)-em)<1e-9,g(V*V*q.b/K-q.f2(q.b),5))],
+  ['(c) f<sub>1</sub>(a) = f<sub>2</sub>(a)',ck(Math.abs(q.f1(q.a)-q.f2(q.a))<1e-9,`${g(q.f1(q.a),6)} = ${g(q.f2(q.a),6)}`)],
+  ['(d) f<sub>1</sub>′(a) = f<sub>2</sub>′(a)',ck(Math.abs(d1-d2)<1e-6,`${g(d1,4)} = ${g(d2,4)}`)]]);
+ $('lv4').innerHTML=tb('With your inputs',[
+  ['Computed e',pc(q.e)],['Rounded to 0.2%',pc(Math.round(q.e*500)/500)],['NC threshold, 0.75 e<sub>NC</sub>',pc(.75*cs)],
+  ['Decision',`<b>${{SE:'Superelevate',NC:'Normal crown',RC:'Remove crown, plane at '+pc(cs),FAIL:'Radius below minimum'}[o.mode]}</b>`],
+  ['Design e<sub>d</sub>',o.mode==='NC'?'NC':pc(o.ed)],
+  ...(o.mode==='NC'?[['Friction on adverse lane',`${g(k)} + ${g(cs,2)} = ${g(k+cs)} `+ck(k+cs<=q.fm,'≤ f<sub>max</sub> '+g(q.fm,2))]]:[])]);
+ const eP=(o.mode==='NC'?0:o.ed)*100;
+ $('lv5').innerHTML=o.Lr?tb('With your inputs',[
+  ['w × n<sub>1</sub>',`${S.w} × ${S.n1} = ${g(S.w*S.n1,1)} ${L}`],['e<sub>d</sub>',`${g(eP,1)}%`],['Δ for '+V+' '+c.spd,`${g(o.de,2)}%`],['b<sub>w</sub>',g(BW[S.n1],2)],
+  ['L<sub>r</sub>',`${g(S.w*S.n1,1)} × ${g(eP,1)} / ${g(o.de,2)} × ${g(BW[S.n1],2)} = ${g(o.Lr,1)} ${L}`],
+  ['Check rise / L<sub>r</sub> ≤ Δ',ck(S.w*S.n1*eP/o.Lr<=o.de+1e-9,`${g(S.w*S.n1*eP/o.Lr,3)}% ≤ ${g(o.de,2)}%`)]]):tb('With your inputs',[['Runoff','not required (normal crown)']]);
+ $('lv6').innerHTML=o.Lt?tb('With your inputs',[['L<sub>t</sub>',`${g(cs*100,1)} / ${g(eP,1)} × ${g(o.Lr,1)} = ${g(o.Lt,1)} ${L}`],
+  ['Rate in runout',`${g(cs*100/o.Lt,4)}% per ${L}`],['Rate in runoff',`${g(eP/o.Lr,4)}% per ${L}`],['Check rates equal',ck(Math.abs(cs*100/o.Lt-eP/o.Lr)<1e-9,'no break in edge profile')]]):tb('With your inputs',[['Runout','not required']]);
+ const Wd=S.w*S.n1,p=S.p/100;
+ $('lv7').innerHTML=o.Lr?tb('With your inputs',[['Start of runout to PC',`${g(o.Lt,1)} + ${g(p,2)} × ${g(o.Lr,1)} = ${g(o.Lt+p*o.Lr,1)} ${L}`],
+  ['Level outside lane at',`s = ${g(o.Lt,1)} ${L}`],['Plane section (RC) at',`s = ${g(2*o.Lt,1)} ${L}`],['Full super at',`s = ${g(o.Lt+o.Lr,1)} ${L}`],
+  ['Outside edge at full super',`+${g(Wd*o.ed,3)} ${L}`],['Inside edge at full super',`−${g(Wd*o.ed,3)} ${L}`],['Edge at normal crown',`−${g(Wd*cs,3)} ${L}`]]):tb('With your inputs',[['Profiles','normal crown throughout']]);
+ const sp=Object.keys(c.f).map(Number);
+ $('lv8').innerHTML=tb(`Radius ${fx(R)} ${L}, e<sub>max</sub> ${S.em}%`,sp.map(s=>{const r=s*s/(K*(em+c.f[s]));return[`${s} ${c.spd}`,`R<sub>min</sub> ${fx(r)} ${L} `+ck(R>=r,R>=r?'passes':'fails')]}))}
+const ro=new ResizeObserver(()=>{if(R0){drawX();drawP();drawD()}});
+['xs','pf','dc'].forEach(i=>ro.observe($(i)));
+
+function num(id,min,def){const v=parseFloat($(id).value);return isFinite(v)&&v>=min?v:def}
+$('f').addEventListener('input',ev=>{const t=ev.target;
+ if(t.name==='u'&&t.value!==S.u){const from=S.u;S.u=t.value;const c=D[S.u],ks=Object.keys(c.f).map(Number);
+  const vv=from==='US'?S.v*1.609:S.v/1.609;S.v=ks.reduce((a,b)=>Math.abs(b-vv)<Math.abs(a-vv)?b:a);
+  S.r=Math.round(from==='US'?S.r*.3048:S.r/.3048);S.w=c.lane;sync();run();return}
+ if(t.name==='em')S.em=+t.value;
+ if(t.id==='v')S.v=+t.value;
+ if(t.id==='r'){S.r=num('r',5,S.r);$('rs').value=ilg(S.r)}
+ if(t.id==='rs'){S.r=lg(+t.value);$('r').value=S.r}
+ if(t.id==='cs')S.cs=Math.min(6,num('cs',.5,S.cs));
+ if(t.id==='w')S.w=num('w',1,S.w);
+ if(t.id==='n1')S.n1=+t.value;
+ if(t.id==='p'){S.p=+t.value;$('pv').textContent=S.p+'%'}
+ run()});
+$('tb').addEventListener('click',ev=>{const tr=ev.target.closest('tr[data-r]');if(!tr)return;S.r=+tr.dataset.r;$('r').value=S.r;$('rs').value=ilg(S.r);run();$('eBig').scrollIntoView({behavior:'smooth',block:'center'})});
+$('copy').addEventListener('click',async()=>{const c=D[S.u],L=c.len,o=R0;
+ const t=`Superelevation (AASHTO Method 5)\nDesign speed: ${S.v} ${c.spd}\nRadius: ${fx(S.r)} ${L}\nemax: ${S.em}%  Cross slope: ${S.cs}%\nDesign e: ${o.mode==='NC'?'NC':pc(o.ed)} (${$('chip').textContent})\nMinimum radius: ${fx(o.Rmin)} ${L}\nSide friction demand: ${fx(o.fd,3)} (fmax ${o.fm})\nRunoff Lr: ${o.Lr?fx(o.Lr)+' '+L:'n/a'} (${S.n1} lane(s), ${S.w} ${L} lanes)\nTangent runout Lt: ${o.Lt?fx(o.Lt)+' '+L:'n/a'}`;
+ const b=$('copy');try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch(e){b.textContent='Copy blocked by browser'}setTimeout(()=>b.textContent='Copy results',1800)});
+
+if(!D[S.u]||!D[S.u].f[S.v]){S.u='US';S.v=60}
+sync();run();
+}
+</script>
+</body>
+</html>
