@@ -15,11 +15,11 @@ Every calculator is a single static HTML page at `calculators/<discipline>/<slug
      - `.qbox` with the headline result and a `.status` chip (meets / does not meet).
      - `.legend`, `#kpis` and `#warns`.
      - `.acts` with `#pdf`, `#share`, `#toScen` and `#toProof`.
-4. **How the answer responds**: at least 2 Chart.js charts (`AK.chart(id, cfgFn)`, `AK.chartBase`). Each should show sensitivity or a family of curves with the design point marked, not just the result restated.
+4. **Sensitivity** section: at least 2 Chart.js charts (`AK.chart(id, cfgFn)`, `AK.chartBase`). Each should show sensitivity or a family of curves with the design point marked, not just the result restated.
 5. **Saved scenarios** `#scen` (`#scName`, `#scSave`, `#scList`) with meaningful comparison columns.
 6. **Mathematical proof and breakdown** `#proof`, which has four parts:
    - **Part 1, this calculation step by step** (`#live`, rendered with `AK.steps`). Every equation used, with the user's numbers substituted and the intermediate results shown.
-   - **How the calculator works** (`.logic` cards). The algorithm in plain English: geometry, method, the solver (bisection or Newton, with its bracket and tolerance), lookups and interpolation, and each check applied.
+   - **Method** (`.logic` cards). The algorithm in plain English: geometry, method, the solver (bisection or Newton, with its bracket and tolerance), lookups and interpolation, and each check applied.
    - **Part 2, derivation** (`.thm` blocks). Derive each equation from first principles or state its empirical origin. Include at least one proved property (for example "the critical duration is t<sub>c</sub>" or "maximum Q occurs at y/D = 0.938") and end it with ∎. State the assumptions first. Include a units derivation for any magic constant (1.486, 8.34, 3960, ...).
    - **Where the method stops being valid** (`ul.limits`) and **References** (`ol.refs`). Cite real documents only, with edition and year, and link official sources where known. **Never invent a citation, table value or code clause.**
 7. **Footer** with the professional-review disclaimer and a link home. Include `#toast`.

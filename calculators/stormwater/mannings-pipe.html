@@ -21,7 +21,7 @@
  <div>
   <div class="eyebrow">Stormwater &amp; Drainage</div>
   <h1>Pipe capacity: Manning's equation</h1>
-  <p>Full-flow capacity of a circular pipe, plus normal depth, velocity and Froude number for a design flow. Change size, material or slope and the section, charts and derivation update as you go. Inputs are remembered in this browser.</p>
+  <p>Full-flow capacity of a circular pipe by Manning's equation, and normal depth, critical depth, velocity and Froude number at a design flow.</p>
   <div class="proj">
    <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
    <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
@@ -52,8 +52,8 @@
 </div></section>
 
 <section class="band sect" style="padding-top:0"><div class="wrap">
- <h2>How the answer responds</h2>
- <p>The hydraulic elements of a circular section and how capacity changes with slope for this size and its neighbours.</p>
+ <h2>Sensitivity</h2>
+ <p>Hydraulic elements of a circular section, and capacity against slope for adjacent sizes.</p>
  <div class="charts">
   <div class="card"><h3>Hydraulic elements</h3><p class="sub">Flow and velocity as a fraction of full-flow values, against relative depth y/D. The dot is your design point.</p><div class="cfig"><canvas id="cEl"></canvas></div></div>
   <div class="card"><h3>Capacity against slope</h3><p class="sub">Full-flow Q for this pipe and the next standard sizes either side, same n. The dashed line is your design flow.</p><div class="cfig"><canvas id="cSl"></canvas></div></div>
@@ -62,19 +62,19 @@
 
 <section class="band sect" id="scen" style="padding-top:0"><div class="wrap"><div class="card">
  <h2 style="font-size:clamp(26px,2.6vw,32px)">Saved scenarios</h2>
- <p class="sub" style="color:var(--mute);margin:6px 0 0">Save the current inputs to compare alternatives (sizes, materials, slopes). Stored in this browser only.</p>
+ <p class="sub" style="color:var(--mute);margin:6px 0 0">Stored in this browser only.</p>
  <div class="save"><input id="scName" placeholder="Scenario name, e.g. 24 in RCP at 0.5%" aria-label="Scenario name"><button class="btn" id="scSave" type="button">Save current inputs</button></div>
  <div id="scList"></div>
 </div></div></section>
 
 <section class="band sect" id="proof"><div class="wrap proof">
  <h2>Mathematical proof and breakdown</h2>
- <p class="lead">Part 1 substitutes your current inputs into every equation. The logic section explains how the calculator gets from inputs to answer. Part 2 derives each equation from first principles and states where it stops being valid.</p>
+ <p class="lead">Part 1: computation with the current inputs. Part 2: derivation, assumptions and limits.</p>
 
  <h3>Part 1: this calculation, step by step</h3>
  <div class="steps" id="live"></div>
 
- <h3>How the calculator works</h3>
+ <h3>Method</h3>
  <div class="logic">
   <div><b>1. Geometry</b>Full-section area, wetted perimeter and hydraulic radius come straight from D. A partly full pipe is a circular segment described by its central angle &theta;.</div>
   <div><b>2. Capacity</b>Manning's equation gives full-flow Q and V from n, S and the full-section geometry.</div>
@@ -130,7 +130,7 @@
 </div></section>
 </main>
 
-<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Manning's pipe capacity calculator. Results are for preliminary design and must be checked by a licensed professional engineer against the governing agency criteria.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
+<footer class="band foot" style="padding-block:24px"><div class="wrap"><span>Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.</span><span><a href="../../index.html">All Alaimo calculators</a></span></div></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="../../assets/vendor/katex/katex.min.js"></script>
