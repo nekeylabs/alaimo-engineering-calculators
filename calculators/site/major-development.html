@@ -4,10 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NJ Major Development Check | Alaimo Engineering Calculators</title>
-<meta name="description" content="Screening check of the N.J.A.C. 7:8-1.2 major development thresholds (disturbance, regulated impervious surface, regulated motor vehicle surface) and the stormwater standards they trigger.">
+<meta name="description" content="Screening check of the N.J.A.C. 7:8-1.2 major development thresholds (disturbance; regulated impervious, regulated motor vehicle and, under REAL, reconstructed surface, each piece counted once) and the stormwater standards they trigger.">
 <link rel="icon" href="../../assets/img/favicon.svg">
 <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
 <link rel="stylesheet" href="../../assets/css/alaimo.css">
+<style>
+.pc{border:1px solid var(--line);border-radius:9px;padding:6px 8px;margin-top:8px;background:var(--card)}
+.pc1{display:flex;gap:6px;align-items:center}
+.pc1 .pn{font-size:13px;font-weight:600;color:var(--mute);min-width:22px}
+.pc1 input{padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--soft);font-size:15px;min-height:40px}
+.pc1 input[type=text]{flex:1 1 auto;min-width:0}
+.pc1 input[type=number]{width:84px;flex:0 0 84px;text-align:right}
+.pc1 em{font-style:normal;font-size:13px;color:var(--mute)}
+.pc1 .x{min-height:40px;min-width:40px;border:1px solid var(--line);background:transparent;border-radius:6px;color:var(--mute);font-size:18px}
+.pc2{display:flex;flex-wrap:wrap;gap:0 12px;margin-top:2px}
+.pc2 label{display:flex;align-items:center;gap:6px;min-height:40px;font-size:14px}
+.pc2 input{width:20px;height:20px;accent-color:var(--navy)}
+.pc2 .uk{color:var(--warn)}
+.pcs{font-size:12.5px;color:var(--mute);margin:0 0 2px}
+#pieces.legacy .rc{display:none}
+.status.neu{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.warns p.neu{color:var(--ink);background:var(--soft)}
+.qbox .q.long{font-size:clamp(28px,3.6vw,42px)}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to calculator</a>
@@ -21,13 +40,13 @@
  <div>
   <div class="eyebrow">Site &amp; Land Development</div>
   <h1>NJ major development check</h1>
-  <p>Screens a project against the N.J.A.C. 7:8-1.2 &ldquo;major development&rdquo; thresholds (disturbance, regulated impervious surface, regulated motor vehicle surface, cumulative since the rule dates) and lists the N.J.A.C. 7:8-5 standards that follow. Screening only; the reviewing agency makes the determination.</p>
+  <p>Screens a project against the N.J.A.C. 7:8-1.2 &ldquo;major development&rdquo; thresholds: disturbance, and regulated impervious, regulated motor vehicle and (under REAL) reconstructed surface, alone and combined with each piece of ground counted once. Lists the N.J.A.C. 7:8-5 standards that follow. Screening only; the reviewing agency makes the determination.</p>
   <div class="proj">
    <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
    <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
   </div>
  </div>
- <div class="eqhero"><span data-tex="D\ge1\ \text{ac}\ \lor\ RIS\ge\tfrac14\ \text{ac}\ \lor\ RMVS\ge\tfrac14\ \text{ac}\ \lor\ |RIS\cup RMVS|\ge\tfrac14\ \text{ac}" data-inline></span><small>D disturbance since Feb 2, 2004; RIS regulated impervious since Feb 2, 2004; RMVS regulated motor vehicle surface since Mar 2, 2021</small></div>
+ <div class="eqhero"><span data-tex="D\ge1\ \text{ac}\ \lor\ \big|RIS\cup RMVS\cup R_I\cup R_M\big|\ge\tfrac14\ \text{ac}" data-inline></span><small>D disturbance since Feb 2, 2004; RIS regulated impervious since Feb 2, 2004; RMVS regulated motor vehicle surface since Mar 2, 2021; R<sub>I</sub>, R<sub>M</sub> reconstructed impervious and MVS (REAL only). Each piece of ground counted once.</small></div>
 </div></section>
 
 <main id="main">
@@ -35,15 +54,18 @@
  <div class="panel">
   <div class="sec"><h2>Rule version <span>Text applied to the application</span></h2><div id="inRule"></div></div>
   <div class="sec"><h2>Site and disturbance <span>Acres; include all parts of a common plan</span></h2><div id="inSite"></div></div>
-  <div class="sec"><h2>Impervious surface <span>Existing and proposed, ac</span></h2><div id="inImp"></div></div>
+  <div class="sec"><h2>Impervious surface <span>Existing and proposed totals, ac</span></h2><div id="inImp"></div></div>
   <div class="sec"><h2>Motor vehicle surface <span>Pervious or impervious surface used by vehicles, ac</span></h2><div id="inMvs"></div></div>
-  <div class="sec" id="secReal"><h2>Reconstruction <span>REAL amendments (2026)</span></h2><div id="inReal"></div></div>
+  <div class="sec"><h2>Other qualifying areas <span>One row per distinct piece of ground, ac</span></h2>
+   <p class="hint">For existing surfaces this application collects, treats or reconstructs, and for prior phases of the common plan. Enter each piece once and tick every category it is in; the screen adds each piece once. RIS: existing impervious newly collected or with increased conveyance capacity, or prior RIS. RMVS: existing MVS whose water quality treatment is modified or removed, or prior RMVS. Recon.: reconstructed impervious or MVS (REAL only). Tick &ldquo;Overlap unknown&rdquo; if the piece may lie on ground already entered.</p>
+   <div id="pieces"></div>
+   <div class="row" style="margin-top:8px"><button class="btn alt mini" id="addPc" type="button">Add area</button></div></div>
   <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
  </div>
 
  <div class="stagewrap"><div class="stage">
-  <div class="fig" id="fig"><svg id="sec" viewBox="0 0 800 520" role="img" aria-label="Site areas compared with the major development thresholds"></svg>
-   <div class="qbox"><div class="k" id="rk">Major development (screening)</div><div class="q"><span id="rv">-</span><small id="ru"></small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+  <div class="fig" id="fig"><svg id="sec" viewBox="0 0 800 520" role="img" aria-label="Qualifying pieces of ground and each test compared with its threshold"></svg>
+   <div class="qbox"><div class="k" id="rk">Major development (screening)</div><div class="q" id="rq"><span id="rv">-</span><small id="ru"></small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
   </div>
   <div class="legend" id="legend"></div>
   <div class="kpis" id="kpis"></div>
@@ -56,8 +78,8 @@
  <h2>How the answer responds</h2>
  <p>Each test as a fraction of its threshold, and the impervious and motor vehicle surface change that drives the regulated quantities.</p>
  <div class="charts">
-  <div class="card"><h3>Thresholds gauge</h3><p class="sub">Quantity &divide; threshold for each test. A bar at or past the 100% line makes the project major development.</p><div class="cfig"><canvas id="cGa"></canvas></div></div>
-  <div class="card"><h3>Impervious and motor vehicle surface change</h3><p class="sub">Existing, proposed and regulated quantities (ac). The dashed line is the 0.25 ac threshold for the regulated quantities.</p><div class="cfig"><canvas id="cIm"></canvas></div></div>
+  <div class="card"><h3>Thresholds gauge</h3><p class="sub">Quantity &divide; threshold for each test. A bar at or past the 100% line is a screening trigger. A light bar is the range left open by areas marked &ldquo;overlap unknown&rdquo;.</p><div class="cfig"><canvas id="cGa"></canvas></div></div>
+  <div class="card"><h3>Impervious and motor vehicle surface change</h3><p class="sub">Existing, proposed, net increase, regulated and (REAL) reconstructed quantities (ac). The dashed line is the 0.25 ac regulatory threshold.</p><div class="cfig"><canvas id="cIm"></canvas></div></div>
  </div>
 </div></section>
 
@@ -77,51 +99,63 @@
 
  <h3>How the calculator works</h3>
  <div class="logic">
-  <div><b>1. Regulated quantities</b>Regulated impervious surface (RIS) = net increase of impervious surface + existing impervious newly collected by a new or existing conveyance or by a conveyance whose capacity is increased + prior RIS of the common plan since Feb 2, 2004. Regulated motor vehicle surface (RMVS) = net increase of MVS + existing MVS now receiving water quality treatment that is modified or removed + prior RMVS since Mar 2, 2021.</div>
-  <div><b>2. Tests</b>(1) disturbance &ge; 1 ac; (2) RIS &ge; 0.25 ac; (3) RMVS &ge; 0.25 ac; (4) RIS and RMVS combined &ge; 0.25 ac, counting no surface twice. With the REAL rule selected, reconstruction of &ge; 0.25 ac of impervious surface or of MVS is also tested (threshold editable). Any test met makes the project major development.</div>
-  <div><b>3. Standards</b>Major development: green infrastructure (7:8-5.3), groundwater recharge (7:8-5.4, not in the urban redevelopment area) and runoff quantity (7:8-5.6). Runoff quality (7:8-5.5) only when the increase of RMVS is &ge; 0.25 ac (REAL: also reconstruction of &ge; 0.25 ac MVS).</div>
-  <div><b>4. Method</b>Closed-form sums and comparisons; no iteration. Overlap for test (4) is either computed (new MVS assumed impervious and inside the impervious increase, less any pervious MVS) or entered. Values within 10% of a threshold are flagged for takeoff review.</div>
+  <div><b>1. Categories</b>Regulated impervious surface (RIS): net increase of impervious surface, existing impervious newly collected or draining to a conveyance whose capacity is increased, and prior RIS of the common plan since Feb 2, 2004. Regulated motor vehicle surface (RMVS): net increase of MVS, existing MVS whose water quality treatment is modified or removed, and prior RMVS since Mar 2, 2021. REAL adds reconstructed impervious surface (R<sub>I</sub>) and reconstructed MVS (R<sub>M</sub>) (7:8-1.2).</div>
+  <div><b>2. Each piece once</b>The net increases come from the existing and proposed totals and are split into three disjoint pieces: new impervious only, new impervious MVS, new MVS only. Other ground is entered as rows, one per distinct piece, with every category it is in ticked. A category total is the sum of its pieces. The combined area is the sum of the pieces with at least one tick, so no ground is added twice.</div>
+  <div><b>3. Tests</b>(1) disturbance &ge; 1 ac; RIS, RMVS and the combined area each &ge; 0.25 ac. Rules of July 17, 2023: RIS and RMVS only; no reconstruction tests. REAL: R<sub>I</sub> and R<sub>M</sub> are also tested alone and are part of the combined area, at the adopted 0.25 ac. Any test met: screening result is major development.</div>
+  <div><b>4. Unknown overlap</b>A row marked &ldquo;overlap unknown&rdquo; may lie on other entered ground. Each quantity is then a range: max(known sum, largest unknown piece) to known sum + all unknown pieces. A test whose range straddles its threshold is unresolved. If no test is met and one is unresolved, the screen is indeterminate.</div>
+  <div><b>5. Standards</b>Major development: green infrastructure (7:8-5.3), groundwater recharge (7:8-5.4, not in the urban redevelopment area), runoff quantity (7:8-5.6). Runoff quality (7:8-5.5(a)): 2023 rules, RMVS &ge; 0.25 ac; REAL, RMVS and R<sub>M</sub> combined, counted once, &ge; 0.25 ac.</div>
+  <div><b>6. Method</b>Closed-form sums, maxima and comparisons; no iteration. Values within 10% of a threshold are flagged for takeoff review. Results are labelled screening: major development, not major development, or indeterminate; none is a regulatory determination.</div>
  </div>
 
  <h3>Part 2: derivation</h3>
- <p><b>Assumptions.</b> (1) Areas are horizontal plan areas from the same survey and site plan. (2) All developments in a common plan of development or sale are entered together, including earlier phases since the rule dates. (3) Motor vehicle surface that is impervious is part of the impervious surface on the same plan. (4) The rule text of the selected version governs; municipal ordinances may be stricter.</p>
+ <p><b>Assumptions.</b> (1) Areas are horizontal plan areas from the same survey and site plan. (2) All developments in a common plan of development or sale are entered together, including earlier phases since the rule dates. (3) New motor vehicle surface that is impervious lies within the impervious increase on the same plan. (4) Rows not marked &ldquo;overlap unknown&rdquo; are disjoint from each other and from the new surface. (5) The rule text of the selected version governs; municipal ordinances may be stricter.</p>
 
  <div class="thm"><b>1. Units.</b> One acre is 10 square chains, 66 ft &times; 660 ft:
   <div class="eq" data-tex="1\ \text{ac}=66\ \text{ft}\times660\ \text{ft}=43{,}560\ \text{ft}^2,\qquad \tfrac14\ \text{ac}=10{,}890\ \text{ft}^2,\qquad 5{,}000\ \text{ft}^2=0.1148\ \text{ac}"></div></div>
 
- <div class="thm"><b>2. Net increase.</b> &ldquo;Net increase&rdquo; compares the proposed and existing totals over the project, so removals anywhere on the site offset additions:
+ <div class="thm"><b>2. Net increase and the new-surface pieces.</b> &ldquo;Net increase&rdquo; compares the proposed and existing totals over the project, so removals anywhere on the site offset additions:
   <div class="eq" data-tex="\Delta I^{+}=\max(0,\ I_p-I_e),\qquad \Delta M^{+}=\max(0,\ M_p-M_e)"></div>
-  A decrease does not create a negative credit against other prongs of RIS or RMVS, hence the max(0, &middot;).</div>
+  A decrease does not create a negative credit against other parts of RIS or RMVS, hence the max(0, &middot;). By assumption (3) the impervious part of the new MVS is inside &Delta;I<sup>+</sup>, which gives three disjoint pieces:
+  <div class="eq" data-tex="M_{imp}=\min\big(\Delta M^{+}-M_{perv},\ \Delta I^{+}\big),\qquad I_{only}=\Delta I^{+}-M_{imp},\qquad M_{only}=\Delta M^{+}-M_{imp}"></div>
+  They sum to &Delta;I<sup>+</sup> + &Delta;M<sup>+</sup> &minus; M<sub>imp</sub>, the new ground counted once.</div>
 
- <div class="thm"><b>3. Counting no surface twice.</b> Treat RIS and RMVS as sets of ground. The combined area is the measure of the union (inclusion&ndash;exclusion):
-  <div class="eq" data-tex="|RIS\cup RMVS|=|RIS|+|RMVS|-|RIS\cap RMVS|"></div>
-  An impervious parking lot added to the site sits in both sets, so it is counted once.</div>
+ <div class="thm"><b>3. Theorem: the combined area is the sum of the qualifying pieces.</b> Let the qualifying ground be split into disjoint pieces p<sub>1</sub>&hellip;p<sub>n</sub> of area a<sub>j</sub>, each with its set of categories K<sub>j</sub> &sube; {RIS, RMVS, R<sub>I</sub>, R<sub>M</sub>}. Category c is the ground C<sub>c</sub> = &#8852;<sub>j: c&isin;K<sub>j</sub></sub> p<sub>j</sub>. For any set Q of categories in the test,
+  <div class="eq" data-tex="\Big|\bigcup_{c\in Q}C_c\Big|=\sum_{j:\ K_j\cap Q\neq\varnothing}a_j"></div>
+  <i>Proof.</i> A point is in the union exactly when its piece has a category in Q, so the union is the disjoint union of those pieces, and area is additive over disjoint sets. The same number comes from inclusion&ndash;exclusion over the categories:
+  <div class="eq" data-tex="\Big|\bigcup_{c\in Q}C_c\Big|=\sum_{\varnothing\neq T\subseteq Q}(-1)^{|T|+1}\Big|\bigcap_{c\in T}C_c\Big|"></div>
+  piece j with m = |K<sub>j</sub> &cap; Q| categories is counted
+  <div class="eq" data-tex="\sum_{t=1}^{m}(-1)^{t+1}\binom{m}{t}=1-(1-1)^{m}=\begin{cases}1 & m\ge1\\ 0 & m=0\end{cases}"></div>
+  times, once if it qualifies and not at all otherwise. For Q = {RIS, RMVS} this is |RIS &cup; RMVS| = |RIS| + |RMVS| &minus; |RIS &cap; RMVS|. Adding gross category totals counts a piece m times and overstates the union whenever pieces overlap.&nbsp;&#8718;</div>
 
- <div class="thm"><b>4. Theorem: test (4) is met whenever test (2) or (3) is met, and it can be met when neither is.</b> Since RIS &sube; RIS &cup; RMVS and RMVS &sube; RIS &cup; RMVS, measure is monotone:
-  <div class="eq" data-tex="|RIS\cup RMVS|\ge\max(|RIS|,|RMVS|)\ \Rightarrow\ \big(|RIS|\ge\tfrac14\ \lor\ |RMVS|\ge\tfrac14\big)\Rightarrow |RIS\cup RMVS|\ge\tfrac14"></div>
-  For the converse failing: a 0.15 ac building addition (RIS only) and a 0.15 ac gravel lot (pervious MVS, RMVS only) are disjoint, so |RIS| = |RMVS| = 0.15 &lt; 0.25 but |RIS &cup; RMVS| = 0.30 &ge; 0.25.&nbsp;&#8718;</div>
+ <div class="thm"><b>4. Theorem: the combined test is met whenever a single-category test is met, and it can be met when none is.</b> Each C<sub>c</sub> &sube; &cup;<sub>Q</sub> C<sub>c</sub>, and area is monotone:
+  <div class="eq" data-tex="\Big|\bigcup_{c\in Q}C_c\Big|\ge\max_{c\in Q}|C_c|\ \Rightarrow\ \Big(\exists c:\ |C_c|\ge\tfrac14\Big)\Rightarrow\Big|\bigcup_{c\in Q}C_c\Big|\ge\tfrac14"></div>
+  For the converse failing: a 0.15 ac building addition (RIS only) and 0.15 ac of reconstructed walks elsewhere (R<sub>I</sub> only) are disjoint, so each is 0.15 &lt; 0.25 ac but the union is 0.30 &ge; 0.25 ac. If the same 0.15 ac were both, the union would be 0.15 ac.&nbsp;&#8718;</div>
 
- <div class="thm"><b>5. Cumulative counting.</b> For phases k = 1..m of a common plan since the rule date, the quantity tested is the sum
+ <div class="thm"><b>5. Theorem: bounds when overlap is unknown.</b> For a test over Q, let k be the sum of the qualifying known (disjoint) pieces and u<sub>1</sub>&hellip;u<sub>m</sub> the qualifying pieces whose location is unknown. Then
+  <div class="eq" data-tex="\max\big(k,\ \max_i u_i\big)\ \le\ \Big|\bigcup_{c\in Q}C_c\Big|\ \le\ k+\sum_{i=1}^{m}u_i"></div>
+  <i>Proof.</i> The union contains the known ground and each unknown piece (monotonicity), giving the lower bound; area is subadditive, giving the upper bound. As sets, both are attained: every unknown piece nested inside the largest of the known ground and the unknown pieces, or every piece disjoint. Without locations neither can be excluded, so a test is decided only when both bounds fall on the same side of the threshold; otherwise it is indeterminate.&nbsp;&#8718;</div>
+
+ <div class="thm"><b>6. Cumulative counting.</b> For phases k = 1..m of a common plan since the rule date, the quantity tested is the sum
   <div class="eq" data-tex="RIS=\sum_{k=1}^{m}RIS_k,\qquad D=\sum_{k=1}^{m}D_k"></div>
-  so splitting a project into phases each below 0.25 ac or 1 ac does not avoid the definition once the sum reaches it.</div>
+  so splitting a project into phases each below 0.25 ac or 1 ac does not avoid the definition once the sum reaches it. Prior phases are entered as rows, so they join the union under Theorem 3.</div>
 
- <div class="thm"><b>6. Percent impervious.</b> Site imperviousness is I/A<sub>site</sub> &times; 100. It is not a 7:8 threshold, but it drives the runoff curve number and the recharge deficit, and many ordinances cap it.</div>
+ <div class="thm"><b>7. Percent impervious.</b> Site imperviousness is I/A<sub>site</sub> &times; 100. It is not a 7:8 threshold, but it drives the runoff curve number and the recharge deficit, and many ordinances cap it.</div>
 
  <h3>Where the method stops being valid</h3>
  <ul class="limits">
   <li>Screening only. The determination is made by the reviewing agency (NJDEP, the municipality or the county) on the complete application and the rule text in effect for it.</li>
-  <li>Legacy provisions: NJDEP extended to July 20, 2027 the period in which qualifying applications may use the stormwater rules in effect on July 17, 2023. Confirm the version that applies to the application.</li>
-  <li>The REAL reconstruction tests are entered from NJDEP's 2025 notice of substantial change and summaries of the January 20, 2026 adoption; confirm the adopted 7:8-1.2 wording and threshold.</li>
+  <li>Category definitions and tests are implemented from the cited sections (7:8-1.2, 7:8-1.6(b), 7:8-5.5(a)); check them against the adopted text before relying on a result.</li>
+  <li>Legacy provisions: NJDEP extended to July 20, 2027 the period in which qualifying applications may use the stormwater rules in effect on July 17, 2023. Whether an application qualifies depends on its eligibility and its application and review circumstances under 7:8-1.6(b) and the legacy provisions; the date is not a blanket exemption.</li>
+  <li>The result is only as good as the piece delineation. New surface is taken from the existing and proposed totals and assumes new impervious MVS lies within the impervious increase; other rows must not overlap unless marked &ldquo;overlap unknown&rdquo;.</li>
   <li>Projects by government agencies that need no Municipal Land Use Law approval can still be major development. Linear projects, the urban redevelopment area and waivers/variances (7:8-4.6) are not evaluated.</li>
   <li>Municipal stormwater control ordinances and county rules may set lower thresholds or extra standards.</li>
  </ul>
 
  <h3>References</h3>
  <ol class="refs">
-  <li>NJDEP. N.J.A.C. 7:8, Stormwater Management, courtesy copy with the 2020 amendments (effective March 2, 2021) and the July 17, 2023 Inland Flood Protection amendments: 7:8-1.2 definitions, 7:8-5.3 to 5.6. <a href="https://dep.nj.gov/wp-content/uploads/stormwater/n.j.a.c.-7-8-july-2023.pdf">dep.nj.gov</a></li>
-  <li>NJDEP. N.J.A.C. 7:8 as amended by the NJ PACT REAL rules, courtesy copy, effective January 20, 2026. <a href="https://dep.nj.gov/wp-content/uploads/stormwater/rules/n.j.a.c.-7-8-njpact-courtesy-copy-january_20_2026.pdf">dep.nj.gov</a></li>
-  <li>NJDEP (2026). NJPACT REAL: Legacy Provisions (updated July 14, 2026), and the legacy-period extension adopted September 21, 2026, 58 N.J.R. 2157(b). <a href="https://dep.nj.gov/wp-content/uploads/njreal/real-legacy-provisions.pdf">dep.nj.gov</a></li>
-  <li>NJDEP (2025). REAL Rule Substantial Change Briefing, July 14, 2025. <a href="https://dep.nj.gov/wp-content/uploads/njreal/docs/njdep-real-briefing-20250714.pdf">dep.nj.gov</a></li>
+  <li>NJDEP. N.J.A.C. 7:8, Stormwater Management, NJDEP rule compilation amended September 21, 2026 (REAL amendments effective January 20, 2026): 7:8-1.2 definition of major development, including the combined-area test; 7:8-1.6(b) legacy; 7:8-5.3 to 5.6, including 7:8-5.5(a). <a href="https://dep.nj.gov/wp-content/uploads/stormwater/rules/njac7_8_september_21_2026.pdf">dep.nj.gov</a></li>
+  <li>NJDEP. N.J.A.C. 7:8, Stormwater Management, rule in effect July 17, 2023 (2020 amendments effective March 2, 2021, and the Inland Flood Protection amendments): 7:8-1.2 definitions, 7:8-5.3 to 5.6. <a href="https://dep.nj.gov/wp-content/uploads/stormwater/n.j.a.c.-7-8-july-2023.pdf">dep.nj.gov</a></li>
+  <li>NJDEP. NJPACT REAL: Legacy Provisions. <a href="https://dep.nj.gov/wp-content/uploads/njreal/real-legacy-provisions.pdf">dep.nj.gov</a></li>
   <li>NJDEP. New Jersey Stormwater Best Management Practices Manual, January 2026 edition, and Stormwater Rule FAQs. <a href="https://dep.nj.gov/stormwater/stormwater-management/sw_rule_faqs/">dep.nj.gov</a></li>
   <li>Soil Erosion and Sediment Control Act, N.J.S.A. 4:24-39 et seq., and N.J.A.C. 2:90 (Standards for Soil Erosion and Sediment Control in New Jersey).</li>
  </ol>
@@ -138,69 +172,125 @@
 <script src="../../assets/js/calc-kit.js"></script>
 <script>
 {
-const {$,f,tf,svg,pal}=AK;
+const {$,f,tf,svg,pal,esc}=AK;
 const SF=43560,TD=1,TI=0.25,EPS=1e-9,SESC=5000/SF;
-const fin=x=>Number.isFinite(x),nn=x=>fin(x)&&x>0?x:0;
+const fin=x=>Number.isFinite(x),nn=x=>{x=+x;return fin(x)&&x>0?x:0};
 const sf=a=>f(a*SF,0);
+const CK=['ris','rmvs','ri','rm'];
+const CAT={ris:{s:'RIS',l:'Regulated impervious',tex:'RIS'},rmvs:{s:'RMVS',l:'Regulated MVS',tex:'RMVS'},ri:{s:'Recon. imp.',l:'Reconstructed impervious',tex:'R_I'},rm:{s:'Recon. MVS',l:'Reconstructed MVS',tex:'R_M'}};
+
+/* ---------- saved state from earlier versions (pure) ----------
+   Earlier versions stored gross RIS/RMVS add-ons and reconstruction areas with no overlap data. */
+const OLD=['impColl','mvsTreat','priorRIS','priorRMVS','reconImp','reconMvs','reconTh','ovlAuto','ovl'];
+const isOld=S=>!!S&&typeof S==='object'&&OLD.some(k=>k in S);
+const piece=(n,a,c,unk)=>({n:String(n??'').slice(0,80),a:nn(a),ris:!!c.ris,rmvs:!!c.rmvs,ri:!!c.ri,rm:!!c.rm,unk:!!unk});
+function oldPieces(S){const P=[],u=false,add=(n,a,c,k)=>{if(nn(a)>0)P.push(piece(n,a,c,k))};
+ add('Existing impervious newly collected (earlier version)',S.impColl,{ris:1},u);
+ add('Treated MVS, treatment modified (earlier version)',S.mvsTreat,{rmvs:1},u);
+ const pr=nn(S.priorRIS),pm=nn(S.priorRMVS),po=Math.min(pr,pm);
+ add('Prior phases, RIS and RMVS (earlier version)',po,{ris:1,rmvs:1},u);
+ add('Prior phases, RIS only (earlier version)',pr-po,{ris:1},u);
+ add('Prior phases, RMVS only (earlier version)',pm-po,{rmvs:1},u);
+ add('Reconstructed impervious (earlier version)',S.reconImp,{ri:1},true);
+ add('Reconstructed MVS (earlier version)',S.reconMvs,{rm:1},true);
+ return P}
+function oldNote(S){const t=['Inputs saved by an earlier version were converted to area rows; check each row and its ticks.'];
+ if(nn(S.reconImp)>0||nn(S.reconMvs)>0)t.push('Reconstruction areas are marked "overlap unknown" because the earlier version did not record where they lie.');
+ if(S.ovlAuto===false)t.push(`The entered RIS/RMVS overlap (${f(nn(S.ovl),3)} ac) is not carried over; the rows are treated as separate ground, so the combined area may be overstated. Put shared ground on one row with both ticks.`);
+ if('reconTh' in S&&Math.abs(nn(S.reconTh)-TI)>EPS)t.push(`The saved reconstruction threshold (${f(nn(S.reconTh),2)} ac) is ignored; the regulatory test uses 0.25 ac.`);
+ return t.join(' ')}
+const cleanPieces=x=>(Array.isArray(x)?x:[]).map(p=>p&&typeof p==='object'?piece(p.n,p.a,p,p.unk):piece('',0,{},false));
+function norm(S){S=S&&typeof S==='object'?S:{};const o={...S};o.rule=S.rule==='legacy'?'legacy':'real';o.pieces=isOld(S)?oldPieces(S):cleanPieces(S.pieces);return o}
 
 /* ---------- pure calculation ---------- */
-function calc(S){const r={real:S.rule==='real'};
+function calc(S0){const S=norm(S0),r={real:S.rule==='real'};
  r.site=nn(S.site);r.dist=nn(S.dist)+nn(S.priorDist);
- r.dI=nn(S.impP)-nn(S.impE);r.netI=Math.max(0,r.dI);r.RIS=r.netI+nn(S.impColl)+nn(S.priorRIS);
- r.dM=nn(S.mvsP)-nn(S.mvsE);r.netM=Math.max(0,r.dM);r.RMVS=r.netM+nn(S.mvsTreat)+nn(S.priorRMVS);
- r.ovl=S.ovlAuto?Math.min(Math.max(0,r.netM-nn(S.mvsPerv)),r.netI)+Math.min(nn(S.priorRMVS),nn(S.priorRIS)):Math.min(nn(S.ovl),r.RIS,r.RMVS);
- r.union=r.RIS+r.RMVS-r.ovl;
+ r.dI=nn(S.impP)-nn(S.impE);r.netI=Math.max(0,r.dI);
+ r.dM=nn(S.mvsP)-nn(S.mvsE);r.netM=Math.max(0,r.dM);r.perv=Math.min(nn(S.mvsPerv),r.netM);
+ r.nIM=Math.min(r.netM-r.perv,r.netI);r.nIo=r.netI-r.nIM;r.nMo=r.netM-r.nIM;
+ r.C=r.real?CK.slice():['ris','rmvs'];
+ r.P=[{id:'N1',n:'New impervious, not MVS',a:r.nIo,ris:true,isNew:true},{id:'N2',n:'New impervious MVS',a:r.nIM,ris:true,rmvs:true,isNew:true},{id:'N3',n:'New MVS outside the impervious increase',a:r.nMo,rmvs:true,isNew:true},
+  ...S.pieces.map((p,i)=>({...p,id:'#'+(i+1)}))];
+ r.P.forEach(p=>{p.k=r.C.filter(c=>p[c]);p.q=p.a>0&&p.k.length>0});
+ // measure of the union of the categories in Q, with bounds for pieces of unknown location (Part 2, Theorems 3 and 5)
+ const U=Q=>{let k=0,us=0,um=0;const ids=[],uids=[];r.P.forEach(p=>{if(!p.q||!p.k.some(c=>Q.includes(c)))return;if(p.unk){us+=p.a;um=Math.max(um,p.a);uids.push(p.id)}else{k+=p.a;ids.push(p.id)}});
+  return{k,us,um,lo:Math.max(k,um),hi:k+us,ids,uids,Q}};
+ r.q={ris:U(['ris']),rmvs:U(['rmvs']),ri:U(['ri']),rm:U(['rm']),all:U(r.C),qual:U(r.real?['rmvs','rm']:['rmvs'])};
+ const T=(id,key,k,q,ref)=>({id,key,k,lo:q.lo,hi:q.hi,q,t:TI,ref});
+ r.tests=[{id:1,key:'D',k:'Disturbance',lo:r.dist,hi:r.dist,t:TD,ref:'7:8-1.2 major development: disturbance'},
+  T(2,'ris','Regulated impervious',r.q.ris,'7:8-1.2 major development: RIS'),T(3,'rmvs','Regulated MVS',r.q.rmvs,'7:8-1.2 major development: RMVS')];
+ if(r.real)r.tests.push(T(4,'ri','Reconstructed impervious',r.q.ri,'7:8-1.2 (REAL): reconstructed impervious'),T(5,'rm','Reconstructed MVS',r.q.rm,'7:8-1.2 (REAL): reconstructed MVS'));
+ r.tests.push(T(r.real?6:4,'all',r.real?'Combined, counted once':'Combined RIS and RMVS',r.q.all,'7:8-1.2 major development: combined area'));
+ r.tests.forEach(x=>{x.v=x.lo;x.st=x.lo>=x.t-EPS?'met':x.hi<x.t-EPS?'no':'ind';x.met=x.st==='met';x.ind=x.st==='ind';
+  x.u=x.t>0?x.lo/x.t:NaN;x.uHi=x.t>0?x.hi/x.t:NaN;x.near=x.st==='no'&&x.uHi>=0.9});
+ r.T=Object.fromEntries(r.tests.map(x=>[x.key,x]));
+ r.status=r.tests.some(x=>x.met)?'yes':r.tests.some(x=>x.ind)?'ind':'no';r.major=r.status==='yes';
+ r.distOnly=r.major&&r.tests.every(x=>x.key==='D'||!x.met);
+ const qq=r.q.qual;r.qual=qq.lo>=TI-EPS?'yes':qq.hi<TI-EPS?'no':'ind';r.qualTrig=r.qual==='yes';
+ const and=(a,b)=>a==='no'||b==='no'?'no':a==='yes'&&b==='yes'?'yes':'ind';
+ const qn=r.real?'RMVS and reconstructed MVS combined, counted once':'RMVS',qv=qq.hi-qq.lo>EPS?`${f(qq.lo,3)} to ${f(qq.hi,3)} ac`:`${f(qq.lo,3)} ac`;
+ const notMaj=r.status==='no'?'Not major development (screening).':'Depends on the unresolved overlap.';
+ r.std=[{k:'Green infrastructure',ref:'N.J.A.C. 7:8-5.3',on:r.status,why:r.major?'Required BMP types to meet recharge, quality and quantity.':notMaj},
+  {k:'Groundwater recharge',ref:'N.J.A.C. 7:8-5.4',on:and(r.status,S.urban?'no':'yes'),why:S.urban?'Exempt: urban redevelopment area.':r.major?'Maintain 100% of pre-construction average annual recharge, or infiltrate the 2-year runoff volume increase.':notMaj},
+  {k:'Stormwater runoff quality',ref:'N.J.A.C. 7:8-5.5',on:and(r.status,r.qual),why:r.status==='no'?notMaj:`${qn}: ${qv} ${r.qual==='yes'?'≥':r.qual==='no'?'<':'vs'} 0.25 ac.`},
+  {k:'Stormwater runoff quantity',ref:'N.J.A.C. 7:8-5.6',on:r.status,why:r.major?'Post-construction peak rates / hydrographs per 7:8-5.6 for the 2-, 10- and 100-year storms.':notMaj}];
  r.pE=r.site>0?nn(S.impE)/r.site*100:NaN;r.pP=r.site>0?nn(S.impP)/r.site*100:NaN;
- const th=nn(S.reconTh)||TI;r.reconTh=th;
- r.tests=[{id:1,k:'Disturbance',v:r.dist,t:TD,ref:'7:8-1.2 "major development" (1)'},
-  {id:2,k:'Regulated impervious',v:r.RIS,t:TI,ref:'7:8-1.2 (2)'},
-  {id:3,k:'Regulated MVS',v:r.RMVS,t:TI,ref:'7:8-1.2 (3)'},
-  {id:4,k:'Combined RIS + RMVS',v:r.union,t:TI,ref:'7:8-1.2 (4)'}];
- if(r.real)r.tests.push({id:5,k:'Reconstructed impervious',v:nn(S.reconImp),t:th,ref:'REAL amendment (confirm)'},{id:6,k:'Reconstructed MVS',v:nn(S.reconMvs),t:th,ref:'REAL amendment (confirm)'});
- r.tests.forEach(x=>{x.met=x.v>=x.t-EPS;x.u=x.t>0?x.v/x.t:NaN;x.near=!x.met&&x.u>=0.9});
- r.major=r.tests.some(x=>x.met);r.distOnly=r.major&&r.tests.every(x=>x.id===1||!x.met);
- r.qualTrig=r.RMVS>=TI-EPS||(r.real&&nn(S.reconMvs)>=th-EPS);
- r.std=[{k:'Green infrastructure',ref:'N.J.A.C. 7:8-5.3',on:r.major,why:r.major?'Required BMP types to meet recharge, quality and quantity.':'Not major development.'},
-  {k:'Groundwater recharge',ref:'N.J.A.C. 7:8-5.4',on:r.major&&!S.urban,why:!r.major?'Not major development.':S.urban?'Exempt: urban redevelopment area.':'Maintain 100% of pre-construction average annual recharge, or infiltrate the 2-year runoff volume increase.'},
-  {k:'Stormwater runoff quality',ref:'N.J.A.C. 7:8-5.5',on:r.major&&r.qualTrig,why:!r.major?'Not major development.':r.qualTrig?(r.RMVS>=TI-EPS?`RMVS ${f(r.RMVS,3)} ac ≥ 0.25 ac.`:'Reconstructed MVS ≥ threshold (REAL).'):`RMVS ${f(r.RMVS,3)} ac < 0.25 ac.`},
-  {k:'Stormwater runoff quantity',ref:'N.J.A.C. 7:8-5.6',on:r.major,why:r.major?'Post-construction peak rates / hydrographs per 7:8-5.6 for the 2-, 10- and 100-year storms.':'Not major development.'}];
  r.sesc=r.dist>SESC+EPS;r.cgp=r.dist>=TD-EPS;
+ r.unk=r.P.filter(p=>p.q&&p.unk);r.idle=r.P.filter(p=>!p.isNew&&p.a>0&&!p.k.length);
+ r.mig=isOld(S0)?oldNote(S0):'';
  return r}
+
+const rng=(q,d=3)=>q.hi-q.lo>EPS?`${f(q.lo,d)}–${f(q.hi,d)}`:f(q.lo,d);
+const word={yes:'Yes',no:'No',ind:'Indeterminate'};
 
 /* ---------- figure ---------- */
 function draw(S,r){const P=pal(),s=$('#sec');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
- const MET=P.bad,NOT='#3f7cac',TH=P.gold;
- // area-proportional squares (top right, clear of the result card); dashed outline = threshold area
- const items=[['Site',r.site,P.dark?'#4b5a6e':'#cfc8b8',null],['Disturbed',r.dist,'#8a7a4f',TD],['RIS',r.RIS,r.tests[1].met?MET:NOT,TI],['RMVS',r.RMVS,r.tests[2].met?MET:NOT,TI],['Combined',r.union,r.tests[3].met?MET:NOT,TI]];
- const amax=Math.max(TD,...items.map(i=>i[1]),EPS),k=100/Math.sqrt(amax);let x=436;const yb=196;
- svg('text',{x:790,y:22,'text-anchor':'end','font-size':12.5,fill:P.mute,text:'Areas to scale (side ∝ √area); dashed = threshold'},s);
- items.forEach(([n,a,c,t])=>{const w=Math.max(2,k*Math.sqrt(a)),wt=t?k*Math.sqrt(t):0,slot=Math.max(w,wt,50);
-  svg('rect',{x,y:yb-w,width:w,height:w,fill:c,'fill-opacity':.85,stroke:P.ink,'stroke-width':.6},s);
-  if(t)svg('rect',{x,y:yb-wt,width:wt,height:wt,fill:'none',stroke:TH,'stroke-width':2,'stroke-dasharray':'5 3'},s);
-  svg('text',{x:x+slot/2,y:yb+16,'text-anchor':'middle','font-size':12,fill:P.ink,text:n},s);svg('text',{x:x+slot/2,y:yb+30,'text-anchor':'middle','font-size':11.5,fill:P.mute,text:`${f(a,2)} ac`},s);x+=slot+12});
- // threshold bars
- const T=r.tests,X0=200,X1=760,y0=268,rowH=Math.min(40,236/T.length);const umax=Math.max(2,...T.map(t=>fin(t.u)?t.u:0))*1.05;const px=u=>X0+(X1-X0)*Math.min(u,umax)/umax;
- svg('line',{x1:px(1),y1:y0-8,x2:px(1),y2:y0+rowH*T.length,stroke:TH,'stroke-width':2.2,'stroke-dasharray':'6 4'},s);
- svg('text',{x:px(1),y:y0-12,'text-anchor':'middle','font-size':12,fill:TH,text:'threshold'},s);
- T.forEach((t,i)=>{const y=y0+i*rowH,h=rowH*0.58;svg('rect',{x:X0,y,width:X1-X0,height:h,fill:P.dark?'#2a3644':'#ebe6da',rx:3},s);
-  svg('rect',{x:X0,y,width:Math.max(0,px(fin(t.u)?t.u:0)-X0),height:h,fill:t.met?MET:NOT,rx:3},s);
-  svg('text',{x:X0-10,y:y+h*0.72,'text-anchor':'end','font-size':13.5,fill:P.ink,'font-weight':600,text:`(${t.id}) ${t.k}`},s);
-  const lab=`${f(t.v,3)} / ${f(t.t,2)} ac${t.met?'  MET':''}`,xl=px(fin(t.u)?t.u:0);const inside=xl-X0>150;
-  svg('text',{x:inside?xl-6:xl+6,y:y+h*0.72,'text-anchor':inside?'end':'start','font-size':12.5,'font-weight':600,fill:inside?'#fff':P.ink,text:lab},s)});
- AK.legend($('#legend'),[[MET,'Threshold met'],[NOT,'Below threshold'],[TH,'Threshold',true]])}
+ const MET=P.bad,NOT='#3f7cac',IND='#d08a1a',TH=P.gold,col=st=>st==='met'?MET:st==='ind'?IND:NOT;
+ // qualifying pieces end to end (known first, then unknown at their upper-bound position); one row per category
+ const Q=r.P.filter(p=>p.q),ord=[...Q.filter(p=>!p.unk),...Q.filter(p=>p.unk)],tot=ord.reduce((a,p)=>a+p.a,0);
+ const X0=492,X1=786,amax=Math.max(tot,TI*1.3,EPS),px=a=>X0+(X1-X0)*Math.min(a,amax)/amax;
+ const rows=[['all','Combined'],...r.C.map(c=>[c,CAT[c].s])],y0=56,rh=24,bh=16;
+ svg('text',{x:790,y:20,'text-anchor':'end','font-size':12.5,fill:P.mute,text:'Qualifying ground, each piece once (ac); dashed = overlap unknown'},s);
+ rows.forEach(([c,lab],i)=>{const y=y0+i*rh,st=(r.T[c]||{}).st;svg('rect',{x:X0,y,width:X1-X0,height:bh,fill:P.dark?'#2a3644':'#ebe6da',rx:3},s);
+  svg('text',{x:X0-6,y:y+bh-3.5,'text-anchor':'end','font-size':12.5,'font-weight':c==='all'?700:600,fill:P.ink,text:lab},s);
+  let x=0;ord.forEach(p=>{const x0=px(x),x1=px(x+p.a);x+=p.a;if(c!=='all'&&!p.k.includes(c))return;
+   svg('rect',{x:x0,y,width:Math.max(0.8,x1-x0),height:bh,fill:col(st),'fill-opacity':p.unk?.45:.9,stroke:p.unk?col(st):P.fig,'stroke-width':p.unk?1.4:1,'stroke-dasharray':p.unk?'4 2':null},s);
+   if(c==='all'&&x1-x0>22)svg('text',{x:(x0+x1)/2,y:y+bh-4,'text-anchor':'middle','font-size':10.5,'font-weight':600,fill:'#fff',text:p.id},s)})});
+ const yb=y0+rows.length*rh;
+ svg('line',{x1:px(TI),y1:y0-8,x2:px(TI),y2:yb-4,stroke:TH,'stroke-width':2,'stroke-dasharray':'6 4'},s);
+ svg('text',{x:px(TI),y:y0-11,'text-anchor':'middle','font-size':11.5,fill:TH,text:'0.25 ac'},s);
+ svg('text',{x:X0,y:yb+8,'font-size':11,fill:P.mute,text:'0'},s);
+ svg('text',{x:px(tot),y:yb+8,'text-anchor':tot>amax*0.8?'end':'middle','font-size':11,fill:P.mute,text:tot>EPS?`${f(tot,2)} ac`:''},s);
+ if(!ord.length)svg('text',{x:(X0+X1)/2,y:y0+bh-3,'text-anchor':'middle','font-size':12,fill:P.mute,text:'No qualifying surface'},s);
+ // each test against its threshold
+ const T=r.tests,B0=200,B1=760,ty=Math.max(yb+44,220),rowH=Math.min(40,(508-ty)/T.length);const umax=Math.max(2,...T.map(t=>fin(t.uHi)?t.uHi:0))*1.05;const bx=u=>B0+(B1-B0)*Math.min(fin(u)?u:0,umax)/umax;
+ svg('line',{x1:bx(1),y1:ty-8,x2:bx(1),y2:ty+rowH*T.length,stroke:TH,'stroke-width':2.2,'stroke-dasharray':'6 4'},s);
+ svg('text',{x:bx(1),y:ty-12,'text-anchor':'middle','font-size':12,fill:TH,text:'threshold'},s);
+ T.forEach((t,i)=>{const y=ty+i*rowH,h=rowH*0.58;svg('rect',{x:B0,y,width:B1-B0,height:h,fill:P.dark?'#2a3644':'#ebe6da',rx:3},s);
+  if(t.hi>t.lo+EPS)svg('rect',{x:bx(t.u),y,width:Math.max(0,bx(t.uHi)-bx(t.u)),height:h,fill:IND,'fill-opacity':.4,stroke:IND,'stroke-dasharray':'4 2',rx:3},s);
+  svg('rect',{x:B0,y,width:Math.max(0,bx(t.u)-B0),height:h,fill:col(t.st),rx:3},s);
+  svg('text',{x:B0-10,y:y+h*0.72,'text-anchor':'end','font-size':13.5,fill:P.ink,'font-weight':600,text:`(${t.id}) ${t.k}`},s);
+  const lab=`${t.hi>t.lo+EPS?`${f(t.lo,3)}–${f(t.hi,3)}`:f(t.lo,3)} / ${f(t.t,2)} ac${t.met?'  MET':t.ind?'  ?':''}`,xl=bx(t.u);const inside=xl-B0>150;
+  svg('text',{x:inside?xl-6:Math.max(xl,bx(t.uHi))+6,y:y+h*0.72,'text-anchor':inside?'end':'start','font-size':12.5,'font-weight':600,fill:inside?'#fff':P.ink,text:lab},s)});
+ AK.legend($('#legend'),[[MET,'Threshold met'],[NOT,'Below threshold'],[IND,'Unresolved (overlap unknown)'],[TH,'Threshold',true]])}
 
 /* ---------- live proof ---------- */
-function live(S,r){const st=[];
+const sumTex=a=>a.length?a.map(x=>tf(x,3)).join('+'):'0';
+function qTex(q,lhs){const P=APP_R_P;const ka=q.ids.map(id=>P[id].a),ua=q.uids.map(id=>P[id].a);
+ if(!ua.length)return`${lhs}=\\sum a_j=${sumTex(ka)}=${tf(q.lo,3)}\\ \\text{ac}`;
+ return`${lhs}\\in\\big[\\max(k,\\max u_i),\\ k+\\sum u_i\\big],\\ k=${sumTex(ka)}=${tf(q.k,3)},\\ u=\\{${ua.map(x=>tf(x,3)).join(',\\,')}\\}\\ \\Rightarrow\\ [${tf(q.lo,3)},\\ ${tf(q.hi,3)}]\\ \\text{ac}`}
+let APP_R_P={};
+function live(S,r){const st=[];APP_R_P=Object.fromEntries(r.P.map(p=>[p.id,p]));
  st.push({t:'Cumulative disturbance since Feb 2, 2004',tex:`D=${tf(nn(S.dist),3)}+${tf(nn(S.priorDist),3)}=${tf(r.dist,3)}\\ \\text{ac}=${tf(r.dist*SF,0)}\\ \\text{ft}^2`});
  st.push({t:'Net increase of impervious surface',tex:`\\Delta I^{+}=\\max(0,\\ ${tf(nn(S.impP),3)}-${tf(nn(S.impE),3)})=${tf(r.netI,3)}\\ \\text{ac}`});
- st.push({t:'Regulated impervious surface',tex:`RIS=\\Delta I^{+}+I_{coll}+RIS_{prior}=${tf(r.netI,3)}+${tf(nn(S.impColl),3)}+${tf(nn(S.priorRIS),3)}=${tf(r.RIS,3)}\\ \\text{ac}=${tf(r.RIS*SF,0)}\\ \\text{ft}^2`});
  st.push({t:'Net increase of motor vehicle surface',tex:`\\Delta M^{+}=\\max(0,\\ ${tf(nn(S.mvsP),3)}-${tf(nn(S.mvsE),3)})=${tf(r.netM,3)}\\ \\text{ac}`});
- st.push({t:'Regulated motor vehicle surface',tex:`RMVS=\\Delta M^{+}+M_{treated}+RMVS_{prior}=${tf(r.netM,3)}+${tf(nn(S.mvsTreat),3)}+${tf(nn(S.priorRMVS),3)}=${tf(r.RMVS,3)}\\ \\text{ac}`});
- st.push({t:'Overlap counted once',tex:S.ovlAuto?`|RIS\\cap RMVS|=\\min(\\Delta M^{+}-M_{perv},\\ \\Delta I^{+})+\\min(RMVS_{p},RIS_{p})=\\min(${tf(Math.max(0,r.netM-nn(S.mvsPerv)),3)},\\ ${tf(r.netI,3)})+${tf(Math.min(nn(S.priorRMVS),nn(S.priorRIS)),3)}=${tf(r.ovl,3)}\\ \\text{ac}`:`|RIS\\cap RMVS|=${tf(r.ovl,3)}\\ \\text{ac (entered)}`});
- st.push({t:'Combined area (inclusion–exclusion)',tex:`|RIS\\cup RMVS|=${tf(r.RIS,3)}+${tf(r.RMVS,3)}-${tf(r.ovl,3)}=${tf(r.union,3)}\\ \\text{ac}`});
- r.tests.forEach(t=>st.push({t:`Test (${t.id}): ${t.k}`,tex:`${tf(t.v,3)}\\ \\text{ac}\\ ${t.met?'\\ge':'<'}\\ ${tf(t.t,2)}\\ \\text{ac}\\ \\Rightarrow\\ \\text{${t.met?'met':'not met'}}\\quad(${tf(t.u*100,0)}\\%)`,x:t.ref}));
- st.push({t:'Result',tex:r.major?`\\text{at least one test met}\\ \\Rightarrow\\ \\text{major development}`:`\\text{no test met}\\ \\Rightarrow\\ \\text{not major development under 7:8-1.2}`});
- st.push({t:'Runoff quality trigger',tex:`RMVS=${tf(r.RMVS,3)}\\ ${r.RMVS>=TI-EPS?'\\ge':'<'}\\ 0.25\\ \\text{ac}${r.real?`,\\quad M_{recon}=${tf(nn(S.reconMvs),3)}\\ ${nn(S.reconMvs)>=r.reconTh-EPS?'\\ge':'<'}\\ ${tf(r.reconTh,2)}`:''}`,x:r.major?(r.qualTrig?'7:8-5.5 applies.':'7:8-5.5 does not apply.'):'Not major development.'});
+ st.push({t:'New-surface pieces (disjoint)',tex:`M_{imp}=\\min(${tf(r.netM,3)}-${tf(r.perv,3)},\\ ${tf(r.netI,3)})=${tf(r.nIM,3)},\\quad I_{only}=${tf(r.netI,3)}-${tf(r.nIM,3)}=${tf(r.nIo,3)},\\quad M_{only}=${tf(r.netM,3)}-${tf(r.nIM,3)}=${tf(r.nMo,3)}\\ \\text{ac}`,x:'N2 = M_imp (RIS and RMVS), N1 = I_only (RIS), N3 = M_only (RMVS)'});
+ r.P.filter(p=>!p.isNew).forEach(p=>st.push({t:`Area ${p.id}${p.n?': '+p.n:''}`,tex:`a=${tf(p.a,3)}\\ \\text{ac}\\in\\{${p.k.length?p.k.map(c=>CAT[c].tex).join(',\\ '):'\\ '}\\}`,x:!p.a?'Zero area: not counted.':!p.k.length?(r.real?'No category ticked: not counted.':'No 2023-rule category ticked: not counted.'):p.unk?'Overlap unknown: gives a range for each quantity it is in (Theorem 5).':'Disjoint piece.'}));
+ r.C.forEach(c=>st.push({t:`${CAT[c].l}: pieces in the category`,tex:qTex(r.q[c],CAT[c].tex)}));
+ st.push({t:'Combined area, each piece once (Part 2, Theorem 3)',tex:qTex(r.q.all,`\\big|${r.C.map(c=>CAT[c].tex).join('\\cup ')}\\big|`)});
+ r.tests.forEach(t=>st.push({t:`Test (${t.id}): ${t.k}`,tex:t.ind?`${tf(t.lo,3)}\\ <\\ ${tf(t.t,2)}\\ \\le\\ ${tf(t.hi,3)}\\ \\text{ac}\\ \\Rightarrow\\ \\text{unresolved}`:`${tf(t.lo,3)}\\ \\text{ac}\\ ${t.met?'\\ge':'<'}\\ ${tf(t.t,2)}\\ \\text{ac}\\ \\Rightarrow\\ \\text{${t.met?'met':'not met'}}\\quad(${tf(t.u*100,0)}\\%)`,x:t.ref}));
+ st.push({t:'Screening result',tex:r.status==='yes'?`\\text{at least one test met}\\ \\Rightarrow\\ \\text{screening: major development}`:r.status==='ind'?`\\text{no test met, at least one unresolved}\\ \\Rightarrow\\ \\text{indeterminate}`:`\\text{no test met}\\ \\Rightarrow\\ \\text{screening: not major development}`});
+ st.push({t:'Runoff quality trigger (7:8-5.5(a))',tex:qTex(r.q.qual,r.real?'|RMVS\\cup R_M|':'RMVS')+`\\ ${r.qual==='yes'?'\\ge':r.qual==='no'?'<':'\\ \\text{vs}\\ '}\\ 0.25`,x:r.status==='no'?'Not major development.':r.std[2].on==='yes'?'7:8-5.5 applies.':r.std[2].on==='no'?'7:8-5.5 does not apply.':'Unresolved.'});
  st.push({t:'Site imperviousness',tex:`\\frac{I_e}{A}=\\frac{${tf(nn(S.impE),3)}}{${tf(r.site,3)}}=${tf(r.pE,1)}\\%\\quad\\rightarrow\\quad\\frac{I_p}{A}=\\frac{${tf(nn(S.impP),3)}}{${tf(r.site,3)}}=${tf(r.pP,1)}\\%`});
  AK.steps($('#live'),st)}
 
@@ -209,94 +299,125 @@ const lineAt=(axis,val,col)=>({id:'thr'+axis,afterDatasetsDraw(c){const sc=c.sca
  if(axis==='x'){ctx.moveTo(p,a.top);ctx.lineTo(p,a.bottom)}else{ctx.moveTo(a.left,p);ctx.lineTo(a.right,p)}ctx.stroke();ctx.restore()}});
 function cfgGa(P){const r=APP.R;const T=(r&&r.tests)||[];const o=AK.chartBase(P,'Percent of threshold (%)','');o.indexAxis='y';
  o.scales.y={type:'category',ticks:{color:P.ink},grid:{display:false},border:{color:P.line}};o.scales.x.min=0;o.scales.x.suggestedMax=150;o.plugins.legend={display:false};
- o.plugins.tooltip.callbacks={label:x=>{const t=T[x.dataIndex];return`${f(t.v,3)} ac of ${f(t.t,2)} ac (${f(t.u*100,0)}%)`}};
- return{type:'bar',data:{labels:T.map(t=>`(${t.id}) ${t.k}`),datasets:[{label:'Percent of threshold',data:T.map(t=>fin(t.u)?Math.min(t.u*100,400):0),backgroundColor:T.map(t=>t.met?P.bad:t.near?'#d08a1a':P.series[0]),borderRadius:4,barThickness:18}]},options:o,plugins:[lineAt('x',100,P.gold)]}}
+ o.plugins.tooltip.callbacks={label:x=>{const t=T[x.dataIndex];return t.hi>t.lo+EPS?`${f(t.lo,3)} to ${f(t.hi,3)} ac of ${f(t.t,2)} ac (unresolved)`:`${f(t.lo,3)} ac of ${f(t.t,2)} ac (${f(t.u*100,0)}%)`}};
+ const cap=u=>fin(u)?Math.min(u*100,400):0;
+ return{type:'bar',data:{labels:T.map(t=>`(${t.id}) ${t.k}`),datasets:[
+  {label:'Range with unknown overlap',data:T.map(t=>t.hi>t.lo+EPS?[cap(t.u),cap(t.uHi)]:null),backgroundColor:AK.alpha('#d08a1a',.35),borderColor:'#d08a1a',borderWidth:1,borderRadius:4,barThickness:18,grouped:false},
+  {label:'Percent of threshold',data:T.map(t=>cap(t.u)),backgroundColor:T.map(t=>t.met?P.bad:t.ind?'#d08a1a':t.near?'#d08a1a':P.series[0]),borderRadius:4,barThickness:18,grouped:false}]},options:o,plugins:[lineAt('x',100,P.gold)]}}
 function cfgIm(P){const S=APP.S,r=APP.R;const o=AK.chartBase(P,'','Area (ac)');o.scales.x={type:'category',ticks:{color:P.ink},grid:{display:false},border:{color:P.line}};o.scales.y.min=0;
- return{type:'bar',data:{labels:['Impervious','Motor vehicle surface'],datasets:[
-  {label:'Existing',data:[nn(S.impE),nn(S.mvsE)],backgroundColor:P.series[2]},{label:'Proposed',data:[nn(S.impP),nn(S.mvsP)],backgroundColor:P.series[0]},
-  {label:'Net increase',data:[r?r.netI:0,r?r.netM:0],backgroundColor:P.gold},{label:'Regulated (RIS / RMVS)',data:[r?r.RIS:0,r?r.RMVS:0],backgroundColor:P.bad}]},options:o,plugins:[lineAt('y',TI,P.bad)]}}
+ const ds=[{label:'Existing',data:[nn(S.impE),nn(S.mvsE)],backgroundColor:P.series[2]},{label:'Proposed',data:[nn(S.impP),nn(S.mvsP)],backgroundColor:P.series[0]},
+  {label:'Net increase',data:[r?r.netI:0,r?r.netM:0],backgroundColor:P.gold},{label:'Regulated (RIS / RMVS)',data:[r?r.q.ris.lo:0,r?r.q.rmvs.lo:0],backgroundColor:P.bad}];
+ if(r&&r.real)ds.push({label:'Reconstructed',data:[r.q.ri.lo,r.q.rm.lo],backgroundColor:P.series[3]});
+ return{type:'bar',data:{labels:['Impervious','Motor vehicle surface'],datasets:ds},options:o,plugins:[lineAt('y',TI,P.bad)]}}
 
 /* ---------- TeX to plain text for the PDF computation listing ---------- */
 function t2a(t){t=t.replace(/\{,\}/g,',').replace(/\\(sin|cos|tan)\b/g,'$1 ').replace(/\\[td]frac/g,'\\frac').replace(/\\(left|right|Big|big)\b\.?/g,'').replace(/\\lceil/g,'ceil(').replace(/\\rceil/g,')');
  for(let k=0;k<12;k++){const o=t;t=t.replace(/\\(text|mathrm|operatorname)\{([^{}]*)\}/g,'$2').replace(/_\{([^{}]*)\}/g,'_$1').replace(/\^\{([^{}]*)\}/g,'^$1').replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g,'($1)/($2)');if(o===t){t=t.replace(/\{([^{}]*)\}/g,'$1');if(o===t)break}}
- return t.replace(/\\%/g,'%').replace(/\\(le|leq)\b/g,'≤').replace(/\\(ge|geq)\b/g,'≥').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\\times/g,'x').replace(/\\cdot/g,'*').replace(/\\Rightarrow|\\Longrightarrow|\\rightarrow/g,'=>').replace(/\\checkmark/g,'OK').replace(/\\infty/g,'inf').replace(/\\approx/g,'~').replace(/\\pi/g,'pi').replace(/\\cup/g,' U ').replace(/\\cap/g,' n ').replace(/\\max/g,'max').replace(/\\min/g,'min').replace(/\\sum/g,'sum').replace(/\\Delta/g,'Delta ').replace(/\\\\/g,'; ').replace(/\\(quad|qquad|,|;|:|!| )/g,' ').replace(/\\/g,'').replace(/\s+/g,' ').trim()}
+ return t.replace(/\\%/g,'%').replace(/\\(le|leq)\b/g,'≤').replace(/\\(ge|geq)\b/g,'≥').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\\times/g,'x').replace(/\\cdot/g,'*').replace(/\\Rightarrow|\\Longrightarrow|\\rightarrow/g,'=>').replace(/\\checkmark/g,'OK').replace(/\\infty/g,'inf').replace(/\\approx/g,'~').replace(/\\pi/g,'pi').replace(/\\cup/g,' U ').replace(/\\cap/g,' n ').replace(/\\in\b/g,' in ').replace(/\\max/g,'max').replace(/\\min/g,'min').replace(/\\sum/g,'sum').replace(/\\Delta/g,'Delta ').replace(/\\\{|\\\}/g,m=>m[1]).replace(/\\\\/g,'; ').replace(/\\(quad|qquad|,|;|:|!| )/g,' ').replace(/\\/g,'').replace(/\s+/g,' ').trim()}
 function stepLines(){return[...document.querySelectorAll('#live .step')].map((e,i)=>{const t=e.querySelector('.tt').textContent,a=e.querySelector('annotation'),x=e.querySelector('.tx');return`${i+1}. ${t}${a?': '+t2a(a.textContent):''}${x?'  ['+x.textContent+']':''}`})}
 
 /* ---------- next steps ---------- */
 function nextSteps(S,r){const N=[];
- if(r.major){N.push('Stormwater management plan and report per N.J.A.C. 7:8-5 and the municipal stormwater control ordinance; use the NJ Stormwater BMP Manual.');
+ if(r.status==='ind')N.push(`Locate the areas marked "overlap unknown" (${r.unk.map(p=>p.id).join(', ')}) on the plan, enter them as disjoint pieces and rerun the screen before relying on it.`);
+ if(r.status!=='no'){N.push(`Stormwater management plan and report per N.J.A.C. 7:8-5 and the municipal stormwater control ordinance${r.status==='ind'?', if the resolved screen is major development':''}; use the NJ Stormwater BMP Manual.`);
   N.push('Runoff calculations with the NJDEP projected future precipitation required since the July 2023 amendments (or the version that applies to the application).');
   if(!S.urban)N.push('Groundwater recharge analysis (NJGRS or equivalent) unless the site is in the urban redevelopment area.');
-  if(r.qualTrig)N.push('Water quality: 80% TSS removal for the RMVS increase; maintain existing removal for treated MVS being modified.');
+  if(r.qual!=='no')N.push(`Water quality: TSS removal per 7:8-5.5 for the ${r.real?'regulated and reconstructed MVS':'RMVS increase'}; maintain existing removal for treated MVS being modified.`);
   N.push('Green infrastructure BMP selection per 7:8-5.3, with soil testing for infiltration BMPs.');
   N.push('Maintenance plan and deed notice / recording for stormwater BMPs as required by N.J.A.C. 7:8 and the municipal ordinance.')}
- else N.push('Not major development on these numbers. Keep the takeoff and phase history on file; later phases of a common plan are added to these totals.');
+ else N.push('Screening: not major development on these numbers. Keep the takeoff and phase history on file; later phases of a common plan are added to these totals.');
  if(r.cgp)N.push('Disturbance ≥ 1 ac: NJPDES Construction Activity Stormwater General Permit (5G3) authorization through the soil conservation district.');
  if(r.sesc)N.push(`Disturbance ${sf(r.dist)} ft² > 5,000 ft²: soil erosion and sediment control plan certification (N.J.S.A. 4:24-39 et seq.).`);
  N.push('Confirm municipal ordinance thresholds, county requirements and any NJDEP permits (flood hazard area, wetlands, CAFRA) that apply the stormwater rules.');
  return N}
 
+/* ---------- area rows (custom inputs) ---------- */
+let UPD=()=>{},MIG='',NSYNC=0;
+const blank=()=>({n:'',a:0,ris:false,rmvs:false,ri:false,rm:false,unk:false});
+function migrate(S){if(isOld(S)){S.pieces=oldPieces(S);MIG=oldNote(S);OLD.forEach(k=>delete S[k])}else S.pieces=cleanPieces(S.pieces);if(S.rule!=='legacy')S.rule='real'}
+function buildPieces(S){const box=$('#pieces');if(!box)return;
+ box.innerHTML=S.pieces.length?S.pieces.map((p,i)=>`<div class="pc" data-i="${i}"><div class="pc1"><span class="pn">#${i+1}</span><input type="text" data-k="n" value="${esc(p.n)}" placeholder="Description" autocomplete="off" aria-label="Area ${i+1} description"><input type="number" data-k="a" min="0" step="0.01" inputmode="decimal" value="${p.a||0}" aria-label="Area ${i+1}, acres"><em>ac</em><button type="button" class="x" data-del="${i}" aria-label="Delete area ${i+1}">&times;</button></div>
+  <div class="pc2">${CK.map(c=>`<label${c==='ri'||c==='rm'?' class="rc"':''}><input type="checkbox" data-k="${c}"${p[c]?' checked':''}> ${CAT[c].s}</label>`).join('')}<label class="uk"><input type="checkbox" data-k="unk"${p.unk?' checked':''}> Overlap unknown</label></div><div class="pcs" data-s="${i}"></div></div>`).join('')
+  :'<p class="hint">No other areas entered.</p>'}
+
 /* ---------- app ---------- */
 const APP=AK.app({key:'site.major-development',
- defaults:{proj:'Municipal public works yard expansion',by:'',rule:'real',site:3.2,dist:0.85,priorDist:0,impE:0.90,impP:1.32,impColl:0,priorRIS:0,mvsE:0.55,mvsP:0.82,mvsTreat:0,priorRMVS:0,mvsPerv:0,ovlAuto:true,ovl:0,urban:false,reconImp:0.10,reconMvs:0.05,reconTh:0.25},
+ defaults:{proj:'Municipal public works yard expansion',by:'',rule:'real',site:3.2,dist:0.85,priorDist:0,impE:0.90,impP:1.32,mvsE:0.55,mvsP:0.82,mvsPerv:0,urban:false,
+  pieces:[{n:'Repaved existing parking lot',a:0.05,ris:false,rmvs:false,ri:true,rm:true,unk:false},{n:'Rebuilt existing walks and pads',a:0.05,ris:false,rmvs:false,ri:true,rm:false,unk:false}]},
  forms:{
-  '#inRule':[{k:'rule',label:'Rule version',type:'seg',options:[['legacy','Rules of July 17, 2023'],['real','REAL (Jan 20, 2026)']],hint:'Legacy: qualifying applications may use the July 17, 2023 rules until July 20, 2027 (NJDEP extension, Sept 2026).'}],
+  '#inRule':[{k:'rule',label:'Rule version',type:'seg',options:[['real','REAL (Jan 20, 2026)'],['legacy','Rules of July 17, 2023']],hint:'REAL is the current rule. The July 17, 2023 rules apply only to applications that qualify under 7:8-1.6(b) and the NJDEP legacy provisions; the legacy period runs to July 20, 2027. Not a blanket exemption.'}],
   '#inSite':[{k:'site',label:'Site (project) area',unit:'ac',type:'range',min:0,max:1000,smin:0.1,smax:20,step:0.01},
    {k:'dist',label:'Land disturbance, this application',unit:'ac',type:'range',min:0,max:1000,smin:0,smax:5,step:0.01,hint:'Clearing, grading, excavation, demolition and removal of vegetation or impervious cover.'},
    {k:'priorDist',label:'Prior disturbance, same common plan, since Feb 2, 2004',unit:'ac',type:'number',min:0,max:1000,step:0.01},
    {k:'urban',label:'Site is in the urban redevelopment area (recharge exemption)',type:'check'}],
-  '#inImp':[{grid:2,fields:[{k:'impE',label:'Existing',unit:'ac',type:'number',min:0,max:1000,step:0.01},{k:'impP',label:'Proposed',unit:'ac',type:'number',min:0,max:1000,step:0.01}]},
-   {k:'impColl',label:'Existing impervious newly collected or with increased conveyance capacity',unit:'ac',type:'number',min:0,max:1000,step:0.01,hint:'Impervious not in the net increase that drains to a new conveyance, is newly connected to an existing one, or drains to one whose capacity is increased.'},
-   {k:'priorRIS',label:'Prior regulated impervious, common plan, since Feb 2, 2004',unit:'ac',type:'number',min:0,max:1000,step:0.01}],
+  '#inImp':[{grid:2,fields:[{k:'impE',label:'Existing',unit:'ac',type:'number',min:0,max:1000,step:0.01},{k:'impP',label:'Proposed',unit:'ac',type:'number',min:0,max:1000,step:0.01}]}],
   '#inMvs':[{grid:2,fields:[{k:'mvsE',label:'Existing',unit:'ac',type:'number',min:0,max:1000,step:0.01},{k:'mvsP',label:'Proposed',unit:'ac',type:'number',min:0,max:1000,step:0.01}]},
-   {k:'mvsTreat',label:'Existing MVS with water quality treatment that is modified or removed',unit:'ac',type:'number',min:0,max:1000,step:0.01},
-   {k:'priorRMVS',label:'Prior regulated MVS, common plan, since Mar 2, 2021',unit:'ac',type:'number',min:0,max:1000,step:0.01},
    {k:'mvsPerv',label:'Pervious part of the new MVS (gravel, porous pavement)',unit:'ac',type:'number',min:0,max:1000,step:0.01},
-   {k:'ovlAuto',label:'Compute overlap of RIS and RMVS (new impervious MVS lies within the impervious increase)',type:'check'},
-   {k:'ovl',label:'Overlap counted in both RIS and RMVS',unit:'ac',type:'number',min:0,max:1000,step:0.01,show:S=>!S.ovlAuto}],
-  '#inReal':[{grid:2,fields:[{k:'reconImp',label:'Reconstructed impervious',unit:'ac',type:'number',min:0,max:1000,step:0.01},{k:'reconMvs',label:'Reconstructed MVS',unit:'ac',type:'number',min:0,max:1000,step:0.01}]},
-   {k:'reconTh',label:'Reconstruction threshold',unit:'ac',type:'number',min:0.01,max:5,step:0.01,hint:'0.25 ac per the NJDEP 2025 notice of substantial change; confirm the adopted 7:8-1.2 text.'}]},
+   {html:'<p class="note" id="newSplit"></p>'}]},
  calc,
- render(S,r){$('#secReal').hidden=!r.real;
-  $('#rv').textContent=r.major?'Yes':'No';$('#ru').textContent='';
-  const met=r.tests.filter(t=>t.met).map(t=>`(${t.id})`);$('#rs').textContent=r.major?`Tests met: ${met.join(' ')}. Screening, not a legal determination.`:'No threshold met. Screening, not a legal determination.';
-  const st=$('#rst');st.hidden=false;st.className='status '+(r.major?'warn':'ok');st.textContent=r.major?'Major development: 7:8-5 standards apply':'Not major development';
+ setup(S,update){UPD=update;migrate(S);buildPieces(S);const box=$('#pieces');
+  const onIn=e=>{const t=e.target,pc=t.closest('.pc');if(!pc||!t.dataset.k)return;const p=S.pieces[+pc.dataset.i];if(!p)return;const k=t.dataset.k;
+   if(k==='n')p.n=t.value.slice(0,80);else if(k==='a')p.a=nn(t.value);else p[k]=!!t.checked;UPD()};
+  box.addEventListener('input',onIn);box.addEventListener('change',onIn);
+  box.addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(!d)return;S.pieces.splice(+d.dataset.del,1);buildPieces(S);UPD()});
+  $('#addPc').addEventListener('click',()=>{if(S.pieces.length>=20)return AK.toast('Up to 20 rows');S.pieces.push(blank());buildPieces(S);UPD();const l=$$last('#pieces input[type=text]');if(l)l.focus()})},
+ onSync(S){const o=isOld(S);migrate(S);if(!o&&NSYNC++>0)MIG='';buildPieces(S)},
+ render(S,r){const box=$('#pieces');box.classList.toggle('legacy',!r.real);
+  r.P.filter(p=>!p.isNew).forEach((p,i)=>{const e=box.querySelector(`[data-s="${i}"]`);if(e)e.textContent=!p.a?'':!p.k.length?(!r.real&&(p.ri||p.rm)?'Not counted: reconstruction is not a trigger under the 2023 rules.':'Not counted: no category ticked.'):`Counts in: ${p.k.map(c=>CAT[c].s).join(', ')}${p.unk?'; location unknown, range reported':''}`});
+  const ns=$('#newSplit');if(ns)ns.textContent=`New surface from the totals, each piece once: N1 impervious only ${f(r.nIo,3)} ac (RIS); N2 impervious MVS ${f(r.nIM,3)} ac (RIS and RMVS); N3 MVS only ${f(r.nMo,3)} ac (RMVS).`;
+  const q=$('#rq');q.classList.toggle('long',r.status==='ind');
+  $('#rv').textContent=word[r.status];$('#ru').textContent='';
+  const met=r.tests.filter(t=>t.met).map(t=>`(${t.id})`),ind=r.tests.filter(t=>t.ind);
+  $('#rs').textContent=r.status==='yes'?`Tests met: ${met.join(' ')}. Screening, not a legal determination.`:r.status==='ind'?`Unresolved: ${ind.map(t=>`(${t.id})`).join(' ')}. Depends on unknown overlap.`:'No threshold met. Screening, not a legal determination.';
+  const st=$('#rst');st.hidden=false;st.className='status '+(r.status==='yes'?'warn':r.status==='ind'?'bad':'neu');
+  st.textContent=r.status==='yes'?'Screening: major development':r.status==='ind'?'Indeterminate: overlap unknown':'Screening: not major development';
   const W=[];
-  r.tests.forEach(t=>{if(t.near)W.push(`Test (${t.id}) ${t.k}: ${f(t.v,3)} ac is ${f((t.t-t.v)*SF,0)} ft² below the ${f(t.t,2)} ac threshold. Verify takeoffs and all phases of the common plan.`)});
-  if(r.dI<0)W.push(`Impervious decreases by ${f(-r.dI,3)} ac; net increase taken as 0. Collected or reconstructed areas may still be regulated.`);
+  if(MIG)W.push({t:esc(MIG),cls:'bad'});
+  r.tests.filter(t=>t.ind).forEach(t=>W.push({t:`Test (${t.id}) ${t.k}: ${f(t.lo,3)} to ${f(t.hi,3)} ac depending on where ${t.q.uids.join(', ')} lie${t.q.uids.length>1?'':'s'}. Enter ${t.q.uids.length>1?'them':'it'} as disjoint pieces to resolve the screen.`,cls:'bad'}));
+  r.tests.forEach(t=>{if(t.near)W.push(`Test (${t.id}) ${t.k}: ${f(t.hi,4)} ac is ${f((t.t-t.hi)*SF,0)} ft² below the ${f(t.t,2)} ac threshold. Verify takeoffs and all phases of the common plan.`)});
+  if(r.dI<0)W.push(`Impervious decreases by ${f(-r.dI,3)} ac; net increase taken as 0. Collected or reconstructed areas may still qualify; enter them as rows.`);
   if(nn(S.impP)>r.site+EPS||nn(S.dist)>r.site+EPS)W.push({t:'Disturbance or proposed impervious exceeds the site area. Check inputs.',cls:'bad'});
   if(nn(S.mvsP)>nn(S.impP)+nn(S.mvsPerv)+EPS)W.push('Proposed MVS exceeds proposed impervious plus pervious MVS. Check inputs or the pervious MVS entry.');
-  if(nn(S.mvsPerv)>r.netM+EPS&&S.ovlAuto)W.push('Pervious MVS exceeds the MVS increase; overlap set to the impervious share only.');
+  if(nn(S.mvsPerv)>r.netM+EPS)W.push(`Pervious MVS ${f(nn(S.mvsPerv),3)} ac exceeds the MVS increase ${f(r.netM,3)} ac; only the increase is used.`);
+  if(r.netM-r.perv>r.netI+EPS)W.push(`Impervious MVS increase exceeds the impervious increase; ${f(r.nMo-r.perv,3)} ac of it is counted as MVS only (N3). Check the totals.`);
+  r.idle.forEach(p=>{if(r.real||!(p.ri||p.rm))W.push(`Area ${p.id} (${f(p.a,3)} ac) has no category ticked and is not counted.`)});
   if(r.distOnly)W.push('Major development by disturbance only. Recharge and quantity standards still apply; show no loss of recharge and no increase in peak runoff.');
-  if(r.major&&!r.qualTrig)W.push(`Runoff quality (7:8-5.5) not triggered: RMVS ${f(r.RMVS,3)} ac < 0.25 ac.`);
-  if(S.rule==='legacy')W.push('Legacy rules selected: confirm the application qualifies under the NJDEP REAL legacy provisions.');
-  if(r.real&&(nn(S.reconImp)>0||nn(S.reconMvs)>0))W.push('REAL reconstruction tests use an unverified threshold entry; confirm against the adopted rule text.');
+  if(r.major&&r.qual==='no')W.push(`Runoff quality (7:8-5.5) not triggered: ${r.real?'RMVS and reconstructed MVS combined':'RMVS'} ${f(r.q.qual.hi,3)} ac < 0.25 ac.`);
+  if(r.status!=='no'&&r.qual==='ind')W.push(`Runoff quality (7:8-5.5) unresolved: ${rng(r.q.qual)} ac against 0.25 ac depending on unknown overlap.`);
+  if(!r.real){W.push('Rules of July 17, 2023 selected: only for applications that qualify under 7:8-1.6(b) and the NJDEP REAL legacy provisions, within the legacy period (to July 20, 2027). Confirm eligibility; the date is not a blanket exemption.');
+   if(r.P.some(p=>!p.isNew&&p.a>0&&(p.ri||p.rm)))W.push('Reconstruction is not a trigger under the 2023 rules; reconstruction ticks are not counted.')}
   AK.warns($('#warns'),W);
-  AK.kpis($('#kpis'),[{l:'Disturbance',v:f(r.dist,2),u:'ac',cls:r.tests[0].met?'bad':''},{l:'Regulated impervious',v:f(r.RIS,3),u:'ac',cls:r.tests[1].met?'bad':''},{l:'Regulated MVS',v:f(r.RMVS,3),u:'ac',cls:r.tests[2].met?'bad':''},
-   {l:'Combined RIS ∪ RMVS',v:f(r.union,3),u:'ac',cls:r.tests[3].met?'bad':''},{l:'Impervious, existing → proposed',v:`${f(r.pE,1)} → ${f(r.pP,1)}`,u:'%'},{l:'Net impervious increase',v:sf(r.netI),u:'ft²'},
-   {l:'Standards triggered',v:String(r.std.filter(x=>x.on).length),u:'of 4'},{l:'SESC plan (> 5,000 ft²)',v:r.sesc?'Yes':'No'}]);
-  // standards and next steps (rendered into the warnings area as a compact list)
-  const sh=r.std.map(x=>`<p class="${x.on?'warn':'ok'}"><b>${x.on?'Applies':'Does not apply'}: ${x.k}</b> (${x.ref}). ${x.why}</p>`).join('');
-  $('#warns').insertAdjacentHTML('beforeend',sh+`<p class="ok"><b>Next steps</b><br>${nextSteps(S,r).map((t,i)=>`${i+1}. ${t}`).join('<br>')}</p>`);
+  const K=[{l:'Disturbance',v:f(r.dist,2),u:'ac',cls:r.T.D.met?'bad':''}],kc=t=>t.met?'bad':t.ind?'warn':'';
+  r.C.forEach(c=>K.push({l:CAT[c].l,v:rng(r.T[c]),u:'ac',cls:kc(r.T[c])}));
+  K.push({l:'Combined, each piece once',v:rng(r.T.all),u:'ac',cls:kc(r.T.all)},{l:'Impervious, existing → proposed',v:`${f(r.pE,1)} → ${f(r.pP,1)}`,u:'%'},{l:'Net impervious increase',v:sf(r.netI),u:'ft²'},
+   {l:'Standards triggered',v:String(r.std.filter(x=>x.on==='yes').length),u:r.std.some(x=>x.on==='ind')?`of 4, ${r.std.filter(x=>x.on==='ind').length} unresolved`:'of 4'},{l:'SESC plan (> 5,000 ft²)',v:r.sesc?'Yes':'No'});
+  AK.kpis($('#kpis'),K);
+  const sh=r.std.map(x=>`<p class="${x.on==='yes'?'warn':x.on==='ind'?'bad':'neu'}"><b>${x.on==='yes'?'Applies':x.on==='ind'?'Unresolved':'Does not apply'}: ${x.k}</b> (${x.ref}). ${esc(x.why)}</p>`).join('');
+  $('#warns').insertAdjacentHTML('beforeend',sh+`<p class="neu"><b>Next steps</b><br>${nextSteps(S,r).map((t,i)=>`${i+1}. ${esc(t)}`).join('<br>')}</p>`);
   draw(S,r)},
  heavy(S,r){live(S,r);AK.chart('cGa',cfgGa);AK.chart('cIm',cfgIm)},
- scenarios:{cols:[['Rule',S=>S.rule==='real'?'REAL':'2023'],['Disturb. (ac)',(S,r)=>f(r.dist,2)],['RIS (ac)',(S,r)=>f(r.RIS,3)],['RMVS (ac)',(S,r)=>f(r.RMVS,3)],['Combined (ac)',(S,r)=>f(r.union,3)],['Imperv. %',(S,r)=>f(r.pP,1)],['Major dev.',(S,r)=>r.major?'Yes':'No'],['Quality std',(S,r)=>r.major&&r.qualTrig?'Yes':'No']]},
+ scenarios:{cols:[['Rule',S=>S.rule==='legacy'?'2023':'REAL'],['Disturb. (ac)',(S,r)=>f(r.dist,2)],['RIS (ac)',(S,r)=>rng(r.q.ris)],['RMVS (ac)',(S,r)=>rng(r.q.rmvs)],
+  ['Recon. imp. / MVS (ac)',(S,r)=>r.real?`${rng(r.q.ri)} / ${rng(r.q.rm)}`:'n/a'],['Combined (ac)',(S,r)=>rng(r.q.all)],['Imperv. %',(S,r)=>f(r.pP,1)],
+  ['Screening',(S,r)=>r.status==='yes'?'Major dev.':r.status==='ind'?'Indeterminate':'Not major'],['Quality std',(S,r)=>({yes:'Yes',no:'No',ind:'Unresolved'})[r.std[2].on]]]},
  async pdf(S,r){const fig=await AK.svgPNG($('#sec'),1200);const c1=await AK.chartPNG(cfgGa,640,280),c2=await AK.chartPNG(cfgIm,640,280);
+  const yn=b=>b?'x':'',rq=q=>rng(q).replace('–',' to ');
   return{title:'NJ Major Development Check (N.J.A.C. 7:8)',short:'Major development screening | N.J.A.C. 7:8',filename:`Major development ${S.proj||''}`,
-   headline:{label:'Major development under N.J.A.C. 7:8-1.2 (screening)',value:r.major?'YES - standards apply':'NO',side:[r.major?'Tests met: '+r.tests.filter(t=>t.met).map(t=>'('+t.id+')').join(' '):'No threshold met',S.rule==='real'?'REAL rules (Jan 20, 2026)':'Rules of July 17, 2023 (legacy)','Not a legal determination']},
-   sections:[{h:'Inputs',kv:[['Rule version',S.rule==='real'?'N.J.A.C. 7:8 as amended by REAL, effective Jan 20, 2026':'N.J.A.C. 7:8 in effect July 17, 2023 (legacy provisions)'],['Site area',`${f(r.site,3)} ac`],['Disturbance (this / prior)',`${f(nn(S.dist),3)} / ${f(nn(S.priorDist),3)} ac`],
-     ['Impervious existing / proposed',`${f(nn(S.impE),3)} / ${f(nn(S.impP),3)} ac`],['Impervious newly collected / prior RIS',`${f(nn(S.impColl),3)} / ${f(nn(S.priorRIS),3)} ac`],['MVS existing / proposed',`${f(nn(S.mvsE),3)} / ${f(nn(S.mvsP),3)} ac`],
-     ['Treated MVS modified / prior RMVS',`${f(nn(S.mvsTreat),3)} / ${f(nn(S.priorRMVS),3)} ac`],['Pervious new MVS',`${f(nn(S.mvsPerv),3)} ac`],['Overlap',S.ovlAuto?'Computed':`${f(nn(S.ovl),3)} ac entered`],['Urban redevelopment area',S.urban?'Yes':'No'],
-     ...(r.real?[['Reconstructed impervious / MVS',`${f(nn(S.reconImp),3)} / ${f(nn(S.reconMvs),3)} ac (threshold ${f(r.reconTh,2)} ac)`]]:[])]},
-    {h:'Threshold tests',table:{head:[['Test','Quantity (ac)','Threshold (ac)','% of threshold','Result']],body:r.tests.map(t=>[`(${t.id}) ${t.k}`,f(t.v,3),f(t.t,2),f(t.u*100,0),t.met?'Met':'Not met'])},right:[1,2,3]},
-    {h:'Standards (N.J.A.C. 7:8-5)',table:{head:[['Standard','Section','Applies','Basis']],body:r.std.map(x=>[x.k,x.ref,x.on?'Yes':'No',x.why])}},
-    fig&&{h:'Areas and thresholds',image:fig,caption:'Area-proportional squares and each test as a fraction of its threshold.',maxH:230},
+   headline:{label:'Major development under N.J.A.C. 7:8-1.2 (screening)',value:r.status==='yes'?'YES (screening)':r.status==='ind'?'INDETERMINATE':'NO (screening)',
+    side:[r.status==='yes'?'Tests met: '+r.tests.filter(t=>t.met).map(t=>'('+t.id+')').join(' '):r.status==='ind'?'Unresolved: '+r.tests.filter(t=>t.ind).map(t=>'('+t.id+')').join(' '):'No threshold met',S.rule==='legacy'?'Rules of July 17, 2023 (legacy)':'REAL rules (Jan 20, 2026)','Not a legal determination']},
+   sections:[{h:'Inputs',kv:[['Rule version',S.rule==='legacy'?'N.J.A.C. 7:8 in effect July 17, 2023 (legacy provisions, 7:8-1.6(b))':'N.J.A.C. 7:8 as amended by REAL, effective Jan 20, 2026'],['Site area',`${f(r.site,3)} ac`],['Disturbance (this / prior)',`${f(nn(S.dist),3)} / ${f(nn(S.priorDist),3)} ac`],
+     ['Impervious existing / proposed',`${f(nn(S.impE),3)} / ${f(nn(S.impP),3)} ac`],['MVS existing / proposed',`${f(nn(S.mvsE),3)} / ${f(nn(S.mvsP),3)} ac`],['Pervious new MVS',`${f(nn(S.mvsPerv),3)} ac`],['Urban redevelopment area',S.urban?'Yes':'No']]},
+    {h:'Qualifying pieces of ground (each counted once)',table:{head:[['Piece','Description','Area (ac)','RIS','RMVS','Recon. imp.','Recon. MVS','Location']],
+      body:r.P.filter(p=>p.a>0).map(p=>[p.id,p.n||'-',f(p.a,3),yn(p.ris),yn(p.rmvs),r.real?yn(p.ri):(p.ri?'(x) n/a':''),r.real?yn(p.rm):(p.rm?'(x) n/a':''),p.isNew?'From totals':p.unk?'Overlap unknown':'Disjoint'])},right:[2]},
+    {h:'Threshold tests',table:{head:[['Test','Quantity (ac)','Threshold (ac)','% of threshold','Result']],body:r.tests.map(t=>[`(${t.id}) ${t.k}`,rq(t),f(t.t,2),t.hi>t.lo+EPS?`${f(t.u*100,0)} to ${f(t.uHi*100,0)}`:f(t.u*100,0),t.met?'Met':t.ind?'Unresolved':'Not met'])},right:[1,2,3]},
+    {h:'Standards (N.J.A.C. 7:8-5)',table:{head:[['Standard','Section','Applies','Basis']],body:r.std.map(x=>[x.k,x.ref,{yes:'Yes',no:'No',ind:'Unresolved'}[x.on],x.why.replace('–',' to ')])}},
+    fig&&{h:'Pieces and thresholds',image:fig,caption:'Qualifying pieces end to end by category (dashed: overlap unknown) and each test as a fraction of its threshold.',maxH:240},
     {h:'Computation',lines:stepLines()},
     {h:'Next steps',notes:nextSteps(S,r)},
-    {h:'Review notes',notes:[...document.querySelectorAll('#warns p.warn')].filter(p=>!p.querySelector('b')).map(p=>p.textContent)},
+    {h:'Review notes',notes:[...document.querySelectorAll('#warns p.warn, #warns p.bad')].filter(p=>!p.querySelector('b')).map(p=>p.textContent.replace(/–/g,' to '))},
     c1&&{h:'Thresholds gauge',image:{url:c1,w:640,h:280},maxH:200},c2&&{h:'Impervious and MVS change',image:{url:c2,w:640,h:280},maxH:200}],
    footer:'Screening tool, not a legal determination. Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.'}}
 });
+function $$last(sel){const a=document.querySelectorAll(sel);return a[a.length-1]}
 }
 </script>
 </body>
