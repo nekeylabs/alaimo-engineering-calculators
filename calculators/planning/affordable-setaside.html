@@ -4,10 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Affordable Housing Set-Aside | Alaimo Engineering Calculators</title>
-<meta name="description" content="Inclusionary set-aside units from a for-sale or rental percentage and rounding rule, with the very-low, low and moderate income split and the UHAC bedroom distribution check (N.J.A.C. 5:80-26, N.J.S.A. 52:27D-329.1).">
+<meta name="description" content="Inclusionary set-aside units from an ordinance percentage and rounding rule, with a check of the restricted units against the UHAC bedroom and income distribution rules for family, age-restricted and supportive housing (N.J.A.C. 5:80-26.4, N.J.S.A. 52:27D-329.1).">
 <link rel="icon" href="../../assets/img/favicon.svg">
 <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
 <link rel="stylesheet" href="../../assets/css/alaimo.css">
+<style>
+.rows.ah{table-layout:fixed}
+.rows.ah th,.rows.ah td{padding:3px 2px}
+.rows.ah th[scope=row]{font-size:13px;color:var(--ink);font-weight:600;width:26%}
+.rows.ah input{padding:5px 4px;font-size:15px;min-height:40px;-moz-appearance:textfield;appearance:textfield}
+.rows.ah input::-webkit-inner-spin-button,.rows.ah input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.rows.ah input:disabled{opacity:.75;background:transparent}
+.rows.ah td.r{text-align:right;font-variant-numeric:tabular-nums;padding-right:6px;font-size:14px}
+.rows.ah tfoot td,.rows.ah tfoot th{border-top:1px solid var(--line);font-weight:600}
+#useSug{margin-top:8px}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to calculator</a>
@@ -21,27 +32,28 @@
  <div>
   <div class="eyebrow">Planning &amp; Zoning</div>
   <h1>Affordable housing set-aside</h1>
-  <p>Affordable units required in an inclusionary development, split into very-low, low and moderate income units and checked against the UHAC bedroom distribution.</p>
+  <p>Restricted units required by an inclusionary ordinance, and a numerical check of the proposed bedroom and income distribution against N.J.A.C. 5:80-26.4 for family, age-restricted or supportive housing.</p>
   <div class="proj">
    <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
    <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
   </div>
  </div>
- <div class="eqhero"><span data-tex="A=\operatorname{rnd}(p\,N),\quad V=\lceil 0.13\,A\rceil" data-inline></span><small>N total units; p set-aside; A affordable units; V very-low income units</small></div>
+ <div class="eqhero"><span data-tex="A=\operatorname{rnd}(p\,N),\quad B\ge 2A_p,\quad L\ge\lceil 0.5\,A_p\rceil" data-inline></span><small>N total units; p ordinance set-aside; A required and A<sub>p</sub> proposed restricted units; B bedrooms (family); L low and very-low income units</small></div>
 </div></section>
 
 <main id="main">
 <section class="band"><div class="wrap app">
  <div class="panel">
-  <div class="sec"><h2>Development <span>Total units and tenure of the affordable units</span></h2><div id="inDev"></div></div>
+  <div class="sec"><h2>Development <span>Total units and tenure of the restricted units</span></h2><div id="inDev"></div></div>
   <div class="sec"><h2>Set-aside <span>Ordinance percentage and fraction rule</span></h2><div id="inSet"></div></div>
-  <div class="sec"><h2>Income distribution <span>Share of the affordable units</span></h2><div id="inInc"></div></div>
-  <div class="sec"><h2>Bedroom distribution <span>Limits and the proposed affordable mix</span></h2><div id="inBed"></div></div>
+  <div class="sec"><h2>Housing category <span>Selects the UHAC bedroom rule</span></h2><div id="inCat"></div></div>
+  <div class="sec"><h2>Very-low income <span>Municipal allocation to this project</span></h2><div id="inInc"></div></div>
+  <div class="sec"><h2>Allocation <span>Bedrooms and income tier of each restricted unit</span></h2><div id="inBed"></div><div id="inMix"></div></div>
   <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
  </div>
 
  <div class="stagewrap"><div class="stage">
-  <div class="fig" id="fig"><svg id="ufig" viewBox="0 0 800 520" role="img" aria-label="Every dwelling unit in the development, with affordable units coloured by income tier and labelled by bedrooms"></svg>
+  <div class="fig" id="fig"><svg id="ufig" viewBox="0 0 800 520" role="img" aria-label="Every dwelling unit in the development, with restricted units coloured by income tier and labelled by bedrooms, and bars comparing the mix with the UHAC limits"></svg>
    <div class="qbox"><div class="k" id="rk">Affordable units required</div><div class="q"><span id="rv">-</span><small id="ru">units</small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
   </div>
   <div class="legend" id="legend"></div>
@@ -53,10 +65,10 @@
 
 <section class="band sect" style="padding-top:0"><div class="wrap">
  <h2>Sensitivity</h2>
- <p>How the rounding rule turns the percentage into whole units, and how the affordable units split by bedrooms and income.</p>
+ <p>How the ordinance rounding rule turns the percentage into whole units, and how the restricted units split by bedrooms and income against the UHAC thresholds.</p>
  <div class="charts">
   <div class="card"><h3>Affordable units against development size</h3><p class="sub">Required units for each fraction rule at the current set-aside percentage. The dot is this development.</p><div class="cfig"><canvas id="cA"></canvas></div></div>
-  <div class="card"><h3>Distribution by bedrooms and income</h3><p class="sub">Proposed affordable units by bedroom size, split into very-low, other low and moderate. Horizontal markers are the UHAC minimums (2 and 3 BR) and maximum (efficiency/1 BR).</p><div class="cfig"><canvas id="cD"></canvas></div></div>
+  <div class="card"><h3>Distribution by bedrooms and income</h3><p class="sub">Restricted units by bedroom class, split into very-low, other low and moderate. Long markers: bedroom limit for the category (maximum for efficiency/1 BR, minimum otherwise). Short markers: low plus very-low minimum under (g). Both drawn at the pass threshold after the (b)3 rounding.</p><div class="cfig"><canvas id="cD"></canvas></div></div>
  </div>
 </div></section>
 
@@ -76,49 +88,59 @@
 
  <h3>Method</h3>
  <div class="logic">
-  <div><b>1. Set-aside</b>The required count is the set-aside percentage times the total units in the development (market plus affordable), N&middot;p. The percentage depends on tenure: the for-sale and rental values are both editable.</div>
-  <div><b>2. Fraction rule</b>Round up (default), round to nearest (one-half up), or round down with the fraction paid in lieu. The rule is applied once to the development total. No iterative solver is used; all steps are integer arithmetic.</div>
-  <div><b>3. Bedroom distribution</b>On the affordable units A<sub>p</sub> actually proposed: efficiency plus 1 BR at most &lfloor;0.20A<sub>p</sub>&rfloor;, 2 BR at least &lceil;0.30A<sub>p</sub>&rceil;, 3 BR or larger at least &lceil;0.20A<sub>p</sub>&rceil;. In "minimum compliant" mode the calculator builds the mix: 3 BR and 2 BR at their minimums, 1 BR up to its cap, any remainder to 2 BR.</div>
-  <div><b>4. Income distribution</b>Low income units in each bedroom size L<sub>i</sub> = &lceil;&lambda;n<sub>i</sub>&rceil; with &lambda; = 50% (the rest moderate). Very-low income V = &lceil;0.13A<sub>p</sub>&rceil;, counted within the low income units and spread over bedroom sizes by largest remainder, never more than L<sub>i</sub> in a size.</div>
-  <div><b>5. Checks</b>Proposed affordable units &ge; required; bedroom cap and minimums met (not applied to age-restricted units); feasibility of the bedroom rules for very small A; effective set-aside A/N compared with p.</div>
+  <div><b>1. Set-aside (ordinance)</b>Required count A* = N&middot;p/100 on the total units (market plus restricted). p comes from the municipal ordinance or settlement; the for-sale and rental values (samples 20% and 15%) are editable. UHAC does not set p.</div>
+  <div><b>2. Two kinds of rounding</b>The ordinance's fraction rule (round up, nearest, or down with payment in lieu) is applied once to A*. UHAC rounding (&sect;5:80-26.4(b)3) applies only to the distribution checks: round up unless stated; (e)3, (e)4, (e)5, (g)2, (g)3 and (g)5 may be rounded either way. A count therefore meets such a minimum if it is at least the rounded-down value, and such a maximum if it is at most the rounded-up value. All steps are integer arithmetic; no solver is used.</div>
+  <div><b>3. Bedroom rule by category</b>Bedrooms B = 0&middot;u<sub>E</sub> + u<sub>1</sub> + 2u<sub>2</sub> + 3u<sub>3</sub> + b&middot;u<sub>4+</sub>, with b the entered bedrooms per 4+ BR unit. Family units (e): B &ge; 2A<sub>p</sub>; 2 BR + 3 BR &ge; &lceil;0.5A<sub>p</sub>&rceil;; efficiency + 1 BR &le; 20%; 2 BR &ge; 30%; 3 BR &ge; 20% (4+ BR units count only toward B). Age-restricted or supportive units (f): B &ge; A<sub>p</sub>, and 2 BR &ge; &lceil;0.05A<sub>p</sub>&rceil; when A<sub>p</sub> &ge; 20; supportive units whose sponsoring program sets the arrangement are excepted. Mixed: (e) and (f) apply per category, so they are not applied to an aggregate run.</div>
+  <div><b>4. Income distribution (g)</b>On the entered counts: low plus very-low units &ge; &lceil;0.5A<sub>p</sub>&rceil; overall, and at least 50% within each class: efficiency/1 BR, 2 BR, 3 BR (rounded up) and 4+ BR. (g) must hold for each category separately and for the aggregate. (g)6: very-low units in each bedroom count must be within one unit of the proportional share V&middot;u<sub>i</sub>/A<sub>p</sub> (its floor or ceiling).</div>
+  <div><b>5. Very-low income share</b>&sect;5:80-26.4(c)3 sets 13% of restricted units across the municipality, at least half of them for families with children; a municipality may require it per development. The project share v is an input (municipal allocation) and is checked as V &ge; &lceil;v&middot;A<sub>p</sub>&rceil;. Set it to 0 to skip.</div>
+  <div><b>6. Suggested allocation</b>Generated, not checked against a proposal. Family: 3 BR = &lceil;0.2A&rceil;, 2 BR &ge; &lceil;0.3A&rceil; and enough for 2 + 3 BR &ge; &lceil;0.5A&rceil;, 1 BR up to &lfloor;0.2A&rfloor; but no more than the 3 BR count (so B &ge; 2A), remainder 2 BR. These hold under either rounding; if they cannot fit (A = 1) the rounded-down minimums are used. Age-restricted/supportive: all 1 BR except &lceil;0.05A&rceil; 2 BR when A &ge; 20. Low plus very-low = &lceil;n/2&rceil; in each class; very-low by largest remainder.</div>
+  <div><b>7. Checks and status</b>Proposed units &ge; required and &le; total units; very-low plus low &le; units in each row; the category's bedroom rule; (g)1&ndash;6; the municipal very-low input. The chip reads "Numerical checks met" only when every applicable check is computed and met; an unknown input (4+ BR bedroom count, a migrated grouped mix) or an aggregate run gives a caution instead.</div>
  </div>
 
  <h3>Part 2: derivation</h3>
- <p><b>Assumptions.</b> (1) The set-aside applies to the total units of the development, market and affordable together, as most NJ inclusionary ordinances state it. (2) Percentages are the ordinance's and the regulation's; the defaults are typical and must be confirmed against the governing ordinance, the current UHAC text (N.J.A.C. 5:80-26) and any settlement or court order. (3) Income tiers: very-low &le; 30% of regional median, low &le; 50%, moderate &le; 80% (N.J.S.A. 52:27D-304). (4) Rents, sale prices, unit sizes, phasing and integration are outside this calculation.</p>
+ <p><b>Assumptions.</b> (1) The set-aside applies to the total units of the development, market and restricted together, as most NJ inclusionary ordinances state it; p and the fraction rule are ordinance values. (2) Distribution rules are those of N.J.A.C. 5:80-26.4 in the NJHMFA compilation for the period beginning November 6, 2025 (specially adopted amendments effective December 20, 2024). (3) Income tiers (N.J.A.C. 5:80-26.2): very-low &le; 30% of regional median income, low &le; 50%, moderate &gt; 50% and &le; 80%. A low or very-low unit counts toward the 50% low-income tests. (4) One housing category per run. (5) Rents, sale prices, affordability averages, unit sizes, phasing and integration are outside this calculation.</p>
 
  <div class="thm"><b>1. Set-aside count and units.</b> With N dwelling units and a set-aside of p percent:
   <div class="eq" data-tex="A^{*}=N\,[\text{du}]\times\frac{p\,[\%]}{100\,[\%]}=\frac{N\,p}{100}\ [\text{du}]"></div>
-  The 100 converts a percentage to a fraction (1% = 1/100), so A* carries the units of N. A* is rarely an integer, so a fraction rule produces A.</div>
+  The 100 converts a percentage to a fraction (1% = 1/100), so A* carries the units of N. A* is rarely an integer, so the ordinance's fraction rule produces A.</div>
 
  <div class="thm"><b>2. Theorem: rounding up guarantees the set-aside and costs less than one unit.</b> Let A = &lceil;A*&rceil;. By the definition of the ceiling, A* &le; A &lt; A* + 1. Dividing by N:
   <div class="eq" data-tex="\frac{p}{100}\ \le\ \frac{A}{N}\ <\ \frac{p}{100}+\frac{1}{N}\qquad\blacksquare"></div>
   So the effective set-aside never falls below p and the overshoot shrinks as 1/N. Round-to-nearest can fall short by up to &frac12; unit, which is why ordinances that use it usually require a payment in lieu for the shortfall; round-down always falls short by the fraction &phi; = A* &minus; &lfloor;A*&rfloor;.</div>
 
- <div class="thm"><b>3. Theorem: the UHAC bedroom rules are feasible for every A<sub>p</sub> &ge; 2.</b> A mix exists if the two minimums fit inside A<sub>p</sub>: &lceil;0.3A<sub>p</sub>&rceil; + &lceil;0.2A<sub>p</sub>&rceil; &le; A<sub>p</sub> (the 1 BR cap can always be met by putting no units there). Since &lceil;x&rceil; &lt; x + 1,
-  <div class="eq" data-tex="\lceil0.3A\rceil+\lceil0.2A\rceil<0.5A+2\le A\quad\text{for }A\ge4"></div>
-  For A = 2 the minimums are 1 + 1 = 2 and for A = 3 they are 1 + 1 = 2, both &le; A. For A = 1 they are 1 + 1 = 2 &gt; 1, so a single affordable unit cannot satisfy both minimums. &#8718; The calculator flags that case for the reviewing agency to decide.</div>
+ <div class="thm"><b>3. Bedroom total in terms of the mix.</b> With u<sub>E</sub>, u<sub>1</sub>, u<sub>2</sub>, u<sub>3</sub>, u<sub>4+</sub> units and b bedrooms per 4+ BR unit, B = u<sub>1</sub> + 2u<sub>2</sub> + 3u<sub>3</sub> + b&middot;u<sub>4+</sub> and 2A<sub>p</sub> = 2(u<sub>E</sub> + u<sub>1</sub> + u<sub>2</sub> + u<sub>3</sub> + u<sub>4+</sub>). Subtracting,
+  <div class="eq" data-tex="B-2A_p=u_3+(b-2)\,u_{4+}-u_1-2u_E"></div>
+  so (e)1 holds exactly when u<sub>3</sub> + (b &minus; 2)u<sub>4+</sub> &ge; u<sub>1</sub> + 2u<sub>E</sub>: each 1 BR unit needs one bedroom of surplus from a 3 BR or larger unit, and each efficiency needs two. Likewise B &minus; A<sub>p</sub> = u<sub>2</sub> + 2u<sub>3</sub> + (b &minus; 1)u<sub>4+</sub> &minus; u<sub>E</sub>, so (f) holds exactly when the efficiencies are covered. &#8718; Example: 3 one-bedroom, 12 two-bedroom and 4 three-bedroom units give 4 &ge; 3 (B = 39 &ge; 38); with 3 efficiencies instead, 4 &lt; 6 (B = 36).</div>
 
- <div class="thm"><b>4. Low income units by bedroom size.</b> Requiring at least half of each bedroom size to be low income gives L = &Sigma;&lceil;n<sub>i</sub>/2&rceil;. Because &lceil;n/2&rceil; = n/2 when n is even and (n + 1)/2 when n is odd,
-  <div class="eq" data-tex="L=\sum_i\Big\lceil\frac{n_i}{2}\Big\rceil=\frac{A_p}{2}+\frac{k}{2},\qquad k=\#\{i:\ n_i\ \text{odd}\}"></div>
-  so the per-size rule can require up to one extra low income unit for each odd-sized group beyond &lceil;A<sub>p</sub>/2&rceil;. Very-low income units are a subset of the low income units, and V = &lceil;0.13A<sub>p</sub>&rceil; &le; &lceil;0.5A<sub>p</sub>&rceil; &le; L, so the very-low requirement always fits inside the low income count.</div>
+ <div class="thm"><b>4. Either-direction rounding as a tolerance.</b> Where (b)3 lets x be rounded down or up, the permitted thresholds are &lfloor;x&rfloor; and &lceil;x&rceil;, with &lfloor;x&rfloor; &le; &lceil;x&rceil;. A count c meets a minimum under at least one of them exactly when c &ge; &lfloor;x&rfloor;, and meets a maximum under at least one exactly when c &le; &lceil;x&rceil;. &#8718; Where (b)3 does not grant the option ((e)1, (e)2, (f), (g)1, (g)4, the 13% share) the value is rounded up.</div>
 
- <div class="thm"><b>5. Largest-remainder allocation of very-low units.</b> The share of V in bedroom size i is v<sub>i</sub>* = V n<sub>i</sub>/A<sub>p</sub>. Each size gets &lfloor;v<sub>i</sub>*&rfloor;, and the units left over go to the sizes with the largest fractional parts. The allocations sum exactly to V and each differs from its proportional share by less than one unit. The calculator then caps each v<sub>i</sub> at L<sub>i</sub> and moves any excess to the next size with room. This allocation is a planning convention, not a UHAC rule; the actual assignment is set in the affordability controls.</div>
+ <div class="thm"><b>5. Theorem: under (b)3 the family rules (e)1&ndash;5 can be met for every A<sub>p</sub> &ge; 1.</b> Take u<sub>3</sub> = &lfloor;0.2A&rfloor;, u<sub>2</sub> = A &minus; u<sub>3</sub> and no other units. Then
+  <div class="eq" data-tex="B=2u_2+3u_3=2A+u_3\ge2A,\qquad u_2+u_3=A\ge\lceil0.5A\rceil,\qquad u_2\ge0.8A\ge\lfloor0.3A\rfloor"></div>
+  (e)3 holds with no efficiency or 1 BR units and (e)5 holds by construction. &#8718; If (e)4 and (e)5 were always rounded up, a single unit would need &lceil;0.3&rceil; + &lceil;0.2&rceil; = 2 units of 2 and 3 BR, which is impossible; the either-direction clause removes that case. For A &ge; 2 the rounded-up minimums also fit, since &lceil;0.3A&rceil; + &lceil;0.2A&rceil; &lt; 0.5A + 2 &le; A for A &ge; 4 and the sum is 2 for A = 2 and 3. (f) is met by any mix without efficiencies.</div>
+
+ <div class="thm"><b>6. Low income units by bedroom class.</b> The suggestion uses L<sub>j</sub> = &lceil;n<sub>j</sub>/2&rceil; in each class j, which meets (g)2&ndash;5 under either rounding. Because &lceil;n/2&rceil; = n/2 when n is even and (n + 1)/2 when n is odd,
+  <div class="eq" data-tex="L=\sum_j\Big\lceil\frac{n_j}{2}\Big\rceil=\frac{A_p}{2}+\frac{k}{2}\ \ge\ \Big\lceil\frac{A_p}{2}\Big\rceil,\qquad k=\#\{j:\ n_j\ \text{odd}\}"></div>
+  so (g)1 follows, at the cost of up to one extra low income unit per odd class. A proposal may use &lfloor;n<sub>j</sub>/2&rfloor; in the efficiency/1 BR, 2 BR and 4+ BR classes, but (g)1 still requires &lceil;A<sub>p</sub>/2&rceil; in total and (g)4 rounds the 3 BR class up.</div>
+
+ <div class="thm"><b>7. Largest-remainder allocation of very-low units meets (g)6.</b> The share of V in bedroom count i is v<sub>i</sub>* = V u<sub>i</sub>/A<sub>p</sub>. Each count gets &lfloor;v<sub>i</sub>*&rfloor;; the R = V &minus; &Sigma;&lfloor;v<sub>i</sub>*&rfloor; units left over go one each to the counts with the largest fractional parts. The fractional parts sum to R and each is below 1, so if R &gt; 0 more than R of them are positive, and no count with an integer share receives an extra unit. Hence v<sub>i</sub> &isin; {&lfloor;v<sub>i</sub>*&rfloor;, &lceil;v<sub>i</sub>*&rceil;} for every i and &Sigma;v<sub>i</sub> = V. &#8718; Since V &le; A<sub>p</sub>, &lceil;v<sub>i</sub>*&rceil; &le; u<sub>i</sub>, so the allocation always fits. The calculator accepts any proposal within the same one-unit band.</div>
 
  <h3>Where the method stops being valid</h3>
  <ul class="limits">
-  <li>The set-aside percentage, its base (total or market units), the fraction rule and payment-in-lieu provisions come from the municipal ordinance, a court-approved settlement or the housing element and fair share plan. They vary by municipality and by project.</li>
-  <li>P.L.2024, c.2 (A4/S50, approved March 20, 2024) abolished COAH, moved the fair share process to DCA and the Affordable Housing Dispute Resolution Program, and required municipalities to adopt implementing ordinances for the fourth round. UHAC was amended by special adoption effective December 19, 2024, with further amendments proposed in July 2025, and section numbers shifted. Confirm every percentage against the current N.J.A.C. 5:80-26 text.</li>
-  <li>The bedroom limits shown (20% / 30% / 20%) are the long-standing UHAC family-housing values; they are editable because the current text could not be checked from this page. Age-restricted and supportive housing follow different rules.</li>
-  <li>Very-low income units must meet the 13% requirement across the municipality's whole program; a single project may carry more or fewer by agreement. The project-level count here assumes 13% of the project's units.</li>
-  <li>Affordability averages (rents and prices at or below a regional median percentage), unit size minimums, phasing with market units, integration and controls of affordability are not calculated.</li>
+  <li>The set-aside percentage, its base (total or market units), the fraction rule and payment-in-lieu provisions come from the municipal ordinance, a court-approved settlement or the housing element and fair share plan. They vary by municipality and project and are not set by UHAC. The 20% and 15% values are samples.</li>
+  <li>The status is a numerical screen, not a determination. Under &sect;5:80-26.4(l) the (e), (f) and (g) requirements must also be met by all restricted units in the municipality in aggregate, and the Division of Local Planning Services may waive or alter them for a specific development in writing if there is no material deviation from the housing element and fair share plan; a material deviation needs a county-level housing judge. Compliance certification and those approvals govern.</li>
+  <li>&sect;5:80-26.4 does not apply to prior round units (subsection (a)), or, except (j), to developments financed under UHORP, MONI or CHOICE or to assisted living residences (subsection (k)).</li>
+  <li>One housing category per run. (g) must hold separately for age-restricted, supportive and other restricted units and for the aggregate: run each category, then a "mixed" run with the combined counts for the aggregate income check.</li>
+  <li>Small developments (4 or fewer restricted units) may be calculated on the aggregate of all small developments in the municipality ((b)1), and bedrooms may count as units in group homes and similar arrangements ((b)2). Neither is modelled.</li>
+  <li>The 13% very-low share and the half for families with children are municipal requirements ((c)3); the project share is whatever the municipality allocates or requires. Age-restricted very-low units do not serve families with children.</li>
+  <li>Units with 4 or more bedrooms are one class for (g)5; (g)6 treats them as one bedroom count. If the 4+ BR units have different sizes, enter the average bedrooms per unit for (e)1 and (f), and check (g)6 by size by hand.</li>
+  <li>Affordability averages, rents and sale prices ((c), (d)), occupancy standards, unit sizes, phasing with market units, integration and control periods are not calculated.</li>
  </ul>
 
  <h3>References</h3>
  <ol class="refs">
+  <li>New Jersey Housing and Mortgage Finance Agency. <i>Uniform Housing Affordability Controls, N.J.A.C. 5:80-26.1 et seq.</i>, for the period beginning November 6, 2025: &sect;5:80-26.2 (definitions), &sect;5:80-26.4(a)&ndash;(l) (affordability average; bedroom distribution). Specially adopted amendments effective December 20, 2024. <a href="https://www.nj.gov/dca/hmfa/documents/uhac/Current_UHAC_Regulations.pdf#page=10">nj.gov/dca/hmfa</a></li>
   <li>New Jersey Fair Housing Act, N.J.S.A. 52:27D-301 et seq.; N.J.S.A. 52:27D-329.1 (at least 13% of the low and moderate income units reserved for very-low income households). <a href="https://law.justia.com/codes/new-jersey/title-52/section-52-27d-329-1/">law.justia.com</a></li>
   <li>P.L.2024, c.2 (A4/S50), approved March 20, 2024, amending the Fair Housing Act. <a href="https://pub.njleg.gov/Bills/2024/PL24/2_.PDF">pub.njleg.gov</a></li>
-  <li>N.J.A.C. 5:80-26, Uniform Housing Affordability Controls (UHAC). 2024 special adoption, effective December 19, 2024. <a href="https://www.nj.gov/dca/hmfa/about/uhac/docs/2024_SpecialAdoption_UHAC_Regulations.pdf">nj.gov/dca</a></li>
-  <li>NJ DCA (2025). UHAC proposed amendments, notice of July 21, 2025. <a href="https://www.nj.gov/dca/hmfa/about/regulations/docs/regs_uhac_proposal_notice7_21_25.pdf">nj.gov/dca</a></li>
   <li>NJ DCA, Division of Local Planning Services. Model affordable housing ordinance guidance document. <a href="https://www.nj.gov/dca/dlps/hss/planresources/model_aho.docx">nj.gov/dca</a></li>
   <li>Southern Burlington County NAACP v. Township of Mount Laurel, 67 N.J. 151 (1975); In re Adoption of N.J.A.C. 5:96 and 5:97 by the N.J. Council on Affordable Housing, 221 N.J. 1 (2015).</li>
  </ol>
@@ -135,131 +157,250 @@
 <script src="../../assets/js/calc-kit.js"></script>
 <script>
 {
-const {$,f,tf,svg,pal}=AK;
-const EPS=1e-9,num=x=>Number.isFinite(+x)?+x:0,cnt=x=>Math.max(0,Math.floor(num(x)+EPS));
-const BR=['Eff / 1 BR','2 BR','3 BR+'],RND={up:'Round up',near:'Round to nearest (½ up)',down:'Round down, fraction paid in lieu'};
-const cu=x=>Math.max(0,Math.ceil(x-EPS)),fl=x=>Math.max(0,Math.floor(x+EPS));
+const {$,f,tf,svg,pal,esc}=AK;
+const EPS=1e-9,isNum=x=>x!==''&&x!=null&&typeof x!=='boolean'&&Number.isFinite(+x),num=x=>isNum(x)?+x:0,cnt=x=>Math.max(0,Math.floor(num(x)+EPS));
+const cu=x=>Math.max(0,Math.ceil(x-EPS)),fl=x=>Math.max(0,Math.floor(x+EPS)),sum=a=>a.reduce((x,y)=>x+y,0),I5=[0,1,2,3,4];
+const CL=['Efficiency','1 BR','2 BR','3 BR','4+ BR'],GR=['Eff / 1 BR','2 BR','3 BR','4+ BR'],GM=[[0,1],[2],[3],[4]];
+const RND={up:'Round up',near:'Round to nearest (½ up)',down:'Round down, fraction paid in lieu'};
+const CAT={family:'Family (not age-restricted or supportive)',age:'Age-restricted',supp:'Supportive housing',mixed:'Mixed categories (aggregate income check only)'};
+const CSH={family:'family',age:'age-restricted',supp:'supportive',mixed:'aggregate'};
+const UR='§5:80-26.4';
+
+/* ---------- old saved state / share links (Eff+1 BR and 3 BR+ grouped, age checkbox) ---------- */
+const OLD=['n1','n2','n3','age','r1','r2','r3','lowPct'];
+const isOld=S=>!!S&&(('n3' in S)||('age' in S)||('r1' in S));
+function mig(S0){if(!isOld(S0))return S0;const S=Object.assign({},S0);
+ S.cat=S0.age?'age':'family';S.sponsor=false;
+ const u=[0,cnt(S0.n1),cnt(S0.n2),cnt(S0.n3),0],s=sugInc(u,S0.vliPct);
+ I5.forEach(i=>{S['u'+i]=u[i];S['v'+i]=s.v[i];S['l'+i]=s.lv[i]-s.v[i]});
+ S.b4=4;S.legacy=true;OLD.forEach(k=>delete S[k]);return S}
 
 /* ---------- pure calculation ---------- */
 function rnd(x,m){return m==='down'?fl(x):m==='near'?fl(x+0.5):cu(x)}
-function bedReq(A,S){return{max1:fl(S.r1/100*A),min2:cu(S.r2/100*A),min3:cu(S.r3/100*A)}}
-function autoMix(A,S){const q=bedReq(A,S);let n3=Math.min(q.min3,A),n2=Math.min(q.min2,A-n3),n1=Math.min(q.max1,A-n2-n3);n2+=A-n1-n2-n3;return[n1,n2,n3]}
-function lrm(V,w,cap){const W=w.reduce((a,b)=>a+b,0);const out=w.map(()=>0);if(V<=0||W<=0)return out;
+function lrm(V,w,cap){const W=sum(w);const out=w.map(()=>0);if(V<=0||W<=0)return out;
  const raw=w.map(x=>V*x/W);raw.forEach((x,i)=>out[i]=Math.min(cap[i],Math.floor(x+EPS)));
- let left=V-out.reduce((a,b)=>a+b,0);const ord=raw.map((x,i)=>i).sort((a,b)=>(raw[b]-Math.floor(raw[b]+EPS))-(raw[a]-Math.floor(raw[a]+EPS))||w[b]-w[a]);
+ let left=V-sum(out);const ord=raw.map((x,i)=>i).sort((a,b)=>(raw[b]-Math.floor(raw[b]+EPS))-(raw[a]-Math.floor(raw[a]+EPS))||w[b]-w[a]);
  for(let pass=0;pass<3&&left>0;pass++)for(const i of ord){if(left>0&&out[i]<cap[i]){out[i]++;left--}}return out}
-function calc(S){
- const N=cnt(S.N),p=Math.max(0,num(S.ten==='sale'?S.pSale:S.pRent)),As=N*p/100,A=rnd(As,S.round),phi=As-Math.floor(As+EPS),pil=S.round==='down'?As-A:S.round==='near'&&A<As?As-A:0;
- const n=S.mix==='prop'?[cnt(S.n1),cnt(S.n2),cnt(S.n3)]:autoMix(A,S),Ap=n[0]+n[1]+n[2];
- const q=bedReq(Ap,S),lam=Math.max(0,Math.min(100,num(S.lowPct)))/100;
- const L=n.map(x=>Math.min(x,cu(lam*x))),Lt=L.reduce((a,b)=>a+b,0),V=Math.min(Lt,cu(num(S.vliPct)/100*Ap)),Vi=lrm(V,n,L),Mi=n.map((x,i)=>x-L[i]);
- const bedOk={c1:n[0]<=q.max1,c2:n[1]>=q.min2,c3:n[2]>=q.min3};const feas=q.min2+q.min3<=Ap||Ap===0;
- const age=!!S.age,bedPass=age||(bedOk.c1&&bedOk.c2&&bedOk.c3),countOk=Ap>=A,overN=Ap>N;
- return{N,p,As,A,phi,pil,n,Ap,q,lam,L,Lt,V,Vi,Mi,Mt:Ap-Lt,bedOk,bedPass,feas,countOk,overN,age,mkt:Math.max(0,N-Ap),eff:N>0?Ap/N:NaN,effReq:N>0?A/N:NaN,
-  ok:countOk&&bedPass&&!overN&&N>0}}
+/* suggested bedroom mix [E,1,2,3,4+] for A restricted units */
+function sugMix(A,cat){if(A<=0)return[0,0,0,0,0];
+ if(cat==='age'||cat==='supp'){const n2=A>=20?Math.min(A,cu(0.05*A)):0;return[0,A-n2,n2,0,0]}
+ let m3=cu(0.2*A),m2=cu(0.3*A),c1=fl(0.2*A);if(m2+m3>A){m3=fl(0.2*A);m2=fl(0.3*A);c1=cu(0.2*A)}
+ const n3=Math.min(A,m3),n2a=Math.max(m2,cu(0.5*A)-n3),n1=Math.max(0,Math.min(c1,n3,A-n2a-n3));return[0,n1,A-n1-n3,n3,0]}
+/* suggested income split: very-low v_i and low-or-very-low lv_i per bedroom count */
+function sugInc(u,vp){const A=sum(u),V=Math.min(A,cu(Math.min(100,Math.max(0,num(vp)))/100*A)),v=lrm(V,u,u);
+ const lv=[0,0,0,0,0],n01=u[0]+u[1],need01=cu(0.5*n01);lv[1]=Math.min(u[1],need01);lv[0]=need01-lv[1];
+ [2,3,4].forEach(i=>lv[i]=cu(0.5*u[i]));I5.forEach(i=>lv[i]=Math.min(u[i],Math.max(lv[i],v[i])));return{V,v,lv}}
+function calc(S0){const S=mig(S0||{});
+ const N=cnt(S.N),p=Math.max(0,num(S.ten==='sale'?S.pSale:S.pRent)),As=N*p/100,round=RND[S.round]?S.round:'up',A=rnd(As,round),phi=As-Math.floor(As+EPS),pil=round==='down'?As-A:round==='near'&&A<As?As-A:0;
+ const cat=CAT[S.cat]?S.cat:'family',sponsor=cat==='supp'&&!!S.sponsor,auto=S.mix==='auto',vp=Math.min(100,Math.max(0,num(S.vliPct))),legacy=!auto&&!!S.legacy;
+ let u,v,l,b4;
+ if(auto){u=sugMix(A,cat);const s=sugInc(u,vp);v=s.v;l=s.lv.map((x,i)=>x-v[i]);b4=4}
+ else{u=I5.map(i=>cnt(S['u'+i]));v=I5.map(i=>cnt(S['v'+i]));l=I5.map(i=>cnt(S['l'+i]));b4=isNum(S.b4)?Math.floor(+S.b4+EPS):NaN}
+ const Ap=sum(u),m=I5.map(i=>u[i]-v[i]-l[i]),lv=I5.map(i=>v[i]+l[i]),badRows=I5.filter(i=>m[i]<0),invalid=badRows.length>0;
+ const b4ok=Number.isFinite(b4)&&b4>=4,B=u[4]>0&&!b4ok?NaN:u[1]+2*u[2]+3*u[3]+(u[4]?b4*u[4]:0);
+ const gn=GM.map(g=>sum(g.map(i=>u[i]))),glv=GM.map(g=>sum(g.map(i=>lv[i]))),V=sum(v),Lt=sum(lv),Mt=sum(m);
+ const C=[],add=(id,grp,t,have,ok,need,lim)=>C.push({id,grp,t,have,ok,need,lim});
+ const ew=(x,d)=>fl(x)===cu(x)?`${d==='min'?'≥':'≤'} ${fl(x)}`:`${d==='min'?'≥':'≤'} ${f(x,2)} (${fl(x)} or ${cu(x)}, either way)`;
+ // bedroom rules
+ let bedRule='none',lim=[null,null,null,null],limK=['','','',''];
+ if(cat==='family'){bedRule='e';
+  add('(e)1','bed','Bedrooms at least twice the units',Number.isFinite(B)?String(B):'?',Number.isFinite(B)?B>=2*Ap:null,`≥ 2 × ${Ap} = ${2*Ap}`);
+  const h=cu(0.5*Ap);add('(e)2','bed','2 BR + 3 BR units',String(u[2]+u[3]),u[2]+u[3]>=h,`≥ ${h} (50% of ${Ap}, rounded up)`);
+  const x1=0.2*Ap,x2=0.3*Ap,x3=0.2*Ap;
+  add('(e)3','bed','Efficiency + 1 BR units',String(gn[0]),gn[0]<=cu(x1),ew(x1,'max'));
+  add('(e)4','bed','2 BR units',String(u[2]),u[2]>=fl(x2),ew(x2,'min'));
+  add('(e)5','bed','3 BR units (4+ BR do not count)',String(u[3]),u[3]>=fl(x3),ew(x3,'min'));
+  lim=[cu(x1),fl(x2),fl(x3),null];limK=['max','min','min','']}
+ else if((cat==='age'||cat==='supp')&&!sponsor){bedRule='f';
+  add('(f)','bed','Bedrooms at least equal to the units',Number.isFinite(B)?String(B):'?',Number.isFinite(B)?B>=Ap:null,`≥ ${Ap}`);
+  if(Ap>=20){const n2=cu(0.05*Ap);add('(f) 5%','bed','2 BR units (20 or more units)',String(u[2]),u[2]>=n2,`≥ ${n2} (5% of ${Ap}, rounded up)`);lim=[null,n2,null,null];limK=['','min','','']}}
+ // income distribution (g)
+ const gNeed=[fl(0.5*gn[0]),fl(0.5*gn[1]),cu(0.5*gn[2]),fl(0.5*gn[3])],g1=cu(0.5*Ap);
+ add('(g)1','inc','Low + very-low units, all',String(Lt),Lt>=g1,`≥ ${g1} (50% of ${Ap}, rounded up)`);
+ [['(g)2',0],['(g)3',1],['(g)4',2],['(g)5',3]].forEach(([id,j])=>add(id,'inc',`Low + very-low, ${GR[j]}`,`${glv[j]} of ${gn[j]}`,glv[j]>=gNeed[j],j===2?`≥ ${gNeed[j]} (50% of ${gn[j]}, rounded up)`:ew(0.5*gn[j],'min')));
+ const vs=u.map(x=>Ap>0?V*x/Ap:0),vOk=I5.map(i=>v[i]>=fl(vs[i])&&v[i]<=cu(vs[i])),g6=vOk.every(Boolean);
+ add('(g)6','inc','Very-low spread by bedroom count',`(${v.join(', ')})`,g6,`each within one unit of (${vs.map(x=>f(x,2)).join(', ')})`);
+ // municipal very-low allocation (input)
+ const Vreq=cu(vp/100*Ap);if(vp>0)add('(c)3 input','mun',`Very-low units, ${f(vp,1)}% municipal allocation`,String(V),V>=Vreq,`≥ ${Vreq} (${f(vp,1)}% of ${Ap}, rounded up)`);
+ const countOk=Ap>=A,overN=Ap>N,fails=C.filter(c=>c.ok===false),unk=C.filter(c=>c.ok===null);
+ const bedOk=bedRule==='none'?null:C.filter(c=>c.grp==='bed').every(c=>c.ok===true),incOk=C.filter(c=>c.grp==='inc').every(c=>c.ok===true);
+ let st;
+ if(!N)st={cls:'warn',t:'Enter the total units'};
+ else if(invalid)st={cls:'bad',t:'Check the inputs: income counts exceed units'};
+ else if(!countOk||overN||fails.length)st={cls:'bad',t:'Does not meet: '+[...(!countOk?['set-aside']:[]),...(overN?['unit total']:[]),...fails.map(c=>c.id)].slice(0,5).join(', ')};
+ else if(unk.length)st={cls:'warn',t:'Indeterminate: enter the 4+ BR bedroom count'};
+ else if(legacy)st={cls:'warn',t:'Confirm the bedroom split (older saved inputs)'};
+ else if(Ap===0)st={cls:'warn',t:'No restricted units required or proposed'};
+ else if(cat==='mixed')st={cls:'warn',t:'Aggregate income checks met; check (e)/(f) per category'};
+ else st={cls:'ok',t:`${auto?'Suggested mix: n':'N'}umerical checks met (category: ${CSH[cat]}${sponsor?', (f) set by program':''})`};
+ return{N,p,As,A,phi,pil,round,cat,sponsor,auto,vp,legacy,u,v,l,m,lv,Ap,b4,b4ok,B,gn,glv,gNeed,g1,V,Vreq,vs,vOk,Lt,Mt,C,fails,unk,bedRule,bedOk,incOk,lim,limK,
+  invalid,badRows,countOk,overN,mkt:Math.max(0,N-Ap),eff:N>0?Ap/N:NaN,effReq:N>0?A/N:NaN,st,ok:st.cls==='ok'}}
 
 /* ---------- figure ---------- */
 function draw(S,r){const P=pal(),s=$('#ufig');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
- const CV=P.dark?'#c0485a':'#8e2638',CL=P.series[0],CM=P.gold,CK=P.dark?'#3a4658':'#d6d1c6';
+ const CV=P.dark?'#c0485a':'#8e2638',CL2=P.series[0],CM=P.gold,CK=P.dark?'#3a4658':'#d6d1c6',TR=P.dark?'#3a4658':'#e6e1d6';
  const X0=420,X1=788,Y0=14,Y1=468,N=r.N,k=N>600?Math.ceil(N/600):1,cells=Math.max(1,Math.ceil(N/k));
  let w=40,cols=1,rows=1;for(;w>4;w-=0.5){cols=Math.max(1,Math.floor((X1-X0)/w));rows=Math.ceil(cells/cols);if(rows*w<=Y1-Y0)break}
- const ox=X0+((X1-X0)-cols*w)/2,oy=Y0+((Y1-Y0)-rows*w)/2;
- // affordable unit list, each tagged with bedroom and income tier
- const list=[];[0,1,2].forEach(i=>{for(let j=0;j<r.n[i];j++)list.push({b:i,t:j<r.Vi[i]?'v':j<r.L[i]?'l':'m'})});
+ const ox=X0+((X1-X0)-cols*w)/2,oy=Y0+((Y1-Y0)-rows*w)/2,LAB=['E','1','2','3',r.b4ok&&r.b4<10?String(r.b4):'4+'];
+ const list=[];I5.forEach(i=>{for(let j=0;j<r.u[i];j++)list.push({b:i,t:j<r.v[i]?'v':j<r.v[i]+r.l[i]?'l':'m'})});
  const aC=Math.min(cells,Math.ceil(list.length/k));let ai=0;
  for(let c=0;c<cells;c++){const row=Math.floor(c/cols),col=c%cols,x=ox+col*w,y=oy+row*w;
   const isA=aC>0&&Math.floor((c+1)*aC/cells)>Math.floor(c*aC/cells);let fill=CK,lab='';
-  if(isA&&ai<aC){const u=list[Math.min(list.length-1,ai*k)];ai++;fill=u.t==='v'?CV:u.t==='l'?CL:CM;lab=u.b===0?'1':u.b===1?'2':'3'}
+  if(isA&&ai<aC){const q=list[Math.min(list.length-1,ai*k)];ai++;fill=q.t==='v'?CV:q.t==='l'?CL2:CM;lab=LAB[q.b]}
   svg('rect',{x:x+1,y:y+1,width:w-2,height:w-2,rx:Math.min(4,w/6),fill,stroke:P.dark?'#0f1a2a':'#fff','stroke-width':w>10?1:0.4},s);
   if(lab&&w>=17)svg('text',{x:x+w/2,y:y+w/2+Math.min(6,w/4),'text-anchor':'middle','font-size':Math.min(15,w*0.48),'font-weight':700,fill:'#fff',text:lab},s)}
- svg('text',{x:(X0+X1)/2,y:Y1+28,'text-anchor':'middle','font-size':15,fill:P.mute,text:`${f(N,0)} units${k>1?` (1 square = ${k} units)`:''}; number = bedrooms`},s);
- // left: bedroom bars against limits
- let y=232;svg('text',{x:22,y,'font-size':17,'font-weight':700,fill:P.ink,text:'Affordable mix vs UHAC limits'},s);y+=14;
- const bw=360,bx=22,Ap=Math.max(1,r.Ap);
- [[0,r.q.max1,'max'],[1,r.q.min2,'min'],[2,r.q.min3,'min']].forEach(([i,lim,kind])=>{y+=22;
-  svg('text',{x:bx,y,'font-size':15,fill:P.ink,text:`${BR[i]}: ${r.n[i]}  (${kind} ${lim})`},s);y+=8;
-  svg('rect',{x:bx,y,width:bw,height:16,rx:3,fill:P.dark?'#2b3546':'#e6e1d6'},s);
-  let x=bx;[[r.Vi[i],CV],[r.L[i]-r.Vi[i],CL],[r.Mi[i],CM]].forEach(([v,c])=>{const ww=bw*v/Ap;if(ww>0)svg('rect',{x,y,width:ww,height:16,fill:c},s);x+=ww});
-  const lx=bx+bw*lim/Ap;const okk=i===0?r.bedOk.c1:i===1?r.bedOk.c2:r.bedOk.c3;
-  svg('line',{x1:lx,y1:y-4,x2:lx,y2:y+20,stroke:r.age?P.mute:okk?P.ok:P.bad,'stroke-width':2.5},s);y+=14});
- y+=40;svg('text',{x:22,y,'font-size':15,fill:P.ink,text:`Very-low ${r.V} · low ${r.Lt-r.V} · moderate ${r.Mt}`},s);
+ svg('text',{x:(X0+X1)/2,y:Y1+28,'text-anchor':'middle','font-size':15,fill:P.mute,text:`${f(N,0)} units${k>1?` (1 square = ${k} units)`:''}; E = efficiency, number = bedrooms`},s);
+ // left: bars by bedroom class against the category's limits
+ let y=226;svg('text',{x:22,y,'font-size':17,'font-weight':700,fill:P.ink,text:`${r.auto?'Suggested':'Proposed'} mix, ${CSH[r.cat]} rules`},s);
+ const bw=360,bx=22,Ap=Math.max(1,r.Ap),tick=(x,yy,ok)=>svg('line',{x1:x,y1:yy-4,x2:x,y2:yy+18,stroke:ok?P.ok:P.bad,'stroke-width':2.5},s),
+  tri=(x,yy,ok)=>svg('path',{d:`M${x-5} ${yy+22}L${x+5} ${yy+22}L${x} ${yy+16}Z`,fill:ok?P.ok:P.bad},s);
+ GM.forEach((g,j)=>{y+=38;const L=r.lim[j],lk=r.limK[j];
+  svg('text',{x:bx,y,'font-size':14,fill:P.ink,text:`${GR[j]}: ${r.gn[j]}${L!=null?`  (${lk} ${L})`:''}  · low+VLI ${r.glv[j]} (min ${r.gNeed[j]})`},s);y+=6;
+  svg('rect',{x:bx,y,width:bw,height:14,rx:3,fill:TR},s);
+  let x=bx;const vv=sum(g.map(i=>r.v[i])),ll=sum(g.map(i=>r.l[i])),mm=Math.max(0,r.gn[j]-vv-ll);
+  [[vv,CV],[ll,CL2],[mm,CM]].forEach(([q,c])=>{const ww=Math.min(bw*q/Ap,bx+bw-x);if(ww>0)svg('rect',{x,y,width:ww,height:14,fill:c},s);x+=Math.max(0,ww)});
+  if(L!=null)tick(bx+Math.min(bw,bw*L/Ap),y,lk==='max'?r.gn[j]<=L:r.gn[j]>=L);
+  if(r.gn[j]>0)tri(bx+Math.min(bw,bw*r.gNeed[j]/Ap),y,r.glv[j]>=r.gNeed[j])});
+ y+=38;const Bn=r.bedRule==='e'?2*r.Ap:r.bedRule==='f'?r.Ap:null,Bv=Number.isFinite(r.B)?r.B:0,sc=Math.max(1,Bv,Bn||0)*1.15;
+ svg('text',{x:bx,y,'font-size':14,fill:P.ink,text:`Bedrooms B: ${Number.isFinite(r.B)?r.B:'? (enter 4+ BR size)'}${Bn!=null?`  (min ${Bn})`:'  (not checked)'}`},s);y+=6;
+ svg('rect',{x:bx,y,width:bw,height:14,rx:3,fill:TR},s);if(Bv>0)svg('rect',{x:bx,y,width:bw*Bv/sc,height:14,fill:P.series[1]},s);
+ if(Bn!=null)tick(bx+bw*Bn/sc,y,Number.isFinite(r.B)&&r.B>=Bn);
+ y+=40;svg('text',{x:22,y,'font-size':15,fill:P.ink,text:`Very-low ${r.V} · other low ${r.Lt-r.V} · moderate ${Math.max(0,r.Mt)}`},s);
  y+=22;svg('text',{x:22,y,'font-size':15,fill:P.mute,text:`Market units ${f(r.mkt,0)} · effective set-aside ${f(r.eff*100,1)}%`},s);
- if(r.age){y+=22;svg('text',{x:22,y,'font-size':15,fill:P.warn,text:'Age-restricted: bedroom limits not applied'},s)}
- AK.legend($('#legend'),[[CV,'Very-low income (≤30% of median)'],[CL,'Other low income (≤50%)'],[CM,'Moderate income (≤80%)'],[CK,'Market-rate unit'],[P.ok,'Bedroom limit tick (red if missed)']]);
+ AK.legend($('#legend'),[[CV,'Very-low income (≤30% of median)'],[CL2,'Other low income (≤50%)'],[CM,'Moderate income (≤80%)'],[CK,'Market-rate unit'],[P.ok,'Bedroom limit tick (red if missed)'],[P.ok,'Triangle: low + very-low minimum']]);
 }
 
 /* ---------- live proof (Part 1) ---------- */
-function live(S,r){const st=[
- {t:'Set-aside before rounding',tex:`A^*=\\frac{N\\,p}{100}=\\frac{${r.N}\\times${tf(r.p,1)}}{100}=${tf(r.As,2)}\\ \\text{du}`,x:`${S.ten==='sale'?'For-sale':'Rental'} set-aside p = ${f(r.p,1)}%.`},
- {t:'Fraction rule',tex:`A=${S.round==='up'?'\\lceil A^*\\rceil':S.round==='near'?'\\lfloor A^*+\\tfrac12\\rfloor':'\\lfloor A^*\\rfloor'}=${r.A}\\ \\text{du}`,x:`${RND[S.round]}.${r.pil>EPS?` Fraction ${f(r.pil,2)} unit to be paid in lieu (if the ordinance provides).`:''}`},
- {t:'Bedroom limits on the proposed affordable units',tex:`A_p=${r.Ap}:\\ n_1\\le\\lfloor${tf(S.r1/100,2)}\\times${r.Ap}\\rfloor=${r.q.max1},\\ \\ n_2\\ge\\lceil${tf(S.r2/100,2)}\\times${r.Ap}\\rceil=${r.q.min2},\\ \\ n_3\\ge\\lceil${tf(S.r3/100,2)}\\times${r.Ap}\\rceil=${r.q.min3}`,x:S.mix==='prop'?'Proposed mix entered.':'Minimum compliant mix built by the calculator.'},
- {t:'Proposed mix',tex:`(n_1,n_2,n_3)=(${r.n.join(',')})\\quad ${r.age?'\\text{(age-restricted: not checked)}':`${r.n[0]}${r.bedOk.c1?'\\le':'>'}${r.q.max1},\\ ${r.n[1]}${r.bedOk.c2?'\\ge':'<'}${r.q.min2},\\ ${r.n[2]}${r.bedOk.c3?'\\ge':'<'}${r.q.min3}`}`},
- {t:'Low income units by bedroom size',tex:`L_i=\\lceil${tf(r.lam,2)}\\,n_i\\rceil=(${r.L.join(',')}),\\quad L=${r.Lt}`,x:'Moderate income units are the remainder: '+r.Mi.join(', ')+` (total ${r.Mt}).`},
- {t:'Very-low income units',tex:`V=\\lceil${tf(S.vliPct/100,2)}\\times${r.Ap}\\rceil=${r.V}\\ \\Rightarrow\\ v_i=(${r.Vi.join(',')})`,x:'Counted within the low income units; spread by largest remainder.'},
- {t:'Count check',tex:`A_p=${r.Ap}\\ ${r.countOk?'\\ge':'<'}\\ A=${r.A},\\qquad \\frac{A_p}{N}=\\frac{${r.Ap}}{${r.N}}=${tf(r.eff*100,1)}\\%`},
- {t:'Market units',tex:`N-A_p=${r.N}-${r.Ap}=${r.N-r.Ap}`}];
+function live(S,r){const t=x=>tf(x,2),c=id=>r.C.find(q=>q.id===id),mk=q=>q?(q.ok===true?'\\checkmark':q.ok===false?'\\times':'?'):'';
+ const st=[
+ {t:'Set-aside before rounding (ordinance)',tex:`A^*=\\frac{N\\,p}{100}=\\frac{${r.N}\\times${tf(r.p,1)}}{100}=${tf(r.As,2)}\\ \\text{du}`,x:`${S.ten==='sale'?'For-sale':'Rental'} set-aside p = ${f(r.p,1)}% (ordinance sample; not a UHAC value).`},
+ {t:'Fraction rule (ordinance)',tex:`A=${r.round==='up'?'\\lceil A^*\\rceil':r.round==='near'?'\\lfloor A^*+\\tfrac12\\rfloor':'\\lfloor A^*\\rfloor'}=${r.A}\\ \\text{du}`,x:`${RND[r.round]}.${r.pil>EPS?` Fraction ${f(r.pil,2)} unit to be paid in lieu (if the ordinance provides).`:''}`},
+ {t:r.auto?'Suggested allocation (generated)':'Proposed allocation (entered)',tex:`(u_E,u_1,u_2,u_3,u_{4+})=(${r.u.join(',')}),\\quad A_p=${r.Ap}`,x:r.auto?`Built for the ${CSH[r.cat]} category from A = ${r.A}; see Method 6.`:`Category: ${CAT[r.cat]}.${r.legacy?' Migrated from older inputs that grouped Eff/1 BR and 3 BR+; confirm the split.':''}`},
+ {t:'Bedrooms',tex:Number.isFinite(r.B)?`B=u_1+2u_2+3u_3+b\\,u_{4+}=${r.u[1]}+2(${r.u[2]})+3(${r.u[3]})+${r.b4ok?r.b4:4}(${r.u[4]})=${r.B}`:`B=\\ ?\\quad(u_{4+}=${r.u[4]}\\text{, bedrooms per unit not entered})`,x:'Efficiencies have no bedroom.'}];
+ if(r.bedRule==='e'){const e3=0.2*r.Ap,e4=0.3*r.Ap;
+  st.push({t:`Family bedroom rules, ${UR}(e)1–2`,tex:`B=${Number.isFinite(r.B)?r.B:'?'}\\ ${c('(e)1').ok?'\\ge':'<'}\\ 2A_p=${2*r.Ap}\\ ${mk(c('(e)1'))},\\qquad u_2+u_3=${r.u[2]+r.u[3]}\\ ${c('(e)2').ok?'\\ge':'<'}\\ \\lceil0.5\\times${r.Ap}\\rceil=${cu(0.5*r.Ap)}\\ ${mk(c('(e)2'))}`,x:'Rounded up, (b)3.'});
+  st.push({t:`Family bedroom rules, ${UR}(e)3–5 (either-way rounding)`,tex:`u_E+u_1=${r.gn[0]}${c('(e)3').ok?'\\le':'>'}\\lceil${t(e3)}\\rceil=${cu(e3)}\\ ${mk(c('(e)3'))},\\quad u_2=${r.u[2]}${c('(e)4').ok?'\\ge':'<'}\\lfloor${t(e4)}\\rfloor=${fl(e4)}\\ ${mk(c('(e)4'))},\\quad u_3=${r.u[3]}${c('(e)5').ok?'\\ge':'<'}\\lfloor${t(e3)}\\rfloor=${fl(e3)}\\ ${mk(c('(e)5'))}`,x:'A maximum is met if at most the rounded-up value; a minimum if at least the rounded-down value (Part 2, item 4). 4+ BR units do not count toward the 3 BR minimum.'})}
+ else if(r.bedRule==='f')st.push({t:`Age-restricted / supportive bedroom rule, ${UR}(f)`,tex:`B=${Number.isFinite(r.B)?r.B:'?'}\\ ${c('(f)').ok?'\\ge':'<'}\\ A_p=${r.Ap}\\ ${mk(c('(f)'))}${r.Ap>=20?`,\\qquad u_2=${r.u[2]}\\ ${c('(f) 5%').ok?'\\ge':'<'}\\ \\lceil0.05\\times${r.Ap}\\rceil=${cu(0.05*r.Ap)}\\ ${mk(c('(f) 5%'))}`:''}`,x:r.Ap>=20?'20 or more restricted units: two-bedroom units at least 5%.':'Fewer than 20 restricted units: no 2 BR minimum.'});
+ else st.push({t:'Bedroom rule',tex:'\\text{not applied}',x:r.cat==='mixed'?'Mixed categories: (e) and (f) apply to each category separately.':'Supportive units whose sponsoring program determines the unit arrangement are excepted from (f).'});
+ st.push({t:`Income distribution, ${UR}(g)1–5`,tex:`L=${r.Lt}\\ ${c('(g)1').ok?'\\ge':'<'}\\ \\lceil0.5\\times${r.Ap}\\rceil=${r.g1};\\quad L_j=(${r.glv.join(',')})\\ \\text{vs}\\ (${r.gNeed.join(',')})`,x:`Classes Eff/1 BR, 2 BR, 3 BR, 4+ BR with (${r.gn.join(', ')}) units. Minimums are 50% rounded down for (g)2, 3, 5 (either way allowed) and rounded up for (g)4. L counts low and very-low units.`});
+ st.push({t:`Very-low spread, ${UR}(g)6`,tex:`v_i^*=V\\,\\frac{u_i}{A_p}=(${r.vs.map(t).join(',')}),\\quad v_i=(${r.v.join(',')})\\ ${mk(c('(g)6'))}`,x:`V = ${r.V}. Each v<sub>i</sub> must be the floor or ceiling of its share.`});
+ if(r.vp>0)st.push({t:'Very-low share (municipal allocation input)',tex:`V=${r.V}\\ ${c('(c)3 input').ok?'\\ge':'<'}\\ \\lceil${tf(r.vp/100,3)}\\times${r.Ap}\\rceil=${r.Vreq}`,x:`${UR}(c)3 sets 13% across the municipality, half for families with children. The project value is an input.`});
+ st.push({t:'Count check',tex:`A_p=${r.Ap}\\ ${r.countOk?'\\ge':'<'}\\ A=${r.A},\\qquad \\frac{A_p}{N}=\\frac{${r.Ap}}{${r.N}}=${tf(r.eff*100,1)}\\%`});
+ st.push({t:'Market units',tex:`N-A_p=${r.N}-${r.Ap}=${r.N-r.Ap}`});
  AK.steps($('#live'),st)}
 
 /* ---------- charts ---------- */
 function cfgA(P){const S=APP.S,r=APP.R,p=r.p/100,hi=Math.max(40,Math.ceil(r.N*1.6/10)*10),xs=[];for(let x=0;x<=hi;x++)xs.push(x);
- const mk=(m,c,dash,lab)=>({label:lab,data:xs.map(x=>({x,y:rnd(x*p,m)})),borderColor:c,borderWidth:m===S.round?3:1.6,borderDash:dash,stepped:true,pointRadius:0});
+ const mk=(m,c,dash,lab)=>({label:lab,data:xs.map(x=>({x,y:rnd(x*p,m)})),borderColor:c,borderWidth:m===r.round?3:1.6,borderDash:dash,stepped:true,pointRadius:0});
  const o=AK.chartBase(P,'Total units in development N','Affordable units A');o.scales.x.min=0;o.scales.x.max=hi;o.scales.y.min=0;
  return{type:'line',data:{datasets:[mk('up',P.series[0],[],'Round up'),mk('near',P.gold,[6,4],'Nearest'),mk('down',P.series[2],[2,3],'Round down'),
   {label:'Exact p·N',data:[{x:0,y:0},{x:hi,y:hi*p}],borderColor:P.mute,borderWidth:1,pointRadius:0},
   {label:'This development',type:'scatter',data:[{x:r.N,y:r.A}],backgroundColor:P.bad,pointRadius:7}]},options:o}}
-function cfgD(P){const r=APP.R,CV=P.dark?'#c0485a':'#8e2638';const o=AK.chartBase(P,'','Affordable units');o.scales.x={type:'category',stacked:true,ticks:{color:P.mute},grid:{display:false},border:{color:P.line}};o.scales.y.stacked=true;o.scales.y.beginAtZero=true;
- return{type:'bar',data:{labels:BR,datasets:[{label:'Very-low',data:r.Vi,backgroundColor:CV,stack:'a'},{label:'Other low',data:r.L.map((l,i)=>l-r.Vi[i]),backgroundColor:P.series[0],stack:'a'},{label:'Moderate',data:r.Mi,backgroundColor:P.gold,stack:'a'},
-  {label:'UHAC limit (max for 1 BR, min for 2 and 3 BR)',type:'line',data:[r.q.max1,r.q.min2,r.q.min3],showLine:false,pointStyle:'line',pointRadius:62,pointHoverRadius:62,pointBorderWidth:4,borderColor:P.ink,backgroundColor:P.ink}]},options:o}}
+function cfgD(P){const r=APP.R,CV=P.dark?'#c0485a':'#8e2638';const o=AK.chartBase(P,'','Restricted units');o.scales.x={type:'category',stacked:true,ticks:{color:P.mute},grid:{display:false},border:{color:P.line}};o.scales.y.stacked=true;o.scales.y.beginAtZero=true;
+ const gs=a=>GM.map(g=>sum(g.map(i=>a[i])));
+ return{type:'bar',data:{labels:GR,datasets:[{label:'Very-low',data:gs(r.v),backgroundColor:CV,stack:'a',order:2},{label:'Other low',data:gs(r.l),backgroundColor:P.series[0],stack:'a',order:2},{label:'Moderate',data:gs(r.m).map(x=>Math.max(0,x)),backgroundColor:P.gold,stack:'a',order:2},
+  {label:'Bedroom limit (max for Eff/1 BR, min otherwise)',type:'line',data:r.lim,showLine:false,pointStyle:'line',pointRadius:44,pointHoverRadius:44,pointBorderWidth:4,borderColor:P.ink,backgroundColor:P.ink,stack:'lim',order:0},
+  {label:'Low + very-low minimum (g)',type:'line',data:r.gNeed.map((x,j)=>r.gn[j]>0?x:null),showLine:false,pointStyle:'line',pointRadius:22,pointHoverRadius:22,pointBorderWidth:4,borderColor:P.ok,backgroundColor:P.ok,stack:'inc',order:0}]},options:o}}
+
+/* ---------- allocation table (custom inputs) ---------- */
+let UPD=null;
+function buildMix(S){const el=$('#inMix');
+ el.innerHTML=`<p class="hint" id="mixCap"></p><table class="rows ah"><thead><tr><th scope="col">Bedrooms</th><th scope="col">Units</th><th scope="col">Very-low</th><th scope="col">Low</th><th scope="col" class="r">Mod.</th></tr></thead><tbody>${CL.map((c,i)=>`<tr><th scope="row">${c}</th>${['u','v','l'].map(k=>`<td><input type="number" min="0" step="1" inputmode="numeric" data-k="${k}${i}" aria-label="${c}: ${k==='u'?'restricted units':k==='v'?'very-low income units':'low income units, not very-low'}"></td>`).join('')}<td class="r" data-m="${i}">-</td></tr>`).join('')}</tbody><tfoot><tr><th scope="row">Total</th><td class="r" data-t="u"></td><td class="r" data-t="v"></td><td class="r" data-t="l"></td><td class="r" data-t="m"></td></tr></tfoot></table>
+ <button class="btn alt mini" id="useSug" type="button" hidden>Copy this suggestion into the proposed allocation</button>`;
+ el.addEventListener('input',e=>{const t=e.target;if(!t.dataset||!t.dataset.k)return;const raw=t.value.trim();let v=null;
+  if(raw!==''){const x=parseFloat(raw);if(!Number.isFinite(x)||x<0){t.setAttribute('aria-invalid','true');return}v=Math.floor(x)}
+  t.setAttribute('aria-invalid','false');S[t.dataset.k]=v;S.legacy=false;UPD&&UPD()});
+ $('#useSug').addEventListener('click',()=>{const r=APP.R;if(!r)return;I5.forEach(i=>{S['u'+i]=r.u[i];S['v'+i]=r.v[i];S['l'+i]=r.l[i]});S.mix='prop';S.legacy=false;UPD&&UPD();AK.toast('Suggestion copied; edit it as the proposed allocation')})}
+function syncMix(S,r){const auto=S.mix==='auto';
+ $('#mixCap').textContent=auto?'Suggested allocation (generated, read-only).':'Proposed allocation: units, then how many are very-low and other low income. Moderate is the rest.';
+ document.querySelectorAll('#inMix input[data-k]').forEach(n=>{const k=n.dataset.k,i=+k.slice(1);n.disabled=auto;
+  if(auto)n.value=k[0]==='u'?r.u[i]:k[0]==='v'?r.v[i]:r.l[i];else if(document.activeElement!==n)n.value=isNum(S[k])?S[k]:''});
+ I5.forEach(i=>{const c=$(`#inMix [data-m="${i}"]`);c.textContent=r.m[i];c.style.color=r.m[i]<0?'var(--bad)':''});
+ [['u',r.Ap],['v',r.V],['l',r.Lt-r.V],['m',r.Mt]].forEach(([k,x])=>$(`#inMix [data-t="${k}"]`).textContent=x);
+ $('#useSug').hidden=!auto}
+function migrate(S){if(!isOld(S))return;const M=mig(S);Object.keys(S).forEach(k=>{if(!(k in M))delete S[k]});Object.assign(S,M)}
 
 /* ---------- app ---------- */
 const APP=AK.app({key:'planning.affordable-setaside',
- defaults:{proj:'Sample 126-unit garden apartment inclusionary site',by:'',N:126,ten:'rent',pSale:20,pRent:15,round:'up',vliPct:13,lowPct:50,r1:20,r2:30,r3:20,age:false,mix:'prop',n1:3,n2:12,n3:4},
+ defaults:{proj:'Sample 126-unit garden apartment inclusionary site',by:'',N:126,ten:'rent',pSale:20,pRent:15,round:'up',cat:'family',sponsor:false,vliPct:13,mix:'prop',
+  u0:0,u1:3,u2:12,u3:4,u4:0,v0:0,v1:0,v2:2,v3:1,v4:0,l0:0,l1:2,l2:4,l3:1,l4:0,b4:4,legacy:false},
  forms:{
-  '#inDev':[{k:'N',label:'Total dwelling units N',unit:'du',type:'range',min:0,max:5000,smin:0,smax:400,step:1,hint:'Market and affordable units together.'},
-   {k:'ten',label:'Affordable units are',type:'seg',options:[['rent','Rental'],['sale','For-sale']]}],
+  '#inDev':[{k:'N',label:'Total dwelling units N',unit:'du',type:'range',min:0,max:5000,smin:0,smax:400,step:1,hint:'Market and restricted units together.'},
+   {k:'ten',label:'Restricted units are',type:'seg',options:[['rent','Rental'],['sale','For-sale']]}],
   '#inSet':[{grid:2,fields:[{k:'pSale',label:'For-sale set-aside',unit:'%',type:'number',min:0,max:100,step:0.5},{k:'pRent',label:'Rental set-aside',unit:'%',type:'number',min:0,max:100,step:0.5}]},
-   {html:'<p class="note">Typical NJ ordinance values are 20% for-sale and 15% rental. Sample only; use the governing ordinance or settlement.</p>'},
-   {k:'round',label:'Fraction rule',type:'select',options:Object.entries(RND)}],
-  '#inInc':[{grid:2,fields:[{k:'vliPct',label:'Very-low income (≤30%)',unit:'%',type:'number',min:0,max:100,step:1},{k:'lowPct',label:'Low income per bedroom size',unit:'%',type:'number',min:0,max:100,step:1}]},
-   {html:'<p class="note">13% very-low: N.J.S.A. 52:27D-329.1. At least 50% low income within each bedroom size: long-standing UHAC rule; confirm against the current N.J.A.C. 5:80-26.</p>'}],
-  '#inBed':[{grid:3,fields:[{k:'r1',label:'Eff + 1 BR max',unit:'%',type:'number',min:0,max:100,step:1},{k:'r2',label:'2 BR min',unit:'%',type:'number',min:0,max:100,step:1},{k:'r3',label:'3 BR min',unit:'%',type:'number',min:0,max:100,step:1}]},
-   {html:'<p class="note">UHAC family-housing values; confirm against the current rule.</p>'},
-   {k:'age',label:'Age-restricted units (bedroom limits not applied)',type:'check'},
-   {k:'mix',label:'Affordable bedroom mix',type:'seg',options:[['prop','Enter proposed'],['auto','Minimum compliant']]},
-   {grid:3,show:S=>S.mix==='prop',fields:[{k:'n1',label:'Eff / 1 BR',unit:'du',type:'number',min:0,max:5000,step:1},{k:'n2',label:'2 BR',unit:'du',type:'number',min:0,max:5000,step:1},{k:'n3',label:'3 BR+',unit:'du',type:'number',min:0,max:5000,step:1}]}]},
+   {html:'<p class="note">Ordinance sample, not a statewide rule: 20% for-sale and 15% rental are typical NJ values. Use the governing ordinance or settlement.</p>'},
+   {k:'round',label:'Fraction rule (ordinance)',type:'select',options:Object.entries(RND),hint:'Rounds the set-aside count only. UHAC distribution rounding is separate and applied in the checks.'}],
+  '#inCat':[{k:'cat',label:'Restricted units in this run',type:'select',options:Object.entries(CAT)},
+   {k:'sponsor',label:'Sponsoring program determines the unit arrangement',type:'check',show:S=>S.cat==='supp',hint:'Excepts these supportive units from the (f) bedroom rule.'},
+   {html:'<p class="note">Family: §5:80-26.4(e). Age-restricted or supportive: (f). Income distribution (g) applies to each category and to the aggregate; use "mixed" with the combined counts for the aggregate. The Division may waive or alter (e)–(g) under (l).</p>'}],
+  '#inInc':[{k:'vliPct',label:'Project very-low share (municipal allocation)',unit:'%',type:'number',min:0,max:100,step:1,hint:'Not a per-project statutory rule. §5:80-26.4(c)3 sets 13% of restricted units municipality-wide, at least half for families with children; a municipality may require it per development. 0 skips the check.'}],
+  '#inBed':[{k:'mix',label:'Allocation',type:'seg',options:[['prop','Check proposed'],['auto','Suggest minimum']]},
+   {k:'b4',label:'Bedrooms per 4+ BR unit',unit:'BR',type:'number',min:4,max:12,step:1,show:S=>S.mix!=='auto',hint:'Average if the 4+ BR units differ. Used for the bedroom total only; 4+ BR units do not count as 3 BR.'},
+   {html:'<p class="note">Rounding, §5:80-26.4(b)3: round up unless stated. (e)3, (e)4, (e)5 and (g)2, (g)3, (g)5 may be rounded either way, so a count passes if it meets the limit under either rounding.</p>'}]},
+ setup(S,update){UPD=update;migrate(S);buildMix(S)},
+ onSync(S){migrate(S)},
  calc,
  render(S,r){
   $('#rv').textContent=f(r.A,0);$('#ru').textContent=r.A===1?'unit':'units';
-  $('#rs').textContent=r.N?`${f(r.p,1)}% × ${f(r.N,0)} = ${f(r.As,2)} · proposed ${r.Ap}`:'Enter the total units';
-  const W=[];
+  $('#rs').textContent=r.N?`${f(r.p,1)}% × ${f(r.N,0)} = ${f(r.As,2)} · ${r.auto?'suggested':'proposed'} ${r.Ap}`:'Enter the total units';
+  syncMix(S,r);
+  const W=[],bad=t=>W.push({t,cls:'bad'}),c=id=>r.C.find(q=>q.id===id),miss=id=>c(id)&&c(id).ok===false;
   if(!r.N)W.push('Enter the total number of dwelling units.');
-  else{if(!r.countOk)W.push({t:`Proposed ${r.Ap} affordable units is ${r.A-r.Ap} short of the ${r.A} required. Add units to the bedroom mix.`,cls:'bad'});
-   if(r.overN)W.push({t:`Proposed ${r.Ap} affordable units exceeds the ${r.N} total units. Check the inputs.`,cls:'bad'});
-   if(!r.age){if(!r.bedOk.c1)W.push({t:`Efficiency/1 BR units ${r.n[0]} exceed the ${r.q.max1} allowed (${f(S.r1,0)}% of ${r.Ap}). Convert ${r.n[0]-r.q.max1} to 2 or 3 BR.`,cls:'bad'});
-    if(!r.bedOk.c2)W.push({t:`2 BR units ${r.n[1]} are below the ${r.q.min2} minimum (${f(S.r2,0)}% of ${r.Ap}). Add ${r.q.min2-r.n[1]}.`,cls:'bad'});
-    if(!r.bedOk.c3)W.push({t:`3 BR units ${r.n[2]} are below the ${r.q.min3} minimum (${f(S.r3,0)}% of ${r.Ap}). Add ${r.q.min3-r.n[2]}.`,cls:'bad'});
-    if(!r.feas)W.push(`With ${r.Ap} affordable unit${r.Ap===1?'':'s'} the 2 BR and 3 BR minimums (${r.q.min2} + ${r.q.min3}) cannot both be met. Ask the municipal housing liaison how the rule is applied.`)}
+  else{
+   if(r.legacy)W.push('Loaded from older saved inputs or a link that grouped efficiency with 1 BR and 3 BR with 4+ BR. They are entered here as 1 BR and 3 BR, with the income split the old page assigned. Edit the allocation table to confirm the actual split.');
+   r.badRows.forEach(i=>bad(`${CL[i]}: very-low ${r.v[i]} + low ${r.l[i]} exceed the ${r.u[i]} units. Correct the row.`));
+   if(!r.countOk)bad(`${r.auto?'Suggested':'Proposed'} ${r.Ap} restricted units is ${r.A-r.Ap} short of the ${r.A} required. Add units to the allocation.`);
+   if(r.overN)bad(`Proposed ${r.Ap} restricted units exceeds the ${r.N} total units. Check the inputs.`);
+   if(r.u[4]>0&&!r.b4ok)W.push('Enter the bedrooms per 4+ BR unit; the bedroom total B cannot be computed without it.');
+   const B=r.B,Ap=r.Ap;
+   if(miss('(e)1'))bad(`Bedrooms ${B} are below the ${2*Ap} minimum, twice the ${Ap} restricted units (${UR}(e)1). Each efficiency is 2 bedrooms short and each 1 BR 1 short; each 3 BR adds 1 and each 4+ BR adds ${r.b4-2}. Short by ${2*Ap-B}.`);
+   if(miss('(e)2'))bad(`2 BR + 3 BR units ${r.u[2]+r.u[3]} are below ${cu(0.5*Ap)}, 50% of ${Ap} rounded up (${UR}(e)2). 4+ BR units do not count.`);
+   if(miss('(e)3'))bad(`Efficiency/1 BR units ${r.gn[0]} exceed 20% of ${Ap} = ${f(0.2*Ap,2)}, even rounded up to ${cu(0.2*Ap)} (${UR}(e)3). Convert ${r.gn[0]-cu(0.2*Ap)} to 2 or 3 BR.`);
+   if(miss('(e)4'))bad(`2 BR units ${r.u[2]} are below 30% of ${Ap} = ${f(0.3*Ap,2)}, even rounded down to ${fl(0.3*Ap)} (${UR}(e)4). Add ${fl(0.3*Ap)-r.u[2]}.`);
+   if(miss('(e)5'))bad(`3 BR units ${r.u[3]} are below 20% of ${Ap} = ${f(0.2*Ap,2)}, even rounded down to ${fl(0.2*Ap)} (${UR}(e)5). Add ${fl(0.2*Ap)-r.u[3]}${r.u[4]?'; 4+ BR units do not count toward it':''}.`);
+   if(miss('(f)'))bad(`Bedrooms ${B} are below the ${Ap} restricted units (${UR}(f)). Pair each efficiency with a 2 BR unit, or use 1 BR units.`);
+   if(miss('(f) 5%'))bad(`2 BR units ${r.u[2]} are below ${cu(0.05*Ap)}, 5% of ${Ap} rounded up, required with 20 or more age-restricted or supportive units (${UR}(f)).`);
+   if(miss('(g)1'))bad(`Low and very-low units ${r.Lt} are below ${r.g1}, 50% of ${Ap} rounded up (${UR}(g)1).`);
+   [['(g)2',0],['(g)3',1],['(g)4',2],['(g)5',3]].forEach(([id,j])=>{if(miss(id))bad(`${GR[j]}: ${r.glv[j]} of ${r.gn[j]} units are low or very-low; at least ${r.gNeed[j]} needed (50%, ${j===2?'rounded up':'either way'}; ${UR}${id}). Add ${r.gNeed[j]-r.glv[j]}.`)});
+   if(miss('(g)6'))bad(`Very-low units are not spread in proportion to bedroom counts (${UR}(g)6): ${I5.filter(i=>!r.vOk[i]).map(i=>`${CL[i]} has ${r.v[i]}, share ${f(r.vs[i],2)}`).join('; ')}. Use the floor or ceiling of each share.`);
+   if(miss('(c)3 input'))bad(`Very-low units ${r.V} are below ${r.Vreq}, the ${f(r.vp,1)}% municipal allocation entered (${UR}(c)3).`);
+   if(r.cat==='mixed')W.push('Mixed categories: this run checks the aggregate income distribution (g) only. Run each category (family, age-restricted, supportive) separately for (e) or (f) and its own (g).');
+   if(r.sponsor)W.push('Supportive units whose sponsoring program sets the unit arrangement are excepted from (f); the bedroom total is not checked.');
+   if(r.cat==='age'&&r.V>0)W.push(`Age-restricted very-low units count toward the municipal 13% but not toward the half that must be available to families with children (${UR}(c)3).`);
+   if(r.cat==='supp'&&r.V>0)W.push(`Confirm whether these very-low units are available to families with children; at least half of the municipality's very-low units must be (${UR}(c)3).`);
+   if(r.Ap>0&&r.Ap<=4)W.push(`With ${r.Ap} restricted unit${r.Ap===1?'':'s'} this is a small development: the bedroom distribution may be calculated on the aggregate of the municipality's small developments (${UR}(b)1).`);
    if(r.pil>EPS)W.push(`Fraction ${f(r.pil,2)} unit not built: confirm the ordinance's payment-in-lieu for fractional units.`);
-   if(S.round==='up'&&r.A-r.As>0.5)W.push(`Rounding up adds ${f(r.A-r.As,2)} unit; effective set-aside ${f(r.effReq*100,1)}% against ${f(r.p,1)}%.`);
-   if(r.Lt>Math.ceil(r.lam*r.Ap-EPS))W.push(`The per-size rule needs ${r.Lt} low income units, ${r.Lt-Math.ceil(r.lam*r.Ap-EPS)} more than ${f(r.lam*100,0)}% of the total, because some bedroom groups are odd-sized.`);
+   if(r.round==='up'&&r.A-r.As>0.5)W.push(`Rounding up adds ${f(r.A-r.As,2)} unit; effective set-aside ${f(r.effReq*100,1)}% against ${f(r.p,1)}%.`);
    if(r.N>0&&r.N<5)W.push('Many ordinances apply the set-aside only to developments of 5 or more units. Check the threshold.');
-   if(r.ok)W.push({t:`${r.Ap} affordable units meet the ${r.A}-unit set-aside${r.age?'':' and the bedroom distribution'}: ${r.V} very-low, ${r.Lt-r.V} other low, ${r.Mt} moderate.`,cls:'ok'})}
+   if(r.ok)W.push({t:`${r.Ap} restricted units meet the ${r.A}-unit set-aside and the ${r.bedRule==='e'?'(e)':r.bedRule==='f'?'(f)':''}${r.bedRule==='none'?'':' and '}(g) numerical checks: ${r.V} very-low, ${r.Lt-r.V} other low, ${r.Mt} moderate.`,cls:'ok'});
+   W.push(`Numerical screen only. Compliance certification, the housing element and fair share plan, and Division waivers or alterations under ${UR}(l) govern; (e)–(g) must also hold for all restricted units in the municipality.`)}
   AK.warns($('#warns'),W);
-  const st=$('#rst');st.hidden=!r.N;st.className='status '+(r.ok?'ok':'bad');st.textContent=r.ok?'Meets set-aside and distribution':'Does not meet';
-  AK.kpis($('#kpis'),[{l:'Unrounded set-aside',v:f(r.As,2),u:'du'},{l:'Proposed affordable',v:f(r.Ap,0),u:'du',cls:r.N?(r.countOk?'ok':'bad'):''},{l:'Very-low income',v:f(r.V,0),u:'du'},{l:'Low income (incl. VLI)',v:f(r.Lt,0),u:'du'},
-   {l:'Moderate income',v:f(r.Mt,0),u:'du'},{l:'Effective set-aside',v:f(r.eff*100,1),u:'%'},{l:'Market units',v:f(r.mkt,0),u:'du'},{l:'Bedroom distribution',v:r.age?'n/a':r.bedPass?'Meets':'Fails',cls:r.age?'':r.bedPass?'ok':'bad'}]);
+  const st=$('#rst');st.hidden=!r.N;st.className='status '+r.st.cls;st.textContent=r.st.t;
+  const chk=(ok)=>ok===null?'n/a':ok?'Met':'Fails';
+  AK.kpis($('#kpis'),[{l:'Unrounded set-aside',v:f(r.As,2),u:'du'},{l:r.auto?'Suggested restricted':'Proposed restricted',v:f(r.Ap,0),u:'du',cls:r.N?(r.countOk&&!r.overN?'ok':'bad'):''},
+   {l:'Bedrooms B',v:Number.isFinite(r.B)?f(r.B,0):'-',u:r.bedRule==='e'?`min ${2*r.Ap}`:r.bedRule==='f'?`min ${r.Ap}`:''},{l:'Very-low income',v:f(r.V,0),u:'du'},{l:'Low incl. very-low',v:f(r.Lt,0),u:'du'},
+   {l:'Moderate income',v:f(Math.max(0,r.Mt),0),u:'du'},{l:'Effective set-aside',v:f(r.eff*100,1),u:'%'},{l:'Market units',v:f(r.mkt,0),u:'du'},
+   {l:`Bedroom rule ${r.bedRule==='none'?'':'('+r.bedRule+')'}`,v:r.C.some(q=>q.grp==='bed'&&q.ok===null)?'?':chk(r.bedOk),cls:r.bedOk===null?'':r.bedOk?'ok':'bad'},{l:'Income rule (g)',v:chk(r.incOk),cls:r.incOk?'ok':'bad'}]);
   draw(S,r)},
  heavy(S,r){live(S,r);AK.chart('cA',cfgA);AK.chart('cD',cfgD)},
- scenarios:{cols:[['Units',(S,r)=>r.N],['Set-aside',(S,r)=>f(r.p,1)+'%'],['Required',(S,r)=>r.A],['Proposed',(S,r)=>r.Ap],['1/2/3 BR',(S,r)=>r.n.join(' / ')],['VLI/low/mod',(S,r)=>`${r.V} / ${r.Lt} / ${r.Mt}`],['Status',(S,r)=>r.ok?'Meets':'Fails']]},
+ scenarios:{cols:[['Units',(S,r)=>r.N],['Set-aside',(S,r)=>f(r.p,1)+'%'],['Required',(S,r)=>r.A],['Proposed',(S,r)=>r.Ap],['Category',(S,r)=>CSH[r.cat]],['E/1/2/3/4+ BR',(S,r)=>r.u.join(' / ')],
+  ['Bedrooms',(S,r)=>Number.isFinite(r.B)?r.B:'-'],['VLI/low/mod',(S,r)=>`${r.V} / ${r.Lt-r.V} / ${Math.max(0,r.Mt)}`],['Status',(S,r)=>r.ok?'Checks met':r.st.cls==='bad'?'Fails':'Caution']]},
  async pdf(S,r){const fig=await AK.svgPNG($('#ufig'),1200);const a=await AK.chartPNG(cfgA,640,280),d=await AK.chartPNG(cfgD,640,280);
-  return{title:'Affordable Housing Set-Aside',short:'Affordable set-aside | N.J.A.C. 5:80-26',filename:`Affordable set-aside ${S.proj||''}`,
-   headline:{label:'Affordable units required',value:`A = ${r.A} units`,side:[`${f(r.p,1)}% of ${r.N} units (${S.ten==='sale'?'for-sale':'rental'})`,`Proposed ${r.Ap}: VLI ${r.V}, low ${r.Lt}, mod ${r.Mt}`,r.ok?'Meets set-aside and distribution':'Does not meet']},
-   sections:[{h:'Inputs',kv:[['Total dwelling units',String(r.N)],['Tenure of affordable units',S.ten==='sale'?'For-sale':'Rental'],['Set-aside (for-sale / rental)',`${f(S.pSale,1)}% / ${f(S.pRent,1)}%`],['Fraction rule',RND[S.round]],
-     ['Very-low income share',`${f(S.vliPct,0)}% of affordable units`],['Low income share per bedroom size',`${f(S.lowPct,0)}%`],['Bedroom limits',`Eff+1BR max ${f(S.r1,0)}%, 2BR min ${f(S.r2,0)}%, 3BR min ${f(S.r3,0)}%`],['Age-restricted',r.age?'Yes (bedroom limits not applied)':'No'],['Bedroom mix',S.mix==='prop'?'Proposed':'Minimum compliant (calculated)']]},
-    {h:'Distribution of affordable units',table:{head:[['Bedrooms','Units','Very-low','Other low','Moderate','UHAC limit']],body:[0,1,2].map(i=>[BR[i],String(r.n[i]),String(r.Vi[i]),String(r.L[i]-r.Vi[i]),String(r.Mi[i]),i===0?`max ${r.q.max1}`:`min ${i===1?r.q.min2:r.q.min3}`]),foot:[['Total',String(r.Ap),String(r.V),String(r.Lt-r.V),String(r.Mt),`required ${r.A}`]]},right:[1,2,3,4]},
-    fig&&{h:'Unit diagram',image:fig,caption:'Every unit in the development (schematic). Affordable units coloured by income tier and numbered by bedrooms; bars compare the affordable mix with the UHAC limits.',maxH:240},
-    {h:'Computation',lines:[`1. A* = N p / 100 = ${r.N} x ${f(r.p,2)} / 100 = ${f(r.As,3)}`,`2. ${RND[S.round]}: A = ${r.A}${r.pil>EPS?`; fraction in lieu ${f(r.pil,3)}`:''}`,`3. Bedroom limits on Ap = ${r.Ap}: n1 <= floor(${f(S.r1/100,2)} x ${r.Ap}) = ${r.q.max1}; n2 >= ceil(${f(S.r2/100,2)} x ${r.Ap}) = ${r.q.min2}; n3 >= ceil(${f(S.r3/100,2)} x ${r.Ap}) = ${r.q.min3}`,
-     `4. Proposed (n1, n2, n3) = (${r.n.join(', ')})`,`5. Low income Li = ceil(${f(r.lam,2)} ni) = (${r.L.join(', ')}); L = ${r.Lt}; moderate = (${r.Mi.join(', ')}) = ${r.Mt}`,`6. Very-low V = ceil(${f(S.vliPct/100,2)} x ${r.Ap}) = ${r.V}; by size (${r.Vi.join(', ')})`,`7. Check Ap = ${r.Ap} ${r.countOk?'>=':'<'} A = ${r.A}; Ap/N = ${f(r.eff*100,2)}%; market units ${r.mkt}`]},
+  const res=q=>q.ok===null?'unknown':q.ok?'met':'NOT MET';
+  return{title:'Affordable Housing Set-Aside',short:'Affordable set-aside | N.J.A.C. 5:80-26.4',filename:`Affordable set-aside ${S.proj||''}`,
+   headline:{label:'Affordable units required',value:`A = ${r.A} units`,side:[`${f(r.p,1)}% of ${r.N} units (${S.ten==='sale'?'for-sale':'rental'})`,`${r.auto?'Suggested':'Proposed'} ${r.Ap}: VLI ${r.V}, other low ${r.Lt-r.V}, mod ${Math.max(0,r.Mt)}`,`Category: ${CSH[r.cat]}`,r.st.t]},
+   sections:[{h:'Inputs',kv:[['Total dwelling units',String(r.N)],['Tenure of restricted units',S.ten==='sale'?'For-sale':'Rental'],['Set-aside (for-sale / rental), ordinance sample',`${f(num(S.pSale),1)}% / ${f(num(S.pRent),1)}%`],['Fraction rule (ordinance)',RND[r.round]],
+     ['Housing category',CAT[r.cat]+(r.sponsor?'; sponsoring program sets the arrangement':'')],['Very-low share (municipal allocation input)',r.vp>0?`${f(r.vp,1)}% of restricted units`:'Not checked'],
+     ['Allocation',r.auto?'Suggested (generated by the calculator)':'Proposed (entered)'+(r.legacy?'; migrated from grouped inputs, split not confirmed':'')],['Bedrooms per 4+ BR unit',r.u[4]?(r.b4ok?String(r.b4):'not entered'):'no 4+ BR units']]},
+    {h:'Distribution of restricted units',table:{head:[['Bedrooms','Units','Very-low','Other low','Moderate']],body:I5.map(i=>[CL[i],String(r.u[i]),String(r.v[i]),String(r.l[i]),String(r.m[i])]),foot:[['Total',String(r.Ap),String(r.V),String(r.Lt-r.V),String(r.Mt)]]},right:[1,2,3,4]},
+    {h:`UHAC checks (${UR}, NJHMFA compilation for the period beginning Nov. 6, 2025)`,table:{head:[['Rule','Item','Proposed','Requirement','Result']],body:[['Set-aside','Restricted units vs ordinance count',String(r.Ap),`>= ${r.A}, <= ${r.N}`,r.countOk&&!r.overN?'met':'NOT MET'],...r.C.map(q=>[q.id,q.t,q.have,q.need,res(q)])]}},
+    fig&&{h:'Unit diagram',image:fig,caption:'Every unit in the development (schematic). Restricted units coloured by income tier and labelled by bedrooms (E = efficiency); bars compare the mix with the category limits (ticks) and the low + very-low minimums (triangles).',maxH:240},
+    {h:'Computation',lines:[`1. A* = N p / 100 = ${r.N} x ${f(r.p,2)} / 100 = ${f(r.As,3)}`,`2. ${RND[r.round]}: A = ${r.A}${r.pil>EPS?`; fraction in lieu ${f(r.pil,3)}`:''}`,
+     `3. Units (E, 1, 2, 3, 4+) = (${r.u.join(', ')}); Ap = ${r.Ap}; bedrooms B = ${Number.isFinite(r.B)?r.B:'unknown'}`,
+     `4. Bedroom rule: ${r.bedRule==='e'?`(e) family: B >= ${2*r.Ap}; 2+3 BR >= ${cu(0.5*r.Ap)}; Eff+1 BR <= ${f(0.2*r.Ap,2)} (pass if <= ${cu(0.2*r.Ap)}); 2 BR >= ${f(0.3*r.Ap,2)} (pass if >= ${fl(0.3*r.Ap)}); 3 BR >= ${f(0.2*r.Ap,2)} (pass if >= ${fl(0.2*r.Ap)})`:r.bedRule==='f'?`(f): B >= ${r.Ap}${r.Ap>=20?`; 2 BR >= ${cu(0.05*r.Ap)}`:''}`:'not applied ('+(r.cat==='mixed'?'mixed categories':'sponsoring program')+')'}`,
+     `5. Income (g): low + very-low ${r.Lt} vs ${r.g1}; by class Eff/1, 2, 3, 4+ (${r.glv.join(', ')}) vs (${r.gNeed.join(', ')})`,
+     `6. Very-low V = ${r.V}; proportional shares (${r.vs.map(x=>f(x,2)).join(', ')}); entered (${r.v.join(', ')})${r.vp>0?`; municipal allocation ${f(r.vp,1)}% -> ${r.Vreq}`:''}`,
+     `7. Check Ap = ${r.Ap} ${r.countOk?'>=':'<'} A = ${r.A}; Ap/N = ${f(r.eff*100,2)}%; market units ${r.mkt}`]},
     {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
     a&&{h:'Affordable units against development size',image:{url:a,w:640,h:280},maxH:220},d&&{h:'Distribution by bedrooms and income',image:{url:d,w:640,h:280},maxH:220}],
    footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions.'}}
