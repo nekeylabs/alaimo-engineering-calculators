@@ -32,7 +32,7 @@
  <div>
   <div class="eyebrow">Construction Management &amp; Inspection</div>
   <h1>Change order pricing</h1>
-  <p>Builds a change order price from labor, equipment, material and subcontract costs with GC and subcontractor markup tiers, bond and insurance, and checks cumulative change orders against the N.J.A.C. 5:30-11 20% limit.</p>
+  <p>Builds a change order price from labor, equipment, material and subcontract costs with GC and subcontractor markup tiers, bond and insurance, and checks cumulative change orders against the 20% threshold of N.J.A.C. 5:30-11.3(a)9, above which the N.J.A.C. 5:30-11.9 procedures apply.</p>
   <div class="proj">
    <div><label for="proj">Project / change order</label><input id="proj" autocomplete="off"></div>
    <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
@@ -52,7 +52,7 @@
   <div class="sec"><h2>Burden and tax <span>Applied to labor and material lines</span></h2><div id="inBur"></div></div>
   <div class="sec"><h2>Markups <span>Sample percentages; use your contract's change order clause</span></h2><div id="inMk"></div></div>
   <div class="sec"><h2>Bond and insurance <span>Premium on the marked-up price</span></h2><div id="inBond"></div></div>
-  <div class="sec"><h2>Contract <span>For the cumulative change order check</span></h2><div id="inCon"></div></div>
+  <div class="sec"><h2>Contract <span>For the cumulative 20% threshold check</span></h2><div id="inCon"></div></div>
   <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
  </div>
 
@@ -95,7 +95,7 @@
   <div><b>1. Direct cost</b>Each line is quantity &times; rate. Labor lines are multiplied by (1 + burden) for the tier that performs them; material lines by (1 + sales tax). Lines are summed by tier (GC or subcontractor) and by type.</div>
   <div><b>2. Tier markups</b>Within each tier, overhead o and profit p are applied either compounding, D(1 + o)(1 + p), or additive, D(1 + o + p). The GC markup g is applied to the subcontractor's marked-up price, because that is what the GC pays.</div>
   <div><b>3. Bond and insurance</b>The combined rate b is applied to the marked-up subtotal, or grossed up so the premium is b of the final price: B = b&middot;S/(1 &minus; b). Closed form; no solver or iteration.</div>
-  <div><b>4. Checks</b>The other markup method is priced for comparison. The cumulative change order total (prior plus this one) is compared with the original contract price against your limit (20% under N.J.A.C. 5:30-11). Burden, tax and markup inputs outside common ranges are flagged.</div>
+  <div><b>4. Checks</b>The other markup method is priced for comparison. The cumulative change order total (prior plus this one) is compared with the original contract price against your threshold (20% under N.J.A.C. 5:30-11.3(a)9). Above it the result is "N.J.A.C. 5:30-11.9 procedures required", not a pass or a prohibition: the calculation cannot show the procedures were met. Burden, tax and markup inputs outside common ranges are flagged.</div>
  </div>
 
  <h3>Part 2: derivation</h3>
@@ -124,7 +124,7 @@
 
  <div class="thm"><b>6. Cumulative change order check.</b> With original contract price C<sub>0</sub>, prior net change orders &Sigma;CO and this change order P,
   <div class="eq" data-tex="\text{cumulative \%}=\frac{\sum CO+P}{C_0}\times 100"></div>
-  N.J.A.C. 5:30-11 limits the change orders on a local public contract to 20% over the originally awarded price unless the governing body approves the excess under N.J.A.C. 5:30-11.9. The limit is an input so other owners' rules can be used.</div>
+  Under N.J.A.C. 5:30-11.3(a)9 change orders may not cause the originally awarded price to be exceeded by more than 20 percent unless otherwise authorized by the subchapter. A change order that takes the total above 20% may proceed only through N.J.A.C. 5:30-11.9: a written certification from the contractor (with an expert's certified statement if technical); a request from the chief executive officer to the governing body; a governing body resolution authorizing an amendatory contract, passed before execution; and a notice printed once in an official newspaper. Such a change is not permitted where a new contract for the work is reasonably possible, and the rule says such change orders are generally not justifiable. No work is done or purchases made until the procedures are complete (11.3(a)10). Governing body approval alone is not enough. The threshold is an input so other owners' rules can be used.</div>
 
  <h3>Where the method stops being valid</h3>
  <ul class="limits">
@@ -132,12 +132,14 @@
   <li>Equipment: use the rate basis the contract names (owned versus rented, operated versus standby). Standby time is usually paid at a reduced rate and is not modelled here.</li>
   <li>Time-related costs (extended general conditions, home office overhead, escalation) and contract time extensions are not included. Price them separately and record any time in the change order.</li>
   <li>Deductive changes: markup treatment of credits varies by contract. Enter credits as a separate calculation.</li>
-  <li>The 20% check uses the net amounts you enter. The rule's exemptions and the approval procedure are in N.J.A.C. 5:30-11; this is not legal advice.</li>
+  <li>The 20% check uses the amounts you enter. The rule counts "the total amount of change orders executed" against the originally awarded price and does not say whether credits are netted; 11.3(a)2 only requires later increases to reference earlier reductions. Confirm how your contracting unit counts them.</li>
+  <li>Exemptions found in the rule: the 20% limitation does not apply to emergencies under N.J.S.A. 40A:11-6 (11.3(a)12), to professional and consultant contracts (11.6(d)), and the 11.9 procedures exclude professional and extraordinary unspecifiable service contracts (11.9(a)1). Orders under an open-end contract are not change orders (11.2, 11.10). In those cases set the threshold to suit, or ignore the check.</li>
+  <li>Every change order, under 20% or not, also needs: written and numbered (11.3(a)1); a governing body resolution before execution, except minor field modifications (11.4, 11.5); certification of available funds by the chief financial officer (11.3(a)11); and, for construction, only the types in 11.8. This calculator does not check those. Not legal advice.</li>
  </ul>
 
  <h3>References</h3>
  <ol class="refs">
-  <li>N.J.A.C. 5:30-11, Change orders and open-end contracts (Local Finance Board, Division of Local Government Services). <a href="https://nj.gov/dca/divisions/dlgs/resources/rules_docs/5_30/njac_53011.pdf">nj.gov</a></li>
+  <li>N.J.A.C. 5:30-11.1 to 11.10, Change Orders and Open-End Contracts (Local Finance Board), as published through N.J.R. Vol. 56 No. 13, July 1, 2024. NJ DCA, Division of Local Government Services. Sections 11.3(a)9 to 12 (20 percent limitation), 11.5, 11.6 and 11.9 (procedures above 20 percent). <a href="https://nj.gov/dca/dlgs/resources/rules_docs/5_30/530_11.pdf">nj.gov (PDF)</a></li>
   <li>N.J.S.A. 40A:11-1 et seq., Local Public Contracts Law.</li>
   <li>N.J.S.A. 34:11-56.25 et seq., New Jersey Prevailing Wage Act.</li>
   <li>American Institute of Architects (2017). A201-2017 General Conditions of the Contract for Construction, Article 7, Changes in the Work.</li>
@@ -172,7 +174,7 @@ function calc(S){
  const rows=Array.isArray(S.items)?S.items:[];
  const bur={gc:num(S.burG)/100,sub:num(S.burS)/100},tax=num(S.tax)/100;
  const C={gc:{lab:0,eq:0,mat:0,oth:0,labBase:0,matBase:0,hrs:0},sub:{lab:0,eq:0,mat:0,oth:0,labBase:0,matBase:0,hrs:0}};
- const lines=rows.map(it=>{const p=it.p==='sub'?'sub':'gc',t=TYN[it.t]?it.t:'oth',q=num(it.q),r=num(it.r),base=q*r;
+ const lines=rows.map(it=>{it=it&&typeof it==='object'?it:{};const p=it.p==='sub'?'sub':'gc',t=TYN[it.t]?it.t:'oth',q=num(it.q),r=num(it.r),base=q*r;
   const ext=t==='lab'?base*(1+bur[p]):t==='mat'?base*(1+tax):base;C[p][t]+=ext;if(t==='lab'){C[p].labBase+=base;C[p].hrs+=q}if(t==='mat')C[p].matBase+=base;return{d:it.d||'',p,t,q,r,base,ext}});
  const comp=S.meth!=='add';
  const oG=num(S.ohG)/100,pG=num(S.prG)/100,oS=num(S.ohS)/100,pS=num(S.prS)/100,g=num(S.gSub)/100,b=(num(S.bond)+num(S.ins))/100;
@@ -185,7 +187,7 @@ function calc(S){
  r.mG=comp?(1+oG)*(1+pG):1+oG+pG;r.mS=(comp?(1+oS)*(1+pS):1+oS+pS)*(1+g);
  r.bF=S.bBasis==='gross'?(b<1?1/(1-b):NaN):1+b;
  const C0=num(S.orig),prior=num(S.prior);r.C0=C0;r.prior=prior;r.cum=prior+r.P;r.cumPct=C0>0?r.cum/C0:NaN;r.thisPct=C0>0?r.P/C0:NaN;r.lim=num(S.lim)/100;
- r.over=fin(r.cumPct)&&r.cumPct>r.lim+1e-12;r.room=C0>0?r.lim*C0-prior:NaN;
+ r.over=fin(r.cumPct)&&r.cumPct>r.lim+1e-12;r.room=C0>0?r.lim*C0-prior:NaN;r.std=Math.abs(r.lim-0.2)<1e-9;// N.J.A.C. 5:30-11.3(a)9: more than 20 percent triggers 11.9
  return r}
 
 /* ---------- figure: waterfall ---------- */
@@ -211,7 +213,7 @@ function draw(S,r){const P=pal(),s=$('#wf');s.innerHTML='';svg('rect',{x:0,y:0,w
  svg('line',{x1:x0,y1:yB,x2:x1,y2:yB,stroke:P.ink,'stroke-width':1.5},s);
  // summary line, bottom
  svg('text',{x:400,y:504,'text-anchor':'middle','font-size':13,fill:P.ink,text:`Direct ${money(r.D,0)}  ·  markups ${money(r.P-r.D-r.B,0)}  ·  bond + ins. ${money(r.B,0)}  ·  effective markup ${pc(r.eff)} (${r.comp?'compounding':'additive'})`},s);
- if(fin(r.cumPct))svg('text',{x:786,y:34,'text-anchor':'end','font-size':13,'font-weight':600,fill:r.over?P.bad:P.mute,text:`Cumulative COs ${pc(r.cumPct,2)} of original`},s);
+ if(fin(r.cumPct))svg('text',{x:786,y:34,'text-anchor':'end','font-size':13,'font-weight':600,fill:r.over?P.warn:P.mute,text:`Cumulative COs ${pc(r.cumPct,2)} of original${r.over?` · over ${f(r.lim*100,0)}%`:''}`},s);
  AK.legend($('#legend'),[[cG,'GC direct cost'],[cS,'Subcontractor direct cost'],[cM,'Overhead, profit and GC markup on sub'],[cB,'Bond and insurance'],[P.bad,'Price by the other markup method',true]])}
 
 /* ---------- live proof (Part 1) ---------- */
@@ -228,7 +230,7 @@ function live(S,r){const C=r.C,st=[];
  st.push({t:'Change order price',tex:`P=S+B=${tm(r.Sub)}+${tm(r.B)}=${tm(r.P)}`});
  st.push({t:'Effective markup on direct cost',tex:`\\frac{P}{D}-1=\\frac{${tm(r.P)}}{${tm(r.D)}}-1=${tf(r.eff*100,2)}\\%`});
  st.push({t:'Other method for comparison',tex:`P_{${r.comp?'add':'comp'}}=${tm(r.alt)},\\qquad P-P_{${r.comp?'add':'comp'}}=${tm(r.dMeth)}`,x:`Difference within each tier is D·o·p: GC ${money(r.G.D*r.oG*r.pG)}, sub ${money(r.Sb.D*r.oS*r.pS)} before the GC and bond factors.`});
- if(r.C0>0)st.push({t:'Cumulative change orders',tex:`\\frac{${tm(r.prior)}+${tm(r.P)}}{${tm(r.C0)}}=${tf(r.cumPct*100,2)}\\%\\ ${r.over?'>':'\\le'}\\ ${tf(r.lim*100,1)}\\%`,x:r.over?'Exceeds the limit: N.J.A.C. 5:30-11.9 governing body procedure applies before work proceeds.':'Within the limit.'});
+ if(r.C0>0)st.push({t:'Cumulative change orders',tex:`\\frac{${tm(r.prior)}+${tm(r.P)}}{${tm(r.C0)}}=${tf(r.cumPct*100,2)}\\%\\ ${r.over?'>':'\\le'}\\ ${tf(r.lim*100,1)}\\%`,x:r.over?(r.std?'Over 20%: no work or purchases until the N.J.A.C. 5:30-11.9 procedures are complete (certification, request, resolution before execution, newspaper notice). The calculation does not authorize the change.':'Over your threshold: follow the owner or contract procedure.'):'At or below the threshold. The usual change order requirements still apply.'});
  AK.steps($('#live'),st)}
 
 /* ---------- charts ---------- */
@@ -277,36 +279,39 @@ const APP=AK.app({key:'construction.change-order',
    {html:'<p class="note">Sample percentages only. Use the change order or force account clause in your contract documents.</p>'}],
   '#inBond':[{grid:2,fields:[{k:'bond',label:'Bond',unit:'%',type:'number',min:0,max:10,step:0.05},{k:'ins',label:'Insurance',unit:'%',type:'number',min:0,max:10,step:0.05}]},
    {k:'bBasis',label:'Premium basis',type:'seg',options:[['sub','On subtotal'],['gross','On final price']]}],
-  '#inCon':[{k:'orig',label:'Original contract price',unit:'$',type:'number',min:0,max:1e10,step:1000},{k:'prior',label:'Prior approved change orders, net',unit:'$',type:'number',min:-1e10,max:1e10,step:100},
-   {k:'lim',label:'Cumulative change order limit',unit:'%',type:'number',min:0,max:100,step:1,hint:'20% for NJ local public contracts (N.J.A.C. 5:30-11); exceeding it requires the 5:30-11.9 procedure.'}]},
+  '#inCon':[{k:'orig',label:'Original contract price',unit:'$',type:'number',min:0,max:1e10,step:1000},{k:'prior',label:'Prior executed change orders, net',unit:'$',type:'number',min:-1e10,max:1e10,step:100},
+   {k:'lim',label:'Cumulative change order limit',unit:'%',type:'number',min:0,max:100,step:1,hint:'20% for NJ local public contracts (N.J.A.C. 5:30-11.3(a)9). Going over it is not barred outright but needs the 5:30-11.9 procedures; exempt contract types are listed under the limits below.'}]},
  calc,
- setup(S,update){UPD=update;if(!Array.isArray(S.items))S.items=[];buildItems(S);
+ setup(S,update){UPD=update;if(!Array.isArray(S.items))S.items=[];S.items=S.items.map(it=>it&&typeof it==='object'?it:{d:'',p:'gc',t:'oth',q:0,r:0});buildItems(S);
   $('#addItem').addEventListener('click',()=>{S.items.push({d:'',p:'gc',t:'lab',q:0,r:0});buildItems(S);update()})},
- onSync(S){if(!Array.isArray(S.items))S.items=[];buildItems(S)},
+ onSync(S){if(!Array.isArray(S.items))S.items=[];S.items=S.items.map(it=>it&&typeof it==='object'?it:{d:'',p:'gc',t:'oth',q:0,r:0});buildItems(S)},
  render(S,r){
   $('#rv').textContent=money(r.P,2);$('#ru').textContent='';
   $('#rs').textContent=`Direct cost ${money(r.D,0)} · markup ${pc(r.eff)}`;
   const W=[];
   if(!r.n||r.D<=0)W.push({t:'No direct cost entered. Add labor, equipment, material or subcontract lines.',cls:'bad'});
-  if(r.over)W.push({t:`Cumulative change orders reach ${pc(r.cumPct,2)} of the original price, over the ${f(r.lim*100,0)}% limit. Under N.J.A.C. 5:30-11.9 no work proceeds until the governing body approves; ${fin(r.room)&&r.room>0?`${money(r.room,0)} of the limit remained before this change order`:'the limit was already used before this change order'}.`,cls:'bad'});
-  else if(fin(r.cumPct)&&r.cumPct>0.8*r.lim)W.push(`Cumulative change orders are ${pc(r.cumPct,2)} of the original price; ${money(r.room-r.P,0)} remains under the ${f(r.lim*100,0)}% limit.`);
+  if(r.over&&r.std)W.push({t:`Cumulative change orders reach ${pc(r.cumPct,2)} of the original price, more than 20% (${fin(r.room)&&r.room>0?`${money(r.room,0)} remained below 20% before this change order`:'20% was already reached before this change order'}). N.J.A.C. 5:30-11.9 applies, and no work or purchases until it is complete (11.3(a)10): contractor's written certification (with an expert's certified statement if technical) filed with the chief executive officer; CEO request to the governing body with it (and the contracting unit engineer's statement if an expert statement is included); governing body resolution authorizing an amendatory contract, passed before execution; notice printed once in an official newspaper. Not permitted where a new contract for the work is reasonably possible; generally not justifiable. Governing body approval alone does not authorize it.`,cls:'warn'});
+  else if(r.over)W.push({t:`Cumulative change orders reach ${pc(r.cumPct,2)} of the original price, over your ${f(r.lim*100,1)}% threshold. Follow the owner or contract procedure.`,cls:'warn'});
+  else if(fin(r.cumPct)&&r.cumPct>0.8*r.lim)W.push(`Cumulative change orders are ${pc(r.cumPct,2)} of the original price; ${money(r.room-r.P,0)} remains before the ${f(r.lim*100,0)}% threshold${r.std?' that triggers N.J.A.C. 5:30-11.9':''}.`);
+  if(r.C0>0&&!r.std)W.push(`Threshold ${f(r.lim*100,1)}% differs from the 20% of N.J.A.C. 5:30-11.3(a)9. Confirm it is an owner or contract rule.`);
+  if(r.C0>0&&r.std)W.push('Exemptions: the 20% limitation does not apply to emergencies under N.J.S.A. 40A:11-6 (N.J.A.C. 5:30-11.3(a)12) or to professional and consultant contracts (11.6(d)); the 11.9 procedures exclude professional and extraordinary unspecifiable service contracts (11.9(a)1).');
   if(Math.abs(r.dMeth)>0.5)W.push({t:`${r.comp?'Compounding':'Additive'} markups give ${money(Math.abs(r.dMeth),0)} ${r.dMeth>0?'more':'less'} than ${r.comp?'additive':'compounding'}. Confirm which the contract specifies.`,cls:'warn'});
   [['GC',r.bur.gc,r.C.gc.labBase],['Sub',r.bur.sub,r.C.sub.labBase]].forEach(([t,bu,lb])=>{if(lb>0&&(bu<0.15||bu>0.6))W.push(`${t} labor burden ${f(bu*100,1)}% is outside the usual 15 to 60% range. Check that fringe is not double counted or omitted.`)});
   if(r.oG+r.pG>0.3)W.push(`GC overhead plus profit ${f((r.oG+r.pG)*100,1)}% is high for change order work. Check the contract limit.`);
   if(r.Sb.D>0&&r.g===0)W.push('Subcontract work has no GC markup. Confirm the contract allows none.');
   if(r.b>0.05)W.push(`Bond and insurance ${f(r.b*100,2)}% is above the usual range. Confirm with the surety invoice.`);
   $$('#items .ci').forEach((el,i)=>{const it=S.items[i];if(it&&it.q>0&&it.r===0)W.push(`Item ${i+1} (${esc(it.d||'unnamed')}) has a quantity but no rate.`)});
-  if(!W.some(w=>w.cls==='bad'))W.push({t:`Price built up from ${r.n} cost line${r.n===1?'':'s'}.${fin(r.cumPct)?` Cumulative change orders ${pc(r.cumPct,2)} of the original price.`:''}`,cls:'ok'});
+  if(!W.some(w=>w.cls==='bad')&&!r.over)W.push({t:`Price built up from ${r.n} cost line${r.n===1?'':'s'}.${fin(r.cumPct)?` Cumulative change orders ${pc(r.cumPct,2)} of the original price${r.over?'':`, not more than ${f(r.lim*100,0)}%`}.`:''}`,cls:'ok'});
   AK.warns($('#warns'),W);
-  const st=$('#rst');st.hidden=!fin(r.cumPct);st.className='status '+(r.over?'bad':'ok');st.textContent=r.over?`Exceeds ${f(r.lim*100,0)}% change order limit`:`Within ${f(r.lim*100,0)}% change order limit`;
+  const st=$('#rst');st.hidden=!fin(r.cumPct);st.className='status '+(r.over?'warn':'ok');st.textContent=r.over?(r.std?'Over 20%: N.J.A.C. 5:30-11.9 procedures required':`Over ${f(r.lim*100,0)}% threshold: procedure required`):`Within ${f(r.lim*100,0)}% threshold`;
   AK.kpis($('#kpis'),[{l:'Direct cost',v:money(r.D,0)},{l:'GC tier total',v:money(r.G.T,0)},{l:'Sub price incl. GC markup',v:money(r.Sb.T+r.GS,0)},{l:'Bond and insurance',v:money(r.B,0)},
-   {l:'Effective markup',v:pc(r.eff)},{l:r.comp?'Additive would be':'Compounding would be',v:money(r.alt,0)},{l:'This CO / original',v:pc(r.thisPct,2)},{l:'Cumulative / original',v:pc(r.cumPct,2),cls:r.over?'bad':''}]);
+   {l:'Effective markup',v:pc(r.eff)},{l:r.comp?'Additive would be':'Compounding would be',v:money(r.alt,0)},{l:'This CO / original',v:pc(r.thisPct,2)},{l:'Cumulative / original',v:pc(r.cumPct,2),cls:r.over?'warn':''}]);
   itemTot(r);draw(S,r)},
  heavy(S,r){live(S,r);AK.chart('cOh',cfgOh);AK.chart('cSub',cfgSub)},
- scenarios:{cols:[['Direct ($)',(S,r)=>money(r.D,0)],['Method',(S,r)=>r.comp?'Comp.':'Add.'],['GC OH/P (%)',S=>`${f(num(S.ohG),1)}/${f(num(S.prG),1)}`],['Sub OH/P/GC (%)',S=>`${f(num(S.ohS),1)}/${f(num(S.prS),1)}/${f(num(S.gSub),1)}`],['Bond+ins (%)',(S,r)=>f(r.b*100,2)],['Price ($)',(S,r)=>money(r.P,0)],['Eff. markup',(S,r)=>pc(r.eff)],['Cumulative',(S,r)=>pc(r.cumPct,2)]]},
+ scenarios:{cols:[['Direct ($)',(S,r)=>money(r.D,0)],['Method',(S,r)=>r.comp?'Comp.':'Add.'],['GC OH/P (%)',S=>`${f(num(S.ohG),1)}/${f(num(S.prG),1)}`],['Sub OH/P/GC (%)',S=>`${f(num(S.ohS),1)}/${f(num(S.prS),1)}/${f(num(S.gSub),1)}`],['Bond+ins (%)',(S,r)=>f(r.b*100,2)],['Price ($)',(S,r)=>money(r.P,0)],['Eff. markup',(S,r)=>pc(r.eff)],['Cumulative',(S,r)=>pc(r.cumPct,2)],['Threshold',(S,r)=>!fin(r.cumPct)?'-':r.over?(r.std?'Over 20%: 11.9':'Over'):'Within']]},
  async pdf(S,r){const fig=await AK.svgPNG($('#wf'),1200);const c1=await AK.chartPNG(cfgOh,640,280),c2=await AK.chartPNG(cfgSub,640,280);
   return{title:'Change Order Pricing',short:'Change order pricing',filename:`Change order ${S.proj||''}`,
-   headline:{label:'Change order price',value:money(r.P,2),side:[`Direct cost ${money(r.D,2)}`,`Effective markup ${pc(r.eff)} (${r.comp?'compounding':'additive'})`,fin(r.cumPct)?`Cumulative COs ${pc(r.cumPct,2)} of original`:'']},
+   headline:{label:'Change order price',value:money(r.P,2),side:[`Direct cost ${money(r.D,2)}`,`Effective markup ${pc(r.eff)} (${r.comp?'compounding':'additive'})`,fin(r.cumPct)?`Cumulative COs ${pc(r.cumPct,2)} of original${r.over?(r.std?' - over 20%, N.J.A.C. 5:30-11.9 procedures required':' - over threshold'):''}`:'']},
    sections:[{h:'Cost items',table:{head:[['#','Description','By','Type','Qty / hr','Rate ($)','Base ($)','Extended ($)']],body:r.lines.map((l,i)=>[i+1,l.d,l.p==='gc'?'GC':'Sub',TYN[l.t],f(l.q,2),f(l.r,2),f(l.base,2),f(l.ext,2)]),foot:[['','Direct cost','','','','','',f(r.D,2)]]},right:[4,5,6,7]},
     {h:'Markup inputs',kv:[['Method within a tier',r.comp?'Compounding: D(1+o)(1+p)':'Additive: D(1+o+p)'],['Labor burden GC / sub',`${f(r.bur.gc*100,1)}% / ${f(r.bur.sub*100,1)}%`],['Sales tax on materials',`${f(r.tax*100,3)}%`],['GC overhead / profit',`${f(r.oG*100,1)}% / ${f(r.pG*100,1)}%`],['Sub overhead / profit',`${f(r.oS*100,1)}% / ${f(r.pS*100,1)}%`],['GC markup on subcontract',`${f(r.g*100,1)}%`],['Bond + insurance',`${f(r.b*100,2)}% ${S.bBasis==='gross'?'(on final price)':'(on subtotal)'}`]]},
     {pagebreak:true},
@@ -320,10 +325,10 @@ const APP=AK.app({key:'construction.change-order',
      `5. GC markup on sub = ${f(r.g,3)} x ${f(r.Sb.T,2)} = ${f(r.GS,2)}`,`6. Subtotal S = ${f(r.G.T,2)} + ${f(r.Sb.T,2)} + ${f(r.GS,2)} = ${f(r.Sub,2)}`,
      S.bBasis==='gross'?`7. B = b/(1-b) S = ${f(r.b,4)}/(1-${f(r.b,4)}) x ${f(r.Sub,2)} = ${f(r.B,2)}`:`7. B = b S = ${f(r.b,4)} x ${f(r.Sub,2)} = ${f(r.B,2)}`,
      `8. P = S + B = ${f(r.P,2)};  effective markup P/D - 1 = ${f(r.eff*100,2)} %`,`9. ${r.comp?'Additive':'Compounding'} price for comparison = ${f(r.alt,2)} (difference ${f(r.dMeth,2)})`,
-     r.C0>0&&`10. Cumulative COs (${f(r.prior,2)} + ${f(r.P,2)}) / ${f(r.C0,2)} = ${f(r.cumPct*100,2)} % vs limit ${f(r.lim*100,1)} %`]},
+     r.C0>0&&`10. Cumulative COs (${f(r.prior,2)} + ${f(r.P,2)}) / ${f(r.C0,2)} = ${f(r.cumPct*100,2)} % vs threshold ${f(r.lim*100,1)} % (${r.over?'over: '+(r.std?'N.J.A.C. 5:30-11.9 procedures required':'owner procedure'):'not over'})`]},
     {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
     c1&&{h:'Price against GC overhead',image:{url:c1,w:640,h:280},maxH:220},c2&&{h:'Effective markup against share subcontracted',image:{url:c2,w:640,h:280},maxH:220}],
-   footer:'Change order pricing support. Rates, burden and markups must be confirmed against the contract documents and certified payroll.'}}
+   footer:'Change order pricing support. Markups are samples; rates, burden and markups must be confirmed against the contract documents and certified payroll. The 20% figure is the N.J.A.C. 5:30-11.3(a)9 threshold for the 11.9 procedures, not an authorization or a prohibition.'}}
 });
 }
 </script>

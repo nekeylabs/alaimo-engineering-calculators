@@ -33,7 +33,7 @@
  <div>
   <div class="eyebrow">Construction Management &amp; Inspection</div>
   <h1>Pay estimate and retainage</h1>
-  <p>Progress payment from a schedule of values: work completed and stored to date, retainage, previous payments, payment due and balance to finish.</p>
+  <p>Progress payment from a schedule of values: work completed and stored to date, retainage, previous payments, payment due and balance to finish. Retainage is either the 2% of N.J.S.A. 40A:11-16.3 for NJ local public contracts over $100,000, or the rate and rules you enter for other owners.</p>
   <div class="proj">
    <div><label for="proj">Project / estimate</label><input id="proj" autocomplete="off"></div>
    <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
@@ -50,7 +50,7 @@
    <div class="row" style="margin-top:10px"><button class="btn alt mini" id="addItem" type="button">Add line</button></div>
    <div class="tot" id="itemTot"></div>
   </div>
-  <div class="sec"><h2>Retainage <span>Withheld from each payment</span></h2><div id="inRet"></div></div>
+  <div class="sec"><h2>Retainage <span>Owner and contract decide the rules</span></h2><div id="inRet"></div></div>
   <div class="sec"><h2>Previous payments <span>Total of earlier certified estimates</span></h2><div id="inPrev"></div>
    <div class="row" style="margin-top:8px"><button class="btn alt mini" id="calcPrev" type="button">Estimate from previous % and retainage</button></div></div>
   <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
@@ -71,7 +71,7 @@
  <h2>Sensitivity</h2>
  <p>Retainage held and amounts payable as the project moves from 0 to 100% complete, contract sum held.</p>
  <div class="charts">
-  <div class="card"><h3>Retainage held against percent complete</h3><p class="sub">Your retainage rule, the same rate with no reduction, and flat 5% and 10% for comparison. The dot is this estimate.</p><div class="cfig"><canvas id="cRet"></canvas></div></div>
+  <div class="card"><h3>Retainage held against percent complete</h3><p class="sub">Your retainage rule (statutory 2% or your contract rule), the same rate with no reduction, and flat 5% and 10% for comparison. The dot is this estimate.</p><div class="cfig"><canvas id="cRet"></canvas></div></div>
   <div class="card"><h3>Earned, net and balance against percent complete</h3><p class="sub">Total earned, earned less retainage, and balance to finish. The vertical lines are the previous and current percent complete; the gap in net earned between them is roughly this payment.</p><div class="cfig"><canvas id="cAmt"></canvas></div></div>
  </div>
 </div></section>
@@ -93,9 +93,9 @@
  <h3>Method</h3>
  <div class="logic">
   <div><b>1. Schedule of values</b>Each line's work completed to date is its scheduled value times its percent complete to date. Work this period is that amount less the previous percent times the scheduled value. Stored materials are materials delivered and suitably stored but not yet installed.</div>
-  <div><b>2. Retainage</b>Retainage is the rate times the retainable amount (work completed, plus stored materials if they are subject to retainage). With the reduction option, the first rate applies up to the threshold share of the contract sum and the second rate to the amount above it. Closed form; no iteration.</div>
+  <div><b>2. Retainage</b>NJ local public contract mode (N.J.S.A. 40A:11-16.3a): 2% of the amount due on each partial payment, applied to work completed plus stored materials, with no reduction. Rate and rules are fixed; a reduction or other rate in saved inputs is ignored and flagged. Other owner/contract mode: your rate times the retainable amount (work completed, plus stored materials if retained), with an optional reduction above a completion threshold. Closed form; no iteration.</div>
   <div><b>3. Payment</b>Earned less retainage, less previous payments, is the payment due. Balance to finish is the contract sum less total completed and stored; adding retainage gives the amount still to be paid.</div>
-  <div><b>4. Checks</b>Flags any line over 100% complete or billed over its scheduled value, percent complete lower than last estimate, a negative payment due (overpayment), and previous payments that do not match the previous percent complete.</div>
+  <div><b>4. Checks</b>Flags any line over 100% complete or billed over its scheduled value, percent complete lower than last estimate, a negative payment due (overpayment), and previous payments that do not match the previous percent complete. In NJ mode, also flags a contract sum of $100,000 or less and any attempted reduction, other rate or stored-material exclusion, and lists the bond-deposit alternative (16.1), the 45-day release (16.3b) and the stored-material conditions (16.4).</div>
  </div>
 
  <h3>Part 2: derivation</h3>
@@ -105,7 +105,9 @@
   <div class="eq" data-tex="C=\sum_i SV_i,\quad W=\sum_i SV_i\,p_i,\quad W_{prev}=\sum_i SV_i\,q_i,\quad \Delta W=W-W_{prev},\quad E=W+\sum_i M_i"></div>
   Units: $ &times; (dimensionless fraction) = $. Overall percent complete is E/C, a value-weighted average of the line percentages, since E/C = &Sigma;(SV<sub>i</sub>/C)p<sub>i</sub> + M/C.</div>
 
- <div class="thm"><b>2. Retainage.</b> With retainable base B (B = E if stored materials are retained, otherwise B = W), rate r, and optionally a reduced rate r<sub>2</sub> above a threshold t of the contract sum:
+ <div class="thm"><b>2. Retainage.</b> NJ local public contract mode: 16.3a withholds 2% of the amount due on each partial payment k. If e<sub>k</sub> is the gross amount earned in estimate k (work plus stored materials, since 16.4 treats materials payments as partial payments), the total withheld is
+  <div class="eq" data-tex="R=\sum_k 0.02\,e_k=0.02\sum_k e_k=0.02\,E"></div>
+  Other owner/contract mode: with retainable base B (B = E if stored materials are retained, otherwise B = W), rate r, and optionally a reduced rate r<sub>2</sub> above a threshold t of the contract sum:
   <div class="eq" data-tex="R=r\,B\quad\text{or}\quad R=r\,\min(B,\,tC)+r_2\,\max(0,\,B-tC)"></div>
   The amount payable to date is E &minus; R, and the payment due is
   <div class="eq" data-tex="\text{Due}=(E-R)-\text{Prev}"></div></div>
@@ -114,24 +116,27 @@
   <div class="eq" data-tex="\text{Prev}+\text{Due}+R+(C-E)=\text{Prev}+(E-R-\text{Prev})+R+C-E=C\qquad\blacksquare"></div>
   So any error in one part shows up in another: if previous payments are overstated, the payment due falls by the same amount, and if Due &lt; 0 the contractor has been overpaid relative to work in place.</div>
 
- <div class="thm"><b>4. Theorem: with a reduction, retainage stops growing at a known cap when r<sub>2</sub> = 0.</b> For B &ge; tC, R = r&thinsp;tC + r<sub>2</sub>(B &minus; tC), whose derivative with respect to B is r<sub>2</sub>. With r<sub>2</sub> = 0, R is constant at r&thinsp;tC for all later progress: for t = 50% and r = 5%, retainage is held at 2.5% of the contract sum. R(B) is continuous at B = tC (both forms give r&thinsp;tC) and non-decreasing for r, r<sub>2</sub> &ge; 0. &#8718;</div>
+ <div class="thm"><b>4. Theorem: with a reduction, retainage stops growing at a known cap when r<sub>2</sub> = 0.</b> (Other owner/contract mode only; 16.3 has no reduction.) For B &ge; tC, R = r&thinsp;tC + r<sub>2</sub>(B &minus; tC), whose derivative with respect to B is r<sub>2</sub>. With r<sub>2</sub> = 0, R is constant at r&thinsp;tC for all later progress: for t = 50% and r = 5%, retainage is held at 2.5% of the contract sum. R(B) is continuous at B = tC (both forms give r&thinsp;tC) and non-decreasing for r, r<sub>2</sub> &ge; 0. &#8718;</div>
 
  <div class="thm"><b>5. Balance to finish.</b> Balance to finish is C &minus; E, the value of work not yet completed or stored. The amount the owner still has to pay is larger by the retainage held:
   <div class="eq" data-tex="\text{Remaining to pay}=C-(E-R)=(C-E)+R"></div>
-  At final completion E = C and the remaining payment is exactly the retainage, released under the contract's final payment terms.</div>
+  At final completion E = C and the remaining payment is exactly the retainage. Under 16.3b it is paid in full within 45 days of the agreed final acceptance date, with no further withholding; otherwise under the contract's final payment terms.</div>
 
  <h3>Where the method stops being valid</h3>
  <ul class="limits">
-  <li>Retainage law depends on owner type. For NJ local public contracts the Local Public Contracts Law (N.J.S.A. 40A:11-16.1 to 16.3) governs withholding and its release; boards of education, the State and private owners have their own rules. Confirm the current statute and your contract before certifying.</li>
-  <li>The reduction after a completion threshold is a contract option, not a provision of N.J.S.A. 40A:11-16.3. Use it only if your contract provides for it.</li>
+  <li>NJ mode applies 16.3a as written. It covers a contract whose total price exceeds $100,000, entered into by a contracting unit for the construction, reconstruction, alteration or repair (16.2 adds maintenance) of a building, structure, facility or other improvement to real property, where the contractor agreed to withholding under 16.1. The calculator does not decide whether your contract qualifies. Boards of education, the State and private owners have their own rules; use Other owner/contract.</li>
+  <li>Withholding base: 16.3a says "2% of the amount due on each partial payment" and does not define "amount due". This page reads it as the gross amount earned in the period, and treats stored-material payments under 16.4 as partial payments. So 2% is applied to work plus stored materials, and the cumulative total is 2% of everything completed and stored to date. Confirm this reading with the contract and counsel.</li>
+  <li>16.3 has no reduction at 50% completion or any other stage. Withheld amounts are held pending completion and released within 45 days of final acceptance (16.3b). The reduction is offered only in Other owner/contract mode, for contracts that provide for it.</li>
+  <li>If the contractor deposits bonds or notes instead (16.1), nothing is withheld from payments. This page does not model the deposit; use Other owner/contract with 0% if needed.</li>
+  <li>Statutory text was read from the 2022 DCA/Rutgers reference guide, which reproduces 16.1 (amended 1991) and 16.2 to 16.4 (amended 1999). Later amendments were not checked.</li>
   <li>Payment timing (approval and payment deadlines, interest on late payment) is set by the contract and the New Jersey Prompt Payment Act, N.J.S.A. 2A:30A-1 et seq.; it is not calculated here.</li>
-  <li>Stored materials should be paid only with the documentation the contract requires (invoices, bills of sale, insurance, storage on site or in a bonded location).</li>
+  <li>Stored materials should be paid only with the documentation the contract requires. For NJ local public contracts, 16.4 allows materials payments only if the contract provides for them, for suitable materials on or along the site or stored at secured locations, with lien releases furnished with each estimate; total materials payments may not exceed their cost.</li>
   <li>Percent complete by line is the engineer's measurement. Unit-price contracts are usually paid on measured quantities times unit prices; enter each item's quantity ratio as its percent.</li>
  </ul>
 
  <h3>References</h3>
  <ol class="refs">
-  <li>N.J.S.A. 40A:11-16.1 to 16.3, Local Public Contracts Law: payment, withholding (retainage) and release on local public construction contracts.</li>
+  <li>N.J.S.A. 40A:11-16.1 to 16.4 (retainage and bond deposit, partial payments, withholding and release, partial payments for materials), as reproduced in N.J. Local Public Contracts Law and Regulations Reference Guide, Version 2.0, November 2022, pp. 48 to 49. Rutgers Center for Government Services and Bloustein Local Government Research Center with NJ DCA Division of Local Government Services. <a href="https://www.nj.gov/dca/divisions/dlgs/programs/lpcl_docs/LPCL-NJAC%20Reference%20Guide%20V2.0.pdf">nj.gov (PDF)</a></li>
   <li>N.J.S.A. 2A:30A-1 et seq., New Jersey Prompt Payment Act.</li>
   <li>American Institute of Architects (2017). G702-1992 Application and Certificate for Payment and G703-1992 Continuation Sheet (column structure for scheduled value, work completed, stored materials, retainage and balance to finish).</li>
   <li>American Institute of Architects (2017). A201-2017 General Conditions of the Contract for Construction, Article 9, Payments and Completion.</li>
@@ -158,18 +163,25 @@ const tm=(x,d=2)=>fin(x)?(x<0?'-':'')+'\\$'+tf(Math.abs(x),d):'\\text{-}';
 const pc=(x,d=1)=>fin(x)?f(x*100,d)+'%':'-';
 
 /* ---------- pure calculation ---------- */
+const NJ_RATE=0.02,NJ_MIN=100000;// N.J.S.A. 40A:11-16.3a; 16.1 and 16.2: total price exceeds $100,000
+// Saved states and share links from before the regime selector have no S.regime: 2%, no reduction and stored materials retained read as the NJ mode (identical numbers); anything else keeps its own rules as Other.
+const regOf=S=>S.regime==='nj'||S.regime==='other'?S.regime:(num(S.ret)===2&&!S.red&&S.retSM!==false?'nj':'other');
 function retOf(B,C,o){const t=o.red?o.t*C:Infinity;return o.r*Math.min(B,t)+(o.red?o.r2*Math.max(0,B-t):0)}
 function calc(S){
- const rows=(Array.isArray(S.items)?S.items:[]).map(it=>{const pos=x=>Math.max(0,num(x)),sv=pos(it.sv),pp=pos(it.pp)/100,p=pos(it.pc)/100,m=pos(it.sm);
+ const rows=(Array.isArray(S.items)?S.items:[]).map(it=>{it=it&&typeof it==='object'?it:{};const pos=x=>Math.max(0,num(x)),sv=pos(it.sv),pp=pos(it.pp)/100,p=pos(it.pc)/100,m=pos(it.sm);
   const prev=sv*pp,td=sv*p,tot=td+m;return{d:it.d||'',sv,pp,p,m,prev,td,thisP:td-prev,tot,pct:sv>0?tot/sv:NaN,bal:sv-tot}});
  const C=rows.reduce((a,x)=>a+x.sv,0),W=rows.reduce((a,x)=>a+x.td,0),Wp=rows.reduce((a,x)=>a+x.prev,0),M=rows.reduce((a,x)=>a+x.m,0);
- const o={r:Math.max(0,num(S.ret))/100,red:!!S.red,t:Math.max(0,num(S.redAt))/100,r2:Math.max(0,num(S.ret2))/100,sm:S.retSM!==false};
+ const reg=regOf(S),nj=reg==='nj';
+ const o=nj?{r:NJ_RATE,red:false,t:Math.max(0,num(S.redAt))/100,r2:0,sm:true}:{r:Math.max(0,num(S.ret))/100,red:!!S.red,t:Math.max(0,num(S.redAt))/100,r2:Math.max(0,num(S.ret2))/100,sm:S.retSM!==false};
  const E=W+M,B=o.sm?E:W,R=retOf(B,C,o),net=E-R,prev=num(S.prevPaid),due=net-prev;
  const r={rows,C,W,Wp,dW:W-Wp,M,E,B,R,net,prev,due,o,n:rows.length,pct:C>0?E/C:NaN,pctW:C>0?W/C:NaN,pctPrev:C>0?Wp/C:NaN,bal:C-E,balRet:C-net};
  r.retPrevEst=retOf(Wp,C,o);r.prevEst=Wp-r.retPrevEst;r.retEff=B>0?R/B:NaN;r.atCap=o.red&&B>o.t*C;
  r.over=rows.map((x,i)=>({i,x})).filter(({x})=>x.p>1+1e-9||x.tot>x.sv+0.005);
  r.back=rows.map((x,i)=>({i,x})).filter(({x})=>x.p<x.pp-1e-9);
  r.ok=r.n>0&&C>0&&!r.over.length&&due>=-0.005;
+ r.reg=reg;r.nj=nj;// statutory flags: inputs that 16.3 does not allow are ignored, not applied
+ r.tried={red:nj&&!!S.red,rate:nj&&Math.abs(num(S.ret)-2)>1e-9,sm:nj&&S.retSM===false};r.small=nj&&C>0&&C<=NJ_MIN;
+ r.flags=[r.tried.red&&'red',r.tried.rate&&'rate',r.tried.sm&&'sm',r.small&&'small'].filter(Boolean);
  return r}
 
 /* ---------- figure ---------- */
@@ -178,7 +190,7 @@ function draw(S,r){const P=pal(),s=$('#pe');s.innerHTML='';svg('rect',{x:0,y:0,w
  // contract sum bar (top right)
  const bx=430,bw=355,by=84,bh=28,C=r.C>0?r.C:1;
  svg('text',{x:785,y:30,'text-anchor':'end','font-size':15,'font-weight':700,fill:P.ink,text:`Contract sum ${money(r.C,0)}`},s);
- svg('text',{x:785,y:52,'text-anchor':'end','font-size':13,fill:P.mute,text:`${pc(r.pct)} completed and stored  ·  retainage ${pc(r.o.r,2)}${r.o.red?` to ${f(r.o.t*100,0)}%, then ${pc(r.o.r2,2)}`:''}`},s);
+ svg('text',{x:785,y:52,'text-anchor':'end','font-size':13,fill:P.mute,text:`${pc(r.pct)} completed and stored  ·  retainage ${pc(r.o.r,2)}${r.nj?' (N.J.S.A. 40A:11-16.3)':r.o.red?` to ${f(r.o.t*100,0)}%, then ${pc(r.o.r2,2)}`:''}`},s);
  const seg=[[Math.max(0,r.prev),cPrev,'Previous payments'],[Math.max(0,r.due),cThis,'This payment'],[Math.max(0,r.R),cRet,'Retainage held'],[Math.max(0,r.bal),cRem,'Balance to finish']];
  const tot=seg.reduce((a,x)=>a+x[0],0)||1;let x=bx;
  seg.forEach(([v,c])=>{const w=v/tot*bw;if(w>0)svg('rect',{x,y:by,width:w,height:bh,fill:c},s);x+=w});
@@ -204,7 +216,8 @@ function live(S,r){const st=[],o=r.o;const sh=r.rows.slice(0,4).map(x=>`${tm(x.s
  st.push({t:'Work completed to date',tex:`W=\\sum SV_i\\,p_i=${sh}=${tm(r.W)}`,x:`Value-weighted percent complete W/C = ${pc(r.pctW,2)}.`});
  st.push({t:'Work this period',tex:`\\Delta W=W-\\sum SV_i\\,q_i=${tm(r.W)}-${tm(r.Wp)}=${tm(r.dW)}`});
  st.push({t:'Total completed and stored',tex:`E=W+M=${tm(r.W)}+${tm(r.M)}=${tm(r.E)}`,x:`E/C = ${pc(r.pct,2)}.`});
- st.push(o.red?{t:'Retainage with reduction',tex:`R=${tf(o.r,4)}\\min(${tm(r.B)},\\ ${tf(o.t,3)}\\times${tm(r.C)})+${tf(o.r2,4)}\\max(0,\\ ${tm(r.B)}-${tm(o.t*r.C)})=${tm(r.R)}`,x:`Retainable base ${o.sm?'includes':'excludes'} stored materials. Effective rate ${pc(r.retEff,3)}.`}
+ st.push(r.nj?{t:'Retainage, N.J.S.A. 40A:11-16.3a',tex:`R=0.02\\times(W+M)=0.02\\times${tm(r.B)}=${tm(r.R)}`,x:`2% of the amount due on each partial payment, summed over estimates; stored materials included as 16.4 partial payments. No reduction.${r.flags.length?' Entered rules that 16.3 does not allow are ignored.':''}`}
+  :o.red?{t:'Retainage with reduction',tex:`R=${tf(o.r,4)}\\min(${tm(r.B)},\\ ${tf(o.t,3)}\\times${tm(r.C)})+${tf(o.r2,4)}\\max(0,\\ ${tm(r.B)}-${tm(o.t*r.C)})=${tm(r.R)}`,x:`Retainable base ${o.sm?'includes':'excludes'} stored materials. Effective rate ${pc(r.retEff,3)}.`}
   :{t:'Retainage',tex:`R=r\\,B=${tf(o.r,4)}\\times${tm(r.B)}=${tm(r.R)}`,x:`Retainable base B ${o.sm?'= W + M (stored materials retained)':'= W (stored materials not retained)'}.`});
  st.push({t:'Earned less retainage',tex:`E-R=${tm(r.E)}-${tm(r.R)}=${tm(r.net)}`});
  st.push({t:'Payment due',tex:`\\text{Due}=(E-R)-\\text{Prev}=${tm(r.net)}-${tm(r.prev)}=${tm(r.due)}`,x:r.due<0?'Negative: previous payments exceed the amount earned less retainage.':''});
@@ -215,7 +228,7 @@ function live(S,r){const st=[],o=r.o;const sh=r.rows.slice(0,4).map(x=>`${tm(x.s
 /* ---------- charts ---------- */
 function cfgRet(P){const r=APP.R,C=r.C>0?r.C:1,xs=[];for(let i=0;i<=100;i++)xs.push(i);
  const line=(o2,lab,col,dash,w)=>({label:lab,data:xs.map(x=>({x,y:retOf(x/100*C,C,o2)})),borderColor:col,borderWidth:w,borderDash:dash,pointRadius:0});
- const ds=[line(r.o,r.o.red?'Your rule (with reduction)':`Your rate, ${pc(r.o.r,2)}`,P.series[0],[],2.8)];
+ const ds=[line(r.o,r.nj?'N.J.S.A. 40A:11-16.3, 2%':r.o.red?'Your rule (with reduction)':`Your rate, ${pc(r.o.r,2)}`,P.series[0],[],2.8)];
  if(r.o.red)ds.push(line(Object.assign({},r.o,{red:false}),`${pc(r.o.r,2)}, no reduction`,P.series[0],[6,4],1.8));
  [0.05,0.10].filter(v=>Math.abs(v-r.o.r)>1e-9).forEach((v,i)=>ds.push(line({r:v,red:false},`Flat ${f(v*100,0)}%`,i?P.mute:P.gold,[3,3],1.5)));
  ds.push({label:'This estimate',type:'scatter',data:[{x:r.B/C*100,y:r.R}],backgroundColor:P.bad,pointRadius:7});
@@ -253,16 +266,18 @@ const SOV=[{d:'Mobilization and demobilization',sv:45000,pp:100,pc:100,sm:0},{d:
 const APP=AK.app({key:'construction.pay-estimate',
  defaults:{proj:'Sample: Elm Street road reconstruction, Pay Estimate No. 4',by:'',items:SOV,ret:2,retSM:true,red:false,redAt:50,ret2:0,prevPaid:300860},
  forms:{
-  '#inRet':[{k:'ret',label:'Retainage rate',unit:'%',type:'number',min:0,max:20,step:0.5,hint:'2% is the rate in N.J.S.A. 40A:11-16.3 for NJ local public contracts where withholding applies. Confirm the current statute and your contract; other owners differ.'},
-   {k:'retSM',label:'Retain on stored materials',type:'check'},
-   {k:'red',label:'Reduce retainage above a completion threshold',type:'check',hint:'Contract-specific option; not a provision of N.J.S.A. 40A:11-16.3.'},
-   {grid:2,show:S=>!!S.red,fields:[{k:'redAt',label:'Threshold, % of contract',type:'number',min:0,max:100,step:5},{k:'ret2',label:'Rate above threshold',unit:'%',type:'number',min:0,max:20,step:0.5}]}],
+  '#inRet':[{k:'regime',label:'Owner / contract',type:'select',options:[['nj','NJ local public contract over $100,000 with withholding (N.J.S.A. 40A:11-16.3)'],['other','Other owner/contract (enter rate and rules)']]},
+   {html:'<p class="note">2% of the amount due on each partial payment, withheld pending completion (16.3a), applied to work completed plus stored materials. Fixed in this mode. The 50%-completion reduction is not available: the statute has none. The contractor may deposit bonds instead of withholding (16.1); withheld amounts are released within 45 days of final acceptance (16.3b).</p>',show:S=>regOf(S)==='nj'},
+   {k:'ret',label:'Retainage rate',unit:'%',type:'number',min:0,max:20,step:0.5,show:S=>regOf(S)!=='nj',hint:'From your contract and the law that governs this owner.'},
+   {k:'retSM',label:'Retain on stored materials',type:'check',show:S=>regOf(S)!=='nj'},
+   {k:'red',label:'Reduce retainage above a completion threshold',type:'check',show:S=>regOf(S)!=='nj',hint:'Contract option only. Not available for NJ local public contracts under N.J.S.A. 40A:11-16.3.'},
+   {grid:2,show:S=>regOf(S)!=='nj'&&!!S.red,fields:[{k:'redAt',label:'Threshold, % of contract',type:'number',min:0,max:100,step:5},{k:'ret2',label:'Rate above threshold',unit:'%',type:'number',min:0,max:20,step:0.5}]}],
   '#inPrev':[{k:'prevPaid',label:'Less previous payments',unit:'$',type:'number',min:0,max:1e10,step:0.01,hint:'Sum of amounts certified on earlier estimates (net of retainage).'}]},
  calc,
- setup(S,update){UPD=update;if(!Array.isArray(S.items))S.items=[];buildItems(S);
+ setup(S,update){UPD=update;S.regime=regOf(S);if(!Array.isArray(S.items))S.items=[];S.items=S.items.map(it=>it&&typeof it==='object'?it:{d:'',sv:0,pp:0,pc:0,sm:0});buildItems(S);
   $('#addItem').addEventListener('click',()=>{S.items.push({d:'',sv:0,pp:0,pc:0,sm:0});buildItems(S);update()});
   $('#calcPrev').addEventListener('click',()=>{const r=calc(S);S.prevPaid=Math.round(r.prevEst*100)/100;APP.sync();update();AK.toast(`Previous payments set to ${money(S.prevPaid)}`)})},
- onSync(S){if(!Array.isArray(S.items))S.items=[];buildItems(S)},
+ onSync(S){S.regime=regOf(S);if(!Array.isArray(S.items))S.items=[];S.items=S.items.map(it=>it&&typeof it==='object'?it:{d:'',sv:0,pp:0,pc:0,sm:0});buildItems(S)},
  render(S,r){
   $('#rv').textContent=money(r.due,2);$('#ru').textContent='';
   $('#rs').textContent=`${pc(r.pct)} complete · retainage ${money(r.R,0)}`;
@@ -273,20 +288,26 @@ const APP=AK.app({key:'construction.pay-estimate',
   r.back.forEach(({i,x})=>W.push(`Line ${i+1} (${esc(x.d||'unnamed')}) is at ${pc(x.p,1)}, below last estimate's ${pc(x.pp,1)}. Confirm this is a correction.`));
   r.rows.forEach((x,i)=>{if(x.m>0&&x.p>=1-1e-9)W.push(`Line ${i+1} is 100% complete but still shows ${money(x.m,0)} stored. Stored materials should move into work completed once installed.`)});
   if(Math.abs(r.prev-r.prevEst)>Math.max(1,0.005*r.C))W.push(`Previous payments ${money(r.prev,0)} differ from previous percent complete less retainage (${money(r.prevEst,0)}) by ${money(r.prev-r.prevEst,0)}. Expected if earlier estimates included stored materials; otherwise reconcile.`);
+  if(r.tried.red)W.push({t:`A reduction above ${f(num(S.redAt),0)}% completion is entered but is not available under N.J.S.A. 40A:11-16.3; it is ignored and 2% is held on every partial payment until completion. Select Other owner/contract only if 16.3 does not govern this contract.`,cls:'warn'});
+  if(r.tried.rate)W.push({t:`Entered rate ${f(num(S.ret),2)}% ignored: 16.3a fixes withholding at 2% of each partial payment.`,cls:'warn'});
+  if(r.tried.sm)W.push({t:'Inputs exclude stored materials from retainage; ignored. Materials payments under 16.4 are partial payments, so 2% is withheld on them.',cls:'warn'});
+  if(r.small)W.push({t:`Contract sum ${money(r.C,0)} does not exceed $100,000. 16.1 to 16.3 apply only above $100,000 (total price); use Other owner/contract unless your contract adopts the same terms.`,cls:'warn'});
   if(r.atCap&&r.o.r2===0)W.push({t:`Above the ${f(r.o.t*100,0)}% threshold no further retainage is withheld; ${money(r.R,0)} is held.`,cls:'warn'});
-  if(r.M>0)W.push({t:`${money(r.M,0)} of stored materials is included. Confirm invoices, insurance and storage meet the contract before paying.`,cls:'warn'});
+  if(r.M>0)W.push({t:r.nj?`${money(r.M,0)} of stored materials is included, with 2% withheld on it. 16.4: only if the contract provides for materials payments, for suitable materials on or along the site or at secured locations, with lien releases furnished with this estimate; total materials payments may not exceed their cost.`:`${money(r.M,0)} of stored materials is included. Confirm invoices, insurance and storage meet the contract before paying.`,cls:'warn'});
+  if(r.nj)W.push('Alternatives and release: the contractor may deposit approved bonds or notes instead of withholding (16.1); cash withheld is held in an interest-bearing account, interest to the contracting unit. All withheld amounts are paid within 45 days of the agreed final acceptance date with no further withholding; maintenance security only as a maintenance bond of up to 2 years and 100% of project costs (16.3b).');
   if(r.ok)W.push({t:`Estimate checks pass: no line over 100%, payment due ${money(r.due,0)}.`,cls:'ok'});
   AK.warns($('#warns'),W);
-  const st=$('#rst');st.hidden=!(r.n&&r.C>0);st.className='status '+(r.ok?'ok':'bad');st.textContent=r.ok?'Estimate checks pass':'Estimate needs correction';
+  const st=$('#rst');st.hidden=!(r.n&&r.C>0);st.className='status '+(!r.ok?'bad':r.flags.length?'warn':'ok');st.textContent=!r.ok?'Estimate needs correction':r.flags.length?'Checks pass; statutory flag':r.nj?'Estimate checks pass, 2% statutory':'Estimate checks pass';
   AK.kpis($('#kpis'),[{l:'Contract sum',v:money(r.C,0)},{l:'Work completed to date',v:money(r.W,0)},{l:'Work this period',v:money(r.dW,0)},{l:'Stored materials',v:money(r.M,0)},
-   {l:'Completed and stored',v:pc(r.pct),u:money(r.E,0)},{l:'Retainage held',v:money(r.R,0),u:pc(r.retEff,2)},{l:'Balance to finish',v:money(r.bal,0)},{l:'Balance incl. retainage',v:money(r.balRet,0)}]);
+   {l:'Completed and stored',v:pc(r.pct),u:money(r.E,0)},{l:r.nj?'Retainage held, 16.3':'Retainage held',v:money(r.R,0),u:pc(r.retEff,2)},{l:'Balance to finish',v:money(r.bal,0)},{l:'Balance incl. retainage',v:money(r.balRet,0)}]);
   itemTot(r);draw(S,r)},
  heavy(S,r){live(S,r);AK.chart('cRet',cfgRet);AK.chart('cAmt',cfgAmt)},
- scenarios:{cols:[['Contract ($)',(S,r)=>money(r.C,0)],['Complete',(S,r)=>pc(r.pct)],['Retainage rule',(S,r)=>pc(r.o.r,2)+(r.o.red?` / ${pc(r.o.r2,2)} > ${f(r.o.t*100,0)}%`:'')],['Retainage ($)',(S,r)=>money(r.R,0)],['Previous ($)',(S,r)=>money(r.prev,0)],['Due ($)',(S,r)=>money(r.due,0)],['Balance ($)',(S,r)=>money(r.bal,0)]]},
+ scenarios:{cols:[['Contract ($)',(S,r)=>money(r.C,0)],['Complete',(S,r)=>pc(r.pct)],['Regime',(S,r)=>r.nj?'NJ 16.3':'Other'],['Retainage rule',(S,r)=>pc(r.o.r,2)+(r.o.red?` / ${pc(r.o.r2,2)} > ${f(r.o.t*100,0)}%`:'')+(r.flags.length?' (flag)':'')],['Retainage ($)',(S,r)=>money(r.R,0)],['Previous ($)',(S,r)=>money(r.prev,0)],['Due ($)',(S,r)=>money(r.due,0)],['Balance ($)',(S,r)=>money(r.bal,0)]]},
  async pdf(S,r){const fig=await AK.svgPNG($('#pe'),1200);const c1=await AK.chartPNG(cfgRet,640,280),c2=await AK.chartPNG(cfgAmt,640,280);
   return{title:'Pay Estimate and Retainage',short:'Pay estimate and retainage',filename:`Pay estimate ${S.proj||''}`,
-   headline:{label:'Payment due this estimate',value:money(r.due,2),side:[`Completed and stored ${money(r.E,2)} (${pc(r.pct)})`,`Retainage held ${money(r.R,2)}`,`Balance to finish ${money(r.bal,2)}`]},
+   headline:{label:'Payment due this estimate',value:money(r.due,2),side:[`Completed and stored ${money(r.E,2)} (${pc(r.pct)})`,`Retainage held ${money(r.R,2)}${r.nj?' (N.J.S.A. 40A:11-16.3, 2%)':''}`,`Balance to finish ${money(r.bal,2)}`]},
    sections:[{h:'Summary',kv:[['1. Contract sum (incl. approved change orders)',money(r.C)],['2. Work completed to date',money(r.W)],['3. Stored materials',money(r.M)],['4. Total completed and stored (2 + 3)',money(r.E)],
+     ['Retainage regime',r.nj?'NJ local public contract over $100,000 with withholding, N.J.S.A. 40A:11-16.3a: 2% of each partial payment, no reduction':'Other owner/contract: rate and rules as entered'],
      ['5. Retainage',r.o.red?`${pc(r.o.r,2)} to ${f(r.o.t*100,0)}% of contract, ${pc(r.o.r2,2)} above, on ${r.o.sm?'work + stored':'work only'}: ${money(r.R)}`:`${pc(r.o.r,2)} of ${r.o.sm?'work + stored':'work only'} ${money(r.B)}: ${money(r.R)}`],
      ['6. Total earned less retainage (4 - 5)',money(r.net)],['7. Less previous payments',money(r.prev)],['8. Current payment due (6 - 7)',money(r.due)],['9. Balance to finish (1 - 4)',money(r.bal)],['10. Balance to finish incl. retainage (1 - 6)',money(r.balRet)]]},
     {h:'Schedule of values',table:{head:[['Line','Scheduled','Previous','This period','Stored','Total to date','%','Balance']],body:r.rows.map((x,i)=>[`${i+1}. ${x.d}`,f(x.sv,2),f(x.prev,2),f(x.thisP,2),f(x.m,2),f(x.tot,2),pc(x.pct,1),f(x.bal,2)]),
@@ -294,11 +315,11 @@ const APP=AK.app({key:'construction.pay-estimate',
     fig&&{h:'Progress',image:fig,caption:'Top: contract sum split into previous payments, this payment, retainage and balance. Bars: each line, previous (navy), this period (gold), stored (blue).',maxH:270},
     {pagebreak:true},
     {h:'Computation',lines:[`1. C = sum SV = ${f(r.C,2)}`,`2. W = sum SV x p = ${f(r.W,2)} (${f(r.pctW*100,2)} %);  previous sum SV x q = ${f(r.Wp,2)};  this period ${f(r.dW,2)}`,`3. E = W + M = ${f(r.W,2)} + ${f(r.M,2)} = ${f(r.E,2)} (${f(r.pct*100,2)} % of C)`,
-     r.o.red?`4. R = ${f(r.o.r,4)} x min(${f(r.B,2)}, ${f(r.o.t,3)} x ${f(r.C,2)}) + ${f(r.o.r2,4)} x max(0, ${f(r.B,2)} - ${f(r.o.t*r.C,2)}) = ${f(r.R,2)}`:`4. R = ${f(r.o.r,4)} x ${f(r.B,2)} = ${f(r.R,2)}`,
+     r.nj?`4. R = 0.02 x (W + M) = 0.02 x ${f(r.B,2)} = ${f(r.R,2)}  (N.J.S.A. 40A:11-16.3a)`:r.o.red?`4. R = ${f(r.o.r,4)} x min(${f(r.B,2)}, ${f(r.o.t,3)} x ${f(r.C,2)}) + ${f(r.o.r2,4)} x max(0, ${f(r.B,2)} - ${f(r.o.t*r.C,2)}) = ${f(r.R,2)}`:`4. R = ${f(r.o.r,4)} x ${f(r.B,2)} = ${f(r.R,2)}`,
      `5. E - R = ${f(r.net,2)}`,`6. Due = ${f(r.net,2)} - ${f(r.prev,2)} = ${f(r.due,2)}`,`7. Balance to finish C - E = ${f(r.bal,2)};  incl. retainage ${f(r.balRet,2)}`,`8. Check: ${f(r.prev,2)} + ${f(r.due,2)} + ${f(r.R,2)} + ${f(r.bal,2)} = ${f(r.prev+r.due+r.R+r.bal,2)} = C`]},
     {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
     c1&&{h:'Retainage held against percent complete',image:{url:c1,w:640,h:280},maxH:220},c2&&{h:'Earned, net and balance against percent complete',image:{url:c2,w:640,h:280},maxH:220}],
-   footer:'Progress payment computation. Measured quantities, stored material documentation, retainage terms and payment timing must be confirmed against the contract and governing law.'}}
+   footer:r.nj?'Progress payment computation. Retainage per N.J.S.A. 40A:11-16.3a (2% of each partial payment, incl. stored materials; no reduction; release within 45 days of final acceptance, 16.3b). Confirm the contract qualifies and the statute is current.':'Progress payment computation. Measured quantities, stored material documentation, retainage terms and payment timing must be confirmed against the contract and governing law.'}}
 });
 }
 </script>
