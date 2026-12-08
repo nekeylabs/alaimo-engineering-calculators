@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ALTA Relative Positional Precision | Alaimo Engineering Calculators</title>
-<meta name="description" content="Relative Positional Precision check for ALTA/NSPS Land Title Surveys: 95% relative error ellipse between corners from tie standard errors, error ellipses or covariances, compared with 2 cm (0.07 ft) plus 50 ppm.">
+<meta name="description" content="Relative Positional Precision check for 2026 ALTA/NSPS Land Title Surveys: 95% relative error ellipse between adjacent boundary corners from tie standard errors, error ellipses or covariances, compared with 2 cm (0.07 ft) plus 50 ppm.">
 <link rel="icon" href="../../assets/img/favicon.svg">
 <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
 <link rel="stylesheet" href="../../assets/css/alaimo.css">
@@ -14,13 +14,16 @@
 .rows.rp th,.rows.rp td{padding:3px 2px}
 .rows.rp input{padding:5px 4px;font-size:14px;min-height:40px;-moz-appearance:textfield;appearance:textfield}
 .rows.rp input::-webkit-inner-spin-button,.rows.rp input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-.rows.rp .c-x{width:36px}.rows.rp .c-id{width:17%}
+.rows.rp .c-x{width:36px}.rows.rp .c-id{width:17%}.rows.rp .c-adj{width:40px}
+.rows.rp input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--navy)}
 .rows.rp input[type=text]{text-align:left}
 .rows.rp input[aria-invalid=true]{border-color:var(--bad)}
 .addrow{margin-top:8px}
 #resWrap td{white-space:nowrap}
 #resWrap tr.bad td{background:color-mix(in srgb,var(--bad) 10%,transparent)}
 #resWrap tr.gov td{font-weight:600}
+#resWrap tr.grp td{font-weight:700;color:var(--mute);background:var(--soft)}
+#resWrap tr.info td{color:var(--mute)}
 </style>
 </head>
 <body>
@@ -35,27 +38,28 @@
  <div>
   <div class="eyebrow">Surveying &amp; Geomatics</div>
   <h1>ALTA relative positional precision</h1>
-  <p>Relative error ellipse at 95% confidence between pairs of property corners, from tie standard errors, error ellipses or covariances, checked against the ALTA/NSPS maximum of 2 cm (0.07 ft) plus 50 ppm of the distance between the corners.</p>
+  <p>Relative error ellipse at 95% confidence on the line between monuments marking adjacent boundary corners, from tie standard errors, error ellipses or covariances, checked against the 2026 ALTA/NSPS maximum of 2 cm (0.07 ft) plus 50 ppm of the direct distance between the two corners. You say which corners are adjacent. An all-pairs view is optional.</p>
   <div class="proj">
    <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
    <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
   </div>
  </div>
- <div class="eqhero"><span data-tex="a_{95}=\sqrt{-2\ln 0.05}\;\sqrt{\lambda_{max}(\Sigma_{\Delta})}\le 0.07+50\times10^{-6}D" data-inline></span><small>&Sigma;<sub>&Delta;</sub> relative covariance of the corner pair (ft&sup2;); D, a<sub>95</sub> in ft</small></div>
+ <div class="eqhero"><span data-tex="a_{95}=\sqrt{-2\ln 0.05}\;\sqrt{\lambda_{max}(\Sigma_{\Delta})}\le 0.07+50\times10^{-6}D" data-inline></span><small>&Sigma;<sub>&Delta;</sub> relative covariance of an adjacent boundary-corner pair (ft&sup2;); D, a<sub>95</sub> in ft</small></div>
 </div></section>
 
 <main id="main">
 <section class="band"><div class="wrap app">
  <div class="panel">
   <div class="sec"><h2>Standard <span>Maximum allowable RPP</span></h2><div id="inStd"></div></div>
-  <div class="sec"><h2>Corners <span>Coordinates, same units</span></h2><div id="corners"></div></div>
+  <div class="sec"><h2>Corners <span id="cornOut">In boundary order, same units</span></h2><div id="corners"></div></div>
   <div class="sec"><h2>Ties between corners <span id="tieOut">Relative precision of each pair</span></h2><div id="inMode"></div><div id="ties"></div></div>
+  <div class="sec"><h2>Exceedance <span>Section 6.B.x note</span></h2><div id="inNote"></div></div>
   <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
  </div>
 
  <div class="stagewrap"><div class="stage">
   <div class="fig" id="fig"><svg id="plan" viewBox="0 0 800 520" role="img" aria-label="Plan of the corners and ties with relative error ellipses and allowable circles"></svg>
-   <div class="qbox"><div class="k" id="rk">Governing tie, a95 / allowable</div><div class="q"><span id="rv">-</span><small id="ru"></small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
+   <div class="qbox"><div class="k" id="rk">Governing adjacent pair, a95 / allowable</div><div class="q"><span id="rv">-</span><small id="ru"></small></div><div class="s" id="rs"></div><span class="status" id="rst" hidden></span></div>
   </div>
   <div class="legend" id="legend"></div>
   <div class="kpis" id="kpis"></div>
@@ -66,16 +70,16 @@
 
 <section class="band sect" style="padding-top:0"><div class="wrap"><div class="card">
  <h3>Results by tie</h3>
- <p class="sub" id="resSub">95% relative error ellipse of each corner pair against the allowable RPP for its length.</p>
+ <p class="sub" id="resSub">95% relative error ellipse of each adjacent corner pair against the allowable RPP for its length.</p>
  <div class="scroll" id="resWrap"></div>
 </div></div></section>
 
 <section class="band sect" style="padding-top:0"><div class="wrap">
  <h2>Sensitivity</h2>
- <p>How the allowable grows with distance, and the standard errors a tie can carry and still pass.</p>
+ <p>How the allowable grows with distance, and the standard errors a tie between adjacent corners can carry and still pass.</p>
  <div class="charts">
-  <div class="card"><h3>RPP against distance</h3><p class="sub">Allowable RPP (2 cm + 50 ppm line) and the 95% semi-major axis of each tie. Points above the line fail.</p><div class="cfig"><canvas id="cDist"></canvas></div></div>
-  <div class="card"><h3>Largest standard errors that pass</h3><p class="sub">Maximum 1&sigma; error along the tie (right axis) and maximum direction error (left axis) for a tie of each length. Points are your ties; each must sit below both curves.</p><div class="cfig"><canvas id="cSig"></canvas></div></div>
+  <div class="card"><h3>RPP against distance</h3><p class="sub">Allowable RPP (2 cm + 50 ppm line) and the 95% semi-major axis of each adjacent pair. Points above the line exceed. Hollow points are all-pairs ties (information only).</p><div class="cfig"><canvas id="cDist"></canvas></div></div>
+  <div class="card"><h3>Largest standard errors that pass</h3><p class="sub">Maximum 1&sigma; error along the tie (right axis) and maximum direction error (left axis) for a tie of each length. Points are your ties between adjacent corners; each must sit below both curves.</p><div class="cfig"><canvas id="cSig"></canvas></div></div>
  </div>
 </div></section>
 
@@ -95,10 +99,11 @@
 
  <h3>Method</h3>
  <div class="logic">
-  <div><b>1. Geometry</b>The distance D and azimuth &alpha; of each tie come from the corner coordinates. The allowable RPP for the pair is c + ppm &times; 10<sup>-6</sup> &times; D, with c = 0.07 ft (0.02 m) and 50 ppm by default.</div>
-  <div><b>2. Relative covariance</b>Each tie gives a 2&times;2 covariance &Sigma;<sub>&Delta;</sub> of the coordinate differences (&Delta;N, &Delta;E): from &sigma; along the line and &sigma; of direction, from a 1&sigma; or 95% ellipse (a, b, azimuth of a), or from &sigma;<sub>&Delta;N</sub>, &sigma;<sub>&Delta;E</sub> and their correlation.</div>
-  <div><b>3. Ellipse</b>The eigenvalues of &Sigma;<sub>&Delta;</sub> are found in closed form; their square roots are the 1&sigma; semi-axes and the major-axis azimuth is &frac12;atan2(2&sigma;<sub>NE</sub>, &sigma;<sub>N</sub>&sup2; &minus; &sigma;<sub>E</sub>&sup2;). The 95% semi-major axis is a<sub>95</sub> = 2.4477a. No iteration is needed.</div>
-  <div><b>4. Checks</b>a<sub>95</sub> against the allowable for every tie; ties referring to unknown or duplicate corners; corner pairs with no tie (the standard applies between any two corners); very short ties where the 2 cm term dominates; direction errors that look like degrees rather than seconds.</div>
+  <div><b>1. Pairs</b>Section 3.E.i defines RPP on the line between monuments or witnesses marking adjacent boundary corners. You set adjacency: either the corner list is in boundary order (each corner is adjacent to the next, and the last to the first), or you tick Adj. on each tie. IDs are never used to guess it. Ties between other corners are kept for the optional all-pairs view only.</div>
+  <div><b>2. Geometry</b>The distance D and azimuth &alpha; of each tie come from the corner coordinates. The allowable RPP for the pair is c + ppm &times; 10<sup>-6</sup> &times; D, with c = 0.07 ft (0.02 m) and 50 ppm by default.</div>
+  <div><b>3. Relative covariance</b>Each tie gives a 2&times;2 covariance &Sigma;<sub>&Delta;</sub> of the coordinate differences (&Delta;N, &Delta;E): from &sigma; along the line and &sigma; of direction, from a 1&sigma; or 95% ellipse (a, b, azimuth of a), or from &sigma;<sub>&Delta;N</sub>, &sigma;<sub>&Delta;E</sub> and their correlation.</div>
+  <div><b>4. Ellipse</b>The eigenvalues of &Sigma;<sub>&Delta;</sub> are found in closed form; their square roots are the 1&sigma; semi-axes and the major-axis azimuth is &frac12;atan2(2&sigma;<sub>NE</sub>, &sigma;<sub>N</sub>&sup2; &minus; &sigma;<sub>E</sub>&sup2;). The 95% semi-major axis is a<sub>95</sub> = 2.4477a. No iteration is needed.</div>
+  <div><b>5. Checks</b>a<sub>95</sub> against the allowable for every adjacent pair. Meets only when every adjacent pair has a valid tie and none exceeds. An exceedance stays an exceedance; if you record the site conditions under Section 6.B.x the status says so instead of failing outright. An untested adjacent pair makes the result incomplete. Missing or exceeding non-adjacent ties are information only. Also flagged: unknown or duplicate corners, and direction errors that look like degrees rather than seconds.</div>
  </div>
 
  <h3>Part 2: derivation</h3>
@@ -121,9 +126,9 @@
   <div class="eq" data-tex="P(q\le k^2)=\int_0^{k^2}\tfrac12e^{-q/2}\,dq=1-e^{-k^2/2}=0.95\ \Longrightarrow\ k=\sqrt{-2\ln 0.05}=\sqrt{5.9915}=2.4477\qquad\blacksquare"></div>
   The region q &le; k&sup2; is the ellipse with semi-axes k&radic;&lambda;<sub>1</sub> and k&radic;&lambda;<sub>2</sub>. The one-dimensional 95% factor is 1.960; using it for a two-dimensional ellipse would understate the uncertainty by 20%.</div>
 
- <div class="thm"><b>5. The allowable and its units.</b> The ALTA/NSPS maximum is 2 cm (0.07 ft) plus 50 parts per million of the direct distance between the two corners tested:
+ <div class="thm"><b>5. The allowable and its units.</b> The 2026 ALTA/NSPS maximum (Section 3.E.v) is 2 cm (0.07 feet) plus 50 parts per million of the direct distance between the two corners being tested, and Section 3.E.i defines RPP on the line connecting the monuments or witnesses marking adjacent boundary corners:
   <div class="eq" data-tex="\text{RPP}_{allow}=c+\frac{50}{10^{6}}D,\qquad c=0.02\ \text{m}=0.0656\ \text{ft}\to0.07\ \text{ft (as published)}"></div>
-  50 ppm is 0.005 ft per 100 ft. The constant term governs short ties: at D = 1400 ft the two terms are equal, so on most urban lots the allowable is 0.07 to 0.10 ft.</div>
+  50 ppm is 0.005 ft per 100 ft. At D = 1000 ft the allowable is 0.07 + 0.05 = 0.12 ft; at D = 100 m it is 0.02 + 0.005 = 0.025 m. The constant term governs short ties: at D = 1400 ft the two terms are equal, so on most urban lots the allowable is 0.07 to 0.10 ft. 0.07 ft is used as published, not re-rounded from 0.0656 ft.</div>
 
  <h3>Where the method stops being valid</h3>
  <ul class="limits">
@@ -131,13 +136,14 @@
   <li>Check how your adjustment software scales its 95% ellipses. Some use the &chi;&sup2; factor 2.4477 shown here; others use an F-distribution factor that depends on the degrees of freedom, or a one-dimensional factor near 2. Enter the 1&sigma; ellipse when in doubt.</li>
   <li>Simple tie mode assumes the along-line and direction errors are uncorrelated and the tie is measured directly. For corners connected through a traverse or network, use the relative ellipses or covariances from the adjustment report.</li>
   <li>RPP covers random errors in locating the monuments or witnesses. It does not cover the uncertainty of the boundary location itself (record conflicts, monument disturbance) or systematic errors such as scale and datum.</li>
-  <li>The standard allows the maximum to be exceeded where the size, configuration, relief, vegetation or improvements of the property prevent it, but the surveyor must state the reason. Check the edition cited in the contract.</li>
+  <li>Section 3.E.v recognises that the size or configuration of the property, or its relief, vegetation or improvements, may make the maximum unattainable. The reason must then be noted on the plat or map under Section 6.B.x. The calculator records that note; it does not judge whether the reason is adequate.</li>
+  <li>Adjacency is your input. In corner-order mode, list only boundary corners, in order around the boundary. For several parcels, gaps in the boundary, or witnesses, use the Adj. flag on each tie.</li>
+  <li>Written for the 2026 Minimum Standard Detail Requirements (effective February 23, 2026, which supersede all earlier versions). Check the edition the request or certification names, and any stricter state or local standard (Section 3.B).</li>
  </ul>
 
  <h3>References</h3>
  <ol class="refs">
-  <li>American Land Title Association and National Society of Professional Surveyors (2026). Minimum Standard Detail Requirements for ALTA/NSPS Land Title Surveys, effective February 23, 2026. <a href="https://www.alta.org/">alta.org</a></li>
-  <li>American Land Title Association and National Society of Professional Surveyors (2021). Minimum Standard Detail Requirements for ALTA/NSPS Land Title Surveys, effective February 23, 2021, Section 3.E (measurement standards, Relative Positional Precision).</li>
+  <li>American Land Title Association and National Society of Professional Surveyors (2026). Minimum Standard Detail Requirements for ALTA/NSPS Land Title Surveys, effective February 23, 2026 (v. 11.25.2025). Sections 3.A (effective date), 3.E.i to v (Relative Positional Precision, adjacent boundary corners, 2 cm (0.07 feet) + 50 ppm) and 6.B.x (note where exceeded). <a href="https://alta.org/policies-and-standards/policy-forms/download?formID=721&amp;type=pdf">alta.org (PDF)</a></li>
   <li>Ghilani, C. D. (2017). Adjustment Computations: Spatial Data Analysis, 6th ed. Wiley. Error propagation, error ellipses and confidence regions.</li>
   <li>Mikhail, E. M., and Gracie, G. (1981). Analysis and Adjustment of Survey Measurements. Van Nostrand Reinhold. Relative error ellipses.</li>
  </ol>
@@ -169,12 +175,16 @@ function dms(x){if(!Number.isFinite(x))return'-';const t=Math.round(Math.abs(x)*
 /* ---------- pure calculation ---------- */
 function ellOf(nn,ee,ne){const m=(nn+ee)/2,d=Math.sqrt(((nn-ee)/2)**2+ne*ne),l1=m+d,l2=Math.max(0,m-d);return{l1,l2,a:Math.sqrt(l1),b:Math.sqrt(l2),az:az180(0.5*Math.atan2(2*ne,nn-ee)/D2R)}}
 function calc(S){const r={u:S.unit==='m'?'m':'ft',mode:MODES[S.mode]?S.mode:'tie',errs:[]};
- r.c=S.unit==='m'?+S.cM:+S.cF;r.ppm=+S.ppm;r.k=K95;
- const C={},dup=[];r.corners=[];(S.corners||[]).forEach((c,i)=>{const id=key(c.id);if(!id||!num(c.N)||!num(c.E))return;if(C[id]){dup.push(c.id);return}C[id]={id:String(c.id).trim(),N:c.N,E:c.E};r.corners.push(C[id])});
- r.dup=dup;const pairs=new Set();
- r.lines=(S.ties||[]).map((t,i)=>{const o={i,from:String(t.from??'').trim(),to:String(t.to??'').trim(),ok:false,valid:false,err:''};
+ r.c=S.unit==='m'?+S.cM:+S.cF;r.ppm=+S.ppm;r.k=K95;r.adjBy=S.adjBy==='flag'?'flag':'order';r.allp=!!S.allp;r.noted=!!S.noted;r.noteTxt=String(S.noteTxt??'').trim();
+ const C={},dup=[];r.corners=[];(Array.isArray(S.corners)?S.corners:[]).forEach(c=>{c=c||{};const id=key(c.id);if(!id||!num(c.N)||!num(c.E))return;if(C[id]){dup.push(c.id);return}C[id]={id:String(c.id).trim(),N:c.N,E:c.E};r.corners.push(C[id])});
+ r.dup=dup;const pairs=new Set(),pk=(a,b)=>[key(a),key(b)].sort().join('|'),T=Array.isArray(S.ties)?S.ties:[];
+ // adjacent boundary-corner pairs (ALTA/NSPS 2026 s.3.E.i), as entered by the user: corner order or per-tie flag
+ const adj=new Map(),cs=r.corners,nc=cs.length;
+ if(r.adjBy==='order'){for(let i=0;i<nc;i++){if(i===nc-1&&nc<3)break;if(nc<2)break;const a=cs[i],b=cs[(i+1)%nc];adj.set(pk(a.id,b.id),`${a.id}–${b.id}`)}}
+ else T.forEach(t=>{if(t&&t.adj===true&&key(t.from)&&key(t.to)&&key(t.from)!==key(t.to))adj.set(pk(t.from,t.to),`${String(t.from).trim()}–${String(t.to).trim()}`)});
+ r.lines=T.map((t,i)=>{t=t||{};const o={i,from:String(t.from??'').trim(),to:String(t.to??'').trim(),ok:false,valid:false,err:'',adj:adj.has(pk(t.from,t.to))};
   const A=C[key(t.from)],B=C[key(t.to)];
-  if(!A||!B){o.err=`corner ${!A?`"${t.from}"`:`"${t.to}"`} not found`;return o}
+  if(!A||!B){o.err=`corner ${!A?`"${t.from??''}"`:`"${t.to??''}"`} not found`;return o}
   if(A===B){o.err='same corner at both ends';return o}
   o.dN=B.N-A.N;o.dE=B.E-A.E;o.D=Math.hypot(o.dN,o.dE);if(!(o.D>1e-6)){o.err='corners have the same coordinates';return o}o.alpha=norm(Math.atan2(o.dE,o.dN)/D2R);
   const al=o.alpha*D2R,u=[Math.cos(al),Math.sin(al)],v=[-Math.sin(al),Math.cos(al)];let nn,ee,ne;
@@ -186,12 +196,17 @@ function calc(S){const r={u:S.unit==='m'?'m':'ft',mode:MODES[S.mode]?S.mode:'tie
   else{if(!(num(t.sN)&&t.sN>=0&&num(t.sE)&&t.sE>=0&&num(t.rho)&&Math.abs(t.rho)<=1)){o.err='enter σΔN, σΔE and ρ (−1 to 1)';return o}nn=t.sN*t.sN;ee=t.sE*t.sE;ne=t.rho*t.sN*t.sE}
   Object.assign(o,{nn,ee,ne},ellOf(nn,ee,ne));o.a95=K95*o.a;o.b95=K95*o.b;o.allow=r.c+r.ppm*1e-6*o.D;o.ratio=o.allow>0?o.a95/o.allow:Infinity;
   o.sAlong=Math.sqrt(Math.max(0,u[0]*u[0]*nn+2*u[0]*u[1]*ne+u[1]*u[1]*ee));o.sAcross=Math.sqrt(Math.max(0,v[0]*v[0]*nn+2*v[0]*v[1]*ne+v[1]*v[1]*ee));o.sDir=o.D>0?o.sAcross/o.D*RHO:NaN;
-  o.valid=true;o.ok=o.ratio<=1+1e-12;pairs.add([key(t.from),key(t.to)].sort().join('|'));return o});
- r.valid=r.lines.filter(o=>o.valid);r.bad=r.valid.filter(o=>!o.ok);r.invalid=r.lines.filter(o=>!o.valid);
- r.gov=r.valid.reduce((g,o)=>!g||o.ratio>g.ratio?o:g,null);
- const n=r.corners.length;r.nPairs=n*(n-1)/2;r.nCovered=pairs.size;r.missing=[];
- for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){if(!pairs.has([key(r.corners[i].id),key(r.corners[j].id)].sort().join('|')))r.missing.push(`${r.corners[i].id}–${r.corners[j].id}`)}
- r.pass=r.valid.length>0&&r.bad.length===0;
+  o.valid=true;o.ok=o.ratio<=1+1e-12;pairs.add(pk(t.from,t.to));return o});
+ r.valid=r.lines.filter(o=>o.valid);r.invalid=r.lines.filter(o=>!o.valid);
+ r.reg=r.valid.filter(o=>o.adj);r.info=r.valid.filter(o=>!o.adj);r.bad=r.reg.filter(o=>!o.ok);r.infoBad=r.info.filter(o=>!o.ok);
+ r.shown=r.allp?r.valid:r.reg;
+ const top=a=>a.reduce((g,o)=>!g||o.ratio>g.ratio?o:g,null);r.gov=top(r.reg);r.govInfo=top(r.info);
+ const tested=new Set(r.reg.map(o=>pk(o.from,o.to)));r.nAdj=adj.size;r.adjList=[...adj.values()];r.missingAdj=[...adj.entries()].filter(([k])=>!tested.has(k)).map(([,l])=>l);r.nAdjTested=r.nAdj-r.missingAdj.length;
+ // optional all-pairs analysis (information only; not a s.3.E requirement)
+ const n=nc;r.nPairs=n*(n-1)/2;r.nCovered=[...pairs].filter(k=>k.split('|').every(x=>C[x])).length;r.missing=[];r.missingNonAdj=[];
+ for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const k=pk(cs[i].id,cs[j].id);if(!pairs.has(k)){const l=`${cs[i].id}–${cs[j].id}`;r.missing.push(l);if(!adj.has(k))r.missingNonAdj.push(l)}}
+ r.status=!r.reg.length?'none':r.bad.length?(r.noted?'noted':'exceeds'):r.missingAdj.length?'incomplete':'meets';
+ r.pass=r.status==='meets';
  return r}
 
 /* ---------- figure ---------- */
@@ -203,18 +218,19 @@ function draw(S,r){const P=pal(),s=$('#plan');s.innerHTML='';svg('rect',{x:0,y:0
  const mnE=Math.min(...cs.map(p=>p.E)),mxE=Math.max(...cs.map(p=>p.E)),mnN=Math.min(...cs.map(p=>p.N)),mxN=Math.max(...cs.map(p=>p.N));
  const sc=Math.min((X1-X0)/Math.max(mxE-mnE,1e-6),(Y1-Y0)/Math.max(mxN-mnN,1e-6)),cx=(X0+X1)/2,cy=(Y0+Y1)/2,Ec=(mnE+mxE)/2,Nc=(mnN+mxN)/2;
  const X=p=>cx+(p.E-Ec)*sc,Y=p=>cy-(p.N-Nc)*sc;
- // parcel outline in corner order
- if(cs.length>2)svg('path',{d:cs.map((p,i)=>`${i?'L':'M'}${X(p)},${Y(p)}`).join(' ')+'Z',fill:P.dark?'#24324a':'#ece6d8',stroke:'none'},s);
- const mxAllow=Math.max(1e-9,...r.valid.map(o=>Math.max(o.allow,o.a95))),ex=30/mxAllow;// px per unit for ellipses
+ // parcel outline in corner order (boundary order mode only)
+ if(cs.length>2&&r.adjBy==='order')svg('path',{d:cs.map((p,i)=>`${i?'L':'M'}${X(p)},${Y(p)}`).join(' ')+'Z',fill:P.dark?'#24324a':'#ece6d8',stroke:'none'},s);
+ const mxAllow=Math.max(1e-9,...r.shown.map(o=>Math.max(o.allow,o.a95))),ex=30/mxAllow;// px per unit for ellipses
  const C={};cs.forEach(c=>C[key(c.id)]=c);
- r.valid.forEach(o=>{const A=C[key(o.from)],B=C[key(o.to)];svg('line',{x1:X(A),y1:Y(A),x2:X(B),y2:Y(B),stroke:o.ok?P.series[0]:P.bad,'stroke-width':o===r.gov?3:1.8,'stroke-dasharray':o.ok?null:'7 4'},s)});
+ r.missingAdj.forEach(l=>{const[a,b]=l.split('–'),A=C[key(a)],B=C[key(b)];if(A&&B)svg('line',{x1:X(A),y1:Y(A),x2:X(B),y2:Y(B),stroke:P.warn||P.gold,'stroke-width':2,'stroke-dasharray':'2 5'},s)});
+ r.shown.forEach(o=>{const A=C[key(o.from)],B=C[key(o.to)];svg('line',{x1:X(A),y1:Y(A),x2:X(B),y2:Y(B),stroke:!o.adj?P.mute:o.ok?P.series[0]:P.bad,'stroke-width':o===r.gov?3:o.adj?1.8:1.2,'stroke-dasharray':!o.adj?'3 4':o.ok?null:'7 4'},s)});
  const spots=[];
- r.valid.forEach(o=>{const A=C[key(o.from)],B=C[key(o.to)],rr=Math.max(o.allow,o.a95)*ex;let best=null;
+ r.shown.forEach(o=>{const A=C[key(o.from)],B=C[key(o.to)],rr=Math.max(o.allow,o.a95)*ex;let best=null;
   for(const t of [0.5,0.38,0.62,0.28,0.72]){const mx=X(A)+(X(B)-X(A))*t,my=Y(A)+(Y(B)-Y(A))*t,clr=Math.min(Infinity,...spots.map(q=>Math.hypot(q.x-mx,q.y-my)-q.r-rr));if(!best||clr>best.clr+1e-9&&best.clr<16){best={mx,my,clr}}if(clr>=16)break}
   const mx=best.mx,my=best.my;spots.push({x:mx,y:my,r:rr+12});
   svg('circle',{cx:mx,cy:my,r:o.allow*ex,fill:AK.alpha(P.fig,.6),stroke:P.mute,'stroke-width':1.2,'stroke-dasharray':'4 3'},s);
-  svg('path',{d:ellPath(mx,my,o.a95,o.b95,o.az,ex),fill:AK.alpha(o.ok?P.ok:P.bad,.28),stroke:o.ok?P.ok:P.bad,'stroke-width':1.8},s);
-  svg('text',{x:mx,y:my+rr+14,'text-anchor':'middle','font-size':11.5,'font-weight':600,fill:o.ok?P.ink:P.bad,stroke:P.fig,'stroke-width':3,'paint-order':'stroke',text:f(o.ratio,2)},s)});
+  const ec=!o.adj?P.mute:o.ok?P.ok:P.bad;svg('path',{d:ellPath(mx,my,o.a95,o.b95,o.az,ex),fill:AK.alpha(ec,o.adj?.28:.15),stroke:ec,'stroke-width':o.adj?1.8:1.2,'stroke-dasharray':o.adj?null:'3 2'},s);
+  svg('text',{x:mx,y:my+rr+14,'text-anchor':'middle','font-size':11.5,'font-weight':600,fill:!o.adj?P.mute:o.ok?P.ink:P.bad,stroke:P.fig,'stroke-width':3,'paint-order':'stroke',text:f(o.ratio,2)+(o.adj?'':' info')},s)});
  const gx=(mnE+mxE)/2,gy=(mnN+mxN)/2;
  cs.forEach(c=>{const x=X(c),y=Y(c);svg('circle',{cx:x,cy:y,r:5,fill:P.card,stroke:P.ink,'stroke-width':2},s);
   const dx=c.E-gx,dy=c.N-gy,l=Math.hypot(dx,dy)||1;svg('text',{x:x+dx/l*14,y:y-dy/l*14+5,'text-anchor':dx>0.2*l?'start':dx<-0.2*l?'end':'middle','font-size':14,'font-weight':700,fill:P.ink,stroke:P.fig,'stroke-width':3,'paint-order':'stroke',text:c.id},s)});
@@ -226,7 +242,7 @@ function draw(S,r){const P=pal(),s=$('#plan');s.innerHTML='';svg('rect',{x:0,y:0
  svg('text',{x:X1-sbP-14,y:510,'text-anchor':'end','font-size':12,fill:P.mute,text:`Ellipses and circles ×${f(ex/sc,0)}`},s);
  // governing detail
  const g=r.gov;if(g){const bx=20,by=262,bw=300,bh=244;svg('rect',{x:bx,y:by,width:bw,height:bh,rx:8,fill:P.card,stroke:P.line},s);
-  svg('text',{x:bx+12,y:by+22,'font-size':13,'font-weight':700,fill:P.ink,text:`Governing tie ${g.from}–${g.to}`},s);
+  svg('text',{x:bx+12,y:by+22,'font-size':13,'font-weight':700,fill:P.ink,text:`Governing adjacent pair ${g.from}–${g.to}`},s);
   svg('text',{x:bx+12,y:by+40,'font-size':12,fill:P.mute,text:`D = ${f(g.D,2)} ${r.u}, Az ${dms(g.alpha)}`},s);
   const ccx=bx+bw/2,ccy=by+130,R0=66,k=R0/Math.max(g.allow,g.a95);
   svg('line',{x1:ccx-R0-12,y1:ccy,x2:ccx+R0+12,y2:ccy,stroke:P.line,'stroke-width':1},s);svg('line',{x1:ccx,y1:ccy-R0-12,x2:ccx,y2:ccy+R0+12,stroke:P.line,'stroke-width':1},s);
@@ -238,26 +254,29 @@ function draw(S,r){const P=pal(),s=$('#plan');s.innerHTML='';svg('rect',{x:0,y:0
   const p=g.az*D2R;svg('line',{x1:ccx,y1:ccy,x2:ccx+Math.sin(p)*g.a95*k,y2:ccy-Math.cos(p)*g.a95*k,stroke:P.ink,'stroke-width':1.6},s);
   svg('text',{x:bx+12,y:by+bh-28,'font-size':12,fill:P.ink,text:`a95 = ${f(g.a95,3)} ${r.u}  ·  b95 = ${f(g.b95,3)} ${r.u}`},s);
   svg('text',{x:bx+12,y:by+bh-11,'font-size':12,fill:P.ink,text:`Allowable ${f(g.allow,3)} ${r.u}  ·  ratio ${f(g.ratio,2)}`},s)}
- AK.legend($('#legend'),[[P.ok,'95% relative ellipse, passes'],[P.bad,'Fails'],[P.mute,'Allowable RPP circle',true],[P.series[0],'Tie']]);
+ AK.legend($('#legend'),[[P.ok,'95% relative ellipse, adjacent pair meets'],[P.bad,'Exceeds'],[P.mute,'Allowable RPP circle',true],[P.series[0],'Tie, adjacent corners'],r.missingAdj.length&&[P.warn||P.gold,'Adjacent pair with no tie',true],r.allp&&r.info.length&&[P.mute,'All-pairs tie (information)',true]].filter(Boolean));
 }
 
 /* ---------- row tables ---------- */
-let UPD=null,builtMode=null,builtUnit=null;const lastCov=[];
-function buildCorners(S){const box=$('#corners');const u=S.unit==='m'?'m':'ft';
+let UPD=null,builtMode=null,builtUnit=null,builtAdj=null,builtAllp=null;const lastCov=[];
+function buildCorners(S){const box=$('#corners');const u=S.unit==='m'?'m':'ft';if(!Array.isArray(S.corners))S.corners=[];S.corners=S.corners.map(c=>c&&typeof c==='object'?c:{id:'',N:null,E:null});
+ $('#cornOut').textContent=S.adjBy==='flag'?'Coordinates, same units':'In boundary order, same units';
  box.innerHTML=`<table class="rows rp"><colgroup><col class="c-id"><col><col><col class="c-x"></colgroup><thead><tr><th>ID</th><th>North (${u})</th><th>East (${u})</th><th></th></tr></thead><tbody>${S.corners.map((c,i)=>`<tr><td><input type="text" data-i="${i}" data-k="id" value="${esc(c.id)}" autocomplete="off" spellcheck="false" aria-label="Corner ${i+1} ID"></td><td><input type="number" step="0.001" inputmode="decimal" data-i="${i}" data-k="N" value="${num(c.N)?c.N:''}" aria-label="Corner ${i+1} north"></td><td><input type="number" step="0.001" inputmode="decimal" data-i="${i}" data-k="E" value="${num(c.E)?c.E:''}" aria-label="Corner ${i+1} east"></td><td><button type="button" class="x" data-del="${i}" aria-label="Delete corner ${i+1}">&times;</button></td></tr>`).join('')}</tbody></table>
  <div class="row addrow"><button type="button" class="btn alt mini" id="addC">Add corner</button></div>`;
  box.querySelectorAll('input').forEach(inp=>inp.addEventListener('input',()=>{const i=+inp.dataset.i,k=inp.dataset.k;if(k==='id')S.corners[i].id=inp.value;else{const v=parseFloat(inp.value);S.corners[i][k]=Number.isFinite(v)?v:null}UPD&&UPD()}));
  box.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{S.corners.splice(+b.dataset.del,1);buildCorners(S);UPD&&UPD()}));
  $('#addC').addEventListener('click',()=>{const ids=new Set(S.corners.map(c=>key(c.id)));let n=S.corners.length+1;while(ids.has(String(n)))n++;S.corners.push({id:String(n),N:null,E:null});buildCorners(S);UPD&&UPD()})}
-function buildTies(S){const box=$('#ties');const u=S.unit==='m'?'m':'ft',M=MODES[S.mode]||MODES.tie;builtMode=S.mode;builtUnit=S.unit;
+function buildTies(S){const box=$('#ties');const u=S.unit==='m'?'m':'ft',M=MODES[S.mode]||MODES.tie,fl=S.adjBy==='flag';builtMode=S.mode;builtUnit=S.unit;builtAdj=S.adjBy;builtAllp=!!S.allp;
+ if(!Array.isArray(S.ties))S.ties=[];S.ties=S.ties.map(t=>t&&typeof t==='object'?t:{from:'',to:''});
  const head=M.cols.map(c=>`<th>${c[1]}${c[2]?` (${c[2]==='u'?u:c[2]})`:''}</th>`).join('');
- box.innerHTML=`<table class="rows rp"><colgroup><col class="c-id"><col class="c-id">${M.cols.map(()=>'<col>').join('')}<col class="c-x"></colgroup><thead><tr><th>From</th><th>To</th>${head}<th></th></tr></thead><tbody>${S.ties.map((t,i)=>`<tr><td><input type="text" data-i="${i}" data-k="from" value="${esc(t.from)}" autocomplete="off" spellcheck="false" aria-label="Tie ${i+1} from corner"></td><td><input type="text" data-i="${i}" data-k="to" value="${esc(t.to)}" autocomplete="off" spellcheck="false" aria-label="Tie ${i+1} to corner"></td>${M.cols.map(c=>`<td><input type="number" step="${c[0]==='rho'?'0.01':c[0].startsWith('az')?'0.1':c[0]==='sa'?'0.1':'0.001'}" inputmode="decimal" data-i="${i}" data-k="${c[0]}" value="${num(t[c[0]])?t[c[0]]:''}" aria-label="Tie ${i+1} ${c[1]}"></td>`).join('')}<td><button type="button" class="x" data-del="${i}" aria-label="Delete tie ${i+1}">&times;</button></td></tr>`).join('')}</tbody></table>
- <div class="row addrow"><button type="button" class="btn alt mini" id="addT">Add tie</button><button type="button" class="btn alt mini" id="allPairs">Add all missing pairs</button></div>
- <p class="hint">${S.mode==='tie'?'Standard errors (1σ) of the measured distance and direction of each tie, including centring and target errors.':S.mode==='ell'?'Relative standard (1σ) error ellipse from the adjustment report: semi-major a, semi-minor b and azimuth of a.':S.mode==='e95'?'Relative 95% error ellipse from the adjustment report (often listed directly). RPP is its semi-major axis.':'Standard errors of ΔN and ΔE between the two corners and their correlation coefficient, from the adjustment covariance matrix.'}</p>`;
- box.querySelectorAll('input').forEach(inp=>inp.addEventListener('input',()=>{const i=+inp.dataset.i,k=inp.dataset.k;if(k==='from'||k==='to')S.ties[i][k]=inp.value;else{const v=parseFloat(inp.value);S.ties[i][k]=Number.isFinite(v)?v:null}UPD&&UPD()}));
+ box.innerHTML=`<table class="rows rp"><colgroup><col class="c-id"><col class="c-id">${fl?'<col class="c-adj">':''}${M.cols.map(()=>'<col>').join('')}<col class="c-x"></colgroup><thead><tr><th>From</th><th>To</th>${fl?'<th title="Adjacent boundary corners">Adj.</th>':''}${head}<th></th></tr></thead><tbody>${S.ties.map((t,i)=>`<tr><td><input type="text" data-i="${i}" data-k="from" value="${esc(t.from)}" autocomplete="off" spellcheck="false" aria-label="Tie ${i+1} from corner"></td><td><input type="text" data-i="${i}" data-k="to" value="${esc(t.to)}" autocomplete="off" spellcheck="false" aria-label="Tie ${i+1} to corner"></td>${fl?`<td><input type="checkbox" data-i="${i}" data-k="adj" ${t.adj===true?'checked':''} aria-label="Tie ${i+1} joins adjacent boundary corners"></td>`:''}${M.cols.map(c=>`<td><input type="number" step="${c[0]==='rho'?'0.01':c[0].startsWith('az')?'0.1':c[0]==='sa'?'0.1':'0.001'}" inputmode="decimal" data-i="${i}" data-k="${c[0]}" value="${num(t[c[0]])?t[c[0]]:''}" aria-label="Tie ${i+1} ${c[1]}"></td>`).join('')}<td><button type="button" class="x" data-del="${i}" aria-label="Delete tie ${i+1}">&times;</button></td></tr>`).join('')}</tbody></table>
+ <div class="row addrow"><button type="button" class="btn alt mini" id="addT">Add tie</button>${fl?'':'<button type="button" class="btn alt mini" id="adjPairs">Add missing adjacent pairs</button>'}${S.allp?'<button type="button" class="btn alt mini" id="allPairs">Add all missing pairs</button>':''}</div>
+ <p class="hint">${S.mode==='tie'?'Standard errors (1σ) of the measured distance and direction of each tie, including centring and target errors.':S.mode==='ell'?'Relative standard (1σ) error ellipse from the adjustment report: semi-major a, semi-minor b and azimuth of a.':S.mode==='e95'?'Relative 95% error ellipse from the adjustment report (often listed directly). RPP is its semi-major axis.':'Standard errors of ΔN and ΔE between the two corners and their correlation coefficient, from the adjustment covariance matrix.'} ${fl?'Tick Adj. on each tie between adjacent boundary corners; only those are checked against Section 3.E.v.':'Pairs of corners next to each other in the corner list (and last to first) are the adjacent pairs checked against Section 3.E.v.'}</p>`;
+ box.querySelectorAll('input').forEach(inp=>inp.addEventListener(inp.type==='checkbox'?'change':'input',()=>{const i=+inp.dataset.i,k=inp.dataset.k;if(k==='adj')S.ties[i].adj=inp.checked;else if(k==='from'||k==='to')S.ties[i][k]=inp.value;else{const v=parseFloat(inp.value);S.ties[i][k]=Number.isFinite(v)?v:null}UPD&&UPD()}));
  box.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{S.ties.splice(+b.dataset.del,1);lastCov.splice(+b.dataset.del,1);buildTies(S);UPD&&UPD()}));
- $('#addT').addEventListener('click',()=>{S.ties.push({from:'',to:''});buildTies(S);UPD&&UPD()});
- $('#allPairs').addEventListener('click',()=>{const r=calc(S);r.missing.forEach(p=>{const[a,b]=p.split('–');S.ties.push({from:a,to:b})});buildTies(S);UPD&&UPD()})}
+ $('#addT').addEventListener('click',()=>{S.ties.push(fl?{from:'',to:'',adj:true}:{from:'',to:''});buildTies(S);UPD&&UPD()});
+ const ap=$('#adjPairs');if(ap)ap.addEventListener('click',()=>{const r=calc(S);r.missingAdj.forEach(p=>{const[a,b]=p.split('–');S.ties.push({from:a,to:b})});buildTies(S);UPD&&UPD()});
+ const al=$('#allPairs');if(al)al.addEventListener('click',()=>{const r=calc(S);r.missing.forEach(p=>{const[a,b]=p.split('–');S.ties.push({from:a,to:b})});buildTies(S);UPD&&UPD()})}
 // when the input mode changes, fill blank fields of the new mode from the last valid covariance of each tie
 function convert(S){S.ties.forEach((t,i)=>{const c=lastCov[i];if(!c)return;const M=MODES[S.mode];if(!M||M.cols.some(k=>num(t[k[0]])))return;const e=ellOf(c.nn,c.ee,c.ne),r4=x=>Math.round(x*1e4)/1e4;
  if(S.mode==='tie'){t.sd=r4(c.sAlong);t.sa=Math.round(c.sDir*10)/10}else if(S.mode==='ell'){t.a1=r4(e.a);t.b1=r4(e.b);t.az1=Math.round(e.az*10)/10}
@@ -265,14 +284,19 @@ function convert(S){S.ties.forEach((t,i)=>{const c=lastCov[i];if(!c)return;const
 
 /* ---------- results table ---------- */
 function table(S,r){const el=$('#resWrap'),u=r.u;if(!r.lines.length){el.innerHTML='<p class="empty">No ties entered.</p>';return}
- el.innerHTML=`<table class="tbl stack"><thead><tr><th>Tie</th><th class="r">Distance (${u})</th><th class="r">a 1σ (${u})</th><th class="r">b 1σ (${u})</th><th class="r">Az of a</th><th class="r">a95 (${u})</th><th class="r">Allowable (${u})</th><th class="r">Ratio</th><th>Result</th></tr></thead><tbody>${r.lines.map(o=>o.valid?`<tr class="${o.ok?'':'bad'} ${o===r.gov?'gov':''}"><td>${esc(o.from)}–${esc(o.to)}</td><td class="r">${f(o.D,2)}</td><td class="r">${f(o.a,4)}</td><td class="r">${f(o.b,4)}</td><td class="r">${dms(o.az)}</td><td class="r">${f(o.a95,3)}</td><td class="r">${f(o.allow,3)}</td><td class="r">${f(o.ratio,2)}</td><td>${o.ok?'Meets':'Exceeds'}</td></tr>`:`<tr class="bad"><td>${esc(o.from)||'?'}–${esc(o.to)||'?'}</td><td colspan="8">${esc(o.err)}</td></tr>`).join('')}</tbody></table>`;
- $('#resSub').textContent=`${r.valid.length} ties checked; ${r.nCovered} of ${r.nPairs} corner pairs covered. Allowable = ${f(r.c,3)} ${u} + ${f(r.ppm,0)} ppm × D; a95 = 2.4477 × a.`}
+ const row=o=>o.valid?`<tr class="${o.adj?(o.ok?'':'bad'):'info'} ${o===r.gov?'gov':''}"><td>${esc(o.from)}–${esc(o.to)}</td><td class="r">${f(o.D,2)}</td><td class="r">${f(o.a,4)}</td><td class="r">${f(o.b,4)}</td><td class="r">${dms(o.az)}</td><td class="r">${f(o.a95,3)}</td><td class="r">${f(o.allow,3)}</td><td class="r">${f(o.ratio,2)}</td><td>${o.adj?(o.ok?'Meets':r.noted?'Exceeds, noted 6.B.x':'Exceeds'):(o.ok?'Within (info)':'Over (info)')}</td></tr>`:`<tr class="bad"><td>${esc(o.from)||'?'}–${esc(o.to)||'?'}</td><td colspan="8">${esc(o.err)}</td></tr>`;
+ const adjRows=r.lines.filter(o=>o.adj||!o.valid),infoRows=r.lines.filter(o=>o.valid&&!o.adj);
+ el.innerHTML=`<table class="tbl stack"><thead><tr><th>Tie</th><th class="r">Distance (${u})</th><th class="r">a 1σ (${u})</th><th class="r">b 1σ (${u})</th><th class="r">Az of a</th><th class="r">a95 (${u})</th><th class="r">Allowable (${u})</th><th class="r">Ratio</th><th>Result</th></tr></thead><tbody>
+  <tr class="grp"><td colspan="9">Adjacent boundary corners, Section 3.E check${r.missingAdj.length?` (no tie: ${esc(r.missingAdj.join(', '))})`:''}</td></tr>${adjRows.map(row).join('')||'<tr><td colspan="9">None</td></tr>'}
+  ${r.allp?`<tr class="grp"><td colspan="9">All-pairs analysis, information only${r.missingNonAdj.length?` (no tie: ${esc(r.missingNonAdj.join(', '))})`:''}</td></tr>${infoRows.map(row).join('')||'<tr><td colspan="9">None</td></tr>'}`:''}</tbody></table>`;
+ $('#resSub').textContent=`${r.reg.length} adjacent-pair ties checked; ${r.nAdjTested} of ${r.nAdj} adjacent pairs tested (${r.adjBy==='flag'?'Adj. flags':'corner order'}).${r.allp?` All-pairs view: ${r.nCovered} of ${r.nPairs} pairs have a tie.`:r.info.length?` ${r.info.length} non-adjacent tie${r.info.length>1?'s':''} hidden (all-pairs view off).`:''} Allowable = ${f(r.c,3)} ${u} + ${f(r.ppm,0)} ppm × D; a95 = 2.4477 × a.`}
 
 /* ---------- live proof ---------- */
 function live(S,r){const st=[],u=r.u,g=r.gov;
  st.push({t:'95% factor for a two-dimensional error',tex:`k=\\sqrt{-2\\ln(1-0.95)}=\\sqrt{${tf(-2*Math.log(0.05),4)}}=${tf(K95,4)}`,x:'Chi-square with 2 degrees of freedom.'});
- if(!g){st.push({t:'No valid tie',x:'Enter corners and at least one tie with its standard errors.'});AK.steps($('#live'),st);return}
- st.push({t:`Governing tie ${esc(g.from)}–${esc(g.to)}: geometry`,tex:`D=\\sqrt{\\Delta N^2+\\Delta E^2}=\\sqrt{(${tf(g.dN,3)})^2+(${tf(g.dE,3)})^2}=${tf(g.D,3)}\\ \\text{${u}},\\quad \\alpha=${tf(g.alpha,4)}^{\\circ}`});
+ if(!g){st.push({t:'No valid tie between adjacent corners',x:r.adjBy==='flag'?'Tick Adj. on the ties between adjacent boundary corners and enter their standard errors.':'Enter corners in boundary order and a tie for each adjacent pair.'});AK.steps($('#live'),st);return}
+ st.push({t:'Pairs checked (Section 3.E.i)',x:`Adjacent boundary corners from ${r.adjBy==='flag'?'the Adj. flags':'the corner order'}: ${esc(r.adjList.join(', '))}. ${r.nAdjTested} of ${r.nAdj} have a valid tie.`});
+ st.push({t:`Governing adjacent pair ${esc(g.from)}–${esc(g.to)}: geometry`,tex:`D=\\sqrt{\\Delta N^2+\\Delta E^2}=\\sqrt{(${tf(g.dN,3)})^2+(${tf(g.dE,3)})^2}=${tf(g.D,3)}\\ \\text{${u}},\\quad \\alpha=${tf(g.alpha,4)}^{\\circ}`});
  const t=S.ties[g.i];
  if(r.mode==='tie')st.push({t:'Errors along and across the tie',tex:`\\sigma_D=${tf(t.sd,4)}\\ \\text{${u}},\\quad \\sigma_\\perp=D\\frac{\\sigma_\\alpha''}{206\\,264.8}=${tf(g.D,2)}\\times\\frac{${tf(t.sa,1)}}{206\\,264.8}=${tf(g.sT,4)}\\ \\text{${u}}`});
  else if(r.mode==='ell'||r.mode==='e95'){const a=r.mode==='ell'?t.a1:t.a9,b=r.mode==='ell'?t.b1:t.b9,az=r.mode==='ell'?t.az1:t.az9;
@@ -283,77 +307,92 @@ function live(S,r){const st=[],u=r.u,g=r.gov;
  {t:'Standard ellipse',tex:`a=\\sqrt{\\lambda_1}=${tf(g.a,4)},\\quad b=\\sqrt{\\lambda_2}=${tf(g.b,4)}\\ \\text{${u}},\\quad \\phi=\\tfrac12\\operatorname{atan2}(2\\sigma_{NE},\\sigma_N^2-\\sigma_E^2)=${tf(g.az,2)}^{\\circ}`},
  {t:'95% relative ellipse (RPP)',tex:`a_{95}=${tf(K95,4)}\\times${tf(g.a,4)}=${tf(g.a95,4)}\\ \\text{${u}},\\quad b_{95}=${tf(g.b95,4)}\\ \\text{${u}}`},
  {t:'Allowable RPP',tex:`${tf(r.c,3)}+${tf(r.ppm,0)}\\times10^{-6}\\times${tf(g.D,2)}=${tf(r.c,3)}+${tf(r.ppm*1e-6*g.D,4)}=${tf(g.allow,4)}\\ \\text{${u}}`},
- {t:'Check',tex:`\\frac{a_{95}}{\\text{allowable}}=\\frac{${tf(g.a95,4)}}{${tf(g.allow,4)}}=${tf(g.ratio,3)}\\ ${g.ok?'\\le':'>'}\\ 1`,x:g.ok?'Governing tie meets the standard, so every tie does.':'Governing tie exceeds the standard.'});
- r.valid.filter(o=>o!==g).forEach(o=>st.push({t:`Tie ${esc(o.from)}–${esc(o.to)}`,tex:`a=${tf(o.a,4)},\\ a_{95}=${tf(o.a95,4)},\\ \\text{allow}=${tf(r.c,3)}+${tf(r.ppm*1e-6*o.D,4)}=${tf(o.allow,4)}\\ \\Rightarrow\\ ${tf(o.ratio,3)}`}));
+ {t:'Check',tex:`\\frac{a_{95}}{\\text{allowable}}=\\frac{${tf(g.a95,4)}}{${tf(g.allow,4)}}=${tf(g.ratio,3)}\\ ${g.ok?'\\le':'>'}\\ 1`,x:g.ok?(r.missingAdj.length?'Governing tested pair meets, but some adjacent pairs have no tie.':'Governing adjacent pair meets the standard, so every adjacent pair does.'):r.noted?'Governing adjacent pair exceeds; reason recorded for a Section 6.B.x note.':'Governing adjacent pair exceeds the standard.'});
+ r.shown.filter(o=>o!==g).forEach(o=>st.push({t:`${o.adj?'Adjacent pair':'All-pairs tie (information)'} ${esc(o.from)}–${esc(o.to)}`,tex:`a=${tf(o.a,4)},\\ a_{95}=${tf(o.a95,4)},\\ \\text{allow}=${tf(r.c,3)}+${tf(r.ppm*1e-6*o.D,4)}=${tf(o.allow,4)}\\ \\Rightarrow\\ ${tf(o.ratio,3)}`}));
  AK.steps($('#live'),st)}
 
 /* ---------- charts ---------- */
 function cfgDist(P){const r=APP.R,o=AK.chartBase(P,`Distance between corners (${r?r.u:'ft'})`,`RPP (${r?r.u:'ft'})`);if(!r)return{type:'line',data:{datasets:[]},options:o};
- const xm=niceUp(Math.max(100,...r.valid.map(q=>q.D))*1.2),xs=[0,xm];
+ const xm=niceUp(Math.max(100,...r.shown.map(q=>q.D))*1.2),xs=[0,xm];
  o.plugins.tooltip.callbacks={label:c=>c.raw.lab?`${c.raw.lab}: a95 ${f(c.parsed.y,3)}, D ${f(c.parsed.x,1)}`:`Allowable ${f(c.parsed.y,3)}`};
  o.scales.x.min=0;o.scales.x.max=xm;o.scales.y.min=0;
  return{type:'line',data:{datasets:[{label:'Allowable RPP',data:xs.map(x=>({x,y:r.c+r.ppm*1e-6*x})),borderColor:P.bad,borderWidth:2.2,borderDash:[7,5],pointRadius:0},
-  {label:'Ties, pass',type:'scatter',data:r.valid.filter(q=>q.ok).map(q=>({x:q.D,y:q.a95,lab:`${q.from}–${q.to}`})),backgroundColor:P.ok,pointRadius:6},
-  {label:'Ties, fail',type:'scatter',data:r.bad.map(q=>({x:q.D,y:q.a95,lab:`${q.from}–${q.to}`})),backgroundColor:P.bad,pointStyle:'triangle',pointRadius:8}]},options:o}}
+  {label:'Adjacent pairs, meet',type:'scatter',data:r.reg.filter(q=>q.ok).map(q=>({x:q.D,y:q.a95,lab:`${q.from}–${q.to}`})),backgroundColor:P.ok,pointRadius:6},
+  {label:'Adjacent pairs, exceed',type:'scatter',data:r.bad.map(q=>({x:q.D,y:q.a95,lab:`${q.from}–${q.to}`})),backgroundColor:P.bad,pointStyle:'triangle',pointRadius:8},
+  ...(r.allp&&r.info.length?[{label:'All-pairs (info)',type:'scatter',data:r.info.map(q=>({x:q.D,y:q.a95,lab:`${q.from}–${q.to} (info)`})),backgroundColor:'rgba(0,0,0,0)',borderColor:P.mute,borderWidth:1.5,pointRadius:6}]:[])]},options:o}}
 function cfgSig(P){const r=APP.R,o=AK.chartBase(P,`Tie length (${r?r.u:'ft'})`,'Max direction σ (″)');if(!r)return{type:'line',data:{datasets:[]},options:o};
  o.scales.y2={position:'right',ticks:{color:P.mute},grid:{drawOnChartArea:false},border:{color:P.line},title:{display:true,text:`Max σ along tie (${r.u})`,color:P.mute},min:0};
- const xm=niceUp(Math.max(100,...r.valid.map(q=>q.D))*1.2),x0=xm*0.04,xs=[];for(let i=0;i<=60;i++)xs.push(x0+(xm-x0)*i/60);
- const al=x=>(r.c+r.ppm*1e-6*x)/K95;const ym=Math.ceil(Math.min(120,Math.max(20,...r.valid.map(q=>q.sDir*1.3),al(xm*0.25)/(xm*0.25)*RHO))/5)*5;
+ const xm=niceUp(Math.max(100,...r.reg.map(q=>q.D))*1.2),x0=xm*0.04,xs=[];for(let i=0;i<=60;i++)xs.push(x0+(xm-x0)*i/60);
+ const al=x=>(r.c+r.ppm*1e-6*x)/K95;const ym=Math.ceil(Math.min(120,Math.max(20,...r.reg.map(q=>q.sDir*1.3),al(xm*0.25)/(xm*0.25)*RHO))/5)*5;
  o.scales.x.min=0;o.scales.x.max=xm;o.scales.y.min=0;o.scales.y.max=ym;
  return{type:'line',data:{datasets:[{label:'Max σ direction',data:xs.map(x=>({x,y:Math.min(ym*1.5,al(x)/x*RHO)})),borderColor:P.series[0],borderWidth:2.5,pointRadius:0,yAxisID:'y'},
   {label:'Max σ along',data:xs.map(x=>({x,y:al(x)})),borderColor:P.gold,borderWidth:2.2,borderDash:[6,4],pointRadius:0,yAxisID:'y2'},
-  {label:'Your ties, σ direction',type:'scatter',data:r.valid.map(q=>({x:q.D,y:q.sDir})),backgroundColor:P.series[0],pointRadius:6,yAxisID:'y'},
-  {label:'Your ties, σ along',type:'scatter',data:r.valid.map(q=>({x:q.D,y:q.sAlong})),backgroundColor:P.gold,pointStyle:'rectRot',pointRadius:7,yAxisID:'y2'}]},options:o}}
+  {label:'Adjacent pairs, σ direction',type:'scatter',data:r.reg.map(q=>({x:q.D,y:q.sDir})),backgroundColor:P.series[0],pointRadius:6,yAxisID:'y'},
+  {label:'Adjacent pairs, σ along',type:'scatter',data:r.reg.map(q=>({x:q.D,y:q.sAlong})),backgroundColor:P.gold,pointStyle:'rectRot',pointRadius:7,yAxisID:'y2'}]},options:o}}
 
 /* ---------- app ---------- */
 const APP=AK.app({key:'survey.alta-rpp',
- defaults:{proj:'Sample ALTA/NSPS survey, Block 1205 Lot 7',by:'',unit:'ft',cF:0.07,cM:0.02,ppm:50,mode:'tie',
+ defaults:{proj:'Sample ALTA/NSPS survey, Block 1205 Lot 7',by:'',unit:'ft',cF:0.07,cM:0.02,ppm:50,mode:'tie',adjBy:'order',allp:false,noted:false,noteTxt:'',
   corners:[{id:'A',N:452118.402,E:571903.226},{id:'B',N:452305.118,E:572021.774},{id:'C',N:452214.661,E:572322.519},{id:'D',N:452012.334,E:572190.005}],
   ties:[{from:'A',to:'B',sd:0.012,sa:4},{from:'B',to:'C',sd:0.015,sa:5},{from:'C',to:'D',sd:0.018,sa:6},{from:'D',to:'A',sd:0.028,sa:14},{from:'A',to:'C',sd:0.020,sa:8},{from:'B',to:'D',sd:0.022,sa:9}]},
  forms:{
   '#inStd':[{k:'unit',label:'Units',type:'seg',options:[['ft','US survey / international feet'],['m','Metres']]},
    {grid:2,fields:[{k:'cF',label:'Constant term',unit:'ft',type:'number',min:0,max:1,step:0.005,show:S=>S.unit!=='m'},{k:'cM',label:'Constant term',unit:'m',type:'number',min:0,max:0.5,step:0.001,show:S=>S.unit==='m'},{k:'ppm',label:'Distance term',unit:'ppm',type:'number',min:0,max:1000,step:1}]},
-   {html:'<p class="note">ALTA/NSPS 2026 (and 2021): 2 cm (0.07 ft) + 50 ppm at 95% confidence. Use other values only if the contract specifies them.</p>'}],
-  '#inMode':[{k:'mode',label:'Precision entered as',type:'select',options:[['tie','Tie standard errors: σ distance and σ direction'],['ell','Relative standard ellipse (1σ): a, b, azimuth'],['e95','Relative 95% ellipse: a95, b95, azimuth'],['cov','Covariance: σΔN, σΔE, correlation ρ']]}]},
+   {html:'<p class="note">ALTA/NSPS 2026 Minimum Standard Detail Requirements, Section 3.E.v: 2 cm (0.07 ft) + 50 ppm of the direct distance between the two adjacent boundary corners tested, at 95% confidence. Use other values only if the contract or a stricter state standard requires them.</p>'}],
+  '#inMode':[{k:'mode',label:'Precision entered as',type:'select',options:[['tie','Tie standard errors: σ distance and σ direction'],['ell','Relative standard ellipse (1σ): a, b, azimuth'],['e95','Relative 95% ellipse: a95, b95, azimuth'],['cov','Covariance: σΔN, σΔE, correlation ρ']]},
+   {k:'adjBy',label:'Adjacent boundary corners from',type:'select',options:[['order','Corner order: list corners in boundary order'],['flag','Adj. flag on each tie']],hint:'Section 3.E applies to the line between monuments marking adjacent boundary corners. Adjacency is never inferred from corner IDs.'},
+   {k:'allp',label:'Show all-pairs analysis (information only)',type:'check',hint:'Ties between non-adjacent corners are not required by Section 3.E. A missing or exceeding non-adjacent tie is not a failure.'}],
+  '#inNote':[{k:'noted',label:'Reason for exceeding is noted on the plat (Section 6.B.x)',type:'check',hint:'Section 3.E.v: where the size or configuration of the property, or its relief, vegetation or improvements, cause the maximum to be exceeded, the reason is noted on the plat or map.'},
+   {k:'noteTxt',label:'Site conditions noted',type:'text',show:S=>!!S.noted}]},
  setup(S,update){UPD=update;buildCorners(S);buildTies(S)},
  onSync(S){buildCorners(S);buildTies(S)},
  calc,
  render(S,r){const u=r.u;
-  if(S.mode!==builtMode||S.unit!==builtUnit){if(S.mode!==builtMode)convert(S);buildCorners(S);buildTies(S);setTimeout(()=>UPD&&UPD(),0)}
+  if(S.mode!==builtMode||S.unit!==builtUnit||S.adjBy!==builtAdj||!!S.allp!==builtAllp){if(S.mode!==builtMode)convert(S);buildCorners(S);buildTies(S);setTimeout(()=>UPD&&UPD(),0)}
   r.lines.forEach(o=>{if(o.valid)lastCov[o.i]={nn:o.nn,ee:o.ee,ne:o.ne,sAlong:o.sAlong,sDir:o.sDir}});
   const C=new Set(r.corners.map(c=>key(c.id)));document.querySelectorAll('#ties input[data-k=from],#ties input[data-k=to]').forEach(i=>i.setAttribute('aria-invalid',!C.has(key(i.value))));
-  const st=$('#rst');const g=r.gov,W=[];
-  if(!g){$('#rv').textContent='-';$('#ru').textContent='';$('#rs').textContent='Enter corners and ties';st.hidden=false;st.className='status bad';st.textContent='Cannot check';}
-  else{$('#rk').textContent=`Governing tie ${g.from}–${g.to}, a95 / allowable`;$('#rv').textContent=f(g.ratio,Math.abs(g.ratio-1)<0.005?3:2);$('#ru').textContent='';
-   $('#rs').textContent=`a95 ${f(g.a95,3)} ${u} vs ${f(g.allow,3)} ${u} allowable`;st.hidden=false;st.className='status '+(r.pass?'ok':'bad');st.textContent=r.pass?'Meets ALTA RPP':`Exceeds on ${r.bad.length} tie${r.bad.length>1?'s':''}`}
-  r.bad.forEach(o=>W.push({t:`Tie ${esc(o.from)}–${esc(o.to)}: a95 = ${f(o.a95,3)} ${u} exceeds ${f(o.allow,3)} ${u} (ratio ${f(o.ratio,2)}). ${o.sAlong>=o.sAcross?`Along-line error governs; reduce σ along below ${f(o.allow/K95,3)} ${u}`:`Direction error governs; reduce σ direction below ${f(o.allow/K95/o.D*RHO,1)}″`} with added redundant ties, or state the reason on the survey as the standard requires.`,cls:'bad'}));
+  const st=$('#rst');const g=r.gov,W=[],nb=r.bad.length,pl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+  if(!g){$('#rk').textContent='Governing adjacent pair, a95 / allowable';$('#rv').textContent='-';$('#ru').textContent='';$('#rs').textContent=r.valid.length?'No valid tie between adjacent corners':'Enter corners and ties';st.hidden=false;st.className='status bad';st.textContent='Cannot check';}
+  else{$('#rk').textContent=`Governing adjacent pair ${g.from}–${g.to}, a95 / allowable`;$('#rv').textContent=f(g.ratio,Math.abs(g.ratio-1)<0.005?3:2);$('#ru').textContent='';
+   $('#rs').textContent=`a95 ${f(g.a95,3)} ${u} vs ${f(g.allow,3)} ${u} allowable · ${r.nAdjTested} of ${r.nAdj} adjacent pairs tested`;st.hidden=false;
+   st.className='status '+(r.status==='meets'?'ok':r.status==='exceeds'?'bad':'warn');
+   st.textContent=r.status==='meets'?'Meets ALTA RPP':r.status==='exceeds'?`Exceeds on ${pl(nb,'adjacent pair')}`:r.status==='noted'?`Exceeds on ${pl(nb,'pair')}; reason noted (6.B.x)`:`Incomplete: ${pl(r.missingAdj.length,'adjacent pair')} untested`}
+  r.bad.forEach(o=>W.push({t:`Adjacent pair ${esc(o.from)}–${esc(o.to)}: a95 = ${f(o.a95,3)} ${u} exceeds ${f(o.allow,3)} ${u} (ratio ${f(o.ratio,2)}). ${o.sAlong>=o.sAcross?`Along-line error governs; reduce σ along below ${f(o.allow/K95,3)} ${u}`:`Direction error governs; reduce σ direction below ${f(o.allow/K95/o.D*RHO,1)}″`} with added redundant ties${r.noted?'. Reason recorded for the Section 6.B.x note.':', or, where site conditions prevent it, note the reason on the plat (Section 6.B.x).'}`,cls:r.noted?'warn':'bad'}));
+  if(r.noted&&nb&&!r.noteTxt)W.push({t:'Section 6.B.x note is ticked but no site conditions are entered. State them as they will appear on the plat.',cls:'warn'});
+  if(r.noted&&!nb&&g)W.push('Section 6.B.x note is ticked but no adjacent pair exceeds; it is not needed.');
+  if(r.missingAdj.length)W.push({t:`${r.missingAdj.length} of ${r.nAdj} adjacent pairs ${r.missingAdj.length===1?'has':'have'} no valid tie (${esc(r.missingAdj.slice(0,6).join(', '))}${r.missingAdj.length>6?', …':''}). Take the relative precision from the adjustment; the survey cannot be shown to meet Section 3.E.v without them.`,cls:'warn'});
+  if(r.adjBy==='flag'&&!r.nAdj)W.push({t:'No tie is flagged Adj. Tick Adj. on each tie between adjacent boundary corners.',cls:'bad'});
+  if(r.adjBy==='order'&&r.nAdj)W.push(`Adjacent pairs from corner order: ${esc(r.adjList.slice(0,8).join(', '))}${r.nAdj>8?', …':''}. Confirm the list follows the boundary, or switch to Adj. flags.`);
+  if(r.adjBy==='flag'&&r.nAdj)W.push(`Adjacent pairs from Adj. flags: ${esc(r.adjList.slice(0,8).join(', '))}${r.nAdj>8?', …':''}. Missing boundary lines cannot be detected in this mode; flag a tie for every one.`);
   r.invalid.forEach(o=>W.push(`Tie ${o.i+1} (${esc(o.from)||'?'}–${esc(o.to)||'?'}): ${esc(o.err)}.`));
   if(r.dup.length)W.push({t:`Duplicate corner ID ${esc(r.dup.join(', '))}; only the first is used.`,cls:'bad'});
-  if(r.missing.length)W.push(`${r.missing.length} of ${r.nPairs} corner pairs have no tie (${esc(r.missing.slice(0,6).join(', '))}${r.missing.length>6?', …':''}). RPP applies between any two corners; take the relative ellipses for these pairs from the adjustment.`);
+  if(!r.allp&&r.info.length)W.push(`${pl(r.info.length,'tie')} ${r.adjBy==='flag'?'not flagged Adj.':'between non-adjacent corners'} (${esc(r.info.slice(0,6).map(o=>`${o.from}–${o.to}`).join(', '))}) ${r.info.length>1?'are':'is'} not part of the Section 3.E check. Turn on the all-pairs view to see ${r.info.length>1?'them':'it'}.`);
+  if(r.allp&&r.infoBad.length)W.push(`All-pairs view: ${esc(r.infoBad.map(o=>`${o.from}–${o.to} (ratio ${f(o.ratio,2)})`).join(', '))} over 2 cm + 50 ppm. Information only; these corners are not adjacent.`);
+  if(r.allp&&r.missingNonAdj.length)W.push(`All-pairs view: ${r.missingNonAdj.length} non-adjacent pair${r.missingNonAdj.length>1?'s have':' has'} no tie (${esc(r.missingNonAdj.slice(0,6).join(', '))}${r.missingNonAdj.length>6?', …':''}). Not required by Section 3.E.`);
   if(r.mode==='tie'&&r.valid.some(o=>S.ties[o.i].sa>120))W.push('A direction σ above 120″ was entered; the field is in arc-seconds, not degrees or minutes.');
   if(r.valid.some(o=>o.a95>0&&o.D>0&&o.a95<0.002*(r.u==='m'?0.3048:1)))W.push(`A tie has a95 under ${r.u==='m'?'0.6 mm':'0.002 ft'}; check that the standard errors include centring and are correctly scaled.`);
   if(r.u==='ft'&&Math.abs(r.c-0.07)>1e-9||r.u==='m'&&Math.abs(r.c-0.02)>1e-9||r.ppm!==50)W.push(`Allowable differs from the ALTA/NSPS 2 cm (0.07 ft) + 50 ppm; confirm it is a contract requirement.`);
-  if(g&&r.pass)W.push({t:`All ${r.valid.length} ties meet 2 cm + 50 ppm at 95%. Largest ratio ${f(g.ratio,2)} on ${esc(g.from)}–${esc(g.to)}.`,cls:'ok'});
+  if(r.pass)W.push({t:`All ${r.nAdj} adjacent pairs meet 2 cm + 50 ppm at 95%. Largest ratio ${f(g.ratio,2)} on ${esc(g.from)}–${esc(g.to)}.`,cls:'ok'});
   AK.warns($('#warns'),W);
-  $('#tieOut').textContent=`${r.valid.length} ties, ${r.nCovered} of ${r.nPairs} pairs`;
-  AK.kpis($('#kpis'),[g&&{l:'Largest a95',v:f(Math.max(...r.valid.map(o=>o.a95)),3),u},g&&{l:'Governing allowable',v:f(g.allow,3),u},{l:'Ties failing',v:String(r.bad.length),cls:r.bad.length?'bad':''},{l:'Pairs covered',v:`${r.nCovered} / ${r.nPairs}`},g&&{l:'Max σ along, governing tie',v:f(g.allow/K95,3),u}]);
+  $('#tieOut').textContent=`${r.nAdjTested} of ${r.nAdj} adjacent pairs tested${r.allp?`, ${r.nCovered} of ${r.nPairs} all pairs`:''}`;
+  AK.kpis($('#kpis'),[g&&{l:'Largest a95, adjacent',v:f(Math.max(...r.reg.map(o=>o.a95)),3),u},g&&{l:'Governing allowable',v:f(g.allow,3),u},{l:'Adjacent pairs exceeding',v:String(nb),cls:nb?'bad':''},{l:'Adjacent pairs tested',v:`${r.nAdjTested} / ${r.nAdj}`,cls:r.missingAdj.length?'bad':''},g&&{l:'Max σ along, governing pair',v:f(g.allow/K95,3),u},r.allp&&{l:'All pairs with a tie (info)',v:`${r.nCovered} / ${r.nPairs}`}]);
   draw(S,r);table(S,r)},
  heavy(S,r){live(S,r);AK.chart('cDist',cfgDist);AK.chart('cSig',cfgSig)},
- scenarios:{cols:[['Mode',(S,r)=>MODES[r.mode].lab],['Ties',(S,r)=>r.valid.length],['Pairs',(S,r)=>`${r.nCovered}/${r.nPairs}`],['Governing',(S,r)=>r.gov?`${r.gov.from}–${r.gov.to}`:'-'],[`Max a95`,(S,r)=>r.gov?`${f(Math.max(...r.valid.map(o=>o.a95)),3)} ${r.u}`:'-'],['Max ratio',(S,r)=>r.gov?f(r.gov.ratio,2):'-'],['Result',(S,r)=>r.pass?'Meets':'Exceeds']]},
+ scenarios:{cols:[['Mode',(S,r)=>MODES[r.mode].lab],['Adjacency',(S,r)=>r.adjBy==='flag'?'Flags':'Order'],['Adjacent tested',(S,r)=>`${r.nAdjTested}/${r.nAdj}`],['Governing',(S,r)=>r.gov?`${r.gov.from}–${r.gov.to}`:'-'],[`Max a95`,(S,r)=>r.gov?`${f(Math.max(...r.reg.map(o=>o.a95)),3)} ${r.u}`:'-'],['Max ratio',(S,r)=>r.gov?f(r.gov.ratio,2):'-'],['Result',(S,r)=>({meets:'Meets',exceeds:'Exceeds',noted:'Exceeds, 6.B.x note',incomplete:'Incomplete',none:'-'})[r.status]]]},
  async pdf(S,r){const fig=await AK.svgPNG($('#plan'),1200);const c1=await AK.chartPNG(cfgDist,640,280),c2=await AK.chartPNG(cfgSig,640,280);const u=r.u,g=r.gov,M=MODES[r.mode];
   return{title:'ALTA/NSPS Relative Positional Precision',short:'ALTA relative positional precision',filename:`ALTA RPP ${S.proj||''}`,
-   headline:{label:g?`Governing tie ${g.from}-${g.to}: a95 / allowable`:'No valid tie',value:g?`${f(g.ratio,2)}  ${r.pass?'MEETS':'EXCEEDS'}`:'-',side:g?[`a95 = ${f(g.a95,3)} ${u}`,`Allowable = ${f(g.allow,3)} ${u}`,`${r.valid.length} ties, ${r.bad.length} failing`,`${r.nCovered} of ${r.nPairs} corner pairs tested`]:[]},
-   sections:[{h:'Standard and inputs',kv:[['Allowable RPP',`${f(r.c,3)} ${u} + ${f(r.ppm,0)} ppm x D, 95% confidence`],['Standard','ALTA/NSPS Minimum Standard Detail Requirements (2026; same limit in 2021)'],['Precision entered as',M.lab],['95% factor (2D)',`k = sqrt(-2 ln 0.05) = ${f(K95,4)}`],['Corners',r.corners.map(c=>`${c.id} (${f(c.N,3)}, ${f(c.E,3)})`).join('; ')]]},
+   headline:{label:g?`Governing adjacent pair ${g.from}-${g.to}: a95 / allowable`:'No valid adjacent-pair tie',value:g?`${f(g.ratio,2)}  ${({meets:'MEETS',exceeds:'EXCEEDS',noted:'EXCEEDS',incomplete:'INCOMPLETE'})[r.status]}`:'-',side:g?[`a95 = ${f(g.a95,3)} ${u}`,`Allowable = ${f(g.allow,3)} ${u}`,`${r.nAdjTested} of ${r.nAdj} adjacent pairs tested, ${r.bad.length} over`,r.status==='noted'?'Reason noted on plat (6.B.x)':r.allp?`All pairs: ${r.nCovered} of ${r.nPairs} (info only)`:'All-pairs view off']:[]},
+   sections:[{h:'Standard and inputs',kv:[['Allowable RPP',`${f(r.c,3)} ${u} + ${f(r.ppm,0)} ppm x D, 95% confidence`],['Standard','ALTA/NSPS 2026 Minimum Standard Detail Requirements, effective Feb 23, 2026 (v. 11.25.2025), Sections 3.E.i and 3.E.v'],['Pairs checked','Adjacent boundary corners (Section 3.E.i)'],['Adjacency from',r.adjBy==='flag'?'Adj. flag on each tie (user input)':'Corner list in boundary order (user input)'],['Adjacent pairs',r.adjList.join(', ')||'-'],['Section 6.B.x note',r.noted?(r.noteTxt||'Ticked; site conditions not entered'):'None'],['Precision entered as',M.lab],['95% factor (2D)',`k = sqrt(-2 ln 0.05) = ${f(K95,4)}`],['Corners',r.corners.map(c=>`${c.id} (${f(c.N,3)}, ${f(c.E,3)})`).join('; ')]]},
     fig&&{h:'Plan',image:fig,caption:'Ties with 95% relative ellipses (solid) and allowable circles (dashed) at each midpoint, enlarged as noted; inset shows the governing tie.',maxH:280},
     {pagebreak:true},
-    {h:'Results by tie',table:{head:[['Tie','D','a 1s','b 1s','Az of a','a95','Allowable','Ratio','Result']],body:r.lines.map(o=>o.valid?[`${o.from}-${o.to}`,f(o.D,2),f(o.a,4),f(o.b,4),dms(o.az),f(o.a95,3),f(o.allow,3),f(o.ratio,2),o.ok?'Meets':'Exceeds']:[`${o.from||'?'}-${o.to||'?'}`,o.err,'','','','','','',''])},right:[1,2,3,4,5,6,7]},
+    {h:'Results by tie',table:{head:[['Tie','Pair','D','a 1s','b 1s','Az of a','a95','Allowable','Ratio','Result']],body:r.lines.filter(o=>!o.valid||o.adj||r.allp).map(o=>o.valid?[`${o.from}-${o.to}`,o.adj?'Adjacent':'Info',f(o.D,2),f(o.a,4),f(o.b,4),dms(o.az),f(o.a95,3),f(o.allow,3),f(o.ratio,2),o.adj?(o.ok?'Meets':r.noted?'Exceeds, noted':'Exceeds'):(o.ok?'Within':'Over (info)')]:[`${o.from||'?'}-${o.to||'?'}`,o.adj?'Adjacent':'',o.err,'','','','','','',''])},right:[2,3,4,5,6,7,8]},
     {h:'Inputs by tie',table:{head:[['Tie',...M.cols.map(c=>`${c[1]}${c[2]?` (${c[2]==='u'?u:c[2]==='″'?'sec':c[2]})`:''}`)]],body:S.ties.map(t=>[`${t.from}-${t.to}`,...M.cols.map(c=>num(t[c[0]])?String(t[c[0]]):'')])},right:M.cols.map((c,i)=>i+1)},
-    g&&{h:'Computation (governing tie)',lines:[`1. D = sqrt(dN^2 + dE^2) = sqrt(${f(g.dN,3)}^2 + ${f(g.dE,3)}^2) = ${f(g.D,3)} ${u}; azimuth ${f(g.alpha,4)} deg`,`2. Relative covariance (dN, dE): sNN = ${g.nn.toExponential(4)}, sEE = ${g.ee.toExponential(4)}, sNE = ${g.ne.toExponential(4)} ${u}^2`,
+    g&&{h:'Computation (governing adjacent pair)',lines:[`1. D = sqrt(dN^2 + dE^2) = sqrt(${f(g.dN,3)}^2 + ${f(g.dE,3)}^2) = ${f(g.D,3)} ${u}; azimuth ${f(g.alpha,4)} deg`,`2. Relative covariance (dN, dE): sNN = ${g.nn.toExponential(4)}, sEE = ${g.ee.toExponential(4)}, sNE = ${g.ne.toExponential(4)} ${u}^2`,
      `3. lambda1,2 = (sNN+sEE)/2 +/- sqrt(((sNN-sEE)/2)^2 + sNE^2) = ${g.l1.toExponential(4)}, ${g.l2.toExponential(4)}`,`4. a = sqrt(lambda1) = ${f(g.a,4)}; b = ${f(g.b,4)} ${u}; azimuth of a = ${f(g.az,2)} deg`,
-     `5. a95 = 2.4477 a = ${f(g.a95,4)} ${u}`,`6. Allowable = ${f(r.c,3)} + ${f(r.ppm,0)}e-6 x ${f(g.D,2)} = ${f(g.allow,4)} ${u}`,`7. Ratio = ${f(g.ratio,3)} -> ${g.ok?'meets':'exceeds'}`]},
+     `5. a95 = 2.4477 a = ${f(g.a95,4)} ${u}`,`6. Allowable = ${f(r.c,3)} + ${f(r.ppm,0)}e-6 x ${f(g.D,2)} = ${f(g.allow,4)} ${u}`,`7. Ratio = ${f(g.ratio,3)} -> ${g.ok?'meets':'exceeds'}`,`8. Adjacent pairs tested ${r.nAdjTested} of ${r.nAdj}${r.missingAdj.length?` (no tie: ${r.missingAdj.join(', ')})`:''}`]},
     {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
     c1&&{h:'RPP against distance',image:{url:c1,w:640,h:280},maxH:210},c2&&{h:'Largest standard errors that pass',image:{url:c2,w:640,h:280},maxH:210}],
-   footer:'RPP from the entered standard errors at 95% (k = 2.4477). Results depend on correctly scaled covariances; confirm the edition of the standard cited in the contract.'}}
+   footer:'RPP between adjacent boundary corners (ALTA/NSPS 2026, Section 3.E) from the entered standard errors at 95% (k = 2.4477). Adjacency is user input. Results depend on correctly scaled covariances; confirm the edition named in the request and certification.'}}
 });
 }
 </script>
