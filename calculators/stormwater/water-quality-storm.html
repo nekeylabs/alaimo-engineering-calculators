@@ -28,7 +28,7 @@
  <div>
   <div class="eyebrow">Stormwater &amp; Drainage</div>
   <h1>NJ water quality storm</h1>
-  <p>Runoff volume and peak flow for the N.J.A.C. 7:8-5.5 water quality design storm (1.25 in in 2 hours): NRCS runoff computed separately for impervious and pervious cover, and rational peak flow with the intensity curve derived from the NJDEP distribution.</p>
+  <p>Runoff volume and peak flow for the N.J.A.C. 7:8-5.5 water quality design storm (1.25 in in 2 hours): NRCS runoff computed separately for impervious and pervious cover, and rational peak flow with an intensity curve approximated from the 5-minute values of the NJDEP distribution.</p>
   <div class="proj">
    <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
    <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
@@ -46,7 +46,7 @@
   <div class="sec"><h2>BMP capacity <span>Check against the device or basin provided</span></h2><div id="inBmp"></div></div>
   <div class="sec dist"><h2>Design storm distribution <span>Cumulative rainfall (in) at 5-min steps</span></h2>
    <details id="dDet"><summary>Edit the cumulative table</summary>
-    <p class="note">Transcribed from the 5-minute version of the N.J.A.C. 7:8-5.5 water quality design storm distribution table. The 60, 65, 70 and 120-minute values were checked against published copies; confirm the rest against the current rule. Edited cells are outlined.</p>
+    <p class="note">The 25 values at 0 to 120 min are the 5-minute entries of N.J.A.C. 7:8-5.5 Table 5-4 (September 21, 2026 compilation). The rule tabulates the storm at 1-minute steps; this page interpolates linearly between the 5-minute values, so short-window intensities are approximate. Edited cells are outlined.</p>
     <div class="dgrid" id="dGrid"></div>
     <p style="margin-top:8px"><button class="btn alt mini" id="dReset" type="button">Restore table values</button></p>
    </details></div>
@@ -68,8 +68,8 @@
  <h2>Sensitivity</h2>
  <p>The design storm and its rainfall excess, the intensity curve used for the peak, and runoff depth against curve number.</p>
  <div class="charts">
-  <div class="card"><h3>Hyetograph and rainfall excess</h3><p class="sub">5-minute rainfall intensity of the 1.25 in / 2 h storm, with NRCS rainfall excess for each cover. Excess intensity times area is the unrouted NRCS runoff rate.</p><div class="cfig"><canvas id="cHy"></canvas></div></div>
-  <div class="card"><h3>Water quality intensity against duration</h3><p class="sub">Maximum average intensity of the distribution over any window of length t<sub>c</sub>. The dot is your design t<sub>c</sub>.</p><div class="cfig"><canvas id="cI"></canvas></div></div>
+  <div class="card"><h3>Hyetograph and rainfall excess</h3><p class="sub">5-minute average rainfall intensity of the 1.25 in / 2 h storm (Table 5-4 at 5-minute steps), with NRCS rainfall excess for each cover. Excess intensity times area is the unrouted NRCS runoff rate.</p><div class="cfig"><canvas id="cHy"></canvas></div></div>
+  <div class="card"><h3>Water quality intensity against duration</h3><p class="sub">Maximum average intensity over any window of length t<sub>c</sub>, from the 5-minute values interpolated linearly. Approximate for short windows. The dot is your design t<sub>c</sub>.</p><div class="cfig"><canvas id="cI"></canvas></div></div>
   <div class="card"><h3>Runoff depth against curve number</h3><p class="sub">NRCS runoff for P = 1.25 in. No runoff below CN 61.5. The dots are your covers.</p><div class="cfig"><canvas id="cCN"></canvas></div></div>
  </div>
 </div></section>
@@ -90,9 +90,9 @@
 
  <h3>Method</h3>
  <div class="logic">
-  <div><b>1. Design storm</b>P = 1.25 in over 120 min. Cumulative rainfall P(t) is linear interpolation of the 5-minute table, which reproduces the 1-minute table (0.00166 in at 1 min = 0.0083/5).</div>
+  <div><b>1. Design storm</b>P = 1.25 in over 120 min. Cumulative rainfall P(t) is interpolated linearly between the 5-minute values of Table 5-4. The rule's table is at 1-minute steps; the interpolation approximates it between the 5-minute values.</div>
   <div><b>2. Runoff volume</b>NRCS runoff depth with I<sub>a</sub> = 0.2S for the impervious and pervious covers separately, each times its own area; 1 ac-in = 3,630 ft&sup3;. Impervious cover uses CN 98 or, as an option, the full 1.25 in with no losses. A composite-CN result is shown for comparison only.</div>
-  <div><b>3. Intensity curve</b>i<sub>WQ</sub>(D) = 60 max<sub>t</sub>[P(t+D) &minus; P(t)]/D. P is piecewise linear, so the window sum is piecewise linear in t and its maximum lies at a start time t = 5k or t = 5k &minus; D. All such candidates in [0, 120 &minus; D] are evaluated exactly; no iteration.</div>
+  <div><b>3. Intensity curve</b>i<sub>WQ</sub>(D) = 60 max<sub>t</sub>[P(t+D) &minus; P(t)]/D. P is piecewise linear, so the window sum is piecewise linear in t and its maximum lies at a start time t = 5k or t = 5k &minus; D. All such candidates in [0, 120 &minus; D] are evaluated, so the maximum is exact for the interpolated P; no iteration.</div>
   <div><b>4. Peak flow</b>Q<sub>p</sub> = C i<sub>WQ</sub>(t<sub>c</sub>) A with C area-weighted from the two covers, or an entered intensity.</div>
   <div><b>5. Excess hyetograph</b>Cumulative excess Q(P(t)) per cover at 1-minute steps, differenced to rates. Not routed; shown for comparison with the rational peak.</div>
   <div><b>6. Checks</b>Table non-decreasing and ending at 1.25 in; device flow capacity &ge; Q<sub>p</sub>, or storage volume &ge; V<sub>WQ</sub>; CN and t<sub>c</sub> in their usual ranges.</div>
@@ -118,9 +118,10 @@
  <div class="thm"><b>5. The water quality intensity curve.</b> For a window [t, t+D] the average intensity is 60[P(t+D) &minus; P(t)]/D in/hr. Its maximum over t defines i<sub>WQ</sub>(D). Where P is differentiable with rate r = dP/dt, an interior maximum needs
   <div class="eq" data-tex="\frac{d}{dt}\big[P(t+D)-P(t)\big]=r(t+D)-r(t)=0"></div>
   so the critical window has equal intensities at both ends. The table is symmetric about 60 min (each 5-min increment before 60 equals the mirror increment after), so the window is centred on the peak.<br>
-  <i>Theorem: i<sub>WQ</sub>(D) = 3.20 in/hr for every D &le; 10 min.</i> Between 55 and 65 min the table rises from 0.3583 to 0.8917 in at the constant rate 0.5334/10 = 0.05334 in/min, and every other 5-minute rate is at most 0.1/5 = 0.02 in/min. A window of length D &le; 10 inside [55, 65] averages exactly 0.05334 in/min, and any other window mixes in lower rates, so
+  <i>Theorem (interpolated 5-minute values): i<sub>WQ</sub>(D) = 3.20 in/hr for every D &le; 10 min.</i> Between 55 and 65 min the interpolated table rises from 0.3583 to 0.8917 in at the constant rate 0.5334/10 = 0.05334 in/min, and every other 5-minute rate is at most 0.1/5 = 0.02 in/min. A window of length D &le; 10 inside [55, 65] averages exactly 0.05334 in/min, and any other window mixes in lower rates, so
   <div class="eq" data-tex="i_{WQ}(D)=60\times0.05334=3.20\ \text{in/hr},\qquad D\le10\ \text{min}\qquad\blacksquare"></div>
-  Longer windows are the 10-minute core plus equal amounts of the adjacent rates, e.g. D = 20 min spans 50 to 70 min: 60(0.9917 &minus; 0.2583)/20 = 2.20 in/hr.</div>
+  Longer windows are the 10-minute core plus equal amounts of the adjacent rates, e.g. D = 20 min spans 50 to 70 min: 60(0.9917 &minus; 0.2583)/20 = 2.20 in/hr.<br>
+  These results are for the linearly interpolated 5-minute values. The rule's 1-minute table need not be linear between them, so the official maximum intensity over a short window can differ; treat i<sub>WQ</sub> for short t<sub>c</sub> as approximate.</div>
 
  <div class="thm"><b>6. Rational peak and units.</b> Q = CiA with 1 ac&middot;in/hr = 43,560/12/3,600 = 1.0083 cfs, written as Q = CiA in cfs by convention. C is area-weighted: C = (C<sub>imp</sub>A<sub>imp</sub> + C<sub>perv</sub>A<sub>perv</sub>)/A.</div>
 
@@ -131,7 +132,7 @@
  <h3>Where the method stops being valid</h3>
  <ul class="limits">
   <li>The NRCS equation is least reliable for small storms such as the 1.25 in event; small changes in CN move pervious runoff strongly. Use the cover CN your agency accepts.</li>
-  <li>The intensity curve here is computed from the distribution table; compare it with the curve published in the NJ Stormwater BMP Manual for the reviewing agency.</li>
+  <li>The rainfall distribution uses the 5-minute values of Table 5-4 with linear interpolation, not the rule's full 1-minute table. Volumes are unaffected; peak intensities over short windows (t<sub>c</sub> near or under 10 min) are approximate. Compare with the curve published in the NJ Stormwater BMP Manual for the reviewing agency.</li>
   <li>The rational peak suits small, mostly impervious areas draining to flow-through devices. For larger or mixed areas, route the water quality storm with an NRCS unit hydrograph.</li>
   <li>The BMP check compares capacity only. TSS removal rates, device certification and drain-down requirements are set by N.J.A.C. 7:8-5.5 and the BMP Manual and are not evaluated.</li>
   <li>Which impervious method is acceptable (CN 98 or full depth) and any minimum t<sub>c</sub> are agency decisions; confirm before submission.</li>
@@ -139,7 +140,7 @@
 
  <h3>References</h3>
  <ol class="refs">
-  <li>NJDEP. N.J.A.C. 7:8-5.5, Stormwater runoff quality standards (water quality design storm and its distribution table). <a href="https://dep.nj.gov/stormwater/">dep.nj.gov/stormwater</a></li>
+  <li>NJDEP. N.J.A.C. 7:8, Stormwater Management, compilation of September 21, 2026, &sect;7:8-5.5, Stormwater runoff quality standards, Table 5-4 (water quality design storm, 1.25 in over 2 hours, cumulative rainfall at 1-minute steps). <a href="https://dep.nj.gov/wp-content/uploads/stormwater/rules/njac7_8_september_21_2026.pdf">dep.nj.gov</a></li>
   <li>NJDEP. New Jersey Stormwater Best Management Practices Manual, Chapter 5, Computing Stormwater Runoff Rates and Volumes. <a href="https://dep.nj.gov/stormwater/bmp-manual/">dep.nj.gov</a></li>
   <li>USDA NRCS (1986). Urban Hydrology for Small Watersheds, Technical Release 55, 2nd ed., Ch. 2 and Table 2-2a.</li>
   <li>USDA NRCS (2004). National Engineering Handbook, Part 630 Hydrology, Ch. 10, Estimation of Direct Runoff from Storm Rainfall.</li>
@@ -160,7 +161,7 @@
 {
 const {$,$$,f,tf,sig,svg,pal,esc}=AK;
 const PWQ=1.25,DUR=120,DT=5;
-/* N.J.A.C. 7:8-5.5 water quality design storm, cumulative rainfall (in) at 0, 5, ..., 120 min (5-minute version of the table). */
+/* N.J.A.C. 7:8-5.5 Table 5-4 (Sept 21, 2026 compilation), cumulative rainfall (in) at 0, 5, ..., 120 min. The rule's table is at 1-minute steps; P(t) interpolates linearly between these values. */
 const DIST=[0,0.0083,0.0166,0.0250,0.0500,0.0750,0.1000,0.1330,0.1660,0.2000,0.2583,0.3583,0.6250,0.8917,0.9917,1.0500,1.0840,1.1170,1.1500,1.1750,1.2000,1.2250,1.2334,1.2417,1.2500];
 const IMP='#7d8796',PERV='#6f9a4f',BLUE='#3f7cac';
 
@@ -229,14 +230,14 @@ function draw(S,r){const P=pal(),s=$('#sec');s.innerHTML='';svg('rect',{x:0,y:0,
 
 /* ---------- live proof ---------- */
 function live(S,r){const st=[];
- st.push({t:'Design storm',tex:`P=${tf(PWQ,2)}\\ \\text{in over }120\\ \\text{min},\\quad P(60)=${tf(Pof(r.d,60),4)},\\ P(65)=${tf(Pof(r.d,65),4)},\\ P(120)=${tf(r.Ptot,4)}\\ \\text{in}`,x:r.edited?'Distribution table edited by the user.':'Rule table values.'});
+ st.push({t:'Design storm',tex:`P=${tf(PWQ,2)}\\ \\text{in over }120\\ \\text{min},\\quad P(60)=${tf(Pof(r.d,60),4)},\\ P(65)=${tf(Pof(r.d,65),4)},\\ P(120)=${tf(r.Ptot,4)}\\ \\text{in}`,x:r.edited?'Distribution table edited by the user.':'Table 5-4 values at 5-minute steps, interpolated linearly between them.'});
  if(S.impM==='full')st.push({t:'Impervious runoff (full depth)',tex:`Q_{imp}=P=${tf(PWQ,3)}\\ \\text{in}`,x:'All rainfall on impervious cover runs off (no initial abstraction).'});
  else st.push({t:'Impervious runoff (NRCS)',tex:`S=\\frac{1000}{${tf(S.cnI,0)}}-10=${tf(r.Si,4)},\\ I_a=${tf(r.Iai,4)},\\ Q_{imp}=\\frac{(${tf(PWQ,2)}-${tf(r.Iai,4)})^2}{${tf(PWQ,2)}+0.8(${tf(r.Si,4)})}=${tf(r.Qi,4)}\\ \\text{in}`});
  st.push({t:'Pervious runoff (NRCS)',tex:r.Qp>0?`S=\\frac{1000}{${tf(S.cnP,0)}}-10=${tf(r.Sp,3)},\\ I_a=${tf(r.Iap,3)},\\ Q_{perv}=\\frac{(${tf(PWQ,2)}-${tf(r.Iap,3)})^2}{${tf(PWQ,2)}+0.8(${tf(r.Sp,3)})}=${tf(r.Qp,4)}\\ \\text{in}`:`S=${tf(r.Sp,3)},\\ I_a=0.2S=${tf(r.Iap,3)}\\ \\ge P\\ \\Rightarrow\\ Q_{perv}=0`,x:r.Qp>0?'':'CN at or below 61.5 gives no runoff for 1.25 in (Part 2, section 2).'});
  st.push({t:'Water quality volume',tex:`V_{WQ}=3630\\,(${tf(r.Qi,4)}\\times${tf(r.Ai,2)}+${tf(r.Qp,4)}\\times${tf(r.Ap,2)})=${tf(r.Vi,0)}+${tf(r.Vp,0)}=${tf(r.V,0)}\\ \\text{ft}^3`,x:`${f(r.V/43560,4)} ac-ft; area-weighted runoff depth ${f(r.Qeq,3)} in.`});
  st.push({t:'Composite-CN comparison',tex:`CN_c=\\frac{${tf(S.cnI,0)}(${tf(r.Ai,2)})+${tf(S.cnP,0)}(${tf(r.Ap,2)})}{${tf(r.A,2)}}=${tf(r.CNc,1)},\\ Q_c=${tf(r.Qc,4)}\\ \\text{in},\\ V_c=${tf(r.Vc,0)}\\ \\text{ft}^3`,x:`Separate covers give ${Number.isFinite(r.Vc)&&r.Vc>0?f((r.V/r.Vc-1)*100,1)+'% more':'the volume shown above'}; the composite figure is not used.`});
  if(S.iM==='u')st.push({t:'Intensity (entered)',tex:`i=${tf(r.i,3)}\\ \\text{in/hr}`,x:`The curve from the table gives ${f(r.iCurve,3)} in/hr at t<sub>c</sub> = ${f(S.tc,1)} min.`});
- else st.push({t:'Water quality intensity at tc',tex:`i_{WQ}(${tf(S.tc,1)})=\\frac{60\\,[P(${tf(r.t0+S.tc,2)})-P(${tf(r.t0,2)})]}{${tf(S.tc,1)}}=\\frac{60\\times${tf(r.dPw,4)}}{${tf(S.tc,1)}}=${tf(r.i,3)}\\ \\text{in/hr}`,x:`Maximum-intensity window starts at ${f(r.t0,2)} min.`});
+ else st.push({t:'Water quality intensity at tc',tex:`i_{WQ}(${tf(S.tc,1)})=\\frac{60\\,[P(${tf(r.t0+S.tc,2)})-P(${tf(r.t0,2)})]}{${tf(S.tc,1)}}=\\frac{60\\times${tf(r.dPw,4)}}{${tf(S.tc,1)}}=${tf(r.i,3)}\\ \\text{in/hr}`,x:`Maximum-intensity window starts at ${f(r.t0,2)} min. From linear interpolation of the 5-minute values; the rule's 1-minute table may give a different short-window peak.`});
  st.push({t:'Runoff coefficient',tex:`C=\\frac{${tf(S.Ci,2)}(${tf(r.Ai,2)})+${tf(S.Cp,2)}(${tf(r.Ap,2)})}{${tf(r.A,2)}}=${tf(r.C,3)}`});
  st.push({t:'Peak water quality flow',tex:`Q_p=C\\,i\\,A=${tf(r.C,3)}\\times${tf(r.i,3)}\\times${tf(r.A,2)}=${tf(r.Qpk,3)}\\ \\text{cfs}`});
  st.push({t:'Unrouted NRCS excess peak',tex:`q_{ex}=\\max_t\\Big(\\frac{dQ_{imp}}{dt}A_{imp}+\\frac{dQ_{perv}}{dt}A_{perv}\\Big)=${tf(r.qEx,3)}\\ \\text{cfs at }t=${tf(r.tEx,0)}\\ \\text{min}`,x:'1-minute differences of the cumulative NRCS excess, with no watershed storage; an upper bound on the NRCS runoff rate, shown for comparison with the rational peak.'});
@@ -315,9 +316,9 @@ APP=AK.app({key:'stormwater.water-quality-storm',
   return{title:'NJ Water Quality Storm: Volume and Peak Flow',short:'NJ water quality storm | N.J.A.C. 7:8-5.5',filename:`WQ storm ${S.proj||''}`,
    headline:{label:'Water quality design storm (1.25 in / 2 h): runoff volume',value:`V = ${f(r.V,0)} ft3  (${f(r.V/43560,3)} ac-ft)`,side:[`Peak Qp = ${f(r.Qpk,2)} cfs`,`i = ${f(r.i,2)} in/hr at tc = ${f(S.tc,1)} min`,`C = ${f(r.C,3)}, A = ${f(r.A,2)} ac`,r.pass?'BMP capacity adequate':'BMP capacity short']},
    sections:[{h:'Inputs',kv:[['Impervious area',`${f(r.Ai,2)} ac, ${S.impM==='full'?'full rainfall depth':'CN '+f(S.cnI,0)}, C = ${f(S.Ci,2)}`],['Pervious area',`${f(r.Ap,2)} ac, CN ${f(S.cnP,0)}, C = ${f(S.Cp,2)}`],
-     ['Time of concentration',`${f(S.tc,1)} min`],['Intensity source',S.iM==='u'?`Entered ${f(S.iU,2)} in/hr`:'Derived from the distribution table (max average over tc)'],['BMP check',S.bm==='flow'?`Flow-through device, ${f(S.capQ,2)} cfs`:`Storage, ${f(S.capV,0)} ft3`],['Distribution table',r.edited?'Edited by user (see table)':'Rule values (5-min table)']]},
+     ['Time of concentration',`${f(S.tc,1)} min`],['Intensity source',S.iM==='u'?`Entered ${f(S.iU,2)} in/hr`:'Max average over tc from the 5-minute values, linearly interpolated (approximate)'],['BMP check',S.bm==='flow'?`Flow-through device, ${f(S.capQ,2)} cfs`:`Storage, ${f(S.capV,0)} ft3`],['Distribution table',r.edited?'Edited by user (see table)':'N.J.A.C. 7:8-5.5 Table 5-4 at 5-min steps, linear interpolation']]},
     {h:'Results',table:{head:[['Cover','Area (ac)','CN / method','Runoff (in)','Volume (ft3)']],body:[['Impervious',f(r.Ai,2),S.impM==='full'?'Full depth':f(S.cnI,0),f(r.Qi,4),f(r.Vi,0)],['Pervious',f(r.Ap,2),f(S.cnP,0),f(r.Qp,4),f(r.Vp,0)]],foot:[['Total (separate covers)',f(r.A,2),'',f(r.Qeq,4),f(r.V,0)],['Composite CN (comparison)',f(r.A,2),f(r.CNc,1),f(r.Qc,4),f(r.Vc,0)]]},right:[1,2,3,4]},
-    fig&&{h:'Storm and drainage area',image:fig,caption:'Inset: 5-minute hyetograph and cumulative rainfall; shaded window is the maximum-intensity window of length tc. Covers drawn in proportion to area.',maxH:215},
+    fig&&{h:'Storm and drainage area',image:fig,caption:'Inset: 5-minute average hyetograph and cumulative rainfall from Table 5-4 at 5-minute steps; shaded window is the maximum-intensity window of length tc. Covers drawn in proportion to area.',maxH:215},
     {pagebreak:true},
     {h:'Computation',lines:[`1. P = 1.25 in over 120 min; P(60) = ${f(Pof(r.d,60),4)}, P(65) = ${f(Pof(r.d,65),4)}, P(120) = ${f(r.Ptot,4)} in`,
      S.impM==='full'?`2. Impervious: Q = P = 1.25 in (full depth)`:`2. Impervious: S = 1000/${S.cnI} - 10 = ${f(r.Si,4)} in, Ia = ${f(r.Iai,4)} in, Q = (P - Ia)^2/(P + 0.8S) = ${f(r.Qi,4)} in`,
@@ -328,9 +329,9 @@ APP=AK.app({key:'stormwater.water-quality-storm',
      `7. C = (${f(S.Ci,2)} x ${f(r.Ai,2)} + ${f(S.Cp,2)} x ${f(r.Ap,2)})/${f(r.A,2)} = ${f(r.C,4)}`,`8. Qp = C i A = ${f(r.C,4)} x ${f(r.i,3)} x ${f(r.A,2)} = ${f(r.Qpk,3)} cfs`,
      `9. Unrouted excess peak = ${f(r.qEx,3)} cfs at ${r.tEx} min`,S.bm==='flow'?`10. Device: ${f(r.Qpk,3)} ${r.pass?'<=':'>'} ${f(S.capQ,3)} cfs`:`10. Storage: ${f(r.V,0)} ${r.pass?'<=':'>'} ${f(S.capV,0)} ft3`]},
     {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
-    {h:'Distribution used (cumulative inches)',table:{head:[['t (min)','P (in)','t (min)','P (in)']],body:tb},right:[0,1,2,3]},
+    {h:'Distribution used: Table 5-4 at 5-minute steps (cumulative inches)',table:{head:[['t (min)','P (in)','t (min)','P (in)']],body:tb},right:[0,1,2,3]},
     c1&&{h:'Hyetograph and rainfall excess',image:{url:c1,w:640,h:280},maxH:210},c2&&{h:'Water quality intensity against duration',image:{url:c2,w:640,h:280},maxH:210},c3&&{h:'Runoff depth against curve number',image:{url:c3,w:640,h:280},maxH:210}],
-   footer:'Preliminary water quality calculation. Confirm the distribution table, CN and C values, intensity method and BMP rating against N.J.A.C. 7:8 and the reviewing agency.'}}
+   footer:'Preliminary water quality calculation. Rainfall interpolated linearly between the 5-minute values of N.J.A.C. 7:8-5.5 Table 5-4; short-window intensities are approximate. Confirm CN and C values, intensity method and BMP rating with the reviewing agency.'}}
 });
 }
 </script>
