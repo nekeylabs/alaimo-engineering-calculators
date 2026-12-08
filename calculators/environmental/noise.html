@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Noise Propagation | Alaimo Engineering Calculators</title>
-<meta name="description" content="Point and line source sound propagation with hard or soft ground, barrier insertion loss by the Maekawa Fresnel-number method, decibel addition and background subtraction, checked against N.J.A.C. 7:29 property-line limits.">
+<meta name="description" content="Point and line source sound propagation with hard or soft ground, barrier insertion loss by the Maekawa Fresnel-number method, decibel addition and background subtraction, checked against N.J.A.C. 7:29 continuous-sound limits for the receiving use.">
 <link rel="icon" href="../../assets/img/favicon.svg">
 <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
 <link rel="stylesheet" href="../../assets/css/alaimo.css">
@@ -21,7 +21,7 @@
  <div>
   <div class="eyebrow">Environmental</div>
   <h1>Noise propagation</h1>
-  <p>A-weighted sound level at a receiver from point or line sources by geometric spreading, with optional soft-ground attenuation (FHWA rule of thumb) and barrier insertion loss (Maekawa, approximate), decibel addition and background subtraction, compared with N.J.A.C. 7:29 property-line limits.</p>
+  <p>A-weighted sound level at a receiver from point or line sources by geometric spreading, with optional soft-ground attenuation (FHWA rule of thumb) and barrier insertion loss (Maekawa, approximate), decibel addition and background subtraction, compared with the N.J.A.C. 7:29 continuous-sound limit for the receiving use.</p>
   <div class="proj">
    <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
    <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
@@ -83,7 +83,7 @@
   <div><b>3. Barrier</b>Path difference &delta; = A + B &minus; d from the source and receiver heights, the barrier height and its distance from the source. Fresnel number N = 2&delta;/&lambda; with &lambda; = c/f, c = 1,125 ft/s. Insertion loss from the Kurze-Anderson fit to Maekawa's curve, zero when the line of sight clears the barrier by more than N = &minus;0.2, capped at your maximum.</div>
   <div><b>4. Addition</b>Source count adds 10 log n. Other facility sources at the receiver add on an energy basis, L = 10 log &Sigma;10<sup>L<sub>k</sub>/10</sup>. Background is added only for the total a meter would read.</div>
   <div><b>5. Subtraction</b>Source-only level from a measured total and background: 10 log(10<sup>L<sub>m</sub>/10</sup> &minus; 10<sup>L<sub>b</sub>/10</sup>). A difference under 3 dB is flagged as unreliable.</div>
-  <div><b>6. Check and remedies</b>The facility level (background excluded) is compared with the limit for the receiving category and period. Distance to meet the limit and required additional reduction are closed form; no iteration is needed.</div>
+  <div><b>6. Check and remedies</b>The facility level (background excluded) is compared with the limit for the receiving use and period. The receiving use, not the zone or owner, sets the night limit. Distance to meet the limit and required additional reduction are closed form; no iteration is needed.</div>
  </div>
 
  <h3>Part 2: derivation</h3>
@@ -118,7 +118,12 @@
  <h3>Where the method stops being valid</h3>
  <ul class="limits">
   <li>Not a substitute for FHWA TNM on highway projects or ISO 9613-2 octave-band modelling for facilities; use those for permit-level or abatement design.</li>
-  <li>N.J.A.C. 7:29 also sets octave-band and impulsive-sound limits, exemptions and measurement procedures (slow response, property-line location). This page checks the continuous A-weighted limit only.</li>
+  <li>Receiving use: the limit follows how the receiving property is used, as defined in N.J.A.C. 7:29-1.1, not its zoning or ownership. Commercial lodging such as hotels and motels may be residential receiving use. Confirm the defined term and its scope in &sect;7:29-1.1 before applying the 65 dBA commercial night limit.</li>
+  <li>Source applicability: the &sect;7:29-1.2 limits apply to sound from industrial, commercial, public service and community service facilities. Confirm the source is within that scope. Not checked here.</li>
+  <li>Exemptions: N.J.A.C. 7:29 exempts certain sources and activities. Check the current rule; no exemption is applied here.</li>
+  <li>Local ordinances: a municipal noise ordinance may be stricter or add limits. Check the governing ordinance; enter its limits in place of the defaults if they govern.</li>
+  <li>Measurement: compliance is determined by measurement under the rule's procedures (instrument, response, location at the receiving property). This page predicts a level; it is not a compliance measurement.</li>
+  <li>Octave-band and impulsive sound: N.J.A.C. 7:29 also sets octave-band and impulsive-sound limits. This page checks the continuous A-weighted limit only; tonal or impulsive sources can exceed those limits while meeting it.</li>
   <li>Reference levels must be far-field and measured or rated at the stated distance; near a large source the point-source law overstates the drop.</li>
   <li>Wind and temperature inversions can raise levels by 5 dB or more at a few hundred feet, especially at night.</li>
   <li>Reflections from buildings or a barrier on the opposite side are not modelled; a reflective barrier can raise levels across the road.</li>
@@ -126,7 +131,7 @@
 
  <h3>References</h3>
  <ol class="refs">
-  <li>N.J.A.C. 7:29, Noise Control, subchapter 1 (sound level limits for industrial, commercial, public service and community service facilities) and subchapter 2 (measurement). New Jersey Department of Environmental Protection.</li>
+  <li>NJDEP. N.J.A.C. 7:29, Noise Control, compilation of July 6, 2026: &sect;7:29-1.1 (definitions, including receiving-use categories) and &sect;7:29-1.2(c)(1)i, (c)(2)i and (d)1 (continuous A-weighted limits: residential receiving use 65 dBA 7 a.m. to 10 p.m. and 50 dBA 10 p.m. to 7 a.m.; nonresidential commercial 65 dBA). Subchapter 2 (measurement). <a href="https://dep.nj.gov/wp-content/uploads/rules/rules/njac7_29.pdf">dep.nj.gov</a></li>
   <li>FHWA (2011). Highway Traffic Noise: Analysis and Abatement Guidance, FHWA-HEP-10-025 (hard and soft site drop-off rates). <a href="https://www.fhwa.dot.gov/environment/noise/regulations_and_guidance/">fhwa.dot.gov</a></li>
   <li>FHWA (2006). Construction Noise Handbook, FHWA-HEP-06-015 (point-source spreading and ground effects). <a href="https://www.fhwa.dot.gov/environment/noise/construction_noise/handbook/">fhwa.dot.gov</a></li>
   <li>Maekawa, Z. (1968). Noise reduction by screens. Applied Acoustics, 1(3), 157-173.</li>
@@ -148,6 +153,10 @@
 {
 const {$,f,tf,sig,svg,pal}=AK;
 const C_FT=1125, LG=Math.log10;
+/* receiving use (N.J.A.C. 7:29-1.1): [short, long, limit class] */
+const USE={res:['residential','residential use','Res'],lodge:['lodging','lodging, residential use','Res'],com:['commercial','nonresidential commercial use','Com']};
+const useOf=S=>USE[S.use]?S.use:'res';
+const cap1=t=>t.charAt(0).toUpperCase()+t.slice(1);
 const dbSum=a=>{const e=a.filter(x=>Number.isFinite(x)).reduce((s,x)=>s+Math.pow(10,x/10),0);return e>0?10*LG(e):-Infinity};
 
 /* ---------- pure calculation ---------- */
@@ -165,7 +174,8 @@ function calc(S){const r={};const R=Math.max(0.1,S.r),r0=Math.max(0.1,S.r0);
  // measurement correction
  r.dm=S.Lm-S.Lb;r.Lsm=r.dm>0?10*LG(Math.pow(10,S.Lm/10)-Math.pow(10,S.Lb/10)):NaN;r.corr=S.Lm-r.Lsm;r.mOK=r.dm>=3;
  // limit
- const key=(S.cat==='res'?'Res':'Com')+(S.per==='day'?'Day':'Night');r.lim=S['lim'+key];r.ok=Number.isFinite(r.Lfac)&&r.Lfac<=r.lim+1e-9;r.margin=r.lim-r.Lfac;
+ r.use=useOf(S);r.legacyCom=!!S.useChk&&r.use==='com';
+ const key=USE[r.use][2]+(S.per==='day'?'Day':'Night');r.lim=S['lim'+key];r.ok=Number.isFinite(r.Lfac)&&r.Lfac<=r.lim+1e-9;r.margin=r.lim-r.Lfac;
  const k=10*r.G+(S.gr==='soft'?5:0);r.rReq=r0*Math.pow(10,(S.L0+r.nAdd-r.IL-r.lim)/k);r.need=Math.max(0,r.Lfac-r.lim);
  r.oth=dbSum(r.others);r.othOver=r.others.length&&r.oth>r.lim;
  return r}
@@ -207,7 +217,7 @@ function draw(S,r){const P=pal(),s=$('#sec');s.innerHTML='';svg('rect',{x:0,y:0,
  svg('circle',{cx:rX,cy:rY-14,r:6,fill:'none',stroke:P.ink,'stroke-width':2},s);svg('path',{d:`M${rX},${rY-8} L${rX},${gy-14} M${rX-8},${rY+2} L${rX+8},${rY+2} M${rX},${gy-14} l-6,14 M${rX},${gy-14} l6,14`,stroke:P.ink,'stroke-width':2,fill:'none'},s);
  svg('line',{x1:rX+22,y1:gy,x2:rX+22,y2:gy-90,stroke:P.ink,'stroke-width':1.2,'stroke-dasharray':'2 3'},s);
  svg('text',{x:Math.min(rX,700),y:rY-34,'text-anchor':'middle','font-size':16,'font-weight':700,fill:r.ok?P.ok:P.bad,stroke:P.fig,'stroke-width':4,'paint-order':'stroke',text:`${f(r.Lfac,1)} dBA`},s);
- svg('text',{x:Math.min(rX,700),y:rY-52,'text-anchor':'middle','font-size':13,fill:P.mute,stroke:P.fig,'stroke-width':3,'paint-order':'stroke',text:`limit ${f(r.lim,0)} (${S.cat==='res'?'residential':'commercial'}, ${S.per})`},s);
+ svg('text',{x:Math.min(rX,700),y:rY-52,'text-anchor':'middle','font-size':13,fill:P.mute,stroke:P.fig,'stroke-width':3,'paint-order':'stroke',text:`limit ${f(r.lim,0)} (${USE[r.use][0]}, ${S.per})`},s);
  svg('text',{x:rX+26,y:gy-80,'font-size':12,fill:P.mute,text:'property line'},s);
  // overall distance dimension
  const dy=gy+78;svg('line',{x1:sX,y1:dy,x2:rX,y2:dy,stroke:P.ink,'stroke-width':1.5,'marker-start':'url(#ar)','marker-end':'url(#ar)'},s);
@@ -227,7 +237,7 @@ function live(S,r){const st=[
  {t:'Barrier insertion loss (Kurze-Anderson fit to Maekawa)',tex:b.N>=0?`IL=5+20\\log\\frac{\\sqrt{2\\pi N}}{\\tanh\\sqrt{2\\pi N}}=5+20\\log\\frac{${tf(Math.sqrt(2*Math.PI*b.N),4)}}{${tf(Math.tanh(Math.sqrt(2*Math.PI*b.N)),4)}}=${tf(b.raw,2)}\\ \\text{dB}`:(b.N>=-0.2?`IL=5+20\\log\\frac{\\sqrt{2\\pi|N|}}{\\tan\\sqrt{2\\pi|N|}}=${tf(b.raw,2)}\\ \\text{dB}`:`N<-0.2\\ \\Rightarrow\\ IL=0`),x:b.raw>S.cap?`Capped at ${f(S.cap,0)} dB.`:'Approximate; point-source curve.'})}
  st.push({t:'Level at receiver from this source',tex:`L=L_0+10\\log n-\\Delta L_{div}-\\Delta L_{gr}-IL=${tf(S.L0,1)}+${tf(r.nAdd,2)}-${tf(r.div,2)}-${tf(r.gnd,2)}-${tf(r.IL,2)}=${tf(r.Ls,2)}\\ \\text{dBA}`});
  if(r.others.length)st.push({t:'Add other facility sources',tex:`L_{fac}=10\\log\\Big(10^{${tf(r.Ls,1)}/10}${r.others.map(o=>`+10^{${tf(o,1)}/10}`).join('')}\\Big)=${tf(r.Lfac,2)}\\ \\text{dBA}`});
- st.push({t:'Compare with the limit',tex:`L_{fac}=${tf(r.Lfac,2)}\\ ${r.ok?'\\le':'>'}\\ L_{lim}=${tf(r.lim,0)}\\ \\text{dBA}`,x:`${S.cat==='res'?'Residential':'Commercial'} property line, ${S.per==='day'?'7 a.m. to 10 p.m.':'10 p.m. to 7 a.m.'}. Margin ${f(r.margin,1)} dB.`},
+ st.push({t:'Compare with the limit',tex:`L_{fac}=${tf(r.Lfac,2)}\\ ${r.ok?'\\le':'>'}\\ L_{lim}=${tf(r.lim,0)}\\ \\text{dBA}`,x:`Receiving use: ${USE[r.use][1]}, ${S.per==='day'?'7 a.m. to 10 p.m.':'10 p.m. to 7 a.m.'}. Margin ${f(r.margin,1)} dB.`},
  {t:'Distance to meet the limit',tex:`r_{req}=r_0\\,10^{(L_0+10\\log n-IL-L_{lim})/(10G+5s)}=${tf(r.r0,1)}\\times10^{(${tf(S.L0+r.nAdd-r.IL-r.lim,2)})/${10*r.G+(S.gr==='soft'?5:0)}}=${tf(r.rReq,0)}\\ \\text{ft}`});
  if(Number.isFinite(r.Lbg))st.push({t:'Total with background (meter reading)',tex:`L_{tot}=${tf(r.Lfac,1)}\\oplus${tf(r.Lbg,1)}=10\\log\\big(10^{${tf(r.Lfac,2)}/10}+10^{${tf(r.Lbg,1)}/10}\\big)=${tf(r.Ltot,2)}\\ \\text{dBA}`});
  st.push({t:'Background subtraction (measurement)',tex:r.dm>0?`L_s=10\\log\\big(10^{${tf(S.Lm,1)}/10}-10^{${tf(S.Lb,1)}/10}\\big)=${tf(r.Lsm,2)}\\ \\text{dBA}\\quad(\\text{correction }${tf(r.corr,2)}\\ \\text{dB})`:`L_m\\le L_b\\ \\Rightarrow\\ \\text{source not separable}`,x:r.mOK?`Difference ${f(r.dm,1)} dB.`:`Difference ${f(r.dm,1)} dB is under 3 dB: not reliable.`});
@@ -253,10 +263,18 @@ function cfgA(P){const r=APP.R,S=APP.S,xs=[];for(let k=0;k<=100;k++)xs.push(k*0.
  o.plugins.annotation=undefined;
  return{type:'line',data:{datasets:ds},options:o}}
 
+/* ---------- saved and shared state from before the receiving-use field (cat: res | com) ---------- */
+const migUse=s=>{if(s&&typeof s==='object'&&!('use' in s)&&'cat' in s){s.use=s.cat==='com'?'com':'res';s.useChk=s.cat==='com';delete s.cat}return s};
+(()=>{const K='alaimo.environmental.noise.v1',SK=K.replace('.v1','.scen.v1'),old=s=>s&&typeof s==='object'&&!('use' in s)&&'cat' in s;
+ const st=AK.store.get(K);if(old(st))AK.store.set(K,migUse(st));
+ const sc=AK.store.get(SK);if(Array.isArray(sc)&&sc.some(x=>x&&old(x.s)))AK.store.set(SK,sc.map(x=>{if(x)migUse(x.s);return x}));
+ const m=location.hash.match(/[#&]s=([^&]+)/);if(m)try{const o=JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')))));
+  if(old(o)){const e=btoa(unescape(encodeURIComponent(JSON.stringify(migUse(o))))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');history.replaceState(null,'',location.pathname+location.search+location.hash.replace(m[1],e))}}catch(e){}})();
+
 /* ---------- app ---------- */
 const APP=AK.app({key:'environmental.noise',
  defaults:{proj:'Sample: municipal building HVAC condensing units to nearest residence',by:'',type:'point',L0:72,r0:25,n:2,r:150,gr:'hard',
-  bar:true,hs:4,hr:5,hb:10,ds:15,fq:500,cap:20,o1:0,o2:0,o3:0,bg:45,Lm:52,Lb:45,cat:'res',per:'night',limResDay:65,limResNight:50,limComDay:65,limComNight:65},
+  bar:true,hs:4,hr:5,hb:10,ds:15,fq:500,cap:20,o1:0,o2:0,o3:0,bg:45,Lm:52,Lb:45,use:'res',useChk:false,per:'night',limResDay:65,limResNight:50,limComDay:65,limComNight:65},
  forms:{
   '#inS':[{k:'type',label:'Source type',type:'seg',options:[['point','Point (20 log)'],['line','Line (10 log)']]},
    {grid:2,fields:[{k:'L0',label:'Reference level L₀',unit:'dBA',type:'number',min:0,max:160,step:0.1},{k:'r0',label:'at distance r₀',unit:'ft',type:'number',min:1,max:5000,step:1}]},
@@ -272,15 +290,18 @@ const APP=AK.app({key:'environmental.noise',
    {html:'<p class="note">Levels of other sources of the same facility at this receiver; 0 = none.</p>'},
    {k:'bg',label:'Background (ambient) level',unit:'dBA',type:'number',min:0,max:120,step:0.1,hint:'Not part of the facility level; used for the total and the audibility check. 0 = none.'}],
   '#inM':[{grid:2,fields:[{k:'Lm',label:'Measured total Lₘ',unit:'dBA',type:'number',min:0,max:160,step:0.1},{k:'Lb',label:'Background L_b',unit:'dBA',type:'number',min:0,max:160,step:0.1}]}],
-  '#inL':[{grid:2,fields:[{k:'cat',label:'Receiving property',type:'select',options:[['res','Residential'],['com','Commercial']]},{k:'per',label:'Period',type:'select',options:[['day','Day, 7 a.m. to 10 p.m.'],['night','Night, 10 p.m. to 7 a.m.']]}]},
-   {grid:2,fields:[{k:'limResDay',label:'Residential, day',unit:'dBA',type:'number',min:0,max:120,step:1},{k:'limResNight',label:'Residential, night',unit:'dBA',type:'number',min:0,max:120,step:1}]},
-   {grid:2,fields:[{k:'limComDay',label:'Commercial, day',unit:'dBA',type:'number',min:0,max:120,step:1},{k:'limComNight',label:'Commercial, night',unit:'dBA',type:'number',min:0,max:120,step:1}]},
-   {html:'<p class="note">Defaults: N.J.A.C. 7:29-1.2 continuous airborne sound from industrial, commercial, public service and community service facilities, 65 dBA day and 50 dBA night at a residential property line, 65 dBA at a commercial property line. Confirm against the current rule and any stricter municipal ordinance.</p>'}]},
+  '#inL':[{k:'use',label:'Receiving use',type:'select',options:[['res','Residential'],['lodge','Lodging: hotel, motel (residential limits)'],['com','Nonresidential commercial']],hint:'Classify by how the receiving property is used (N.J.A.C. 7:29-1.1), not by its zone or owner. Commercial lodging may be residential receiving use; confirm the definition.'},
+   {k:'per',label:'Period',type:'select',options:[['day','Day, 7 a.m. to 10 p.m.'],['night','Night, 10 p.m. to 7 a.m.']]},
+   {grid:2,fields:[{k:'limResDay',label:'Residential use, day',unit:'dBA',type:'number',min:0,max:120,step:1},{k:'limResNight',label:'Residential use, night',unit:'dBA',type:'number',min:0,max:120,step:1}]},
+   {grid:2,fields:[{k:'limComDay',label:'Nonresidential commercial, day',unit:'dBA',type:'number',min:0,max:120,step:1},{k:'limComNight',label:'Nonresidential commercial, night',unit:'dBA',type:'number',min:0,max:120,step:1}]},
+   {html:'<p class="note">Defaults: N.J.A.C. 7:29-1.2, continuous sound from industrial, commercial, public service and community service facilities. Residential receiving use 65 dBA day, 50 dBA night; nonresidential commercial 65 dBA both periods. Lodging uses the residential limits.</p><p class="note">Not checked: whether the source is covered, exemptions, stricter municipal ordinances, octave-band and impulsive-sound limits, and the rule\'s measurement procedure. See the limits below the proof.</p>'}]},
  calc,
  render(S,r){
   $('#rv').textContent=f(r.Lfac,1);
-  $('#rs').textContent=`Limit ${f(r.lim,0)} dBA (${S.cat==='res'?'residential':'commercial'}, ${S.per}), margin ${f(r.margin,1)} dB`;
+  $('#rs').textContent=`Limit ${f(r.lim,0)} dBA (${USE[r.use][1]}, ${S.per}), margin ${f(r.margin,1)} dB`;
   const W=[];
+  if(r.legacyCom)W.push(`Saved before the receiving-use field: "Commercial" was a property label. Confirm the receiver is nonresidential commercial use, not lodging or other residential use; for those the night limit is ${f(S.limResNight,0)} dBA.`);
+  if(r.use==='lodge')W.push('Lodging treated as residential receiving use. Confirm against the N.J.A.C. 7:29-1.1 definition.');
   if(!r.ok)W.push({t:`${f(r.Lfac,1)} dBA exceeds the ${f(r.lim,0)} dBA limit by ${f(r.need,1)} dB. Options: ${f(r.need,1)} dB more barrier or source reduction, or a receiver distance of ${f(r.rReq,0)} ft.`,cls:'bad'});
   if(r.bar){if(!r.bar.above)W.push(`Barrier top is below the line of sight (N = ${f(r.bar.N,2)}); insertion loss ${f(r.IL,1)} dB.`);
    if(r.bar.raw>S.cap)W.push(`Computed IL ${f(r.bar.raw,1)} dB capped at ${f(S.cap,0)} dB.`);
@@ -297,13 +318,13 @@ const APP=AK.app({key:'environmental.noise',
    {l:'Margin to limit',v:f(r.margin,1),u:'dB',cls:r.ok?'ok':'bad'},{l:'Distance to meet (source)',v:f(r.rReq,0),u:'ft'},Number.isFinite(r.Lbg)&&{l:'Total with background',v:f(r.Ltot,1),u:'dBA'},{l:'Measured source only',v:f(r.Lsm,1),u:'dBA',cls:r.mOK?'':'bad'}]);
   draw(S,r)},
  heavy(S,r){live(S,r);AK.chart('cD',cfgD);AK.chart('cA',cfgA)},
- scenarios:{cols:[['Type',S=>S.type],['L₀ @ r₀',S=>`${f(S.L0,1)} @ ${S.r0}`],['r (ft)',S=>f(S.r,0)],['Ground',S=>S.gr],['Barrier',(S,r)=>r.bar?`${S.hb} ft, IL ${f(r.IL,1)}`:'none'],['L (dBA)',(S,r)=>f(r.Lfac,1)],['Limit',(S,r)=>f(r.lim,0)],['Margin (dB)',(S,r)=>f(r.margin,1)]]},
+ scenarios:{cols:[['Type',S=>S.type],['L₀ @ r₀',S=>`${f(S.L0,1)} @ ${S.r0}`],['r (ft)',S=>f(S.r,0)],['Ground',S=>S.gr],['Barrier',(S,r)=>r.bar?`${S.hb} ft, IL ${f(r.IL,1)}`:'none'],['L (dBA)',(S,r)=>f(r.Lfac,1)],['Receiving use',(S,r)=>cap1(USE[r.use][0])],['Limit',(S,r)=>f(r.lim,0)],['Margin (dB)',(S,r)=>f(r.margin,1)]]},
  async pdf(S,r){const fig=await AK.svgPNG($('#sec'),1200);const c1=await AK.chartPNG(cfgD,640,280),c2=await AK.chartPNG(cfgA,640,260);
   return{title:'Noise Propagation and Property-Line Check',short:'Noise propagation | N.J.A.C. 7:29',filename:`Noise ${S.proj||''}`,
-   headline:{label:'Facility level at receiver',value:`${f(r.Lfac,1)} dBA`,side:[r.ok?'Meets limit':'Exceeds limit',`Limit ${f(r.lim,0)} dBA (${S.cat==='res'?'residential':'commercial'}, ${S.per})`,`Margin ${f(r.margin,1)} dB`,r.bar?`Barrier IL ${f(r.IL,1)} dB`:'No barrier']},
+   headline:{label:'Facility level at receiver',value:`${f(r.Lfac,1)} dBA`,side:[r.ok?'Meets limit':'Exceeds limit',`Limit ${f(r.lim,0)} dBA (${USE[r.use][1]}, ${S.per})`,`Margin ${f(r.margin,1)} dB`,r.bar?`Barrier IL ${f(r.IL,1)} dB`:'No barrier']},
    sections:[{h:'Inputs',kv:[['Source',`${S.type==='point'?'Point':'Line'}, ${f(S.L0,1)} dBA at ${S.r0} ft, n = ${S.n}`],['Receiver distance',`${f(r.R,0)} ft`],['Ground',S.gr==='soft'?'Soft (+1.5 dB per doubling)':'Hard'],
      ['Barrier',r.bar?`hb ${S.hb} ft at ${S.ds} ft from source; hs ${S.hs} ft, hr ${S.hr} ft; ${S.fq} Hz; cap ${S.cap} dB`:'None'],['Other facility sources',r.others.length?r.others.map(x=>f(x,1)).join(', ')+' dBA':'None'],['Background',Number.isFinite(r.Lbg)?`${f(r.Lbg,1)} dBA`:'Not entered'],
-     ['Measurement',`Lm ${f(S.Lm,1)} dBA, Lb ${f(S.Lb,1)} dBA`],['Limits used (R day/night, C day/night)',`${S.limResDay}/${S.limResNight}, ${S.limComDay}/${S.limComNight} dBA`],['Check',`${S.cat==='res'?'Residential':'Commercial'} property line, ${S.per}`]]},
+     ['Measurement',`Lm ${f(S.Lm,1)} dBA, Lb ${f(S.Lb,1)} dBA`],['Receiving use (N.J.A.C. 7:29-1.1)',`${cap1(USE[r.use][1])}; ${S.per==='day'?'day, 7 a.m. to 10 p.m.':'night, 10 p.m. to 7 a.m.'}`],['Limits used (residential day/night, commercial day/night)',`${S.limResDay}/${S.limResNight}, ${S.limComDay}/${S.limComNight} dBA`]]},
     {h:'Results',kv:[['Spreading loss',`${f(r.div,2)} dB`],['Ground loss',`${f(r.gnd,2)} dB`],...(r.bar?[['Path difference / Fresnel N',`${f(r.bar.del,3)} ft / ${f(r.bar.N,3)}`],['Barrier insertion loss',`${f(r.IL,2)} dB${r.bar.raw>S.cap?' (capped)':''}`]]:[]),
      ['Level from this source',`${f(r.Ls,2)} dBA`],['Facility level',`${f(r.Lfac,2)} dBA`],['Margin to limit',`${f(r.margin,2)} dB`],['Distance to meet limit',`${f(r.rReq,0)} ft`],
      ['Total with background',Number.isFinite(r.Lbg)?`${f(r.Ltot,2)} dBA`:'-'],['Measured source-only level',`${f(r.Lsm,2)} dBA (correction ${f(r.corr,2)} dB)`]]},
@@ -314,6 +335,7 @@ const APP=AK.app({key:'environmental.noise',
      `7. Check: ${f(r.Lfac,2)} ${r.ok?'<=':'>'} ${f(r.lim,0)} dBA`,`8. r_req = r0 10^((L0 + 10 log n - IL - Llim)/(10G + 5s)) = ${f(r.rReq,1)} ft`,
      `9. Ls = 10 log(10^(${S.Lm}/10) - 10^(${S.Lb}/10)) = ${f(r.Lsm,3)} dBA`]},
     {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    {h:'Not evaluated',notes:['Receiving use is the user\'s classification; confirm against the N.J.A.C. 7:29-1.1 definitions (commercial lodging may be residential use).','Source applicability, exemptions and stricter municipal ordinances.','Octave-band and impulsive-sound limits.','Compliance measurement under the rule\'s procedures.']},
     c1&&{h:'Level against distance',image:{url:c1,w:640,h:280},maxH:220},c2&&{h:'Decibel addition and subtraction',image:{url:c2,w:640,h:260},maxH:200}],
    footer:'Calculations are for design support and are to be reviewed against governing codes, agency criteria and project conditions. Barrier loss is approximate (Maekawa).'}}
 });

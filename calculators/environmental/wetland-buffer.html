@@ -16,6 +16,7 @@
 .vt input{width:100%;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--soft);font-size:15px;min-height:40px;text-align:right}
 .vt input.chg{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
 .vt .x{min-height:40px;min-width:36px;border:1px solid var(--line);background:transparent;border-radius:6px;color:var(--mute);font-size:18px;line-height:1}
+.qbox{max-width:min(400px,calc(100% - 28px))}
 .vt .l{font-size:13px;color:var(--mute);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 </style>
 </head>
@@ -31,7 +32,7 @@
  <div>
   <div class="eyebrow">Environmental</div>
   <h1>Buffer &amp; transition area</h1>
-  <p>Freshwater wetland transition area by resource value, its area around a wetland polygon, and the transition area averaging check: the reduced area must be matched by an equal or larger compensation area, with no width below the minimum.</p>
+  <p>Freshwater wetland transition area by resource value, its area around a wetland polygon, and the transition area averaging check: the reduced area must be matched by an equal or larger compensation area, with no width below the minimum. Compensation widths and other waiver conditions are flagged for review.</p>
   <div class="proj">
    <div><label for="proj">Project / run</label><input id="proj" autocomplete="off"></div>
    <div><label for="by">Prepared by</label><input id="by" autocomplete="off"></div>
@@ -72,7 +73,7 @@
  <p>How the transition area grows with width under each method, and the width along each part of the boundary.</p>
  <div class="charts">
   <div class="card"><h3>Transition area against width</h3><p class="sub">Uniform-width transition area around this boundary: perimeter &times; width, the corner-corrected offset, and (polygon mode) the numerical offset. The dot is the standard width.</p><div class="cfig"><canvas id="cW"></canvas></div></div>
-  <div class="card"><h3>Width by edge</h3><p class="sub">Proposed width on each edge or segment. Dashed lines: the standard width and the averaging minimum. Bar labels give the edge length.</p><div class="cfig"><canvas id="cE"></canvas></div></div>
+  <div class="card"><h3>Width by edge</h3><p class="sub">Proposed width on each edge or segment. Dashed lines: the standard width, the reduction minimum and the compensation width above which review is needed. Bar labels give the edge length.</p><div class="cfig"><canvas id="cE"></canvas></div></div>
  </div>
 </div></section>
 
@@ -96,7 +97,8 @@
   <div><b>2. Polygon geometry</b>Wetland area by the shoelace formula, perimeter as the sum of edge lengths, and turning angles at each vertex, which give the corner-corrected offset area P w + w&sup2;(&Sigma;&theta;/2 &minus; &Sigma;tan(&phi;/2)) for a uniform width.</div>
   <div><b>3. Numerical offset</b>The transition area is the set of points outside the wetland within w<sub>i</sub> of edge i. It is integrated on a grid of about 300 cells across the longer side (cell centres; point-in-polygon by ray casting, point-to-segment distance). The same grid gives the standard area, the proposed area, the reduced area (standard but not proposed) and the compensation area (proposed but not standard). Grid error is reported from a second, half-resolution pass.</div>
   <div><b>4. Perimeter mode</b>With only boundary segment lengths, each segment is treated as straight: area &asymp; &Sigma;L<sub>i</sub>w<sub>i</sub>, reduction &asymp; &Sigma;L<sub>i</sub>(w<sub>0</sub> &minus; w<sub>i</sub>)<sup>+</sup>, compensation &asymp; &Sigma;L<sub>i</sub>(w<sub>i</sub> &minus; w<sub>0</sub>)<sup>+</sup>. Corners are ignored, so the area is a lower bound for a convex wetland.</div>
-  <div><b>5. Checks</b>Averaging is acceptable here when the compensation area is at least the reduced area (proposed total &ge; standard total) and no width is below the minimum. Other waiver conditions (function, forest cover, conservation restriction, trout waters) are listed, not computed.</div>
+  <div><b>5. Checks</b>The area balance is met when the compensation area is at least the reduced area (proposed total &ge; standard total), and the minimum width when no width is below the reduction minimum (25 ft intermediate, 75 ft exceptional), a condition of the waiver provisions. Meeting both is a geometric result, not an approval.</div>
+  <div><b>6. Review items</b>Widths above the N.J.A.C. 7:7A-8.2 compensation width presumption (75 ft intermediate, 225 ft exceptional) are flagged for review, not failed. For exceptional resource value the 100 ft average width of the &sect;7:7A-8.1(g) reduction waiver is checked where it applies, against a value you enter from the plan, or approximately as proposed area &divide; wetland perimeter (not the rule's definition). Function, the conservation restriction on the entire resulting transition area, classification, surveyed boundary and trout waters are listed, not computed.</div>
  </div>
 
  <h3>Part 2: derivation</h3>
@@ -117,7 +119,10 @@
  <h3>Where the method stops being valid</h3>
  <ul class="limits">
   <li>The transition area is measured from the NJDEP-verified wetland line (letter of interpretation), not a field sketch. Use the surveyed boundary.</li>
-  <li>The widths, minimum widths and averaging conditions here must be confirmed against N.J.A.C. 7:7A as currently in effect. Averaging also requires that the reshaped area still serves the transition area functions (for example forest replaced by forest), a conservation restriction on the compensation area, and it is limited near trout production waters.</li>
+  <li>The widths, minimum widths and averaging conditions here must be confirmed against N.J.A.C. 7:7A as currently in effect. Averaging also requires that the reshaped area still serves the transition area functions (for example forest replaced by forest) and a conservation restriction on the entire resulting transition area (&sect;7:7A-8.2(f)), not only the compensation area; it is limited near trout production waters.</li>
+  <li>The 25 / 75 ft reduction minimums are conditions of the waiver provisions, and the 75 / 225 ft compensation widths are presumptions under &sect;7:7A-8.2. A width beyond the presumption is flagged for review, not treated as an absolute limit. Whether the added width counts is not decided here.</li>
+  <li>Average width for the exceptional reduction waiver (&sect;7:7A-8.1(g)): area &divide; perimeter is an approximation; it includes corner wedges and is not the rule's definition. Enter the average width from the plan for the check.</li>
+  <li>Check the conditions against the adopted rule text before relying on the result.</li>
   <li>Where a transition area is cut by an existing road, building or property line, the regulated area may differ from the geometric offset.</li>
   <li>Perimeter mode treats every segment as straight. It underestimates a convex wetland by about &pi;w&sup2; and is unreliable for strongly curved or narrow features.</li>
   <li>Other buffers (riparian zones under N.J.A.C. 7:13, the 300 ft special water resource protection area under N.J.A.C. 7:8) follow different rules and are not checked here.</li>
@@ -126,7 +131,7 @@
  <h3>References</h3>
  <ol class="refs">
   <li>Freshwater Wetlands Protection Act, N.J.S.A. 13:9B-1 et seq.; transition areas at 13:9B-16 and 13:9B-18.</li>
-  <li>N.J.A.C. 7:7A, Freshwater Wetlands Protection Act Rules (recodified effective December 18, 2017): transition area widths and purposes, and subchapter 8, transition area waivers, including 7:7A-8.2 transition area averaging plan.</li>
+  <li>N.J.A.C. 7:7A, Freshwater Wetlands Protection Act Rules: transition area widths and purposes; subchapter 8, transition area waivers, &sect;7:7A-8.1(g)&ndash;(i) and &sect;7:7A-8.2(c)&ndash;(f) (averaging plan, compensation width, conservation restriction). NJDEP: <a href="https://dep.nj.gov/wp-content/uploads/rules/rules/njac7_7a.pdf">dep.nj.gov</a></li>
   <li>Santal&oacute;, L. A. (1976). Integral Geometry and Geometric Probability. Addison-Wesley (Steiner formula for parallel bodies).</li>
  </ol>
 </div></section>
@@ -144,7 +149,11 @@
 {
 const {$,f,tf,sig,svg,pal}=AK;
 const SF_AC=43560;
-const CLS={E:['Exceptional resource value',150,75],I:['Intermediate resource value',50,25],O:['Ordinary resource value',0,0],C:['Custom',50,25]};
+/* [name, standard width, reduction minimum, compensation width presumption (N.J.A.C. 7:7A-8.2)] in ft */
+const CLS={E:['Exceptional resource value',150,75,225],I:['Intermediate resource value',50,25,75],O:['Ordinary resource value',0,0,NaN],C:['Custom',50,25,NaN]};
+const AVG_E=100; // exceptional resource value reduction waiver: average width at least 100 ft (N.J.A.C. 7:7A-8.1(g)), where it applies
+/* fixed review items: waiver conditions this page does not compute */
+const CAVEATS=['functional replacement (forest for forest)','conservation restriction on the entire resulting transition area (7:7A-8.2(f))','resource value classification (LOI)','surveyed wetland boundary','trout production waters'];
 
 /* ---------- pure geometry ---------- */
 const fin=x=>Number.isFinite(x);
@@ -169,9 +178,10 @@ function selfX(P){const n=P.length;const cr=(a,b,c,d)=>{const o=(p,q,r)=>Math.si
  for(let i=0;i<n;i++)for(let j=i+2;j<n;j++){if(i===0&&j===n-1)continue;if(cr(P[i],P[(i+1)%n],P[j],P[(j+1)%n]))return true}return false}
 
 /* ---------- pure calculation ---------- */
+function cls(S){return CLS[S.cls]?S.cls:'I'}
 function stdW(S){return S.cls==='C'?S.wC:CLS[S.cls]?CLS[S.cls][1]:50}
 function minW(S){return S.cls==='C'?S.wMinC:S.cls==='O'?0:S.wMin}
-function calc(S){const w0=Math.max(0,fin(stdW(S))?stdW(S):0),wmin=Math.max(0,fin(minW(S))?minW(S):0);
+function geom(S){const w0=Math.max(0,fin(stdW(S))?stdW(S):0),wmin=Math.max(0,fin(minW(S))?minW(S):0);
  if(S.mode==='poly'){const P=(Array.isArray(S.pts)?S.pts:[]).filter(p=>fin(p.x)&&fin(p.y));const n=P.length;
   if(n<3)return{mode:'poly',ok:false,w0,wmin,n};
   const ws=P.map(p=>Math.max(0,fin(p.w)?p.w:w0));const g=polyGeom(P);if(!(g.A>0))return{mode:'poly',ok:false,w0,wmin,n,self:selfX(P)};
@@ -188,6 +198,27 @@ function calc(S){const w0=Math.max(0,fin(stdW(S))?stdW(S):0),wmin=Math.max(0,fin
  const okMin=!changed||wlo>=wmin-1e-9,okBal=!changed||comp>=red-1e-9;
  return{mode:'perim',ok:true,w0,wmin,segs,Per,Astd,Aprop,red,comp,changed,wlo,okMin,okBal,pass:okMin&&okBal,steiner:Per*w0+Math.PI*w0*w0,Wa:S.Aw*SF_AC,
   ws:segs.map(x=>x.w),Ls:segs.map(x=>x.L)}}
+/* compensation width presumption: fixed for exceptional / intermediate, user value for custom (0 or blank = not checked) */
+function maxW(S){const c=cls(S);if(c==='C')return fin(S.wMaxC)&&S.wMaxC>0?S.wMaxC:NaN;return CLS[c][3]}
+/* geometry (unchanged) plus the regulatory review flags; pure, never throws */
+function calc(S){let r;try{r=geom(S)}catch(e){r={mode:S.mode==='poly'?'poly':'perim',ok:false,w0:0,wmin:0,n:0}}
+ const c=cls(S),wmax=maxW(S);r.cls=c;r.wmax=wmax;r.flags=[];r.sflags=[];r.caveats=CAVEATS;const flag=(l,sh)=>{r.flags.push(l);r.sflags.push(sh)};
+ if(!r.ok)return r;
+ const ws=r.ws,Ls=r.mode==='poly'?r.g.L:r.Ls,live=ws.map((w,i)=>Ls[i]>0);
+ r.whi=Math.max(...ws.filter((w,i)=>live[i]),0);
+ r.over=r.changed&&fin(wmax)?ws.map((w,i)=>live[i]&&w>wmax+1e-9?i:-1).filter(i=>i>=0):[];
+ r.okMax=!r.over.length;
+ if(r.changed&&r.over.length)flag(`compensation width above ${f(wmax,0)} ft`,`width > ${f(wmax,0)} ft`);
+ if(r.changed&&c==='C'&&!fin(wmax))flag('compensation width not checked','comp. width unchecked');
+ // exceptional: average width >= 100 ft for the reduction waiver, where it applies
+ r.avgApprox=r.Per>0?r.Aprop/r.Per:NaN; // proposed transition area / wetland perimeter: an approximation only
+ r.avgUser=S.avgSrc==='user'&&fin(S.avgW)&&S.avgW>=0?S.avgW:NaN;
+ r.avgOn=c==='E'&&r.changed;
+ if(r.avgOn){r.avgSrc=S.avgSrc==='user'?'user':'approx';r.avg=r.avgSrc==='user'?r.avgUser:r.avgApprox;r.okAvg=fin(r.avg)?r.avg>=AVG_E-1e-9:null;
+  if(r.avgSrc==='user'&&!fin(r.avg))flag('average width not entered','avg. width not entered');
+  else if(!r.okAvg)flag(`average width below ${AVG_E} ft${r.avgSrc==='approx'?' (approximation)':''}`,`avg. width < ${AVG_E} ft${r.avgSrc==='approx'?' (approx.)':''}`);
+  else if(r.avgSrc==='approx')flag('average width by approximation only','avg. width approx.')}
+ return r}
 
 /* ---------- figure ---------- */
 function draw(S,r){const P=pal(),s=$('#sec');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
@@ -219,7 +250,7 @@ function draw(S,r){const P=pal(),s=$('#sec');s.innerHTML='';svg('rect',{x:0,y:0,
  // scale bar
  const sb=[50,100,200,500,1000].find(v=>v*sc>=60)||1000;svg('line',{x1:bx1-sb*sc,y1:by1,x2:bx1,y2:by1,stroke:P.ink,'stroke-width':3},s);svg('text',{x:bx1-sb*sc/2,y:by1-6,'text-anchor':'middle','font-size':12,fill:P.ink,text:`${sb} ft`},s);
  summary(S,r,P,s)}
-function summary(S,r,P,s){const x=22,y0=232,rows=[['Standard width',`${f(r.w0,0)} ft`],['Standard area',`${f(r.Astd/SF_AC,3)} ac`],['Proposed area',`${f(r.Aprop/SF_AC,3)} ac`],['Reduced',`${f(r.red,0)} sf`],['Compensation',`${f(r.comp,0)} sf`],['Narrowest width',`${f(r.wlo,0)} ft (min ${f(r.wmin,0)})`]];
+function summary(S,r,P,s){const x=22,y0=232,rows=[['Standard width',`${f(r.w0,0)} ft`],['Standard area',`${f(r.Astd/SF_AC,3)} ac`],['Proposed area',`${f(r.Aprop/SF_AC,3)} ac`],['Reduced',`${f(r.red,0)} sf`],['Compensation',`${f(r.comp,0)} sf`],['Narrowest width',`${f(r.wlo,0)} ft (min ${f(r.wmin,0)})`],['Widest width',`${f(r.whi,0)} ft`+(fin(r.wmax)?` (review > ${f(r.wmax,0)})`:'')]];
  svg('text',{x,y:y0,'font-size':14,'font-weight':600,fill:P.ink,text:r.mode==='poly'?'Numerical offset':'Perimeter × width'},s);
  rows.forEach(([a,b],i)=>{svg('text',{x,y:y0+24+i*22,'font-size':13,fill:P.mute,text:a},s);svg('text',{x:x+290,y:y0+24+i*22,'text-anchor':'end','font-size':13,'font-weight':600,fill:P.ink,text:b},s)})}
 function drawPerim(S,r,P,s,C){const bx0=30,bx1=780,base=455,sx=(bx1-bx0)/r.Per,wm=Math.max(r.w0,...r.ws,1),sy=Math.min(1.2,165/wm);
@@ -247,7 +278,11 @@ function live(S,r){const st=[];if(!r.ok){AK.steps($('#live'),[{t:'Geometry incom
  else{st.push({t:'Perimeter',tex:`P=\\sum L_i=${tf(r.Per,1)}\\ \\text{ft}`});
   st.push({t:'Standard and proposed area (perimeter × width)',tex:`A_{std}=Pw_0=${tf(r.Astd,0)}\\ \\text{ft}^2,\\quad A_{prop}=\\sum L_iw_i=${tf(r.Aprop,0)}\\ \\text{ft}^2`,x:`Convex-wetland upper reference P w<sub>0</sub> + πw<sub>0</sub>² = ${f(r.steiner,0)} sf.`})}
  st.push({t:'Reduction and compensation',tex:`A_{red}=${tf(r.red,0)}\\ \\text{ft}^2,\\quad A_{comp}=${tf(r.comp,0)}\\ \\text{ft}^2,\\quad A_{comp}-A_{red}=${tf(r.comp-r.red,0)}=A_{prop}-A_{std}`,x:r.changed?(r.okBal?'Compensation is at least the reduction.':'Compensation is less than the reduction.'):'No width changed: standard transition area.'});
- st.push({t:'Minimum width',tex:`\\min_i w_i=${tf(r.wlo,0)}\\ \\text{ft}\\ ${r.wlo>=r.wmin-1e-9?'\\ge':'<'}\\ w_{min}=${tf(r.wmin,0)}\\ \\text{ft}`});
+ st.push({t:'Minimum width',tex:`\\min_i w_i=${tf(r.wlo,0)}\\ \\text{ft}\\ ${r.wlo>=r.wmin-1e-9?'\\ge':'<'}\\ w_{min}=${tf(r.wmin,0)}\\ \\text{ft}`,x:'Reduction minimum: a condition of the waiver provisions, not an automatic approval.'});
+ if(fin(r.wmax))st.push({t:'Compensation width (review)',tex:`\\max_i w_i=${tf(r.whi,0)}\\ \\text{ft}\\ ${r.okMax?'\\le':'>'}\\ w_{comp}=${tf(r.wmax,0)}\\ \\text{ft}`,x:r.cls==='C'?'Custom value.':`Presumption under N.J.A.C. 7:7A-8.2 for ${CLS[r.cls][0].toLowerCase()}. ${!r.changed?'No width changed.':r.okMax?'Within it.':'Exceeds it: requires review.'}`});
+ else if(r.changed)st.push({t:'Compensation width (review)',x:'Not checked: no compensation width entered for the custom class.'});
+ if(r.avgOn)st.push({t:'Average width, exceptional reduction waiver',tex:r.avgSrc==='user'?`\\bar w=${tf(r.avg,0)}\\ \\text{ft (entered)}\\ ${r.okAvg===false?'<':'\\ge'}\\ ${AVG_E}\\ \\text{ft}`:`\\bar w\\approx\\frac{A_{prop}}{P}=\\frac{${tf(r.Aprop,0)}}{${tf(r.Per,1)}}=${tf(r.avg,1)}\\ \\text{ft}\\ ${r.okAvg?'\\ge':'<'}\\ ${AVG_E}\\ \\text{ft}`,
+  x:(r.avgSrc==='user'?(fin(r.avg)?'Value entered from the plan.':'No value entered.'):'Approximation only, not the rule\'s average-width definition.'+(r.mode==='poly'?` Length-weighted edge width Σ L<sub>i</sub>w<sub>i</sub>/P = ${f(r.Sw/r.Per,1)} ft for comparison.`:''))+' Applies where the N.J.A.C. 7:7A-8.1(g) reduction waiver applies.'});
  AK.steps($('#live'),st)}
 
 /* ---------- charts ---------- */
@@ -261,10 +296,11 @@ function cfgW(P){const S=APP.S,r=APP.R,o=AK.chartBase(P,'Uniform width w (ft)','
  o.scales.x.min=0;o.scales.x.max=wmax;o.scales.y.min=0;return{type:'line',data:{datasets:ds},options:o}}
 function cfgE(P){const r=APP.R,o=AK.chartBase(P,'','Width (ft)');if(!r.ok)return{type:'bar',data:{labels:[],datasets:[]},options:o};
  const Ls=r.mode==='poly'?r.g.L:r.Ls,labels=r.ws.map((_,i)=>r.mode==='poly'?`${i+1}-${i+2>r.ws.length?1:i+2} (${f(Ls[i],0)}′)`:`S${i+1} (${f(Ls[i],0)}′)`);
- o.scales.x={type:'category',ticks:{color:P.mute,autoSkip:false,maxRotation:40},grid:{display:false},border:{color:P.line}};o.scales.y.min=0;o.scales.y.suggestedMax=Math.max(r.w0,...r.ws)*1.15;
- return{type:'bar',data:{labels,datasets:[{label:'Proposed width',data:r.ws,backgroundColor:r.ws.map(w=>w<r.wmin-1e-9?AK.alpha(P.bad,.8):w<r.w0-1e-9?AK.alpha(P.warn,.7):w>r.w0+1e-9?AK.alpha(P.gold,.8):AK.alpha(P.series[0],.75)),borderRadius:3,order:3},
+ o.scales.x={type:'category',ticks:{color:P.mute,autoSkip:false,maxRotation:40},grid:{display:false},border:{color:P.line}};o.scales.y.min=0;o.scales.y.suggestedMax=Math.max(r.w0,...r.ws,fin(r.wmax)?r.wmax:0)*1.15;
+ return{type:'bar',data:{labels,datasets:[{label:'Proposed width',data:r.ws,backgroundColor:r.ws.map(w=>w<r.wmin-1e-9?AK.alpha(P.bad,.8):w<r.w0-1e-9?AK.alpha(P.warn,.7):fin(r.wmax)&&w>r.wmax+1e-9?AK.alpha(P.warn,.9):w>r.w0+1e-9?AK.alpha(P.gold,.8):AK.alpha(P.series[0],.75)),borderRadius:3,order:3},
   {type:'line',label:`Standard ${f(r.w0,0)} ft`,data:labels.map(()=>r.w0),borderColor:P.ink,borderDash:[6,4],borderWidth:2,pointRadius:0,order:1},
-  {type:'line',label:`Minimum ${f(r.wmin,0)} ft`,data:labels.map(()=>r.wmin),borderColor:P.bad,borderDash:[3,3],borderWidth:2,pointRadius:0,order:2}]},options:o}}
+  {type:'line',label:`Minimum ${f(r.wmin,0)} ft`,data:labels.map(()=>r.wmin),borderColor:P.bad,borderDash:[3,3],borderWidth:2,pointRadius:0,order:2},
+  ...(fin(r.wmax)?[{type:'line',label:`Compensation review > ${f(r.wmax,0)} ft`,data:labels.map(()=>r.wmax),borderColor:P.warn,borderDash:[8,3,2,3],borderWidth:2,pointRadius:0,order:2}]:[])]},options:o}}
 
 /* ---------- vertex / segment tables ---------- */
 let UPD=()=>{};
@@ -286,15 +322,29 @@ function showMode(S){$('#polyBox').hidden=S.mode!=='poly';$('#segBox').hidden=S.
  $('#geoHead').textContent=S.mode==='poly'?'Vertices in local ft; width applies to the edge from that vertex to the next':'Boundary split into segments; each segment treated as straight';
  $('#geoNote').innerHTML=S.mode==='poly'?'Area by numerical offset of the polygon (exact up to grid resolution, including corners and overlaps). Perimeter &times; width and the corner-corrected formula are shown for comparison.':'Approximation: area = &Sigma; length &times; width, with every segment treated as straight and corners ignored. For a convex wetland the true offset is larger by about &pi;w&sup2;. Use polygon mode where the boundary is known.'}
 
+function pdfReview(r,n){const L=[];if(fin(r.wmax))L.push(`${n+L.length}. Widest width ${f(r.whi,0)} ft vs compensation width ${f(r.wmax,0)} ft: ${r.okMax?'within':'exceeds the presumption, requires review'}`);
+ if(r.avgOn)L.push(`${n+L.length}. Average width ${r.avgSrc==='user'?'(entered)':'~ A_prop / P (approximation)'} = ${f(r.avg,1)} ft vs ${AVG_E} ft: ${r.okAvg===null?'not entered':r.okAvg?'at or above':'below'}`);return L}
+/* status chip: geometry result plus review items; never a blanket regulatory pass */
+function statusOf(r){if(!r.ok)return{t:'Geometry incomplete',cls:'bad',s:'-'};
+ if(r.w0===0)return{t:'No transition area required',cls:'ok',s:'No transition area'};
+ if(!r.changed)return{t:'Standard width throughout',cls:'ok',s:'Standard'};
+ if(!r.pass){const m=[!r.okBal&&'area balance',!r.okMin&&'minimum width',r.self&&'boundary'].filter(Boolean).join(' and ');return{t:`Averaging fails: ${m||'check inputs'}`,cls:'bad',s:'Fails'}}
+ const bad=r.avgOn&&r.avgSrc==='user'&&r.okAvg===false;
+ return{t:`Area balance and min. width met; review: ${r.sflags.length?r.sflags.join(', '):'waiver conditions'}`,cls:bad?'bad':r.flags.length?'warn':'ok',s:'Met; review: '+(r.sflags.length?r.sflags.join(', '):'waiver conditions')}}
 /* ---------- app ---------- */
 const APP=AK.app({key:'environmental.wetland-buffer',
- defaults:{proj:'Sample municipal recreation complex, wetland W-1',by:'',cls:'I',wC:50,wMin:25,wMinC:25,mode:'poly',Aw:2.5,
+ /* wMaxC, avgSrc, avgW are new: older saved/shared states take these defaults (custom compensation width 0 = not checked; average width approximated) */
+ defaults:{proj:'Sample municipal recreation complex, wetland W-1',by:'',cls:'I',wC:50,wMin:25,wMinC:25,wMaxC:0,avgSrc:'approx',avgW:null,mode:'poly',Aw:2.5,
   pts:[{x:0,y:0,w:30},{x:420,y:-30,w:50},{x:560,y:120,w:50},{x:500,y:300,w:50},{x:330,y:260,w:90},{x:250,y:380,w:90},{x:40,y:330,w:50},{x:-60,y:160,w:50}],
   segs:[{L:420,w:30},{L:900,w:50},{L:360,w:90},{L:420,w:50}]},
  forms:{'#inRv':[{k:'cls',label:'Wetland resource value classification',type:'select',options:[['E','Exceptional: 150 ft'],['I','Intermediate: 50 ft'],['O','Ordinary: no transition area'],['C','Custom width']]},
    {k:'wC',label:'Custom standard width',unit:'ft',type:'number',min:0,max:1000,step:5,show:S=>S.cls==='C'},
-   {k:'wMin',label:'Minimum width after averaging',unit:'ft',type:'number',min:0,max:1000,step:5,show:S=>S.cls==='E'||S.cls==='I',hint:'Typical: 75 ft (exceptional), 25 ft (intermediate). Confirm against N.J.A.C. 7:7A-8.2.'},
+   {k:'wMin',label:'Minimum width after averaging',unit:'ft',type:'number',min:0,max:1000,step:5,show:S=>S.cls==='E'||S.cls==='I',hint:'75 ft (exceptional), 25 ft (intermediate): regulatory conditions under the waiver provisions of N.J.A.C. 7:7A-8.1 and 8.2, not an automatic approval.'},
    {k:'wMinC',label:'Custom minimum width',unit:'ft',type:'number',min:0,max:1000,step:5,show:S=>S.cls==='C'},
+   {k:'wMaxC',label:'Compensation width for review (custom)',unit:'ft',type:'number',min:0,max:2000,step:5,show:S=>S.cls==='C',hint:'Widths above this are flagged for review. 0 = not checked.'},
+   {html:'<p class="note">Compensation widened beyond 75 ft (intermediate) or 225 ft (exceptional) exceeds the N.J.A.C. 7:7A-8.2 presumption and is flagged for review.</p>',show:S=>S.cls==='E'||S.cls==='I'},
+   {k:'avgSrc',label:'Average width, reduction waiver (N.J.A.C. 7:7A-8.1(g))',type:'seg',options:[['approx','Approximate (area ÷ perimeter)'],['user','Enter from plan']],show:S=>S.cls==='E',hint:'Exceptional: average width at least 100 ft where that waiver applies. Area ÷ perimeter is an approximation, not the rule\'s definition.'},
+   {k:'avgW',label:'Average width from plan',unit:'ft',type:'number',min:0,max:2000,step:1,show:S=>S.cls==='E'&&S.avgSrc==='user'},
    {html:'<p class="note">Widths 150 / 50 / 0 ft by resource value per the Freshwater Wetlands Protection Act and N.J.A.C. 7:7A. The classification comes from the NJDEP letter of interpretation.</p>'}],
   '#inMode':[{k:'mode',label:'Boundary input',type:'seg',options:[['poly','Polygon vertices'],['perim','Perimeter segments only']]},
    {k:'Aw',label:'Wetland area (for reference)',unit:'ac',type:'number',min:0,max:100000,step:0.01,show:S=>S.mode==='perim'}]},
@@ -320,38 +370,46 @@ const APP=AK.app({key:'environmental.wetland-buffer',
   if(r.changed&&!r.okBal)W.push({t:`Compensation ${f(r.comp,0)} sf is less than the reduction ${f(r.red,0)} sf. Add ${f(r.red-r.comp,0)} sf: widen another edge or reduce less.`,cls:'bad'});
   if(r.changed&&!r.okMin)W.push({t:`Narrowest width ${f(r.wlo,0)} ft is below the ${f(r.wmin,0)} ft minimum. Widen it to at least ${f(r.wmin,0)} ft.`,cls:'bad'});
   if(r.mode==='poly'&&r.changed&&r.okBal&&r.comp-r.red<Math.max(2*r.err,0.01*r.red))W.push(`Compensation exceeds the reduction by only ${f(r.comp-r.red,0)} sf, close to the grid accuracy (±${f(r.err,0)} sf). Add margin or confirm in CAD.`);
-  if(r.changed&&r.pass)W.unshift({t:`Averaging balances: compensation ${f(r.comp,0)} sf ≥ reduction ${f(r.red,0)} sf, narrowest width ${f(r.wlo,0)} ft ≥ ${f(r.wmin,0)} ft.`,cls:'ok'});
-  if(r.changed)W.push('Averaging also needs: the reshaped area must keep the transition area functions (forest for forest), a recorded conservation restriction on the compensation area, and it is limited near trout production waters.');
+  const eL=i=>r.mode==='poly'?`${i+1}-${(i+1)%r.ws.length+1}`:`S${i+1}`;
+  if(r.over.length)W.push({t:`${r.over.length>1?'Edges':'Edge'} ${r.over.map(eL).join(', ')} widened to ${f(Math.max(...r.over.map(i=>r.ws[i])),0)} ft, beyond the ${f(r.wmax,0)} ft compensation width ${r.cls==='C'?'entered':`presumed for ${CLS[r.cls][0].toLowerCase()} under N.J.A.C. 7:7A-8.2`}. Exceeds the presumption: requires review.`,cls:'warn'});
+  if(r.changed&&r.cls==='C'&&!fin(r.wmax))W.push('Custom class: compensation width not checked. Enter the width that applies.');
+  if(r.avgOn){const lim=`${AVG_E} ft average width for an exceptional resource value reduction waiver (N.J.A.C. 7:7A-8.1(g)), where that waiver applies`;
+   if(r.avgSrc==='user')W.push(!fin(r.avg)?{t:`Enter the average width from the plan to check the ${lim}.`,cls:'warn'}:r.okAvg?`Average width ${f(r.avg,0)} ft (entered) meets the ${lim}.`:{t:`Average width ${f(r.avg,0)} ft (entered) is below the ${lim}.`,cls:'bad'});
+   else W.push({t:`Average width ≈ ${f(r.avg,0)} ft by proposed area ÷ wetland perimeter, an approximation, not the rule's definition; ${r.okAvg?'at or above':'below'} the ${lim}. Enter the plan value to check it.`,cls:r.okAvg?'':'warn'});
+  }
+  if(r.changed&&r.pass)W.unshift({t:`Area balance and minimum width met: compensation ${f(r.comp,0)} sf ≥ reduction ${f(r.red,0)} sf, narrowest ${f(r.wlo,0)} ft ≥ ${f(r.wmin,0)} ft. Review items: ${r.flags.length?r.flags.join('; ')+', and ':''}the waiver conditions below.`,cls:statusOf(r).cls==='ok'?'ok':'warn'});
+  if(r.changed)W.push('Averaging also needs: the transition area functions kept (forest for forest), a conservation restriction on the entire resulting transition area (N.J.A.C. 7:7A-8.2(f)), the NJDEP classification and a surveyed boundary; it is limited near trout production waters.');
   if(r.mode==='poly'&&r.w0>0){const e=(r.Astd-r.Pw)/r.Astd*100;if(Math.abs(e)>5)W.push(`Perimeter × width would ${e>0?'understate':'overstate'} the standard area by ${f(Math.abs(e),0)}%; use the offset area.`)}
   if(r.mode==='perim')W.push(`Perimeter approximation: corners ignored. For a convex wetland the standard area is about ${f(r.steiner/SF_AC,3)} ac (P w + πw²), ${f((r.steiner/Math.max(r.Astd,1)-1)*100,0)}% more.`);
-  AK.warns($('#warns'),W);
-  const st=$('#rst');st.hidden=false;const ok=r.mode==='poly'?r.pass:r.pass;st.className='status '+(ok?'ok':'bad');st.textContent=r.w0===0?'No transition area required':!r.changed?'Standard width throughout':ok?'Averaging meets':'Averaging does not meet';
+  AK.warns($('#warns'),W.map(w=>w&&typeof w==='object'&&!w.cls?w.t:w));
+  const st=$('#rst');st.hidden=false;const sx=statusOf(r);st.className='status '+sx.cls;st.textContent=sx.t;
   AK.kpis($('#kpis'),[{l:'Standard area',v:f(r.Astd/SF_AC,3),u:'ac'},{l:'Reduced',v:f(r.red,0),u:'sf'},{l:'Compensation',v:f(r.comp,0),u:'sf',cls:r.changed?(r.okBal?'ok':'bad'):''},
-   {l:'Narrowest width',v:f(r.wlo,0),u:'ft',cls:r.changed?(r.okMin?'ok':'bad'):''},r.mode==='poly'?{l:'P × w0 estimate',v:f(r.Pw/SF_AC,3),u:'ac'}:{l:'P w + πw² (convex)',v:f(r.steiner/SF_AC,3),u:'ac'}]);
+   {l:'Narrowest width',v:f(r.wlo,0),u:'ft',cls:r.changed?(r.okMin?'ok':'bad'):''},{l:'Widest width',v:f(r.whi,0),u:fin(r.wmax)?`ft (review > ${f(r.wmax,0)})`:'ft',cls:r.changed&&fin(r.wmax)?(r.okMax?'ok':'warn'):''}]);
   draw(S,r)},
  heavy(S,r){live(S,r);AK.chart('cW',cfgW);AK.chart('cE',cfgE)},
- scenarios:{cols:[['Class',S=>S.cls==='C'?'Custom':CLS[S.cls][0].split(' ')[0]],['w0 (ft)',(S,r)=>f(r.w0,0)],['Mode',S=>S.mode==='poly'?'Polygon':'Perimeter'],['Standard (ac)',(S,r)=>r.ok?f(r.Astd/SF_AC,3):'-'],['Proposed (ac)',(S,r)=>r.ok?f(r.Aprop/SF_AC,3):'-'],['Comp - red (sf)',(S,r)=>r.ok?f(r.comp-r.red,0):'-'],['Min w (ft)',(S,r)=>r.ok?f(r.wlo,0):'-'],['Result',(S,r)=>!r.ok?'-':!r.changed?'Standard':r.pass?'Meets':'Fails']]},
+ scenarios:{cols:[['Class',S=>S.cls==='C'?'Custom':CLS[S.cls][0].split(' ')[0]],['w0 (ft)',(S,r)=>f(r.w0,0)],['Mode',S=>S.mode==='poly'?'Polygon':'Perimeter'],['Standard (ac)',(S,r)=>r.ok?f(r.Astd/SF_AC,3):'-'],['Proposed (ac)',(S,r)=>r.ok?f(r.Aprop/SF_AC,3):'-'],['Comp - red (sf)',(S,r)=>r.ok?f(r.comp-r.red,0):'-'],['Min w (ft)',(S,r)=>r.ok?f(r.wlo,0):'-'],['Max w (ft)',(S,r)=>r.ok?f(r.whi,0)+(fin(r.wmax)&&!r.okMax?' (review)':''):'-'],['Avg w (ft)',(S,r)=>r.ok&&r.avgOn?f(r.avg,0)+(r.avgSrc==='approx'?' approx.':''):'-'],['Result',(S,r)=>statusOf(r).s]]},
  async pdf(S,r){const fig=await AK.svgPNG($('#sec'),1200);const c1=await AK.chartPNG(cfgW,640,260),c2=await AK.chartPNG(cfgE,640,260);
   if(!r.ok)return{title:'Wetland Buffer and Transition Area',filename:`Transition area ${S.proj||''}`,sections:[{h:'Inputs',notes:['Geometry incomplete.']}]};
   const geo=r.mode==='poly'?{h:'Wetland boundary and edge widths',table:{head:[['Edge','From (x, y)','To (x, y)','Length (ft)','Width (ft)']],body:r.P.map((p,i)=>{const q=r.P[(i+1)%r.n];return[`${i+1}-${(i+1)%r.n+1}`,`${f(p.x,1)}, ${f(p.y,1)}`,`${f(q.x,1)}, ${f(q.y,1)}`,f(r.g.L[i],1),f(r.ws[i],0)]}),foot:[['Total','','',f(r.Per,1),'']]},right:[3,4]}
    :{h:'Boundary segments',table:{head:[['Segment','Length (ft)','Width (ft)','Area L x w (sf)']],body:r.segs.map((g,i)=>[`S${i+1}`,f(g.L,1),f(g.w,0),f(g.L*g.w,0)]),foot:[['Total',f(r.Per,1),'',f(r.Aprop,0)]]},right:[1,2,3]};
   return{title:'Wetland Buffer and Transition Area',short:'Buffer & transition area | N.J.A.C. 7:7A',filename:`Transition area ${S.proj||''}`,
-   headline:{label:'Proposed transition area',value:`${f(r.Aprop/SF_AC,3)} ac`,side:[`Standard ${f(r.w0,0)} ft: ${f(r.Astd/SF_AC,3)} ac`,`Reduced ${f(r.red,0)} sf, compensation ${f(r.comp,0)} sf`,`Narrowest ${f(r.wlo,0)} ft (min ${f(r.wmin,0)} ft)`,!r.changed?'Standard width throughout':r.pass?'Averaging meets':'Averaging does not meet']},
-   sections:[{h:'Classification and method',kv:[['Resource value',S.cls==='C'?'Custom':CLS[S.cls][0]],['Standard width',`${f(r.w0,0)} ft`],['Minimum width after averaging',`${f(r.wmin,0)} ft (confirm N.J.A.C. 7:7A-8.2)`],
+   headline:{label:'Proposed transition area',value:`${f(r.Aprop/SF_AC,3)} ac`,side:[`Standard ${f(r.w0,0)} ft: ${f(r.Astd/SF_AC,3)} ac`,`Reduced ${f(r.red,0)} sf, compensation ${f(r.comp,0)} sf`,`Narrowest ${f(r.wlo,0)} ft (min ${f(r.wmin,0)} ft), widest ${f(r.whi,0)} ft`,!r.changed?'Standard width throughout':statusOf(r).t]},
+   sections:[{h:'Classification and method',kv:[['Resource value',S.cls==='C'?'Custom':CLS[S.cls][0]],['Standard width',`${f(r.w0,0)} ft`],['Minimum width after averaging',`${f(r.wmin,0)} ft (waiver condition, N.J.A.C. 7:7A-8.1 / 8.2)`],['Compensation width for review',fin(r.wmax)?`${f(r.wmax,0)} ft (${r.cls==='C'?'custom':'presumption, N.J.A.C. 7:7A-8.2'}); wider requires review`:'Not checked'],
+     ...(r.avgOn?[['Average width (exceptional reduction waiver)',`${f(r.avg,1)} ft, ${r.avgSrc==='user'?'entered from plan':'approximation: proposed area / perimeter'}; ${AVG_E} ft required where N.J.A.C. 7:7A-8.1(g) applies`]]:[]),
      ['Area method',r.mode==='poly'?`Numerical offset of the polygon, grid cell ${f(r.gr.h,2)} ft (half-resolution difference ${f(r.err,0)} sf)`:'Perimeter x width: segments straight, corners ignored'],
      r.mode==='poly'?['Wetland area / perimeter',`${f(r.Wa/SF_AC,3)} ac / ${f(r.Per,1)} ft`]:['Perimeter',`${f(r.Per,1)} ft`]]},
     geo,
     fig&&{h:'Plan',image:fig,caption:r.mode==='poly'?'Plan to scale. Dashed lines: standard width offset of each edge.':'Boundary unrolled; widths exaggerated relative to lengths.',maxH:250},
-    {pagebreak:true},
     {h:'Results',kv:[['Standard transition area',`${f(r.Astd,0)} sf = ${f(r.Astd/SF_AC,3)} ac`],['Proposed transition area',`${f(r.Aprop,0)} sf = ${f(r.Aprop/SF_AC,3)} ac`],['Reduced area',`${f(r.red,0)} sf`],['Compensation area',`${f(r.comp,0)} sf`],
      r.mode==='poly'?['Perimeter x width (standard)',`${f(r.Pw,0)} sf`]:['P w + pi w^2 (convex reference)',`${f(r.steiner,0)} sf`],r.mode==='poly'&&['Corner-corrected offset (standard)',`${f(r.corr,0)} sf`],['Narrowest width',`${f(r.wlo,0)} ft`]].filter(Boolean)},
     {h:'Computation',lines:r.mode==='poly'?[`1. Aw = 1/2 |Sum(xi yi+1 - xi+1 yi)| = ${f(r.g.A,0)} sf = ${f(r.g.A/SF_AC,3)} ac; P = ${f(r.g.P,1)} ft`,`2. P x w0 = ${f(r.g.P,1)} x ${f(r.w0,0)} = ${f(r.Pw,0)} sf`,
       `3. Corner-corrected: P w0 + w0^2 (Sum theta/2 - Sum tan(phi/2)) = ${f(r.Pw,0)} + ${f(r.w0,0)}^2 x (${f(r.g.cv,4)} - ${f(r.g.rf,4)}) = ${f(r.corr,0)} sf`,
-      `4. Numerical offset (grid ${f(r.gr.h,2)} ft): standard ${f(r.Astd,0)} sf, proposed ${f(r.Aprop,0)} sf`,`5. Reduced ${f(r.red,0)} sf; compensation ${f(r.comp,0)} sf; comp - red = ${f(r.comp-r.red,0)} sf = proposed - standard`,`6. Narrowest width ${f(r.wlo,0)} ft vs minimum ${f(r.wmin,0)} ft`]
-     :[`1. P = Sum Li = ${f(r.Per,1)} ft`,`2. Standard = P w0 = ${f(r.Astd,0)} sf; proposed = Sum Li wi = ${f(r.Aprop,0)} sf`,`3. Reduced = Sum Li (w0 - wi)+ = ${f(r.red,0)} sf; compensation = Sum Li (wi - w0)+ = ${f(r.comp,0)} sf`,`4. Narrowest width ${f(r.wlo,0)} ft vs minimum ${f(r.wmin,0)} ft`]},
+      `4. Numerical offset (grid ${f(r.gr.h,2)} ft): standard ${f(r.Astd,0)} sf, proposed ${f(r.Aprop,0)} sf`,`5. Reduced ${f(r.red,0)} sf; compensation ${f(r.comp,0)} sf; comp - red = ${f(r.comp-r.red,0)} sf = proposed - standard`,`6. Narrowest width ${f(r.wlo,0)} ft vs minimum ${f(r.wmin,0)} ft`,...pdfReview(r,7)]
+     :[`1. P = Sum Li = ${f(r.Per,1)} ft`,`2. Standard = P w0 = ${f(r.Astd,0)} sf; proposed = Sum Li wi = ${f(r.Aprop,0)} sf`,`3. Reduced = Sum Li (w0 - wi)+ = ${f(r.red,0)} sf; compensation = Sum Li (wi - w0)+ = ${f(r.comp,0)} sf`,`4. Narrowest width ${f(r.wlo,0)} ft vs minimum ${f(r.wmin,0)} ft`,...pdfReview(r,5)]},
     {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
+    {h:'Review items (not computed)',notes:r.caveats.map(c=>c[0].toUpperCase()+c.slice(1)+'.')},
     c1&&{h:'Transition area against width',image:{url:c1,w:640,h:260},maxH:200},c2&&{h:'Width by edge',image:{url:c2,w:640,h:260},maxH:200}],
-   footer:'Preliminary design calculation. Confirm the classification, widths and averaging conditions with NJDEP under N.J.A.C. 7:7A.'}}
+   footer:'Preliminary geometric check, not a waiver determination. Confirm the classification, widths and averaging conditions against the adopted N.J.A.C. 7:7A text and with NJDEP.'}}
 });
 }
 </script>

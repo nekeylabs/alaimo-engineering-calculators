@@ -54,12 +54,12 @@ details.libw summary{cursor:pointer;font-weight:600;min-height:40px;display:flex
    <div class="row" style="margin-top:8px"><button class="btn alt mini" id="addRow" type="button">+ Add drainage area</button></div>
    <div class="tot"><span>Total motor vehicle surface</span><b id="totA">-</b></div>
   </div>
-  <div class="sec"><h2>Requirement <span>Removal of the anticipated annual TSS load</span></h2><div id="inReq"></div></div>
-  <div class="sec"><h2>BMP removal rates <span>Adopted TSS removal rates; edit to match the current rule, BMP Manual chapter or MTD certification</span></h2>
+  <div class="sec"><h2>Requirement <span>Removal of the anticipated annual TSS load; pick the basis that applies</span></h2><div id="inReq"></div></div>
+  <div class="sec"><h2>BMP removal rates <span>Listed TSS removal rates; edit to the design-specific rate, BMP Manual chapter or MTD certification</span></h2>
    <details class="libw"><summary>Show and edit the rate table</summary>
     <table class="lib"><thead><tr><th>BMP</th><th>Listed</th><th>Rate used (%)</th></tr></thead><tbody id="lib"></tbody></table>
    </details>
-   <p class="note">Rates from the TSS removal tables of N.J.A.C. 7:8-5.2(f) and the NJ Stormwater BMP Manual. Where a range is listed the rate depends on the design (see the BMP Manual chapter); manufactured treatment devices take the rate in their NJDEP certification. Confirm against the rule in effect.</p>
+   <p class="note">Rates from N.J.A.C. 7:8 Tables 5-1 to 5-3 (&sect;7:8-5.2) and the NJ Stormwater BMP Manual. <b>Picking a rate here is a design assumption, not an eligibility determination.</b> BMPs in Tables 5-2 and 5-3 may be used only where the rule's waiver or variance conditions are met. Where a range is listed the rate depends on the design; grass swale is listed at &le;50%, so 50% is not automatic. MTD credit depends on current NJDEP certification and its certified flow limits.</p>
   </div>
   <div class="sec row"><button class="btn alt" id="reset" type="button">Reset to defaults</button></div>
  </div>
@@ -100,10 +100,11 @@ details.libw summary{cursor:pointer;font-weight:600;min-height:40px;display:flex
 
  <h3>Method</h3>
  <div class="logic">
-  <div><b>1. Rates</b>Each BMP takes the rate in the editable table. The table starts from the adopted N.J.A.C. 7:8 / BMP Manual values; for a listed range the lower bound is used until you enter the design-specific value.</div>
+  <div><b>1. Rates</b>Each BMP takes the rate in the editable table. The table starts from the N.J.A.C. 7:8 Tables 5-1 to 5-3 / BMP Manual values; for a listed range the lower bound is used until you enter the design-specific value. Grass swale (&le;50%) starts at 50% and is flagged for design support. A rate in the table is a design assumption: whether the BMP is eligible (Table 5-2 and 5-3 waiver or variance conditions, current MTD certification and flow limits) is not checked.</div>
   <div><b>2. Series combination</b>Within a drainage area the stages combine pairwise in flow order by R = A + B &minus; AB/100. For three stages the result of the first pair becomes A for the third. No solver is needed; the formula is closed form.</div>
   <div><b>3. Weighting</b>The site removal is the average of the train removals weighted by regulated motor vehicle surface, Rw = &Sigma;A<sub>i</sub>R<sub>i</sub>/&Sigma;A<sub>i</sub>. This equals the load-weighted removal when every acre produces the same annual TSS load.</div>
-  <div><b>4. Checks</b>If the drainage areas converge on site, the weighted removal is checked against the requirement. If they do not, every drainage area must meet it on its own. Rates above 100%, empty trains and areas of zero are flagged.</div>
+  <div><b>4. Requirement basis</b>You pick the basis: general 80% (N.J.A.C. 7:8-5.5); 95% for discharges within the 300-ft riparian zone, including qualifying conveyances in the same HUC14 (&sect;7:8-5.5(b)1); the transportation exception, 50% minimum where it applies; or a project-specific value. The page does not test location, project type or rule version; it flags the conditions to confirm.</div>
+  <div><b>5. Checks</b>If the drainage areas converge on site, the weighted removal is checked against the requirement. If they do not, every drainage area must meet it on its own. The result is a numerical check that assumes the selected credits (and averaging, where used) are permitted. Rates above 100%, empty trains and areas of zero are flagged. The rate needed from the last stage is reported only where it is defined: if the upstream stages already meet the requirement no further treatment is needed, and with 100% upstream removal the formula has no solution.</div>
  </div>
 
  <h3>Part 2: derivation</h3>
@@ -113,7 +114,7 @@ details.libw summary{cursor:pointer;font-weight:600;min-height:40px;display:flex
   <div class="eq" data-tex="r=\frac{L_0-L_2}{L_0}=1-(1-a)(1-b)=a+b-ab"></div>
   Multiplying by 100 to return to percent, with a = A/100 and b = B/100:
   <div class="eq" data-tex="R=100r=A+B-\frac{A\,B}{100}"></div>
-  <b>Units of the constant.</b> A and B are in percent, so AB is in %A and B are in percent, so AB has units of percent&sup2;; dividing by 100 %/(fraction 1) returns percent. The 100 is the number of percent in one whole, not an empirical coefficient.sup2;; dividing by 100 % (one whole) returns %. The 100 is the number of percent in one whole, not an empirical coefficient.</div>
+  <b>Units of the constant.</b> A and B are in percent, so AB has units of percent&sup2;; dividing by 100 % (one whole) returns percent. The 100 is the number of percent in one whole, not an empirical coefficient.</div>
 
  <div class="thm"><b>2. Theorem: for n BMPs in series the result is independent of order, and never less than the best single BMP.</b> Applying step 1 repeatedly,
   <div class="eq" data-tex="1-\frac{R_n}{100}=\prod_{k=1}^{n}\Big(1-\frac{A_k}{100}\Big)"></div>
@@ -121,7 +122,7 @@ details.libw summary{cursor:pointer;font-weight:600;min-height:40px;display:flex
 
  <div class="thm"><b>3. Rate needed from a second BMP.</b> Solving R = A + B &minus; AB/100 for B with R set to the requirement R<sub>req</sub>:
   <div class="eq" data-tex="B_{req}=\frac{100\,(R_{req}-A)}{100-A},\qquad A<100"></div>
-  For R<sub>req</sub> = 80% after a 50% device, B<sub>req</sub> = 60%; after a 40% basin, B<sub>req</sub> = 66.7%.</div>
+  For R<sub>req</sub> = 80% after a 50% device, B<sub>req</sub> = 60%; after a 40% basin, B<sub>req</sub> = 66.7%. If A &ge; R<sub>req</sub> the upstream stages already meet the requirement and no further treatment is needed (B<sub>req</sub> &le; 0). At A = 100 the denominator is zero: R = 100 for every B, so B<sub>req</sub> is undefined and the requirement is already met.</div>
 
  <div class="thm"><b>4. Weighted removal for several drainage areas.</b> If drainage area i has regulated motor vehicle surface A<sub>i</sub> and unit annual load &ell; (lb/ac/yr), its load is &ell;A<sub>i</sub> and the load removed is &ell;A<sub>i</sub>R<sub>i</sub>/100. Summing,
   <div class="eq" data-tex="R_w=100\,\frac{\sum_i \ell A_i R_i/100}{\sum_i \ell A_i}=\frac{\sum_i A_iR_i}{\sum_i A_i}"></div>
@@ -131,15 +132,18 @@ details.libw summary{cursor:pointer;font-weight:600;min-height:40px;display:flex
  <ul class="limits">
   <li>The series formula treats the stages as independent. In practice the first BMP removes the coarse fraction, so the second sees finer particles and removes a smaller share; the formula can overstate the combined removal. It is used because the rule prescribes it.</li>
   <li>Rates apply to the runoff from the water quality design storm routed through the BMP. Flow that bypasses or overflows a BMP below that storm receives no credit.</li>
-  <li>Manufactured treatment devices take only the rate in their NJDEP certification, and only for the certified flow or volume per unit.</li>
-  <li>Weighting assumes equal unit loads. If the land uses differ greatly (a truck yard against a driveway), weight by estimated load instead and document it.</li>
-  <li>The rule may require more than 80% in some locations (for example within the 300 ft special water resource protection area of Category One waters) and has been proposed for amendment. Confirm the requirement in effect for the application.</li>
+  <li>Manufactured treatment devices take only the rate in their current NJDEP certification, and only up to the certified flow or volume per unit.</li>
+  <li>A rate in the table is not an eligibility finding. BMPs in Tables 5-2 and 5-3 need the rule's waiver or variance conditions; ranges need design support (grass swale &le;50%).</li>
+  <li>Weighting assumes equal unit loads and that the rule permits averaging for the site. If the land uses differ greatly (a truck yard against a driveway), weight by estimated load instead and document it.</li>
+  <li>The requirement basis is your selection. The 95% basis (&sect;7:8-5.5(b)1, 300-ft riparian zone and qualifying conveyances in the same HUC14), the transportation 50% exception and the rule's provisions on existing treatment that is modified or removed all have conditions this page does not test.</li>
+  <li>Rule version: this page follows the September 21, 2026 compilation. Applications that qualify for legacy provisions use the version that applies to them, with its own requirement and conditions.</li>
+  <li>Check the requirement, its conditions and the rates against the adopted rule text before relying on the result.</li>
  </ul>
 
  <h3>References</h3>
  <ol class="refs">
-  <li>N.J.A.C. 7:8, Stormwater Management, subchapter 5: 7:8-5.2(f) (TSS removal rate tables) and 7:8-5.5 (stormwater runoff quality standards), as amended March 2, 2020. NJDEP courtesy copy: <a href="https://dep.nj.gov/wp-content/uploads/rules/rules/njac7_8.pdf">dep.nj.gov</a></li>
-  <li>NJDEP. New Jersey Stormwater Best Management Practices Manual, Chapter 4 (Stormwater Pollutant Removal Criteria) and the BMP chapters of Chapter 9. <a href="https://dep.nj.gov/stormwater/">dep.nj.gov/stormwater</a></li>
+  <li>N.J.A.C. 7:8, Stormwater Management, September 21, 2026 compilation: &sect;7:8-5.2 and Tables 5-1 to 5-3 (BMPs and TSS removal rates), &sect;7:8-5.5 (stormwater runoff quality standards, including (b)1). NJDEP: <a href="https://dep.nj.gov/wp-content/uploads/stormwater/rules/njac7_8_september_21_2026.pdf">dep.nj.gov</a></li>
+  <li>NJDEP. New Jersey Stormwater Best Management Practices Manual, Chapter 4 (Stormwater Pollutant Removal Criteria) and the BMP chapters of Chapter 9. <a href="https://dep.nj.gov/stormwater/bmp-manual/">dep.nj.gov/stormwater/bmp-manual</a></li>
   <li>NJDEP. Manufactured treatment device certifications (TSS removal rate and treatment flow per unit), current list on the Division of Watershed Protection and Restoration stormwater pages.</li>
  </ol>
 </div></section>
@@ -162,7 +166,7 @@ const LIB=[
  ['Wet pond','Wet pond','50-90',50],
  ['Manufactured treatment device (certified 50%)','MTD 50%','50 or 80',50],
  ['Manufactured treatment device (certified 80%)','MTD 80%','50 or 80',80],
- ['Grass swale','Grass swale','50 or less',50],
+ ['Grass swale','Grass swale','≤50',50],
  ['Vegetative filter strip','Veg. filter strip','60-80',60],
  ['Bioretention system (80% design)','Bioretention','80 or 90',80],
  ['Bioretention system (90% design)','Bioretention','80 or 90',90],
@@ -173,29 +177,45 @@ const LIB=[
  ['Subsurface gravel wetland','Gravel wetland','90',90],
  ['Cistern / dry well / green roof (no TSS credit)','No TSS credit','0',0],
  ['Custom BMP','Custom','-',50]];
-const REQ=[[80,'80%, regulated motor vehicle surface'],[95,'95%, Category One special water resource protection area'],[0,'Custom']];
+/* Requirement basis: [code stored in S.reqSel, form label, report label, short tag].
+   The codes 80, 95 and 0 are the values older saved/shared states used (80%, 95% Category One SWRPA, custom),
+   so those states load onto the matching basis unchanged; 50 is new. Any other number from an old state is
+   treated as a project-specific requirement of that value. */
+const REQ=[[80,'General: 80% (N.J.A.C. 7:8-5.5)','General requirement, N.J.A.C. 7:8-5.5','general'],
+ [95,'95%: discharge within the 300-ft riparian zone (§7:8-5.5(b)1)','95%, discharge within the 300-ft riparian zone incl. qualifying conveyances in the same HUC14, N.J.A.C. 7:8-5.5(b)1 (conditions to confirm)','300-ft riparian zone'],
+ [50,'Transportation exception: 50% minimum (confirm conditions)','Transportation exception, 50% minimum where applicable, N.J.A.C. 7:8-5.5 (conditions to confirm)','transportation exception'],
+ [0,'Project-specific / custom','Project-specific / custom requirement','project-specific']];
 
 /* ---------- pure calculation ---------- */
 const ser=(A,B)=>A+B-A*B/100;
+function basisOf(S){const b=REQ.find(x=>x[0]===S.reqSel);
+ if(b&&b[0]!==0)return{code:b[0],req:b[0],label:b[2],tag:b[3]};
+ const v=b?S.reqC:S.reqSel;return{code:0,req:Number.isFinite(v)&&v>=0&&v<=100?v:NaN,label:REQ[3][2],tag:REQ[3][3]}}
+/* rate needed from the last stage with the upstream stages fixed; guarded so it never returns Infinity */
+function lastStage(prev,req){if(!Number.isFinite(req)||!Number.isFinite(prev))return{breq:NaN,bst:'undef'};
+ if(prev>=req-1e-9)return{breq:0,bst:'met'};
+ if(prev>=100-1e-9)return{breq:NaN,bst:'undef'};
+ const b=100*(req-prev)/(100-prev);return{breq:b,bst:b>100+1e-9?'over':'need'}}
 function calc(S){
  const rates=LIB.map((b,k)=>Array.isArray(S.rates)&&Number.isFinite(S.rates[k])?S.rates[k]:b[3]);
  const rows=Array.isArray(S.rows)?S.rows:[];
- const req=S.reqSel===0?S.reqC:S.reqSel;
- const das=rows.map((row,i)=>{const st=[row.b1,row.b2,row.b3].filter(k=>k>=0&&k<LIB.length).map(k=>({k,n:LIB[k][0],sh:LIB[k][1],r:rates[k]}));
+ const basis=basisOf(S),req=basis.req,reqOk=Number.isFinite(req);
+ const das=rows.filter(row=>row&&typeof row==='object').map((row,i)=>{const st=[row.b1,row.b2,row.b3].filter(k=>Number.isInteger(k)&&k>=0&&k<LIB.length).map(k=>({k,n:LIB[k][0],sh:LIB[k][1],r:rates[k]}));
   const steps=[];let R=0;st.forEach((s,j)=>{const prev=R;R=j?ser(prev,s.r):s.r;steps.push({A:prev,B:s.r,R,first:j===0})});
   const loads=[1];st.forEach(s=>loads.push(loads[loads.length-1]*(1-s.r/100)));
   const a=Number.isFinite(row.a)&&row.a>0?row.a:0;
-  const breq=st.length?100*(req-(st.length>1?steps[st.length-2].R:0))/(100-(st.length>1?steps[st.length-2].R:0)):NaN;
-  return{i,name:row.n||('DA-'+(i+1)),a,st,steps,R:st.length?R:0,loads,ok:(st.length?R:0)>=req-1e-9,bad:st.some(s=>!(s.r>=0&&s.r<=100)),breq}});
+  const prev=st.length>1?steps[st.length-2].R:0;
+  const ls=st.length?lastStage(prev,req):{breq:NaN,bst:'none'};
+  return{i,name:row.n||('DA-'+(i+1)),a,st,steps,R:st.length?R:0,loads,ok:reqOk&&(st.length?R:0)>=req-1e-9,bad:st.some(s=>!(s.r>=0&&s.r<=100)),prev,breq:ls.breq,bst:ls.bst}});
  const A=das.reduce((s,d)=>s+d.a,0);
  const Rw=A>0?das.reduce((s,d)=>s+d.a*d.R,0)/A:NaN;
  const act=das.filter(d=>d.a>0);
  const minDA=act.length?act.reduce((m,d)=>d.R<m.R?d:m,act[0]):null;
  const allOk=act.length>0&&act.every(d=>d.ok);
- const pass=act.length>0&&(S.conv?Rw>=req-1e-9:allOk)&&!das.some(d=>d.bad);
+ const pass=reqOk&&act.length>0&&(S.conv?Rw>=req-1e-9:allOk)&&!das.some(d=>d.bad);
  const loadRem=A>0?das.reduce((s,d)=>s+d.a*(1-d.R/100),0)/A:NaN; // fraction of site load leaving
- const deficit=A>0?Math.max(0,req-Rw)/100*A:NaN; // acres-equivalent untreated short-fall
- return{req,das,A,Rw,minDA,allOk,pass,loadRem,deficit,nAct:act.length}}
+ const deficit=A>0&&reqOk?Math.max(0,req-Rw)/100*A:NaN; // acres-equivalent untreated short-fall
+ return{req,reqOk,basis,das,A,Rw,minDA,allOk,pass,loadRem,deficit,nAct:act.length}}
 
 /* ---------- figure ---------- */
 function draw(S,r){const P=pal(),s=$('#sec');s.innerHTML='';svg('rect',{x:0,y:0,width:800,height:520,fill:P.fig},s);
@@ -206,8 +226,8 @@ function draw(S,r){const P=pal(),s=$('#sec');s.innerHTML='';svg('rect',{x:0,y:0,
  const gx=400,gw=380,gy=54;svg('text',{x:gx,y:gy-28,'font-size':15,fill:P.mute,text:'Site TSS load removed (area-weighted)'},s);
  svg('rect',{x:gx,y:gy,width:gw,height:20,rx:4,fill:P.soft,stroke:P.line},s);
  if(Number.isFinite(r.Rw))svg('rect',{x:gx,y:gy,width:gw*Math.min(1,Math.max(0,r.Rw/100)),height:20,rx:4,fill:r.pass?P.ok:P.bad,'fill-opacity':.8},s);
- const rx=gx+gw*Math.min(1,r.req/100);svg('line',{x1:rx,y1:gy-8,x2:rx,y2:gy+28,stroke:P.ink,'stroke-width':2,'stroke-dasharray':'4 3'},s);
- svg('text',{x:rx-4,y:gy-10,'text-anchor':'end','font-size':14,fill:P.ink,text:`required ${f(r.req,0)}%`},s);
+ if(r.reqOk){const rx=gx+gw*Math.min(1,r.req/100);svg('line',{x1:rx,y1:gy-8,x2:rx,y2:gy+28,stroke:P.ink,'stroke-width':2,'stroke-dasharray':'4 3'},s);
+ svg('text',{x:rx-4,y:gy-10,'text-anchor':'end','font-size':14,fill:P.ink,text:`required ${f(r.req,0)}%`},s)}
  [0,50,100].forEach(v=>svg('text',{x:gx+gw*v/100,y:gy+40,'text-anchor':v?v===100?'end':'middle':'start','font-size':13,fill:P.mute,text:v+'%'},s));
  svg('text',{x:gx,y:gy+68,'font-size':15,fill:P.ink,'font-weight':600,text:`Rw = ${f(r.Rw,1)}%  ·  ${S.conv?'areas converge: weighted check':'areas separate: each must comply'}`},s);
  // column headings
@@ -237,22 +257,31 @@ function draw(S,r){const P=pal(),s=$('#sec');s.innerHTML='';svg('rect',{x:0,y:0,
 }
 
 /* ---------- live proof (Part 1) ---------- */
+/* last-stage note for a train with 2+ stages; never prints Infinity or NaN */
+function lastTxt(d,r){if(d.st.length<2||!r.reqOk)return'';
+ if(d.bst==='met')return` Upstream stages alone give ${f(d.prev,1)}% ≥ ${f(r.req,0)}%: no further treatment required.`;
+ if(d.bst==='undef')return' Rate needed from the last stage: undefined (upstream removal 100%).';
+ if(!d.ok&&d.bst==='need')return` The last stage would need ${f(d.breq,1)}%.`;
+ if(!d.ok&&d.bst==='over')return' Even 100% in the last stage falls short: add a stage.';return''}
 function live(S,r){const st=[];
+ st.push({t:'Requirement basis',tex:r.reqOk?`R_{req}=${tf(r.req,0)}\\%`:'R_{req}\\ \\text{not set}',x:`${r.basis.label}. Selected by the user; the location, project-type and rule-version conditions are not tested here.`});
  r.das.forEach(d=>{if(!d.st.length){st.push({t:`${d.name}: no BMP`,x:'No treatment selected for this drainage area, so R = 0%.'});return}
   const parts=d.steps.map((p,j)=>j===0?`R_1=${tf(p.B,1)}\\%`:`R_${j+1}=${tf(p.A,2)}+${tf(p.B,1)}-\\frac{(${tf(p.A,2)})(${tf(p.B,1)})}{100}=${tf(p.R,2)}\\%`);
-  st.push({t:`${d.name}: ${d.st.map(s=>s.sh).join(' → ')}`,tex:parts.join(',\\quad '),x:`${f(d.a,3)} ac of regulated motor vehicle surface. Load leaving: ${f(100-d.R,2)}% of the load generated. ${d.ok?'Meets':'Below'} ${f(r.req,0)}%.`+(d.st.length&&!d.ok&&Number.isFinite(d.breq)&&d.breq<=100?` The last stage would need ${f(d.breq,1)}%.`:'')})});
+  st.push({t:`${d.name}: ${d.st.map(s=>s.sh).join(' → ')}`,tex:parts.join(',\\quad '),x:`${f(d.a,3)} ac of regulated motor vehicle surface. Load leaving: ${f(100-d.R,2)}% of the load generated. ${!r.reqOk?'No valid requirement.':(d.ok?'Meets':'Below')+` ${f(r.req,0)}%.`}`+lastTxt(d,r)})});
  if(r.A>0){const terms=r.das.filter(d=>d.a>0).slice(0,5).map(d=>`(${tf(d.a,3)})(${tf(d.R,2)})`).join('+')+(r.das.filter(d=>d.a>0).length>5?'+\\cdots':'');
   st.push({t:'Area-weighted site removal',tex:`R_w=\\frac{\\sum A_iR_i}{\\sum A_i}=\\frac{${terms}}{${tf(r.A,3)}}=${tf(r.Rw,2)}\\%`,x:'Equal unit TSS load per acre of regulated motor vehicle surface.'});
-  st.push({t:'Check',tex:S.conv?`R_w=${tf(r.Rw,2)}\\%\\ ${r.Rw>=r.req-1e-9?'\\ge':'<'}\\ ${tf(r.req,0)}\\%`:`\\min_i R_i=${tf(r.minDA?r.minDA.R:NaN,2)}\\%\\ ${r.allOk?'\\ge':'<'}\\ ${tf(r.req,0)}\\%`,
-   x:S.conv?'Runoff from the drainage areas converges on site, so the weighted average is used.':'Drainage areas do not converge on site: each must meet the requirement on its own.'});
-  if(!r.pass&&Number.isFinite(r.Rw)){const d=r.minDA;if(d&&d.st.length){const prev=d.st.length>1?d.steps[d.st.length-2].R:0;st.push({t:`Rate needed in the last stage of ${d.name}`,tex:`B_{req}=\\frac{100\\,(R_{req}-A)}{100-A}=\\frac{100(${tf(r.req,0)}-${tf(prev,2)})}{100-${tf(prev,2)}}=${tf(d.breq,1)}\\%`,x:d.breq>100?'Above 100%: add another stage.':'Rate needed from the last BMP with the upstream stages unchanged.'})}}}
+  st.push({t:'Numerical check',tex:S.conv?`R_w=${tf(r.Rw,2)}\\%\\ ${r.Rw>=r.req-1e-9?'\\ge':'<'}\\ ${tf(r.req,0)}\\%`:`\\min_i R_i=${tf(r.minDA?r.minDA.R:NaN,2)}\\%\\ ${r.allOk?'\\ge':'<'}\\ ${tf(r.req,0)}\\%`,
+   x:(S.conv?'Runoff from the drainage areas converges on site, so the weighted average is used (averaging assumed permitted).':'Drainage areas do not converge on site: each must meet the requirement on its own.')+` Basis: ${r.basis.label}. Numerical check only; the selected credits are assumed permitted.`});
+  if(!r.pass&&Number.isFinite(r.Rw)&&r.reqOk){const d=r.minDA;if(d&&d.st.length){const prev=d.prev;
+   if(d.bst==='need'||d.bst==='over')st.push({t:`Rate needed in the last stage of ${d.name}`,tex:`B_{req}=\\frac{100\\,(R_{req}-A)}{100-A}=\\frac{100(${tf(r.req,0)}-${tf(prev,2)})}{100-${tf(prev,2)}}=${tf(d.breq,1)}\\%`,x:d.bst==='over'?'Above 100%: add another stage.':'Rate needed from the last BMP with the upstream stages unchanged.'});
+   else st.push({t:`Rate needed in the last stage of ${d.name}`,x:d.bst==='met'?'Upstream stages already meet the requirement: no further treatment required.':'Undefined: upstream removal is 100% (zero denominator).'})}}}
  else st.push({t:'No regulated motor vehicle surface',x:'Enter an area above zero in at least one drainage area.'});
  AK.steps($('#live'),st)}
 
 /* ---------- charts ---------- */
-function cfgSer(P){const r=APP.R,Bs=[0,40,50,60,80,90],cols=[P.mute,P.series[2],P.series[3],P.series[4],P.series[0],P.series[1]];
+function cfgSer(P){const r=APP.R,rq=r.reqOk?r.req:80,Bs=[0,40,50,60,80,90],cols=[P.mute,P.series[2],P.series[3],P.series[4],P.series[0],P.series[1]];
  const ds=Bs.map((B,j)=>({label:`B = ${B}%`,data:Array.from({length:21},(_,k)=>({x:k*5,y:ser(k*5,B)})),borderColor:cols[j],borderWidth:B===80?2.8:1.8,pointRadius:0}));
- ds.push({label:`Required ${f(r.req,0)}%`,data:[{x:0,y:r.req},{x:100,y:r.req}],borderColor:P.bad,borderDash:[6,5],borderWidth:2,pointRadius:0});
+ if(r.reqOk)ds.push({label:`Required ${f(rq,0)}%`,data:[{x:0,y:rq},{x:100,y:rq}],borderColor:P.bad,borderDash:[6,5],borderWidth:2,pointRadius:0});
  const pts=r.das.filter(d=>d.st.length>1).map(d=>{const k=d.st.length-1;return{x:d.steps[k].A,y:d.steps[k].R,name:d.name}});
  ds.push({label:'Drainage areas',type:'scatter',data:pts,backgroundColor:P.gold,borderColor:P.ink,pointRadius:7});
  const o=AK.chartBase(P,'Removal upstream A (%)','Combined removal R (%)');o.scales.x.min=0;o.scales.x.max=100;o.scales.y.min=0;o.scales.y.max=100;
@@ -263,7 +292,7 @@ function cfgDA(P){const r=APP.R,das=r.das,labels=[...das.map(d=>`${d.name} (${f(
  const o=AK.chartBase(P,'','Combined TSS removal (%)');o.scales.x={type:'category',ticks:{color:P.mute,autoSkip:false,maxRotation:30},grid:{display:false},border:{color:P.line}};o.scales.y.min=0;o.scales.y.max=100;
  o.plugins.legend={display:true,labels:{color:P.ink,boxWidth:14,usePointStyle:true}};
  return{type:'bar',data:{labels,datasets:[{label:'Removal R',data:vals,backgroundColor:cols,borderRadius:4,order:2},
-  {type:'line',label:`Required ${f(r.req,0)}%`,data:labels.map(()=>r.req),borderColor:P.ink,borderDash:[6,5],borderWidth:2,pointRadius:0,order:1}]},options:o}}
+  {type:'line',label:`Required ${f(r.req,0)}%`,data:labels.map(()=>r.reqOk?r.req:null),borderColor:P.ink,borderDash:[6,5],borderWidth:2,pointRadius:0,order:1}]},options:o}}
 
 /* ---------- inputs: drainage-area rows and rate table ---------- */
 let UPD=()=>{};
@@ -289,56 +318,64 @@ function buildLib(S){fixRates(S);const tb=$('#lib');tb.innerHTML='';
 function refreshOpts(S){document.querySelectorAll('#rows select').forEach(sel=>{[...sel.options].forEach(o=>{const k=+o.value;if(k>=0)o.textContent=`${LIB[k][0]} (${f(S.rates[k],0)}%)`})})}
 
 /* ---------- app ---------- */
+/* old saved/shared states: reqSel 80/95/0 map onto the same codes; any other stored number becomes a project-specific requirement */
+function migrate(S){if(!REQ.some(x=>x[0]===S.reqSel)){const v=S.reqSel;S.reqSel=0;if(Number.isFinite(v)&&v>=0&&v<=100)S.reqC=v}}
 const APP=AK.app({key:'environmental.tss-removal',
  defaults:{proj:'Sample municipal public works yard expansion',by:'',reqSel:80,reqC:80,conv:true,
   rows:[{n:'DA-1 parking',a:1.10,b1:5,b2:6,b3:-1},{n:'DA-2 truck court',a:0.45,b1:2,b2:0,b3:-1}],
   rates:LIB.map(b=>b[3])},
- forms:{'#inReq':[{k:'reqSel',label:'Required TSS removal',type:'select',options:REQ.map(x=>[x[0],x[1]])},
-   {k:'reqC',label:'Custom requirement',unit:'%',type:'number',min:0,max:100,step:1,show:S=>S.reqSel===0},
-   {k:'conv',label:'Runoff from the drainage areas converges on site (weighted average allowed)',type:'check',hint:'If unchecked, each drainage area must meet the requirement on its own.'},
-   {html:'<p class="note">80% is the N.J.A.C. 7:8-5.5 requirement for regulated motor vehicle surface as amended in 2020. NJDEP has proposed amendments that change it; confirm the rule in effect and any 95% special water resource protection area requirement.</p>'}]},
+ forms:{'#inReq':[{k:'reqSel',label:'Requirement basis',type:'select',options:REQ.map(x=>[x[0],x[1]]),hint:'95% applies to discharges within the 300-ft riparian zone, including qualifying conveyances in the same HUC14 (N.J.A.C. 7:8-5.5(b)1). The transportation exception allows 50% only where its conditions are met. Neither condition is tested here; confirm them in the adopted text.'},
+   {k:'reqC',label:'Project-specific requirement',unit:'%',type:'number',min:0,max:100,step:1,show:S=>S.reqSel===0,hint:'Record its source in the report.'},
+   {k:'conv',label:'Runoff from the drainage areas converges on site (weighted average allowed)',type:'check',hint:'If unchecked, each drainage area must meet the requirement on its own. If checked, averaging is assumed permitted; confirm against N.J.A.C. 7:8-5.5.'},
+   {html:'<p class="note">Rule version: requirement and rates follow N.J.A.C. 7:8 as compiled September 21, 2026, where 95% is adopted under &sect;7:8-5.5(b)1. Applications that qualify for legacy provisions use the rule version that applies to them, with its own requirement and conditions. Confirm which version applies.</p>'}]},
  calc,
- setup(S,update){UPD=update;buildRows(S);buildLib(S);$('#addRow').addEventListener('click',()=>{if(S.rows.length>=8)return;S.rows.push({n:'DA-'+(S.rows.length+1),a:0.5,b1:8,b2:-1,b3:-1});buildRows(S);update()})},
- onSync(S){buildRows(S);buildLib(S)},
+ setup(S,update){UPD=update;migrate(S);buildRows(S);buildLib(S);$('#addRow').addEventListener('click',()=>{if(S.rows.length>=8)return;S.rows.push({n:'DA-'+(S.rows.length+1),a:0.5,b1:8,b2:-1,b3:-1});buildRows(S);update()})},
+ onSync(S){migrate(S);buildRows(S);buildLib(S)},
  render(S,r){
   $('#totA').textContent=`${f(r.A,3)} ac`;
   $('#rk').textContent=S.conv?'Weighted TSS removal':'Lowest drainage-area removal';
   const head=S.conv?r.Rw:(r.minDA?r.minDA.R:NaN);
   $('#rv').textContent=f(head,1);$('#ru').textContent='%';
-  $('#rs').textContent=r.nAct?`Required ${f(r.req,0)}% · ${r.nAct} drainage area${r.nAct>1?'s':''}, ${f(r.A,2)} ac`:'No regulated motor vehicle surface entered';
+  $('#rs').textContent=!r.reqOk?'Enter a requirement between 0 and 100%':r.nAct?`Required ${f(r.req,0)}% (${r.basis.tag}) · ${r.nAct} drainage area${r.nAct>1?'s':''}, ${f(r.A,2)} ac`:'No regulated motor vehicle surface entered';
   const W=[];
+  if(!r.reqOk)W.push({t:'Project-specific requirement is not a number from 0 to 100%. Enter it, or pick another basis.',cls:'bad'});
   r.das.forEach(d=>{if(d.bad)W.push({t:`${esc(d.name)}: a rate outside 0 to 100% is in use. Correct the rate table.`,cls:'bad'});
    if(d.a>0&&!d.st.length)W.push({t:`${esc(d.name)} has no BMP. Select at least one, or set its area to 0.`,cls:'bad'});
-   else if(d.a>0&&!d.ok){const msg=d.breq>100?`add a stage: even 100% in the last stage cannot reach ${f(r.req,0)}%`:`the last stage would need ${f(d.breq,1)}% removal`;
+   else if(d.a>0&&r.reqOk&&!d.ok){const msg=d.bst==='over'?`add a stage: even 100% in the last stage cannot reach ${f(r.req,0)}%`:d.bst==='need'?`the last stage would need ${f(d.breq,1)}% removal`:'the rate needed from the last stage is undefined';
     W.push({t:`${esc(d.name)} removes ${f(d.R,1)}%, below ${f(r.req,0)}%; ${msg}.`,cls:S.conv?'warn':'bad'})}
    if(d.st.some(s=>s.r===0)&&d.st.length)W.push(`${esc(d.name)}: ${esc(d.st.filter(s=>s.r===0).map(s=>s.sh).join(', '))} earns no TSS credit. Keep it for recharge or quantity, but not for quality.`);
    const ks=d.st.map(s=>s.k);if(new Set(ks).size<ks.length)W.push(`${esc(d.name)} repeats the same BMP type in series. Confirm the reviewing agency accepts credit for both.`)});
-  if(S.conv&&r.A>0&&r.Rw>=r.req-1e-9&&!r.allOk)W.push(`Weighted removal meets ${f(r.req,0)}% only because runoff converges on site. If any drainage area discharges separately, it must comply on its own.`);
-  if(S.conv&&r.A>0&&r.Rw<r.req-1e-9)W.push({t:`Weighted removal ${f(r.Rw,1)}% is below ${f(r.req,0)}%. Improve treatment of the largest under-treated area (${esc(r.minDA?r.minDA.name:'')}) first; it moves Rw most.`,cls:'bad'});
-  if(r.das.some(d=>d.st.some(s=>/Manufactured/.test(s.n))))W.push('Manufactured treatment device: use the rate and the treatment flow per unit in the current NJDEP certification.');
-  if(r.pass&&W.every(w=>typeof w==='string'))W.unshift({t:`Treatment meets the ${f(r.req,0)}% TSS removal requirement${S.conv?' on an area-weighted basis':' in every drainage area'}.`,cls:'ok'});
+  if(r.reqOk&&S.conv&&r.A>0&&r.Rw>=r.req-1e-9&&!r.allOk)W.push(`Weighted removal meets ${f(r.req,0)}% only because runoff converges on site. If any drainage area discharges separately, it must comply on its own.`);
+  if(r.reqOk&&S.conv&&r.A>0&&r.Rw<r.req-1e-9)W.push({t:`Weighted removal ${f(r.Rw,1)}% is below ${f(r.req,0)}%. Improve treatment of the largest under-treated area (${esc(r.minDA?r.minDA.name:'')}) first; it moves Rw most.`,cls:'bad'});
+  if(r.basis.code===95)W.push('95% basis: confirm the discharge is within the 300-ft riparian zone, or is a qualifying conveyance in the same HUC14, under N.J.A.C. 7:8-5.5(b)1.');
+  if(r.basis.code===50)W.push('Transportation exception (50%): confirm the project and surface meet the exception\'s conditions in N.J.A.C. 7:8-5.5. If not, use the general or 95% basis.');
+  if(r.basis.code===0&&r.reqOk)W.push(`Project-specific requirement ${f(r.req,0)}%: record its source.`);
+  const iSw=4;if(r.das.some(d=>d.st.some(s=>s.k===iSw)))W.push(`Grass swale is listed at ≤50%; the ${f(Array.isArray(S.rates)&&Number.isFinite(S.rates[iSw])?S.rates[iSw]:LIB[iSw][3],0)}% used needs support from the design and the BMP Manual chapter.`);
+  if(r.das.some(d=>d.st.some(s=>/Manufactured/.test(s.n))))W.push('Manufactured treatment device: credit depends on current NJDEP certification. Use its rate and stay within the certified treatment flow per unit.');
+  if(r.pass)W.unshift({t:`Numerical check meets ${f(r.req,0)}% (${r.basis.tag})${S.conv?' on an area-weighted basis':' in every drainage area'}. Assumes the selected credits${S.conv?' and weighted averaging are':' are'} permitted; eligibility is not checked.`,cls:'ok'});
   AK.warns($('#warns'),W);
-  const st=$('#rst');st.hidden=!r.nAct;st.className='status '+(r.pass?'ok':'bad');st.textContent=r.pass?`Meets ${f(r.req,0)}% requirement`:`Does not meet ${f(r.req,0)}%`;
-  AK.kpis($('#kpis'),[{l:'Weighted removal Rw',v:f(r.Rw,1),u:'%',cls:r.Rw>=r.req-1e-9?'ok':'bad'},{l:'Lowest area removal',v:f(r.minDA?r.minDA.R:NaN,1),u:'%',cls:r.allOk?'ok':''},
-   {l:'Load leaving the site',v:f(r.loadRem*100,1),u:'% of generated'},{l:'Required removal',v:f(r.req,0),u:'%'},{l:'Motor vehicle surface',v:f(r.A,2),u:'ac'}]);
+  const st=$('#rst');st.hidden=!r.nAct;st.className='status '+(r.pass?'ok':'bad');st.textContent=!r.reqOk?'Requirement not set':r.pass?`Numerical check meets ${f(r.req,0)}%`:`Numerical check does not meet ${f(r.req,0)}%`;
+  AK.kpis($('#kpis'),[{l:'Weighted removal Rw',v:f(r.Rw,1),u:'%',cls:r.reqOk?(r.Rw>=r.req-1e-9?'ok':'bad'):''},{l:'Lowest area removal',v:f(r.minDA?r.minDA.R:NaN,1),u:'%',cls:r.allOk?'ok':''},
+   {l:'Load leaving the site',v:f(r.loadRem*100,1),u:'% of generated'},{l:`Required (${r.basis.tag})`,v:f(r.req,0),u:'%'},{l:'Motor vehicle surface',v:f(r.A,2),u:'ac'}]);
   draw(S,r)},
  heavy(S,r){live(S,r);AK.chart('cSer',cfgSer);AK.chart('cDA',cfgDA)},
- scenarios:{cols:[['Areas',(S,r)=>r.nAct],['Surface (ac)',(S,r)=>f(r.A,2)],['Trains',(S,r)=>r.das.map(d=>d.st.map(s=>f(s.r,0)).join('+')||'-').join(' / ')],['Rw (%)',(S,r)=>f(r.Rw,1)],['Min R (%)',(S,r)=>f(r.minDA?r.minDA.R:NaN,1)],['Req. (%)',(S,r)=>f(r.req,0)],['Result',(S,r)=>r.pass?'Meets':'Fails']]},
+ scenarios:{cols:[['Areas',(S,r)=>r.nAct],['Surface (ac)',(S,r)=>f(r.A,2)],['Trains',(S,r)=>r.das.map(d=>d.st.map(s=>f(s.r,0)).join('+')||'-').join(' / ')],['Rw (%)',(S,r)=>f(r.Rw,1)],['Min R (%)',(S,r)=>f(r.minDA?r.minDA.R:NaN,1)],['Basis',(S,r)=>r.basis.tag],['Req. (%)',(S,r)=>f(r.req,0)],['Numerical check',(S,r)=>!r.reqOk?'-':r.pass?'Meets':'Fails']]},
  async pdf(S,r){const fig=await AK.svgPNG($('#sec'),1200);const c1=await AK.chartPNG(cfgSer,640,280),c2=await AK.chartPNG(cfgDA,640,280);
   const used=[...new Set(r.das.flatMap(d=>d.st.map(s=>s.k)))];
   return{title:'TSS Removal in Series',short:'TSS removal in series | N.J.A.C. 7:8-5.5',filename:`TSS removal ${S.proj||''}`,
-   headline:{label:S.conv?'Area-weighted TSS removal':'Lowest drainage-area TSS removal',value:`R = ${f(S.conv?r.Rw:(r.minDA?r.minDA.R:NaN),1)} %  (${r.pass?'meets':'does not meet'} ${f(r.req,0)} %)`,side:[`${r.nAct} drainage areas, ${f(r.A,2)} ac`,`Lowest area: ${f(r.minDA?r.minDA.R:NaN,1)} %`,S.conv?'Areas converge on site':'Areas discharge separately']},
-   sections:[{h:'Treatment trains',table:{head:[['Drainage area','Area (ac)','BMP 1','BMP 2','BMP 3','R (%)','Check']],body:r.das.map(d=>[d.name,f(d.a,3),...[0,1,2].map(j=>d.st[j]?`${d.st[j].sh} ${f(d.st[j].r,0)}%`:'-'),f(d.R,2),d.ok?'Meets':'Below'])
-     ,foot:[['Weighted',f(r.A,3),'','','',f(r.Rw,2),r.Rw>=r.req-1e-9?'Meets':'Below']]},right:[1,5]},
+   headline:{label:`${S.conv?'Area-weighted TSS removal':'Lowest drainage-area TSS removal'} (selected credits assumed permitted)`,value:`R = ${f(S.conv?r.Rw:(r.minDA?r.minDA.R:NaN),1)} %  (req. ${f(r.req,0)} %)`,side:[`Numerical check: ${!r.reqOk?'requirement not set':r.pass?'meets':'does not meet'}`,`Basis: ${r.basis.tag}`,`${r.nAct} areas, ${f(r.A,2)} ac; lowest ${f(r.minDA?r.minDA.R:NaN,1)} %`,S.conv?'Areas converge (averaging assumed permitted)':'Areas discharge separately']},
+   sections:[{h:'Treatment trains',table:{head:[['Drainage area','Area (ac)','BMP 1','BMP 2','BMP 3','R (%)','Check']],body:r.das.map(d=>[d.name,f(d.a,3),...[0,1,2].map(j=>d.st[j]?`${d.st[j].sh} ${f(d.st[j].r,0)}%`:'-'),f(d.R,2),!r.reqOk?'-':d.ok?'Meets':'Below'])
+     ,foot:[['Weighted',f(r.A,3),'','','',f(r.Rw,2),!r.reqOk?'-':r.Rw>=r.req-1e-9?'Meets':'Below']]},right:[1,5]},
     fig&&{h:'Treatment schematic',image:fig,caption:'Band width is proportional to the TSS load still in the runoff after each stage.',maxH:240},
     {pagebreak:true},
-    {h:'Requirement and rates used',kv:[['Required removal',`${f(r.req,0)} %`],['Weighting',S.conv?'Allowed: runoff converges on site':'Not allowed: each area must comply'],...used.map(k=>[LIB[k][0],`${f(S.rates[k],0)} % (listed ${LIB[k][2]})`])]},
+    {h:'Requirement and rates used',kv:[['Required removal',`${f(r.req,0)} %`],['Requirement basis',r.basis.label],['Rule version','N.J.A.C. 7:8, September 21, 2026 compilation; legacy applications use the version that applies to them'],['Weighting',S.conv?'Allowed: runoff converges on site (assumed permitted)':'Not allowed: each area must comply'],['Rates','Design assumptions; Table 5-2 / 5-3 waiver or variance conditions and MTD certification not checked'],...used.map(k=>[LIB[k][0],`${f(S.rates[k],0)} % (listed ${LIB[k][2]})`])]},
     {h:'Computation',lines:[...r.das.map((d,i)=>`${i+1}. ${d.name}: `+(d.st.length?d.steps.map((p,j)=>j?`R${j+1} = ${f(p.A,2)} + ${f(p.B,1)} - ${f(p.A,2)} x ${f(p.B,1)}/100 = ${f(p.R,2)} %`:`R1 = ${f(p.B,1)} %`).join('; '):'no BMP, R = 0')),
      `${r.das.length+1}. Rw = Sum(Ai Ri)/Sum(Ai) = ${f(r.das.reduce((s,d)=>s+d.a*d.R,0),3)} / ${f(r.A,3)} = ${f(r.Rw,2)} %`,
-     `${r.das.length+2}. Check: ${S.conv?`Rw = ${f(r.Rw,2)} % vs ${f(r.req,0)} %`:`min Ri = ${f(r.minDA?r.minDA.R:NaN,2)} % vs ${f(r.req,0)} %`} -> ${r.pass?'meets':'does not meet'}`]},
+     `${r.das.length+2}. Numerical check (${r.basis.tag}): ${S.conv?`Rw = ${f(r.Rw,2)} % vs ${f(r.req,0)} %`:`min Ri = ${f(r.minDA?r.minDA.R:NaN,2)} % vs ${f(r.req,0)} %`} -> ${!r.reqOk?'requirement not set':r.pass?'meets':'does not meet'}`,
+     ...r.das.filter(d=>d.st.length>1&&r.reqOk&&(d.bst==='met'||d.bst==='undef'||!d.ok)).map(d=>`   ${d.name}, last stage: ${d.bst==='met'?`upstream ${f(d.prev,2)} % already meets ${f(r.req,0)} %, no further treatment required`:d.bst==='undef'?'rate needed undefined (upstream removal 100 %)':d.bst==='over'?'needs more than 100 %, add a stage':`needs ${f(d.breq,1)} %`}`)]},
     {h:'Review notes',notes:[...document.querySelectorAll('#warns p')].map(p=>p.textContent)},
     c1&&{h:'Two BMPs in series',image:{url:c1,w:640,h:280},maxH:220},c2&&{h:'Removal by drainage area',image:{url:c2,w:640,h:280},maxH:220}],
-   footer:'Preliminary design calculation. Confirm BMP rates, MTD certifications and the removal requirement against the rule in effect.'}}
+   footer:'Preliminary numerical check. Confirm the requirement basis and its conditions, BMP eligibility and rates, MTD certifications and the rule version against the adopted N.J.A.C. 7:8 text.'}}
 });
 }
 </script>
